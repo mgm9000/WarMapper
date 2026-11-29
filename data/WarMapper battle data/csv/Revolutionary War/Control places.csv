@@ -17,3 +17,9 @@ SCP15,sc-orientation,Camden,town,34.23422,-80.60403,marker,500,"HMdb 23390, on t
 SCP16,sc-orientation,Winnsboro,village,34.37694,-81.08806,derived,1500,Wikipedia's coordinate for the town (S121).,medium,S121; S132,Today: Winnsboro.
 SCP17,sc-orientation,Cheraw (the Cheraws),village,34.69389,-79.89111,derived,1500,Wikipedia's coordinate for the town (S121); Greene's camp was on the east bank just above it.,medium,S121; S131; S137,Today: Cheraw.
 SCP18,sc-orientation,Kingstree,village,33.66639,-79.82917,derived,1500,Wikipedia's coordinate for the town (S121).,medium,S121,Today: Kingstree.
+CGP01,greene-carolina-campaign,Charlotte,town,35.22694,-80.84333,Labels (cowpens),1500,As the regional fit and the Cowpens labels hold Charlotte (the court house crossroads),medium,,
+CGP02,greene-carolina-campaign,Salisbury,town,35.66848,-80.46885,S122,1500,"Rowan County Courthouse marker, HMDB 34278, as the regional fit holds Salisbury (pipeline/georef/sc_mouzon_fit_nc_2026_11_27.py)",medium,,
+CGP03,greene-carolina-campaign,Hillsborough,town,36.0736,-79.0956,S121,1500,"Hillsborough Historic District (NRHP 73001363), as the regional fit holds Hillsborough",medium,,
+CGP04,greene-carolina-campaign,Halifax Court House (Virginia),town,36.76562,-78.92887,S122,3000,"HMDB 30974 (History of Halifax marker, 36 45.937 N 78 55.732 W): the town was Halifax Court House; Greene's troops there Feb 1781. One account puts the 1781 court house at Crystal Hill (CGH19)",low,,Kind in the proposed row: court house
+CGP05,greene-carolina-campaign,Wilmington,town,34.235,-77.9508,S121,1500,"Wilmington Historic District (NRHP 74001364), as the regional fit holds Wilmington",medium,,
+CGP06,greene-carolina-campaign,Cheraw (the Cheraws),village,34.69389,-79.89111,S121,1500,As SCP17 (Wikipedia's coordinate for the town); Greene's camp was on the east bank just above it,medium,,
