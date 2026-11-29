@@ -201,13 +201,14 @@ def render_slot(slot, titles):
     return ''.join(out)
 
 
-def render_chapter(ch, e, titles):
-    """A chapter: an ordered group of the day's playbacks (orientation, battle, campaign, battle), with the day's readings for it."""
+def render_chapter(ch, e, titles, readings=True):
+    """A chapter: an ordered group of the day's playbacks (orientation, battle, campaign, battle), with the day's readings for it
+    (left out of the map packet: readings=False)."""
     own = {x['id']: x for x in e['playbacks']}; rd = {r['id']: r for r in e.get('readings', [])}
     out = ['<section class="chapter" id="chapter-%s"><p class="kind">Chapter</p><h4 class="ct">%s</h4>' % (esc(ch['id']), esc(ch['title']))]
     if ch.get('about'):
         out.append('<p class="ca">%s</p>' % esc(ch['about']))
-    if ch.get('readings'):
+    if readings and ch.get('readings'):
         out.append('<p class="cr"><b>Readings for this chapter:</b> %s.</p>' % '; '.join('<a href="#%s">%s</a>' % (esc(r), esc(rd[r]['text'].rstrip('.'))) for r in ch['readings']))
         if ch.get('reading_note'):
             out.append('<p class="cr">%s</p>' % esc(ch['reading_note']))
@@ -248,12 +249,54 @@ def render_entry(e, titles):
     return ''.join(out)
 
 
+def italics(text):
+    """Chicago-style titles are kept in course.json between asterisks: *Title* becomes italic."""
+    return re.sub(r'\*(.+?)\*', r'<em>\1</em>', esc(text))
+
+
+def render_packet_entry(e, titles, pg):
+    """The map packet (course.json "page"): one section per class shown, with the section's title and its maps."""
+    out = ['<article class="day" id="%s">' % esc(e['id']), '<h3>%s</h3>' % esc(e.get('section_title') or e['title'])]
+    if e.get('playbacks'):
+        out.append('<h4>%s</h4>' % esc(pg['maps_heading']))
+        for ch in e.get('chapters', []):
+            out.append(render_chapter(ch, e, titles, readings=False))
+        inch = {k for ch in e.get('chapters', []) for k in ch['order']}
+        rest = [s for s in e['playbacks'] if s['id'] not in inch]
+        if rest:
+            out.append('<div class="slots">' + ''.join(render_slot(s, titles) for s in rest) + '</div>')
+    out.append('</article>')
+    return ''.join(out)
+
+
+def packet_page(c, tpl, pg):
+    """courses/<course>/index.html as a map packet, when course.json has a "page" object: only the entries named in pg['show']."""
+    shown = [e for e in c['entries'] if e['id'] in pg['show']]
+    assert [e['id'] for e in shown] == list(pg['show']) and all(e['kind'] == 'class' for e in shown), 'page.show: entries must be classes, in course order'
+    titles = {x['id']: x['title'] for e in c['entries'] for x in e.get('playbacks', [])}
+    header = ['    <h1>%s</h1>' % esc(pg['title']), '    <p class="lead">%s</p>' % esc(pg['lead'])]   # no part headings or part buttons in the packet
+    body = ['    ' + render_packet_entry(e, titles, pg) for e in shown]
+    if pg.get('references'):   # one bibliography for the whole packet, at the bottom of the page, in Chicago style, in alphabetical order
+        body.append('    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">%s</h2><ul class="bib">' % esc(pg['references_heading'])
+                    + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
+                    + '</ul></section>')
+    footer = ['    <p>%s</p>' % esc(c['reading_rules']),
+              '    <p>Prototype: none of the history on WarMapper has been checked by a historian. Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
+    out = tpl
+    for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
+        out = out.replace(mark, text)
+    return out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer))
+
+
 def course_page(cdir):
-    """courses/<course>/index.html: every class day with its readings, rights and playback slots, written from course.json."""
+    """courses/<course>/index.html: every class day with its readings, rights and playback slots, written from course.json
+    (or, when course.json has a "page" object, the map packet: only the classes it names)."""
     c = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8'))
     assert c['format'] == 'warmapper-course/1', c['format']
     validate_course(c, cdir)
     tpl = read(os.path.join(ROOT, 'courses', 'page.html'))
+    if c.get('page'):
+        return packet_page(c, tpl, c['page'])
     title = '%s %s: course guide' % (c['code'], c['title'])
     header = [
         '    <p class="eyebrow">Course guide</p>',
