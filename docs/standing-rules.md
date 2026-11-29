@@ -405,7 +405,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   for each of the movements/engagements"; 27 Nov, Session 1 of `claude/sc-storyline-prompt.md`, the design approved the same day).
 - **Rule:** a movement in an orientation is one symbol per side, the force as the sources name it, its commander as the label: the battles'
   unit frame in the side's colour with its branch mark and an army or detachment mark, so it is never taken for a clash. Mounted riflemen who
-  fought on foot are **Dragoons** (Morgan's words: "use the word 'Dragoons'. Use a infantry cross and inside the rectangle a small horse
+  fought on foot are **Militia** from 28 Nov 2026 (was **Dragoons**; the horseshoe stays; Morgan's first words: "use the word 'Dragoons'. Use a infantry cross and inside the rectangle a small horse
   shoe"). While a force moves the clock runs a day at a time (0.3 s a day) and the date shows; months again once no force moves (five more
   days first, so the route can fade). All forces on the move are drawn **at full strength** (not the battles' 70%, SR-11). The route follows
   Mouzon's road where a source names the road, otherwise a straight dashed line; both `inferred` and `low` unless a source describes the
@@ -450,7 +450,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   leads on to the next section; a Next button shows on the map and in the pane once the clock reaches the end; the next playback's opening
   picks up the thread. The last of a chapter leads back to its course page. The transitions are these, not extra screens.
 - **Scope:** every course chapter. **Enforced by:** player; `tools/build.py` for a chapter marked `"gate": true` (every playback built, an
-  end summary with a bridge, linked both ways, the last to the course page); the South Carolina chapter is marked in Session 5.
+  end summary with a bridge, linked both ways, the last to the course page); the South Carolina chapter is marked (29 Nov 2026, Session 5).
 
 ## SR-36 A regional map under a battle (option B)
 
@@ -647,6 +647,24 @@ Batch 1 (four questions) and a follow-up (three questions), both answered the sa
 **Technical**
 - Align battlefield settings: yes (SR-27). Scale the arrow limit with the battle: yes (SR-06). Name First Ypres's event rows: yes (SR-17).
 - Open a pull request for the stuck pull requests 67 and 68: yes (F-1). Done the same evening: pull request 70, merged.
+
+## Answers from Morgan (28 and 29 Nov 2026): the storyline loaded (Session 5)
+
+- **All militia are labelled as such on every map** (28 Nov 2026, "all maps"). The word "Dragoons" becomes "Militia"; the horseshoe on the infantry cross stays.
+  The player prints no branch word, so the word lives in the unit names (Sumter's brigade (mostly militia), Overmountain Men (militia), the M7 pairs);
+  the branch value `dragoons` stays in the data because it draws the horseshoe. **Proposed by Claude in Session 5, not yet confirmed by Morgan:** the two
+  names above and which M7 units get the horseshoe.
+- **Fort Johnson (SCP02-3) held by the Crown from 24 Feb 1780** (28 Nov 2026; inferred, medium; S160 pp. 191-193, 373). The 7 Apr date is dropped. A note
+  on SCP02-2: Prevost held James Island 16-29 May 1779 and took the party sent to spike the guns (Moultrie pp. 444-446). Camden (SCP15-2) stays at 1 Jun 1780,
+  with a note on the M3 step that the column passes through on 28-29 May.
+- **Plain events carry no ties** (29 Nov 2026, found in Session 5). The connection rule (SR-33) lets an event name a step only if the event is a clash or a
+  change of hands on the map. Fourteen of 1c's plain events (a force leaving a camp, say) have no tie; each track is still tied through another event. Two
+  Control rows (CGP02-3 Salisbury, CGP03-3 Hillsborough) have their event link cleared because the event is at a different place from the town.
+- **The 1c storyline rows are loaded as proposed** (Morgan approved 29 of 34 steps, Greene's recrossing, and 14 of 37 events on 29 Nov 2026). Left open for
+  Morgan: five low Cornwallis steps, 23 disputed events (CGE33-CGE37 keep their TRIAL flag), the legs and callouts ("not yet reviewed"), and the REVIEW flags
+  on Pyle's date, CGE25 and CGH13.
+- **Open for Opus or Morgan** (not changed in Session 5): the speed button in a day-based campaign reads "1 s a month"; the force label at the edge of the
+  screen reads "from <first waypoint's place>" where Session 3 wrote "from New York"; the one callout (L4, Cornwallis, 15 Feb) a later waypoint hides.
 
 ## Follow-ups
 

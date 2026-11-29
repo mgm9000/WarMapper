@@ -106,3 +106,53 @@ G-BR-1GDS,1st Battalion of Guards,1st Guards,ARW-CR,Great Britain,Infantry,Batta
 G-BR-2GDS,2nd Battalion of Guards,2nd Guards,ARW-CR,Great Britain,Infantry,Battalion,10061000161211000000,,S138; S139,yes,In support of the left; filled the gap by the road and first reached the open ground before the Continentals.
 G-BR-GREN,Grenadier company of the Guards,Guards grenadiers,ARW-CR,Great Britain,Infantry,Company,10061000151211000000,,S138; S139,yes,With the 2nd Battalion.
 G-BR-RA,Royal Artillery: Macleod's guns,Royal Artillery,ARW-CR,Great Britain,Artillery,Section,10061000131303000000,,S138; S139,yes,"Kept to the road throughout. How many guns, and of what weight, is disputed: GH07."
+SC-M1-CR,Prevost's army,Prevost,ARW-CR,Great Britain,Infantry,Army,,,S131; S153; S148,yes,"about 2,400 (estimates to 4,000; SCH20). The same symbol later: Maitland's rearguard (Prevost's army until 16 Jun)"
+SC-M1a-US,Moultrie's force,Moultrie,ARW-US,United States,Infantry,Detachment,,,S153; S131,yes,"about 1,200, falling to about 600"
+SC-M1b-US,Lincoln's army,Lincoln,ARW-US,United States,Infantry,Army,,,S153; S131; S148,yes,"about 1,200 at Stono (CMH)"
+SC-M2-CR,Clinton's army,Clinton,ARW-CR,Great Britain,Infantry,Army,,,S97; S131; S148; S160,yes,"about 8,500, later 12,847 effective"
+SC-M2-US,Lincoln's garrison,Lincoln,ARW-US,United States,Infantry,Army,,,S131; S148,yes,"about 2,225 in late Mar; 5,684 taken (Andre's return)"
+SC-M3-CR,Tarleton's detachment,Tarleton,ARW-CR,Great Britain,Cavalry,Detachment,,,S97; S131; S148,yes,about 270
+SC-M3-US,Buford's detachment,Buford,ARW-US,United States,Infantry,Detachment,,,S97; S131; S148,yes,"about 350 to 400 Virginians, two 6-pounders"
+SC-M4-US,Sumter's brigade (mostly militia),Sumter,ARW-US,United States,Dragoons,Detachment,,,S131; S156; S148; S97,yes,about 300 South Carolinians; about 800 with Davie and Irwin
+SC-M4b-CR,Tarleton's detachment,Tarleton,ARW-CR,Great Britain,Cavalry,Detachment,,,S97; S131; S156,yes,about 350 and a 3-pounder; 160 in the attack
+SC-M5-US,Gates's army,Gates,ARW-US,United States,Infantry,Army,,,S155; S131; S97; S148,yes,"3,052 rank and file fit for duty (field return)"
+SC-M5b-CR,Cornwallis's army (Rawdon's until 13 Aug),Rawdon,ARW-CR,Great Britain,Infantry,Army,,,S131; S155; S97,yes,"a little over 2,000 (2,239 engaged)"
+SC-M6-US,Overmountain Men (militia),Campbell,ARW-US,United States,Dragoons,Detachment,,,S131; S154; S157; S158; S148,yes,"about 1,040 mustered; about 910 picked at the end"
+SC-M6b-CR,Ferguson's corps,Ferguson,ARW-CR,Great Britain,Infantry,Detachment,,,S154; S131; S158,yes,"about 1,000 (Kerr: no more than 1,500)"
+SC-M8-US,Morgan's detachment,Morgan,ARW-US,United States,Infantry,Detachment,,,S100; S92; S95; S132; S96; S148,yes,"320 Continentals, 200 Virginia riflemen, 60 to 100 dragoons"
+SC-M8b-CR,Tarleton's detachment,Tarleton,ARW-CR,Great Britain,Cavalry,Detachment,,,S97; S132; S95; S96; S100,yes,"about 1,100"
+SC-M7-SCE17-US,Huger's cavalry and militia,Huger's cavalry and militia,ARW-US,United States,Cavalry,Detachment,,,S116; S118; S120; S121; S131,yes,Standing pair at Monck's Corner. Named in the Session 3 note.
+SC-M7-SCE17-CR,Tarleton's Legion,Tarleton's Legion,ARW-CR,Great Britain,Cavalry,Detachment,,,S116; S118; S120; S121; S131,yes,Standing pair at Monck's Corner. Named in the Session 3 note.
+SC-M7-SCE18-US,White's cavalry,White's cavalry,ARW-US,United States,Cavalry,Detachment,,,S116; S118; S120; S121; S131,yes,"Standing pair at Lenud's Ferry, Santee River. Named in the Session 3 note."
+SC-M7-SCE18-CR,Tarleton's patrol,Tarleton's patrol,ARW-CR,Great Britain,Cavalry,Detachment,,,S116; S118; S120; S121; S131,yes,"Standing pair at Lenud's Ferry, Santee River. Named in the Session 3 note."
+SC-M7-SCE20-US,McClure's Whigs (militia),McClure's Whigs,ARW-US,United States,Infantry,Detachment,,,S116; S122; S131,yes,Standing pair at Alexander's Old Field (Beckhamville). Named in the Session 3 note.
+SC-M7-SCE20-CR,Loyalist muster,Loyalist muster,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S122; S131,yes,Standing pair at Alexander's Old Field (Beckhamville). Named in the Session 3 note.
+SC-M7-SCE21-US,Bratton's and Lacey's militia,Bratton's and Lacey's militia,ARW-US,United States,Infantry,Detachment,,,S116; S118; S131; S122,yes,"Standing pair at Williamson's Plantation (Huck's Defeat), Brattonsville. Named in the Session 3 note."
+SC-M7-SCE21-CR,Huck's detachment,Huck's detachment,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S131; S122,yes,"Standing pair at Williamson's Plantation (Huck's Defeat), Brattonsville. Named in the Session 3 note."
+SC-M7-SCE22-CR,Turnbull's post at Rocky Mount,Turnbull's post at Rocky Mount,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S121; S127; S131; S122,yes,Standing pair at Rocky Mount (Catawba River). Named in the Session 3 note.
+SC-M7-SCE23-US,Davie's North Carolina horse,Davie's North Carolina horse,ARW-US,United States,Cavalry,Detachment,,,S116; S118; S120; S121; S127; S131,yes,Standing pair at Hanging Rock (Davie's raid). Named in the Session 3 note.
+SC-M7-SCE23-CR,Bryan's Loyalists,Bryan's Loyalists,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S120; S121; S127; S131,yes,Standing pair at Hanging Rock (Davie's raid). Named in the Session 3 note.
+SC-M7-SCE24-CR,Garden's provincials at Hanging Rock,Garden's provincials at Hanging Rock,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S120; S121; S131,yes,Standing pair at Hanging Rock (Heath Springs). Named in the Session 3 note.
+SC-M7-SCE28-US,"Shelby, Clarke and Williams: about 200 mounted militia","Shelby, Clarke and Williams",ARW-US,United States,Dragoons,Detachment,,,S116; S118; S121; S127; S131,yes,Standing pair at Musgrove Mill (Enoree River). Named in the Session 3 note.
+SC-M7-SCE28-CR,Innes's provincials and Loyalists: about 500,Innes's provincials and Loyalists,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S121; S127; S131,yes,Standing pair at Musgrove Mill (Enoree River). Named in the Session 3 note.
+SC-M7-SCE29-US,Marion's men (militia),Marion's men,ARW-US,United States,Dragoons,Detachment,,,S118; S131; S133; S122,yes,"Standing pair at Great Savannah (Sumter's plantation), near Nelson's Ferry. Named in the Session 3 note."
+SC-M7-SCE29-CR,Guard of the 63rd Foot with the prisoners,Guard of the 63rd Foot with the prisoners,ARW-CR,Great Britain,Infantry,Detachment,,,S118; S131; S133; S122,yes,"Standing pair at Great Savannah (Sumter's plantation), near Nelson's Ferry. Named in the Session 3 note."
+SC-M7-SCE30-US,Marion's men (militia),Marion's men,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S122,yes,"Standing pair at Blue Savannah, Marion County. Named in the Session 3 note."
+SC-M7-SCE30-CR,Loyalists,Loyalists,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S122,yes,"Standing pair at Blue Savannah, Marion County. Named in the Session 3 note."
+SC-M7-SCE31-US,Marion's men (militia),Marion's men,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S121; S131,yes,Standing pair at Black Mingo Creek. Named in the Session 3 note.
+SC-M7-SCE31-CR,Loyalist camp,Loyalist camp,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S121; S131,yes,Standing pair at Black Mingo Creek. Named in the Session 3 note.
+SC-M7-SCE33-US,Marion's men (militia),Marion's men,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S120; S121; S122; S124; S125; S126,yes,"Standing pair at Tearcoat Swamp, near Gable. Named in the Session 3 note."
+SC-M7-SCE33-CR,Tynes's Loyalists,Tynes's Loyalists,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S120; S121; S122; S124; S125; S126,yes,"Standing pair at Tearcoat Swamp, near Gable. Named in the Session 3 note."
+SC-M7-SCE34-US,Sumter's brigade (militia),Sumter's brigade,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S121; S122; S124; S125,yes,"Standing pair at Fish Dam Ford, Broad River. Named in the Session 3 note."
+SC-M7-SCE34-CR,Wemyss's 63rd and Legion detachment,Wemyss's 63rd and Legion detachment,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S121; S122; S124; S125,yes,"Standing pair at Fish Dam Ford, Broad River. Named in the Session 3 note."
+SC-M7-SCE35-US,Sumter's brigade (militia),Sumter's brigade,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S121; S131; S122,yes,"Standing pair at Blackstock's Plantation, Tyger River. Named in the Session 3 note."
+SC-M7-SCE35-CR,Tarleton's Legion,Tarleton's Legion,ARW-CR,Great Britain,Cavalry,Detachment,,,S116; S118; S121; S131; S122,yes,"Standing pair at Blackstock's Plantation, Tyger River. Named in the Session 3 note."
+SC-M7-SCE36-US,Washington's dragoons,Washington's dragoons,ARW-US,United States,Cavalry,Detachment,,,S131; S132; S120; S116,yes,"Standing pair at Rugeley's Mill (Clermont), north of Camden. Named in the Session 3 note."
+SC-M7-SCE36-CR,Rugeley's Loyalists,Rugeley's Loyalists,ARW-CR,Great Britain,Infantry,Detachment,,,S131; S132; S120; S116,yes,"Standing pair at Rugeley's Mill (Clermont), north of Camden. Named in the Session 3 note."
+SC-M7-SCE37-US,Marion's men (militia),Marion's men,ARW-US,United States,Dragoons,Detachment,,,S116; S118; S122; S132,yes,"Standing pair at Halfway Swamp, near Rimini. Named in the Session 3 note."
+SC-M7-SCE37-CR,McLeroth's detachment of the 64th,McLeroth's detachment of the 64th,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S122; S132,yes,"Standing pair at Halfway Swamp, near Rimini. Named in the Session 3 note."
+SC-M7-SCE38-US,Washington's dragoons and mounted militia (from Morgan's camp),Washington's dragoons and mounted militia,ARW-US,United States,Cavalry,Detachment,,,S116; S118; S121; S132; S95,yes,Standing pair at Hammond's Store. Named in the Session 3 note.
+SC-M7-SCE38-CR,Loyalists from Georgia,Loyalists from Georgia,ARW-CR,Great Britain,Infantry,Detachment,,,S116; S118; S121; S132; S95,yes,Standing pair at Hammond's Store. Named in the Session 3 note.
+GC-GR,Greene's army (Morgan's detachment until 30 Jan),Greene,ARW-US,United States,Infantry,Army,,,S96; S100; S148; S173; S92; S161; S150; S176; S162; S144; S158; S122; S167; S163; S164; S149; S165; S140,yes,Morgan's detachment from the Cowpens; Greene takes command at Sherrill's Ford on 30 Jan 1781 (the step's note)
+GC-CW,Cornwallis's army,Cornwallis,ARW-CR,Great Britain,Infantry,Army,,,S173; S174; S122; S178; S166; S97; S92; S144; S181; S170; S149; S167; S148; S179; S180; S162; S158; S172; S171; S164; S161; S165; S139,yes,"Cornwallis, joined by Leslie on 18 Jan 1781"
+GC-WL,Williams's light corps,Williams,ARW-US,United States,Infantry,Detachment,,,S161; S100; S162; S172; S170; S181; S163,yes,"Williams's light troops, between the armies, 8 to 14 Feb 1781"

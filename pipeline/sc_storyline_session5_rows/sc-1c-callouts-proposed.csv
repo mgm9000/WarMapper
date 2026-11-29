@@ -1,0 +1,27 @@
+leg,on,date_line,name,won,sentence,rows
+L1,T-GR,23 Jan 1781,Morgan's detachment,,"Over the Catawba at Sherrill's Ford, six days after the Cowpens.",T-GR step 23 Jan; CGE04
+L1,T-CW,25 Jan 1781,Cornwallis's army,,At Ramsour's Mill Cornwallis burns most of his baggage and wagons.,T-CW step 25 Jan; CGE05
+L2,T-GR,30 Jan 1781,Greene's army,,Greene arrives from Cheraw and takes command of Morgan's men.,T-GR step 30 Jan; CGE08
+L2,T-CW,1 Feb 1781,Cornwallis's army,,"Over the Catawba at Cowan's Ford near dawn, while Webster feints at Beattie's Ford.",T-CW step 1 Feb; CGE09
+L2,CGC02,1 Feb 1781,Cowan's Ford,British victory,About 300 militia fire on the crossing; Davidson is killed and they scatter.,CGE09; CGH04
+L2,CGC03,1 Feb 1781,Tarrant's Tavern,British victory,Tarleton's horse ride into the militia gathering at the tavern and disperse them.,CGE10; CGH05
+L3,T-GR,6 Feb 1781,Greene's army,,At Guilford Court House after 47 miles in 48 hours.,T-GR step 6 Feb; CGE13 (Ward p. 772)
+L3,T-CW,6 Feb 1781,Cornwallis's army,,"Unable to cross at Trading Ford, Cornwallis marches up the Yadkin for the Shallow Ford.","T-CW steps 3-8 Feb; CGE12, CGE14"
+L3,CGC04,3 Feb 1781,Trading Ford,British victory,"The Guards drive in the rearguard and take a few wagons, but the boats are on the far bank.",CGE12; CGH06
+L4,T-GR,14 Feb 1781,Greene's army,,"Over the Dan into Virginia at Boyd's and Irwin's ferries, with every boat.",T-GR step 13-14 Feb; CGE18
+L4,T-WL,14 Feb 1781,Williams's light corps,,"After six days between the armies, the light troops cross at Irwin's Ferry that night.",T-WL step 14 Feb; CGE18
+L4,T-CW,14 Feb 1781,Cornwallis's army,,A day behind; he reaches the empty ferries on the 15th.,T-CW step 15 Feb; CGE19
+L4,CGC05,11 Feb 1781,Bruce's Crossroads,American victory,Lee's dragoons cut up Tarleton's advanced guard and take an officer prisoner.,"CGE17; CGH10; rated medium (Morgan, 29 Nov)"
+L5,T-GR,28 Feb 1781,Greene's army,,"Back in North Carolina with Stevens's 600 Virginians, camped at High Rock Ford.",T-GR steps 22 Feb-6 Mar; CGE24
+L5,T-CW,27 Feb 1781,Cornwallis's army,,"After a week at Hillsborough under the King's standard, Cornwallis moves west to the Alamance.","T-CW steps 20 Feb-5 Mar; CGE22, CGE26; CGE22 standard 22 Feb (S179)"
+L5,CGC06,25 Feb 1781,Pyle's defeat,American victory,"Pyle's Loyalists, riding to join Tarleton, meet Lee's Legion instead and are cut down.","CGE25; CGH13; REVIEW the date (Morgan, 29 Nov)"
+L5,CGC07,2 Mar 1781,Clapp's Mill,British victory,"Lee's ambush hits Tarleton's horse near the Alamance, then the Americans fall back under fire.",CGE27; CGH14
+L6,T-GR,14 Mar 1781,Greene's army,,"About 4,400 strong, Greene camps at Guilford Court House on ground he has chosen.",T-GR step 14 Mar; CGE31; GH06
+L6,T-CW,14 Mar 1781,Cornwallis's army,,"At the Deep River meeting house Cornwallis learns Greene is at Guilford, twelve miles off, and sends his baggage toward Bell's Mill.",T-CW step 13-14 Mar; CGE30; S166 p. 1002
+L6,CGC08,6 Mar 1781,Wetzell's Mill,British victory,Webster forces the Reedy Fork ford; Williams's light troops get away.,CGE28; CGH15
+L3,CGC10,5 Feb 1781,Second Creek bridge,British victory,Locke's militia pull up the bridge planks and hold the British for two or three hours.,CGE33; TRIAL
+L4,T-CW,11 Feb 1781,Cornwallis's army,,At Abbott's Creek Cornwallis learns Huger has joined Greene and turns north-east.,T-CW step 11 Feb; CGH17
+L5,CGC11,21-23 Feb 1781,Hart's Mill,American victory,Militia horse and riflemen take the British guard grinding meal at the mill.,CGE34; TRIAL
+L5,CGC12,26-27 Feb 1781,Dickey's plantation,British victory,A British party fires on Pickens's picket and mortally wounds Major Micajah Lewis.,CGE35; TRIAL
+L6,CGC13,5 Mar 1781,Kirkwood's night attack,American victory,Kirkwood's Delawares drive in Tarleton's picket by night.,CGE36; TRIAL
+L6,CGC14,12 Mar 1781,A British foraging party,American victory,Lee's Legion takes about thirty foragers.,CGE37; TRIAL

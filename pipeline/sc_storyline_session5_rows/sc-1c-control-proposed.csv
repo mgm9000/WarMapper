@@ -1,0 +1,12 @@
+control_id,cplace_id,from,held_by,basis,event_id,method,confidence,source_ids,notes
+CGP01-1,CGP01,1781-01-17,US,Greene took command there on 2-3 Dec 1780; Cornwallis did not return in 1781,,inferred,medium,S92 p. 749; S148 p. 125,
+CGP02-1,CGP02,1781-01-17,US,No British force there before 3 Feb; Greene's depot,,inferred,medium,S144 Map 5; S162,
+CGP02-2,CGP02,1781-02-03,CR,Cornwallis's army in the town (CGE12),CGE12,stated,medium,"S92 p. 771 (3 Feb, 15:00); S167 p. 138; S166; S97 p. 227 (4th); S158 (E-12, G-15: 4 Feb)",CGH06
+CGP02-3,CGP02,1781-02-06,US,The army gone north to Shallow Ford; no garrison left (no source read names who held the town),CGE14,inferred,low,S144 Map 7; S166,
+CGP03-1,CGP03,1781-01-17,US,No British force there before 19-20 Feb,,inferred,medium,S164,
+CGP03-2,CGP03,1781-02-20,CR,Cornwallis's army in the town; the King's standard and proclamation of 20 Feb (CGE22),CGE22,stated,medium,S164; S166; S100 p. 297; S177 (from 19 Feb),
+CGP03-3,CGP03,1781-02-27,US,The army left on 26 Feb for the Alamance (CGE26); no garrison,CGE26,inferred,low,S164; S97 p. 234,
+CGP04-1,CGP04,1781-01-17,US,"Greene's camp and depot, 15-17 Feb; never reached by the British",CGE20,inferred,medium,"S161; S122 (HMDB 205844, 30974)",
+CGP05-1,CGP05,1781-01-17,US,Before Craig's landing,,inferred,medium,S168; S120,
+CGP05-2,CGP05,1781-01-28,CR,Craig's 400 regulars take the town (Morgan's answer 3: no clash drawn),,stated,medium,S168 p. 114; S120 (ABT: 28 Jan-1 Feb),CGH22: Boatner (revised) has the occupation from 1 Feb
+CGP06-1,CGP06,1781-01-17,US,Greene's camp from 26 Dec 1780 (SCP17-4); empty after Huger marches on 28 Jan; no change,CGE06,inferred,medium,S95 p. 163; S92 p. 766,As SCP17-4 in 1a
