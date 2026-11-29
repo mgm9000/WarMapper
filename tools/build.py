@@ -11,7 +11,7 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
   python3 tools/build.py --bundle OUT        also write OUT/<battle>/ : the page with its own copy of app/ and its images, to host on its own
   python3 tools/build.py --single OUT        also write OUT/<battle>.html : one file with everything inside it, which opens from a folder with no web server
 """
-import os, re, sys, json, html, base64, shutil, datetime
+import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign']
@@ -72,68 +72,34 @@ def single(battle):
 
 
 # ---- course pages: courses/<course>/course.json + courses/page.html -> courses/<course>/index.html ----------------------------------
-MONTH3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-RIGHTS_CLASS = {'public domain': 'pd', 'in copyright': 'cr', 'not confirmed': 'nc'}
-ACCESS_WORDS = {'link': 'Link', 'canvas': 'On Canvas (no link)', 'book': 'A book to buy (no link)'}
+# The course page is a short map packet (since 29 Nov 2026): a title, one line, then one section per entry of "sections" with its maps,
+# and one Chicago-style bibliography at the bottom. The syllabus (class days, dates, readings) is no longer kept (format warmapper-course/2).
 
 
 def esc(t):
     return html.escape(str(t), quote=True)
 
 
-def t24(text):
-    """Times are written in 24-hour format everywhere on the site: '11:59 pm' becomes '23:59', '8 am' becomes '08:00'."""
-    def one(m):
-        h, mi, ap = int(m.group(1)), m.group(2) or '00', m.group(3).lower()
-        h = h % 12 + (12 if ap == 'p' else 0)
-        return '%02d:%s' % (h, mi)
-    return re.sub(r'\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b\.?', one, text, flags=re.I)
-
-
-def short_date(iso):
-    d = datetime.date.fromisoformat(iso)
-    return '%s %d %s' % (d.strftime('%a'), d.day, MONTH3[d.month - 1])
-
-
 def validate_course(c, cdir):
     """The rules the course file has to keep (README of the courses folder): stop the build, saying which entry is at fault."""
-    ids = [e['id'] for e in c['entries']]
-    assert len(ids) == len(set(ids)), 'duplicate entry ids in %s' % cdir
-    for e in c['entries']:
-        assert e['kind'] in ('class', 'due', 'exam'), e['id']
-        d = datetime.date.fromisoformat(e['date'])
-        assert d.strftime('%A') == e['weekday'], '%s: %s is not a %s' % (e['id'], e['date'], e['weekday'])
-        assert e.get('date_status'), '%s: date_status missing (a date that is not confirmed says "placeholder: update")' % e['id']
-        for r in e.get('readings', []):
-            assert r['rights']['hosted'] is False, '%s: nothing is hosted from a reading (%s)' % (e['id'], r['id'])
-            assert r['rights']['status'] in RIGHTS_CLASS, '%s: rights status %r' % (e['id'], r['rights']['status'])
-            if r['access'] == 'link':
-                assert r['links'], '%s: a linked reading has no link (%s)' % (e['id'], r['id'])
-                assert all(l['url'].startswith('https://') for l in r['links']), r['id']
-            else:
-                assert not r['links'], '%s: Canvas-only and book readings are named with no link (%s)' % (e['id'], r['id'])
+    ids = [e['id'] for e in c['sections']]
+    assert len(ids) == len(set(ids)), 'duplicate section ids in %s' % cdir
+    slot_ids = [x['id'] for e in c['sections'] for x in e.get('playbacks', [])]
+    assert len(slot_ids) == len(set(slot_ids)), 'duplicate playback slot ids'
+    for e in c['sections']:
         for slot in e.get('playbacks', []):
             if slot.get('playback'):
                 assert os.path.exists(os.path.join(ROOT, 'playbacks', slot['playback'], 'index.html')), '%s: playback %r is not built' % (slot['id'], slot['playback'])
-    nums = [e['number'] for e in c['entries'] if e['kind'] == 'class']
-    assert nums == list(range(1, len(nums) + 1)), 'class numbers must run 1, 2, 3 ...'
-    slot_ids = [x['id'] for e in c['entries'] for x in e.get('playbacks', [])]
-    assert len(slot_ids) == len(set(slot_ids)), 'duplicate playback slot ids'
-    for e in c['entries']:
-        for x in e.get('playbacks', []):
-            for k in x.get('children', []) + ([x['parent']] if x.get('parent') else []):
-                assert k in slot_ids, '%s: %s is not a slot' % (x['id'], k)
-    # chapters (since 25 Nov 2026): an ordered group of a day's slots, e.g. orientation, battle, campaign, battle
+            for k in slot.get('children', []) + ([slot['parent']] if slot.get('parent') else []):
+                assert k in slot_ids, '%s: %s is not a slot' % (slot['id'], k)
+    # chapters (since 25 Nov 2026): an ordered group of a section's slots, e.g. orientation, battle, campaign, battle
     seen = set()
-    for e in c['entries']:
-        own = {x['id']: x for x in e.get('playbacks', [])}; rids = {r['id'] for r in e.get('readings', [])}
+    for e in c['sections']:
+        own = {x['id']: x for x in e.get('playbacks', [])}
         for ch in e.get('chapters', []):
             assert ch['id'] not in seen, 'duplicate chapter id %s' % ch['id']; seen.add(ch['id'])
             for k in ch['order']:
-                assert k in own, '%s, chapter %s: %s is not a slot of this day' % (e['id'], ch['id'], k)
-            for r in ch.get('readings', []):
-                assert r in rids, '%s, chapter %s: %s is not a reading of this day' % (e['id'], ch['id'], r)
-            built = [own[k]['playback'] for k in ch['order'] if own[k].get('playback')]
+                assert k in own, '%s, chapter %s: %s is not a slot of this section' % (e['id'], ch['id'], k)
             for a, b in zip(ch['order'], ch['order'][1:]):   # two built neighbours must link to each other (Next links sheet)
                 pa, pb = own[a].get('playback'), own[b].get('playback')
                 if pa and pb:
@@ -171,22 +137,6 @@ def chapter_gate(ch, own, load, course):
     return bad
 
 
-def render_reading(r):
-    out = ['<li id="%s">' % esc(r['id']), '<p class="rt">%s</p>' % esc(r['text']), '<p class="meta">']
-    rs = r['rights']
-    out.append('<span class="badge %s">%s</span>' % (RIGHTS_CLASS[rs['status']], esc(rs['status'].capitalize())))
-    out.append('<span>%s</span>' % esc(r['kind'][0].upper() + r['kind'][1:]))
-    if r['access'] != 'link':
-        out.append('<span class="where">%s</span>' % esc(ACCESS_WORDS[r['access']]))
-    out.append('</p>')
-    if r['links']:
-        out.append('<ul class="links">' + ''.join('<li><a href="%s" target="_blank" rel="noopener">%s</a></li>' % (esc(l['url']), esc(l['label'])) for l in r['links']) + '</ul>')
-    if r.get('editor_note'):
-        out.append('<p class="enote">Note: %s</p>' % esc(r['editor_note']))
-    out.append('</li>')
-    return ''.join(out)
-
-
 def render_slot(slot, titles):
     built = bool(slot.get('playback'))
     out = ['<div class="slot%s" id="slot-%s" data-slot="%s" data-kind="%s">' % (' built' if built else '', esc(slot['id']), esc(slot['id']), esc(slot['kind']))]
@@ -201,51 +151,13 @@ def render_slot(slot, titles):
     return ''.join(out)
 
 
-def render_chapter(ch, e, titles, readings=True):
-    """A chapter: an ordered group of the day's playbacks (orientation, battle, campaign, battle), with the day's readings for it
-    (left out of the map packet: readings=False)."""
-    own = {x['id']: x for x in e['playbacks']}; rd = {r['id']: r for r in e.get('readings', [])}
+def render_chapter(ch, e, titles):
+    """A chapter: an ordered group of the section's playbacks (orientation, battle, campaign, battle)."""
+    own = {x['id']: x for x in e['playbacks']}
     out = ['<section class="chapter" id="chapter-%s"><p class="kind">Chapter</p><h4 class="ct">%s</h4>' % (esc(ch['id']), esc(ch['title']))]
     if ch.get('about'):
         out.append('<p class="ca">%s</p>' % esc(ch['about']))
-    if readings and ch.get('readings'):
-        out.append('<p class="cr"><b>Readings for this chapter:</b> %s.</p>' % '; '.join('<a href="#%s">%s</a>' % (esc(r), esc(rd[r]['text'].rstrip('.'))) for r in ch['readings']))
-        if ch.get('reading_note'):
-            out.append('<p class="cr">%s</p>' % esc(ch['reading_note']))
     out.append('<ol class="chain">' + ''.join('<li>%s</li>' % render_slot(own[k], titles) for k in ch['order']) + '</ol></section>')
-    return ''.join(out)
-
-
-def render_entry(e, titles):
-    when = '<span>%s</span><time datetime="%s">%s</time>' % (esc(e['weekday']), esc(e['date']), esc(short_date(e['date']).split(' ', 1)[1]))
-    if e.get('time'):
-        when += '<span>%s</span>' % esc(e['time'])
-    when += '<span class="placeholder">%s</span>' % esc(e['date_status'])
-    if e['kind'] == 'class':
-        head = '<p class="when"><span class="num">Class %d</span>%s</p>' % (e['number'], when)
-        out = ['<article class="day%s" id="%s">' % (' exam' if e.get('exam') else '', esc(e['id'])), head, '<h3>%s</h3>' % esc(e['title'])]
-        if e['readings']:
-            out.append('<h4>Readings</h4><ul class="readings">' + ''.join(render_reading(r) for r in e['readings']) + '</ul>')
-        if e.get('syllabus_reading_context'):
-            out.append('<p class="snote">%s</p>' % esc(t24(e['syllabus_reading_context'])))
-        for n in e.get('syllabus_notes', []):
-            out.append('<p class="snote">%s</p>' % esc(t24(n)))
-        if e.get('playbacks'):
-            out.append('<h4>Playbacks</h4>')
-            for ch in e.get('chapters', []):
-                out.append(render_chapter(ch, e, titles))
-            inch = {k for ch in e.get('chapters', []) for k in ch['order']}
-            rest = [s for s in e['playbacks'] if s['id'] not in inch]
-            if rest:
-                out.append('<div class="slots">' + ''.join(render_slot(s, titles) for s in rest) + '</div>')
-        out.append('<details><summary>The syllabus’s own wording</summary><p>%s</p><p>%s</p></details>' % (esc(e['syllabus_heading']), esc(e['syllabus_reading_line'] or '(no reading)')))
-        out.append('</article>')
-        return ''.join(out)
-    kind = 'Due' if e['kind'] == 'due' else 'Exam'
-    out = ['<aside class="due" id="%s">' % esc(e['id']), '<p class="when"><span class="num">%s</span>%s</p>' % (kind, when), '<h3>%s</h3>' % esc(e['title'])]
-    if e.get('note'):
-        out.append('<p class="snote">%s</p>' % esc(e['note']))
-    out.append('</aside>')
     return ''.join(out)
 
 
@@ -254,13 +166,13 @@ def italics(text):
     return re.sub(r'\*(.+?)\*', r'<em>\1</em>', esc(text))
 
 
-def render_packet_entry(e, titles, pg):
-    """The map packet (course.json "page"): one section per class shown, with the section's title and its maps."""
-    out = ['<article class="day" id="%s">' % esc(e['id']), '<h3>%s</h3>' % esc(e.get('section_title') or e['title'])]
+def render_section(e, titles, pg):
+    """One section of the packet: its title and its maps (the chapters first, then any slots in no chapter)."""
+    out = ['<article class="day" id="%s">' % esc(e['id']), '<h3>%s</h3>' % esc(e['title'])]
     if e.get('playbacks'):
         out.append('<h4>%s</h4>' % esc(pg['maps_heading']))
         for ch in e.get('chapters', []):
-            out.append(render_chapter(ch, e, titles, readings=False))
+            out.append(render_chapter(ch, e, titles))
         inch = {k for ch in e.get('chapters', []) for k in ch['order']}
         rest = [s for s in e['playbacks'] if s['id'] not in inch]
         if rest:
@@ -269,65 +181,26 @@ def render_packet_entry(e, titles, pg):
     return ''.join(out)
 
 
-def packet_page(c, tpl, pg):
-    """courses/<course>/index.html as a map packet, when course.json has a "page" object: only the entries named in pg['show']."""
-    shown = [e for e in c['entries'] if e['id'] in pg['show']]
-    assert [e['id'] for e in shown] == list(pg['show']) and all(e['kind'] == 'class' for e in shown), 'page.show: entries must be classes, in course order'
-    titles = {x['id']: x['title'] for e in c['entries'] for x in e.get('playbacks', [])}
-    header = ['    <h1>%s</h1>' % esc(pg['title']), '    <p class="lead">%s</p>' % esc(pg['lead'])]   # no part headings or part buttons in the packet
-    body = ['    ' + render_packet_entry(e, titles, pg) for e in shown]
+def course_page(cdir):
+    """courses/<course>/index.html: the map packet, written from course.json and the template courses/page.html."""
+    c = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8'))
+    assert c['format'] == 'warmapper-course/2', c['format']
+    validate_course(c, cdir)
+    pg = c['page']
+    tpl = read(os.path.join(ROOT, 'courses', 'page.html'))
+    titles = {x['id']: x['title'] for e in c['sections'] for x in e.get('playbacks', [])}
+    header = ['    <h1>%s</h1>' % esc(pg['title']), '    <p class="lead">%s</p>' % esc(pg['lead'])]
+    body = ['    ' + render_section(e, titles, pg) for e in c['sections']]
     if pg.get('references'):   # one bibliography for the whole packet, at the bottom of the page, in Chicago style, in alphabetical order
         body.append('    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">%s</h2><ul class="bib">' % esc(pg['references_heading'])
                     + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
                     + '</ul></section>')
-    footer = ['    <p>%s</p>' % esc(c['reading_rules']),
+    footer = ['    <p>%s</p>' % esc(pg['footer_note']),
               '    <p>Prototype: none of the history on WarMapper has been checked by a historian. Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
     return out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer))
-
-
-def course_page(cdir):
-    """courses/<course>/index.html: every class day with its readings, rights and playback slots, written from course.json
-    (or, when course.json has a "page" object, the map packet: only the classes it names)."""
-    c = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8'))
-    assert c['format'] == 'warmapper-course/1', c['format']
-    validate_course(c, cdir)
-    tpl = read(os.path.join(ROOT, 'courses', 'page.html'))
-    if c.get('page'):
-        return packet_page(c, tpl, c['page'])
-    title = '%s %s: course guide' % (c['code'], c['title'])
-    header = [
-        '    <p class="eyebrow">Course guide</p>',
-        '    <h1>%s<br>%s</h1>' % (esc(c['code']), esc(c['title'])),
-        '    <p class="lead">A battlefield study guide for %s: each class day lists its readings and, as they are built, the battle playbacks that go with it, on maps drawn at the time and on today’s ground.</p>' % esc(c['audience']),
-        '    <div class="note"><p><b>Term dates are not yet known.</b> Every date is a placeholder marked “update”. Class days are numbered, and meet on %s, %s.</p>' % (esc(' and '.join(c['meets']['weekdays'])), esc(t24(c['meets']['time'])))
-        + '<p>Readings are text and links only: nothing copyrighted is hosted here. Readings on Canvas or in books are named with no link.</p></div>',
-    ]
-    parts = []
-    for e in c['entries']:
-        if e['kind'] == 'class' and (not parts or parts[-1][0] != e['part']):
-            parts.append([e['part'], []])
-        if parts:
-            parts[-1][1].append(e)
-    nav = '    <nav class="jump" aria-label="Parts of the course"><ul>' + ''.join('<li><a href="#part-%d">%s</a></li>' % (i + 1, esc(p.split(':')[0])) for i, (p, _) in enumerate(parts)) + '</ul></nav>'
-    header.append(nav)
-    titles = {x['id']: x['title'] for e in c['entries'] for x in e.get('playbacks', [])}
-    body = []
-    for i, (p, es) in enumerate(parts):
-        body.append('    <section aria-labelledby="part-%d"><h2 id="part-%d">%s</h2>' % (i + 1, i + 1, esc(p)))
-        body.extend('      ' + render_entry(e, titles) for e in es)
-        body.append('    </section>')
-    flags = ''.join('<li>%s</li>' % esc(f) for f in c.get('syllabus_flags', []))
-    body.append('    <details><summary>Notes on the syllabus</summary><ul>%s</ul><p>%s</p></details>' % (flags, esc(c['term']['quizzes'])))
-    footer = ['    <p>%s</p>' % esc(c['reading_rules']),
-              '    <p>Prototype: none of the history on WarMapper has been checked by a historian. Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
-    out = tpl
-    for mark, text in (('__PAGETITLE__', esc(title)), ('__DESCRIPTION__', esc('%s: readings for each class day and the WarMapper battle playbacks that go with them.' % title)), ('__HOME__', '../../')):
-        out = out.replace(mark, text)
-    out = out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer))
-    return out
 
 
 def build_courses():
