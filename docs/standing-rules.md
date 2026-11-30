@@ -582,6 +582,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   dashed, inferred and low. First use: Clinton's fleet from New York (sailed 26 Dec 1779, S148) coming in from the north-east to Tybee, then
   up the coast to Simmons Island, with boxes at Tybee and at the landing (11-12 Feb, S160).
 
+- **SR-28/SR-32, boxes (29 Nov 2026, Morgan: "make sure info boxes do not overlap units or towns. Put Prevost, Moultrie and Clinton info
+  boxes over the ocean"):** an orientation's boxes keep off unit symbols and their names and off towns and their names; a force's box goes out
+  over the sea where the sea is within reach of its symbol (every orientation). South Carolina's forces on the move play 0.375 s a day
+  (Morgan: "Slow them down about 20%"; the preset's 0.3).
+
 ## Orientations: which rules reach them (carry-forward check of 25 Nov 2026)
 
 Checked at the start of Session 1 of `claude/sc-orientation-prompt.md`, and shown to Morgan before his answers.
