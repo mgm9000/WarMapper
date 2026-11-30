@@ -181,7 +181,7 @@ var PACE_D=ORI&&byDay?+(OR.march_km_day||25):0;
 function vlen(V){var L=0;for(var i=1;i<V.length;i++)L+=Math.hypot(V[i][0]-V[i-1][0],V[i][1]-V[i-1][1]);return L}
 function legStart(a,b,V){if(b._ls!=null)return b._ls;var e=a.t1,li=RU.lead||0.35,s=e;if(PACE_D&&V&&V.length>1){var d=vlen(V)/(PACE_D*1000);s=Math.max(e,b.t0-li-Math.max(1,d))}return (b._ls=s)}
 if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT])}
-    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-1.5,k.t1+3])})});   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
+    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-2,k.t1+3])});var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
   O_MV.sort(function(p,q){return p[0]-q[0]});O_MV=O_MV.reduce(function(m,w){var l=m[m.length-1];if(l&&w[0]<=l[1]+1e-6)l[1]=Math.max(l[1],w[1]);else m.push(w.slice());return m},[])}
 function oInMove(v){for(var i=0;i<O_MV.length;i++)if(v>=O_MV[i][0]-1e-6&&v<O_MV[i][1]-1e-6)return true;return false}
 function oYearMoves(y){var a=B.time(y+'-01-01'),b=B.time((y+1)+'-01-01');return O_MV.some(function(w){return w[1]>a&&w[0]<b})}   // a reveal year with a force on the move plays its months (Morgan, 27 Nov 2026)
@@ -194,8 +194,12 @@ if(ORI){(function(){var y0=oYM(T0)[0],y1=O_RV?oYM(O_RV.t1)[0]:y0-1,has={},run=fa
   OC.forEach(function(c){has[oYM(c.t)[0]]=1});
   for(var y=y0;y<=y1;y++){ if(O_RV.empty==null||has[y]||y===y1){O_RA.push(mk('year',y,Math.min(O_RV.t1,B.time(y+'-12-31')),OC.filter(function(c){return oYM(c.t)[0]===y}),B.time(y+'-01-01')));run=false}   // empty_seconds set: a year with no clash gets no reveal of its own
     else{if(!run&&O_RV.etext)O_RA.push(mk('calm',y,B.time(y+'-01-01'),[]));run=true}}   // a run of years with no clash: one box on the map, at its start (empty_text)
+  /* without legs (an orientation like 1a): a force's box comes when it reaches the waypoint that carries it, a short stop then and there
+     (Morgan, 29 Nov 2026: "May 1779 Moultrie and Prevost. There are no info boxes"; "On 31 May 1780 units move around Camden. Why is there
+     no info box for that movement?"); the month's own stop keeps the boxes of its clashes */
+  var WPS=!LEGS.length;if(WPS){var seen={};B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(!k.co)return;var at=Math.max(k.t0,T0)+0.45;if(at>=T1-0.5||seen[at.toFixed(2)])return;seen[at.toFixed(2)]=1;O_RA.push(mk('month',oYM(at)[0],at,[],at-0.46))})})}
   if(O_RV&&O_RV.months)for(var i=0;i+1<O_MS_T.length;i++){var a=O_MS_T[i],b=O_MS_T[i+1],at=b-0.01;if(a<O_RV.t1+1e-6||at>=T1-0.5)continue;   // month by month after the reveal: a stop at a month's end with a bubble on each of its clashes
-    var cs=OC.filter(function(c){return c.t>=a-1e-6&&c.t<b-1e-6});if(cs.length||oCallTracks(a,at).length)O_RA.push(mk('month',oYM(a)[0],at,cs,a))}
+    var cs=OC.filter(function(c){return c.t>=a-1e-6&&c.t<b-1e-6});if(cs.length||(!WPS&&oCallTracks(a,at).length))O_RA.push(mk('month',oYM(a)[0],at,cs,WPS?null:a))}
   LEGS.forEach(function(g){var at=Math.min(g.t1,T1-0.1);O_RA.push(mk('leg',oYM(at)[0],at,OC.filter(function(c){return c.t>=g.t0-1e-6&&c.t<=g.t1+1e-6}),g.t0))});   // the end of each leg
   if(O_FL&&(!O_RV||O_FL.t>O_RV.t1)&&O_FL.t<T1-1e-3)O_RA.push(mk('flags',oYM(O_FL.t)[0],O_FL.t,[]));   // after the month's or the leg's own stop
   O_RA.sort(function(p,q){return p.t-q.t||(p.kind==='flags')-(q.kind==='flags')})})()}
@@ -537,8 +541,15 @@ function morph(a,b,f){ if(a.length===1&&b.length===1) return [[a[0][0]+(b[0][0]-
   var n=9,A=resample(a,n),C=resample(b,n);
   var d1=Math.hypot(A[0][0]-C[0][0],A[0][1]-C[0][1])+Math.hypot(A[n-1][0]-C[n-1][0],A[n-1][1]-C[n-1][1]),d2=Math.hypot(A[0][0]-C[n-1][0],A[0][1]-C[n-1][1])+Math.hypot(A[n-1][0]-C[0][0],A[n-1][1]-C[0][1]);
   if(d2<d1) C.reverse(); var o=[];for(var i=0;i<n;i++)o.push([A[i][0]+(C[i][0]-A[i][0])*f,A[i][1]+(C[i][1]-A[i][1])*f]);return o}
+/* An orientation's force (29 Nov 2026, Morgan: "In Oct and Nov there are still units that flash briefly"): it fades in over the day before it is
+   placed, and once its last row is past it stays on the map until the stop at the end of its month (or leg), fading out with that stop's
+   boxes; with no stop within 40 days, LINGER days. So a force is never on the map for less than its month's stop. */
+var O_FADE=5;   // days an orientation's force takes to fade off the map when no stop comes soon after its last row (played a day at a time)
+function oStayTo(k){if(k._st!=null)return k._st;var s=null;for(var i=0;i<O_RA.length;i++){var a=O_RA[i];if(a.kind!=='flags'&&a.kind!=='calm'&&a.t>=k.t1-1e-6&&a.t<=k.t1+10){s=Math.max(k.t1,a.t);break}}k._stop=s!=null;return (k._st=s!=null?s:k.t1+O_FADE)}   // a stop within 10 days: stay for it; else fade over O_FADE days
+function oStopFade(){if(!oRev||!clk||!clk.playing)return 1;var e=(Date.now()-oRev.at)/1000-(oRev.kind==='year'?O_SC.grow:0),F=O_SC.fade,H=oRev.H;return e<F+H?1:Math.max(0.05,1-(e-F-H)/F)}
 function stateDaily(tr,tt,key){
-  var ks=tr.k,n=ks.length; if(tt<ks[0].t0-LEAD_IN) return null;
+  var ks=tr.k,n=ks.length; if(ORI&&tt<ks[0].t0-LEAD_IN&&tt>=ks[0].t0-1.35){var g0=geo(ks[0],key);return g0?{k:ks[0],g:g0,kind:placed(ks[0]),fade:Math.max(0.05,(tt-(ks[0].t0-1.35))/1)}:null}   // fading in
+  if(tt<ks[0].t0-LEAD_IN) return null;
   for(var i=0;i<n;i++){
     var k=ks[i],nx=ks[i+1],s=k.t0-LEAD_IN,e=k.t1,g=geo(k,key),gn=nx?geo(nx,key):null;
     if(tt>=s&&tt<=e) return {k:k,g:g,kind:!g?noPlace(k,key):k.virtual?'moving':placed(k)};   // a stand-in start (an approach not recorded) is drawn dashed
@@ -555,6 +566,7 @@ function stateDaily(tr,tt,key){
     }
   }
   var last=ks[n-1],gl=geo(last,key); if(!gl) return {k:last,g:null,kind:noPlace(last,key)};
+  if(ORI){var ss=oStayTo(last);if(tt<=ss+1e-6)return {k:last,g:gl,kind:'after',fade:last._stop?(Math.abs(tt-ss)<1e-6?oStopFade():1):Math.max(0.05,1-(tt-last.t1)/O_FADE)};return {k:last,g:null,kind:'lost'}}   // an orientation's force stays until its month's stop, and fades with its boxes
   return tt<=last.t1+LINGER?{k:last,g:gl,kind:'after',fade:1-0.85*(tt-last.t1)/LINGER}:{k:last,g:null,kind:'lost'};   // it fades over the hold, then leaves the map
 }
 var stateAt=byDay?stateDaily:stateClock;
