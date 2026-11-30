@@ -226,7 +226,7 @@
         {
           "id": "sc-orientation",
           "kind": "orientation",
-          "title": "South Carolina, 1775 to Cowpens: an orientation",
+          "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
           "dates": "April 1775 to 17 January 1781",
           "amh": "American Military History, vol. 1, pp. 90-95 (map 10 on p. 91), from late 1778; the book does not cover the war in South Carolina before then",
           "playback": "sc-orientation",
@@ -268,7 +268,6 @@
           "id": "hist-340-sc",
           "gate": true,
           "title": "South Carolina: from the orientation to Guilford Courthouse",
-          "about": "Start with the orientation: who won where, and who held the towns and forts of South Carolina, from April 1775 to the morning of Cowpens. Its last frame leads on to Cowpens, and Cowpens to Guilford Courthouse, fought eight weeks later; each leads back. Greene's campaign between the two battles (the race to the Dan and the return) follows when it is built, and will then stand between them.",
           "order": [
             "sc-orientation",
             "cowpens",

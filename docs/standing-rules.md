@@ -61,6 +61,13 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-30 Orientations: month by month, busy months slower, one stop at the end | N | N | N | N | N | N | N | preset (orientation); player; check |
 | SR-31 Reconstructed maps follow the clock (dated lines) | N | N | N | A | N | A | A | player |
 | SR-36 A regional map under a battle in a chapter (option B) | N | N | N | N | N | A* | A* | player; exporter (format check) |
+| SR-37 Boundaries of the time on every zoomed-out map that crosses them | A* | A* | ? | N | N | A | A | reconstruction data; player draws `boundary` |
+| SR-38 One look for every town | A | A | A | A | A | A | A | player |
+| SR-39 Crowded symbols set out on a ring, with thin lines | N | N | N | N | N | N | N | player (orientations, hand-offs) |
+| SR-40 Units on one row fold into their higher unit until they move apart | A | A | A | A | A | A | A | player |
+| SR-41 A chapter's map starts where the one before ended (hand-off) | N | N | N | N | N | A | A | player; exporter |
+| SR-42 Far places pinned to the edges of the map | A | A | A | A | A | A | A | player |
+| SR-43 What came next: dated routes after the battle | N | N | N | N | N | N | A | player; settings `after` |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -467,6 +474,94 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   side ("Morgan's detachment" and "Tarleton's detachment"; "Greene's army" and "Cornwallis's army"), `opening_zoom_out` 4. 1a's terrain covers
   the same window at zoom 9. Measured on an emulated phone: 1a 30.8 s and 17 MB to the relief (main: 22.5 s, 12 MB); Cowpens 15.4 s, 10 MB.
 
+## SR-37 Boundaries of the time on every zoomed-out map that crosses them
+
+- **Decided:** 29 Nov 2026 (Morgan, on the South Carolina orientation: "The dotted line border should continue along the colonial borders of
+  the time" and "Colonial borders should be shown for all zoomed out battle maps the cover multiple colonies. Add this to the rules"; asked,
+  he chose one rule for every war: colonies, states and provinces).
+- **Rule:** a map zoomed out far enough to cross a boundary of the time (a colony, a state, a province, a country) draws that boundary as the
+  dash-dot line, dated by `from` and `to` (SR-31). Where a map of the time draws it, it is traced from that map; where it does not, or the line
+  was not yet run, it follows today's line (Natural Earth, S136), method `interpolated`, confidence `low` unless a source fixes the line
+  (Georgia's charter of 1732 makes the Savannah the line: medium).
+- **Scope:** every battle and orientation. **Built in:** the reconstruction's `boundary` features, drawn by the player on every map that
+  carries the reconstruction (the orientation, the campaign, and the regional map under Cowpens and Guilford Courthouse).
+- **Status:** the South Carolina chapter: done (layer `province-lines` of `sc-1775`, `pipeline/recon/province_lines_2026_11_29.py`: South
+  Carolina and Georgia along the Savannah, Tugaloo and Chattooga; North Carolina and South Carolina to the Georgia corner; Virginia and North
+  Carolina west of Fry and Jefferson's line). Trenton (New Jersey and Pennsylvania, the Delaware) and Gettysburg (Pennsylvania and Maryland):
+  A*, follow-up F-9. First Ypres (Belgium and France): ? ask Morgan whether its widest view needs the frontier.
+
+## SR-38 One look for every town
+
+- **Decided:** 29 Nov 2026 (Morgan asked why the towns were in different type and why some had circles; asked, he chose one style for every
+  town).
+- **Rule:** every town, village or courthouse on every map is a small round mark with its name in the one type the orientations use for
+  places (`.opl`). A town whose holder an orientation tracks keeps its holder's mark and colour; the others get the plain mark. Off the map, its
+  pointer uses the same type. The period capitals stay for regions, precincts, the sea and the like.
+- **Scope:** every map. **Built in:** player (`townMark`, `mapNames`, `farName`).
+- **Also 29 Nov 2026:** a place carries one name, not a second in brackets ("Charleston", not "Charleston (Charles Town)"; the other name
+  stays in the row's notes); Cowpens and Guilford Courthouse are named on the regional map.
+
+## SR-39 Crowded symbols set out on a ring, with thin lines
+
+- **Decided:** 29 Nov 2026 (Morgan: "At Charleston and other cities where there are a number of units in the same area, offset the unit
+  symbols and point to the location with a thin line"; "Units should be shown on top of, not behind town and city locations").
+- **Rule:** on an orientation, forces whose symbols would touch, or sit on a town or a clash, are set out on a ring round the spot, from above
+  left clockwise, each with a thin line and a dot at where it is. Forces are drawn over places and clashes.
+- **Scope:** every orientation and every hand-off (SR-41). **Built in:** player (`oriSpread`).
+
+## SR-40 Units on one row fold into their higher unit until they move apart
+
+- **Decided:** 29 Nov 2026 (Morgan, Guilford: "At approximately 1015 Greene's unit expands to a number of his smaller units all at once.
+  This should be done smoothly like other battles").
+- **Rule:** two or more units standing on, or setting out from, the same position row, within a symbol's width of one another, are drawn as
+  the higher unit they share, one symbol, until each moves away; each then comes out of it as it marches off.
+- **Scope:** every battle (nothing changes where no two units share a row). **Built in:** player (`stackFold`).
+
+## SR-41 A chapter's map starts where the one before ended (the hand-off)
+
+- **Decided:** 29 Nov 2026 (Morgan: Cowpens "should start zoomed out from the previous map showing Cowpens centered in the view"; the
+  campaign "Start with Cowpens in view ... Fade these units out. Fade in Greene and Cornwallis"; Guilford "Start the map from where the
+  previous one left off with Greene and Cornwallis symbols on the map and the appropriate zoom").
+- **Rule:** a map of a chapter opens at the place and zoom where the one before ended, showing the symbols it ended on (an exception to SR-02's
+  empty opening). Play holds them 2.5 s, fades them over 1.5 s, then this map's own symbols fade in over 2 s while the camera goes to its own
+  view. The exporter places the symbols where the named tracks of the playback before last stand, with those rows' sources.
+- **Scope:** every chapter. **Built in:** player (`handoff`); exporter (`resolve_handoff`); settings `handoff.*` (Cowpens from the
+  orientation, the campaign from Cowpens, Guilford Courthouse from the campaign). The campaign's regional terrain is read at tile zoom 9, as
+  the orientation's, so the close view at Cowpens is sharp.
+
+## SR-42 Far places pinned to the edges of the map
+
+- **Decided:** 29 Nov 2026 (Morgan: "The floating text and arrows showing the name, distance and direction of nearby towns move as the map
+  moves. Can they be fixed at the edges of the map so they don't distract the viewer").
+- **Rule:** a place off the map shows at the edge with an arrow and its distance, both taken from the battle's own centre (`view.origin`), so
+  the pointer stays put while the map pans; zooming or resizing keeps it at the edge. Right of the clock's box it sits at the bottom edge.
+- **Scope:** every map. **Built in:** player (`farName`).
+
+## SR-43 What came next: dated routes after the battle
+
+- **Decided:** 29 Nov 2026 (Morgan, Guilford: "At the 1605 continue to show Greene's route of retreat going off the map. Zoom out to Speedwell
+  Iron Works ... And show Cornwallis retreating back towards Wilmington"; asked, he chose a dated arrow for Cornwallis, who held the field
+  until 18 March).
+- **Rule:** from a set moment near the end, a battle can draw the moves that followed it as dashed, dated routes in the side's colour, growing
+  over a few seconds, with the camera widening to show them. Each route carries its basis and sources; a road not traced is a straight line,
+  `inferred` and `low`.
+- **Built in:** player; settings `after.*` (Guilford Courthouse: Greene to the iron works on Troublesome Creek, S140; Cornwallis by Bell's
+  Mill and Cross Creek to Wilmington, 18 Mar to 7 Apr, S183, S184). The iron works (Speedwell) are on Troublesome Creek; Greene's road
+  crossed Reedy Fork about three miles from the field.
+
+## Changes of 29 Nov 2026 to earlier rules
+
+- **SR-28 (the key):** no shape words ("American", not "American (circle)"); the "Small: who holds a place" row and the held-town flag rows
+  are gone from the key; the marks and flags stay on the map (Morgan).
+- **SR-32 (forces on the move):** a force between two places on record waits at the first (drawn as its last position on record) and sets out
+  in time to arrive at the second at 25 km a day (`orientation.march_km_day`), instead of creeping across the whole gap (Morgan: "Unit
+  movements should be smoother"; Lincoln's line of May 1779, which crossed a month, no longer lingers). A force on the map for a day or two
+  plays a day at a time too (0.3 s a day), so it no longer flashes past (Morgan: "In November and December 1780 ... units flash very quickly").
+- **SR-35 (the course page):** the chapter's heading no longer says "Chapter" and its introduction is gone; the orientation is titled
+  "South Carolina, 1775 to the Battle of Cowpens January 1781" on the page, the map and the back button.
+- **Guilford (zoom):** Greene's camp is left out of the Follow frame until 10:45 (`follow.wait`), so the morning fights near New Garden are
+  framed at about 500 yards to the inch (Morgan: "approximately 500 yards per inch instead of 1000 yards").
+
 ## Orientations: which rules reach them (carry-forward check of 25 Nov 2026)
 
 Checked at the start of Session 1 of `claude/sc-orientation-prompt.md`, and shown to Morgan before his answers.
@@ -678,6 +773,7 @@ Model per the project rules in brackets. Each is a separate session or pull requ
 - **F-6 (Opus; conflicting sources):** re-read every battle's Hypotheses rows against SR-19; Gettysburg C03, C13 and Trenton TC14, TC15 first.
 - **F-7 (Sonnet or Opus; needs sources):** routes for First Ypres's moves (Routes sheet, `playback` yes), so its routes-taken layer draws something (SR-16).
 - **F-8 (Opus; changes the shared rules; asked 24 Nov, session C, Morgan: scale it with the battle):** make the arrow lead time scale with the battle like the reach (SR-07) by a preset. Today Gettysburg and Trenton use the player's default of 45 minutes, First Ypres 3 days (default), Manila 30 minutes, Cowpens 3 minutes, Luzon 1899 4 days; the three explicit values have no reason written. Propose values to Morgan before building; the check should then compare the lead with the preset.
+- **F-9 (Sonnet for the data, Opus to fit; SR-37):** boundaries of the time on Trenton (New Jersey and Pennsylvania along the Delaware) and Gettysburg (Pennsylvania and Maryland, the Mason-Dixon line); ask Morgan about First Ypres.
 - **Answered, 24 Nov (session C): Gettysburg's `zoom.min_factor` 0.96 against the tactical 0.9: align.** Done.
 - **Ask Morgan (asked again 24 Nov, session C; Morgan: decide later):** the main map chosen for Trenton (Faden 1777), First Ypres (the sketch of the day) and Luzon (Siebert 1899) on 24 Nov (session B); to change one, move the `hidden` row to the other base.
 - **Open, decide later (asked again 24 Nov, session C; Morgan: keep deferred):** satellite view for First Ypres, Manila and Luzon. Needs a non-US imagery source and a rights check; the three battles stay recorded as without it.

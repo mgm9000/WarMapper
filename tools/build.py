@@ -154,7 +154,7 @@ def render_slot(slot, titles):
 def render_chapter(ch, e, titles):
     """A chapter: an ordered group of the section's playbacks (orientation, battle, campaign, battle)."""
     own = {x['id']: x for x in e['playbacks']}
-    out = ['<section class="chapter" id="chapter-%s"><p class="kind">Chapter</p><h4 class="ct">%s</h4>' % (esc(ch['id']), esc(ch['title']))]
+    out = ['<section class="chapter" id="chapter-%s"><h4 class="ct">%s</h4>' % (esc(ch['id']), esc(ch['title']))]
     if ch.get('about'):
         out.append('<p class="ca">%s</p>' % esc(ch['about']))
     out.append('<ol class="chain">' + ''.join('<li>%s</li>' % render_slot(own[k], titles) for k in ch['order']) + '</ol></section>')

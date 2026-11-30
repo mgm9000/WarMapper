@@ -137,7 +137,7 @@ sc-orientation,Hillsborough,,36.07352,-79.09563,,0,town,recon,yes,sc-1775
 sc-orientation,Halifax,,36.32876,-77.58817,,0,town,recon,yes,sc-1775
 sc-orientation,Cross Creek,Fayetteville,35.05313,-78.8799,,1,town,recon,yes,sc-1775
 sc-orientation,Wilmington,,34.23565,-77.95028,,0,town,recon,yes,sc-1775
-sc-orientation,Guilford Court House,,36.135127,-79.834392,,0,town,recon,,sc-1775
+sc-orientation,Guilford Courthouse,,36.135127,-79.834392,,0,town,recon,,sc-1775
 sc-orientation,Yadkin River,,35.73827,-80.42093,52,0,water,recon,,sc-1775
 sc-orientation,Dan River,,36.55916,-79.40244,20,0,water,recon,,sc-1775
 sc-orientation,Cape Fear River,,34.75536,-78.7846,58,0,water,recon,,sc-1775
@@ -153,3 +153,4 @@ sc-orientation,Banister River,,36.9101,-78.92637,80,2,water,recon,,sc-1775
 sc-orientation,Nottoway River,,36.85381,-77.49207,-13,1,water,recon,,sc-1775
 sc-orientation,Appomattox River,,37.38379,-77.66549,50,1,water,recon,,sc-1775
 sc-orientation,Great Wagon Road,,37.16706,-79.66256,-33,1,road,recon,,sc-1775
+sc-orientation,Cowpens,Hannah's Cowpens,35.1345,-81.8135,,0,town,recon,,sc-1775
