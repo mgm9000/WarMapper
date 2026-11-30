@@ -210,9 +210,12 @@ var PACE_D=ORI&&byDay?+(OR.march_km_day||25):0;
 /* march_px_second (30 Nov 2026, the Punic Wars; Morgan: keep the glide he approved at each map's own scale): the pace in screen pixels a second
    at the playback's own view (its extent across the map's width), turned once into km a second, so the clock does not change speed with the zoom */
 var O_KPP=(function(){var el=document.getElementById('map'),w=Math.max(320,(el&&el.clientWidth)||1000);return Math.abs(B.ext[2]-B.ext[0])/w/1000})();
-if(OR.march_px_second){OR.march_km_second=+OR.march_px_second*O_KPP;if(OR.voyage_px_second)OR.voyage_km_second=+OR.voyage_px_second*O_KPP}
+if(OR.march_px_second){OR.march_km_second=+OR.march_px_second*O_KPP;if(OR.voyage_px_second)OR.voyage_km_second=+OR.voyage_px_second*O_KPP}   // a first guess, until the map can say
+var O_PXD=0;function oPxFix(){if(!OR.march_px_second||O_PXD||!mv||!mv.map)return;O_PXD=1;   // the playback's own view as the camera frames it: its pixels to the metre
+  var c=preset?cameraOf(preset):mv.cameraFor(EXT,{t:48,b:22,l:14,r:14}),lat=Array.isArray(c.center)?c.center[1]:c.center.lat,ppm=512*Math.pow(2,c.zoom)/(40075016.686*Math.cos(lat*Math.PI/180));
+  O_MK=+OR.march_px_second/ppm/1000;O_VK=(+OR.voyage_px_second||2*OR.march_px_second)/ppm/1000}
 var O_MK=+(OR.march_km_second||0),O_VK=+(OR.voyage_km_second||0)||O_MK*2,O_RAMP=Math.max(0.05,+(OR.march_ramp_seconds||0.6)),O_ST=+(OR.stand_seconds||0),O_FS=OR.force_fade_seconds!=null?+OR.force_fade_seconds:0.8,O_SD=[];
-function oPace(v){var best=1e9;if(!O_MK)return best;   // the fastest the clock may run at v, in days a second
+function oPace(v){oPxFix();var best=1e9;if(!O_MK)return best;   // the fastest the clock may run at v, in days a second
   B.tracks.forEach(function(tr){var S=smoothOf(tr);if(!S)return;var kn=S.kn,n=kn.length;if(v<=kn[0][0]||v>=kn[n-1][0])return;var i=0;while(i+2<n&&v>kn[i+1][0])i++;
     var h=kn[i+1][0]-kn[i][0],u=(v-kn[i][0])/h,p0=kn[i][1],p1=kn[i+1][1],m0=S.m[i]*h,m1=S.m[i+1]*h;if(p1-p0<1)return;
     var sp=Math.abs((6*u*u-6*u)*(p0-p1)+(3*u*u-4*u+1)*m0+(3*u*u-2*u)*m1)/h/1000,ac=Math.abs((12*u-6)*(p0-p1)+(6*u-4)*m0+(6*u-2)*m1)/(h*h)/1000,cap=S.vy[i]?O_VK:O_MK;   // km a day, km a day a day
@@ -465,6 +468,7 @@ function oriPanel(){
     B.events.forEach(function(e){var y=oYM(e.t)[0];if(y!==yy){if(yy!==null)h+='</ul>';h+='<div class="eyebrow oyr">'+WM.yr(y)+'</div><ul class="evl">';yy=y}h+=oEvItem(e,ev&&ev.id===e.id)});h+='</ul></details>'}
   var yl=SUMS.filter(function(x){return x.kind==='year'});
   if(yl.length){h+='<details class="evs sums"'+(sumsOpen?' open':'')+'><summary>Year by year: summaries</summary><ul class="evl">';yl.forEach(function(x){h+='<li><button data-ory="'+esc(String(WM.ymd(WM.dpart(x.from))[0]))+'"><span class="tm">'+esc(WM.yr(WM.ymd(WM.dpart(x.from))[0]))+'</span><span>'+esc(x.title)+'</span></button></li>'});h+='</ul></details>'}
+  h+=altHtml();
   var dg=OC.some(function(c){return c.raw.disputed});
   return h+'<p class="meta" style="margin-top:14px">Tap a symbol on the map for its result, its sources and how sure it is.'+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
 function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
@@ -547,17 +551,25 @@ function worldOf(b){return b.own?'own:'+b.map:(b.rg&&WORLDS['terrain:'+b.rg.id])
 
 /* ---------- state ---------- */
 var base=bases[0],landing=true,t=T0,sel=null,follow=!!P.follow,names=true,unitsOn=true,foldOn=true,sNow=0.1,preset=null,goal=null,S,mv,clk;
-/* Disputed ground (30 Nov 2026, the Punic Wars): raw.alternatives, from the Hypotheses rows that carry readings to draw. The adopted reading is the
-   track or the clash; the others are drawn thin, dashed and lighter (routes) or as hollow rings (sites), each named, in the side's colour or the
-   map's ink; Map options > Disputed ground turns them off. They show while their from/to cover the clock (all the time if not set). */
+/* Disputed ground (30 Nov 2026, the Punic Wars; Morgan, the same afternoon: "Do not draw alternate routes on the map. Reference alternate routes
+   on the table. Can use small cross on map like in other instances to represent other options"). raw.alternatives comes from the Hypotheses rows
+   that carry other readings. The adopted reading is the track or clash itself. The map draws no line for another reading: each other option is a
+   small dagger (†, as on a disputed clash) at its key point (a site's place; a route's marked point, else its middle), named; the side pane lists
+   every reading in a table, with its sources. Map options > Disputed ground turns the daggers off. They show while from/to cover the clock. */
 var ALTS=raw.alternatives||[],altOn=true;try{if(localStorage.getItem('wm.'+B.id+'.alt')==='0')altOn=false}catch(_){ }
-function altSvg(){if(!ALTS.length||!altOn||landing||base.own)return '';var h='<g class="alts" style="pointer-events:none" opacity=".6">',z=mv.size();
-  ALTS.forEach(function(a){if(a.from&&t<B.time(a.from)-1e-6)return;if(a.to&&t>B.time(a.to)+1e-6)return;var col=a.side?look({side:a.side}).col:'var(--u-ink)';
-    (a.readings||[]).forEach(function(r){var pts=(r.at||[]).map(function(q){var p=S(B.fromLL(q));return p});if(!pts.length)return;var lab=r.label||'',lp;
-      if(a.kind==='site'||pts.length===1){var q=pts[0];h+='<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="7" fill="none" stroke="var(--u-halo)" stroke-width="3.4"/><circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="7" fill="none" style="stroke:'+col+'" stroke-width="1.5" stroke-dasharray="3 2.5"/>';lp=[q[0]+10,q[1]+4]}
-      else{var d=pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join('');h+='<path d="'+d+'" fill="none" stroke="var(--u-halo)" stroke-width="3.4" stroke-linecap="round"/><path d="'+d+'" fill="none" style="stroke:'+col+'" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"/>';var m=pts[pts.length>>1];lp=[m[0]+6,m[1]-6]}
-      if(lab&&lp[0]>0&&lp[1]>0&&lp[0]<z.w&&lp[1]<z.h)h+='<text class="lm" x="'+f1(lp[0])+'" y="'+f1(lp[1])+'">'+esc(lab)+'</text>'})});
+function altNow(a){return !(a.from&&t<B.time(a.from)-1e-6)&&!(a.to&&t>B.time(a.to)+1e-6)}
+function altSvg(){if(!ALTS.length||!altOn||landing||base.own)return '';var h='<g class="alts" style="pointer-events:none">',z=mv.size();
+  ALTS.forEach(function(a){if(!altNow(a))return;(a.readings||[]).forEach(function(r){var k=r.mark||(r.at&&r.at.length?r.at[r.at.length>>1]:null);if(!k)return;
+    var q=S(B.fromLL(k));if(q[0]<-20||q[1]<-20||q[0]>z.w+20||q[1]>z.h+20)return;
+    h+='<text class="altx" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+5)+'" style="font:700 15px Georgia,serif;fill:var(--u-ink);paint-order:stroke;stroke:var(--u-halo);stroke-width:3px">†</text>';
+    if(r.label)h+='<text class="lm" x="'+f1(q[0]+8)+'" y="'+f1(q[1]+4)+'" opacity=".85">'+esc(r.label)+'</text>'})});
   return h+'</g>'}
+function altHtml(){if(!ALTS.length)return '';var h='<details class="evs"><summary>Disputed ground: other readings</summary>';
+  ALTS.forEach(function(a){h+='<h3 style="margin:10px 0 4px">'+esc(a.question||a.id)+'</h3><table class="alt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Reading</th><th style="text-align:left">On the map</th></tr>';
+    if(a.adopted)h+='<tr><td>'+esc(a.adopted)+'</td><td>Drawn (adopted)</td></tr>';
+    (a.readings||[]).forEach(function(r){h+='<tr><td>'+esc(r.label||'Another reading')+'</td><td>'+(r.mark||(r.at&&r.at.length)?'† only':'Not on the map')+'</td></tr>'});
+    h+='</table>'+(a.sources&&a.sources.length?'<p class="meta">Sources: '+a.sources.map(function(id){var x=B.sources[id];return esc(x?(x.author?x.author.split(',')[0]+', ':'')+x.title:id)}).join('; ')+'.</p>':'')});
+  return h+'</details>'}
 var placeNames=true,lineNames=true,narrOn=false,symbols='standard',seenFrom='',opac=1,info=false,stepI=0,wheelAcc=0;   // the Layers menu's choices, the map-details view, the time step
 function gkey(){return base.own?base.map:'g'}
 function geo(k,key){return key==='g'?k.g:((k.on&&k.on[key])||null)}
@@ -1780,6 +1792,7 @@ function renderPanel(sc){
     if(landing) h+='<p class="meta start">Press play to begin. The units come onto the map as the battle starts.</p>';
     if(B.events.length){h+='<details class="evs"'+(evOpen?' open':'')+'><summary>Key events: jump to one</summary><ul class="evl">';
       B.events.forEach(function(e){h+='<li><button data-ev="'+esc(e.id)+'"'+(ev&&ev.id===e.id?' class="cur"':'')+'><span class="tm">'+esc(whenText(e.t))+'</span><span>'+esc(e.full)+'</span></button></li>'});h+='</ul></details>'}
+    h+=altHtml();
     if(SUMS.some(function(x){return x.kind==='day'})){h+='<details class="evs sums"'+(sumsOpen?' open':'')+'><summary>Day by day: summaries</summary><ul class="evl">';
       SUMS.forEach(function(x){if(x.kind!=='day')return;var bb=dayEndOf(x.from);h+='<li><button data-day="'+bb+'"><span class="tm">'+esc(shortDay(x.from))+'</span><span>'+esc(x.title)+'</span></button></li>'});h+='</ul></details>'}
     /* Unit movement details: one drop-down holding a drop-down for each side (or nation), then the units not placed and those no longer followed */
@@ -1858,7 +1871,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   // Map options
   if(MOD||bases.some(function(b){return b.sat})||HS) L+='<div class="grp"><div class="gh">Today\'s map</div>'+((MOD||bases.some(function(b){return b.sat}))?ck('cMute','Muted colours',muteOn):'')+(HS?ck('cHill','Terrain shading',hsOn):'')+'</div>';
   L+='<div class="grp"><div class="gh">Names on the map</div>'+ck('cPlaces','Place names',true)+ck('cLines','Road and stream names',true)+(NMS?seg('Place names',[sb('pn-ancient','Ancient',nmMode==='ancient'),sb('pn-modern','Modern',nmMode==='modern'),sb('pn-both','Both',nmMode==='both')])+'<p class="gn">Ancient: the name of the time, as on the clock&rsquo;s date. Modern: today&rsquo;s. Both: the ancient name, today&rsquo;s beneath it when zoomed in.</p>':'')+'</div>';
-  if(ALTS.length) L+='<div class="grp"><div class="gh">Disputed ground</div>'+ck('cAlt','Other proposed readings',altOn)+'<p class="gn">Thin dashed lines and hollow rings: routes and sites other writers propose. The side pane lists each with its sources.</p></div>';
+  if(ALTS.length) L+='<div class="grp"><div class="gh">Disputed ground</div>'+ck('cAlt','Other proposed readings (†)',altOn)+'<p class="gn">A dagger (†) marks a route or site other writers propose; no line is drawn for it. The side pane lists every reading with its sources.</p></div>';
   if(bases.some(function(b){return !b.current&&!b.own&&!b.sat})) L+='<div class="grp" id="gOpac"><div class="gh"><span>Period map</span><span id="opv">100%</span></div><input type="range" id="opac" min="0" max="100" step="5" value="100" aria-label="How strongly the period map is drawn"><p class="gn">Turn it down to see today&rsquo;s map through the period map.</p></div>';
   L+='<div class="grp"><button class="lnk" id="bLink">Copy a link to this view</button><span class="ok" id="linkok" hidden>Copied</span></div>';
   $('layers').innerHTML=L;
@@ -2120,7 +2133,7 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
 api.stops=function(m){return stopsFor(m)};
-if(ORI) api.orientation={stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
+if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
 global.__wm=api; return api;
 };

@@ -11,7 +11,7 @@ For each force it prints: seconds on the map; seconds at full strength (opacity 
 and its fastest speed (px a second, over a third of a second); the same for the place it stands for (the symbol without its step aside on
 a ring); and how often its name changed sides. It fails (exit 1) if a force that is on the map is at full strength for less than
 --least-seconds (2), or if a force's place moves faster than the playback's own pace (orientation.march_km_second, or voyage_km_second for
-a force with a route by sea) by more than a fifth. A playback with no pace set is only reported.
+a force with a route by sea; since 30 Nov 2026 march_px_second, as the page turns it into km at its own view) by more than a fifth. A playback with no pace set is only reported.
 
 The speeds are for a 1440 x 900 window on the view in --view (South Carolina and its coast); the pace itself is set in km of ground a
 second, so it is the same share of the screen at every size. Headless Chrome draws about 10 frames a second, so speeds between two frames
@@ -41,8 +41,8 @@ def record(pb, start, end, view, limit):
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(url); pg.wait_for_function('window.__wm&&window.__wm.orientation&&window.__wm.mv.map.loaded()', timeout=90000); pg.wait_for_timeout(3000)
         end_t = pg.evaluate('(d)=>window.__wm.battle.time(d)', end)
-        info = pg.evaluate('''()=>{var w=window.__wm,p=w.mv.map.project.bind(w.mv.map),c=w.mv.map.getCenter(),a=p([c.lng,c.lat]),b=p([c.lng+0.1,c.lat]);
-          return {px_km:Math.hypot(b.x-a.x,b.y-a.y)/(0.1*111.32*Math.cos(c.lat*Math.PI/180))}}''')
+        info = pg.evaluate('''()=>{var w=window.__wm,p=w.mv.map.project.bind(w.mv.map),c=w.mv.map.getCenter(),a=p([c.lng,c.lat]),b=p([c.lng+0.1,c.lat]),pc=w.orientation.pace?w.orientation.pace():null;
+          return {px_km:Math.hypot(b.x-a.x,b.y-a.y)/(0.1*111.32*Math.cos(c.lat*Math.PI/180)),pace:pc}}''')
         pg.evaluate('''()=>{window.__F=[];window.__wmProbe=function(f){f.w=performance.now();window.__F.push(f)}}''')
         pg.click('#play'); t0 = time.time()
         while True:
@@ -75,6 +75,8 @@ def main(argv):
     by_sea = {t['id'] for t in battle['tracks'] if any(s.get('via_basis') == 'voyage' for s in t['steps'])}
     frames, info, errs = record(a.playback, a.start, end, a.view, a.limit)
     if a.json: json.dump({'frames': frames, 'info': info}, open(a.json, 'w'))
+    if ori.get('march_px_second') and (info.get('pace') or {}).get('march'):   # since 30 Nov 2026 the pace is set on the screen: the page says what it came to in km
+        march, voyage = info['pace']['march'], info['pace']['voyage']
     if not frames: print('nothing was drawn'); return 1
     w0 = frames[0]['w']; by = collections.defaultdict(list)
     for f in frames:

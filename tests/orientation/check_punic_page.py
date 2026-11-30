@@ -37,7 +37,10 @@ def main(argv):
             for want in ('summer 256 BCE', '256 BCE'):
                 if want not in txt: bad.append('%s: %r not in the page (an event dated at its precision)' % (name, want))
             ov = lambda: pg.inner_html('#ov')
-            if 'class="alts"' not in ov(): bad.append('%s: no other readings drawn' % name)
+            if 'class="alts"' not in ov() or '†' not in ov(): bad.append('%s: no dagger for the other readings' % name)
+            g = re.search(r'class="alts"[^>]*>(.*?)</g>', ov(), re.S)
+            if g and '<path' in g.group(1): bad.append('%s: a line drawn for another reading (Morgan: daggers only)' % name)
+            if 'Disputed ground: other readings' not in pg.inner_text('body'): bad.append('%s: the other readings are not listed in the pane' % name)
             pg.evaluate("__wm.mv.map.jumpTo({center:[14.2,38.0],zoom:7.2})"); pg.wait_for_timeout(1200)
             seen = {}
             for mode in ('ancient', 'modern', 'both'):
