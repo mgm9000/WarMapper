@@ -53,7 +53,7 @@ def load():
         for ws in wb.worksheets:
             it = ws.iter_rows(values_only=True); head = next(it, None)
             if not head: continue
-            rows = [dict(zip(head, r)) for r in it if r and r[0] not in (None, '')]
+            rows = [bf.shift_tree(dict(zip(head, r))) for r in it if r and r[0] not in (None, '')]   # BCE dates carried shifted (pipeline/battlefile.py, BCE_SHIFT)   # BCE dates carried shifted (pipeline/battlefile.py, BCE_SHIFT)
             for r in rows: whose[id(r)] = name
             out.setdefault(ws.title, []).extend(rows)
     first = next(iter(layout.values()), [])
@@ -297,7 +297,7 @@ def reconstructions(name, W, shared=()):
                       [q for q in (bf.pack(ring) for ring in at) if whole(q, 1)])
             feats.append({'id': p['id'], 'layer': lay, 'kind': p['kind'], 'shape': shape, 'at': packed,
                           'name': p.get('name'), 'desc': p.get('desc'), 'class': p.get('class'), 'width_m': p.get('width_m'), 'min_px': p.get('min_px'), 'number': p.get('number'), 'side': p.get('side'), 'part': p.get('part'), 'file': p.get('file'), 'from_zoom': p.get('from_zoom'), 'files': p.get('files'), 'under': p.get('under'),
-                          'from': bf.iso(p.get('from')), 'to': bf.iso(p.get('to')), 'source': p.get('source_id'), 'method': p.get('method'), 'confidence': p.get('confidence'),
+                          'from': bf.iso(bf.shift(p.get('from'))), 'to': bf.iso(bf.shift(p.get('to'))), 'side_colour': p.get('side_colour'), 'approximate': p.get('approximate'), 'source': p.get('source_id'), 'method': p.get('method'), 'confidence': p.get('confidence'),
                           'precision_m': p.get('precision_m'), 'basis': p.get('basis'), 'review': p.get('review')})
         for l in layers: l['features'] = sum(1 for f in feats if f['layer'] == l['id'])
         out.append({'id': rid, 'title': r['title'], 'label': text(r.get('label')), 'about': text(r.get('about')), 'note': text(r.get('notes')), 'credit': text(r.get('credit')), 'style': text(r.get('style')),
@@ -414,7 +414,7 @@ def orientation(pb, W):
                 'confidence': text(h.get('confidence')), 'sources': bf.ids(h.get('source_ids')), 'notes': text(h.get('notes')), 'review': text(h.get('review_status'))}
                for h in changes.get(r['cplace_id'], [])]
         ctl.sort(key=lambda h: h['from'] or '')
-        places.append({'id': r['cplace_id'], 'name': r['name'], 'kind': text(r.get('kind')), 'at': bf.ll(r['lat'], r['lon']), 'location': located(r),
+        places.append({'id': r['cplace_id'], 'name': r['name'], 'place': text(r.get('place_id')), 'kind': text(r.get('kind')), 'at': bf.ll(r['lat'], r['lon']), 'location': located(r),
                        'sources': bf.ids(r.get('source_ids')), 'notes': text(r.get('notes')), 'control': ctl})
     return clashes, places
 
@@ -452,9 +452,28 @@ def export(pb, W):
                 'activity': text(p['activity']), 'place': text(p['place_description']), 'quote': text(p['source_wording']), 'method': text(p['position_method']),
                 'confidence': text(p['overall_confidence']), 'time_basis': text(p['time_basis']), 'location': loc, 'sources': bf.ids(p['source_ids']), 'notes': text(p['notes']),
                 'review': text(p['review_status']), 'battle': text(p['battle_id']), 'shared': True if p['unit_id'] != tr['unit_id'] else None,
+                'precision': text(p.get('date_precision')), 'season': text(p.get('season')),   # how closely the sources date it (30 Nov 2026): day, month, season, year
                 'callout': text(p.get('callout'))}   # one sentence for a bubble on the symbol at a stop (27 Nov 2026; Positions column callout, optional)
 
     S = resolve(mine(W['Playback settings']), W, {'time_unit': pb['time_unit'], 'extent': [float(pb[k]) for k in ('west', 'south', 'east', 'north')]})
+    # the phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. Its phases are the Phases rows
+    # of its battles, in the order of column n; each is an hour of the playback's own clock from time_zero, which is only how the player counts
+    # (never shown). A Positions or Events row names its phase (phase_from, phase_to); its own times stay blank in the record.
+    phases = []
+    if S.get('clock') == 'phase':
+        rows = sorted([r for r in W.get('Phases', []) if text(r.get('battle_id')) in bf.ids(pb.get('record_battles'))], key=lambda r: (num(r.get('n')) or 0, r['phase_id']))
+        z0 = bf.stamp(when(pb['time_zero']))
+        nominal = lambda i: (z0 + dt.timedelta(minutes=60 * i)).isoformat()[:16]
+        for i, r in enumerate(rows):
+            phases.append({'n': i + 1, 'id': r['phase_id'], 'title': r['label'], 'text': text(r.get('text')), 'basis': text(r.get('basis')), 'sources': bf.ids(r.get('source_ids')),
+                           'from': nominal(i), 'to': nominal(i + 1)})
+        at = {x['id']: x for x in phases}
+        P = {k: dict(v) for k, v in P.items()}
+        for p in P.values():
+            if text(p.get('phase_from')):
+                a = at[text(p['phase_from'])]; b = at[text(p.get('phase_to')) or a['id']]
+                p['show_from'], p['show_to'] = a['from'], b['to']
+        S.pop('clock')
     own_rc = {r['recon_id'] for r in W.get('Reconstructions', []) if r.get('playback_id') == name}
     shared_rc = [x['recon'] for x in S.get('bases') or [] if x and x.get('recon') and x['recon'] not in own_rc]   # a regional map another playback owns
     lines = None; ori = S.get('style') == 'orientation'
@@ -470,7 +489,7 @@ def export(pb, W):
     def arrive(tr, steps):
         first = steps[0]
         if not first['at'] or first['show'][0] <= T0 or first.get('virtual'): return
-        day = dt.date.fromisoformat(first['show'][0][:10]) - dt.timedelta(days=int(ARR.get('lead', 1)))
+        day = bf.stamp(first['show'][0][:10]).date() - dt.timedelta(days=int(ARR.get('lead', 1)))
         at = day.isoformat()
         if at < T0: return
         pid = parent_of(tr['unit_id'], at); par = placed.get(pid)
@@ -499,7 +518,7 @@ def export(pb, W):
             steps.insert(0, v)
         steps.sort(key=lambda s: (not s.get('virtual'), s['show'][0], s['show'][1]))   # a stand-in start comes first, whatever the rows after it say
         if steps and steps[0].get('virtual') and len(steps) > 1 and not blank(tr.get('start_move_minutes')):   # it takes this long to reach its first row (a crossing)
-            t1 = (dt.datetime.fromisoformat(steps[0]['show'][0]) + dt.timedelta(minutes=int(tr['start_move_minutes']))).isoformat()[:16]
+            t1 = (bf.stamp(steps[0]['show'][0]) + dt.timedelta(minutes=int(tr['start_move_minutes']))).isoformat()[:16]
             b = steps[1]
             if b['show'][0] < t1: b['show'] = [t1, max(t1, b['show'][1])]
         if ARR and blank(tr.get('starts_from_row')) and blank(tr.get('part_of_track')) and not text(tr.get('off_map')): arrive(tr, steps)
@@ -511,7 +530,8 @@ def export(pb, W):
                 b['via'] = along(lines, bf.ids(r['along_recon']), centre(a['at']), centre(b['at']), r['route_id']); b['via_basis'] = 'road'
             elif r and a['at'] and b['at']:
                 b['via'] = way(r)                                                   # the record gives the route between the two rows
-                if text(r.get('kind')) == 'voyage': b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026)
+                if text(r.get('kind')) in ('voyage', 'sea'): b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026); sea: a lane near the coast, checked against the land (30 Nov 2026)
+                if text(r.get('kind')) in ('sea', 'land') or yes(r.get('crossing')): b['route_kind'] = 'crossing' if yes(r.get('crossing')) else text(r['kind'])   # for the sea-and-land check
                 if text(r.get('kind')) == 'escape': b['leaving'] = True   # Follow lets a unit getting away go off the screen
             elif ((a.get('virtual') and not b.get('shared')) or (a.get('shared') and not b.get('shared'))) and not blank(tr.get('start_route')) and b['at']:   # from the stand-in start, or from the last row it shares   # one route, or several in order ("RT01; RT02"); the points cap the last
                 names = bf.ids(tr['start_route']); via = []
@@ -556,7 +576,9 @@ def export(pb, W):
     for e in W['Events']:
         if e['campaign_id'] != camp or str(e.get('timeline') or 'name').lower() == 'off': continue
         if battles_of and text(e['battle_id']) and text(e['battle_id']) not in battles_of: continue      # a campaign can hold several playbacks: each takes the events of its own battles
-        events.append({'id': e['event_id'], 'start': when(e['time_earliest']), 'end': when(e['time_latest']), 'at': when(e.get('playback_at')) or when(e['time_earliest']), 'name': e['name'],
+        ph_at = (phases and text(e.get('phase_from')) and [x['from'] for x in phases if x['id'] == text(e['phase_from'])] or [None])[0]   # the phase clock: an event comes at its phase
+        events.append({'id': e['event_id'], 'start': when(e['time_earliest']), 'end': when(e['time_latest']), 'at': ph_at or when(e.get('playback_at')) or when(e['time_earliest']), 'name': e['name'],
+                       'precision': text(e.get('date_precision')), 'season': text(e.get('season')),
                        'label': text(e.get('playback_label')), 'text': text(e.get('playback_text')) or e['summary'], 'quiet': True if str(e.get('timeline')).lower() == 'dot' else None,
                        'steps': [s for s in bf.ids(e['pos_ids']) if s in used], 'sources': bf.ids(e['source_ids']), 'battle': text(e['battle_id'])})
     events.sort(key=lambda e: e['at'])
@@ -566,7 +588,7 @@ def export(pb, W):
     summaries.sort(key=lambda x: (x['from'], x['kind']))
     labels = [{'text': l['text'], 'alt': text(l.get('other_name')), 'at': bf.ll(l['lat'], l['lon']), 'angle': num(l['angle']) if not blank(l.get('angle')) else None,
                'level': num(l['level']) if not blank(l.get('level')) else None, 'kind': l['kind'], 'show': text(l.get('show')), 'approximate': True if yes(l.get('approximate')) else None,
-               'recon': text(l.get('recon'))}
+               'recon': text(l.get('recon')), 'place': text(l.get('place_id'))}
               for l in [l for l in W['Labels'] if l.get('playback_id') != name and text(l.get('recon')) in shared_rc] + mine(W['Labels'])]   # a regional map's names come with it (27 Nov 2026)
     maps = {}
     for m in mine(W['Maps']):
@@ -594,7 +616,8 @@ def export(pb, W):
               'record': {'workbook': os.path.splitext(os.path.basename(WORKBOOK))[0], 'campaign': camp, 'battles': bf.ids(pb.get('record_battles'))},
               'time': {'unit': pb['time_unit'], 'zero': when(pb['time_zero']), 'start': when(pb['time_start']), 'end': when(pb['time_end']),
                        'focus': [when(pb['focus_start']), when(pb['focus_end'])] if not blank(pb.get('focus_start')) else None,
-                       'calendar': {'first': when(pb['calendar_first']), 'numbered': yes(pb['days_numbered']), 'days': num(pb.get('calendar_days'))}},
+                       'calendar': {'first': when(pb['calendar_first']), 'numbered': yes(pb['days_numbered']), 'days': num(pb.get('calendar_days')), 'note': text(pb.get('calendar_note'))},
+                       'phases': phases or None},
               'view': {'origin': bf.ll(pb['origin_lat'], pb['origin_lon']), 'extent': [float(pb[k]) for k in ('west', 'south', 'east', 'north')], 'presets': presets},
               'opening': {'label': text(pb.get('opening_label')), 'text': text(pb.get('opening_text'))}, 'playback': S,
               'sides': sides, 'nations': [{k: n[k] for k in ('name', 'short', 'code', 'colour', 'dark', 'paper')} for n in mine(W.get('Nations', []))],
@@ -607,6 +630,10 @@ def export(pb, W):
     if lk: battle['links'] = lk
     rc = reconstructions(name, W, shared_rc)
     if rc: battle['reconstructions'] = rc
+    nm = place_names(battle, W, S)
+    if nm: battle['names'] = nm
+    alt = alternatives(name, W)
+    if alt: battle['alternatives'] = alt
     catalogue = {s['source_id']: {'title': s['title'], 'author': text(s.get('author')), 'date': str(s['date']) if not blank(s.get('date')) else None, 'citation': text(s['citation']),
                                   'type': text(s['type']), 'url': text(s['url']), 'rights': text(s.get('rights'))} for s in W['Sources']}
     battle['sources'] = bf.used_sources(bf.clean(battle), catalogue, [base['source']] if base.get('source') in catalogue else [])
@@ -614,10 +641,45 @@ def export(pb, W):
     return battle
 
 
+def place_names(battle, W, S):
+    """The place-names index for this playback (30 Nov 2026, the Punic Wars): the Gazetteer and Name forms rows (Sources and notes.xlsx) of the
+    places its labels and control places name (column place_id). Each place: its modern name, country and how sure its identification is, and
+    its ancient forms [name, language, kind, valid from, valid to]. The player shows Ancient, Modern or Both (playback.names.default)."""
+    want = {l['place'] for l in battle.get('labels', []) if l.get('place')} | {p['place'] for p in battle.get('places', []) if p.get('place')}
+    if not want: return None
+    gz = {r['place_id']: r for r in W.get('Gazetteer', [])}; forms = {}
+    for r in W.get('Name forms', []): forms.setdefault(r['place_id'], []).append(r)
+    missing = sorted(want - set(gz))
+    assert not missing, 'Gazetteer: no row for %s (named by a label or control place of this playback)' % ', '.join(missing)
+    out = {}
+    for pid in sorted(want):
+        g = gz[pid]
+        out[pid] = {'modern': text(g.get('modern_name')), 'country': text(g.get('modern_country')), 'ident': text(g.get('ident_status')), 'note': text(g.get('modern_note')),
+                    'forms': [[f['name'], text(f.get('language')), text(f.get('kind')) or 'main', when(f.get('valid_from')), when(f.get('valid_to'))] for f in forms.get(pid, [])]}
+    N = (S.get('names') or {}) if isinstance(S.get('names'), dict) else {}
+    return {'default': N.get('default', 'both'), 'lead': N.get('lead', 'Latin'), 'places': out}
+
+
+def alternatives(name, W):
+    """Disputed ground drawn on the map (30 Nov 2026): Hypotheses rows of this playback (column alt_playback) that carry other readings to draw:
+    alt_kind (route or site), alt_side (a side code, or blank for the map's ink), alt_readings ('label: lat, lon; lat, lon | label: lat, lon'),
+    alt_from and alt_to (when they show; blank: all the time). The adopted reading is the track or clash itself."""
+    out = []
+    for h in W.get('Hypotheses', []):
+        if text(h.get('alt_playback')) != name or blank(h.get('alt_readings')): continue
+        rd = []
+        for part in str(h['alt_readings']).split('|'):
+            lab, _, pts = part.partition(':') if ':' in part else ('', '', part)
+            rd.append({'label': lab.strip() or None, 'at': points(pts)})
+        out.append({'id': h['hypothesis_id'], 'question': text(h.get('question')), 'kind': text(h.get('alt_kind')) or 'route', 'side': text(h.get('alt_side')),
+                    'adopted': text(h.get('adopted_reading')), 'from': when(h.get('alt_from')), 'to': when(h.get('alt_to')), 'readings': rd, 'sources': bf.ids(h.get('source_ids'))})
+    return out
+
+
 def pace(battle):
     """Warnings: places where a symbol would have to move implausibly fast between two rows. A wrong coordinate that is still on the map shows up here."""
     day = battle['time']['unit'] == 'day'; limit = 50000 if day else 250      # metres per day, or per minute
-    def stamp(s): return dt.datetime.fromisoformat(s if len(s) > 10 else s + 'T00:00')
+    stamp = bf.stamp
     def mid(pts): return [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]
     out = []
     for tr in battle['tracks']:
@@ -659,7 +721,7 @@ def contacts(battle, near=50):
     draws them minute by minute. Units that met in battle are close, but one side's symbol drawn over the other's means a unit has been
     overrun on the map without the data saying so: it should fall back, be shown taken, or leave the map. Battles followed by the clock only."""
     if battle['time']['unit'] != 'minute': return []
-    def stamp(s): return dt.datetime.fromisoformat(s if len(s) > 10 else s + 'T00:00')
+    stamp = bf.stamp
     zero = stamp(battle['time']['zero']); T = lambda s: (stamp(s) - zero).total_seconds() / 60
     lat0 = battle['view']['origin'][1]; kx = 111320 * math.cos(math.radians(lat0)); ky = 111040
     xy = lambda p: (p[0] * kx, p[1] * ky)
@@ -716,7 +778,7 @@ def main(argv):
     failed = 0
     if check_only:
         for b in (args or sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))):
-            folder = os.path.join(ROOT, 'playbacks', b); bad = bf.validate(json.load(open(os.path.join(folder, 'battle.json'), encoding='utf-8')), folder)
+            folder = os.path.join(ROOT, 'playbacks', b); bad = bf.validate(bf.shift_tree(json.load(open(os.path.join(folder, 'battle.json'), encoding='utf-8'))), folder)
             print('%s: %s' % (b, 'meets the format' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad[:40])))); failed += bool(bad)
         if not args:
             load()                                       # the workbooks themselves: one war each, no id twice
@@ -752,7 +814,7 @@ def resolve_handoff(b):
     if not H or not H.get('from'): return
     f = os.path.join(ROOT, 'playbacks', H['from'], 'battle.json')
     if not os.path.exists(f): return
-    other = json.load(open(f, encoding='utf-8'))
+    other = bf.shift_tree(json.load(open(f, encoding='utf-8')))   # BCE dates carried shifted (BCE_SHIFT)
     T = {t['id']: t for t in other['tracks']}; U = {u['id']: u for u in other['units']}; out = []
     for x in H.get('units', []):
         tr = T[x['track']]; k = tr['steps'][-1]; u = U[tr['unit']]; g = k['at']

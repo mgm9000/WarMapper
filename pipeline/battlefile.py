@@ -6,7 +6,7 @@ against the format and saves playbacks/<battle>/battle.json. The playback pages 
 import json, os, re
 
 FORMAT = 'warmapper-battle/1'
-ECHELONS = ['army', 'corps', 'division', 'brigade', 'regiment', 'battalion', 'squadrons', 'battery', 'company', 'section', 'detachment', 'headquarters']
+ECHELONS = ['army', 'corps', 'division', 'brigade', 'regiment', 'battalion', 'squadrons', 'battery', 'company', 'section', 'detachment', 'headquarters', 'fleet', 'squadron']   # fleet, squadron (30 Nov 2026): ships, which carry no echelon mark
 BRANCHES = ['infantry', 'cavalry', 'artillery', 'naval', 'dragoons']      # naval (ships: transports, gunboats) added 21 Nov 2026; dragoons (mounted riflemen who fought on foot: the infantry cross with a horseshoe inside) 27 Nov 2026
 METHODS = ['stated', 'inferred', 'interpolated']
 LEVELS = ['high', 'medium', 'low']
@@ -15,7 +15,7 @@ LINE_KINDS = ['road', 'rail', 'water', 'former-water']
 AREA_KINDS = ['wood', 'water']
 LABEL_SHOWS = ['current', 'period', 'both', 'recon', 'far']   # far: a place too far off to zoom out to, named at the edge of the map
 # reconstructed base maps (21 Nov 2026): what a traced feature is, how it was read, and the shapes it can take
-RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary']
+RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region']   # region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
 # orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places
@@ -25,6 +25,42 @@ STYLES = ['tactical', 'operational', 'orientation']
 SUMMARY_KINDS = ['day', 'week', 'year', 'end', 'leg']   # year and end: an orientation's year summaries and its closing one; leg (27 Nov 2026): a named stretch of a campaign orientation; end, since 27 Nov 2026, for any playback
 VIA_BASES = ['road', 'straight', 'voyage']   # how a step's route was drawn (27 Nov 2026): cut from a traced road of a reconstruction, or a straight line between two places; voyage (29 Nov 2026): by sea, the force drawn as a ship
 ISO = re.compile(r'^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$')
+
+# Years before 1 CE (30 Nov 2026, the Punic Wars). A battle file writes them with an astronomical year: 216 BCE is "-0215-08-02". Python's
+# datetime stops at year 1 and text comparison puts "-0216" after "-0215", so inside the tools such a date is carried shifted 10,000 years
+# forward ("9785-08-02"): 10,000 years is a whole number of 400-year Gregorian cycles, so every count of days comes out the same, and the
+# shifted dates sort as the real ones do. The workbooks are shifted as they are read (export_battles.load), the battle file is checked
+# shifted and written back unshifted (write). Years -9999 to -1 (10000 to 2 BCE) only; a real date in year 5000 or later is not expected.
+BCE_SHIFT = 10000
+_NEG = re.compile(r'^-(\d{4})(-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?)$')
+_SHIFTED = re.compile(r'^([5-9]\d{3})(-\d\d-\d\d(?:[T ]\d\d:\d\d(?::\d\d)?)?)$')
+
+
+def shift(s):
+    """'-0215-08-02' -> '9785-08-02'; anything else as it is."""
+    m = _NEG.match(s) if isinstance(s, str) else None
+    return '%04d%s' % (BCE_SHIFT - int(m.group(1)), m.group(2)) if m else s
+
+
+def unshift(s):
+    """'9785-08-02' -> '-0215-08-02'; anything else as it is."""
+    m = _SHIFTED.match(s) if isinstance(s, str) else None
+    return '-%04d%s' % (BCE_SHIFT - int(m.group(1)), m.group(2)) if m else s
+
+
+def shift_tree(o, f=shift):
+    """Every string in a nest of dicts and lists passed through f (shift or unshift); dict keys too."""
+    if isinstance(o, dict): return {shift_tree(k, f): shift_tree(v, f) for k, v in o.items()}
+    if isinstance(o, list): return [shift_tree(v, f) for v in o]
+    if isinstance(o, tuple): return tuple(shift_tree(v, f) for v in o)
+    return f(o) if isinstance(o, str) else o
+
+
+def stamp(s):
+    """A date or time of the battle file (BCE or not, real or shifted) as a datetime, for day and minute counts."""
+    import datetime as _dt
+    s = shift(str(s)).replace(' ', 'T')
+    return _dt.datetime.fromisoformat(s if len(s) > 10 else s + 'T00:00')
 
 
 # ---------- helpers for the recipes ----------
@@ -385,11 +421,13 @@ def write(battle, path):
     for k in ('units', 'tracks', 'events', 'labels', 'maps'): battle.setdefault(k, [])   # an orientation has no units or tracks
     battle['base'] = dict({'lines': [], 'areas': []}, **battle.get('base', {}))
     battle['base'].setdefault('credit', '')   # an orientation may have no cut of today's ground
+    battle = shift_tree(battle, shift)   # a file of BCE dates is checked as the tools carry them (see BCE_SHIFT)
     bad = validate(battle, os.path.dirname(path))
     if bad:
         raise SystemExit('battle file not written, %d problem(s):\n  ' % len(bad) + '\n  '.join(bad[:40]))
     order = ['format', 'id', 'title', 'subtitle', 'record', 'time', 'view', 'playback', 'opening', 'sides', 'nations', 'units', 'tracks', 'events', 'sources', 'labels', 'maps', 'base']
     battle = {k: battle[k] for k in order if k in battle} | {k: v for k, v in battle.items() if k not in order}
+    battle = shift_tree(battle, unshift)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(battle, f, ensure_ascii=False, separators=(',', ':'))
     n = sum(len(t['steps']) for t in battle['tracks'])

@@ -203,6 +203,41 @@ def course_page(cdir):
     return out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer))
 
 
+def names_index(gaz, forms, title, home='../../', maps=None):
+    """The place-names index of a course (30 Nov 2026, the Punic Wars; Morgan: "searchable, filterable, a CSV"): one page listing every place of
+    the Gazetteer with its ancient forms, its modern name and country, its kind and how sure the identification is, searchable by any name and
+    filterable by kind, country and certainty; `maps` (place id -> playback page and view) gives each a "map" link. Returns (html, csv)."""
+    import csv, io
+    by = {}
+    for f in forms: by.setdefault(f['place_id'], []).append(f)
+    rows = []
+    for g in sorted(gaz, key=lambda g: (str((by.get(g['place_id']) or [{'name': g.get('modern_name') or ''}])[0]['name']).lower())):
+        fs = by.get(g['place_id'], []); main = [f for f in fs if (f.get('kind') or 'main') == 'main'] or fs
+        rows.append({'id': g['place_id'], 'ancient': str(main[0]['name']) if main else '', 'forms': '; '.join('%s (%s%s)' % (f['name'], f.get('language') or '?', ', ' + f['kind'] if f.get('kind') and f['kind'] != 'main' else '') for f in fs),
+                     'modern': g.get('modern_name') or '', 'country': g.get('modern_country') or '', 'kind': g.get('kind') or '', 'ident': g.get('ident_status') or '', 'note': g.get('modern_note') or '',
+                     'map': (maps or {}).get(g['place_id'])})
+    buf = io.StringIO(); w = csv.writer(buf, lineterminator='\n'); w.writerow(['place_id', 'ancient', 'forms', 'modern', 'country', 'kind', 'certainty', 'note'])
+    for r in rows: w.writerow([r['id'], r['ancient'], r['forms'], r['modern'], r['country'], r['kind'], r['ident'], r['note']])
+    opts = lambda k: ''.join('<option>%s</option>' % esc(v) for v in sorted({r[k] for r in rows if r[k]}))
+    tr = ''.join('<tr data-k="%s" data-c="%s" data-i="%s"><td><b>%s</b><div class="f">%s</div></td><td>%s</td><td>%s</td><td>%s</td><td class="i-%s">%s</td><td>%s</td></tr>' % (
+        esc(r['kind']), esc(r['country']), esc(r['ident']), esc(r['ancient']), esc(r['forms']), esc(r['modern']), esc(r['country']), esc(r['kind']), esc(r['ident']), esc(r['ident']),
+        ('<a href="%s">map</a>' % esc(r['map'])) if r['map'] else '') for r in rows)
+    html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>'
+            'body{font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;margin:0;color:#1f1a14;background:#faf7f0}main{max-width:1100px;margin:0 auto;padding:18px}'
+            'h1{font:600 24px Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:6px}'
+            'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;vertical-align:top}th{font-size:12px;color:#6b5f4d}.f{font-size:12px;color:#6b5f4d}'
+            '.i-certain{color:#2e6b2e}.i-probable{color:#8a6d00}.i-disputed,.i-unknown{color:#a33}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
+            '<p><a href="%s">&larr; WarMapper</a></p><h1>%s</h1><p>Every place on these maps, by its ancient and its modern name. An identification marked probable, disputed or unknown is a judgement from the sources; the map draws the adopted one and the side pane gives the others.</p>'
+            '<div class="bar"><input id="q" type="search" placeholder="Search an ancient or modern name" aria-label="Search"><select id="k"><option value="">Kind: all</option>%s</select>'
+            '<select id="c"><option value="">Modern country: all</option>%s</select><select id="i"><option value="">Certainty: all</option>%s</select><a href="names.csv" download>Download CSV</a></div>'
+            '<table><thead><tr><th>Ancient (forms)</th><th>Modern</th><th>Country</th><th>Kind</th><th>Certainty</th><th></th></tr></thead><tbody id="t">%s</tbody></table><p id="n"></p></main>'
+            '<script>(function(){var q=document.getElementById("q"),k=document.getElementById("k"),c=document.getElementById("c"),i=document.getElementById("i"),R=[].slice.call(document.querySelectorAll("#t tr"));'
+            'function f(){var s=q.value.trim().toLowerCase(),n=0;R.forEach(function(r){var ok=(!s||r.textContent.toLowerCase().indexOf(s)>=0)&&(!k.value||r.dataset.k===k.value)&&(!c.value||r.dataset.c===c.value)&&(!i.value||r.dataset.i===i.value);r.hidden=!ok;n+=ok});'
+            'document.getElementById("n").textContent=n+" of "+R.length+" places"}[q,k,c,i].forEach(function(e){e.addEventListener("input",f)});f()})()</script></body></html>') % (
+        esc(title), home, esc(title), opts('kind'), opts('country'), opts('ident'), tr)
+    return html, buf.getvalue()
+
+
 def build_courses():
     root = os.path.join(ROOT, 'courses')
     for name in sorted(os.listdir(root)):

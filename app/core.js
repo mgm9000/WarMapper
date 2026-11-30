@@ -38,8 +38,19 @@ var WDN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 WM.WEEKDAYS=WDN; WM.MONTHS=MON12;
 /* cal = {first:'YYYY-MM-DD', numbered:true|false, count:n}; m = minutes from midnight of that first day.
    The day number is given only for battles whose data says their days are numbered. */
-WM.calOf=function(cal,m){var i=Math.floor(m/1440),b=cal.first.split('-'),dt=new Date(Date.UTC(+b[0],+b[1]-1,+b[2]+i));
-  return {n:(cal.numbered&&i>=0&&i<cal.count)?i+1:0,date:WDN[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MON12[dt.getUTCMonth()]+' '+dt.getUTCFullYear(),clock:WM.fmtClock(((m%1440)+1440)%1440)}};
+/* Dates (30 Nov 2026, the Punic Wars): every date goes through these, so a year before 1 CE works everywhere. A date is text,
+   'YYYY-MM-DD' with an astronomical year (1 BCE is 0, 216 BCE is -0215), optionally 'THH:MM'. A year of 0 or less is printed BCE and
+   has no weekday (the Roman calendar of the time had no seven-day week). Years after 0 print exactly as before. */
+var DRE=/^(-?\d+)-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d))?)?$/;
+WM.ymd=function(s){var m=DRE.exec(String(s));return m?[+m[1],+m[2],+m[3],+(m[4]||0),+(m[5]||0)]:null};   // [year, month, day, hour, minute]
+WM.dpart=function(s){return String(s).split('T')[0]};   // the date part of a date or time
+WM.yr=function(y){return y<=0?(1-y)+' BCE':String(y)};   // a year as printed: 1775; 216 BCE
+WM.iso=function(y,m,d){var p=function(v,n){v=String(v);while(v.length<n)v='0'+v;return v};return (y<0?'-'+p(-y,4):p(y,4))+'-'+p(m,2)+'-'+p(d,2)};
+WM.dk=function(s){var a=WM.ymd(s);return a?a[0]*10000+a[1]*100+a[2]:NaN};   // a number that sorts as the date does
+WM.cmp=function(a,b){var x=WM.ymd(a),y=WM.ymd(b);for(var i=0;i<5;i++)if(x[i]!==y[i])return x[i]<y[i]?-1:1;return 0};
+WM.utc=function(y,mo,d){var t=new Date(0);t.setUTCFullYear(y,mo,d);t.setUTCHours(0,0,0,0);return t};   // not Date.UTC, which reads years 0 to 99 as 1900s
+WM.calOf=function(cal,m){var i=Math.floor(m/1440),b=WM.ymd(cal.first),dt=WM.utc(b[0],b[1]-1,b[2]+i),y=dt.getUTCFullYear();
+  return {n:(cal.numbered&&i>=0&&i<cal.count)?i+1:0,date:(y>0?WDN[dt.getUTCDay()]+' ':'')+dt.getUTCDate()+' '+MON12[dt.getUTCMonth()]+' '+WM.yr(y),clock:WM.fmtClock(((m%1440)+1440)%1440)}};
 WM.paintDayNumber=function(n){var el=WM.$('dayn');el.hidden=!n;if(n)el.textContent='Day '+n};
 
 /* ---------- the battle file ---------- */
@@ -62,17 +73,17 @@ WM.battle=function(raw){
   for(k in (raw.view.points||{})) B.points[k]=B.fromLL(raw.view.points[k]);
   /* time */
   var T=raw.time,byDay=T.unit==='day';
-  function stamp(s){var m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::(\d\d))?)?$/.exec(s);if(!m)throw new Error('not a date or time: '+s);
+  function stamp(s){var m=DRE.exec(s);if(!m)throw new Error('not a date or time: '+s);
     var d=new Date(0);d.setUTCFullYear(+m[1],+m[2]-1,+m[3]);d.setUTCHours(+(m[4]||0),+(m[5]||0),+(m[6]||0),0);return d.getTime()}
-  var zero=stamp(byDay?T.zero.slice(0,10):T.zero);
+  var zero=stamp(byDay?WM.dpart(T.zero):T.zero);
   B.unit=T.unit;
-  B.time=function(s){return s==null?null:byDay?Math.round((stamp(s.slice(0,10))-zero)/864e5):(stamp(s)-zero)/6e4};
-  B.isoOf=function(n){var d=new Date(zero+n*(byDay?864e5:6e4)),p=function(v){return (v<10?'0':'')+v},s=d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate());return byDay?s:s+'T'+p(d.getUTCHours())+':'+p(d.getUTCMinutes())};   // the other way: a number back to a date or time
+  B.time=function(s){return s==null?null:byDay?Math.round((stamp(WM.dpart(s))-zero)/864e5):(stamp(s)-zero)/6e4};
+  B.isoOf=function(n){var d=new Date(zero+n*(byDay?864e5:6e4)),p=function(v){return (v<10?'0':'')+v},s=WM.iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());return byDay?s:s+'T'+p(d.getUTCHours())+':'+p(d.getUTCMinutes())};   // the other way: a number back to a date or time
   B.T0=B.time(T.start); B.T1=B.time(T.end); B.focus=T.focus?[B.time(T.focus[0]),B.time(T.focus[1])]:null;
   B.cal={first:T.calendar.first,numbered:!!T.calendar.numbered,count:T.calendar.days||0};
   B.dateOf=function(n){var d=new Date(zero+n*864e5);return {day:d.getUTCDate(),mon:MON12[d.getUTCMonth()],wd:WDN[d.getUTCDay()],year:d.getUTCFullYear()}};   // the date n days after zero
-  function dayText(s){return (+s.slice(8,10))+' '+MON12[+s.slice(5,7)-1]}
-  function momentText(s){if(byDay||s.length===10)return dayText(s);var c=WM.fmtClock((+s.slice(11,13))*60+(+s.slice(14,16)));return s.slice(0,10)===T.calendar.first?c:dayText(s)+', '+c}
+  function dayText(s){var a=WM.ymd(WM.dpart(s));return a[2]+' '+MON12[a[1]-1]}
+  function momentText(s){if(byDay||s.indexOf('T')<0)return dayText(s);var a=WM.ymd(s),c=WM.fmtClock(a[3]*60+a[4]);return WM.dpart(s)===T.calendar.first?c:dayText(s)+', '+c}
   /* a time the record gives as [earliest, latest]; either may be unknown */
   B.rangeText=function(r){var a=r[0],b=r[1];if(a==null&&b==null)return 'unknown';if(a==null)return 'by '+momentText(b);if(b==null)return momentText(a)+' or later';return a===b?momentText(a):momentText(a)+' to '+momentText(b)};
   /* sides, units, tracks */
@@ -81,7 +92,8 @@ WM.battle=function(raw){
   var BR={infantry:'inf',cavalry:'cav',artillery:'art',naval:'nav',dragoons:'drg'};   // dragoons: 27 Nov 2026
   function step(s){var loc=s.location||{},g=s.at?s.at.map(B.fromLL):null,mid=null;
     if(s.at){var n=s.at.length,i=n>>1;mid=(n%2)?s.at[i]:[(s.at[i-1][0]+s.at[i][0])/2,(s.at[i-1][1]+s.at[i][1])/2]}
-    return {id:s.id,t0:B.time(s.show[0]),t1:B.time(s.show[1]),ts:B.rangeText(s.start),te:B.rangeText(s.end),open:s.end[1]==null?1:0,
+    var phs=raw.time.phases,ph=function(v){var t=B.time(v),h=null;phs.forEach(function(p,i){if(t>=B.time(p.from)-1e-6)h='phase '+(p.n||i+1)+(p.title?': '+p.title:'')});return h||'unknown'};   // the phase clock: a step's time is its phase (30 Nov 2026)
+    return {id:s.id,t0:B.time(s.show[0]),t1:B.time(s.show[1]),ts:phs&&s.start[0]==null&&s.start[1]==null?ph(s.show[0]):B.rangeText(s.start),te:phs&&s.end[0]==null&&s.end[1]==null?ph(s.show[1]):B.rangeText(s.end),open:s.end[1]==null?1:0,
       g:g,via:s.via?s.via.map(B.fromLL):null,on:s.on||null,vo:s.via_on||null,leaving:!!s.leaving,
       act:s.activity||'',place:s.place||'',say:s.quote||'',method:s.method,oc:s.confidence,tb:s.time_basis||'',
       basis:loc.basis||'',cb:loc.basis||(g?'':'No position on record'),cs:loc.source||'none',cc:loc.confidence||'',prec:loc.precision_m||null,
@@ -99,7 +111,7 @@ WM.battle=function(raw){
   B.events=(raw.events||[]).map(function(e){return {id:e.id,t:B.time(e.at),t0:B.time(e.start),t1:B.time(e.end),name:e.label||e.name,full:e.name,text:e.text,quiet:!!e.quiet,steps:e.steps||[]}});   // steps: the position rows the event rests on (BP-32)
   B.eventAt=function(t){var p=null;B.events.forEach(function(e){if(t>=e.t)p=e});return p};   // the latest event to have begun
   /* names on the map: t text, s the other name (the period's, or today's), p place, a angle, l level (0 shows first), k kind, e placed only roughly */
-  B.labels=(raw.labels||[]).map(function(l){return {t:l.text,s:l.alt||'',p:B.fromLL(l.at),a:l.angle||0,l:l.level||0,k:l.kind,e:l.approximate?1:0,show:l.show||'current',rc:l.recon||null}});
+  B.labels=(raw.labels||[]).map(function(l){return {t:l.text,s:l.alt||'',p:B.fromLL(l.at),a:l.angle||0,l:l.level||0,k:l.kind,e:l.approximate?1:0,show:l.show||'current',rc:l.recon||null,pl:l.place||null}});
   /* period maps. One laid on the ground has, for each picture, its four corners (ll) and the box they span in the frame;
      one that is not to scale (own) is a picture with its own pixel grid, and steps carry positions on it (k.on[map id]). */
   B.maps={}; B.mapList=(raw.maps||[]).map(function(m){

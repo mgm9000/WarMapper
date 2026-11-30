@@ -1,0 +1,97 @@
+{
+"type": "FeatureCollection",
+"sheet": [
+16.04,
+41.25,
+16.2,
+41.35
+],
+"features": [
+{
+"type": "Feature",
+"properties": {
+"id": "TMF-RV",
+"layer": "fwater",
+"kind": "stream",
+"name": "A made-up river",
+"desc": "A made-up river",
+"from": "1800-01-01",
+"to": "1810-12-31",
+"source_id": "TS1",
+"method": "traced",
+"confidence": "low",
+"precision_m": 200,
+"basis": "Made up for the Mediterranean prototype",
+"review": "Test data",
+"width_m": 60,
+"min_px": 1.5
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+16.05,
+41.27
+],
+[
+16.09,
+41.29
+],
+[
+16.12,
+41.296
+],
+[
+16.16,
+41.31
+],
+[
+16.19,
+41.33
+]
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"id": "TMF-RD",
+"layer": "froads",
+"kind": "road",
+"name": "A made-up road",
+"desc": "A made-up road",
+"from": "1800-01-01",
+"to": "1810-12-31",
+"source_id": "TS1",
+"method": "traced",
+"confidence": "low",
+"precision_m": 200,
+"basis": "Made up for the Mediterranean prototype",
+"review": "Test data",
+"width_m": 8,
+"min_px": 1.5
+},
+"geometry": {
+"type": "LineString",
+"coordinates": [
+[
+16.06,
+41.34
+],
+[
+16.11,
+41.32
+],
+[
+16.15,
+41.29
+],
+[
+16.19,
+41.26
+]
+]
+}
+}
+]
+}
