@@ -484,3 +484,14 @@ Every sheet below is on each war's workbook, but for `Sources`, which is in `Sou
 | `maps` | `Maps`: one row per picture; the `iiif_...` columns on a map's first picture |
 | `reconstructions` | `Reconstructions`: one row per reconstructed base map (title, label, about, credit, file). `Recon layers`: one row per layer (title, kind, source_id, link, method, confidence, from, to, how_read). The lines are in the GeoJSON the row names (`data/recon/<id>.geojson`), where every feature repeats its own source, method, confidence and dates; the script that wrote it is in `pipeline/recon/` |
 | `base` | Not in the workbook: `data/base/<playback>.json`, cut from OpenStreetMap by `pipeline/basemaps.py`. An orientation with no such file draws the modern map only (its fall-back is empty) |
+
+**Settings of 29 Nov 2026** (the HIST 340 chapter review; standing rules SR-37 to SR-43):
+- `playback.handoff` (SR-41): `from` (the playback before in the chapter), `center` [lon, lat] and `zoom` (where this one opens),
+  `hold_seconds`, `fade_seconds`, `settle_seconds`, and `units`: in the workbook a list of `{track, label, echelon}` naming tracks of the
+  playback before; the exporter (`resolve_handoff`) adds `at` (where that track last stands), `side`, `branch`, `row`, `when`, `method`,
+  `confidence` and `sources` from that playback's battle file.
+- `playback.after` (SR-43): `from` (a moment on the clock), `grow_seconds`, `view` [w, s, e, n], and `routes`: each `{label, side, path,
+  stops: [{at, text, far}], method, confidence, sources, basis}`.
+- `playback.follow.wait`: `[{until, tracks}]`: tracks left out of the Follow frame until a time.
+- `playback.orientation.march_km_day` (SR-32): the pace of a force between two places on record (default 25).
+- Reconstruction layer `province-lines` of `sc-1775` (SR-37): boundaries of the time where the traced map has none, method `interpolated`.

@@ -460,6 +460,7 @@ def main():
                      'from': '1775-01-01', 'to': '1781-12-31', 'source_id': 'S135', 'method': 'interpolated', 'confidence': 'low', 'precision_m': 1500,
                      'basis': 'Closed offshore from the traced coast, from the Savannah to the sheet\'s east edge at 77 W; the inlets and sounds behind the coast are left as land until they are traced.', 'review': 'Needs review'},
                      'geometry': {'type': 'Polygon', 'coordinates': [ring]}})
+    import province_lines_2026_11_29 as prov; prov.add(FEATURES)   # since 29 Nov 2026: the province lines where Mouzon's stop (SR-37)
     G = {'type': 'FeatureCollection', 'name': 'sc-1775', 'title': 'The Carolinas, 1775-1781: reconstructed base map (WarMapper)',
          'note': 'A WarMapper reconstruction, not a period map: the main lines of Mouzon\'s map of 1775, fitted to the ground; South Carolina since 25 Nov 2026, North Carolina to 77 W since 27 Nov 2026. See pipeline/recon/sc_1775.py. [longitude, latitude], WGS 84.',
          'sheet': SHEET, 'features': FEATURES}

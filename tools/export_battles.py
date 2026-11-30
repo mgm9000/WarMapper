@@ -609,6 +609,7 @@ def export(pb, W):
     catalogue = {s['source_id']: {'title': s['title'], 'author': text(s.get('author')), 'date': str(s['date']) if not blank(s.get('date')) else None, 'citation': text(s['citation']),
                                   'type': text(s['type']), 'url': text(s['url']), 'rights': text(s.get('rights'))} for s in W['Sources']}
     battle['sources'] = bf.used_sources(bf.clean(battle), catalogue, [base['source']] if base.get('source') in catalogue else [])
+    resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     return battle
 
 
@@ -731,8 +732,37 @@ def main(argv):
         bare = [e['id'] for e in battle['events'] if not e.get('steps')]
         if bare: print('  events with no position rows (BP-32 cannot tie them to units on the map): %s' % ', '.join(bare))
         for w in contacts(battle): print('  contact:', w)
+    for pb in W['Playbacks']:   # hand-offs again, once every battle file is written: the one before may have been written after (29 Nov 2026)
+        if args and pb['playback_id'] not in args: continue
+        f = os.path.join(ROOT, 'playbacks', pb['playback_id'], 'battle.json')
+        if os.path.exists(f) and (json.load(open(f, encoding='utf-8')).get('playback') or {}).get('handoff'):
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()): bf.write(export(pb, W), f)
     print('CSV copies: %d sheets' % write_csv())
     return 0
+
+
+def resolve_handoff(b):
+    """A playback that picks up where the one before it in a chapter ended (Morgan, 29 Nov 2026: "Start with Cowpens in view. Show the high
+    level unit that remains at Cowpens and ... Washington and Tarleton units at the end of the pursuit ... Fade these units out. Fade in Greene
+    and Cornwallis"). playback.handoff names the other playback (from) and some of its tracks; the symbols are drawn where each of those
+    tracks last stands, with that row's id, method, confidence and sources, so nothing is placed here that the other playback does not place."""
+    H = (b.get('playback') or {}).get('handoff')
+    if not H or not H.get('from'): return
+    f = os.path.join(ROOT, 'playbacks', H['from'], 'battle.json')
+    if not os.path.exists(f): return
+    other = json.load(open(f, encoding='utf-8'))
+    T = {t['id']: t for t in other['tracks']}; U = {u['id']: u for u in other['units']}; out = []
+    for x in H.get('units', []):
+        tr = T[x['track']]; k = tr['steps'][-1]; u = U[tr['unit']]; g = k['at']
+        out.append({'track': x['track'], 'label': x.get('label') or u.get('label'), 'name': u.get('name'), 'side': u['side'], 'nation': u.get('nation'),
+                    'branch': u.get('branch'), 'echelon': x.get('echelon') or u.get('echelon'),
+                    'at': [round(sum(q[0] for q in g) / len(g), 6), round(sum(q[1] for q in g) / len(g), 6)],
+                    'row': k.get('id'), 'when': k.get('end', [None])[0], 'method': k.get('method'), 'confidence': k.get('confidence'),
+                    'sources': sorted(x for x in set((k.get('location') or {}).get('source', '').split('; ') + list(u.get('sources') or [])) if x[:1] == 'S' and x[1:].isdigit())})
+    H['units'] = out
+    for sid in sorted({s for x in out for s in x["sources"]}, key=lambda q: int(q[1:])):
+        if sid in other.get('sources', {}) and sid not in b.get('sources', {}): b.setdefault('sources', {})[sid] = other['sources'][sid]
 
 
 if __name__ == '__main__':

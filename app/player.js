@@ -173,7 +173,15 @@ if(ORI){
 /* movements (27 Nov 2026): a force's symbol in an orientation walks its route between dated waypoints; while one moves (and for
    move_tail_days after, so its route can fade) the clock runs a day at a time, move_day_seconds (0.3) a day, then months again. */
 var O_MD=+(OR.move_day_seconds||0.3),O_MT=OR.move_tail_days!=null?+OR.move_tail_days:5,O_MV=[];
-if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([a.t1-0.5,b.t0+O_MT])}});
+/* A march at a pace (29 Nov 2026, Morgan: "Unit movements should be smoother"; "the dotted line route of Lincoln does not fade away"): on an
+   orientation or a campaign, a force between two places on record waits at the first and sets out in time to arrive at the second at
+   march_km_day (25 km a day unless the playback says otherwise), instead of creeping across the whole gap. A gap too short for the pace
+   is crossed in the whole gap, as before. The wait is drawn as the last position on record (dashed). */
+var PACE_D=ORI&&byDay?+(OR.march_km_day||25):0;
+function vlen(V){var L=0;for(var i=1;i<V.length;i++)L+=Math.hypot(V[i][0]-V[i-1][0],V[i][1]-V[i-1][1]);return L}
+function legStart(a,b,V){if(b._ls!=null)return b._ls;var e=a.t1,li=RU.lead||0.35,s=e;if(PACE_D&&V&&V.length>1){var d=vlen(V)/(PACE_D*1000);s=Math.max(e,b.t0-li-Math.max(1,d))}return (b._ls=s)}
+if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT])}
+    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-1.5,k.t1+3])})});   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
   O_MV.sort(function(p,q){return p[0]-q[0]});O_MV=O_MV.reduce(function(m,w){var l=m[m.length-1];if(l&&w[0]<=l[1]+1e-6)l[1]=Math.max(l[1],w[1]);else m.push(w.slice());return m},[])}
 function oInMove(v){for(var i=0;i<O_MV.length;i++)if(v>=O_MV[i][0]-1e-6&&v<O_MV[i][1]-1e-6)return true;return false}
 function oYearMoves(y){var a=B.time(y+'-01-01'),b=B.time((y+1)+'-01-01');return O_MV.some(function(w){return w[1]>a&&w[0]<b})}   // a reveal year with a force on the move plays its months (Morgan, 27 Nov 2026)
@@ -283,7 +291,8 @@ function oCalm(op){var box=$('obub');if(!box)return '';var z=mv.size(),key='calm
 function oEdges(L,z){var h='',m=34,cx=z.w/2,cy=z.h/2,kept=[];L.forEach(function(u){var tr=u.o&&u.o.tr;if(!tr||!tr.id)return;if(u.x>=-6&&u.y>=-6&&u.x<=z.w+6&&u.y<=z.h+6)return;
     var dx=u.x-cx,dy=u.y-cy,f=Math.min(Math.abs((cx-m)/(dx||1e-9)),Math.abs((cy-m)/(dy||1e-9))),x=cx+dx*f,y=cy+dy*f,lk=look(tr);
     if(kept.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<40}))return;kept.push([x,y]);
-    var org=String((tr.k[0]&&tr.k[0].place)||'').split(/[,:;(]/)[0].trim(),nm=tr.label+(org?' · from '+org:''),an=Math.atan2(dy,dx),ax=x+Math.cos(an)*16,ay=y+Math.sin(an)*16,right=x<cx;
+    var org=String((tr.k[0]&&tr.k[0].place)||'').split(/[,:;(]/)[0].trim();if(/^[a-z0-9_-]+$/.test(org))org='';   // a place id, not a name: say nothing rather than "from turkeycreek"
+    var nm=tr.label+(org?' · from '+org:''),an=Math.atan2(dy,dx),ax=x+Math.cos(an)*16,ay=y+Math.sin(an)*16,right=x<cx;
     var tw=nm.length*6.6,tx=right?x+12:x-12-tw,ty=y<40?y+22:y+4;tx=Math.max(4,Math.min(z.w-4-tw,tx));   // the name kept on the screen
     h+='<g class="oedge" opacity=".95"><line x1="'+f1(x)+'" y1="'+f1(y)+'" x2="'+f1(ax)+'" y2="'+f1(ay)+'" stroke="'+lk.col+'" stroke-width="2"/><path d="M0 0L-7 -4L-7 4Z" fill="'+lk.col+'" transform="translate('+f1(ax)+' '+f1(ay)+') rotate('+f1(an*180/Math.PI)+')"/>'+
       '<rect x="'+f1(x-8)+'" y="'+f1(y-5.5)+'" width="16" height="11" fill="'+lk.fill+'" stroke="'+lk.col+'" stroke-width="1.5"/>'+
@@ -396,14 +405,12 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
   OC.forEach(function(c){var R=c.raw;if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
   OPL.forEach(function(p){p.ctl.forEach(function(h){if(h.by==='contested')cont=true;else used[h.by]=1})});
   var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'};
-  raw.sides.forEach(function(sd){if(!used[sd.code])return;var o=oSide(sd.code);rows+=sv(oShape(o.shape,6.5,o.col,o.col,1)+oSwords(6.5,o.shape==='triangle'?1.4:0))+'<span>'+esc(o.name)+' ('+o.shape+')</span>'});
-  if(ind) rows+=sv(oShape('diamond',6,'var(--m-grey)','var(--m-grey)',1))+'<span>Indecisive (diamond)</span>';
+  raw.sides.forEach(function(sd){if(!used[sd.code])return;var o=oSide(sd.code);rows+=sv(oShape(o.shape,6.5,o.col,o.col,1)+oSwords(6.5,o.shape==='triangle'?1.4:0))+'<span>'+esc(o.name)+'</span>'});   // no "(circle)": the symbol says it (Morgan, 29 Nov 2026)
+  if(ind) rows+=sv(oShape('diamond',6,'var(--m-grey)','var(--m-grey)',1))+'<span>Indecisive</span>';
   if(caps) rows+=sv('<path d="M-2 8V-9" stroke="var(--u-ink)" stroke-width="1.4"/><path d="M-2 -9L8 -5L-2 -1Z" fill="var(--muted)"/>')+'<span>A post taken, no fight</span>';
   // ships and the dagger stay on the map but out of the key; the side pane explains the dagger (Morgan, 26 Nov 2026)
-  if(OPL.length) rows+=sv(oShape('square',3.6,'var(--muted)','var(--muted)',1,' transform="translate(-4 0)"')+oShape('circle',3.6,'var(--muted)','var(--muted)',1,' transform="translate(5 0)"'))+'<span>Small: who holds a place</span>';
+  // the small "who holds a place" marks and the held-town flags stay on the map but out of the key (Morgan, 29 Nov 2026)
   if(cont) rows+=sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6))+'<span>Contested place</span>';
-  if(O_FL)Object.keys(O_FL.sides).forEach(function(k){if(!OPL.some(function(p){var c=oHeld(p,O_FL.t);return c&&c.by===k}))return;
-    rows+=sv(oFlag(O_FL.sides[k],1,1),'-2 -21 20 23')+'<span>'+esc(oSide(k).name)+'-held town'+(OR.flags.from?', from the end of '+oYM(O_FL.t)[0]:', at the end')+'</span>'});
 
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
 function setOKey(v){okeyOn=v;tick('cKey',v);var k=$('orkey');if(k){k.classList.toggle('shut',!v);var b=$('okb');if(b)b.setAttribute('aria-expanded',v?'true':'false')}}
@@ -537,7 +544,8 @@ function stateDaily(tr,tt,key){
     if(tt>=s&&tt<=e) return {k:k,g:g,kind:!g?noPlace(k,key):k.virtual?'moving':placed(k)};   // a stand-in start (an approach not recorded) is drawn dashed
     if(nx&&tt>e&&tt<nx.t0-LEAD_IN){
       var V=key==='g'?nx.via:(nx.vo&&nx.vo[key]);
-      if(V&&V.length>1&&g&&gn){var fr=(tt-e)/Math.max(0.01,nx.t0-LEAD_IN-e);   // the record gives the route (a march of days, a voyage): the move takes the whole gap, along it
+      if(V&&V.length>1&&g&&gn){var s0=key==='g'?legStart(k,nx,V):e;if(tt<s0)return {k:k,g:g,kind:'after'};   // waiting to set out (a march at a pace)
+        var fr=(tt-s0)/Math.max(0.01,nx.t0-LEAD_IN-s0);   // the record gives the route (a march of days, a voyage): the move takes the time a march would, along it
         return {k:nx,from:k,g:(g.length===1&&gn.length===1)?[alongP(V,fr)]:morph(g,gn,fr),kind:'moving'}}
       var ms=Math.max(e,nx.t0-1-LEAD_IN),me=nx.t0-LEAD_IN;   // no route: the move takes a whole day, ending as the next record comes in
       if(tt<ms) return (g&&tt<=e+LINGER)?{k:k,g:g,kind:'after'}:{k:k,g:null,kind:g?'lost':noPlace(k,key)};
@@ -570,7 +578,8 @@ function scene(){
    (playback.follow.lookahead, minutes), so a column still far off is in view before it arrives and the camera closes in as the forces meet. */
 function actionBox(){var key=gkey(),F=P.follow||{},ex=F.exclude||[],b=[1e9,1e9,-1e9,-1e9],any=false,la=byDay?0:(F.lookahead!=null?F.lookahead:30),when=la?[0,0.2,0.4,0.6,0.8,1].map(function(f){return Math.min(T1,t+la*f)}):[t];
   var su=F.side_from||{};   // a side left out of the frame until a time (Trenton: the garrison sits still all night while the army crosses)
-  B.tracks.forEach(function(tr){if(tr.parent||tr.loose||ex.indexOf(tr.id)>=0)return;if(su[tr.side]&&t<B.time(su[tr.side]))return;when.forEach(function(tt){if(tt>=leaveAt(tr))return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid)return;any=true;
+  var wt=F.wait||[];   // tracks left out of the frame until a time (Guilford, 29 Nov 2026: Greene's camp waits while the morning fights are framed close)
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose||ex.indexOf(tr.id)>=0)return;if(su[tr.side]&&t<B.time(su[tr.side]))return;if(wt.some(function(w){return t<B.time(w.until)&&w.tracks.indexOf(tr.id)>=0}))return;when.forEach(function(tt){if(tt>=leaveAt(tr))return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid)return;any=true;
     s.g.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])})})});
   if(!any) return base.own?[0,0,base.m.size[0]*0.75,base.m.size[1]]:((F.empty&&B.presets[F.empty])||EXT);
   var mn=base.own?[520,400]:(F.min||[1400,900]),mg=base.own?70:(F.margin||140);
@@ -633,8 +642,22 @@ function cameraOf(p){return mv.cameraFor(B.presets[p],{t:48,b:22,l:14,r:14})}
 /* The opening view (Morgan, 24 Nov 2026: every battle opens zoomed out, so the reader sees the ground around it): before play, the
    page stands playback.opening_zoom_out zoom levels wider than the battle's first view (1 by default: twice as wide), then eases in. */
 var OPEN_OUT=P.opening_zoom_out!=null?+P.opening_zoom_out:1,goalK=0.2;
+/* The hand-off (29 Nov 2026, Morgan): a map of a chapter opens where the one before it ended, at that map's zoom, with the symbols it ended
+   on (playback.handoff: from, center, zoom, units placed by the exporter from the other playback's last rows). Play holds them a moment
+   (hold_seconds), fades them (fade_seconds), then this map's own symbols fade in (settle_seconds) while the camera goes to its own view. */
+var HO=(P.handoff&&P.handoff.units&&P.handoff.units.length)?P.handoff:null,hoT0=0,hoGoalAt=0;
+function hoMs(k,d){return 1000*(HO[k]!=null?+HO[k]:d)}
+function hoPhase(){if(!HO||!hoT0)return null;var e=Date.now()-hoT0,a=hoMs('hold_seconds',2.5),f=hoMs('fade_seconds',1.5),st=hoMs('settle_seconds',2);
+  if(e<a)return {old:1,own:0};if(e<a+f)return {old:1-(e-a)/f,own:0};if(e<a+f+st)return {old:0,own:(e-a-f)/st};hoT0=0;return null}
+function hoCamera(){return {center:HO.center.slice(),zoom:Math.max(mv.map.getMinZoom(),Math.min(mv.map.getMaxZoom(),+HO.zoom))}}
+function hoSvg(op){if(op<=0.01)return '';var HL=HO.units.map(function(x){var c=S(B.fromLL(x.at)),txt=x.label,w=txt.length*7.1+6;
+    var sd=raw.sides.filter(function(q){return q.id===x.side||q.code===x.side})[0];
+    return {o:{tr:{id:'',label:txt,side:sd?sd.code:x.side,nation:x.nation||'',ech:String(x.echelon||'brigade').toLowerCase(),branch:{infantry:'inf',cavalry:'cav',artillery:'art'}[x.branch]||'inf',parent:''},s:{kind:'stated',k:{oc:'high'}}},
+      pts:[c],len:0,c:c,x:c[0],y:c[1],low:false,txt:txt,w:w,pr:1,nudged:false,line:false,fade:op}});
+  oriSpread(HL);   // set out on a ring, each with a line to its place, clear of the town there
+  return HL.map(function(u){var lf=u.x<u.c[0]-1;u.lab=lf?[u.x-16-u.w,u.y-8,u.x-16,u.y+8,'end',u.x-17,u.y+4.5]:[u.x+16,u.y-8,u.x+16+u.w,u.y+8,'start',u.x+17,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
 function wide(c){return (landing&&OPEN_OUT&&!base.own)?{center:c.center,zoom:Math.max(mv.map.getMinZoom(),c.zoom-OPEN_OUT)}:c}   // not on a picture not drawn to scale: there is no ground around it
-function home(){return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
+function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
 function press(id,v){var e=$(id);if(e)e.setAttribute('aria-pressed',v?'true':'false')}
 function setFollow(v){if(v&&!follow)followK=1;fpause=0;follow=v;press('bFollow',v);if(v)mv.kick()}   // switched on again, Follow starts from its widest view
 function setPreset(p,jump){preset=p;(P.views||[]).forEach(function(v){press('v-'+v.preset,p===v.preset)});
@@ -682,6 +705,52 @@ function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unpr
     for(var k in u)g[k]=u[k];g.ghost=true;g.fade=1-0.7*e;g.lab=null;g.c=[cx,cy];g.x=cx+(u.x-u.c[0]);g.y=cy+(u.y-u.c[1]);
     g.pts=m.it.pts.map(function(q){var p=mv.map.project(q);return [p.x+cx-a.x,p.y+cy-a.y]});L.push(g);mv.kick()});
   lastW={pos:W,ids:ids,items:items,sig:sig};lastT=t}
+/* An orientation's crowded places (Morgan, 29 Nov 2026: "At Charleston and other cities where there are a number of units in the same area,
+   offset the unit symbols and point to the location with a thin line"): units whose symbols would touch one another, or sit on a town or a
+   clash, are set out on a ring around the spot, each with a thin line back to where it is. */
+function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.noSym&&!u.ghost&&!u.line});if(!U.length)return;
+  if(octlOn)OPL.forEach(function(p){var q=S(p.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
+  if(ocOn)OC.forEach(function(c){if(c.t>t+1e-6)return;var q=S(c.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
+  var G=[],near=function(a,b){return Math.abs(a[0]-b[0])<26&&Math.abs(a[1]-b[1])<20};
+  U.forEach(function(u){var p=[u.c[0],u.c[1]],g=null;for(var i=0;i<G.length&&!g;i++)if(G[i].u.some(function(v){return near(p,v.c)}))g=G[i];if(g)g.u.push(u);else G.push({u:[u]})});
+  G.forEach(function(g){var n=g.u.length,cx=0,cy=0;g.u.forEach(function(u){cx+=u.c[0];cy+=u.c[1]});cx/=n;cy/=n;
+    var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
+    var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
+    g.u.sort(function(a,b){return a.pr-b.pr}).forEach(function(u){var pick=null;
+      for(var R=44;R<=92&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var a=-Math.PI*0.75+k*Math.PI/6,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*0.8;if(free(x,y))pick=[x,y]}   // from above left, round clockwise, then a wider ring
+      if(!pick)pick=[cx,cy-44-placed.length*24];placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})})}
+/* Units standing on one spot together (Morgan, 29 Nov 2026, Guilford: "Greene's unit expands to a number of his smaller units all at once.
+   This should be done smoothly"): two or more units on the same point under one higher unit are drawn as that unit, one symbol, until they
+   move apart; each then comes out of it as it marches off, instead of the whole pile being stacked on the map at once. */
+/* What came next (29 Nov 2026, Morgan, Guilford: "continue to show Greene's route of retreat going off the map. Zoom out to Speedwell Iron
+   Works ... And show Cornwallis retreating back towards Wilmington"): playback.after draws dated routes after the battle, from `from` on the
+   clock: dashed, in the side's colour, each stop with its date, growing over grow_seconds; the camera widens to `view` once. Each route
+   carries its sources, method and confidence (inferred and low unless a source describes the road). */
+var AF=P.after&&P.after.routes&&P.after.routes.length?P.after:null,afT0=0,afCam=false;
+function afterSvg(L){if(!AF||landing)return '';var t0=B.time(AF.from);if(t<t0-1e-6){afT0=0;afCam=false;return ''}
+  var run=clk&&clk.playing;if(run&&!afT0)afT0=Date.now();var f=afT0?Math.min(1,(Date.now()-afT0)/(1000*(AF.grow_seconds||5))):1;if(f<1)mv.kick();
+  if(run&&!afCam&&AF.view){afCam=true;fpause=Date.now()+1e9;goal=mv.cameraFor(AF.view,{t:60,b:40,l:30,r:30});goalK=0.025}
+  var h='',z=mv.size();AF.routes.forEach(function(r){var V=r.path.map(function(q){return B.fromLL(q)}),pts=subPath(V,f).map(S),lk=look({side:(raw.sides.filter(function(q){return q.id===r.side||q.code===r.side})[0]||{}).code});
+    if(pts.length<2)return;var d=pts.map(function(p,i){return (i?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''),e=pts[pts.length-1],e0=pts[pts.length-2],an=Math.atan2(e[1]-e0[1],e[0]-e0[0])*180/Math.PI;
+    h+='<g class="after" style="pointer-events:none"><path d="'+d+'" fill="none" stroke="var(--u-halo)" stroke-width="6" stroke-linecap="round"/><path d="'+d+'" fill="none" style="stroke:'+lk.col+'" stroke-width="3.2" stroke-dasharray="9 6" stroke-linecap="round"/>'+
+      '<path transform="translate('+f1(e[0])+' '+f1(e[1])+') rotate('+f1(an)+')" d="M2 0L-11 -7L-8 0L-11 7Z" style="fill:'+lk.col+'" stroke="var(--u-halo)" stroke-width="1.5"/></g>';
+    var done=vlen(subPath(V,f));
+    (r.stops||[]).forEach(function(st){var at=B.fromLL(st.at),q=S(at),k=0,bd=1e18;V.forEach(function(v,i){var dd=Math.hypot(v[0]-at[0],v[1]-at[1]);if(dd<bd){bd=dd;k=i}});
+      var on=q[0]>-20&&q[1]>-20&&q[0]<z.w+20&&q[1]<z.h+20,reached=f>=1||done+1>=vlen(V.slice(0,k+1));   // a stop shows once the line has reached it
+      if(!reached)return;
+      if(on){h+='<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="3.6" style="fill:'+lk.col+'" stroke="var(--u-halo)" stroke-width="1.5"/>';var w=st.text.length*6.4,rr=[q[0]+7,q[1]-6,q[0]+9+w,q[1]+10];if(!L.hit(rr)){L.keep(rr);h+='<text class="opl" x="'+f1(q[0]+8)+'" y="'+f1(q[1]+5)+'">'+esc(st.text)+'</text>'}}
+      else if(st.far&&f>=1)h+=farName({t:st.text,p:at},L,z)});
+    if(f>=1&&r.label){var m=pts[Math.floor(pts.length*0.35)]||pts[0],w2=r.label.length*6.6,r2=[m[0]+10,m[1]-22,m[0]+12+w2,m[1]-6];if(!L.hit(r2)){L.keep(r2);h+='<text class="ulab" x="'+f1(m[0]+10)+'" y="'+f1(m[1]-9)+'">'+esc(r.label)+'</text>'}}});
+  return h}
+function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.tr.id&&!u.noSym&&!u.line&&!u.ghost&&!u.o.tr.formation}),done={};
+  var key=function(x){var st=x.o.s,k=st.kind==='moving'&&st.from?st.from:st.k;return k&&k.id};   // the row they stand on, or set out from, together
+  P2.forEach(function(u,i){if(done[i]||!key(u))return;var g=[u];P2.forEach(function(v,j){if(j>i&&!done[j]&&key(v)===key(u)&&g.some(function(w){return Math.hypot(v.c[0]-w.c[0],v.c[1]-w.c[1])<12})){g.push(v);done[j]=1}});if(g.length<2)return;   // on one row, within a symbol's width of one another
+    var chains=g.map(function(x){return [x.o.tr.unit].concat(parentsOf(x.o.tr.unit))}),top=null;   // a unit counts as under itself
+    for(var k=0;k<chains[0].length&&!top;k++){var a=chains[0][k];if(chains.every(function(c){return c.indexOf(a)>=0})&&B.units[a])top=a}
+    if(!top)return;var tu=B.units[top],lab=tu.label||tu.name,tr0=g[0].o.tr,own=g.filter(function(x){return x.o.tr.unit===top})[0]||L.filter(function(x){return x.o.tr.unit===top&&!x.noSym&&Math.hypot(x.c[0]-u.c[0],x.c[1]-u.c[1])<40})[0];
+    g.forEach(function(x){if(x!==own)x.noSym=true});if(own)return;   // the higher unit's own symbol is there still: they fold into it
+    L.push({o:{tr:{id:'',unit:top,label:lab,side:tr0.side,nation:tr0.nation,ech:String(tu.echelon||'brigade').toLowerCase(),branch:tr0.branch,parent:''},s:{kind:g[0].o.s.kind,k:g[0].o.s.k}},
+      pts:[u.c],len:0,c:u.c,x:u.x,y:u.y,low:g[0].low,txt:lab+(g[0].low?' ?':''),w:(lab.length+2)*7.1+6,pr:0,nudged:false,line:false})})}
 function layout(sc){
   var L=[],Zs=mv.size(),rear=(P.rear&&!base.own)?S(B.fromLL(P.rear.at)):null,ag={},FOES=[],reach=(compact?8000:2500)*(base.own?0.5:sNow);   // how far off an enemy still decides which way a line faces (screen px)
   sc.forEach(function(o){if(o.s.g&&!o.hidden)o.s.g.forEach(function(p){FOES.push([o.tr.side,S(p)])})});
@@ -704,12 +773,14 @@ function layout(sc){
       var lab=g.f.label||g.f.name,tr={id:'F:'+id,unit:id,label:lab,side:tr0.side,nation:tr0.nation,ech:String(g.f.echelon||FM.echelon||'division').toLowerCase(),branch:tr0.branch,parent:'',formation:true};
       L.push({o:{tr:tr,s:{kind:mov===n?'moving':'stated',k:{oc:'high'}}},pts:[[cx/n,cy/n]],len:0,c:[cx/n,cy/n],x:x/n,y:y/n,low:false,txt:lab,w:lab.length*7.1+6,pr:0,nudged:false,line:false,kids:g.u.map(function(u){return u.o.tr.id})})});
     L=L.filter(function(u){return !u.noSym||u.line}); }   // a gathered unit keeps only its line
+  stackFold(L);
   breakouts(L);
   Object.keys(ag).forEach(function(gi){var G=P.groups[gi],gc=cen(ag[gi]);
     L.push({o:{tr:{id:'',label:G.label,side:G.side,nation:'',ech:G.echelon||'brigade',branch:G.branch||'inf'},s:{kind:'stated',k:{oc:'high'}}},pts:[gc],len:0,c:gc,x:gc[0],y:gc[1],low:false,txt:G.label,w:G.label.length*7.1+6,pr:1,nudged:false,line:false})});
   L.sort(function(a,b){return a.pr-b.pr});
   // spread symbols that land on the same spot
   for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost)continue;if(Math.abs(a.x-b.x)<27&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*28;else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
+  if(ORI) oriSpread(L);
   var R=[]; function hit(r){for(var i=0;i<R.length;i++){var q=R[i];if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return true}return false}
   L.forEach(function(u){if(!u.noSym)R.push([u.x-14,u.y-19,u.x+14,u.y+10]);
     if(!compact) for(var i=1;i<u.pts.length&&u.line;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/11));
@@ -793,7 +864,8 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
   B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
     var end=a.t1;if(t<=end)break;var op=1;
     if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
-      var j=i;while(j<ks.length-1&&(ks[j].t1-ks[j].t0)<FA)j++;var gone=ks[j].t0+FA;
+      var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
+      var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+FA;
       if(t>gone){op=1-(t-gone)/FO;if(op<=0)continue}}
     /* the unit moves on from the end of this route without a route of its own (a line forming, a charge): the route would be left
        lying on the map apart from it, so it fades as the unit leaves, over a third of fade_over */
@@ -801,6 +873,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       var ga=geo(ks[m-1],key),gc=geo(c,key);if(!ga||!gc)continue;var ca=cen(ga),cc=cen(gc);
       if(Math.hypot(ca[0]-cc[0],ca[1]-cc[1])>(key==='g'?30:3)){var lv=ks[m-1].t1;if(t>lv){op=Math.min(op,1-(t-lv)/(FO/3));if(op<=0)op=0}break}}
     if(op<=0)continue;
+    if(byDay&&key==='g'){end=legStart(a,b,V);if(t<=end)continue}
     var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),pts=subPath(V,Math.min(f/0.92,1)).map(S);
     var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+(b.vb==='straight'?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
@@ -920,23 +993,37 @@ function farFrame(z){
   var R=wrap.getBoundingClientRect(),f={w:z.w,h:z.h,l:12,t:12,r:z.w-12,b:z.h-12};
   function rc(e){if(!e||e.classList.contains('gone'))return null;var r=e.getBoundingClientRect();return r.width&&r.height?[r.left-R.left,r.top-R.top,r.right-R.left,r.bottom-R.top]:null}
   [].forEach.call(wrap.querySelectorAll('.ctl'),function(e){var r=rc(e);if(!r)return;if(r[0]>z.w*0.6&&r[3]>z.h*0.2)f.r=Math.min(f.r,r[0]-10);else if(r[1]<z.h*0.3)f.t=Math.max(f.t,r[3]+10)});
-  var bl=rc(wrap.querySelector('.bl'));if(bl)f.b=Math.min(f.b,bl[1]-8);
+  var bl=rc(wrap.querySelector('.bl'));f.bb=f.b;if(bl){f.b=Math.min(f.b,bl[1]-8);f.blr=bl[2]+8}   // the clock's box: the bottom edge is kept clear of it only above it
   var key=[f.l,f.t,f.r,f.b].map(Math.round).join();   // the buttons can settle after the map is first drawn: draw again once they have
   if(key!==farKey){farKey=key;clearTimeout(farLater);farLater=setTimeout(function(){mv.kick()},400)}
   return f}
+/* A town off the map (show "far"): its name, its distance and an arrow, pinned to the edge of the map (Morgan, 29 Nov 2026: "fixed at the
+   edges of the map so they don't distract the viewer"). The bearing and the distance are taken from the battle's own centre (view.origin),
+   not the middle of the screen, so the pointer stays put while the map pans; zooming or resizing moves it along the edge to stay at it. */
+var FAR_O=null;
 function farName(l,L,z){
   var q=S(l.p),f=farFrame(z),cx=(f.l+f.r)/2,cy=(f.t+f.b)/2;
-  if(q[0]>f.l&&q[0]<f.r&&q[1]>f.t&&q[1]<f.b){ var w=l.t.length*6.6+4,pr=[q[0]+5,q[1]-15,q[0]+8+w,q[1]-1]; L.keep(pr);   // on screen: a town like any other
-    return '<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="3.4" fill="var(--u-ink)"/><text class="pl big far" x="'+f1(q[0]+7)+'" y="'+f1(q[1]-4)+'">'+esc(l.t)+'</text>'}
-  var dx=q[0]-cx,dy=q[1]-cy,k=Math.min(dx?((dx>0?f.r:f.l)-cx)/dx:1e9,dy?((dy>0?f.b:f.t)-cy)/dy:1e9),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx);
-  var mi=Math.hypot(dx,dy)/sNow/1609.344,d=(mi<10?mi.toFixed(1):String(Math.round(mi)))+' mi',txt=l.t,tw=Math.max(txt.length*6.9,d.length*6)+6;
+  if(q[0]>f.l&&q[0]<f.r&&q[1]>f.t&&q[1]<f.b) return townMark(q,l.t,L);   // on screen: a town like any other
+  if(!FAR_O)FAR_O=B.fromLL(raw.view.origin);
+  var wx=l.p[0]-FAR_O[0],wy=l.p[1]-FAR_O[1],o=S(FAR_O),o2=S([FAR_O[0]+wx,FAR_O[1]+wy]),dx=o2[0]-o[0],dy=o2[1]-o[1];   // the bearing on the screen from the battle's centre
+  var k=Math.min(dx?((dx>0?f.r:f.l)-cx)/dx:1e9,dy?((dy>0?f.b:f.t)-cy)/dy:1e9),px=cx+dx*k,py=cy+dy*k,a=Math.atan2(dy,dx);
+  var mi=Math.hypot(wx,wy)/1609.344,d=(mi<10?mi.toFixed(1):String(Math.round(mi)))+' mi',txt=l.t,tw=Math.max(txt.length*6.9,d.length*6)+6;
   var side=Math.abs(px-f.r)<1?'r':Math.abs(px-f.l)<1?'l':Math.abs(py-f.t)<1?'t':'b',ax,ay,an;   // the name sits inside the arrow, on the map side of it
+  if(side==='b'&&f.blr&&dy>0){var k2=Math.min((f.bb-cy)/dy,dx?((dx>0?f.r:f.l)-cx)/dx:1e9),qx=cx+dx*k2;if(qx>f.blr+tw/2){px=qx;py=cy+dy*k2}}   // right of the clock's box: right down at the bottom edge
   if(side==='r'){ax=px-14;ay=py;an='end'} else if(side==='l'){ax=px+14;ay=py;an='start'} else if(side==='t'){ax=px;ay=py+22;an='middle'} else {ax=px;ay=py-26;an='middle'}
   var x0=an==='end'?ax-tw:an==='start'?ax:ax-tw/2,r=[x0,ay-12,x0+tw,ay+16],n=0;
   while(L.hit(r)&&n++<6){var s=side==='r'||side==='l'?[0,18]:[tw+6,0];r=[r[0]+s[0],r[1]+s[1],r[2]+s[0],r[3]+s[1]];ax+=s[0];ay+=s[1];px+=s[0];py+=s[1]}   // two places the same way: the second steps along the edge
   L.keep(r);
   var arrow='<path class="farr" transform="translate('+f1(px)+' '+f1(py)+') rotate('+f1(a*180/Math.PI)+')" d="M0 0L-11 -6L-8 0L-11 6Z"/>';
-  return arrow+'<text class="pl big far" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay)+'">'+esc(txt)+'</text><text class="pl far d" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay+13)+'">'+esc(d)+'</text>'}
+  return arrow+'<text class="opl far" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay)+'">'+esc(txt)+'</text><text class="pl far d" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay+13)+'">'+esc(d)+'</text>'}
+/* One look for every town on every map (Morgan, 29 Nov 2026): the orientation's plain town mark and its name in the same type as the
+   places whose holder an orientation tracks. A town an orientation already marks as a place is not drawn twice. */
+function townMark(q,name,L){var w=name.length*6.4+4,tries=[[q[0]+8,q[1]-7,'start'],[q[0]-8-w,q[1]-7,'end'],[q[0]-w/2,q[1]-22,'middle'],[q[0]-w/2,q[1]+8,'middle']],h='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+oTown().replace(/<circle /g,'<circle class="os" ')+'</g>';
+  L.keep([q[0]-6,q[1]-6,q[0]+6,q[1]+6]);
+  for(var i=0;i<tries.length;i++){var T=tries[i],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);
+    return h+'<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(name)+'</text>'}
+  return h}
+function placeHere(p){return OPL.some(function(x){return Math.hypot(x.p[0]-p[0],x.p[1]-p[1])<4000})}
 function mapNames(L,cover){
   var z=mv.size(),lvl=sNow>=(Z.labels||0)?1:0,h='',cur=!!(base.current||base.sat||base.backdrop==='current'||through()),tp=cur&&!base.sat&&topo();
   var TER={ridge:1,hill:1},LB=B.labels.filter(function(l){return TER[l.k]}).concat(B.labels.filter(function(l){return !TER[l.k]}));   // the lie of the land is named first, so roads and woods give way to it
@@ -969,7 +1056,8 @@ function mapNames(L,cover){
     if(l.k==='area'||l.k==='town'||l.k==='wood'){
       if(l.k==='area'&&inkNames(l.p)) return;   // close in, the period map's own lettering names the district
       if(l.k==='town'&&Z.towns_until&&sNow>Z.towns_until) return; if(l.k==='wood'&&sNow<(Z.woods_from||0)) return;
-      var aw=l.t.length*(l.k==='town'?8.6:l.k==='wood'?5.9:base.rc?12.8:8.2)/2,ar=[q[0]-aw,q[1]-9,q[0]+aw,q[1]+7]; if(L.hit(ar)) return; L.keep(ar);
+      if(l.k==='town'){ if(ORI&&octlOn&&placeHere(l.p)) return; h+=townMark(q,l.t,L); return }   // a town: the one look (29 Nov 2026)
+      var aw=l.t.length*(l.k==='wood'?5.9:base.rc?12.8:8.2)/2,ar=[q[0]-aw,q[1]-9,q[0]+aw,q[1]+7]; if(L.hit(ar)) return; L.keep(ar);
       h+='<text class="'+(l.k==='wood'?'wl':'al'+(l.k==='town'?' town':''))+'" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+4)+'">'+esc(l.t)+'</text>'; return}
     // a place or a landmark: a dot, and its name if there is room
     if(l.k==='landmark'&&sNow<(Z.landmarks_from||0)) return;
@@ -1003,9 +1091,12 @@ function draw(){ if(base.rg) rgFade();
   var H=base.series?seriesAt():null; if(series.length) showSeries(H); paintModern(H); paintHill(); paintCredit(H); trnTick(); inkTick(); rcDateTick();
   var cover=base.backdrop==='current'?(H||base.m).box:null;
   evf=evFocus();
-  var sc=scene(),L=layout(unitsOn&&!landing?sc:[]),oh=ORI?oriSvg(L):'',h=mapNames(L,cover);   // an orientation's places and clashes claim their room before the names   // on landing the map is shown alone; the units come on when the battle is started
+  var hp=hoPhase(); if(hoGoalAt&&Date.now()>=hoGoalAt){hoGoalAt=0;if(!follow){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}}
+  var sc=scene(),L=layout(unitsOn&&!landing&&!(hp&&hp.own<=0)?sc:[]),oh=ORI?oriSvg(L):'',h=mapNames(L,cover);   // an orientation's places and clashes claim their room before the names   // on landing the map is shown alone; the units come on when the battle is started
   L.sort(function(a,b){return (a.o.tr.id===sel)-(b.o.tr.id===sel)});   // the selected unit last, so it sits on top
-  h+=trailsSvg()+dayEndsSvg(sc)+arrowsSvg(sc); L.forEach(function(u){h+=unitSvg(u,'line')}); L.forEach(function(u){h+=unitSvg(u,'sym')}); ov.innerHTML=h+oh;
+  var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
+  if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
+  h+=trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho; ov.innerHTML=h;   // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
   else if(base.m.raw.approx_m_per_px) WM.scaleBar(sk,base.m.raw.approx_m_per_px/sNow,su,true,base.m.raw.scale_note||'Roughly: this map is not to scale');   // a sketch: a rough scale where it is nearest to true
@@ -1636,7 +1727,8 @@ var LD=(P.lead&&B.focus&&B.focus[0]>T0)?P.lead:null,TM=LD?B.focus[0]:T0,UM=LD?LD
 var LDT=(LD&&LD.until)?Math.min(TM,B.time(LD.until)):TM;   // lead.until: the faster play ends here, before the focus (the bar keeps its share)
 function u2t(u){return (LD&&u<=UM)?T0+(TM-T0)*u/UM:TM+(T1-TM)*(u-UM)/(1-UM)}
 function t2u(v){return (LD&&v<=TM)?UM*(v-T0)/(TM-T0):UM+(1-UM)*(v-TM)/(T1-TM)}
-function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v; if(landing&&(v!==T0||(clk&&clk.playing))){landing=false;panelKey='';glide=Date.now()+FOL.glide_ms;if(!follow&&OPEN_OUT&&!base.own&&mv){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}}   // without Follow, the camera eases in from the wide opening to the battle's own first view (playback.opening_ease: how fast, a share of the way each frame)   // the battle has been started: the units come on, and Follow takes the camera
+function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v; if(landing&&(v!==T0||(clk&&clk.playing))){landing=false;panelKey='';glide=Date.now()+FOL.glide_ms;if(!follow&&OPEN_OUT&&!base.own&&mv){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}
+    if(HO&&v===T0&&clk&&clk.playing&&!base.own){var hm=hoMs('hold_seconds',2.5)+hoMs('fade_seconds',1.5);hoT0=Date.now();holdUntil=hoT0+hm+hoMs('settle_seconds',2);goal=null;fpause=hoT0+hm;glide=hoT0+hm+FOL.glide_ms;hoGoalAt=hoT0+hm}}   // the hand-off: hold the last map's symbols, fade them, then this map's come on   // without Follow, the camera eases in from the wide opening to the battle's own first view (playback.opening_ease: how fast, a share of the way each frame)   // the battle has been started: the units come on, and Follow takes the camera
 
   if(ORI&&oHalt!=null&&Math.abs(v-oHalt)>1e-6){oHalt=null;$('cont').hidden=true;panelKey=''}   // an orientation's stop ends once time moves on
   if(ORI&&O_RV&&t<O_RV.t1-1e-6)O_RV.halted=false;   // back before the recap: it comes again
@@ -1847,7 +1939,7 @@ try{if(localStorage.getItem('wm.'+B.id+'.arrow')==='0'){arwOn=false;tick('cArrow
 try{if(EVH_OK&&localStorage.getItem('wm.'+B.id+'.evh')==='0'){evhOn=false;tick('cEvh',false)}}catch(e){}
 try{if(localStorage.getItem('wm.'+B.id+'.hill')==='0'){hsOn=false;tick('cHill',false)} if(localStorage.getItem('wm.'+B.id+'.mute')==='0'){muteOn=false;tick('cMute',false);wrap.classList.add('vivid')} if(localStorage.getItem('wm.'+B.id+'.names')==='0'){names=false;tick('cNames',false)} if(localStorage.getItem('wm.'+B.id+'.narr')==='1'){narrOn=true;tick('cNarr',true);wrap.classList.add('narr-on')} var fs=localStorage.getItem('wm.'+B.id+'.form'); if(FM&&fs!=null){fmOn=fs==='1';tick('cForm',fmOn)} var ts=localStorage.getItem('wm.'+B.id+'.trail'); if(TRL&&ts!=null){trlOn=ts==='1';tick('cTrail',trlOn)}}catch(_){ }
 setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
-if(P.views) preset=P.views[0].preset;
+if(P.views&&!HO) preset=P.views[0].preset;   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
 mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv)});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setFold:setFold,setPreset:setPreset,mv:mv,
