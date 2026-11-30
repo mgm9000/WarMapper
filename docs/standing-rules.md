@@ -576,6 +576,12 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Guilford (zoom):** Greene's camp is left out of the Follow frame until 10:45 (`follow.wait`), so the morning fights near New Garden are
   framed at about 500 yards to the inch (Morgan: "approximately 500 yards per inch instead of 1000 yards").
 
+- **SR-32, by sea (29 Nov 2026, Morgan: "show a ship icon arriving and an info box of his landing"; "show the smooth movement of the naval icon
+  coming from the north"):** a route of kind `voyage` (Routes sheet) draws its force as a ship in the side's colour while it sails and while it
+  waits aboard at a place it will leave by sea; once landed it is the force's own symbol. The course at sea is not recorded: drawn offshore,
+  dashed, inferred and low. First use: Clinton's fleet from New York (sailed 26 Dec 1779, S148) coming in from the north-east to Tybee, then
+  up the coast to Simmons Island, with boxes at Tybee and at the landing (11-12 Feb, S160).
+
 ## Orientations: which rules reach them (carry-forward check of 25 Nov 2026)
 
 Checked at the start of Session 1 of `claude/sc-orientation-prompt.md`, and shown to Morgan before his answers.

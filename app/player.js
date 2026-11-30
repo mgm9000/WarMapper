@@ -919,7 +919,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
     var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;
     if(SM){var d0=SM.at[i-1],d1=SM.at[i];f=d1>d0?Math.max(0,Math.min(1,(smoothD(SM,t)-d0)/(d1-d0))):1;if(f<=0)continue}   // the line keeps pace with its force
     var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
-    var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+(b.vb==='straight'?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
+    var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+((b.vb==='straight'||b.vb==='voyage')?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
     var dd=by[sd][k].join(''),dsh=/d$/.test(k)?' stroke-dasharray="7 6"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)
   return h}
@@ -976,6 +976,8 @@ function dayEndsSvg(sc){ if(!DE_OK||!deOn||landing||!unitsOn) return ''; var key
   return h}
 function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);mv.kick()}
 function shoe(col,fill,k){return '<circle r="'+f1(5.2*k)+'" fill="'+fill+'"/><path d="M'+f1(-3.3*k)+' '+f1(-3.4*k)+'V'+f1(0.3*k)+'A'+f1(3.3*k)+' '+f1(3.3*k)+' 0 0 0 '+f1(3.3*k)+' '+f1(0.3*k)+'V'+f1(-3.4*k)+'" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linecap="round"/>'}   // a horseshoe, open at the top
+/* afloat: moving on a voyage, or waiting at a place it will leave by sea (aboard: Clinton off Tybee) */
+function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';var i=tr.k.indexOf(st.k),nx=i>=0?tr.k[i+1]:null;return !!(nx&&nx.vb==='voyage')}
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
   var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
@@ -990,6 +992,12 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     h+='<path d="'+d+'" stroke="var(--u-halo)" stroke-width="'+(w+(compact?3:4))+'"'+(compact?'':' stroke-linecap="butt"')+'/><path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'"'+((compact||tr.loose)?'':' stroke-linecap="butt"')+dash+'/>';
     return h+'</g>'; }
   if(u.noSym) return '';
+  if(ORI&&tr.k&&afloat(tr,s)){   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
+    mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
+      '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale(1.7)">'+oShip(col)+'</g>';
+    if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+    if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
+    return h+'</g>'}
   var W=compact?12:13,H=compact?8:9;
   if(symbols==='period'){ // period style: no frame. A line is its own mark, as on the maps of the time; a unit at a point is a small block
     h+='<g opacity="'+op+'">';
@@ -1600,7 +1608,7 @@ function whenText(v){if(byDay){var d=B.dateOf(v);return d.day+' '+d.mon.slice(0,
 function toEvent(dir){var eps=byDay?0.01:0.5,hit=null;B.events.forEach(function(e){if(dir>0?(e.t>t+eps&&!hit):(e.t<t-eps))hit=e});if(hit){clk.setPlaying(false);clk.setTime(hit.t)}}
 function nowText(){if(byDay){var d=B.dateOf(stamp(t));return d.day+' '+d.mon}return WM.fmtClock(t)}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-function viaText(k){return k.vb==='road'?'Along the road as the period map draws it, where the sources name it (inferred, low).':k.vb==='straight'?'A straight line between the two places: no source describes the road (inferred, low).':''}
+function viaText(k){return k.vb==='voyage'?'By sea; the course is not recorded, so the line is drawn offshore (inferred, low).':k.vb==='road'?'Along the road as the period map draws it, where the sources name it (inferred, low).':k.vb==='straight'?'A straight line between the two places: no source describes the road (inferred, low).':''}
 function rowHtml(k,head){
   var h='<h3>'+esc(head)+' <span class="rid">row '+esc(k.id)+'</span></h3><p><b>'+esc(k.act)+'.</b> '+esc(k.place)+'</p>';
   if(k.say) h+='<blockquote>'+esc(k.say)+'</blockquote>';

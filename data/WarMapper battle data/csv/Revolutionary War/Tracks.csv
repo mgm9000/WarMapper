@@ -95,7 +95,7 @@ guilford-courthouse,G-BR-RA,G-BR-RA,GP210; GP211; GP212,,,,,,,,,GP102,1781-03-15
 sc-orientation,SC-M1-CR,SC-M1-CR,SC-M1-CR-01; SC-M1-CR-02; SC-M1-CR-03; SC-M1-CR-04; SC-M1-CR-05; SC-M1-CR-06; SC-M1-CR-07; SC-M1-CR-08; SC-M1-CR-09,Prevost,army,,yes,,,,,,,,,,
 sc-orientation,SC-M1a-US,SC-M1a-US,SC-M1a-US-01; SC-M1a-US-02; SC-M1a-US-03; SC-M1a-US-04; SC-M1a-US-05; SC-M1a-US-06,Moultrie,detachment,,yes,,,,,,,,,,
 sc-orientation,SC-M1b-US,SC-M1b-US,SC-M1b-US-01; SC-M1b-US-02; SC-M1b-US-03; SC-M1b-US-04,Lincoln,army,,yes,,,,,,,,,,
-sc-orientation,SC-M2-CR,SC-M2-CR,SC-M2-CR-01; SC-M2-CR-02; SC-M2-CR-03; SC-M2-CR-04; SC-M2-CR-05; SC-M2-CR-06,Clinton,army,,yes,,,,,,,,,,
+sc-orientation,SC-M2-CR,SC-M2-CR,SC-M2-CR-00; SC-M2-CR-01; SC-M2-CR-02; SC-M2-CR-03; SC-M2-CR-04; SC-M2-CR-05; SC-M2-CR-06,Clinton,army,,yes,,,,,,,,,,
 sc-orientation,SC-M2-US,SC-M2-US,SC-M2-US-01,Lincoln,army,,yes,,,,,,,,,,
 sc-orientation,SC-M3-CR,SC-M3-CR,SC-M3-CR-01; SC-M3-CR-02; SC-M3-CR-03; SC-M3-CR-04,Tarleton,detachment,,yes,,,,,,,,,,
 sc-orientation,SC-M3-US,SC-M3-US,SC-M3-US-01; SC-M3-US-02,Buford,detachment,,yes,,,,,,,,,,
