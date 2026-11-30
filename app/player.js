@@ -178,10 +178,36 @@ var O_MD=+(OR.move_day_seconds||0.3),O_MT=OR.move_tail_days!=null?+OR.move_tail_
    march_km_day (25 km a day unless the playback says otherwise), instead of creeping across the whole gap. A gap too short for the pace
    is crossed in the whole gap, as before. The wait is drawn as the last position on record (dashed). */
 var PACE_D=ORI&&byDay?+(OR.march_km_day||25):0;
+/* The pace on the screen (30 Nov 2026, Morgan: "Make unit movements slower and less jerky on the screen"; "Clinton is also moving too fast";
+   forces "flashing on screen too quickly"). Measured before this: a day's march was drawn in 0.4 s, 150 to 500 px a second on a desktop, and a
+   force standing at a fight for a day was at full strength for 0.3 to 0.5 s. So the clock now gives way to what the viewer sees:
+   - march_km_second: while forces move, the clock slows so the fastest of them crosses no more than this much ground a second of play
+     (voyage_km_second for a force at sea, twice the march unless set), and takes march_ramp_seconds (0.6) to gather speed and to slow;
+   - stand_seconds: a force whose whole record is a stand of under 3 days is on the map, placed, for at least this long;
+   - force_fade_seconds (0.8): a force never comes on faster than this, however fast the clock runs.
+   Neither changes a date or a place: only how long the clock takes to pass them. Without the settings an orientation plays as before. */
+var O_MK=+(OR.march_km_second||0),O_VK=+(OR.voyage_km_second||0)||O_MK*2,O_RAMP=Math.max(0.05,+(OR.march_ramp_seconds||0.6)),O_ST=+(OR.stand_seconds||0),O_FS=OR.force_fade_seconds!=null?+OR.force_fade_seconds:0.8,O_SD=[];
+function oPace(v){var best=1e9;if(!O_MK)return best;   // the fastest the clock may run at v, in days a second
+  B.tracks.forEach(function(tr){var S=smoothOf(tr);if(!S)return;var kn=S.kn,n=kn.length;if(v<=kn[0][0]||v>=kn[n-1][0])return;var i=0;while(i+2<n&&v>kn[i+1][0])i++;
+    var h=kn[i+1][0]-kn[i][0],u=(v-kn[i][0])/h,p0=kn[i][1],p1=kn[i+1][1],m0=S.m[i]*h,m1=S.m[i+1]*h;if(p1-p0<1)return;
+    var sp=Math.abs((6*u*u-6*u)*(p0-p1)+(3*u*u-4*u+1)*m0+(3*u*u-2*u)*m1)/h/1000,ac=Math.abs((12*u-6)*(p0-p1)+(6*u-4)*m0+(6*u-2)*m1)/(h*h)/1000,cap=S.vy[i]?O_VK:O_MK;   // km a day, km a day a day
+    if(sp>1e-6)best=Math.min(best,cap/sp);if(ac>1e-6)best=Math.min(best,Math.sqrt(cap/O_RAMP/ac))});
+  return best}
+function oStand(v){for(var i=0;i<O_SD.length;i++)if(v>=O_SD[i][0]-1e-6&&v<O_SD[i][1])return O_SD[i][1]-O_SD[i][0];return 0}
 function vlen(V){var L=0;for(var i=1;i<V.length;i++)L+=Math.hypot(V[i][0]-V[i-1][0],V[i][1]-V[i-1][1]);return L}
 function legStart(a,b,V){if(b._ls!=null)return b._ls;var e=a.t1,li=RU.lead||0.35,s=e;if(PACE_D&&V&&V.length>1){var d=vlen(V)/(PACE_D*1000);s=Math.max(e,b.t0-li-Math.max(1,d))}return (b._ls=s)}
+/* When each leg of an orientation's force sets out (_ls) and arrives (_la), worked out once (30 Nov 2026). As before, a force arrives as its
+   next row begins and sets out at the march pace or, where the gap is shorter, as its last row ends. New: where two rows meet on the same
+   day (no gap to march in) the march takes the last day of the first row's time, instead of the force creeping towards its next place
+   through the whole of its stay (Moultrie drifted from Black Swamp for a week, 23 to 30 Apr 1779, while his row said he stood there);
+   and a row that begins the day its force reached the row before is reached later that day (at that row's end). */
+if(ORI&&byDay)B.tracks.forEach(function(tr){var ks=tr.k,li=RU.lead||0.35,A=ks[0].t0-li;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i];if(!a.g||!b.g){A=b.t0-li;continue}
+    var V=(b.via&&b.via.length>1)?b.via:[cen(a.g),cen(b.g)],dur=Math.max(1,vlen(V)/(PACE_D*1000)),arr=b.t0-li,dep;
+    if(arr<A+0.2)arr=Math.max(A+0.2,Math.min(a.t1,b.t1));
+    if(arr-a.t1>=0.5)dep=Math.max(a.t1,arr-dur);else dep=Math.min(arr-0.1,Math.max(A+Math.min(1,(arr-A)/2),arr-1));
+    b._ls=dep;b._la=arr;A=arr}});
 if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT])}
-    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-2,k.t1+3])});var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
+    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-2,k.t1+3])});if(O_ST&&tr.k.length===1&&tr.k[0].t1-tr.k[0].t0<3)O_SD.push([tr.k[0].t0-(RU.lead||0.35),tr.k[0].t1]);var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
   O_MV.sort(function(p,q){return p[0]-q[0]});O_MV=O_MV.reduce(function(m,w){var l=m[m.length-1];if(l&&w[0]<=l[1]+1e-6)l[1]=Math.max(l[1],w[1]);else m.push(w.slice());return m},[])}
 function oInMove(v){for(var i=0;i<O_MV.length;i++)if(v>=O_MV[i][0]-1e-6&&v<O_MV[i][1]-1e-6)return true;return false}
 function oYearMoves(y){var a=B.time(y+'-01-01'),b=B.time((y+1)+'-01-01');return O_MV.some(function(w){return w[1]>a&&w[0]<b})}   // a reveal year with a force on the move plays its months (Morgan, 27 Nov 2026)
@@ -209,8 +235,14 @@ function oEmptyRate(v){var y=oYM(v)[0],yr=function(y){return O_RA.some(function(
 function oMonth(v){var i=0;while(i+1<O_MS_T.length&&O_MS_T[i+1]<=v+1e-6)i++;return i}
 function oEventsIn(i){var a=O_MS_T[i],b=O_MS_T[i+1];return B.events.filter(function(e){return e.t>=a-1e-6&&e.t<b-1e-6})}
 var O_N=[];if(ORI)for(var oi=0;oi+1<O_MS_T.length;oi++)O_N.push(oEventsIn(oi).length);
-function oRate(v){var k0=O_SP[stepI]/O_MS;
-  if(O_MV.length&&oInMove(v))return 1/Math.max(0.02,O_MD*k0);   // a force on the move: a day at a time (Morgan, 27 Nov 2026: 0.3 s a day)
+function oRate(v){var r=oRate0(v);if(!O_MK||!O_MV.length||oInMove(v))return r;   // running by the month towards a force about to move: slow into its days, so the first of its march is not stepped over
+  for(var i=0;i<O_MV.length;i++)if(O_MV[i][0]>v){r=Math.min(r,Math.max(1/Math.max(0.02,O_MD*O_SP[stepI]/O_MS),(O_MV[i][0]-v)/0.08));break}return r}
+function oRate0(v){var k0=O_SP[stepI]/O_MS;
+  if(O_MV.length&&oInMove(v)){var r=1/Math.max(0.02,O_MD*k0),sd=O_ST?oStand(v):0;   // a force on the move: a day at a time (Morgan, 27 Nov 2026: 0.3 s a day)
+    if(sd)r=Math.min(r,sd/(O_ST*k0));   // a short stand: long enough to be seen
+    else if(O_ST)O_SD.forEach(function(w){if(w[0]>v)r=Math.min(r,Math.max((w[1]-w[0])/(O_ST*k0),(w[0]-v)/0.08))});   // slowing into the next one, so its start is not stepped over
+    if(O_MK){var pc=oPace(v);pc=Math.min(pc,oPace(v+Math.min(r,pc/k0)*0.03),oPace(v+Math.min(r,pc/k0)*0.08));r=Math.min(r,pc/k0)}   // no faster across the map than the pace (looking a frame or two ahead, so a start is not overshot)
+    return Math.max(0.01,r)}
   if(LEGS.length&&oLeg(v))return 1/Math.max(0.02,O_LD*k0);       // a leg of a campaign: a day at a time (0.5 s a day)
   if(oInRev(v)&&v<O_RV.t1-1e-6&&!oYearMoves(oYM(v)[0])){var er=oEmptyRate(v);return er!=null?er:365/0.3}   // the year reveal: the clock passes through a year in a moment (not a year with a force on the move: that one plays its months)
   var ph=oPhase(v);if(ph){var ab=oAround(oMarks(ph),v);return (ab[1]-ab[0])/Math.max(0.05,(O_SP[stepI]/O_MS)*ph.sec)}   // event by event: each step takes the same time
@@ -559,14 +591,14 @@ function stateDaily(tr,tt,key){
   var ks=tr.k,n=ks.length; if(ORI&&tt<ks[0].t0-LEAD_IN&&tt>=ks[0].t0-1.35){var g0=geo(ks[0],key);return g0?{k:ks[0],g:g0,kind:placed(ks[0]),fade:Math.max(0.05,(tt-(ks[0].t0-1.35))/1)}:null}   // fading in
   if(tt<ks[0].t0-LEAD_IN) return null;
   for(var i=0;i<n;i++){
-    var k=ks[i],nx=ks[i+1],s=k.t0-LEAD_IN,e=k.t1,g=geo(k,key),gn=nx?geo(nx,key):null;
+    var k=ks[i],nx=ks[i+1],s=k._la!=null?k._la:k.t0-LEAD_IN,e=(nx&&nx._ls!=null)?Math.min(k.t1,nx._ls):k.t1,ar=nx?(nx._la!=null?nx._la:nx.t0-LEAD_IN):0,g=geo(k,key),gn=nx?geo(nx,key):null;   // an orientation's legs have their own setting-out and arrival (_ls, _la)
     if(tt>=s&&tt<=e) return {k:k,g:g,kind:!g?noPlace(k,key):k.virtual?'moving':placed(k)};   // a stand-in start (an approach not recorded) is drawn dashed
-    if(nx&&tt>e&&tt<nx.t0-LEAD_IN){
+    if(nx&&tt>e&&tt<ar){
       var V=key==='g'?nx.via:(nx.vo&&nx.vo[key]);
       if(V&&V.length>1&&g&&gn){var s0=key==='g'?legStart(k,nx,V):e;if(tt<s0)return {k:k,g:g,kind:'after'};   // waiting to set out (a march at a pace)
-        var fr=(tt-s0)/Math.max(0.01,nx.t0-LEAD_IN-s0);   // the record gives the route (a march of days, a voyage): the move takes the time a march would, along it
+        var fr=(tt-s0)/Math.max(0.01,ar-s0);   // the record gives the route (a march of days, a voyage): the move takes the time a march would, along it
         return {k:nx,from:k,g:(g.length===1&&gn.length===1)?[alongP(V,fr)]:morph(g,gn,fr),kind:'moving'}}
-      var ms=Math.max(e,nx.t0-1-LEAD_IN),me=nx.t0-LEAD_IN;   // no route: the move takes a whole day, ending as the next record comes in
+      var ms=Math.max(e,ar-1),me=ar;   // no route: the move takes a whole day, ending as the next record comes in
       if(tt<ms) return (g&&tt<=e+LINGER)?{k:k,g:g,kind:'after'}:{k:k,g:null,kind:g?'lost':noPlace(k,key)};
       if(g&&gn) return {k:nx,from:k,g:morph(g,gn,ease((tt-ms)/Math.max(0.01,me-ms))),kind:'moving'};
       if(g) return {k:k,g:g,kind:'after'};
@@ -582,18 +614,18 @@ function stateDaily(tr,tt,key){
    arrives at and leaves each waypoint (monotone cubic: it never runs back, it rests where the record has it rest, and it eases into and
    out of each stop instead of starting and stopping dead). Only where a force is at one point; the record's places and times are kept. */
 function smoothOf(tr){if(tr._sm!==undefined)return tr._sm;tr._sm=null;var ks=tr.k;if(ks.length<2)return null;
-  var P=[],kn=[],D=0,li=RU.lead||0.35,g0=geo(ks[0],'g'),AT=[0];if(!g0||g0.length!==1)return null;P.push(g0[0]);kn.push([ks[0].t0-li,0]);
+  var P=[],kn=[],D=0,li=RU.lead||0.35,g0=geo(ks[0],'g'),AT=[0],VY=[];if(!g0||g0.length!==1)return null;P.push(g0[0]);kn.push([ks[0].t0-li,0]);
   for(var i=0;i+1<ks.length;i++){var a=ks[i],b=ks[i+1],ga=geo(a,'g'),gb=geo(b,'g');if(!ga||!gb||ga.length!==1||gb.length!==1)return null;
-    var V=(b.via&&b.via.length>1)?b.via:[ga[0],gb[0]],dep=(b.via&&b.via.length>1)?legStart(a,b,V):Math.max(a.t1,b.t0-1-li),arr=b.t0-li;
+    var V=(b.via&&b.via.length>1)?b.via:[ga[0],gb[0]],dep=b._ls!=null?b._ls:((b.via&&b.via.length>1)?legStart(a,b,V):Math.max(a.t1,b.t0-1-li)),arr=b._la!=null?b._la:b.t0-li;
     if(dep>kn[kn.length-1][0]+1e-6)kn.push([dep,D]);
     for(var j=1;j<V.length;j++){D+=Math.hypot(V[j][0]-V[j-1][0],V[j][1]-V[j-1][1]);P.push(V[j])}
-    if(arr>kn[kn.length-1][0]+1e-6)kn.push([arr,D]);else kn[kn.length-1][1]=D;AT.push(D)}
+    if(arr>kn[kn.length-1][0]+1e-6){kn.push([arr,D]);VY[kn.length-2]=b.vb==='voyage'}else kn[kn.length-1][1]=D;AT.push(D)}
   var last=ks[ks.length-1];if(last.t1>kn[kn.length-1][0]+1e-6)kn.push([last.t1,D]);if(kn.length<2)return null;
   var n=kn.length,dl=[],m=[];for(var i=0;i+1<n;i++)dl.push((kn[i+1][1]-kn[i][1])/(kn[i+1][0]-kn[i][0]));   // Fritsch-Carlson slopes
   m[0]=dl[0];m[n-1]=dl[n-2];for(var i=1;i+1<n;i++)m[i]=(dl[i-1]*dl[i]<=0)?0:(dl[i-1]+dl[i])/2;
   for(var i=0;i+1<n;i++){if(dl[i]===0){m[i]=0;m[i+1]=0;continue}var a2=m[i]/dl[i],b2=m[i+1]/dl[i],h=a2*a2+b2*b2;if(h>9){var tt=3/Math.sqrt(h);m[i]=tt*a2*dl[i];m[i+1]=tt*b2*dl[i]}}
   m[0]=0;m[n-1]=0;   // it sets out and arrives at rest
-  return (tr._sm={P:P,kn:kn,m:m,at:AT})}
+  return (tr._sm={P:P,kn:kn,m:m,at:AT,vy:VY})}
 function smoothD(S,tt){var kn=S.kn,n=kn.length;if(tt<=kn[0][0])return kn[0][1];if(tt>=kn[n-1][0])return kn[n-1][1];var i=0;while(i+2<n&&tt>kn[i+1][0])i++;
   var h=kn[i+1][0]-kn[i][0],u=(tt-kn[i][0])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*kn[i][1]+(u3-2*u2+u)*h*S.m[i]+(-2*u3+3*u2)*kn[i+1][1]+(u3-u2)*h*S.m[i+1]}
 function smoothAt(S,tt){var d=smoothD(S,tt),L=0,P=S.P;for(var j=1;j<P.length;j++){var s=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);if(L+s>=d){var f=s?(d-L)/s:0;return [P[j-1][0]+(P[j][0]-P[j-1][0])*f,P[j-1][1]+(P[j][1]-P[j-1][1])*f]}L+=s}return P[P.length-1]}
@@ -753,21 +785,35 @@ function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unpr
 function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.noSym&&!u.ghost&&!u.line});if(!U.length)return;
   if(octlOn)OPL.forEach(function(p){var q=S(p.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
   if(ocOn)OC.forEach(function(c){if(c.t>t+1e-6)return;var q=S(c.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
-  var G=[],near=function(a,b){return Math.abs(a[0]-b[0])<26&&Math.abs(a[1]-b[1])<20};
-  U.forEach(function(u){var p=[u.c[0],u.c[1]],g=null;for(var i=0;i<G.length&&!g;i++)if(G[i].u.some(function(v){return near(p,v.c)}))g=G[i];if(g)g.u.push(u);else G.push({u:[u]})});
-  G.forEach(function(g){var n=g.u.length,cx=0,cy=0;g.u.forEach(function(u){cx+=u.c[0];cy+=u.c[1]});cx/=n;cy/=n;
+  /* A force on the march passes towns and clashes without stepping aside (30 Nov 2026, Morgan: "less jerky": a column swerved out and back
+     at every town on its road); within 40 px of where it will halt it makes for its place there, so it arrives on the ring. */
+  var key=gkey();U.forEach(function(u){var st=u.o.s||{},mov=st.kind==='moving';u._q=[u.c[0],u.c[1]];u._still=!mov;u._x0=u.x;u._y0=u.y;u._n0=u.nudged;
+    if(mov&&st.k){var gd=geo(st.k,key);if(gd&&gd.length===1){var d=S(gd[0]);if(Math.hypot(d[0]-u.c[0],d[1]-u.c[1])<40){u._q=d;u._still=true}}}});
+  var G=[],near=function(a,b){return Math.abs(a[0]-b[0])<26&&Math.abs(a[1]-b[1])<20},at=function(R,k,cx,cy){var a=-Math.PI*0.75+k*Math.PI/6;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R*0.8]};
+  U.forEach(function(u){var g=null;for(var i=0;i<G.length&&!g;i++)if(G[i].u.some(function(v){return near(u._q,v._q)}))g=G[i];if(g)g.u.push(u);else G.push({u:[u]})});
+  function setOut(g){var n=g.u.length,cx=0,cy=0,A=g.u.filter(function(u){return u._still});g.ring=false;g.u.forEach(function(u){u.x=u._x0;u.y=u._y0;u.nudged=u._n0});if(!A.length&&n<2)return;
+    if(!A.length)A=g.u;A.forEach(function(u){cx+=u._q[0];cy+=u._q[1]});cx/=A.length;cy/=A.length;   // the ring stands round the forces at rest, so one marching up does not shift them
     var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
-    g.u.sort(function(a,b){return a.pr-b.pr}).forEach(function(u){var pick=null;
-      for(var R=44;R<=92&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var a=-Math.PI*0.75+k*Math.PI/6,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*0.8;if(free(x,y))pick=[x,y]}   // from above left, round clockwise, then a wider ring
-      if(!pick)pick=[cx,cy-44-placed.length*24];placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})});
-  /* the offsets ease in and out (29 Nov 2026, Morgan: "more smoothly, not jerky"): a force passing a town slides aside and back instead of
-     jumping. Only on the map in play; a symbol drawn once (a hand-off, a still frame) takes its place at once. */
-  if(L===lastSpreadL)return;var now=performance.now(),dt=sprT?Math.min(200,now-sprT):1000,k=1-Math.pow(0.82,dt/16.7),live={},moving=false;sprT=now;
-  U.forEach(function(u){var id=u.o.tr.id;if(!id)return;live[id]=1;var tx=u.x-u.c[0],ty=u.y-u.c[1],o=SPR[id]||[tx,ty];o=[o[0]+(tx-o[0])*k,o[1]+(ty-o[1])*k];SPR[id]=o;
-    if(Math.abs(tx-o[0])>0.5||Math.abs(ty-o[1])>0.5)moving=true;u.x=u.c[0]+o[0];u.y=u.c[1]+o[1];u.nudged=Math.hypot(o[0],o[1])>4});
-  Object.keys(SPR).forEach(function(id){if(!live[id])delete SPR[id]});if(moving)mv.kick()}
-var SPR={},sprT=0,lastSpreadL=null,LABS={};
+    g.ring=true;g.u.sort(function(a,b){return (SLOT[b.o.tr.id]?1:0)-(SLOT[a.o.tr.id]?1:0)||a.pr-b.pr}).forEach(function(u){var id=u.o.tr.id,pick=null,sl=id?SLOT[id]:null;
+      if(sl){var q=at(sl[0],sl[1],cx,cy);if(free(q[0],q[1]))pick=q}   // a force keeps its place on the ring while it can: places changing hands made the symbols jump
+      for(var R=44;R<=92&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var q2=at(R,k,cx,cy);if(free(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // from above left, round clockwise, then a wider ring
+      if(!pick){pick=[cx,cy-44-placed.length*24];if(id)delete SLOT[id]}placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})}
+  G.forEach(setOut);
+  for(var pass=0;pass<3;pass++){var again=false;   // a force whose symbol would lie on one already set out joins that ring (one marching past a force that stands beside a town)
+    G.forEach(function(g){if(g.ring||g.gone)return;var h=null;G.forEach(function(r){if(h||!r.ring||r.gone)return;if(r.u.some(function(v){return g.u.some(function(u){return Math.abs(u.x-v.x)<27&&Math.abs(u.y-v.y)<21})}))h=r});
+      if(h){g.gone=true;h.u=h.u.concat(g.u);setOut(h);again=true}});if(!again)break}
+  G.forEach(function(g){if(!g.gone&&!g.ring)g.u.forEach(function(u){delete SLOT[u.o.tr.id]})});
+  /* the offsets ease in and out (29 Nov 2026, Morgan: "more smoothly, not jerky"): a force set aside slides to its place and back instead of
+     jumping, on a damped spring held to 50 px a second (25 while the force itself is marching) (30 Nov 2026: the slide had taken a third of a second, up to 500 px a second).
+     Only on the map in play; a symbol drawn once (a hand-off, a still frame) takes its place at once. */
+  if(L===lastSpreadL)return;var now=performance.now(),gap=sprT?now-sprT:1e9,dt=Math.min(100,gap)/1000,snap=gap>300,W=4.5,VM=50,live={},moving=false;sprT=now;
+  U.forEach(function(u){var id=u.o.tr.id;if(!id)return;live[id]=1;var tx=u.x-u.c[0],ty=u.y-u.c[1],q=SPR[id];if(!q||snap)q=SPR[id]={o:[tx,ty],v:[0,0]};
+    else{q.v[0]+=(W*W*(tx-q.o[0])-2*W*q.v[0])*dt;q.v[1]+=(W*W*(ty-q.o[1])-2*W*q.v[1])*dt;var sp=Math.hypot(q.v[0],q.v[1]),vm=(u.o.s&&u.o.s.kind==='moving')?VM/2:VM;if(sp>vm){q.v[0]*=vm/sp;q.v[1]*=vm/sp}
+      q.o[0]+=q.v[0]*dt;q.o[1]+=q.v[1]*dt;if(Math.abs(tx-q.o[0])<0.3&&Math.abs(ty-q.o[1])<0.3&&sp<2){q.o=[tx,ty];q.v=[0,0]}else moving=true}
+    u.x=u.c[0]+q.o[0];u.y=u.c[1]+q.o[1];u.nudged=Math.hypot(q.o[0],q.o[1])>4});
+  Object.keys(SPR).forEach(function(id){if(!live[id]){delete SPR[id];delete SLOT[id]}});if(moving)mv.kick()}
+var SPR={},SLOT={},sprT=0,lastSpreadL=null,LABS={};
 /* Units standing on one spot together (Morgan, 29 Nov 2026, Guilford: "Greene's unit expands to a number of his smaller units all at once.
    This should be done smoothly"): two or more units on the same point under one higher unit are drawn as that unit, one symbol, until they
    move apart; each then comes out of it as it marches off, instead of the whole pile being stacked on the map at once. */
@@ -912,7 +958,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
   /* fade_after (time units): once a unit has stopped this long, the roads it took to get there fade out over fade_over */
   var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55;
   B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
-    var end=a.t1;if(t<=end)break;var op=1;
+    var end=b._ls!=null?Math.min(a.t1,b._ls):a.t1;if(t<=end)break;var op=1;
     if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
       var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
       var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+FA;
@@ -986,10 +1032,18 @@ function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);mv.kick()
 function shoe(col,fill,k){return '<circle r="'+f1(5.2*k)+'" fill="'+fill+'"/><path d="M'+f1(-3.3*k)+' '+f1(-3.4*k)+'V'+f1(0.3*k)+'A'+f1(3.3*k)+' '+f1(3.3*k)+' 0 0 0 '+f1(3.3*k)+' '+f1(0.3*k)+'V'+f1(-3.4*k)+'" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linecap="round"/>'}   // a horseshoe, open at the top
 /* afloat: moving on a voyage, or waiting at a place it will leave by sea (aboard: Clinton off Tybee) */
 function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';var i=tr.k.indexOf(st.k),nx=i>=0?tr.k[i+1]:null;return !!(nx&&nx.vb==='voyage')}
+/* an orientation's force comes on over force_fade_seconds of play, however fast the clock is running (30 Nov 2026, Morgan: forces
+   "flashing on screen too quickly"); going off, it follows the clock as before */
+var OPC={},drawN=0;
+function oOp(id,want){var now=performance.now(),c=OPC[id];if(!O_FS||!clk||!clk.playing){OPC[id]={v:want,ts:now,f:drawN};return want}
+  if(!c||c.f<drawN-1)c=OPC[id]={v:0,ts:now,f:drawN};   // not on the map at the last drawing: it comes up from nothing
+  var k=Math.min(0.1,(now-c.ts)/1000)/O_FS;c.ts=now;c.f=drawN;if(want>c.v){c.v=Math.min(want,c.v+k);if(c.v<want)mv.kick()}else c.v=want;return c.v}
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
   var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
   op*=tr.id?evOp(tr.id):1;   // BP-32: not one of the current event's units
+  if(ORI&&tr.id&&tr.k&&!landing)op=oOp(tr.id,op);
+  u.op=op;
   if(part==='line'){ if(!u.line) return '';
     var d=pts.map(function(p,i){return (i?'L':'M')+f1(p[0])+' '+f1(p[1])}).join('');
     var w=compact?((tr.ech==='corps'||tr.ech==='army')?5:tr.ech==='division'?4:3):((!tr.parent&&(tr.ech==='brigade'||tr.ech==='division'))?6:4.5);
@@ -1147,6 +1201,7 @@ function paintNext(){var b=$('nextb');if(!NXT){if(b)b.hidden=true;return}if(!b){
     b.addEventListener('click',function(){openLink(NXT.id)})}
   var on=!landing&&t>=T1-1e-6&&!(clk&&clk.playing)&&(!ORI||oHalt==null);b.hidden=!on;var tx='Next: '+NXT.name+' \u2192';if(b.textContent!==tx)b.textContent=tx}
 function draw(){ if(base.rg) rgFade();
+  drawN++;
   sNow=mv.scale(); mv.hits.length=0;
   var H=base.series?seriesAt():null; if(series.length) showSeries(H); paintModern(H); paintHill(); paintCredit(H); trnTick(); inkTick(); rcDateTick();
   var cover=base.backdrop==='current'?(H||base.m).box:null;
@@ -1156,7 +1211,9 @@ function draw(){ if(base.rg) rgFade();
   L.sort(function(a,b){return (a.o.tr.id===sel)-(b.o.tr.id===sel)});   // the selected unit last, so it sits on top
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
-  h+=trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho; ov.innerHTML=h;   // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
+  h+=trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho; ov.innerHTML=h;
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1}})});   // for tests: what was just drawn
+   // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
   else if(base.m.raw.approx_m_per_px) WM.scaleBar(sk,base.m.raw.approx_m_per_px/sNow,su,true,base.m.raw.scale_note||'Roughly: this map is not to scale');   // a sketch: a rough scale where it is nearest to true

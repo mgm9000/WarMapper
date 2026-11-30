@@ -587,6 +587,46 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   over the sea where the sea is within reach of its symbol (every orientation). South Carolina's forces on the move play 0.375 s a day
   (Morgan: "Slow them down about 20%"; the preset's 0.3).
 
+## Changes of 30 Nov 2026 to earlier rules
+
+Morgan, 30 Nov 2026, on the South Carolina orientation: "Units in May, June and July 1780 are flashing on screen too quickly. Units flashing
+on screen too quicky in November and December of 1780. Moultaire, Prevost and Lincoln units are still moving to quick and jerky in 1779. Make
+unit movements slower and less jerky on the screen. Clinton is also moving too fast." This was the third round on the same faults (two fixes
+on 29 Nov), so by the model rule the work moved up a tier (Fable), and it began by measuring: `tests/orientation/pace_check.py` plays the map
+in a browser and times what is drawn.
+
+- **What the measuring found (before).** A day's march was drawn in about 0.4 s: the place a force stands for crossed a desktop screen at up
+  to 240 px a second (Moultrie), 200 (Prevost), 310 (Lincoln), 620 (Tarleton to the Waxhaws) and 850 (Clinton's fleet); a comfortable glide is
+  about 60. The pairs standing at one fight for a day (Monck's Corner, Lenud's Ferry, Alexander's Old Field, Huck's Defeat, Fish Dam Ford,
+  Blackstock's, Rugeley's, Halfway Swamp) were on the map 2.1 to 2.8 s and at full strength 0.3 to 0.7 s: the months Morgan named. A symbol set
+  out on a ring (SR-39) jumped up to 70 px in a third of a second when another force came near, and a column swerved out and back at every
+  town on its road. Moultrie drifted from Black Swamp towards Coosawhatchie through the week of 23 to 30 Apr 1779 while his row said he
+  stood at Black Swamp, and Morgan from Grindal Shoals towards Burr's Mill for three weeks: where two rows met on the same day, the smooth
+  curve of 29 Nov spread the march over the whole stay.
+- **SR-32, the pace on the screen.** While forces move, the clock slows so the fastest of them crosses no more than a set distance of ground
+  in a second of play (`orientation.march_km_second`; `voyage_km_second` at sea), taking `march_ramp_seconds` to gather speed and to slow. A
+  force on record only for a stand of under 3 days is on the map, placed, for at least `stand_seconds`. A force comes on over 0.8 s whatever
+  the clock is doing (`force_fade_seconds`). No date or place changes: only how long the clock takes to pass them. `move_day_seconds` still
+  sets the days when nothing moves.
+  **South Carolina's values:** 35 km a second on land (62 px a second on a desktop at the state view), 50 by sea, 0.6 s to gather speed, 3 s
+  for a stand. **Scope:** South Carolina's own Playback settings rows (`pipeline/sc_pace_2026_11_30.py`); the mechanism is in the shared
+  player and does nothing for a playback that does not set it. **? Ask Morgan:** the same pace for the campaign (1c), whose marches still
+  cross at up to 460 px a second, and for every later orientation (then it goes in the preset `orientation`).
+- **After (measured the same way).** Fastest on land 63 to 68 px a second, Clinton by sea 98; every standing pair on the map 5.0 to 5.3 s and
+  at full strength 2.6 to 3.0 s. April 1779 to the end plays in 370 s where it took 252 s.
+- **SR-32, rows that meet on one day (every orientation).** Where a force's next row begins the day its last one ends, the march takes the
+  last day of the first row's time, and the force stands where its row says until then; a row that begins the day the force reached the row
+  before is reached later that day. Changes on the map, all inside a day or so of such rows: South Carolina's Moultrie (23 to 30 Apr 1779),
+  Prevost (3 May 1779), Tarleton (28 to 29 May and 17 Aug 1780) and Morgan (25 Dec 1780 to 14 Jan 1781); the campaign's Cornwallis (17 to 19
+  Jan 1781, at most 7.5 km). Every row is still drawn at its own place on its own dates.
+- **SR-39, the ring.** A force keeps its place on the ring while it can, and the ring stands round the forces at rest, so one marching up
+  does not shift them. A force on the march passes towns and clashes without stepping aside; within 40 px of where it will halt it makes for
+  its place there. A force whose symbol would lie on one already set out joins that ring. The slide to and from a place on the ring is a
+  damped spring held to 50 px a second (25 while the force itself is marching). Every orientation and hand-off.
+- **Enforced by:** `python3 tests/orientation/pace_check.py` (fails if a force is at full strength for under 2 s or crosses the screen more
+  than a fifth faster than its playback's pace). It takes about 6 minutes for South Carolina, so it is not part of `consistency_check.py`.
+- **Not done:** a force's name still changes sides now and then where the map is crowded (Sumter in August 1780, 7 times in 53 s).
+
 ## Orientations: which rules reach them (carry-forward check of 25 Nov 2026)
 
 Checked at the start of Session 1 of `claude/sc-orientation-prompt.md`, and shown to Morgan before his answers.
