@@ -511,6 +511,7 @@ def export(pb, W):
                 b['via'] = along(lines, bf.ids(r['along_recon']), centre(a['at']), centre(b['at']), r['route_id']); b['via_basis'] = 'road'
             elif r and a['at'] and b['at']:
                 b['via'] = way(r)                                                   # the record gives the route between the two rows
+                if text(r.get('kind')) == 'voyage': b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026)
                 if text(r.get('kind')) == 'escape': b['leaving'] = True   # Follow lets a unit getting away go off the screen
             elif ((a.get('virtual') and not b.get('shared')) or (a.get('shared') and not b.get('shared'))) and not blank(tr.get('start_route')) and b['at']:   # from the stand-in start, or from the last row it shares   # one route, or several in order ("RT01; RT02"); the points cap the last
                 names = bf.ids(tr['start_route']); via = []

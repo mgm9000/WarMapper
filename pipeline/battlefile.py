@@ -23,7 +23,7 @@ CLASH_KINDS = ['fight', 'capture']
 PLACE_KINDS = ['city', 'town', 'village', 'fort', 'port', 'post', 'settlement']
 STYLES = ['tactical', 'operational', 'orientation']
 SUMMARY_KINDS = ['day', 'week', 'year', 'end', 'leg']   # year and end: an orientation's year summaries and its closing one; leg (27 Nov 2026): a named stretch of a campaign orientation; end, since 27 Nov 2026, for any playback
-VIA_BASES = ['road', 'straight']   # how a step's route was drawn (27 Nov 2026): cut from a traced road of a reconstruction, or a straight line between two places
+VIA_BASES = ['road', 'straight', 'voyage']   # how a step's route was drawn (27 Nov 2026): cut from a traced road of a reconstruction, or a straight line between two places; voyage (29 Nov 2026): by sea, the force drawn as a ship
 ISO = re.compile(r'^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?)?$')
 
 
