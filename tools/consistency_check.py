@@ -110,7 +110,64 @@ def overrides(W, name):
 
 
 def rules(b, W):
-    """(failures, warnings) for one battle file: the rules of the register that a program can check."""
+    """(failures, warnings) for one battle file: the rules of the register that a program can check. Dates before 1 CE are compared as the
+    tools carry them (shifted: pipeline/battlefile.py, BCE_SHIFT) and printed back as the file writes them."""
+    fail, warn = _rules(bf.shift_tree(b), W)
+    back = lambda m: bf.unshift(m.group(0))
+    real = lambda xs: [re.sub(r'(?<![\d-])[5-9]\d{3}-\d\d-\d\d(?:T\d\d:\d\d)?', back, x) for x in xs]
+    return real(fail), real(warn)
+
+
+def unpack(t):
+    """The battle file's packed points ('lon,lat;dlon,dlat;...' in 0.00001 degree) as [[lon, lat], ...]."""
+    out = []; x = y = 0
+    for i, q in enumerate(str(t).split(';')):
+        a, c = (int(v) for v in q.split(',')); x, y = (a, c) if i == 0 else (x + a, y + c); out.append([x / 1e5, y / 1e5])
+    return out
+
+
+def sea_land_rules(b, fail, warn, tol=1500):
+    """Fleets and armies keep to their element (30 Nov 2026, the Punic Wars; SR-08, the connection rule). Against the reconstruction's sea
+    (features of kind sea): a route of kind sea that crosses land fails; with playback.checks.sea_land on, so does a land route that crosses open
+    sea, unless the route is a named crossing (Routes crossing yes, the Strait of Messina). A stretch within `tol` metres of the traced coast is
+    allowed, because a traced coast is good to a kilometre or two. Pure Python: ray casting, and the distance to the coast only where needed."""
+    seas = [[unpack(r) for r in (f['at'] if isinstance(f['at'], list) else [f['at']])] for rc in b.get('reconstructions', []) for f in rc.get('features', []) if f.get('kind') == 'sea']
+    if not seas: return
+    lat0 = b['view']['origin'][1]; kx = 111320 * math.cos(math.radians(lat0)); ky = 111040
+    def inside(pt, ring):
+        x, y = pt; c = False
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+        return c
+    def at_sea(pt): return any(inside(pt, poly[0]) and not any(inside(pt, h) for h in poly[1:]) for poly in seas)
+    def to_coast(pt):
+        best = 1e18; X, Y = pt[0] * kx, pt[1] * ky
+        for poly in seas:
+            for ring in poly:
+                for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+                    ax, ay, bx, by = x1 * kx, y1 * ky, x2 * kx, y2 * ky; dx, dy = bx - ax, by - ay; L = dx * dx + dy * dy
+                    f = 0 if L == 0 else max(0, min(1, ((X - ax) * dx + (Y - ay) * dy) / L)); d = (X - ax - f * dx) ** 2 + (Y - ay - f * dy) ** 2
+                    if d < best: best = d
+        return best ** 0.5
+    def samples(pts, step=1000):
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot((x2 - x1) * kx, (y2 - y1) * ky) / step))
+            for i in range(n + 1): yield [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]
+    centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
+    both = ((b.get('playback') or {}).get('checks') or {}).get('sea_land')
+    for tr in b.get('tracks', []):
+        st = [s for s in tr['steps'] if s.get('at')]
+        for a, c in zip(st, st[1:]):
+            kind = c.get('route_kind') or ('voyage' if c.get('via_basis') == 'voyage' else 'land')   # voyage: a fleet drawn before 30 Nov 2026, warned only
+            if kind == 'crossing' or (kind == 'land' and not both): continue
+            pts = [centre(a['at'])] + (c.get('via') or []) + [centre(c['at'])]
+            for q in samples(pts):
+                wrong = (not at_sea(q)) if kind in ('sea', 'voyage') else at_sea(q)
+                if wrong and to_coast(q) > tol:
+                    (warn if kind == 'voyage' else fail).append('Sea and land: %s from %s to %s %s near %.3f, %.3f' % (tr['id'], a['id'], c['id'], 'crosses land' if kind in ('sea', 'voyage') else 'crosses open sea', q[1], q[0])); break
+
+
+def _rules(b, W):
     P = b.get('playback') or {}; fail = []; warn = []; day = b['time']['unit'] == 'day'
     ori = P.get('style') == 'orientation'   # an orientation (25 Nov 2026): clashes and places, no units, so the rules about units do not apply
     bases = P.get('bases') or []
@@ -161,8 +218,12 @@ def rules(b, W):
     if not P.get('follow') and not P.get('opening_ease'): fail.append('SR-04 opening view: no Follow and no opening_ease, so nothing eases in slowly from the whole ground')
     # SR-05: longer than two days, it pauses at each day's end with a summary
     import datetime as dt
-    span = lambda v: dt.datetime.fromisoformat(v if len(v) > 10 else v + 'T00:00')
+    span = bf.stamp   # BCE-safe (30 Nov 2026)
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
+    sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
+    for pid, pl in sorted(((b.get('names') or {}).get('places') or {}).items()):   # 30 Nov 2026: the place-names mode needs a name for each of its three settings
+        if not pl.get('modern'): fail.append('Names: %s has no modern name (Gazetteer, modern_name): the Modern and Both settings would have nothing to show' % pid)
+        if not [f for f in pl.get('forms', []) if (f[2] or 'main') in ('main', 'earlier', 'later')]: fail.append('Names: %s has no ancient form (Name forms, kind main, earlier or later): the Ancient setting would fall back to the label' % pid)
     if ori: orientation_rules(b, fail, warn); return fail, warn
     if n > 2 and P.get('day_pause') is False: fail.append('SR-05 day pauses: %.0f days and day_pause is off' % n)
     if n > 2 and not b.get('summaries'): warn.append('SR-05 day pauses: %.0f days and no summaries (the pause shows the day\'s events instead)' % n)
@@ -211,7 +272,7 @@ def rules(b, W):
     # opposing symbols drawn on top of each other (battles followed by the clock)
     hits = E.contacts(b)
     if hits: warn.append('units of the two sides drawn within 50 m of each other: %d times (first: %s)' % (len(hits), hits[0]))
-    over = E.pace(b)
+    over = [] if b["time"].get("phases") else E.pace(b)   # a phase clock has no real minutes to measure a pace by (30 Nov 2026)
     if over: warn.append('implausibly fast moves: %d (first: %s)' % (len(over), over[0]))
     return fail, warn
 
@@ -301,7 +362,7 @@ def movement_rules(b, fail, warn):
             for p in b.get('places', []):
                 lim = max((st.get('location') or {}).get('precision_m') or 0, (p.get('location') or {}).get('precision_m') or 0)
                 if metres(centre(st['at']), p['at']) > lim: continue
-                held = [h for h in p.get('control', []) if (h.get('from') or '') <= st['show'][0][:10]]
+                held = [h for h in p.get('control', []) if bf.shift(h.get('from') or '') <= bf.shift(st['show'][0][:10])]
                 if held and held[-1]['held_by'] not in (me, 'contested'):
                     warn.append('Connection rule (control): %s waypoint %s is at %s on %s, which the record has held by %s then; check it against the Control row' % (tr['id'], st['id'], p['name'], st['show'][0][:10], held[-1]['held_by']))
 

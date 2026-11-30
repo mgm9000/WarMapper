@@ -20,7 +20,7 @@ var KIND={stated:['Placed by a source','A source puts the unit here.'],
   offmap:['Off this map',''],
   offthis:['Not on this map','This position lies outside what this map shows. Switch to the current map to see it.'],
   lost:['Not followed','The sources read stop following this unit after the record below. It is taken off the map two days later.']};
-var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battalion:'II',battery:'I',company:'I',section:'••',squadrons:'••',detachment:'•',headquarters:''};
+var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battalion:'II',battery:'I',company:'I',section:'••',squadrons:'••',detachment:'•',headquarters:'',fleet:'',squadron:''};   // fleet, squadron (30 Nov 2026): no echelon mark on a ship
 /* base-map line widths in screen pixels, [casing, fill], by road class: for a battlefield (tactical) and for a front (operational) */
 var ROADS={tactical:{m:[5,3.6],p:[4.4,3],s:[3.8,2.5],t:[3.2,2],u:[2.8,1.7],r:[2.3,1.3],v:[1.5,0.8],_:'r'},operational:{m:[3.4,2.2],r:[2.9,1.7],s:[2.2,1.1],_:'s'}};
 
@@ -39,15 +39,31 @@ var T0=B.T0,T1=B.T1;
 var LINKS=(raw.links||[]).map(function(x){if(x.course)return {kind:x.kind,id:'course:'+x.course,name:x.label||x.title,url:x.url,course:true,from:'',to:'',t0:0,t1:0};   // the last of a chapter leads back to its course page (27 Nov 2026)
   return {kind:x.kind,id:x.playback,name:x.label||x.title,from:x.from,to:x.to,at:x.at||x.from,at0:x.at||null,t0:B.time(x.from),t1:B.time(x.to)}});
 var LMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function lday(s){return (+s.slice(8,10))+' '+LMON[+s.slice(5,7)-1]}
-function lspan(x){if(x.course)return 'The course page';var a=x.from.slice(0,10),b=x.to.slice(0,10),y=' '+b.slice(0,4);if(a===b)return lday(a)+y;if(a.slice(0,4)!==b.slice(0,4))return a.slice(0,4)+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
-  return (a.slice(5,7)===b.slice(5,7)?(+a.slice(8,10)):lday(a))+' to '+lday(b)+y}
+/* The phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. The file's time.phases lists the
+   phases in order, each an equal stretch of the playback's clock (time.phases[].from, .to); the clock shows "Phase 3 of 7" and the phase's
+   title, never an hour, and the timeline is numbered by phase. The record's own times stay null (SR-25 holds: no note that times are estimates). */
+var PHS=(raw.time.phases||[]).length?raw.time.phases.map(function(p,i){return {n:p.n||i+1,id:p.id,title:p.title||'',text:p.text||'',basis:p.basis||'',sources:p.sources||[],t0:B.time(p.from),t1:B.time(p.to)}}):null;
+/* Place names (30 Nov 2026, the Punic Wars; Morgan: every playback with a names index): raw.names.places holds, for each place of the index the
+   playback names, its modern name and its ancient forms [name, language, kind, valid from, valid to]. Map options > Place names shows Ancient,
+   Modern or Both (raw.names.default, Both unless set). Ancient: the main form valid on the clock's date (the Latin leads); Both: that, with the
+   modern name beneath it once zoomed in (zoom.full_names). Labels and control places that name an index place (place) follow it. */
+var NMS=raw.names&&raw.names.places?raw.names:null,nmMode=NMS?(NMS.default||'both'):null;
+try{if(NMS){var nmS=localStorage.getItem('wm.'+B.id+'.pnames');if(/^(ancient|modern|both)$/.test(nmS||''))nmMode=nmS}}catch(_){ }
+function nmAncient(pid,v){var p=NMS&&NMS.places[pid];if(!p)return null;var d=WM.dpart(B.isoOf(Math.floor(v+1e-6))),D=WM.dk(d),hit=null,any=null;
+  (p.forms||[]).forEach(function(f){if(f[2]&&f[2]!=='main'&&f[2]!=='earlier'&&f[2]!=='later')return;if(!any||f[2]==='main')any=any&&any[2]==='main'?any:f;
+    if((!f[3]||WM.dk(f[3])<=D)&&(!f[4]||WM.dk(f[4])>=D)&&(!hit||f[2]==='main'))hit=f});return (hit||any||[null])[0]}
+function nmPair(pid,fallback,v){var p=NMS&&NMS.places[pid];if(!p)return [fallback,''];var a=nmAncient(pid,v)||fallback,m=p.modern||'';
+  return nmMode==='modern'?[m||a,'']:nmMode==='ancient'?[a,'']:[a,m&&m!==a?m:'']}
+function phaseAt(v){if(!PHS)return null;for(var i=PHS.length-1;i>=0;i--)if(v>=PHS[i].t0-1e-6)return PHS[i];return PHS[0]}
+function lday(s){var p=WM.ymd(WM.dpart(s));return p[2]+' '+LMON[p[1]-1]}
+function lspan(x){if(x.course)return 'The course page';var a=WM.dpart(x.from),b=WM.dpart(x.to),A=WM.ymd(a),Bq=WM.ymd(b),y=' '+WM.yr(Bq[0]);if(a===b)return lday(a)+y;if(A[0]!==Bq[0])return WM.yr(A[0])+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
+  return (A[1]===Bq[1]?A[2]:lday(a))+' to '+lday(b)+y}
 function linkNow(x){return (x.kind==='battle'&&t>=x.t0-1e-6&&t<=x.t1+(byDay?0.999:0))||(x.kind==='next'&&!landing&&t>=T1-1e-6)}   // a next link: once the clock is at the end
 function linkAt(x){   // where the other playback opens: the battle at its start, or at the campaign's day if later; the campaign at the battle's day
   if(x.kind==='next')return x.at0;   // null: on its own opening view
   if(x.kind==='previous')return x.at0||x.to;
-  if(x.kind==='battle'){var d=B.isoOf(Math.floor(t+1e-6)).slice(0,10)+'T00:00';return d>x.at?(d<x.to?d:x.to):x.at}
-  var e=B.isoOf(t).slice(0,10);return e<x.from.slice(0,10)?x.from.slice(0,10):e>x.to.slice(0,10)?x.to.slice(0,10):e}
+  if(x.kind==='battle'){var d=WM.dpart(B.isoOf(Math.floor(t+1e-6)))+'T00:00';return WM.cmp(d,x.at)>0?(WM.cmp(d,x.to)<0?d:x.to):x.at}
+  var e=WM.dpart(B.isoOf(t)),f=WM.dpart(x.from),g=WM.dpart(x.to);return WM.cmp(e,f)<0?f:WM.cmp(e,g)>0?g:e}
 function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
   if(x.course){clk.setPlaying(false);var cu=/^https?:/.test(home)?home+x.url.replace(/^(\.\.\/)+/,''):x.url;if(/^https?:/.test(home))window.open(cu,'_blank','noopener');else location.href=cu;return}   // back to the course page
   var
@@ -134,7 +150,9 @@ function oFlag(kind,sc,op){var w=15*sc,h=9.5*sc,y0=-19*sc,A=1.15*sc;
     return '<path d="M'+out.join('L')+'Z" fill="'+fill+'"/>'};
   var R=[[0,0],[1,0],[1,1],[0,1]],g='<path d="M0 1.5V'+f1(y0-0.5)+'" stroke="var(--u-halo)" stroke-width="'+f1(3*sc)+'" stroke-linecap="round"/>'+poly(R,'var(--u-halo)').replace('/>',' stroke="var(--u-halo)" stroke-width="'+f1(2.6*sc)+'" stroke-linejoin="round"/>')+
     '<path d="M0 1.5V'+f1(y0-0.5)+'" stroke="#4a3b2a" stroke-width="'+f1(1.1*sc)+'" stroke-linecap="round"/>';
-  if(kind==='union-1606'){var t=0.13,cw=(h/3)/w,rw=(h/5)/w;
+  if(/^pennant-/.test(kind)){var pc={red:'var(--m-red)',purple:'var(--m-purple)',black:'var(--m-black)',blue:'var(--m-blue)'}[kind.slice(8)]||'var(--m-grey)';   // a plain pennant in the side's colour: no invented heraldry (30 Nov 2026, the Punic Wars)
+    g=g.replace(poly(R,'var(--u-halo)'),poly([[0,0],[1,0.5],[0,1]],'var(--u-halo)'));g+=poly([[0,0],[1,0.5],[0,1]],pc)}
+  else if(kind==='union-1606'){var t=0.13,cw=(h/3)/w,rw=(h/5)/w;
     g+=poly(R,'#012169')+poly([[0,0],[t,0],[1,1-t],[1,1],[1-t,1],[0,t]],'#fff')+poly([[1,0],[1,t],[t,1],[0,1],[0,1-t],[1-t,0]],'#fff')+
       poly([[0,1/3],[1,1/3],[1,2/3],[0,2/3]],'#fff')+poly([[0.5-cw/2,0],[0.5+cw/2,0],[0.5+cw/2,1],[0.5-cw/2,1]],'#fff')+
       poly([[0,0.4],[1,0.4],[1,0.6],[0,0.6]],'#c8102e')+poly([[0.5-rw/2,0],[0.5+rw/2,0],[0.5+rw/2,1],[0.5-rw/2,1]],'#c8102e')}
@@ -158,10 +176,13 @@ function oRevK(){   // where the running reveal stands: s, the scale of its symb
   if(e<F)return {s:big,b:oEase(e/F),o:1};e-=F;if(e<H)return {s:big,b:1,o:1};e-=H;if(e<F)return {s:big,b:1-oEase(e/F),o:1};e-=F;
   if(e<X)return {s:big+(1-big)*oEase(e/X),b:0,o:1};oRev=null;return null}
 var O_MS_T=[];   // the start of each month the playback runs through, and of the month after
-function oYM(v){var s=B.isoOf(Math.floor(v+1e-6));return [+s.slice(0,4),+s.slice(5,7)]}
+function oYM(v){var p=WM.ymd(WM.dpart(B.isoOf(Math.floor(v+1e-6))));return [p[0],p[1]]}
 function oP2(n){return (n<10?'0':'')+n}
-function oDay(iso){if(!iso)return '';var p=String(iso).slice(0,10).split('-');return (+p[2])+' '+WM.MONTHS[+p[1]-1].slice(0,3)+' '+p[0]}   // "21 Apr 1775" (SR-01: dates only)
-function oSpan(a,b){if(!b||a.slice(0,10)===b.slice(0,10))return oDay(a);var A=a.slice(0,10).split('-'),Bq=b.slice(0,10).split('-');
+function oDay(iso){if(!iso)return '';var p=WM.ymd(WM.dpart(iso));return p[2]+' '+WM.MONTHS[p[1]-1].slice(0,3)+' '+WM.yr(p[0])}   // "21 Apr 1775", "2 Aug 216 BCE" (SR-01: dates only)
+var SEASON={spring:'spring',summer:'summer',autumn:'autumn',fall:'autumn',winter:'winter'};
+function oWhen(e){var p=e&&e.precision;if(!p||p==='day'||!e.start)return oSpan(e.start||'',e.end||'');var a=WM.ymd(WM.dpart(e.start));   // a date as closely as the sources give it (30 Nov 2026): "summer 256 BCE", "Oct 218 BCE", "256 BCE"
+  if(p==='year')return WM.yr(a[0]);if(p==='season')return (SEASON[String(e.season||'').toLowerCase()]||'')+(e.season?' ':'')+WM.yr(a[0]);if(p==='month')return WM.MONTHS[a[1]-1].slice(0,3)+' '+WM.yr(a[0]);return oSpan(e.start||'',e.end||'')}
+function oSpan(a,b){if(!b||WM.dpart(a)===WM.dpart(b))return oDay(a);var A=WM.ymd(WM.dpart(a)),Bq=WM.ymd(WM.dpart(b));if(!A)return oDay(a)+' – '+oDay(b);
   if(A[0]===Bq[0]&&A[1]===Bq[1])return (+A[2])+'–'+oDay(b);if(A[0]===Bq[0])return (+A[2])+' '+WM.MONTHS[+A[1]-1].slice(0,3)+' – '+oDay(b);return oDay(a)+' – '+oDay(b)}
 if(ORI){
   (raw.events||[]).forEach(function(e){OEVR[e.id]=e});
@@ -186,6 +207,10 @@ var PACE_D=ORI&&byDay?+(OR.march_km_day||25):0;
    - stand_seconds: a force whose whole record is a stand of under 3 days is on the map, placed, for at least this long;
    - force_fade_seconds (0.8): a force never comes on faster than this, however fast the clock runs.
    Neither changes a date or a place: only how long the clock takes to pass them. Without the settings an orientation plays as before. */
+/* march_px_second (30 Nov 2026, the Punic Wars; Morgan: keep the glide he approved at each map's own scale): the pace in screen pixels a second
+   at the playback's own view (its extent across the map's width), turned once into km a second, so the clock does not change speed with the zoom */
+var O_KPP=(function(){var el=document.getElementById('map'),w=Math.max(320,(el&&el.clientWidth)||1000);return Math.abs(B.ext[2]-B.ext[0])/w/1000})();
+if(OR.march_px_second){OR.march_km_second=+OR.march_px_second*O_KPP;if(OR.voyage_px_second)OR.voyage_km_second=+OR.voyage_px_second*O_KPP}
 var O_MK=+(OR.march_km_second||0),O_VK=+(OR.voyage_km_second||0)||O_MK*2,O_RAMP=Math.max(0.05,+(OR.march_ramp_seconds||0.6)),O_ST=+(OR.stand_seconds||0),O_FS=OR.force_fade_seconds!=null?+OR.force_fade_seconds:0.8,O_SD=[];
 function oPace(v){var best=1e9;if(!O_MK)return best;   // the fastest the clock may run at v, in days a second
   B.tracks.forEach(function(tr){var S=smoothOf(tr);if(!S)return;var kn=S.kn,n=kn.length;if(v<=kn[0][0]||v>=kn[n-1][0])return;var i=0;while(i+2<n&&v>kn[i+1][0])i++;
@@ -256,9 +281,10 @@ function oStep(dir,v){if(LEGS.length&&!O_RV){var M=[T0].concat(LEGS.map(function
   var ph=oPhase(v)||(dir<0?oPhase(v-1e-3):null);if(ph){var m=oMarks(ph),ab=oAround(m,v);return dir>0?ab[1]:(ab[0]<v-1e-6?ab[0]:Math.max(T0,m[Math.max(0,m.indexOf(ab[0])-1)]))}   // event by event: back and forward move an event
   var i=oMonth(v),a=O_MS_T[i];if(dir>0)return Math.min(T1,O_MS_T[i+1]!=null?O_MS_T[i+1]:T1);return Math.max(T0,v>a+0.5?a:O_MS_T[Math.max(0,i-1)])}
 /* the sides as an orientation draws them: colour from the side's frame colour, shape from the colour unless the playback names one */
-var O_COL={red:'var(--m-red)',blue:'var(--m-blue)',black:'var(--m-black)'},O_SHP={red:'square',blue:'circle',black:'triangle'};
+var O_COL={red:'var(--m-red)',blue:'var(--m-blue)',black:'var(--m-black)',purple:'var(--m-purple)'},O_SHP={red:'square',blue:'circle',black:'triangle',purple:'circle'};
 function oSide(code){if(!code||code==='indecisive'||code==='contested')return {col:'var(--m-grey)',shape:'diamond',name:code==='contested'?'Contested':'Indecisive',ui:'var(--muted)'};
-  var s=SIDES[code]||{},f=String(s.colour||'blue').toLowerCase();return {col:O_COL[f]||O_COL.blue,shape:(OR.shapes&&OR.shapes[code])||O_SHP[f]||'circle',name:s.short||code,ui:f==='red'?'var(--ui-red)':f==='black'?'var(--fg)':'var(--ui-blue)'}}
+  var s=SIDES[code]||{},f=String(s.colour||'blue').toLowerCase();return {col:O_COL[f]||O_COL.blue,shape:(OR.shapes&&OR.shapes[code])||O_SHP[f]||'circle',name:s.short||code,ui:f==='red'?'var(--ui-red)':f==='black'?'var(--fg)':f==='purple'?'var(--ui-purple)':'var(--ui-blue)'}}
+function oShapeWords(){var w='',SH={square:'Square',circle:'Circle',triangle:'Triangle'};['square','circle','triangle'].forEach(function(sh){raw.sides.forEach(function(sd){var o=oSide(sd.code);if(o.shape===sh)w+=SH[sh]+': '+o.name+'. '})});return w}   // "Square: British. Circle: American. ..." from the sides (30 Nov 2026)
 function oShape(shape,r,fill,stroke,sw,extra){var a=' fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"'+(extra||'');
   if(shape==='square')return '<rect x="'+f1(-r)+'" y="'+f1(-r)+'" width="'+f1(2*r)+'" height="'+f1(2*r)+'" rx="'+f1(r*0.18)+'"'+a+'/>';
   if(shape==='triangle')return '<path d="M0 '+f1(-r*1.3)+'L'+f1(r*1.25)+' '+f1(r*0.85)+'H'+f1(-r*1.25)+'Z"'+a+'/>';
@@ -310,9 +336,10 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       if(fk){var fs=O_FL.scale;L.keep([q[0]-3,q[1]-22*fs,q[0]+18*fs,q[1]+3]);mv.hits.push({id:'P:'+p.id,r:[q[0]-4,q[1]-23*fs,q[0]+19*fs,q[1]+4]})}}   // a town's flag on a staff, its foot on the town, drawn over the clashes
     else hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="10" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+oTown()+'</g>';   // no side on record: a plain town mark
     L.keep([q[0]-7,q[1]-7,q[0]+7,q[1]+7]); mv.hits.push({id:'P:'+p.id,r:[q[0]-9,q[1]-9,q[0]+9,q[1]+9]});
-    if(placeNames){var nm=p.raw.name,w=nm.length*6.1+4,tries=[[q[0]+8,q[1]-7,'start'],[q[0]-8-w,q[1]-7,'end'],[q[0]-w/2,q[1]-22,'middle'],[q[0]-w/2,q[1]+8,'middle'],[q[0]+24,q[1]-7,'start'],[q[0]-24-w,q[1]-7,'end'],[q[0]-w/2,q[1]-34,'middle'],[q[0]-w/2,q[1]+22,'middle']];   // right of the marker, else left, above, below, then clear of a clash drawn on the place
+    if(placeNames){var npp=NMS&&p.raw.place?nmPair(p.raw.place,p.raw.name,v):[p.raw.name,''],nm=npp[0],w=nm.length*6.1+4,tries=[[q[0]+8,q[1]-7,'start'],[q[0]-8-w,q[1]-7,'end'],[q[0]-w/2,q[1]-22,'middle'],[q[0]-w/2,q[1]+8,'middle'],[q[0]+24,q[1]-7,'start'],[q[0]-24-w,q[1]-7,'end'],[q[0]-w/2,q[1]-34,'middle'],[q[0]-w/2,q[1]+22,'middle']];   // right of the marker, else left, above, below, then clear of a clash drawn on the place
       for(var ti=0;ti<tries.length;ti++){var T=tries[ti],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);
-        hp+='<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(nm)+'</text>';mv.hits.push({id:'P:'+p.id,r:rr});break}}});
+        hp+='<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(nm)+'</text>';mv.hits.push({id:'P:'+p.id,r:rr});
+        if(npp[1]&&sNow>=(Z.full_names||0)){var x2=T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2,r2=[T[0],T[1]+15,T[0]+w,T[1]+27];if(!L.hit(r2)){L.keep(r2);hp+='<text class="lm nmsub" text-anchor="'+T[2]+'" x="'+f1(x2)+'" y="'+f1(T[1]+25)+'">'+esc(npp[1])+'</text>'}}break}}});
   if(K&&oRev&&K.b>0&&oRev.trk&&oRev.trk.length)L.forEach(function(u){var tid=u.o&&u.o.tr&&u.o.tr.id,m=oRev.trk.filter(function(x){return x.id===tid})[0];if(!m)return;   // a force's callout at a stop (27 Nov 2026)
     if(u.x<0||u.y<0||u.x>z.w||u.y>z.h)return;bubs.push({c:{id:'U:'+tid,unit:{tr:u.o.tr,k:m.k}},at:[u.x,u.y],r:16})});
   if(!landing&&unitsOn)hf+=oEdges(L,z);
@@ -340,7 +367,7 @@ function oTown(){return '<circle r="4.4" fill="var(--u-halo)"/><circle r="3" fil
 function oBubText(c,short){if(c.unit){var tr=c.unit.tr,k=c.unit.k,lk=look(tr);   // a force's callout: its date, its name, one sentence from its waypoint's row
     return '<div class="obd">'+esc(oDay(B.isoOf(Math.floor(k.t0+1e-6))))+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(k.co)+'</div>')}
   var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by);   // short, on a phone: the date, the name and who won; the pane has the rest
-  return '<div class="obd">'+esc(oSpan(e.start||'',e.end||''))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed?' †':'')+'.</b>'+(short?'':' '+esc(R.result||''))+'</div>'}
+  return '<div class="obd">'+esc(oWhen(e))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed?' †':'')+'.</b>'+(short?'':' '+esc(R.result||''))+'</div>'}
 function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
   if(!bubs.length||op<=0){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}
   var z=mv.size(),key=(oRev?oRev.y+'@'+oRev.at:'')+'|'+bubs.map(function(b){return b.c.id}).join(';')+'|'+z.w+'x'+z.h;   // set out once a reveal: after that each bubble keeps its place beside its symbol as the camera eases
@@ -373,14 +400,14 @@ function oGapAt(v){for(var i=0;i<O_GAPS.length;i++)if(v>=O_GAPS[i].t0-1e-6&&v<=O
 function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t))g=null;   // the calm box speaks for those years; the pane keeps the gap note
   if(g){off.hidden=false;off.textContent=g.text}else off.hidden=true}
 /* the side pane of an orientation */
-function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(String(x.from).slice(0,4)<=y&&String(x.to).slice(0,4)>=y)))hit=x});return hit}
+function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(WM.ymd(WM.dpart(x.from))[0]<=y&&WM.ymd(WM.dpart(x.to))[0]>=y)))hit=x});return hit}
 function oResult(R){var w=oSide(R.won_by);if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
 function oSrc(ids){var sl=WM.srcList(B.sources,(ids||[]).join('; '));return sl?'<ul class="srcs">'+sl+'</ul>':''}
 function oLoc(L){L=L||{};var g=L.precision_m?'good to about '+(L.precision_m>=1000?(L.precision_m/1000)+' km':L.precision_m+' m'):'';
   return (L.confidence?chip(L.confidence)+' ':'')+esc(L.basis||cap(found[L.source]||L.source||'Not recorded'))+(g?' ('+esc(g)+')':'')}
 function oKey(){return 'ori|'+base.id+'|'+(orSel||'')+'|'+(oHalt!=null?'H'+oHalt:'')+'|'+(landing?'L':'')+'|'+oMonth(t)+'|'+(t>=T1-1e-6?'E':'')+'|'+((curEvent()||{}).id||'')+'|'+LINKS.filter(linkNow).map(function(x){return x.id}).join(',')}
 function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by),h='<button class="back" id="back">&larr; All events</button>';
-  h+='<div class="eyebrow">'+esc(oSpan(e.start||'',e.end||''))+'</div><h2>'+esc(e.name||R.place||R.id)+'</h2>';
+  h+='<div class="eyebrow">'+esc(oWhen(e))+'</div><h2>'+esc(e.name||R.place||R.id)+'</h2>';
   h+='<div class="ores">'+oIcon(c)+'<b style="color:'+w.ui+'">'+esc(oResult(R))+'</b>'+(R.method==='inferred'?' <span class="meta">(inferred)</span>':'')+'</div>';
   if(R.result) h+='<p>'+esc(R.result)+'</p>';
   if(e.text&&e.text!==R.result) h+='<p class="meta">'+esc(e.text)+'</p>';
@@ -401,10 +428,10 @@ function oPlaceHtml(p){var R=p.raw,c=oHeld(p,t),h='<button class="back" id="back
   h+='<h3>How sure</h3><dl><dt>Place</dt><dd>'+oLoc(R.location)+'</dd></dl>';if(R.notes)h+='<h3>Notes</h3><p>'+esc(R.notes)+'</p>';
   var s=oSrc(srcs);if(s)h+='<h3>Sources</h3>'+s;return h}
 function oPlaceIcon(by,v){if(v!=null&&oFlagF(v)>0&&O_FL.sides[by])return '<svg class="oic" width="16" height="16" viewBox="-2 -21 20 23" aria-hidden="true">'+oFlag(O_FL.sides[by],1,1)+'</svg>';var sd=oSide(by);return '<svg class="oic" width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true">'+oShape(sd.shape,4.6,by==='contested'?'var(--surface)':sd.col,sd.col,by==='contested'?1.6:1)+'</svg>'}
-function oEvItem(e,cur){var c=oClashOf(e.id),R=OEVR[e.id]||{};return '<li><button data-orev="'+esc(e.id)+'"'+(cur?' class="cur"':'')+'><span class="tm">'+esc(oSpan(R.start||'',R.end||'').replace(/ \d{4}$/,''))+'</span><span class="oev">'+oIcon(c)+'<span>'+esc(e.full)+(c&&c.raw.disputed?' †':'')+'</span></span></button></li>'}
+function oEvItem(e,cur){var c=oClashOf(e.id),R=OEVR[e.id]||{};return '<li><button data-orev="'+esc(e.id)+'"'+(cur?' class="cur"':'')+'><span class="tm">'+esc(oWhen(R).replace(/ (\d{4}|\d+ BCE)$/,''))+'</span><span class="oev">'+oIcon(c)+'<span>'+esc(e.full)+(c&&c.raw.disputed?' †':'')+'</span></span></button></li>'}
 function oHoldings(v){var by={},h='';OPL.forEach(function(p){var c=oHeld(p,v);if(c)(by[c.by]=by[c.by]||[]).push(p)});
   Object.keys(by).forEach(function(k){h+='<p>'+oPlaceIcon(k,v)+' <b>'+esc(k==='contested'?'Contested':oSide(k).name)+'</b>: '+by[k].map(function(p){return '<button class="linkish" data-pick="P:'+esc(p.id)+'">'+esc(p.raw.name)+'</button>'}).join(', ')+'</p>'});return h}
-function oHaltHtml(){var p=O_PH.filter(function(x){return Math.abs(x.t1-oHalt)<1e-6})[0]||(O_RV&&Math.abs(O_RV.t1-oHalt)<1e-6?{t0:T0,t1:O_RV.t1,title:O_RV.title}:null)||{t0:T0,t1:oHalt},y0=oYM(p.t0)[0],y1=oYM(p.t1)[0],h='<div class="eyebrow">A stop: '+(y0===y1?y0:y0+' to '+y1)+'</div><h2>'+esc(p.title||('Where things stood at the end of '+y1))+'</h2>';
+function oHaltHtml(){var p=O_PH.filter(function(x){return Math.abs(x.t1-oHalt)<1e-6})[0]||(O_RV&&Math.abs(O_RV.t1-oHalt)<1e-6?{t0:T0,t1:O_RV.t1,title:O_RV.title}:null)||{t0:T0,t1:oHalt},y0=oYM(p.t0)[0],y1=oYM(p.t1)[0],h='<div class="eyebrow">A stop: '+(y0===y1?WM.yr(y0):WM.yr(y0)+' to '+WM.yr(y1))+'</div><h2>'+esc(p.title||('Where things stood at the end of '+WM.yr(y1)))+'</h2>';
   for(var y=y0;y<=y1;y++){var x=oSumOf('year',String(y));h+='<h3>'+y+(x?': '+esc(x.title.replace(new RegExp('^'+y+':\\s*'),'')):'')+'</h3>'+(x?'<p>'+esc(x.text)+'</p>':'<p class="meta">No summary written for this year yet.</p>')}
   O_GAPS.forEach(function(g){if(g.t1>=p.t0&&g.t0<=p.t1)h+='<div class="state unplaced"><b>A gap in the list</b>'+esc(g.text)+'</div>'});
   var hd=oHoldings(p.t1);if(hd)h+='<h3>Who held what on '+esc(oDay(B.isoOf(p.t1)))+'</h3>'+hd;
@@ -414,7 +441,7 @@ function oEndHtml(){var y0=oYM(T0)[0],y1=oYM(T1)[0],codes=[],has={},x=oSumOf('en
   OC.forEach(function(c){if(c.t<=T1+1e-6){var k=c.raw.won_by||'indecisive';if(!has[k]){has[k]=1;codes.push(k)}}});
   codes.sort(function(a,b){return (a==='indecisive')-(b==='indecisive')});
   if(codes.length){h+='<h3>Wins, year by year</h3><table class="otab"><tr><th></th>'+codes.map(function(k){return '<th>'+oPlaceIcon(k)+' '+esc(k==='indecisive'?'Indecisive':oSide(k).name)+'</th>'}).join('')+'</tr>';
-    for(var y=y0;y<=y1;y++){var row='<tr><th>'+y+'</th>';codes.forEach(function(k){var n=OC.filter(function(c){return c.t<=T1+1e-6&&oYM(c.t)[0]===y&&(c.raw.won_by||'indecisive')===k}).length;row+='<td>'+(n||'')+'</td>'});h+=row+'</tr>'}
+    for(var y=y0;y<=y1;y++){var row='<tr><th>'+WM.yr(y)+'</th>';codes.forEach(function(k){var n=OC.filter(function(c){return c.t<=T1+1e-6&&oYM(c.t)[0]===y&&(c.raw.won_by||'indecisive')===k}).length;row+='<td>'+(n||'')+'</td>'});h+=row+'</tr>'}
     h+='</table><p class="meta">Clashes and captures in this list, by the side that won. A capture with no fight counts for the side that took the place.</p>'}
   var hd=oHoldings(T1);if(hd)h+='<h3>Who held what on '+esc(oDay(B.isoOf(T1)))+'</h3>'+hd;
   return h}
@@ -424,7 +451,7 @@ function oriPanel(){
   if(orSel&&orSel.indexOf('P:')===0){var p=OPL.filter(function(x){return 'P:'+x.id===orSel})[0];if(p)return oPlaceHtml(p)}
   var h=linksHtml(),mi=oMonth(t),ym=oYM(O_MS_T[mi]),ev=curEvent();
   if(oHalt!=null) return h+oHaltHtml()+about();
-  if(landing){h+='<div class="eyebrow">'+esc(B.opening.label||'')+'</div><p class="phase">'+esc(B.opening.text||'')+'</p><p class="meta start">Press play to begin. '+(O_RV?'Each year to '+oYM(O_RV.t1)[0]+' comes onto the map at once, with a note on each event; '+(O_RV.stop?'then the map stops for a recap and runs month by month.':'then the map runs month by month.'):O_PH.length?'The first years play event by event, then the map stops for a recap and runs month by month.':LEGS.length?'It plays in '+LEGS.length+' legs, a day at a time; each leg ends with a short stop and a note on each force and clash, then goes on by itself.':'The clashes come onto the map month by month.')+'</p>'}
+  if(landing){h+='<div class="eyebrow">'+esc(B.opening.label||'')+'</div><p class="phase">'+esc(B.opening.text||'')+'</p><p class="meta start">Press play to begin. '+(O_RV?'Each year to '+WM.yr(oYM(O_RV.t1)[0])+' comes onto the map at once, with a note on each event; '+(O_RV.stop?'then the map stops for a recap and runs month by month.':'then the map runs month by month.'):O_PH.length?'The first years play event by event, then the map stops for a recap and runs month by month.':LEGS.length?'It plays in '+LEGS.length+' legs, a day at a time; each leg ends with a short stop and a note on each force and clash, then goes on by itself.':'The clashes come onto the map month by month.')+'</p>'}
   else if(t>=T1-1e-6) h+=oEndHtml();
   else if(LEGS.length&&oLeg(t)){var lg=oLeg(t),lr=lg.raw,les=B.events.filter(function(e){return e.t>=lg.t0-1e-6&&e.t<=lg.t1+1e-6});   // a leg of a campaign: its summary and its events
     h+='<div class="eyebrow">Leg '+(lg.i+1)+' of '+LEGS.length+' &middot; '+esc(oSpan(lr.from,lr.to))+'</div><h2>'+esc(lr.title)+'</h2><p class="phase">'+esc(lr.text)+'</p>'+oSrc(lr.sources);
@@ -432,12 +459,12 @@ function oriPanel(){
   else{var ys=oSumOf('year',String(ym[0]));
     h+='<div class="eyebrow">'+ym[0]+'</div>'+(ys?'<h2>'+esc(ys.title)+'</h2><p class="phase">'+esc(ys.text)+'</p>':'<p class="meta">No summary written for this year yet.</p>');
     var g=oGapAt(t);if(g)h+='<div class="state unplaced"><b>A gap in the list</b>'+esc(g.text)+'</div>';
-    var yr=oInRev(t),es=yr?B.events.filter(function(e){return oYM(e.t)[0]===ym[0]}):oEventsIn(mi);h+='<h3>'+esc(yr?'The events of '+ym[0]:WM.MONTHS[ym[1]-1]+' '+ym[0])+'</h3>';   // the year reveal lists the whole year
+    var yr=oInRev(t),es=yr?B.events.filter(function(e){return oYM(e.t)[0]===ym[0]}):oEventsIn(mi);h+='<h3>'+esc(yr?'The events of '+WM.yr(ym[0]):WM.MONTHS[ym[1]-1]+' '+WM.yr(ym[0]))+'</h3>';   // the year reveal lists the whole year
     h+=es.length?'<ul class="evl">'+es.map(function(e){return oEvItem(e,ev&&ev.id===e.id)}).join('')+'</ul>':'<p class="meta">No events in this list '+(yr?'this year':'this month')+'.</p>'}
   if(B.events.length){h+='<details class="evs"'+(evOpen?' open':'')+'><summary>All events: jump to one</summary>';var yy=null;
-    B.events.forEach(function(e){var y=oYM(e.t)[0];if(y!==yy){if(yy!==null)h+='</ul>';h+='<div class="eyebrow oyr">'+y+'</div><ul class="evl">';yy=y}h+=oEvItem(e,ev&&ev.id===e.id)});h+='</ul></details>'}
+    B.events.forEach(function(e){var y=oYM(e.t)[0];if(y!==yy){if(yy!==null)h+='</ul>';h+='<div class="eyebrow oyr">'+WM.yr(y)+'</div><ul class="evl">';yy=y}h+=oEvItem(e,ev&&ev.id===e.id)});h+='</ul></details>'}
   var yl=SUMS.filter(function(x){return x.kind==='year'});
-  if(yl.length){h+='<details class="evs sums"'+(sumsOpen?' open':'')+'><summary>Year by year: summaries</summary><ul class="evl">';yl.forEach(function(x){h+='<li><button data-ory="'+esc(String(x.from).slice(0,4))+'"><span class="tm">'+esc(String(x.from).slice(0,4))+'</span><span>'+esc(x.title)+'</span></button></li>'});h+='</ul></details>'}
+  if(yl.length){h+='<details class="evs sums"'+(sumsOpen?' open':'')+'><summary>Year by year: summaries</summary><ul class="evl">';yl.forEach(function(x){h+='<li><button data-ory="'+esc(String(WM.ymd(WM.dpart(x.from))[0]))+'"><span class="tm">'+esc(WM.yr(WM.ymd(WM.dpart(x.from))[0]))+'</span><span>'+esc(x.title)+'</span></button></li>'});h+='</ul></details>'}
   var dg=OC.some(function(c){return c.raw.disputed});
   return h+'<p class="meta" style="margin-top:14px">Tap a symbol on the map for its result, its sources and how sure it is.'+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
 function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
@@ -492,7 +519,14 @@ function topo(){return !!MOD&&!modOff}
    lie of the land stays plain. Every battle gets it unless its file says hillshade:false; hillshade:{exaggeration, tiles, ...} tunes it. */
 var HS=(function(){if(P.hillshade===false)return null;var h={tiles:'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',encoding:'terrarium',max_zoom:15,exaggeration:0.8,
   credit:'Terrain Tiles (Mapzen, AWS Open Data)',link:'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'},o=P.hillshade||{};for(var k in o)h[k]=o[k];return h})(),hsOn=true,hsVis=null,hsRc=null,hsFail=0;
-function paintHill(){ if(!HS) return; var ok=hsOn&&hsFail<4,on=ok&&!base.rc&&!base.sat&&!!(modOn||base.current),onr=ok&&!!base.rc&&!trnOf();   // on a reconstructed map the relief is drawn in the map's own ink
+/* The middle zooms of a battle over a regional map (30 Nov 2026, the Punic Wars prototype: between the whole sea and the field the regional
+   relief was too coarse and the screen went plain). playback.region_relief {from_zoom}: from that zoom until the field has faded in, the
+   reconstruction's own relief shading (elevation tiles, fetched only for what is on screen) is drawn over the region: a ring of finer relief
+   round wherever the camera is. playback.opening_ease_gap {factor, from?, to?}: the camera eases through that band this many times faster. */
+var RRL=P.region_relief||null;
+function gapK(r){var G=P.opening_ease_gap;if(!G||!base.rg||!RGZ)return r;var z=mv.map.getZoom(),a=G.from!=null?+G.from:((base.rg.terrain&&base.rg.terrain.zoom)||7)+1,b=G.to!=null?+G.to:RGZ[0];return (z>a&&z<b)?Math.min(0.35,r*(+G.factor||4)):r}
+function paintHill(){ if(!HS) return; var ok=hsOn&&hsFail<4,on=ok&&!base.rc&&!base.sat&&!!(modOn||base.current),onr=ok&&!!base.rc&&(!trnOf()||!!(RRL&&base.rg));
+  if(onr&&RRL&&base.rg&&RGZ&&mv.map.getLayer('rc-hill')){mv.map.setLayerZoomRange('rc-hill',+(RRL.from_zoom||8),RGZ[1]+0.5);var rq='rt-'+base.rg.rc.id+'-c3';if(mv.map.getLayer(rq)&&!RRL._up){RRL._up=1;mv.map.moveLayer('rc-hill',rq)}}   // over the region's coarse relief, under its contours   // on a reconstructed map the relief is drawn in the map's own ink
   if(on!==hsVis||onr!==hsRc){hsVis=on;hsRc=onr;mv.show('hill',on);if(mv.map.getLayer('rc-hill'))mv.show('rc-hill',onr);lastCredit=''} }
 if(MOD){(function(){var f=(+MOD.reach||(bm?4:2))/2,cx=(EXT[0]+EXT[2])/2,cy=(EXT[1]+EXT[3])/2,hw=Math.abs(EXT[2]-EXT[0])*f,hh=Math.abs(EXT[3]-EXT[1])*f;var r=[cx-hw,cy-hh,cx+hw,cy+hh];
   B.mapList.forEach(function(m){if(m.own)return;m.images.forEach(function(im){var b=im.box;if(!b)return;b=[Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])];var mx=(b[2]-b[0])*0.3,my=(b[3]-b[1])*0.3;   // room to zoom out past every period map, so the modern map is seen around it
@@ -513,6 +547,17 @@ function worldOf(b){return b.own?'own:'+b.map:(b.rg&&WORLDS['terrain:'+b.rg.id])
 
 /* ---------- state ---------- */
 var base=bases[0],landing=true,t=T0,sel=null,follow=!!P.follow,names=true,unitsOn=true,foldOn=true,sNow=0.1,preset=null,goal=null,S,mv,clk;
+/* Disputed ground (30 Nov 2026, the Punic Wars): raw.alternatives, from the Hypotheses rows that carry readings to draw. The adopted reading is the
+   track or the clash; the others are drawn thin, dashed and lighter (routes) or as hollow rings (sites), each named, in the side's colour or the
+   map's ink; Map options > Disputed ground turns them off. They show while their from/to cover the clock (all the time if not set). */
+var ALTS=raw.alternatives||[],altOn=true;try{if(localStorage.getItem('wm.'+B.id+'.alt')==='0')altOn=false}catch(_){ }
+function altSvg(){if(!ALTS.length||!altOn||landing||base.own)return '';var h='<g class="alts" style="pointer-events:none" opacity=".6">',z=mv.size();
+  ALTS.forEach(function(a){if(a.from&&t<B.time(a.from)-1e-6)return;if(a.to&&t>B.time(a.to)+1e-6)return;var col=a.side?look({side:a.side}).col:'var(--u-ink)';
+    (a.readings||[]).forEach(function(r){var pts=(r.at||[]).map(function(q){var p=S(B.fromLL(q));return p});if(!pts.length)return;var lab=r.label||'',lp;
+      if(a.kind==='site'||pts.length===1){var q=pts[0];h+='<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="7" fill="none" stroke="var(--u-halo)" stroke-width="3.4"/><circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="7" fill="none" style="stroke:'+col+'" stroke-width="1.5" stroke-dasharray="3 2.5"/>';lp=[q[0]+10,q[1]+4]}
+      else{var d=pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join('');h+='<path d="'+d+'" fill="none" stroke="var(--u-halo)" stroke-width="3.4" stroke-linecap="round"/><path d="'+d+'" fill="none" style="stroke:'+col+'" stroke-width="1.4" stroke-dasharray="5 4" stroke-linecap="round"/>';var m=pts[pts.length>>1];lp=[m[0]+6,m[1]-6]}
+      if(lab&&lp[0]>0&&lp[1]>0&&lp[0]<z.w&&lp[1]<z.h)h+='<text class="lm" x="'+f1(lp[0])+'" y="'+f1(lp[1])+'">'+esc(lab)+'</text>'})});
+  return h+'</g>'}
 var placeNames=true,lineNames=true,narrOn=false,symbols='standard',seenFrom='',opac=1,info=false,stepI=0,wheelAcc=0;   // the Layers menu's choices, the map-details view, the time step
 function gkey(){return base.own?base.map:'g'}
 function geo(k,key){return key==='g'?k.g:((k.on&&k.on[key])||null)}
@@ -524,7 +569,7 @@ var SIDES={}; raw.sides.forEach(function(s){SIDES[s.code]=s});
   var l='',d='',p=''; (raw.nations||[]).forEach(function(n){if(!n.colour)return;l+='--n-'+n.code+':'+n.colour+';';if(n.dark)d+='--n-'+n.code+':'+n.dark+';';p+='--n-'+n.code+':'+(n.paper||n.colour)+';'});
   if(!l)return; var st=document.createElement('style');
   st.textContent=':root{'+l+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+d+'}}:root[data-theme="dark"]{'+d+'}.mapwrap.paper{'+p+'}';document.head.appendChild(st)})();
-function look(tr){var s=SIDES[tr.side]||{colour:'blue',short:''},n=NAT[tr.nation],c=s.colour==='red'?'red':'blue';
+function look(tr){var s=SIDES[tr.side]||{colour:'blue',short:''},n=NAT[tr.nation],c=s.colour==='red'||s.colour==='purple'?s.colour:'blue';   // purple: Carthage (30 Nov 2026)
   return {col:(n&&n.colour)?'var(--n-'+n.code+')':'var(--m-'+c+')',fill:'var(--m-'+c+'-fill)',ui:(n&&n.colour)?'var(--n-'+n.code+')':'var(--ui-'+c+')',
           name:(n&&n.short)||s.short,group:byNation?(n?n.name:tr.side):tr.side}}
 
@@ -994,9 +1039,9 @@ function stopAt(a,b){if(!PZ_OK||!pzMode||pzMode==='off')return null;var st=stops
   if(b>=T1&&a<T1-1e-6)return T1;return null}   // and at the very end, for the last summary
 function isoDay(b){return byDay?B.isoOf(Math.round(b)):B.isoOf(b-1).slice(0,10)}   // the day that has just ended at b
 function dayNo(b){return Math.round((b-DAY0)/DAYLEN)}
-function sumFor(b,m){var d=isoDay(b),hit=null;SUMS.forEach(function(x){if(x.kind===m&&x.from<=d&&x.to>=d&&(m==='day'||x.to===d||b>=T1-1e-6))hit=x});
-  if(!hit&&m==='week')SUMS.forEach(function(x){if(x.kind==='week'&&x.from<=d&&x.to>=d)hit=x});return hit}
-function longDate(iso){var p=iso.split('-'),d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]+' '+(+p[2])+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][+p[1]-1]+' '+p[0]}
+function sumFor(b,m){var d=isoDay(b),D=WM.dk(d),hit=null;SUMS.forEach(function(x){if(x.kind===m&&WM.dk(x.from)<=D&&WM.dk(x.to)>=D&&(m==='day'||x.to===d||b>=T1-1e-6))hit=x});
+  if(!hit&&m==='week')SUMS.forEach(function(x){if(x.kind==='week'&&WM.dk(x.from)<=D&&WM.dk(x.to)>=D)hit=x});return hit}
+function longDate(iso){var p=WM.ymd(WM.dpart(iso)),d=WM.utc(p[0],p[1]-1,p[2]);return (p[0]>0?WM.WEEKDAYS[d.getUTCDay()]+' ':'')+p[2]+' '+WM.MONTHS[p[1]-1]+' '+WM.yr(p[0])}
 function setPause(m,keep){pzMode=m;['off','day','week'].forEach(function(k){press('pz-'+k,m===k)});if(!keep)try{localStorage.setItem('wm.'+B.id+'.pause',m)}catch(e){}}
 /* units whose record changes during the day that ends at b (a new step begins), for the summary's list and for the day's map view */
 function dayMoves(b){var a=b-DAYLEN,out=[];B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(!k.virtual&&k.t0>a+1e-6&&k.t0<=b+1e-6&&geo(k,gkey()))out.push({tr:tr,k:k})})});return out}
@@ -1009,12 +1054,12 @@ function summaryHtml(){var b=sumAt,m=sumMode,x=sumFor(b,m),d=isoDay(b),h='',n=da
   else h+='<div class="eyebrow">'+(b>=T1-1e-6?'End of the battle &middot; ':'End of day '+n+' &middot; ')+esc(longDate(d))+'</div>';
   h+='<h2 class="sumh">'+esc(x?x.title:(m==='week'?'This week':'This day'))+'</h2>';
   if(x)h+='<p class="sumtx">'+esc(x.text)+'</p>';else{var ev=B.events.filter(function(e){return e.t>b-DAYLEN*(m==='week'?7:1)+1e-6&&e.t<=b+1e-6});h+=ev.length?ev.map(function(e){return '<p class="sumtx">'+esc(e.text||e.full)+'</p>'}).join(''):'<p class="sumtx meta">No summary written for this '+(m==='week'?'week':'day')+' yet.</p>'}
-  if(m==='week'&&x){var days=SUMS.filter(function(y){return y.kind==='day'&&y.from>=x.from&&y.from<=x.to});if(days.length){h+='<h3>Day by day</h3><ul class="evl">';days.forEach(function(y){var bb=dayEndOf(y.from);h+='<li><button data-day="'+bb+'"><span class="tm">'+esc(shortDay(y.from))+'</span><span>'+esc(y.title)+'</span></button></li>'});h+='</ul>'}}
+  if(m==='week'&&x){var days=SUMS.filter(function(y){return y.kind==='day'&&WM.dk(y.from)>=WM.dk(x.from)&&WM.dk(y.from)<=WM.dk(x.to)});if(days.length){h+='<h3>Day by day</h3><ul class="evl">';days.forEach(function(y){var bb=dayEndOf(y.from);h+='<li><button data-day="'+bb+'"><span class="tm">'+esc(shortDay(y.from))+'</span><span>'+esc(y.title)+'</span></button></li>'});h+='</ul>'}}
   else{var mv0=dayMoves(b),seen={};if(mv0.length){h+='<h3>On record this day</h3><ul class="ulist">';mv0.forEach(function(o){if(seen[o.tr.id])return;seen[o.tr.id]=1;h+='<li><button data-pick="'+o.tr.id+'"><span class="sd" style="background:'+look(o.tr).ui+'"></span><span class="nm">'+esc(o.tr.name)+'</span><span class="st">'+esc(o.k.act||o.k.place||'')+'</span></button></li>'});h+='</ul>'}}
   if(x&&x.sources&&x.sources.length)h+='<p class="meta" style="margin-top:12px">Drawn from: '+x.sources.map(function(id){var s=B.sources[id];return esc(s?(s.author?s.author.split(',')[0]+', ':'')+s.title:id)}).join('; ')+'.</p>';
   h+=(b<T1-1e-6?'<p style="margin-top:14px"><button class="lnk" id="sumgo">&#9654; '+esc($('contTx').textContent)+'</button></p>':'');
   return h}
-function shortDay(iso){var p=iso.split('-');return (+p[2])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]}
+function shortDay(iso){var p=WM.ymd(WM.dpart(iso));return p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]}
 function shortRange(a,b){return a===b?shortDay(a):shortDay(a)+' – '+shortDay(b)}
 function dayEndOf(iso){for(var b=DAY0+DAYLEN;b<=T1+1e-6;b+=DAYLEN)if(isoDay(b)===iso)return b;return T1}
 function jumpToDay(b,m){clk.setPlaying(false);clk.setTime(b);openSummary(b,m||'day')}
@@ -1132,6 +1177,7 @@ function farName(l,L,z){
   return arrow+'<text class="opl far" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay)+'">'+esc(txt)+'</text><text class="pl far d" text-anchor="'+an+'" x="'+f1(ax)+'" y="'+f1(ay+13)+'">'+esc(d)+'</text>'}
 /* One look for every town on every map (Morgan, 29 Nov 2026): the orientation's plain town mark and its name in the same type as the
    places whose holder an orientation tracks. A town an orientation already marks as a place is not drawn twice. */
+function nmSub(q,m,L){if(!m||sNow<(Z.full_names||0))return '';var w=m.length*5.6+4,r=[q[0]+8,q[1]+8,q[0]+8+w,q[1]+20];if(L.hit(r))return '';L.keep(r);return '<text class="lm nmsub" x="'+f1(q[0]+8)+'" y="'+f1(q[1]+18)+'">'+esc(m)+'</text>'}   // Both: the modern name under the ancient
 function townMark(q,name,L){var w=name.length*6.4+4,tries=[[q[0]+8,q[1]-7,'start'],[q[0]-8-w,q[1]-7,'end'],[q[0]-w/2,q[1]-22,'middle'],[q[0]-w/2,q[1]+8,'middle']],h='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+oTown().replace(/<circle /g,'<circle class="os" ')+'</g>';
   L.keep([q[0]-6,q[1]-6,q[0]+6,q[1]+6]);
   for(var i=0;i<tries.length;i++){var T=tries[i],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);
@@ -1144,7 +1190,7 @@ function mapNames(L,cover){
   if(base.rc&&base.rc.sheet&&placeNames){var sh=base.rc.sheet,tq=S(B.fromLL([sh[0]+(sh[2]-sh[0])*0.03,sh[1]+(sh[3]-sh[1])*0.1])),tt=String(base.rc.title).split(': ');   // the sheet's title, where a map of the time carried it; it says what the sheet is
     if(sNow>0.04&&sNow<0.3&&tq[0]>-200&&tq[1]>20&&tq[0]<z.w&&tq[1]<z.h+40){var tr=[tq[0]-6,tq[1]-44,tq[0]+215,tq[1]+24];L.keep(tr);
       h+='<g class="rct" transform="translate('+f1(tq[0])+' '+f1(tq[1])+')"><text class="t1" y="-24">'+esc(tt[0].split(', ')[0])+'</text><text class="t2" y="-4">'+esc(tt[0].split(', ').slice(1).join(', '))+'</text><text class="t3" y="16">'+esc(cap(tt[1]||'A reconstruction'))+'</text></g>'}}
-  LB.forEach(function(l){
+  LB.forEach(function(l0){var l=l0;if(NMS&&l0.pl){var np=nmPair(l0.pl,l0.t,t);l=Object.assign({},l0,{t:np[0],s:'',s2:np[1]})}   // the place-names mode (30 Nov 2026)
     if(l.show==='far'){ if(placeNames&&!rgNameOff(l)) h+=farName(l,L,z); return }
     var show=l.show||'current'; if(rgNameOff(l)) return; if(base.rc?show!=='recon':(show==='recon'||(cur?show==='period':show==='current'))) return;   // a reconstructed map carries the names read for it, and only those
     if(tp&&(l.k==='road'||l.k==='water'||l.k==='town')) return;   // the modern map names its own roads, streams and towns; the battle's landmarks and high ground are still named
@@ -1170,7 +1216,7 @@ function mapNames(L,cover){
     if(l.k==='area'||l.k==='town'||l.k==='wood'){
       if(l.k==='area'&&inkNames(l.p)) return;   // close in, the period map's own lettering names the district
       if(l.k==='town'&&Z.towns_until&&sNow>Z.towns_until) return; if(l.k==='wood'&&sNow<(Z.woods_from||0)) return;
-      if(l.k==='town'){ if(ORI&&octlOn&&placeHere(l.p)) return; h+=townMark(q,l.t,L); return }   // a town: the one look (29 Nov 2026)
+      if(l.k==='town'){ if(ORI&&octlOn&&placeHere(l.p)) return; h+=townMark(q,l.t,L)+nmSub(q,l.s2,L); return }   // a town: the one look (29 Nov 2026); its modern name beneath in Both
       var aw=l.t.length*(l.k==='wood'?5.9:base.rc?12.8:8.2)/2,ar=[q[0]-aw,q[1]-9,q[0]+aw,q[1]+7]; if(L.hit(ar)) return; L.keep(ar);
       h+='<text class="'+(l.k==='wood'?'wl':'al'+(l.k==='town'?' town':''))+'" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+4)+'">'+esc(l.t)+'</text>'; return}
     // a place or a landmark: a dot, and its name if there is room
@@ -1211,7 +1257,7 @@ function draw(){ if(base.rg) rgFade();
   L.sort(function(a,b){return (a.o.tr.id===sel)-(b.o.tr.id===sel)});   // the selected unit last, so it sits on top
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
-  h+=trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho; ov.innerHTML=h;
+  h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho; ov.innerHTML=h;
   if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1}})});   // for tests: what was just drawn
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
@@ -1294,7 +1340,7 @@ function blockhouseIcon(){var n=28,cv=document.createElement('canvas');cv.width=
 /* A reconstructed map follows the clock (Morgan, 25 Nov 2026: every reconstruction): a line is drawn only on the days its `from` and `to` cover,
    so a fort comes on when it was built and a boundary goes when the land was ceded. Dates are compared by the day. */
 var RCFILT={},rcDayNow=null;
-function rcDayNum(v,d){return v?+String(v).slice(0,10).replace(/-/g,''):d}
+function rcDayNum(v,d){return v?WM.dk(WM.dpart(v)):d}
 function rcToday(){return rcDayNum(B.isoOf(Math.floor(t+1e-6)),0)}
 function rcDated(f,day){var c=['all',['<=',['get','d0'],day],['>=',['get','d1'],day]];return f?['all',f,c]:c}
 function rcDateTick(){if(!base.rc)return;var d=rcToday();if(d===rcDayNow)return;rcDayNow=d;for(var id in RCFILT)if(mv.map.getLayer(id))mv.map.setFilter(id,rcDated(RCFILT[id],d))}
@@ -1302,7 +1348,7 @@ function buildRecon(R,px){
   var src='rc-'+R.id,f=[],ids=[],sh=R.sheet,is=function(k){return ['==',['get','k'],k]},round={'line-cap':'round','line-join':'round'};
   var inks=R.features.filter(function(x){return x.kind==='ink'&&x.file}),iz=inks.length?Math.min.apply(null,inks.map(function(x){return x.from_zoom||13.5})):99;   // the zoom from which a period map's own ink comes in
   INKS[R.id]=inks.map(function(x,n){var c=unpackLL(x.at[0]).slice(0,4),z0=x.from_zoom||13.5,fl=x.files&&x.files.length?x.files:[[z0,x.file]];return {n:n,id:x.id,corners:c,lv:fl.map(function(q){return {z:q[0],file:q[1]}})}});
-  R.features.forEach(function(x){RCF[x.id]=x;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,d0:rcDayNum(x.from,0),d1:rcDayNum(x.to,99999999)},g;
+  R.features.forEach(function(x){RCF[x.id]=x;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,sd:x.side_colour||'',d0:rcDayNum(x.from,0),d1:rcDayNum(x.to,99999999)},g;
     if(x.shape==='point') g={type:'Point',coordinates:x.at};
     else if(x.shape==='areas') g={type:'MultiPolygon',coordinates:x.at.map(function(a){return a.map(unpackLL)})};   // several areas under one record (the esteros of a district)
     else{var rings=x.at.map(unpackLL);g=x.shape==='line'?{type:'LineString',coordinates:rings[0]}:x.shape==='lines'?{type:'MultiLineString',coordinates:rings}:{type:'Polygon',coordinates:rings}}
@@ -1321,6 +1367,11 @@ function buildRecon(R,px){
   if(HS&&!mv.map.getSource('dem-rc')) mv.map.addSource('dem-rc',{type:'raster-dem',tiles:[HS.tiles],encoding:HS.encoding,tileSize:HS.tile_size||256,maxzoom:Math.min(HS.max_zoom||11,R.relief_zoom||11)});
   if(HS&&!mv.map.getLayer('rc-hill')) add({id:'rc-hill',type:'hillshade',source:'dem-rc',paint:{'hillshade-exaggeration':1,'hillshade-illumination-direction':315,'hillshade-shadow-color':'var(--rc-shade)','hillshade-highlight-color':'var(--rc-light)','hillshade-accent-color':'var(--rc-shade)'}},true);
   addTerrainLayers(R);   // a terrain version of this map: its contours go here, under the water and the lines
+  /* regions (30 Nov 2026, Morgan: "sourced lines plus shaded regions" for a war with no period map): an approximate area in a side's colour,
+     shaded softly with a blurred edge and no line, dated like every feature (SR-31); the pane and key say approximate */
+  var rgc=['match',['get','sd'],'red','#b02a1c','purple','#6b2c8f','black','#2b2724','blue','#124f93','#7b776f'];
+  add({id:src+'-region',type:'fill',filter:is('region'),paint:{'fill-color':rgc,'fill-opacity':0.09,'fill-antialias':false}});
+  add({id:src+'-regionedge',type:'line',filter:is('region'),paint:{'line-color':rgc,'line-width':['interpolate',['linear'],['zoom'],4,10,8,22],'line-blur':['interpolate',['linear'],['zoom'],4,10,8,22],'line-opacity':0.07}});
   add({id:src+'-sea',type:'fill',filter:is('sea'),paint:{'fill-color':'var(--rc-water)','fill-antialias':false}});
   [[2.6,0.9,0.5],[6,0.75,0.36],[10.5,0.6,0.24],[16,0.5,0.14]].forEach(function(q,i){   // lines drawn along the shore, fainter as they go out
     add({id:src+'-lining'+i,type:'line',filter:is('shore'),layout:{'line-join':'round'},paint:{'line-color':'var(--rc-water-ink)','line-width':zw(q[1]),'line-offset':zw(q[0]),'line-opacity':q[2]}})});
@@ -1564,7 +1615,7 @@ function featureHtml(){var x=RCF[rcSel],R=base.rc,L=R.layers.filter(function(l){
   var sl=WM.srcList(B.sources,[x.source]); if(sl) h+='<h3>Source</h3><ul class="srcs">'+sl+'</ul>';
   if(L.link) h+='<p style="margin-top:10px"><a href="'+esc(L.link)+'" target="_blank" rel="noopener">Open the original map: '+esc(L.link_label||s.title||'the scan')+'</a></p>';
   return h+'<p class="meta" style="margin-top:12px">Record '+esc(x.id)+' of '+esc(R.file||R.id)+'.</p>'}
-function spanText(a,b){var d=function(s){return s?(+s.slice(8,10))+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][+s.slice(5,7)-1]+' '+s.slice(0,4):''};return a&&b&&a!==b?d(a).replace(/ [A-Z][a-z]+ \d{4}$/,a.slice(0,7)===b.slice(0,7)?'':'$&')+' to '+d(b):d(a||b)}
+function spanText(a,b){var d=function(s,short){if(!s)return '';var p=WM.ymd(WM.dpart(s));return p[2]+(short?'':' '+WM.MONTHS[p[1]-1]+' '+WM.yr(p[0]))};if(!(a&&b&&a!==b))return d(a||b);var A=WM.ymd(WM.dpart(a)),Bq=WM.ymd(WM.dpart(b));return d(a,A[0]===Bq[0]&&A[1]===Bq[1])+' to '+d(b)}
 function terrainText(){var X=base.rc&&TRN[base.rc.id],T=base.terrain,st=(X&&X.steps)||[];
   if(!X||X.state==='failed') return 'The elevation service could not be reached, so this version shows no relief or contours.';
   if(X.state!=='ready') return 'Loading the heights.';
@@ -1806,12 +1857,13 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
     $('pType').innerHTML=T}
   // Map options
   if(MOD||bases.some(function(b){return b.sat})||HS) L+='<div class="grp"><div class="gh">Today\'s map</div>'+((MOD||bases.some(function(b){return b.sat}))?ck('cMute','Muted colours',muteOn):'')+(HS?ck('cHill','Terrain shading',hsOn):'')+'</div>';
-  L+='<div class="grp"><div class="gh">Names on the map</div>'+ck('cPlaces','Place names',true)+ck('cLines','Road and stream names',true)+'</div>';
+  L+='<div class="grp"><div class="gh">Names on the map</div>'+ck('cPlaces','Place names',true)+ck('cLines','Road and stream names',true)+(NMS?seg('Place names',[sb('pn-ancient','Ancient',nmMode==='ancient'),sb('pn-modern','Modern',nmMode==='modern'),sb('pn-both','Both',nmMode==='both')])+'<p class="gn">Ancient: the name of the time, as on the clock&rsquo;s date. Modern: today&rsquo;s. Both: the ancient name, today&rsquo;s beneath it when zoomed in.</p>':'')+'</div>';
+  if(ALTS.length) L+='<div class="grp"><div class="gh">Disputed ground</div>'+ck('cAlt','Other proposed readings',altOn)+'<p class="gn">Thin dashed lines and hollow rings: routes and sites other writers propose. The side pane lists each with its sources.</p></div>';
   if(bases.some(function(b){return !b.current&&!b.own&&!b.sat})) L+='<div class="grp" id="gOpac"><div class="gh"><span>Period map</span><span id="opv">100%</span></div><input type="range" id="opac" min="0" max="100" step="5" value="100" aria-label="How strongly the period map is drawn"><p class="gn">Turn it down to see today&rsquo;s map through the period map.</p></div>';
   L+='<div class="grp"><button class="lnk" id="bLink">Copy a link to this view</button><span class="ok" id="linkok" hidden>Copied</span></div>';
   $('layers').innerHTML=L;
   // Battle options
-  if(ORI) G+='<div class="grp"><div class="gh">Show</div>'+ck('cClash','Clashes and captures',true)+(OPL.length?ck('cCtl','Who held each place',true):'')+ck('cKey','Key to the symbols',true)+ck('cNarr','The current event, in words, on the map',false)+'<p class="gn">Square: British. Circle: American. Triangle: Cherokee. Diamond: no side won, or a place contested. The colours say the same.</p></div>';
+  if(ORI) G+='<div class="grp"><div class="gh">Show</div>'+ck('cClash','Clashes and captures',true)+(OPL.length?ck('cCtl','Who held each place',true):'')+ck('cKey','Key to the symbols',true)+ck('cNarr','The current event, in words, on the map',false)+'<p class="gn">'+oShapeWords()+'Diamond: no side won, or a place contested. The colours say the same.</p></div>';
   else{
   G+='<div class="grp"><div class="gh">Show</div>'+ck('cUnits','Units',true,'U')+ck('cNames','Unit names',true,'N')+((P.fold&&P.fold.label)?ck('cFold',esc(P.fold.label)+' when zoomed in',true):'')+(FM?ck('cForm',esc(FM.label||'Divisions')+' when zoomed out',fmOn):'')+(TRL?ck('cTrail','Routes taken',trlOn):'')+(arrowsAny()?ck('cArrow','Arrows to where units go next',arwOn):'')
     +(DE_OK?ck('cDayEnds','Where units began and ended each day',deOn):'')+ck('cNarr','The current event, in words, on the map',false)+(EVH_OK?ck('cEvh','Highlight the units in the current event',evhOn):'')+(DE_OK?'<p class="gn">Dashed: where a unit began the day. Thin solid: where it ended it.</p>':'')+'</div>';
@@ -1831,7 +1883,7 @@ try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
   onUserMove:function(){if(follow)pauseFollow();if(preset||goal)setPreset(null)},
   onResize:function(){if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
-  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,goalK))more=true;else{goal=null;goalK=0.2}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),FOL.glide_rate):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
+  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
 mv.map.on('moveend',queueTiles); mv.map.on('error',tileError);
@@ -1850,10 +1902,11 @@ function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v;
   if(ORI&&oHalt!=null&&Math.abs(v-oHalt)>1e-6){oHalt=null;$('cont').hidden=true;panelKey=''}   // an orientation's stop ends once time moves on
   if(ORI&&O_RV&&t<O_RV.t1-1e-6)O_RV.halted=false;   // back before the recap: it comes again
   if(ORI&&!landing&&((O_MV.length&&oInMove(t))||(LEGS.length&&oLeg(t)))){$('clock').textContent=oDay(B.isoOf(Math.floor(t+1e-6)));$('clockdate').textContent='';WM.paintDayNumber(0)}   // day by day: the date (27 Nov 2026)
-  else if(ORI&&oInRev(t)&&!landing&&!oYearMoves(oYM(t)[0])){$('clock').textContent=String(oYM(t)[0]);$('clockdate').textContent='';WM.paintDayNumber(0)}   // the year reveal: the year alone
-  else if(ORI){var ym=oYM(t);$('clock').textContent=WM.MONTHS[ym[1]-1]+' '+ym[0];$('clockdate').textContent=(clk&&clk.playing&&t<T1-1e-6)?'':oDay(B.isoOf(stamp(t)));WM.paintDayNumber(0)}   // an orientation: the month, and the day once stopped
+  else if(ORI&&oInRev(t)&&!landing&&!oYearMoves(oYM(t)[0])){$('clock').textContent=WM.yr(oYM(t)[0]);$('clockdate').textContent='';WM.paintDayNumber(0)}   // the year reveal: the year alone
+  else if(ORI){var ym=oYM(t);$('clock').textContent=WM.MONTHS[ym[1]-1]+' '+WM.yr(ym[0]);$('clockdate').textContent=(clk&&clk.playing&&t<T1-1e-6)?'':oDay(B.isoOf(stamp(t)));WM.paintDayNumber(0)}   // an orientation: the month, and the day once stopped
   else if(byDay){var n=stamp(t),d=B.dateOf(n),night=Math.abs(t-Math.round(t))<0.02;
-    $('clock').textContent=d.day+' '+d.mon+' '+d.year;$('clockdate').textContent=d.wd+' · '+(night?'at nightfall':'during the day');WM.paintDayNumber(B.cal.numbered?n+1:0)}
+    $('clock').textContent=d.day+' '+d.mon+' '+WM.yr(d.year);$('clockdate').textContent=(d.year>0?d.wd+' · ':'')+(night?'at nightfall':'during the day');WM.paintDayNumber(B.cal.numbered?n+1:0)}
+  else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=c.date}   // the phase clock (30 Nov 2026): no hours
   else{var c=WM.calOf(B.cal,t);$('clock').textContent=c.clock;$('clockdate').textContent=c.date;WM.paintDayNumber(c.n)}
   var tn=P.time_note,ne=$('clocknote'); if(tn){ne.textContent=tn.text;ne.hidden=t<B.time(tn.from)} else ne.hidden=true;
   $('done').style.width=(t2u(t)*100)+'%'; var ev=curEvent(); paintNarr();
@@ -1901,19 +1954,20 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(
 /* timeline furniture: ticks, the part the data covers best, and the events */
 (function(){var tl=$('tl'),pc=function(m){return (t2u(m)*100)+'%'},h='',m,lg=!byDay&&(T1-TM)>360,fmt=function(v){return WM.fmtClock(v)};
   var win=$('win'); if(B.focus){win.style.left=pc(B.focus[0]);win.style.width=((t2u(B.focus[1])-t2u(B.focus[0]))*100)+'%';if(B.focus[1]>=T1)win.style.borderRadius='0 5px 5px 0'} else win.hidden=true;
-  if(ORI){O_MS_T.forEach(function(v,i){if(v>T1+1e-6)return;var ym=oYM(v),jan=ym[1]===1;h+='<span class="tick'+(jan?' maj':'')+'" style="left:'+pc(v)+'"></span>';if(jan||i===0)h+='<span class="tk" style="left:'+pc(Math.max(v,T0))+'">'+ym[0]+'</span>'});
+  if(ORI){O_MS_T.forEach(function(v,i){if(v>T1+1e-6)return;var ym=oYM(v),jan=ym[1]===1;h+='<span class="tick'+(jan?' maj':'')+'" style="left:'+pc(v)+'"></span>';if(jan||i===0)h+='<span class="tk" style="left:'+pc(Math.max(v,T0))+'">'+WM.yr(ym[0])+'</span>'});
     O_GAPS.forEach(function(g){var a=Math.max(T0,g.t0),b=Math.min(T1,g.t1);if(b>a)h+='<span class="ogap" style="left:'+pc(a)+';width:'+((t2u(b)-t2u(a))*100)+'%" title="'+esc(g.text)+'"></span>'})}
   else if(byDay&&(T1-T0)>120){for(m=T0;m<=T1;m++){var dl=B.dateOf(m);   // a campaign of months: a tick at each month's start and middle, the month named at its start
       if(dl.day===1){h+='<span class="tick maj" style="left:'+pc(m)+'"></span><span class="tk" style="left:'+pc(m)+'">'+dl.mon.slice(0,3)+'</span>'}
       else if(dl.day===15)h+='<span class="tick" style="left:'+pc(m)+'"></span>'}}
   else if(byDay){var nth=0;for(m=T0;m<=T1;m++){var d=B.dateOf(m),maj=d.day%5===0;h+='<span class="tick'+(maj?' maj':'')+'" style="left:'+pc(m)+'"></span>';
       if(maj){h+='<span class="tk'+(nth%2?' minor':'')+'" style="left:'+pc(m)+'">'+d.day+' '+d.mon.slice(0,3)+'</span>';nth++}}}
+  else if(PHS){PHS.forEach(function(ph){h+='<span class="tick maj" style="left:'+pc(ph.t0)+'"></span><span class="tk" style="left:'+pc((ph.t0+ph.t1)/2)+'">'+ph.n+'</span>'})}   // the phase clock: a tick and a number for each phase
   else{for(m=Math.ceil(T0/60)*60;m<TM;m+=60){h+='<span class="tick" style="left:'+pc(m)+'"></span>';if(m%120===0)h+='<span class="tk minor" style="left:'+pc(m)+'">'+fmt(m)+'</span>'}
     var st=lg?30:15,lb=lg?60:30;   // a long day: a tick each half hour and a time each hour
     for(m=Math.ceil(TM/30)*30;m<=T1;m+=st){h+='<span class="tick" style="left:'+pc(m)+'"></span>';if(m%lb===0)h+='<span class="tk'+(m%(lb*2)?' minor':'')+'" style="left:'+pc(m)+'">'+fmt(m)+'</span>'}}
   LINKS.forEach(function(x){if(x.kind!=='battle')return;var a0=Math.max(T0,x.t0),a1=Math.min(T1,x.t1+(byDay?1:0));if(a1<a0)return;
     h+='<button class="cblb" data-t="'+a0+'" style="left:'+pc(a0)+';width:'+((t2u(a1)-t2u(a0))*100)+'%" title="'+esc(x.name+', '+lspan(x))+'" aria-label="'+esc('Go to '+x.name)+'"></button>'});
-  if(ORI) B.events.forEach(function(e){var c=oClashOf(e.id),sd=c?oSide(c.raw.won_by):null,R=OEVR[e.id]||{},nm=e.full+', '+oSpan(R.start||'',R.end||'')+(c?': '+oResult(c.raw):'');
+  if(ORI) B.events.forEach(function(e){var c=oClashOf(e.id),sd=c?oSide(c.raw.won_by):null,R=OEVR[e.id]||{},nm=e.full+', '+oWhen(R)+(c?': '+oResult(c.raw):'');
     h+='<button class="ev mute ori" data-id="'+esc(e.id)+'" data-t="'+e.t+'" style="left:'+pc(e.t)+(sd?';--c:'+sd.col:'')+'" title="'+esc(nm)+'" aria-label="'+esc(nm)+'"><i class="'+(sd?sd.shape:'none')+(c&&c.raw.kind==='capture'?' cap':'')+'"></i></button>'});
   else B.events.forEach(function(e){h+='<button class="ev'+(e.quiet?' mute':'')+'" data-id="'+esc(e.id)+'" data-t="'+e.t+'" style="left:'+pc(e.t)+'" title="'+esc(e.name)+'" aria-label="'+esc(e.name)+'">'+esc(e.name)+'</button>'});
   tl.insertAdjacentHTML('afterbegin',h);
@@ -1941,7 +1995,8 @@ bases.forEach(function(b){var e=$('b-'+b.id);if(e)e.addEventListener('click',fun
 function onCheck(id,fn){var e=$(id);if(e)e.addEventListener('change',function(){fn(e.checked)})}
 onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
 onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);remember('key',v)});
-if(ORI){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cLines',function(v){lineNames=v;mv.kick()});
+if(ORI){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
+if(NMS)['ancient','modern','both'].forEach(function(k){on('pn-'+k,function(){nmMode=k;['ancient','modern','both'].forEach(function(j){press('pn-'+j,j===k)});try{localStorage.setItem('wm.'+B.id+'.pnames',k)}catch(_){ }mv.kick()})}); onCheck('cLines',function(v){lineNames=v;mv.kick()});
 on('sy-standard',function(){setSymbols('standard')}); on('sy-period',function(){setSymbols('period')});
 on('fr-none',function(){setSeenFrom('')}); raw.sides.forEach(function(sd){on('fr-'+sd.code,function(){setSeenFrom(sd.code)})});
 var opr=$('opac'); if(opr) opr.addEventListener('input',function(){setOpacity(+opr.value/100)});

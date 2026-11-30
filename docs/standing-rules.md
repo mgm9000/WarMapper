@@ -68,6 +68,14 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-41 A chapter's map starts where the one before ended (hand-off) | N | N | N | N | N | A | A | player; exporter |
 | SR-42 Far places pinned to the edges of the map | A | A | A | A | A | A | A | player |
 | SR-43 What came next: dated routes after the battle | N | N | N | N | N | N | A | player; settings `after` |
+| SR-44 Dates before 1 CE: BCE, precision, never converted | N | N | N | N | N | N | N | player; exporter; check |
+| SR-45 The phase clock (Punic Wars; wider scope open) | N | N | N | N | N | N | N | player; exporter |
+| SR-46 Fleets on sea lanes; armies on land | N | N | N | N | N | N | N | exporter; check (warns on older voyages) |
+| SR-47 Place names: Ancient, Modern, Both | N | N | N | N | N | N | N | player; exporter; check; build (index page) |
+| SR-48 Disputed ground drawn (Punic Wars; wider scope open) | N | N | N | N | N | N | N | player; exporter |
+| SR-49 Boundaries and soft regions where no map of the time draws them | N | N | N | N | N | N | N | reconstruction data; player |
+| SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
+| SR-51 Pace at each map's scale; the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -586,6 +594,93 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   boxes over the ocean"):** an orientation's boxes keep off unit symbols and their names and off towns and their names; a force's box goes out
   over the sea where the sea is within reach of its symbol (every orientation). South Carolina's forces on the move play 0.375 s a day
   (Morgan: "Slow them down about 20%"; the preset's 0.3).
+
+## SR-44 Dates before 1 CE: BCE, at the sources' precision, never converted
+
+- **Decided:** 30 Nov 2026 (Morgan, Session 1 of `claude/punic-wars-prompt.md`: "Conventional, BCE"; asked all maps or one, he ticked it for
+  every war before 1 CE).
+- **Rule:** a date is printed as the best modern history prints the conventional date ("2 Aug 216 BCE"), never converted from the Roman
+  calendar, with whose date it is and "Roman calendar, not converted" in the details; at the precision the sources give ("summer 256 BCE",
+  "Oct 218 BCE", "256 BCE"); never with a weekday. The other readings of a date go in Hypotheses (SR-19). No elapsed time is stated from two
+  conventional dates.
+- **Scope:** every war before 1 CE. **Built in:** player (`WM.ymd`, `WM.yr`, every date through them); exporter and checks (`BCE_SHIFT`);
+  columns `date_precision`, `season`, `calendar_note`. **Check:** the tools refuse a date they cannot read; `make_punic_demo.py` round-trips
+  `-0255` and `-0215` dates, a season and a year; `check_punic_page.py` fails on a weekday or a missing "BCE".
+
+## SR-45 The phase clock
+
+- **Decided:** 30 Nov 2026 (Morgan: "Phase clock"). **Scope: the Punic Wars; whether every battle without clock times takes it is open
+  (Morgan: "remind me ... for later decision").**
+- **Rule:** a battle whose sources give the order of events and no hours plays phase by phase: the clock reads "Phase 3 of 7" with the phase's
+  title, the timeline is numbered by phase, the pane says what each phase rests on, and no hour is shown anywhere. The record's times stay null.
+  SR-25 holds (no note that times are estimates); SR-01's 24-hour clock does not apply (there is no hour to show).
+- **Built in:** player (`PHS`); exporter (Playback settings `clock` = `phase`, Phases rows, `phase_from`, `phase_to`).
+
+## SR-46 Fleets on sea lanes; armies on land
+
+- **Decided:** 30 Nov 2026 (the design approved; SR-08 carried to whole sea battles). **Scope:** every playback with a reconstruction that
+  draws the sea.
+- **Rule:** a fleet is a ship in its side's colour moving along a sea lane traced near the coast (`inferred`, `low` unless a source gives the
+  course); naval battles show squadrons, not ships. A sea route that crosses land fails the check; with `checks.sea_land` (preset `ancient`) a
+  land route that crosses open sea fails too, unless it is a named crossing. A stretch within 1.5 km of the traced coast is allowed. Fleets drawn
+  before this rule (route kind `voyage`) are warned, not failed: South Carolina's Clinton course crosses Tybee by more than that (two warnings).
+- **Built in:** exporter (`route_kind`); check (`sea_land_rules`); echelons `fleet`, `squadron`.
+
+## SR-47 Place names: Ancient, Modern, Both
+
+- **Decided:** 30 Nov 2026 (Morgan: "Both + defaults"; asked all maps or one, he ticked it for every playback that has a names index).
+- **Rule:** Map options > Place names: Ancient (the form valid on the clock's date, the Latin leading), Modern, Both (the ancient name, the modern
+  beneath it when zoomed in); default Both. Summaries are fixed text with the modern name in brackets at first mention. Every place the index
+  names has a form for each setting. A course with a names index has a page listing every place, searchable and filterable, with a CSV copy.
+- **Built in:** player (`NMS`); exporter (`names`, from the sheets Gazetteer and Name forms in `Sources and notes.xlsx`); check (fails on a place
+  with no modern name or no ancient form); `tools/build.py` `names_index`.
+
+## SR-48 Disputed ground drawn on the map
+
+- **Decided:** 30 Nov 2026 (Morgan: "Adopted + thin others"). **Scope: the Punic Wars; whether every map takes it is open (Morgan: "remind me ...
+  for later decision").**
+- **Rule:** the adopted reading is drawn as usual; the other proposed routes and sites are drawn thin, dashed and lighter, named, with a switch
+  (Map options > Disputed ground, on). The pane lists every reading with its sources. Which reading is adopted is Morgan's choice once a research
+  session has laid them out; not Claude's, and not decided by popularity.
+- **Built in:** player (`altSvg`); exporter (`alternatives`, from Hypotheses `alt_*`).
+
+## SR-49 Boundaries and regions where no map of the time draws them (SR-37 for the ancient world)
+
+- **Decided:** 30 Nov 2026 (Morgan: "Sourced lines + regions shaded"; he ticked it for every war with no period map).
+- **Rule:** only a boundary a source gives is drawn, dated; approximate regions (Carthaginian Africa, Roman Italy and the like) are shaded softly in
+  the side's colour with no hard edge, marked approximate; today's line never stands in for one of the time (today's borders only in an optional
+  layer). SR-37's fall-back to today's line does not apply to such a war.
+- **Built in:** reconstruction feature kind `region` (`side_colour`, `approximate`); player (soft fill and blurred edge).
+
+## SR-50 Chapters of a course: when a chapter opens on the last one's map
+
+- **Decided:** 30 Nov 2026 (Morgan, in his words: "If a chapter ends with a unit movement to the next chapter, or if the start of the next
+  chapter has the same unit dispositions with the previous do #2 [the hand-off across chapters]; otherwise do 1 [open wide, nothing carried]").
+  **Scope:** the Punic Wars (not ticked for every course). With the sections as planned, neither 1f to 2a nor 2h to 3a qualifies.
+- **Built in:** SR-41's hand-off, set per chapter's first section only where the rule is met (`handoff.*`).
+
+## SR-51 The pace on the screen at each map's own scale; the middle zooms of a battle over a region
+
+- **Decided:** 30 Nov 2026 (Morgan: "Same on-screen pace"; for the prototype's gap, "1 and 2": a ring of finer relief and a faster ease).
+  **Scope: the Punic Wars (preset `punic-wars`); whether every orientation takes the pixel pace is open** (Morgan: "a follow on decision"; South
+  Carolina's campaign map would slow from about 81 to 60 px a second).
+- **Rule:** the fastest force crosses no more than about 60 px a second at the playback's own view (85 at sea), worked out once so the clock does
+  not change speed with the zoom. A battle over a regional map draws finer relief from zoom 8 until the field has faded in, and the camera eases
+  through that band four times faster.
+- **Built in:** player (`march_px_second`, `region_relief`, `opening_ease_gap`).
+
+## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
+
+`claude/punic-wars-session1-design.md` in the Project holds the full table. In short: the Next chain of sixteen sections in three chapters
+(Trasimene a clash on 2c); dates as SR-44; the phase clock (SR-45); Rome red square, Carthage **purple circle**, a third side black triangle,
+allies labelled by people; plain pennants at the closing stop; every clash of the starting tables and the Spain leg on the map, small sea fights
+as clashes with a ship mark; disputed ground as SR-48; names as SR-47; the pace as SR-51; boundaries as SR-49; chapters as SR-50; the window
+7.5° W to 23.5° E, 33° N to 46.5° N; all nine new requirements P1; the design approved ("Approve, build on Opus").
+- **The four battle choices, now every new battle** (asked again as the Cowpens note said; Morgan ticked all four and "every new battle"):
+  positions low and `inferred` unless a cited source places the unit; broken units off the map; a column is one symbol until it deploys; other maps
+  in the i button.
+- **Open, for Morgan later:** the phase clock beyond the Punic Wars; disputed readings drawn beyond the Punic Wars; the pixel pace for every
+  orientation.
 
 ## Changes of 30 Nov 2026 to earlier rules
 

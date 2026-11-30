@@ -455,6 +455,46 @@ Elsewhere in the file the player also reads:
   and `scale_note` goes under it) and `off_note` (`until`, `text`: a note shown while the action is off that map).
 - In `base`, `widths`: a river's width on the ground in metres, by name.
 
+## The ancient world (30 Nov 2026, Session 1 of `claude/punic-wars-prompt.md`)
+
+Everything below is optional; a file without it reads as before, and the format name stays `warmapper-battle/1`.
+
+- **Dates before 1 CE.** Any date or time may carry an astronomical year with a sign and at least four digits: 216 BCE is `-0215-08-02`,
+  `-0215-08-02T09:00`. The player prints a year of 0 or less as BCE ("2 Aug 216 BCE") and never with a weekday (the Roman calendar had no
+  seven-day week). Day counts are a counting device: a conventional Roman-calendar date is never converted, and no elapsed time is stated from
+  two such dates. Inside the Python tools such dates are carried shifted 10,000 years forward (`pipeline/battlefile.py`, `BCE_SHIFT`), so
+  Python's `datetime` and text comparison work; the file is checked shifted and written unshifted. Years -9999 to -1 only. In the workbook the
+  dates are text (Excel holds no date before 1900).
+- **`precision` and `season`** on events and steps: `day` (or absent), `month`, `season` (with `season`: spring, summer, autumn, winter) or
+  `year`. The date range still covers the whole span (`start`, `end`); the precision says how to print it ("summer 256 BCE", "Oct 218 BCE",
+  "256 BCE"). Workbook columns `date_precision`, `season` (Events, Positions).
+- **`time.calendar.note`**: whose conventional date it is and "Roman calendar, not converted", shown with the date (Playbacks `calendar_note`).
+- **`time.phases`** (the phase clock): `[{n, id, title, text?, basis?, sources?, from, to}]`. A battle whose sources give the order of events
+  and no hours: each phase is an equal stretch of the playback's own clock (`from`, `to`: an hour each from `time.zero`, only how the player
+  counts, never shown). The clock reads "Phase 3 of 7" and the phase's title, the timeline is numbered by phase, and a step whose record has no
+  times says which phase it belongs to. Steps' `start` and `end` stay null. Workbook: Playback settings `clock` = `phase`; the Phases rows of
+  the playback's `record_battles`, in the order of a new column `n` (with `text`, `basis`); Positions and Events name `phase_from` and
+  `phase_to` (phase ids).
+- **Fleets.** Unit echelons `fleet` and `squadron` (no echelon mark). A step's `route_kind`: `sea` (a lane traced near the coast; drawn as a
+  ship, `via_basis` `voyage`), `land`, or `crossing` (a named short crossing on a land route). Routes columns `kind` (`sea`, `land`, `voyage`)
+  and `crossing`.
+- **Sides.** A side's `colour` may be `purple` (Carthage). Orientation flags may be `pennant-red`, `pennant-purple`, `pennant-black`,
+  `pennant-blue`: a plain pennant in the side's colour (no invented heraldry).
+- **`names`** (the place-names index): `{default: ancient|modern|both, lead, places: {place id: {modern, country, ident, note, forms: [[name,
+  language, kind (main, alt, earlier, later), valid_from, valid_to]]}}}`, only for the places the file names. `labels[].place` and
+  `places[].place` name an index place; their text then follows Map options > Place names. From the shared sheets **Gazetteer** and **Name
+  forms** (`Sources and notes.xlsx`); Labels and Control places gain `place_id`.
+- **`alternatives`** (disputed ground): `[{id (a hypothesis), question, kind: route|site, side?, adopted, from?, to?, readings: [{label, at:
+  [[lon, lat], ...]}], sources}]`: the other readings, drawn thin and dashed (routes) or as hollow rings (sites). The adopted reading is the track
+  or clash itself. From Hypotheses rows with `alt_playback`, `alt_kind`, `alt_side`, `alt_readings` ("label: lat, lon; lat, lon | label: ..."),
+  `alt_from`, `alt_to`.
+- **Reconstruction feature kind `region`**: an approximate area, with `side_colour` and `approximate`, shaded softly with a blurred edge and no
+  line, dated like every feature.
+- **Playback settings** `region_relief.from_zoom` (a battle over a regional map: finer relief drawn from that zoom until the field has faded in),
+  `opening_ease_gap.factor` (the camera eases through the middle zooms that many times faster), `orientation.march_px_second` and
+  `voyage_px_second` (the pace on the screen at the playback's own view, in place of the km values), `checks.sea_land` (the check also fails a
+  land route that crosses open sea), `names.default`, `names.lead`.
+
 ## What is not in the file
 
 Code. The page (`app/page.html`) and the player are the same for every battle; `tools/build.py` writes the
