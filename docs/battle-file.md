@@ -498,6 +498,6 @@ Every sheet below is on each war's workbook, but for `Sources`, which is in `Sou
   the pace on the screen. While forces move the clock slows so the fastest crosses no more than `march_km_second` km of ground in a second
   of play (`voyage_km_second` at sea, twice the march unless set), taking `march_ramp_seconds` (0.6) to gather speed and to slow. A force
   on record only for a stand of under 3 days is on the map, placed, for at least `stand_seconds`. A force comes on over
-  `force_fade_seconds` (0.8) whatever the clock is doing. Without `march_km_second` and `stand_seconds` an orientation plays at
-  `move_day_seconds` a day as before. They change no date and no place, only how long the clock takes to pass them.
+  `force_fade_seconds` (0.8) whatever the clock is doing. The preset `orientation` sets them (35, 50, 0.6, 3); without `march_km_second` and
+  `stand_seconds` an orientation plays at `move_day_seconds` a day, and its legs at `legs.day_seconds`, as before. They change no date and no place, only how long the clock takes to pass them.
 - Reconstruction layer `province-lines` of `sc-1775` (SR-37): boundaries of the time where the traced map has none, method `interpolated`.

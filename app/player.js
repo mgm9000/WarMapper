@@ -238,12 +238,12 @@ var O_N=[];if(ORI)for(var oi=0;oi+1<O_MS_T.length;oi++)O_N.push(oEventsIn(oi).le
 function oRate(v){var r=oRate0(v);if(!O_MK||!O_MV.length||oInMove(v))return r;   // running by the month towards a force about to move: slow into its days, so the first of its march is not stepped over
   for(var i=0;i<O_MV.length;i++)if(O_MV[i][0]>v){r=Math.min(r,Math.max(1/Math.max(0.02,O_MD*O_SP[stepI]/O_MS),(O_MV[i][0]-v)/0.08));break}return r}
 function oRate0(v){var k0=O_SP[stepI]/O_MS;
-  if(O_MV.length&&oInMove(v)){var r=1/Math.max(0.02,O_MD*k0),sd=O_ST?oStand(v):0;   // a force on the move: a day at a time (Morgan, 27 Nov 2026: 0.3 s a day)
+  var inMv=O_MV.length&&oInMove(v);   // a force on the move: a day at a time (Morgan, 27 Nov 2026: 0.3 s a day); a leg of a campaign: a day at a time (0.5 s a day)
+  if(inMv||(LEGS.length&&oLeg(v))){var r=1/Math.max(0.02,(inMv?O_MD:O_LD)*k0),sd=O_ST?oStand(v):0;   // both keep to the pace on the screen (30 Nov 2026)
     if(sd)r=Math.min(r,sd/(O_ST*k0));   // a short stand: long enough to be seen
     else if(O_ST)O_SD.forEach(function(w){if(w[0]>v)r=Math.min(r,Math.max((w[1]-w[0])/(O_ST*k0),(w[0]-v)/0.08))});   // slowing into the next one, so its start is not stepped over
     if(O_MK){var pc=oPace(v);pc=Math.min(pc,oPace(v+Math.min(r,pc/k0)*0.03),oPace(v+Math.min(r,pc/k0)*0.08));r=Math.min(r,pc/k0)}   // no faster across the map than the pace (looking a frame or two ahead, so a start is not overshot)
     return Math.max(0.01,r)}
-  if(LEGS.length&&oLeg(v))return 1/Math.max(0.02,O_LD*k0);       // a leg of a campaign: a day at a time (0.5 s a day)
   if(oInRev(v)&&v<O_RV.t1-1e-6&&!oYearMoves(oYM(v)[0])){var er=oEmptyRate(v);return er!=null?er:365/0.3}   // the year reveal: the clock passes through a year in a moment (not a year with a force on the move: that one plays its months)
   var ph=oPhase(v);if(ph){var ab=oAround(oMarks(ph),v);return (ab[1]-ab[0])/Math.max(0.05,(O_SP[stepI]/O_MS)*ph.sec)}   // event by event: each step takes the same time
   var i=oMonth(v),days=(O_MS_T[i+1]||T1+30)-O_MS_T[i],k=O_SP[stepI]/O_MS;return days/Math.max(0.05,k*(O_MS+O_ES*(O_N[i]||0)))}   // days a second

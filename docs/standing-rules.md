@@ -608,12 +608,14 @@ in a browser and times what is drawn.
   force on record only for a stand of under 3 days is on the map, placed, for at least `stand_seconds`. A force comes on over 0.8 s whatever
   the clock is doing (`force_fade_seconds`). No date or place changes: only how long the clock takes to pass them. `move_day_seconds` still
   sets the days when nothing moves.
-  **South Carolina's values:** 35 km a second on land (62 px a second on a desktop at the state view), 50 by sea, 0.6 s to gather speed, 3 s
-  for a stand. **Scope:** South Carolina's own Playback settings rows (`pipeline/sc_pace_2026_11_30.py`); the mechanism is in the shared
-  player and does nothing for a playback that does not set it. **? Ask Morgan:** the same pace for the campaign (1c), whose marches still
-  cross at up to 460 px a second, and for every later orientation (then it goes in the preset `orientation`).
+  **The values:** 35 km a second on land (62 px a second on a desktop at South Carolina's state view), 50 by sea, 0.6 s to gather speed, 3 s
+  for a stand. **Scope: every orientation** (Morgan, 30 Nov 2026, asked whether the campaign and every later orientation should take it:
+  "Yes. make the same pace"). In the preset `orientation` (`pipeline/orientation_pace_2026_11_30.py`); a campaign's legs keep to it as well as
+  the days a force is on the move. South Carolina keeps only its own 0.375 s a day for the days when nothing moves.
 - **After (measured the same way).** Fastest on land 63 to 68 px a second, Clinton by sea 98; every standing pair on the map 5.0 to 5.3 s and
   at full strength 2.6 to 3.0 s. April 1779 to the end plays in 370 s where it took 252 s.
+  The campaign (1c): Greene's fastest 459 px a second before, 91 after (its view is closer: the pace is 81 px there); Cornwallis 332 and 86;
+  Williams's light corps 303 and 64. It plays in 107 s where it took 65 s.
 - **SR-32, rows that meet on one day (every orientation).** Where a force's next row begins the day its last one ends, the march takes the
   last day of the first row's time, and the force stands where its row says until then; a row that begins the day the force reached the row
   before is reached later that day. Changes on the map, all inside a day or so of such rows: South Carolina's Moultrie (23 to 30 Apr 1779),
@@ -625,7 +627,8 @@ in a browser and times what is drawn.
   damped spring held to 50 px a second (25 while the force itself is marching). Every orientation and hand-off.
 - **Enforced by:** `python3 tests/orientation/pace_check.py` (fails if a force is at full strength for under 2 s or crosses the screen more
   than a fifth faster than its playback's pace). It takes about 6 minutes for South Carolina, so it is not part of `consistency_check.py`.
-- **Not done:** a force's name still changes sides now and then where the map is crowded (Sumter in August 1780, 7 times in 53 s).
+- **Not done:** a force's name still changes sides now and then where the map is crowded (Sumter in August 1780, 7 times in 53 s; Greene
+  on the campaign, 10 times in 107 s).
 
 ## Orientations: which rules reach them (carry-forward check of 25 Nov 2026)
 
