@@ -494,4 +494,10 @@ Every sheet below is on each war's workbook, but for `Sources`, which is in `Sou
   stops: [{at, text, far}], method, confidence, sources, basis}`.
 - `playback.follow.wait`: `[{until, tracks}]`: tracks left out of the Follow frame until a time.
 - `playback.orientation.march_km_day` (SR-32): the pace of a force between two places on record (default 25).
+- `playback.orientation.march_km_second`, `voyage_km_second`, `march_ramp_seconds`, `stand_seconds`, `force_fade_seconds` (SR-32, 30 Nov 2026):
+  the pace on the screen. While forces move the clock slows so the fastest crosses no more than `march_km_second` km of ground in a second
+  of play (`voyage_km_second` at sea, twice the march unless set), taking `march_ramp_seconds` (0.6) to gather speed and to slow. A force
+  on record only for a stand of under 3 days is on the map, placed, for at least `stand_seconds`. A force comes on over
+  `force_fade_seconds` (0.8) whatever the clock is doing. The preset `orientation` sets them (35, 50, 0.6, 3); without `march_km_second` and
+  `stand_seconds` an orientation plays at `move_day_seconds` a day, and its legs at `legs.day_seconds`, as before. They change no date and no place, only how long the clock takes to pass them.
 - Reconstruction layer `province-lines` of `sc-1775` (SR-37): boundaries of the time where the traced map has none, method `interpolated`.
