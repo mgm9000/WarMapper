@@ -569,7 +569,29 @@ function stateDaily(tr,tt,key){
   if(ORI){var ss=oStayTo(last);if(tt<=ss+1e-6)return {k:last,g:gl,kind:'after',fade:last._stop?(Math.abs(tt-ss)<1e-6?oStopFade():1):Math.max(0.05,1-(tt-last.t1)/O_FADE)};return {k:last,g:null,kind:'lost'}}   // an orientation's force stays until its month's stop, and fades with its boxes
   return tt<=last.t1+LINGER?{k:last,g:gl,kind:'after',fade:1-0.85*(tt-last.t1)/LINGER}:{k:last,g:null,kind:'lost'};   // it fades over the hold, then leaves the map
 }
-var stateAt=byDay?stateDaily:stateClock;
+/* Smooth marches on an orientation (29 Nov 2026, Morgan: "show Prevost and Moultrie movements more smoothly, not jerky"): a force's whole
+   record is one line through its waypoints, and how far along it the force is at each moment is a smooth curve through the moments it
+   arrives at and leaves each waypoint (monotone cubic: it never runs back, it rests where the record has it rest, and it eases into and
+   out of each stop instead of starting and stopping dead). Only where a force is at one point; the record's places and times are kept. */
+function smoothOf(tr){if(tr._sm!==undefined)return tr._sm;tr._sm=null;var ks=tr.k;if(ks.length<2)return null;
+  var P=[],kn=[],D=0,li=RU.lead||0.35,g0=geo(ks[0],'g'),AT=[0];if(!g0||g0.length!==1)return null;P.push(g0[0]);kn.push([ks[0].t0-li,0]);
+  for(var i=0;i+1<ks.length;i++){var a=ks[i],b=ks[i+1],ga=geo(a,'g'),gb=geo(b,'g');if(!ga||!gb||ga.length!==1||gb.length!==1)return null;
+    var V=(b.via&&b.via.length>1)?b.via:[ga[0],gb[0]],dep=(b.via&&b.via.length>1)?legStart(a,b,V):Math.max(a.t1,b.t0-1-li),arr=b.t0-li;
+    if(dep>kn[kn.length-1][0]+1e-6)kn.push([dep,D]);
+    for(var j=1;j<V.length;j++){D+=Math.hypot(V[j][0]-V[j-1][0],V[j][1]-V[j-1][1]);P.push(V[j])}
+    if(arr>kn[kn.length-1][0]+1e-6)kn.push([arr,D]);else kn[kn.length-1][1]=D;AT.push(D)}
+  var last=ks[ks.length-1];if(last.t1>kn[kn.length-1][0]+1e-6)kn.push([last.t1,D]);if(kn.length<2)return null;
+  var n=kn.length,dl=[],m=[];for(var i=0;i+1<n;i++)dl.push((kn[i+1][1]-kn[i][1])/(kn[i+1][0]-kn[i][0]));   // Fritsch-Carlson slopes
+  m[0]=dl[0];m[n-1]=dl[n-2];for(var i=1;i+1<n;i++)m[i]=(dl[i-1]*dl[i]<=0)?0:(dl[i-1]+dl[i])/2;
+  for(var i=0;i+1<n;i++){if(dl[i]===0){m[i]=0;m[i+1]=0;continue}var a2=m[i]/dl[i],b2=m[i+1]/dl[i],h=a2*a2+b2*b2;if(h>9){var tt=3/Math.sqrt(h);m[i]=tt*a2*dl[i];m[i+1]=tt*b2*dl[i]}}
+  m[0]=0;m[n-1]=0;   // it sets out and arrives at rest
+  return (tr._sm={P:P,kn:kn,m:m,at:AT})}
+function smoothD(S,tt){var kn=S.kn,n=kn.length;if(tt<=kn[0][0])return kn[0][1];if(tt>=kn[n-1][0])return kn[n-1][1];var i=0;while(i+2<n&&tt>kn[i+1][0])i++;
+  var h=kn[i+1][0]-kn[i][0],u=(tt-kn[i][0])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*kn[i][1]+(u3-2*u2+u)*h*S.m[i]+(-2*u3+3*u2)*kn[i+1][1]+(u3-u2)*h*S.m[i+1]}
+function smoothAt(S,tt){var d=smoothD(S,tt),L=0,P=S.P;for(var j=1;j<P.length;j++){var s=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);if(L+s>=d){var f=s?(d-L)/s:0;return [P[j-1][0]+(P[j][0]-P[j-1][0])*f,P[j-1][1]+(P[j][1]-P[j-1][1])*f]}L+=s}return P[P.length-1]}
+function stateDailyS(tr,tt,key){var st=stateDaily(tr,tt,key);if(!ORI||key!=='g'||!st||!st.g||st.g.length!==1)return st;var S=smoothOf(tr);if(!S)return st;
+  if(tt<S.kn[0][0]||tt>S.kn[S.kn.length-1][0])return st;return {k:st.k,from:st.from,g:[smoothAt(S,tt)],kind:st.kind,fade:st.fade}}
+var stateAt=byDay?stateDailyS:stateClock;
 function stamp(tt){return byDay?Math.ceil(tt-1e-6):tt}   // the day a moment belongs to
 function parentAt(tr,tt){var p=null,d=stamp(tt);tr.par.forEach(function(a){if(d>=a[0]&&d<=a[1])p=a});return p||tr.par[tr.par.length-1]||null}   // who the unit answered to then: [from, to, parent, commander, strength]
 /* Everything on the map at this moment. Two ways a unit folds into its parent when the reader zooms out:
@@ -666,7 +688,7 @@ function hoSvg(op){if(op<=0.01)return '';var HL=HO.units.map(function(x){var c=S
     var sd=raw.sides.filter(function(q){return q.id===x.side||q.code===x.side})[0];
     return {o:{tr:{id:'',label:txt,side:sd?sd.code:x.side,nation:x.nation||'',ech:String(x.echelon||'brigade').toLowerCase(),branch:{infantry:'inf',cavalry:'cav',artillery:'art'}[x.branch]||'inf',parent:''},s:{kind:'stated',k:{oc:'high'}}},
       pts:[c],len:0,c:c,x:c[0],y:c[1],low:false,txt:txt,w:w,pr:1,nudged:false,line:false,fade:op}});
-  oriSpread(HL);   // set out on a ring, each with a line to its place, clear of the town there
+  lastSpreadL=HL;oriSpread(HL);lastSpreadL=null;   // set out on a ring, each with a line to its place, clear of the town there
   return HL.map(function(u){var lf=u.x<u.c[0]-1;u.lab=lf?[u.x-16-u.w,u.y-8,u.x-16,u.y+8,'end',u.x-17,u.y+4.5]:[u.x+16,u.y-8,u.x+16+u.w,u.y+8,'start',u.x+17,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
 function wide(c){return (landing&&OPEN_OUT&&!base.own)?{center:c.center,zoom:Math.max(mv.map.getMinZoom(),c.zoom-OPEN_OUT)}:c}   // not on a picture not drawn to scale: there is no ground around it
 function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
@@ -730,7 +752,14 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
     g.u.sort(function(a,b){return a.pr-b.pr}).forEach(function(u){var pick=null;
       for(var R=44;R<=92&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var a=-Math.PI*0.75+k*Math.PI/6,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*0.8;if(free(x,y))pick=[x,y]}   // from above left, round clockwise, then a wider ring
-      if(!pick)pick=[cx,cy-44-placed.length*24];placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})})}
+      if(!pick)pick=[cx,cy-44-placed.length*24];placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})});
+  /* the offsets ease in and out (29 Nov 2026, Morgan: "more smoothly, not jerky"): a force passing a town slides aside and back instead of
+     jumping. Only on the map in play; a symbol drawn once (a hand-off, a still frame) takes its place at once. */
+  if(L===lastSpreadL)return;var now=performance.now(),dt=sprT?Math.min(200,now-sprT):1000,k=1-Math.pow(0.82,dt/16.7),live={},moving=false;sprT=now;
+  U.forEach(function(u){var id=u.o.tr.id;if(!id)return;live[id]=1;var tx=u.x-u.c[0],ty=u.y-u.c[1],o=SPR[id]||[tx,ty];o=[o[0]+(tx-o[0])*k,o[1]+(ty-o[1])*k];SPR[id]=o;
+    if(Math.abs(tx-o[0])>0.5||Math.abs(ty-o[1])>0.5)moving=true;u.x=u.c[0]+o[0];u.y=u.c[1]+o[1];u.nudged=Math.hypot(o[0],o[1])>4});
+  Object.keys(SPR).forEach(function(id){if(!live[id])delete SPR[id]});if(moving)mv.kick()}
+var SPR={},sprT=0,lastSpreadL=null,LABS={};
 /* Units standing on one spot together (Morgan, 29 Nov 2026, Guilford: "Greene's unit expands to a number of his smaller units all at once.
    This should be done smoothly"): two or more units on the same point under one higher unit are drawn as that unit, one symbol, until they
    move apart; each then comes out of it as it marches off, instead of the whole pile being stacked on the map at once. */
@@ -803,7 +832,8 @@ function layout(sc){
   L.forEach(function(u){
     u.lab=null; if(u.ghost||u.noSym||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
     var x=u.x,y=u.y,w=u.w,C=[[x+16,y-8,x+16+w,y+8,'start',x+17,y+4.5],[x-16-w,y-8,x-16,y+8,'end',x-17,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
-    for(var i=0;i<C.length;i++){ if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];break} }
+    var id=u.o.tr.id,pv=id?LABS[id]:null,ord=[0,1,2,3];if(pv!=null){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
+    for(var oi=0;oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
     if(!u.lab&&(u.pr===0||(force&&u.pr===1))) u.lab=C[0];
     if(u.lab) R.push(u.lab) });
   L.hit=hit; L.keep=function(r){R.push(r)};
@@ -886,7 +916,9 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       if(Math.hypot(ca[0]-cc[0],ca[1]-cc[1])>(key==='g'?30:3)){var lv=ks[m-1].t1;if(t>lv){op=Math.min(op,1-(t-lv)/(FO/3));if(op<=0)op=0}break}}
     if(op<=0)continue;
     if(byDay&&key==='g'){end=legStart(a,b,V);if(t<=end)continue}
-    var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),pts=subPath(V,Math.min(f/0.92,1)).map(S);
+    var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;
+    if(SM){var d0=SM.at[i-1],d1=SM.at[i];f=d1>d0?Math.max(0,Math.min(1,(smoothD(SM,t)-d0)/(d1-d0))):1;if(f<=0)continue}   // the line keeps pace with its force
+    var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
     var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+(b.vb==='straight'?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
     var dd=by[sd][k].join(''),dsh=/d$/.test(k)?' stroke-dasharray="7 6"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)

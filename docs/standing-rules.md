@@ -565,6 +565,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   text, for Morgan's review. A force fades in over the day before it is placed, and after its last row it stays for a stop within 10 days
   (fading with its boxes) or else fades off over 5 days played a day at a time (Morgan: "In Oct and Nov there are still units that flash
   briefly").
+- **SR-32 (29 Nov 2026, later):** an orientation's force moves along one line through all its waypoints, its distance along it a smooth curve
+  through the moments it reaches and leaves each one (monotone cubic: it rests where the record has it rest, eases in and out of each stop,
+  never runs back); its route line keeps pace with it. A force set aside from a town or another force slides aside and back, and a unit's
+  name keeps its side while it can (every battle). Morgan: "show Prevost and Moultrie movements more smoothly, not jerky".
 - **SR-41 (evening of 29 Nov 2026):** Next opens the next map of the chapter on its hand-off, never at a moment (`opens_at` empty on N02 and
   N03), so it starts the same as opening it directly (Morgan: "it starts wrong and different than when going directly").
 - **Cowpens (evening of 29 Nov 2026):** framed closer in the fight (Follow 4 minutes ahead, 40 m margin, smallest box 420 by 320 m;
