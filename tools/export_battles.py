@@ -661,18 +661,21 @@ def place_names(battle, W, S):
 
 
 def alternatives(name, W):
-    """Disputed ground drawn on the map (30 Nov 2026): Hypotheses rows of this playback (column alt_playback) that carry other readings to draw:
-    alt_kind (route or site), alt_side (a side code, or blank for the map's ink), alt_readings ('label: lat, lon; lat, lon | label: lat, lon'),
-    alt_from and alt_to (when they show; blank: all the time). The adopted reading is the track or clash itself."""
+    """Disputed ground (30 Nov 2026): Hypotheses rows of this playback (column alt_playback) that carry other readings: alt_kind (route or site),
+    alt_side (a side code, or blank), alt_readings ('label: lat, lon; lat, lon @ lat, lon | label: lat, lon'; after @ the point where the map
+    puts the reading's dagger), alt_from and alt_to (when they show; blank: all the time). The adopted reading is the track or clash itself; the
+    map draws no line for the others, only a dagger, and the side pane lists them all (Morgan, 30 Nov 2026)."""
     out = []
     for h in W.get('Hypotheses', []):
         if text(h.get('alt_playback')) != name or blank(h.get('alt_readings')): continue
         rd = []
         for part in str(h['alt_readings']).split('|'):
             lab, _, pts = part.partition(':') if ':' in part else ('', '', part)
-            rd.append({'label': lab.strip() or None, 'at': points(pts)})
+            pts, _, mark = pts.partition('@')   # "@ lat, lon": the point where the map puts its dagger (a route's pass, say); else its middle
+            rd.append({'label': lab.strip() or None, 'at': points(pts) if pts.strip() else None, 'mark': points(mark)[0] if mark.strip() else None})
+        ad = text(h.get('adopted_reading')); ad = text(h.get('reading_' + ad.lower())) or ad if ad and len(ad) == 1 else ad   # "a" names the reading_a column
         out.append({'id': h['hypothesis_id'], 'question': text(h.get('question')), 'kind': text(h.get('alt_kind')) or 'route', 'side': text(h.get('alt_side')),
-                    'adopted': text(h.get('adopted_reading')), 'from': when(h.get('alt_from')), 'to': when(h.get('alt_to')), 'readings': rd, 'sources': bf.ids(h.get('source_ids'))})
+                    'adopted': ad, 'from': when(h.get('alt_from')), 'to': when(h.get('alt_to')), 'readings': rd, 'sources': bf.ids(h.get('source_ids'))})
     return out
 
 

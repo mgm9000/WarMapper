@@ -69,13 +69,13 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-42 Far places pinned to the edges of the map | A | A | A | A | A | A | A | player |
 | SR-43 What came next: dated routes after the battle | N | N | N | N | N | N | A | player; settings `after` |
 | SR-44 Dates before 1 CE: BCE, precision, never converted | N | N | N | N | N | N | N | player; exporter; check |
-| SR-45 The phase clock (Punic Wars; wider scope open) | N | N | N | N | N | N | N | player; exporter |
+| SR-45 The phase clock (Punic Wars only) | N | N | N | N | N | N | N | player; exporter |
 | SR-46 Fleets on sea lanes; armies on land | N | N | N | N | N | N | N | exporter; check (warns on older voyages) |
 | SR-47 Place names: Ancient, Modern, Both | N | N | N | N | N | N | N | player; exporter; check; build (index page) |
-| SR-48 Disputed ground drawn (Punic Wars; wider scope open) | N | N | N | N | N | N | N | player; exporter |
+| SR-48 Disputed ground: daggers and a table (Punic Wars) | N | N | N | N | N | N | N | player; exporter |
 | SR-49 Boundaries and soft regions where no map of the time draws them | N | N | N | N | N | N | N | reconstruction data; player |
 | SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
-| SR-51 Pace at each map's scale; the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
+| SR-51 Pace at each map's scale (every orientation); the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -609,8 +609,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 
 ## SR-45 The phase clock
 
-- **Decided:** 30 Nov 2026 (Morgan: "Phase clock"). **Scope: the Punic Wars; whether every battle without clock times takes it is open
-  (Morgan: "remind me ... for later decision").**
+- **Decided:** 30 Nov 2026 (Morgan: "Phase clock"). **Scope: the Punic Wars only** (Morgan, the same afternoon: "for now, use only for Punic
+  Wars").
 - **Rule:** a battle whose sources give the order of events and no hours plays phase by phase: the clock reads "Phase 3 of 7" with the phase's
   title, the timeline is numbered by phase, the pane says what each phase rests on, and no hour is shown anywhere. The record's times stay null.
   SR-25 holds (no note that times are estimates); SR-01's 24-hour clock does not apply (there is no hour to show).
@@ -635,14 +635,17 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** player (`NMS`); exporter (`names`, from the sheets Gazetteer and Name forms in `Sources and notes.xlsx`); check (fails on a place
   with no modern name or no ancient form); `tools/build.py` `names_index`.
 
-## SR-48 Disputed ground drawn on the map
+## SR-48 Disputed ground: the adopted reading drawn, the others listed, a dagger for each
 
-- **Decided:** 30 Nov 2026 (Morgan: "Adopted + thin others"). **Scope: the Punic Wars; whether every map takes it is open (Morgan: "remind me ...
-  for later decision").**
-- **Rule:** the adopted reading is drawn as usual; the other proposed routes and sites are drawn thin, dashed and lighter, named, with a switch
-  (Map options > Disputed ground, on). The pane lists every reading with its sources. Which reading is adopted is Morgan's choice once a research
-  session has laid them out; not Claude's, and not decided by popularity.
-- **Built in:** player (`altSvg`); exporter (`alternatives`, from Hypotheses `alt_*`).
+- **Decided:** 30 Nov 2026. Morgan first chose "Adopted + thin others"; the same afternoon he changed it: "Do not draw alternate routes on the map.
+  Reference alternate routes on the table. Can use small cross on map like in other instances to represent other options." **Scope: the Punic
+  Wars, where it is built** (not asked for South Carolina's disputed points).
+- **Rule:** the adopted reading is drawn as usual. No line is drawn for another reading: each other option is a small dagger (†, the mark a
+  disputed clash already carries) at its key point (a site's place; a route's marked point, such as its pass, else its middle), named; Map options
+  > Disputed ground turns the daggers off. The side pane lists every reading in a table (the adopted one "Drawn", the others "† only"), with the
+  sources. Which reading is adopted is Morgan's choice once a research session has laid them out; not Claude's, and not decided by popularity.
+- **Built in:** player (`altSvg`, `altHtml`); exporter (`alternatives`, from Hypotheses `alt_*`; `@ lat, lon` in `alt_readings` marks where
+  the dagger goes). **Check:** `check_punic_page.py` fails if a line is drawn for another reading or the pane has no table.
 
 ## SR-49 Boundaries and regions where no map of the time draws them (SR-37 for the ancient world)
 
@@ -662,10 +665,14 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 ## SR-51 The pace on the screen at each map's own scale; the middle zooms of a battle over a region
 
 - **Decided:** 30 Nov 2026 (Morgan: "Same on-screen pace"; for the prototype's gap, "1 and 2": a ring of finer relief and a faster ease).
-  **Scope: the Punic Wars (preset `punic-wars`); whether every orientation takes the pixel pace is open** (Morgan: "a follow on decision"; South
-  Carolina's campaign map would slow from about 81 to 60 px a second).
-- **Rule:** the fastest force crosses no more than about 60 px a second at the playback's own view (85 at sea), worked out once so the clock does
-  not change speed with the zoom. A battle over a regional map draws finer relief from zoom 8 until the field has faded in, and the camera eases
+  **Scope of the pace: every orientation** (Morgan, the same afternoon: "Movement Speed: make them match"): the rows are in the preset
+  `orientation`. The middle-zoom settings stay in `punic-wars`.
+- **Measured after the change** (`tests/orientation/pace_check.py`, 1440 by 900): South Carolina's orientation comes to 32.4 km a second (was
+  35), April 1779 to the end in 374 s (was 370), every force as set. The campaign map comes to 25 km a second at its closer view (was 35) and plays
+  in 106 to 116 s (was 107); its forces' usual speed is under the pace, but Greene's and Cornwallis's fastest moments run up to about 23% over it,
+  past the test's 20% margin (before: about 12%). Not fixed: a wider look-ahead in the pace cap did not change it.
+- **Rule:** the fastest force crosses no more than about 60 px a second at the playback's own view as the camera frames it (85 at sea), worked
+  out once so the clock does not change speed with the zoom. A battle over a regional map draws finer relief from zoom 8 until the field has faded in, and the camera eases
   through that band four times faster.
 - **Built in:** player (`march_px_second`, `region_relief`, `opening_ease_gap`).
 
@@ -679,8 +686,8 @@ as clashes with a ship mark; disputed ground as SR-48; names as SR-47; the pace 
 - **The four battle choices, now every new battle** (asked again as the Cowpens note said; Morgan ticked all four and "every new battle"):
   positions low and `inferred` unless a cited source places the unit; broken units off the map; a column is one symbol until it deploys; other maps
   in the i button.
-- **Open, for Morgan later:** the phase clock beyond the Punic Wars; disputed readings drawn beyond the Punic Wars; the pixel pace for every
-  orientation.
+- **Settled the same afternoon:** the phase clock, Punic Wars only; disputed readings, no lines, a dagger for each other option and a table in the
+  pane; the pixel pace for every orientation ("make them match").
 
 ## Changes of 30 Nov 2026 to earlier rules
 

@@ -484,15 +484,16 @@ Everything below is optional; a file without it reads as before, and the format 
   language, kind (main, alt, earlier, later), valid_from, valid_to]]}}}`, only for the places the file names. `labels[].place` and
   `places[].place` name an index place; their text then follows Map options > Place names. From the shared sheets **Gazetteer** and **Name
   forms** (`Sources and notes.xlsx`); Labels and Control places gain `place_id`.
-- **`alternatives`** (disputed ground): `[{id (a hypothesis), question, kind: route|site, side?, adopted, from?, to?, readings: [{label, at:
-  [[lon, lat], ...]}], sources}]`: the other readings, drawn thin and dashed (routes) or as hollow rings (sites). The adopted reading is the track
-  or clash itself. From Hypotheses rows with `alt_playback`, `alt_kind`, `alt_side`, `alt_readings` ("label: lat, lon; lat, lon | label: ..."),
-  `alt_from`, `alt_to`.
+- **`alternatives`** (disputed ground): `[{id (a hypothesis), question, kind: route|site, side?, adopted, from?, to?, readings: [{label, at?:
+  [[lon, lat], ...], mark?: [lon, lat]}], sources}]`. The adopted reading is the track or clash itself. No line is drawn for another reading: the
+  map puts a small dagger (†) at its `mark` (else the middle of `at`), and the side pane lists every reading in a table with the sources (Morgan,
+  30 Nov 2026). From Hypotheses rows with `alt_playback`, `alt_kind`, `alt_side`, `alt_readings` ("label: lat, lon; lat, lon @ lat, lon |
+  label: ..."; after `@` the dagger's point), `alt_from`, `alt_to`; `adopted` from `adopted_reading` (a letter names the `reading_` column).
 - **Reconstruction feature kind `region`**: an approximate area, with `side_colour` and `approximate`, shaded softly with a blurred edge and no
   line, dated like every feature.
 - **Playback settings** `region_relief.from_zoom` (a battle over a regional map: finer relief drawn from that zoom until the field has faded in),
   `opening_ease_gap.factor` (the camera eases through the middle zooms that many times faster), `orientation.march_px_second` and
-  `voyage_px_second` (the pace on the screen at the playback's own view, in place of the km values), `checks.sea_land` (the check also fails a
+  `voyage_px_second` (the pace on the screen at the playback's own view as the camera frames it, in place of the km values; every orientation since 30 Nov 2026), `checks.sea_land` (the check also fails a
   land route that crosses open sea), `names.default`, `names.lead`.
 
 ## What is not in the file
