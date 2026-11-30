@@ -559,6 +559,16 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   plays a day at a time too (0.3 s a day), so it no longer flashes past (Morgan: "In November and December 1780 ... units flash very quickly").
 - **SR-35 (the course page):** the chapter's heading no longer says "Chapter" and its introduction is gone; the orientation is titled
   "South Carolina, 1775 to the Battle of Cowpens January 1781" on the page, the map and the back button.
+- **SR-32 (evening of 29 Nov 2026):** a force's box (its callout) comes when it reaches the waypoint that carries it, as a short stop then and
+  there, on an orientation without legs (Morgan: "May 1779 Moultrie and Prevost. There are no info boxes"; "On 31 May 1780 units move around
+  Camden. Why is there no info box for that movement?"). 1a's movements carry 20 callouts, one per force per month, drafted from each row's own
+  text, for Morgan's review. A force fades in over the day before it is placed, and after its last row it stays for a stop within 10 days
+  (fading with its boxes) or else fades off over 5 days played a day at a time (Morgan: "In Oct and Nov there are still units that flash
+  briefly").
+- **SR-41 (evening of 29 Nov 2026):** Next opens the next map of the chapter on its hand-off, never at a moment (`opens_at` empty on N02 and
+  N03), so it starts the same as opening it directly (Morgan: "it starts wrong and different than when going directly").
+- **Cowpens (evening of 29 Nov 2026):** framed closer in the fight (Follow 4 minutes ahead, 40 m margin, smallest box 420 by 320 m;
+  Washington's waiting cavalry left out of the frame until 07:30), Morgan: "The map is zoomed too far out during the actual engagements".
 - **Guilford (zoom):** Greene's camp is left out of the Follow frame until 10:45 (`follow.wait`), so the morning fights near New Garden are
   framed at about 500 yards to the inch (Morgan: "approximately 500 yards per inch instead of 1000 yards").
 
