@@ -285,7 +285,7 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
     if(u.x<0||u.y<0||u.x>z.w||u.y>z.h)return;bubs.push({c:{id:'U:'+tid,unit:{tr:u.o.tr,k:m.k}},at:[u.x,u.y],r:16})});
   if(!landing&&unitsOn)hf+=oEdges(L,z);
   chits.forEach(function(x){mv.hits.push(x)});   // a clash is picked before the place under it: the last hit listed wins (26 Nov 2026)
-  var lead=(K&&oRev&&oRev.kind==='calm')?oCalm(K.b):oBubbles(bubs,K?K.b:0);
+  var lead=(K&&oRev&&oRev.kind==='calm')?oCalm(K.b):oBubbles(bubs,K?K.b:0,L);
   return (hp+h+hf+lead).replace(/<circle /g,'<circle class="os" ')}   // .os: the orientation's own circles keep their colours on a reconstructed map
 function oCalm(op){var box=$('obub');if(!box)return '';var z=mv.size(),key='calm|'+oRev.y+'|'+z.w+'x'+z.h;   // one box in the middle of the map for a run of years with no clash (reveal.empty_text)
   if(key!==oBubKey){oBubKey=key;var W=Math.min(z.w-40,z.w<560?260:380);box.innerHTML='<div class="obb calm" id="obb0" style="width:'+W+'px;left:'+f1((z.w-W)/2)+'px;top:'+f1(z.h*0.34)+'px">'+esc(O_RV.etext)+'</div>'}
@@ -309,7 +309,7 @@ function oBubText(c,short){if(c.unit){var tr=c.unit.tr,k=c.unit.k,lk=look(tr);  
     return '<div class="obd">'+esc(oDay(B.isoOf(Math.floor(k.t0+1e-6))))+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(k.co)+'</div>')}
   var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by);   // short, on a phone: the date, the name and who won; the pane has the rest
   return '<div class="obd">'+esc(oSpan(e.start||'',e.end||''))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed?' †':'')+'.</b>'+(short?'':' '+esc(R.result||''))+'</div>'}
-function oBubbles(bubs,op){var box=$('obub');if(!box)return '';
+function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
   if(!bubs.length||op<=0){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}
   var z=mv.size(),key=(oRev?oRev.y+'@'+oRev.at:'')+'|'+bubs.map(function(b){return b.c.id}).join(';')+'|'+z.w+'x'+z.h;   // set out once a reveal: after that each bubble keeps its place beside its symbol as the camera eases
   if(key!==oBubKey){oBubKey=key;var narrow=z.w<560,W=narrow?128:220;
@@ -318,11 +318,19 @@ function oBubbles(bubs,op){var box=$('obub');if(!box)return '';
     ['ctl','orkey','when','scale','hint','offnote','cont','narr'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
     var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}
     bubs.forEach(function(b){avoid.push([b.at[0]-b.r,b.at[1]-b.r,b.at[0]+b.r,b.at[1]+b.r])});
+    /* boxes keep off units and towns, and go out to sea where the sea is near (29 Nov 2026, Morgan: "make sure info boxes do not overlap units
+       or towns. Put Prevost, Moultrie and Clinton info boxes over the ocean") */
+    (L||[]).forEach(function(u){if(u.noSym)return;avoid.push([u.x-16,u.y-21,u.x+16,u.y+12]);if(u.lab)avoid.push([u.lab[0]-2,u.lab[1]-2,u.lab[0]+u.w+2,u.lab[1]+18])});
+    var twn=function(q,name){avoid.push([q[0]-8,q[1]-8,q[0]+8,q[1]+8]);var tw=String(name).length*6.4+10;avoid.push([q[0]-tw,q[1]-16,q[0]+tw,q[1]+12])};
+    if(octlOn)OPL.forEach(function(p){var q=S(p.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)twn(q,p.raw.name)});
+    B.labels.forEach(function(l){if(l.k!=='town')return;var q=S(l.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)twn(q,l.t)});
+    var seaL=(mv.map.getStyle().layers||[]).filter(function(x){return /-sea$/.test(x.id)&&mv.map.getLayoutProperty(x.id,'visibility')!=='none'}).map(function(x){return x.id}),
+        land=function(R){if(!seaL.length)return 0;var n=0;[[R[0],R[1]],[R[2],R[1]],[R[0],R[3]],[R[2],R[3]],[(R[0]+R[2])/2,(R[1]+R[3])/2]].forEach(function(p){if(!mv.map.queryRenderedFeatures(p,{layers:seaL}).length)n++});return n};
     var ov=function(a,c){return Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]))};
     oBubs=bubs.map(function(b,i){var el=$('obb'+i),w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18;
-      [1,1.7,2.6,3.8].forEach(function(k){[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]].forEach(function(d){
+      [1,1.7,2.6,3.8,5.2].forEach(function(k){[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]].forEach(function(d){
         var gap=b.r+12*k+(k>1?30*(k-1):0),x=b.at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=b.at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
-        var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2;
+        var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2;if(b.c.unit)sc+=land(R)*3000;   // a force's box: out to sea where it can be
         if(sc<bs){bs=sc;best=R}})});
       avoid.push(best);el.style.borderColor=b.c.unit?look(b.c.unit.tr).col:oSide(b.c.raw.won_by).col;return {id:b.c.id,dx:best[0]-b.at[0],dy:best[1]-b.at[1],w:best[2]-best[0],h:best[3]-best[1]}})}
   var now=bubs.map(function(b){var o=oBubs.filter(function(x){return x.id===b.c.id})[0]||{dx:b.r,dy:-b.r,w:0,h:0},x=b.at[0]+o.dx,y=b.at[1]+o.dy;return {at:b.at,r:b.r,R:[x,y,x+o.w,y+o.h]}});
