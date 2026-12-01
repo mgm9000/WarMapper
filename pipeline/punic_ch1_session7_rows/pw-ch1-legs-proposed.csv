@@ -1,0 +1,13 @@
+section,leg,title,from,to,tracks,clashes_and_storms,opening_callout
+1c,L1,260 to 259: after Mylae,-0259-06-15,-0258-12-31,T1c-RF; T1c-RA; T1c-CA; T1c-CF,PWC-06; PWC-07,"After Mylae the Romans take the war to Corsica and Sardinia, while Hamilcar wins back ground in Sicily."
+1c,L2,258,-0257-01-01,-0257-12-31,T1c-RF; T1c-RA; T1c-CF,PWC-08,Rome's fleet wins off Sardinia and its army retakes the towns of central Sicily.
+1c,L3,257,-0256-01-01,-0256-12-31,T1c-RF; T1c-CF,PWC-09,Both sides fight off Tyndaris and come away building fleets for a decision at sea.
+1c,L4,256: the great fleets,-0255-05-01,-0255-07-01,T1c-RF; T1c-RA; T1c-CF,B2,Rome sets out to carry the war to Africa; Carthage puts its largest fleet across the road.
+1e,L1,256: Africa,-0255-07-01,-0255-12-31,T1e-RF; T1e-RR; T1e-CA; T1e-CF,PWC-10,"The Romans land at Aspis, beat the Carthaginians at Adys and take Tunis."
+1e,L2,"255: defeat, the Hermaeum and the storm",-0254-01-01,-0254-12-31,T1e-RF; T1e-RR; T1e-CA; T1e-CF; T1e-CS,PWC-11; PWC-12; PWE-24,Xanthippus destroys Regulus's army; the rescue fleet wins at sea and is wrecked on the way home.
+1e,L3,254 to 253: Panormus and the second storm,-0253-01-01,-0252-12-31,T1e-RF; T1e-RA; T1e-CF,PWC-13; PWE-27,A new Roman fleet takes Panormus; a raid on Africa ends in another storm.
+1e,L4,252 to 250: the battle at Panormus,-0251-01-01,-0249-07-15,T1e-RA; T1e-CS,PWC-14,Rome fights on land; Metellus breaks Hasdrubal and his elephants under the walls of Panormus.
+1f,L1,250: Lilybaeum,-0249-07-01,-0249-12-31,T1f-RF; T1f-RA; T1f-CF,PWC-17,"Rome lays siege to Lilybaeum by land and sea, but Carthage still gets ships through."
+1f,L2,249: Drepana and the third storm,-0248-01-01,-0248-12-31,T1f-RF; T1f-RA; T1f-RJ; T1f-CF,PWC-15; PWC-16; PWE-35,"Drepana, the lost convoy and a storm leave Rome with almost no ships at sea."
+1f,L3,248 to 243: Hamilcar Barca,-0247-01-01,-0242-12-31,T1f-RA; T1f-HB; T1f-RH,PWP-22; PWP-23,Hamilcar Barca holds Hercte and then Eryx; on land neither side can finish the other.
+1f,L4,242 to 241: the last fleet,-0241-01-01,-0240-03-10,T1f-RA; T1f-RL; T1f-CH,B3,"Rome's citizens pay for one more fleet; it shuts the harbours, and Carthage must fight to feed Eryx."

@@ -193,7 +193,10 @@ state or a theatre over years (the HIST 340 South Carolina chapter, 1775 to Cowp
 
 - `event` is the event (in `events`) the clash belongs to: its dates, name and words come from there, and it comes onto the map at the
   event's `at`. An event with no clash is listed in the pane and on the timeline but draws nothing on the map.
-- `kind` is `fight` (a clash of arms: crossed swords) or `capture` (a post, arms or stores taken with no fight recorded: a small flag).
+- `kind` is `fight` (a clash of arms: crossed swords) or `capture` (a post, arms or stores taken with no fight recorded: a small flag), or
+  `storm` (since 1 Dec 2026, the Punic Wars only: a fleet lost at sea in a storm, drawn as a dark cloud with a bolt at about the place the
+  sources name; it has no `won_by`, `ships` is the side whose ships were lost, and it is left out of the wins by side and year; a movement may
+  end at one, SR-33).
 - `won_by` is the code of the side that won (for a capture, the side that took it), or `indecisive` (a grey diamond).
 - `ships`, a side's code: that side's ships fought there; a small ship is drawn beside the symbol (Morgan, 25 Nov 2026: orientations only).
 - `disputed` (true): the sources disagree on the date or the result. The symbol carries a dagger. `won_by` is the reading the sources
@@ -217,7 +220,8 @@ Optional (since 25 Nov 2026). The towns, villages, forts and ports an orientatio
 ```
 
 - `kind` is `city`, `town`, `village`, `fort`, `port`, `post` or `settlement`.
-- `control` is in time order. `held_by` is a side's code or `contested` (no side firmly holds it). Before the first row the place is not
+- `control` is in time order. `held_by` is a side's code, `contested` (no side firmly holds it) or `none` (since 1 Dec 2026: no one holds
+  it, razed or left, as Selinus in 250 BCE; drawn as a plain town mark, "Held by no one (razed or left)" in its pane). Before the first row the place is not
   drawn. Each row carries its own `method`, `confidence` and `sources`, and `event` where an event changed it.
 - The player draws a small marker of the side's shape and colour beside the place's name (a hollow grey diamond when contested); it grows
   for a moment when the place changes hands. Tapping it shows who held it when, with the sources. The closing pane lists who held what.

@@ -1,1 +1,53 @@
-cplace_id,playback_id,name,kind,lat,lon,coord_source,coord_precision_m,coordinate_basis,coordinate_confidence,source_ids,notes
+cplace_id,playback_id,name,kind,lat,lon,coord_source,coord_precision_m,coordinate_basis,coordinate_confidence,source_ids,notes,place_id
+PWP-1a-CARTHAGO,pw1-sicily,Carthago,city,36.85306,10.32306,modern_map,1000,"Names index PN-CARTHAGO (Carthage, near Tunis; Pleiades representative point (S186))",medium,S186; S196; S199; S201,,PN-CARTHAGO
+PWP-1a-LILYBAEUM,pw1-sicily,Lilybaeum,city,37.80273,12.42966,modern_map,1000,Names index PN-LILYBAEUM (Marsala; Pleiades representative point (S186)),medium,S186; S196; S197,,PN-LILYBAEUM
+PWP-1a-PANORMUS,pw1-sicily,Panormus,city,38.11123,13.35244,modern_map,1000,Names index PN-PANORMUS (Palermo; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-PANORMUS
+PWP-1a-AGRIGENTUM,pw1-sicily,Agrigentum,city,37.29059,13.58548,modern_map,1000,Names index PN-AGRIGENTUM (Agrigento; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-AGRIGENTUM
+PWP-1a-LIPARA,pw1-sicily,Lipara,town,38.4674,14.95396,modern_map,1000,Names index PN-LIPARA (Lipari; Pleiades representative point (S186)),medium,S186; S196,,PN-LIPARA
+PWP-1a-HERACLEA-MINOA,pw1-sicily,Heraclea Minoa,town,37.39476,13.2803,modern_map,1000,"Names index PN-HERACLEA-MINOA (Eraclea Minoa (ruins), Cattolica Eraclea; Pleiades representative point (S186))",medium,S186; S196; S201,,PN-HERACLEA-MINOA
+PWP-1a-THERMAE,pw1-sicily,Thermae Himeraeae,town,37.9852,13.69625,modern_map,1000,Names index PN-THERMAE (Termini Imerese; Pleiades representative point (S186)),medium,S186,,PN-THERMAE
+PWP-1a-SYRACUSAE,pw1-sicily,Syracusae,city,37.07008,15.28334,modern_map,1000,Names index PN-SYRACUSAE (Siracusa; Pleiades representative point (S186)),medium,S186; S196; S202,,PN-SYRACUSAE
+PWP-1a-MESSANA,pw1-sicily,Messana,city,38.19225,15.55663,modern_map,1000,Names index PN-MESSANA (Messina; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-MESSANA
+PWP-1c-ALALIA,pw1-fleets,Aleria,town,42.1028,9.5104,modern_map,1000,"Names index PN-ALALIA (Aleria, Corsica; Pleiades point of the Roman amphitheatre (611814584))",medium,S186,,PN-ALALIA
+PWP-1c-CARTHAGO,pw1-fleets,Carthago,city,36.85306,10.32306,modern_map,1000,"Names index PN-CARTHAGO (Carthage, near Tunis; Pleiades representative point (S186))",medium,S186; S196; S199; S201,,PN-CARTHAGO
+PWP-1c-LILYBAEUM,pw1-fleets,Lilybaeum,city,37.80273,12.42966,modern_map,1000,Names index PN-LILYBAEUM (Marsala; Pleiades representative point (S186)),medium,S186; S196; S197,,PN-LILYBAEUM
+PWP-1c-PANORMUS,pw1-fleets,Panormus,city,38.11123,13.35244,modern_map,1000,Names index PN-PANORMUS (Palermo; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-PANORMUS
+PWP-1c-AGRIGENTUM,pw1-fleets,Agrigentum,city,37.29059,13.58548,modern_map,1000,Names index PN-AGRIGENTUM (Agrigento; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-AGRIGENTUM
+PWP-1c-LIPARA,pw1-fleets,Lipara,town,38.4674,14.95396,modern_map,1000,Names index PN-LIPARA (Lipari; Pleiades representative point (S186)),medium,S186; S196,,PN-LIPARA
+PWP-1c-HERACLEA-MINOA,pw1-fleets,Heraclea Minoa,town,37.39476,13.2803,modern_map,1000,"Names index PN-HERACLEA-MINOA (Eraclea Minoa (ruins), Cattolica Eraclea; Pleiades representative point (S186))",medium,S186; S196; S201,,PN-HERACLEA-MINOA
+PWP-1c-THERMAE,pw1-fleets,Thermae Himeraeae,town,37.9852,13.69625,modern_map,1000,Names index PN-THERMAE (Termini Imerese; Pleiades representative point (S186)),medium,S186,,PN-THERMAE
+PWP-1c-SYRACUSAE,pw1-fleets,Syracusae,city,37.07008,15.28334,modern_map,1000,Names index PN-SYRACUSAE (Siracusa; Pleiades representative point (S186)),medium,S186; S196; S202,,PN-SYRACUSAE
+PWP-1c-MESSANA,pw1-fleets,Messana,city,38.19225,15.55663,modern_map,1000,Names index PN-MESSANA (Messina; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-MESSANA
+PWP-1c-MACELLA,pw1-fleets,Macella,town,37.9,13.1,modern_map,8000,"Names index PN-MACELLA (near Camporeale (if it is Macellaro); Camporeale (Wikipedia, S218), for the rough Pleiades place 465948 ""near Camporeale""; low, 8 km (Session 5, PWH-38))",low,S186; S196; S214; S218,,PN-MACELLA
+PWP-1c-DREPANA,pw1-fleets,Drepana,city,38.01713,12.51782,modern_map,1000,Names index PN-DREPANA (Trapani; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-DREPANA
+PWP-1c-CAMARINA,pw1-fleets,Camarina,town,36.87188,14.44832,modern_map,1000,"Names index PN-CAMARINA (Camarina (ruins), near Santa Croce Camerina; Pleiades representative point (S186))",medium,S186; S196,,PN-CAMARINA
+PWP-1c-HENNA,pw1-fleets,Henna,city,37.5672,14.28015,modern_map,1000,Names index PN-HENNA (Enna; Pleiades representative point (S186)),medium,S186,,PN-HENNA
+PWP-1c-HIPPANA,pw1-fleets,Hippana,town,37.70185,13.43578,modern_map,1000,"Names index PN-HIPPANA (Monte dei Cavalli, Prizzi; Pleiades representative point (S186))",medium,S186,,PN-HIPPANA
+PWP-1c-MYTISTRATUS,pw1-fleets,Mytistratus,town,37.60426,13.93402,modern_map,1000,Names index PN-MYTISTRATUS (Monte Castellazzo di Marianopoli; Pleiades representative point (S186)),medium,S186,,PN-MYTISTRATUS
+PWP-1e-CARTHAGO,pw1-africa,Carthago,city,36.85306,10.32306,modern_map,1000,"Names index PN-CARTHAGO (Carthage, near Tunis; Pleiades representative point (S186))",medium,S186; S196; S199; S201,,PN-CARTHAGO
+PWP-1e-LILYBAEUM,pw1-africa,Lilybaeum,city,37.80273,12.42966,modern_map,1000,Names index PN-LILYBAEUM (Marsala; Pleiades representative point (S186)),medium,S186; S196; S197,,PN-LILYBAEUM
+PWP-1e-PANORMUS,pw1-africa,Panormus,city,38.11123,13.35244,modern_map,1000,Names index PN-PANORMUS (Palermo; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-PANORMUS
+PWP-1e-AGRIGENTUM,pw1-africa,Agrigentum,city,37.29059,13.58548,modern_map,1000,Names index PN-AGRIGENTUM (Agrigento; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-AGRIGENTUM
+PWP-1e-LIPARA,pw1-africa,Lipara,town,38.4674,14.95396,modern_map,1000,Names index PN-LIPARA (Lipari; Pleiades representative point (S186)),medium,S186; S196,,PN-LIPARA
+PWP-1e-HERACLEA-MINOA,pw1-africa,Heraclea Minoa,town,37.39476,13.2803,modern_map,1000,"Names index PN-HERACLEA-MINOA (Eraclea Minoa (ruins), Cattolica Eraclea; Pleiades representative point (S186))",medium,S186; S196; S201,,PN-HERACLEA-MINOA
+PWP-1e-THERMAE,pw1-africa,Thermae Himeraeae,town,37.9852,13.69625,modern_map,1000,Names index PN-THERMAE (Termini Imerese; Pleiades representative point (S186)),medium,S186,,PN-THERMAE
+PWP-1e-SYRACUSAE,pw1-africa,Syracusae,city,37.07008,15.28334,modern_map,1000,Names index PN-SYRACUSAE (Siracusa; Pleiades representative point (S186)),medium,S186; S196; S202,,PN-SYRACUSAE
+PWP-1e-MESSANA,pw1-africa,Messana,city,38.19225,15.55663,modern_map,1000,Names index PN-MESSANA (Messina; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-MESSANA
+PWP-1e-ASPIS,pw1-africa,Clupea,city,36.83851,11.11579,modern_map,1000,Names index PN-ASPIS (Kelibia; Pleiades representative point (S186)),medium,S186; S196; S201,,PN-ASPIS
+PWP-1e-TUNES,pw1-africa,Tunes,city,36.79923,10.17165,modern_map,1000,Names index PN-TUNES (Tunis; Pleiades representative point (S186)),medium,S186; S196; S202,,PN-TUNES
+PWP-1e-CEPHALOEDIUM,pw1-africa,Cephaloedium,town,38.03814,14.02557,modern_map,1000,Names index PN-CEPHALOEDIUM (Cefalu; Pleiades representative point (S186)),medium,S186,,PN-CEPHALOEDIUM
+PWP-1e-TYNDARIS,pw1-africa,Tyndaris,town,38.14272,15.04456,modern_map,1000,Names index PN-TYNDARIS (Tindari; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-TYNDARIS
+PWP-1e-SOLUS,pw1-africa,Solus,town,38.0825,13.52745,modern_map,1000,"Names index PN-SOLUS (Solanto, Santa Flavia; Pleiades representative point (S186))",medium,S186,,PN-SOLUS
+PWP-1e-SELINUS,pw1-africa,Selinus,city,37.58828,12.82489,modern_map,1000,Names index PN-SELINUS (Selinunte (ruins); Pleiades representative point (S186)),medium,S186,,PN-SELINUS
+PWP-1f-CARTHAGO,pw1-lilybaeum,Carthago,city,36.85306,10.32306,modern_map,1000,"Names index PN-CARTHAGO (Carthage, near Tunis; Pleiades representative point (S186))",medium,S186; S196; S199; S201,,PN-CARTHAGO
+PWP-1f-LILYBAEUM,pw1-lilybaeum,Lilybaeum,city,37.80273,12.42966,modern_map,1000,Names index PN-LILYBAEUM (Marsala; Pleiades representative point (S186)),medium,S186; S196; S197,,PN-LILYBAEUM
+PWP-1f-PANORMUS,pw1-lilybaeum,Panormus,city,38.11123,13.35244,modern_map,1000,Names index PN-PANORMUS (Palermo; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-PANORMUS
+PWP-1f-AGRIGENTUM,pw1-lilybaeum,Agrigentum,city,37.29059,13.58548,modern_map,1000,Names index PN-AGRIGENTUM (Agrigento; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-AGRIGENTUM
+PWP-1f-LIPARA,pw1-lilybaeum,Lipara,town,38.4674,14.95396,modern_map,1000,Names index PN-LIPARA (Lipari; Pleiades representative point (S186)),medium,S186; S196,,PN-LIPARA
+PWP-1f-HERACLEA-MINOA,pw1-lilybaeum,Heraclea Minoa,town,37.39476,13.2803,modern_map,1000,"Names index PN-HERACLEA-MINOA (Eraclea Minoa (ruins), Cattolica Eraclea; Pleiades representative point (S186))",medium,S186; S196; S201,,PN-HERACLEA-MINOA
+PWP-1f-THERMAE,pw1-lilybaeum,Thermae Himeraeae,town,37.9852,13.69625,modern_map,1000,Names index PN-THERMAE (Termini Imerese; Pleiades representative point (S186)),medium,S186,,PN-THERMAE
+PWP-1f-SYRACUSAE,pw1-lilybaeum,Syracusae,city,37.07008,15.28334,modern_map,1000,Names index PN-SYRACUSAE (Siracusa; Pleiades representative point (S186)),medium,S186; S196; S202,,PN-SYRACUSAE
+PWP-1f-MESSANA,pw1-lilybaeum,Messana,city,38.19225,15.55663,modern_map,1000,Names index PN-MESSANA (Messina; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-MESSANA
+PWP-1f-DREPANA,pw1-lilybaeum,Drepana,city,38.01713,12.51782,modern_map,1000,Names index PN-DREPANA (Trapani; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-DREPANA
+PWP-1f-ERYX,pw1-lilybaeum,Eryx,town,38.03652,12.58361,modern_map,1000,Names index PN-ERYX (Erice (Monte San Giuliano); Pleiades representative point (S186)),medium,S186; S196,,PN-ERYX
+PWP-1f-HERCTE,pw1-lilybaeum,Hercte,post,38.16611,13.3538,modern_map,1000,"Names index PN-HERCTE (Monte Pellegrino, Palermo; Pleiades representative point (S186))",medium,S186; S196,,PN-HERCTE

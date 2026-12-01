@@ -1,0 +1,238 @@
+{
+ "format": "warmapper-course/2",
+ "id": "punic-wars",
+ "code": "The Punic Wars",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapters 2 and 3 are not built yet. Edit this file, then run python3 tools/build.py courses.",
+ "page": {
+  "title": "The Punic Wars, 264 to 146 BCE",
+  "lead": "The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.",
+  "maps_heading": "Maps",
+  "references_heading": "Bibliography",
+  "footer_note": "Ancient authors are cited by book, chapter and section, in the translations named. Modern books are cited by printed page; nothing copyrighted is hosted.",
+  "references": [
+   {
+    "text": "Appian. *Roman History*. Vol. 1, *Books 1-8.1*. Translated by Horace White. Loeb Classical Library. London: Heinemann, 1912."
+   },
+   {
+    "text": "Cassius Dio. *Roman History*. Vol. 1, *Fragments of Books 1-11*. Translated by Earnest Cary. Loeb Classical Library. London: Heinemann, 1914."
+   },
+   {
+    "text": "Diodorus Siculus. *Library of History*. Vol. 11, *Fragments of Books 21-32*. Translated by Francis R. Walton. Loeb Classical Library. Cambridge, MA: Harvard University Press, 1957."
+   },
+   {
+    "text": "Goldsworthy, Adrian. *The Punic Wars*. London: Cassell, 2000."
+   },
+   {
+    "text": "Hoyos, Dexter, ed. *A Companion to the Punic Wars*. Chichester: Wiley-Blackwell, 2011."
+   },
+   {
+    "text": "Lazenby, J. F. *The First Punic War: A Military History*. London: UCL Press, 1996."
+   },
+   {
+    "text": "Polybius. *The Histories*. Translated by W. R. Paton. Loeb Classical Library. London: Heinemann, 1922-1927."
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "pw",
+   "title": "The Punic Wars, 264 to 146 BCE",
+   "playbacks": [
+    {
+     "id": "pw1-sicily",
+     "kind": "orientation",
+     "title": "Sicily, 264 to 260 BCE: the war begins",
+     "dates": "264 to 260 BCE",
+     "amh": "Polybius, Histories, Book 1, chapters 10 to 21",
+     "playback": "pw1-sicily",
+     "parent": null
+    },
+    {
+     "id": "mylae",
+     "kind": "battle",
+     "title": "Battle of Mylae",
+     "dates": "260 BCE",
+     "amh": "Polybius, Histories, Book 1, chapter 23",
+     "playback": "mylae",
+     "parent": null
+    },
+    {
+     "id": "pw1-fleets",
+     "kind": "campaign",
+     "title": "The fleets, 260 to 256 BCE",
+     "dates": "260 to 256 BCE",
+     "amh": "Polybius, Histories, Book 1, chapters 24 to 26",
+     "playback": "pw1-fleets",
+     "parent": null
+    },
+    {
+     "id": "ecnomus",
+     "kind": "battle",
+     "title": "Battle of Cape Ecnomus",
+     "dates": "summer 256 BCE",
+     "amh": "Polybius, Histories, Book 1, chapters 25 to 28",
+     "playback": "ecnomus",
+     "parent": null
+    },
+    {
+     "id": "pw1-africa",
+     "kind": "campaign",
+     "title": "Rome in Africa, and the storms, 256 to 250 BCE",
+     "dates": "256 to 250 BCE",
+     "amh": "Polybius, Histories, Book 1, chapters 29 to 40",
+     "playback": "pw1-africa",
+     "parent": null
+    },
+    {
+     "id": "pw1-lilybaeum",
+     "kind": "campaign",
+     "title": "The siege of Lilybaeum and the last years in Sicily, 250 to 241 BCE",
+     "dates": "250 to 241 BCE",
+     "amh": "Polybius, Histories, Book 1, chapters 41 to 59",
+     "playback": "pw1-lilybaeum",
+     "parent": null
+    },
+    {
+     "id": "aegates",
+     "kind": "battle",
+     "title": "Battle of the Aegates Islands",
+     "dates": "10 March 241 BCE (Roman calendar)",
+     "amh": "Polybius, Histories, Book 1, chapters 59 to 63",
+     "playback": "aegates",
+     "parent": null
+    },
+    {
+     "id": "pw2-hannibal-march",
+     "kind": "campaign",
+     "title": "Hannibal's march: Spain, the Alps, the Po",
+     "dates": "219 to December 218 BCE",
+     "amh": "Polybius, Histories, Book 3; Livy, Book 21",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "trebia",
+     "kind": "battle",
+     "title": "Battle of the Trebia",
+     "dates": "December 218 BCE",
+     "amh": "Polybius, Histories, Book 3; Livy, Book 21",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "pw2-italy-217-216",
+     "kind": "campaign",
+     "title": "Italy, 217 to 216 BCE",
+     "dates": "217 to 216 BCE",
+     "amh": "Polybius, Histories, Book 3; Livy, Book 22",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "cannae",
+     "kind": "battle",
+     "title": "Battle of Cannae",
+     "dates": "2 August 216 BCE",
+     "amh": "Polybius, Histories, Book 3; Livy, Book 22",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "pw2-the-long-war",
+     "kind": "orientation",
+     "title": "The long war, 216 to 207 BCE",
+     "dates": "216 to 207 BCE",
+     "amh": "Livy, Books 23 to 27",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "metaurus",
+     "kind": "battle",
+     "title": "Battle of the Metaurus",
+     "dates": "June 207 BCE",
+     "amh": "Livy, Book 27",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "pw2-africa",
+     "kind": "campaign",
+     "title": "Scipio in Africa, 207 to 202 BCE",
+     "dates": "207 to 202 BCE",
+     "amh": "Livy, Books 28 to 30",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "zama",
+     "kind": "battle",
+     "title": "Battle of Zama",
+     "dates": "autumn 202 BCE",
+     "amh": "Polybius, Histories, Book 15; Livy, Book 30",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "pw3-war-declared",
+     "kind": "campaign",
+     "title": "The Third Punic War: war declared, 149 to 147 BCE",
+     "dates": "149 to 147 BCE",
+     "amh": "Appian, Libyca, sections 74 to 126",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "carthage-siege",
+     "kind": "siege",
+     "title": "The Siege of Carthage",
+     "dates": "147 to 146 BCE",
+     "amh": "Appian, Libyca, sections 127 to 135",
+     "playback": null,
+     "parent": null
+    }
+   ],
+   "chapters": [
+    {
+     "id": "punic-1",
+     "gate": true,
+     "title": "Chapter 1: the First Punic War, 264 to 241 BCE",
+     "about": "Seven sections, read in order: the war in Sicily, three sea battles and the campaigns between them.",
+     "order": [
+      "pw1-sicily",
+      "mylae",
+      "pw1-fleets",
+      "ecnomus",
+      "pw1-africa",
+      "pw1-lilybaeum",
+      "aegates"
+     ]
+    },
+    {
+     "id": "punic-2",
+     "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
+     "about": "Not built yet.",
+     "order": [
+      "pw2-hannibal-march",
+      "trebia",
+      "pw2-italy-217-216",
+      "cannae",
+      "pw2-the-long-war",
+      "metaurus",
+      "pw2-africa",
+      "zama"
+     ]
+    },
+    {
+     "id": "punic-3",
+     "title": "Chapter 3: the Third Punic War, 149 to 146 BCE",
+     "about": "Not built yet.",
+     "order": [
+      "pw3-war-declared",
+      "carthage-siege"
+     ]
+    }
+   ]
+  }
+ ]
+}

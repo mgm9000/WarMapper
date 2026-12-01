@@ -165,7 +165,12 @@ def sea_land_rules(b, fail, warn, tol=1500):
             kind = c.get('route_kind') or ('voyage' if c.get('via_basis') == 'voyage' else 'sea' if both and tr['unit'] in naval else 'land')   # a fleet's move with no route on record is by sea (30 Nov 2026: squadrons in a sea battle), where the playback asks for the check   # voyage: a fleet drawn before 30 Nov 2026, warned only
             if kind == 'crossing' or (kind == 'land' and not both): continue
             pts = [centre(a['at'])] + (c.get('via') or []) + [centre(c['at'])]
+            # a port or a shore named by the sources is often a town's point a little inland (1 Dec 2026, Punic Wars Session 7): near each end of a
+            # leg of kind sea or land, within 3 km or the end's own precision (up to 10 km), the line is not tested (the Session 5 rule the rows were made to)
+            ends = [(centre(s['at']), max(3000, min(10000, (s.get('location') or {}).get('precision_m') or 0))) for s in (a, c)] if kind in ('sea', 'land') else []
+            near_end = lambda q: any(math.hypot((q[0] - p[0]) * kx, (q[1] - p[1]) * ky) <= r for p, r in ends)
             for q in samples(pts):
+                if near_end(q): continue
                 wrong = (not at_sea(q)) if kind in ('sea', 'voyage') else at_sea(q)
                 if wrong and to_coast(q) > tol:
                     (warn if kind == 'voyage' else fail).append('Sea and land: %s from %s to %s %s near %.3f, %.3f' % (tr['id'], a['id'], c['id'], 'crosses land' if kind in ('sea', 'voyage') else 'crosses open sea', q[1], q[0])); break

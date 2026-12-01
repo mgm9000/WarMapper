@@ -449,6 +449,12 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   ties them, the arrival must not contradict the row: shown to Morgan, neither changed quietly.
 - **Scope:** every orientation. **Enforced by:** check (`movement_rules` in `tools/consistency_check.py`: fails; the control case warns). The
   made-up test moves a waypoint 48 km off its fight and the check catches it.
+- **30 Nov 2026 (Morgan, Punic Wars Session 5: "Yes just Punic Wars"):** for the Punic Wars only, a loss at sea is a third kind of event a
+  movement may end at: a storm, drawn with a storm icon where the ships were approximately lost (clash `kind` `storm`, built 1 Dec 2026 in
+  Session 7). South Carolina and the other maps are unchanged.
+- **1 Dec 2026, Session 7:** the sea-and-land check (`sea_land_rules`) no longer tests a leg of kind sea or land within 3 km of either end, or
+  the end's own precision up to 10 km: a port the sources name is a town's point, often a little inland (the rule Session 5's rows were made to).
+  The older `voyage` routes (South Carolina) are unchanged.
 
 ## SR-34 Campaign orientations play in legs
 
@@ -613,6 +619,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **30 Nov 2026, Session 6:** a playback says how closely its own date is known (Playbacks `date_precision`, `season`; `time.calendar.precision`,
   `season`): Mylae prints "260 BCE", Ecnomus "summer 256 BCE", the Aegates "10 Mar 241 BCE" with "Roman calendar" in the note. Never a day
   the sources do not give.
+- **1 Dec 2026, Session 7:** an orientation or campaign dated only by years (`time.calendar.precision` `year`: Chapter 1's 1a, 1c, 1e, 1f)
+  shows the year alone on its clock, in its legs' spans, in its force bubbles and in who held what, and a link to a section before 1 CE gives
+  its years only ("250 to 241 BCE"). The order of events inside a year is the playback's, never printed as a day.
 
 ## SR-45 The phase clock
 
@@ -985,3 +994,31 @@ They are tactical battles and keep the rules every tactical battle keeps (`tools
 (the Mediterranean map under each), SR-44, SR-45, SR-46 (every position and every move at sea: the loader refuses a row on land), SR-47
 (labels carry `place_id`), SR-48 (Ecnomus off Licata and the Aegates' older site as daggers). Ships are drawn as galleys (preset `ancient`,
 `symbols.ship`). The scale bar is in kilometres and a move takes 25 minutes of a phase (`rules.blend`), each with its why on the battle's row.
+
+## The Punic Wars, Chapter 1 (Session 7, 1 Dec 2026)
+
+Chapter 1 is seven playbacks read in order (course `punic-wars`, chapter `punic-1`, marked `gate`): 1a `pw1-sicily` (orientation), 1b `mylae`,
+1c `pw1-fleets`, 1d `ecnomus`, 1e `pw1-africa`, 1f `pw1-lilybaeum` (campaigns in legs), 1g `aegates`. The battles keep the rules of the
+section above. For the four orientation pages, `tools/consistency_check.py` and `tests/orientation/check_punic_ch1.py` give:
+
+| Rule | 1a | 1c | 1e | 1f | Enforced by |
+|---|---|---|---|---|---|
+| SR-02, SR-04 Open on the regional map, nothing drawn before play | A | A | A | A | check; browser test |
+| SR-09 Credits in the i button | A | A | A | A | check |
+| SR-15 One main map (the Mediterranean reconstruction) | A | A | A | A | check |
+| SR-22 Rights recorded for every source | A | A | A | A | check (warning) |
+| SR-25 No note under the clock | A | A | A | A | check |
+| SR-28 Clashes by who won, sourced; disputed ones with the other reading | A | A | A | A | check |
+| SR-29 Control of places, each change dated and sourced | A | A | A | A | check |
+| SR-30 One stop at the end; legs run on by themselves | A | A | A | A | preset; browser test (no stop waits for a click) |
+| SR-32 One symbol a side for each force on the move | A | A | A | A | data (Session 5) |
+| SR-33 The connection rule (a storm may end a movement, Punic Wars only) | A | A | A | A | check (fails); the control case warns |
+| SR-34 Campaigns in legs (a season a second) | N | A | A | A | Summaries kind `leg`; setting `orientation.legs.day_seconds` 0.011 |
+| SR-35 The storyline gate (summary, bridge, Next, way back) | A | A | A | A | build (`chapter_gate`); browser test |
+| SR-44 Years only, as the sources give them | A | A | A | A | player; browser test (no weekday, no hour) |
+| SR-46 Fleets at sea, armies on land | A | A | A | A | check (`sea_land_rules`) |
+| SR-47 Place names Ancient / Modern / Both | A | A | A | A | browser test (all three settings on one view) |
+| SR-48 Other readings as daggers (Hercte in 1f) | N | N | N | A | player |
+
+The control warnings left (Messana 264, Agrigentum 262, Panormus 258, Lilybaeum 249, Drepana 242) are forces besieging or camped beside a
+place the other side holds, as Session 5 found (`claude/punic-wars-session5-research.md`, section 3): shown to Morgan, nothing changed.
