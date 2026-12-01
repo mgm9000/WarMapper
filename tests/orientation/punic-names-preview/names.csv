@@ -6,8 +6,8 @@ PN-ADYS,Adys,"Adys (Latin); Adys (Greek, alt)","Oudna (Uthina), if Adys is Uthin
 PN-B-ADYS,Adys,Adys (Latin),"a hill by Adys (Oudna, if Adys is Uthina)",Tunisia,battle site,disputed,
 PN-B-AEGATES,Aegates,"Aegates (Latin); Aigatai (Greek, alt)","at sea about 8 km north-west of Levanzo, at about 80 m",Italy,battle site,probable,
 PN-AEGATES,Aegates Insulae,"Aegates Insulae (Latin); Aigatai (Greek, alt)",Egadi Islands,Italy,archipelago,certain,
-PN-AEGUSA,Aegusa,"Aegusa (Latin); Aigousa (Greek, alt)",Favignana,Italy,island,probable,Barrington Atlas directory (through Pleiades): Favignana
-PN-AEOLIAE,Aeoliae Insulae,"Aeoliae Insulae (Latin); Liparaiai Nesoi (Greek, alt)",Aeolian (Lipari) Islands,Italy,archipelago,certain,Barrington Atlas directory (through Pleiades): Isole Eolie
+PN-AEGUSA,Aegusa,"Aegusa (Latin); Aigoussa (Greek, alt)",Favignana,Italy,island,probable,Barrington Atlas directory (through Pleiades): Favignana
+PN-AEOLIAE,Aeoliae Insulae,"Aeoliae Insulae (Latin); Liparaiai Nesoi (Greek, alt); Aiolou Nesoi (Greek, alt); Hephaistiades Nesoi (Greek, alt)",Aeolian (Lipari) Islands,Italy,archipelago,certain,Barrington Atlas directory (through Pleiades): Isole Eolie
 PN-R-AFRICA,Africa,"Africa (Latin); Libye (Greek, alt)",northern Tunisia (Carthage's own territory),Tunisia,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-FALERNUS,Ager Falernus,Ager Falernus (Latin),the plain between the Volturno and Monte Massico,Italy,plain,certain,
 PN-AGRIGENTUM,Agrigentum,"Agrigentum (Latin); Akragas (Greek, alt)",Agrigento,Italy,city,certain,Barrington Atlas directory (through Pleiades): Agrigento
@@ -15,25 +15,25 @@ PN-ALALIA,Aleria,"Aleria (Latin); Alalia (Greek, alt)","Aleria, Corsica",France,
 PN-P-ALLOBROGES,Allobroges,Allobroges (Latin),"Savoie, Isere and the north of the Drome",France,people,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-ALPES,Alpes,"Alpes (Latin); Alpeis (Greek, alt)",Alps,France; Italy; Switzerland,mountain,certain,
 PN-ALPIS-COTTIA,Alpis Cottia,Alpis Cottia (Latin),Col de Montgenevre,France; Italy,pass,certain,Barrington Atlas directory (through Pleiades): settlement and pass at Montgenèvre
-PN-ALPIS-GRAIA,Alpis Graia,Alpis Graia (Latin),Col du Petit-Saint-Bernard,France; Italy,pass,certain,Barrington Atlas directory (through Pleiades): settlement and pass at Col du Petit-St-Bernard
-PN-ANIO,Anio,Anio (Latin),Aniene,Italy,river,certain,Barrington Atlas directory (through Pleiades): Aniene
+PN-ALPIS-GRAIA,Alpis Graia,"Alpis Graia (Latin); Alpes Atrectinae (Latin, alt)",Col du Petit-Saint-Bernard,France; Italy,pass,certain,Barrington Atlas directory (through Pleiades): settlement and pass at Col du Petit-St-Bernard
+PN-ANIO,Anio,"Anio (Latin); Anion (Greek, alt)",Aniene,Italy,river,certain,Barrington Atlas directory (through Pleiades): Aniene
 PN-APENNINUS,Apenninus,"Apenninus (Latin); Apenninos (Greek, alt)",Apennines,Italy,mountain,certain,
 PN-R-APULIA,Apulia,Apulia (Latin),northern and central Puglia,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-AQUILEIA,Aquileia,Aquileia (Latin),Aquileia,Italy,city,certain,Barrington Atlas directory (through Pleiades): ITL
-PN-ARIMINUM,Ariminum,Ariminum (Latin),Rimini,Italy,city,certain,Barrington Atlas directory (through Pleiades): Rimini
+PN-ARIMINUM,Ariminum,"Ariminum (Latin); Ariminon (Greek, alt)",Rimini,Italy,city,certain,Barrington Atlas directory (through Pleiades): Rimini
 PN-ARNUS,Arnus,Arnus (Latin),Arno,Italy,river,certain,Barrington Atlas directory (through Pleiades): Arno
-PN-ARRETIUM,Arretium,Arretium (Latin),Arezzo,Italy,town,certain,Barrington Atlas directory (through Pleiades): Arezzo
-PN-AUFIDUS,Aufidus,"Aufidus (Latin); Aufidos (Greek, alt)",Ofanto,Italy,river,certain,Barrington Atlas directory (through Pleiades): Ofanto
+PN-ARRETIUM,Arretium,"Arretium (Latin); Aritim (Etruscan, alt)",Arezzo,Italy,town,certain,Barrington Atlas directory (through Pleiades): Arezzo
+PN-AUFIDUS,Aufidus,"Aufidus (Latin); Auphidos (Greek, alt)",Ofanto,Italy,river,certain,Barrington Atlas directory (through Pleiades): Ofanto
 PN-BAECULA,Baecula,"Baecula (Latin); Baikyla (Greek, alt)","site argued: near Bailen, or Turrunuelos near Santo Tome",Spain,town,disputed,Barrington Atlas directory (through Pleiades): Bailén
 PN-B-BAECULA,Baecula,Baecula (Latin),"Cerro de las Albahacas, Santo Tome (Jaen)",Spain,battle site,probable,
-PN-BAETIS,Baetis,Baetis (Latin),Guadalquivir,Spain,river,certain,Barrington Atlas directory (through Pleiades): Guadalquivir
+PN-BAETIS,Baetis,"Baetis (Latin); Baitis (Greek, alt)",Guadalquivir,Spain,river,certain,Barrington Atlas directory (through Pleiades): Guadalquivir
 PN-BAGRADAS,Bagradas,Bagradas (Latin),Medjerda,Tunisia,river,certain,Barrington Atlas directory (through Pleiades): Oued Medjerda ALG/TUN
-PN-BALEARES,Baliares Insulae,"Baliares Insulae (Latin); Gymnesiai (Greek, alt)",Balearic Islands,Spain,archipelago,certain,Barrington Atlas directory (through Pleiades): Mallorca and Menorca
+PN-BALEARES,Baliares Insulae,"Baliares Insulae (Latin); Gymnesiai (Greek, alt); insulae Gymnesiae (Latin, alt)",Balearic Islands,Spain,archipelago,certain,Barrington Atlas directory (through Pleiades): Mallorca and Menorca
 PN-BENEVENTUM,Beneventum,"Beneventum (Latin); Maleventum (Latin, earlier)",Benevento,Italy,town,certain,Barrington Atlas directory (through Pleiades): Benevento
 PN-P-BOII,Boii,"Boii (Latin); Boioi (Greek, alt)",around Bologna,Italy,people,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-BONONIA,Bononia,"Bononia (Latin); Felsina (Etruscan, earlier)",Bologna,Italy,city,certain,Barrington Atlas directory (through Pleiades): Bologna
 PN-BRUNDISIUM,Brundisium,"Brundisium (Latin); Brentesion (Greek, alt)",Brindisi,Italy,city,certain,Barrington Atlas directory (through Pleiades): Brindisi
-PN-R-BRUTTIUM,Bruttium,"Bruttium (Latin); Bruttii (Latin, alt)",Calabria,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
+PN-R-BRUTTIUM,Bruttium,"Bruttium (Latin); Bruttii (Latin, alt); Brettioi (Greek, alt)",Calabria,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-BYRSA,Byrsa,"Byrsa (Latin); Byrsa (Greek, alt)","Byrsa hill (Saint-Louis), Carthage",Tunisia,fort,certain,
 PN-R-BYZACIUM,Byzacium,Byzacium (Latin),central-east Tunisia (the Sahel),Tunisia,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-R-CALABRIA,Calabria,Calabria (Latin),the Salento peninsula of Puglia (not modern Calabria),Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
@@ -43,21 +43,21 @@ PN-R-CAMPANIA,Campania,Campania (Latin),Campania,Italy,region,area,"An area: a l
 PN-CAMPI-MAGNI,Campi Magni,"Campi Magni (Latin); Megala Pedia (Greek, alt)",the plain of Souk el-Arba (Jendouba) and Bou Salem,Tunisia,plain,probable,Barrington Atlas directory (through Pleiades): plain SE Bulla Regia
 PN-CANNAE,Cannae,"Cannae (Latin); Kannai (Greek, alt)","Canne della Battaglia, near Barletta",Italy,town,certain,Barrington Atlas directory (through Pleiades): Canne
 PN-B-CANNAE,Cannae,"Cannae (Latin); Kannai (Greek, alt)",by the Ofanto below Canne della Battaglia,Italy,battle site,disputed,
-PN-CANUSIUM,Canusium,Canusium (Latin),Canosa di Puglia,Italy,town,certain,Barrington Atlas directory (through Pleiades): Canosa di Puglia
+PN-CANUSIUM,Canusium,"Canusium (Latin); Kanusion (Greek, alt)",Canosa di Puglia,Italy,town,certain,Barrington Atlas directory (through Pleiades): Canosa di Puglia
 PN-CAPUA,Capua,"Capua (Latin); Kapye (Greek, alt)",Santa Maria Capua Vetere,Italy,city,certain,Barrington Atlas directory (through Pleiades): S. Maria Capua Vetere
-PN-CARTEIA,Carteia,Carteia (Latin),"Carteia (ruins), San Roque",Spain,town,certain,"Barrington Atlas directory (through Pleiades): El Rocadillo, near S. Roque"
+PN-CARTEIA,Carteia,"Carteia (Latin); Calpe (Latin, alt)","Carteia (ruins), San Roque",Spain,town,certain,"Barrington Atlas directory (through Pleiades): El Rocadillo, near S. Roque"
 PN-ST-CARTHAGE,Carthaginienses,"Carthaginienses (Latin); Poeni (Latin, alt); Karchedonioi (Greek, alt)",Carthage and its territory (northern and eastern Tunisia),Tunisia,state,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-CARTHAGO,Carthago,"Carthago (Latin); Karchedon (Greek, alt); Qart-hadasht (Punic, alt)","Carthage, near Tunis",Tunisia,city,certain,Barrington Atlas directory (through Pleiades): Carthage
 PN-B-CARTHAGE,Carthago,Carthago (Latin),"Carthage, the harbours and the Byrsa",Tunisia,battle site,certain,Barrington Atlas directory (through Pleiades): Carthage
 PN-CARTHAGO-NOVA,Carthago Nova,"Carthago Nova (Latin); Kaine Polis (Greek, alt); Qart-hadasht (Punic, alt)",Cartagena,Spain,city,certain,Barrington Atlas directory (through Pleiades): Cartagena
-PN-CASILINUM,Casilinum,Casilinum (Latin),Capua,Italy,town,certain,Barrington Atlas directory (through Pleiades): Capua
+PN-CASILINUM,Casilinum,Casilinum (Latin),Capua (the modern town; ancient Capua is at Santa Maria Capua Vetere),Italy,town,certain,Barrington Atlas directory (through Pleiades): Capua
 PN-CASINUM,Casinum,Casinum (Latin),Cassino,Italy,town,certain,Barrington Atlas directory (through Pleiades): Cassino
-PN-CASTRA-CORNELIA,Castra Cornelia,Castra Cornelia (Latin),"the Kalaat el-Andalous ridge, near Utica",Tunisia,camp,probable,Barrington Atlas directory (through Pleiades): Galaat-el-Andeless or Galaat el Oued
+PN-CASTRA-CORNELIA,Castra Cornelia,"Castra Cornelia (Latin); Kastra Korneliou (Greek, alt)","the Kalaat el-Andalous ridge, near Utica",Tunisia,camp,probable,Barrington Atlas directory (through Pleiades): Galaat-el-Andeless or Galaat el Oued
 PN-CASTULO,Castulo,"Castulo (Latin); Kastalon (Greek, alt)","Castulo (ruins), near Linares",Spain,town,certain,"Barrington Atlas directory (through Pleiades): Cortijos de S. Eufemia y de Yangues, 4.4 miles S Linares"
 PN-R-CELTIBERIA,Celtiberia,Celtiberia (Latin),"the central Meseta (Soria, Guadalajara, Cuenca, Teruel, Zaragoza)",Spain,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-P-CENOMANI,Cenomani,Cenomani (Latin),around Brescia and Verona,Italy,people,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-CIRTA,Cirta,Cirta (Latin),Constantine,Algeria,city,certain,Barrington Atlas directory (through Pleiades): Constantine
-PN-CISSA,Cissa,"Cissa (Latin); Kissa (Greek, alt)","site argued, near Tarragona",Spain,town,disputed,Barrington Atlas directory (through Pleiades): Tarragona region
+PN-CISSA,Cissa,"Cissa (Latin); Kissa (Greek, alt); Cissis (Latin, alt)","site argued, near Tarragona",Spain,town,disputed,Barrington Atlas directory (through Pleiades): Tarragona region
 PN-CLASTIDIUM,Clastidium,Clastidium (Latin),Casteggio,Italy,town,certain,Barrington Atlas directory (through Pleiades): Casteggio
 PN-ASPIS,Clupea,"Clupea (Latin); Aspis (Greek, alt)",Kelibia,Tunisia,city,certain,Barrington Atlas directory (through Pleiades): Kelibia
 PN-COLUMNAE,Columnae Herculis,"Columnae Herculis (Latin); Stelai Herakleous (Greek, alt)",Strait of Gibraltar,Spain; Morocco,strait,certain,
@@ -96,7 +96,7 @@ PN-HEXAPYLON,Hexapylon,"Hexapylon (Latin); Hexapyla (Greek, alt)",a gate on the 
 PN-HIERA,Hiera,"Hiera (Greek); Maritima (Latin, later)",Marettimo,Italy,island,probable,Barrington Atlas directory (through Pleiades): Marettimo
 PN-HIPPO-DIARRHYTUS,Hippo Diarrhytus,"Hippo Diarrhytus (Latin); Hippou Akra (Greek, alt)",Bizerte,Tunisia,city,certain,Barrington Atlas directory (through Pleiades): Bizerte
 PN-R-HISPANIA,Hispania,"Hispania (Latin); Iberia (Greek, alt)",Spain and Portugal,Spain; Portugal,region,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-IBERUS,Iberus,"Iberus (Latin); Iber (Greek, alt)",Ebro,Spain,river,certain,Barrington Atlas directory (through Pleiades): Ebro
+PN-IBERUS,Iberus,"Iberus (Latin); Iber (Greek, alt); Hiberus (Latin, alt)",Ebro,Spain,river,certain,Barrington Atlas directory (through Pleiades): Ebro
 PN-B-EBRO,Iberus,Iberus (Latin),at sea off the mouth of the Ebro,Spain,battle site,probable,
 PN-ILIPA,Ilipa,"Ilipa (Latin); Ilipa (Greek, alt); Ilipa Magna (Latin, later)",Alcala del Rio,Spain,town,probable,Barrington Atlas directory (through Pleiades): Alcalá del Río
 PN-B-ILIPA,Ilipa,Ilipa (Latin),the plain by Alcala del Rio (by tradition),Spain,battle site,disputed,
@@ -111,12 +111,12 @@ PN-FUCINUS,Lacus Fucinus,Lacus Fucinus (Latin),Piana del Fucino (drained 1875-78
 PN-TRASIMENUS,Lacus Trasumennus,"Lacus Trasumennus (Latin); Tarsimenna limne (Greek, alt)",Lago Trasimeno,Italy,lake,certain,Barrington Atlas directory (through Pleiades): Lago Trasimeno
 PN-LARINUM,Larinum,Larinum (Latin),Larino,Italy,town,certain,Barrington Atlas directory (through Pleiades): Larino
 PN-R-LATIUM,Latium,Latium (Latin),southern Lazio,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-R-LIGURIA,Liguria,"Liguria (Latin); Ligures (Latin, alt)",Liguria and the mountains to its west,Italy; France,region,area,"An area: a label point, no boundary drawn (SR-49)."
+PN-R-LIGURIA,Liguria,"Liguria (Latin); Ligures (Latin, alt); Ligystike (Greek, alt)",Liguria and the mountains to its west,Italy; France,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-LILYBAEUM,Lilybaeum,"Lilybaeum (Latin); Lilybaion (Greek, alt)",Marsala,Italy,city,certain,Barrington Atlas directory (through Pleiades): Marsala
 PN-LILYBAEUM-PR,Lilybaeum Promontorium,Lilybaeum Promontorium (Latin),"Capo Boeo (Capo Lilibeo), Marsala",Italy,cape,certain,Barrington Atlas directory (through Pleiades): Capo Boeo
 PN-LIPARA,Lipara,"Lipara (Latin); Lipara (Greek, alt)",Lipari,Italy,town,certain,Barrington Atlas directory (through Pleiades): Lipari
-PN-LIRIS,Liris,Liris (Latin),Liri (Garigliano),Italy,river,certain,Barrington Atlas directory (through Pleiades): Garigliano
-PN-LOCRI,Locri,"Locri (Latin); Lokroi (Greek, alt)",Locri (ruins),Italy,town,certain,Barrington Atlas directory (through Pleiades): Locri
+PN-LIRIS,Liris,"Liris (Latin); Leiris (Greek, alt)",Liri (Garigliano),Italy,river,certain,Barrington Atlas directory (through Pleiades): Garigliano
+PN-LOCRI,Locri,"Locri (Latin); Lokroi (Greek, alt); Lokroi Epizephyrioi (Greek, alt)",Locri (ruins),Italy,town,certain,Barrington Atlas directory (through Pleiades): Locri
 PN-LONGANUS,Longanus,"Longanus (Latin); Longanos (Greek, alt)",Torrente Longano (Barcellona Pozzo di Gotto),Italy,river,probable,"Barrington Atlas directory (through Pleiades): Patri/Fantina (contra  Manni 1981, 114 )"
 PN-R-LUCANIA,Lucania,Lucania (Latin),Basilicata and southern Campania,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-LUNA,Luna,Luna (Latin),Luni (ruins),Italy,town,certain,Barrington Atlas directory (through Pleiades): Luni
@@ -133,19 +133,19 @@ PN-MARGARON,Margaron,Margaron (Greek),site unknown,Tunisia,town,unknown,
 PN-P-MARRUCINI,Marrucini,Marrucini (Latin),around Chieti,Italy,people,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-MASSALIA,Massilia,"Massilia (Latin); Massalia (Greek, alt)",Marseille,France,city,certain,Barrington Atlas directory (through Pleiades): Marseille
 PN-P-MASSYLII,Massylii,Massylii (Latin),eastern Numidia (north-east Algeria),Algeria,people,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-P-MAURI,Mauri,"Mauri (Latin); Maurusioi (Greek, alt)",northern Morocco,Morocco,people,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-MENINX,Meninx,"Meninx (Latin); Meninx (Greek, alt)",Djerba,Tunisia,island,probable,Barrington Atlas directory (through Pleiades): Gerba TUN
+PN-P-MAURI,Mauri,"Mauri (Latin); Maurousioi (Greek, alt)",northern Morocco,Morocco,people,area,"An area: a label point, no boundary drawn (SR-49)."
+PN-MENINX,Meninx,"Meninx (Latin); Meninx (Greek, alt); Lotophagitis insula (Latin, alt)",Djerba,Tunisia,island,probable,Barrington Atlas directory (through Pleiades): Gerba TUN
 PN-MESSANA,Messana,"Messana (Latin); Messene (Greek, alt); Zancle (Greek, earlier)",Messina,Italy,city,certain,Barrington Atlas directory (through Pleiades): Messina
 PN-METAURUS,Metaurus,"Metaurus (Latin); Metauros (Greek, alt)",Metauro,Italy,river,certain,Barrington Atlas directory (through Pleiades): Metauro
 PN-B-METAURUS,Metaurus,Metaurus (Latin),the lower Metauro valley (the field is not known),Italy,battle site,disputed,
-PN-MUTINA,Mutina,Mutina (Latin),Modena,Italy,town,certain,Barrington Atlas directory (through Pleiades): Modena
+PN-MUTINA,Mutina,"Mutina (Latin); Motine (Greek, alt)",Modena,Italy,town,certain,Barrington Atlas directory (through Pleiades): Modena
 PN-MYLAE,Mylae,"Mylae (Latin); Mylai (Greek, alt)",Milazzo,Italy,town,certain,Barrington Atlas directory (through Pleiades): Milazzo
 PN-B-MYLAE,Mylae,"Mylae (Latin); Mylai (Greek, alt)",at sea off Milazzo,Italy,battle site,probable,
 PN-NARAGGARA,Naraggara,Naraggara (Latin),Sakiet Sidi Youssef,Tunisia,town,probable,Barrington Atlas directory (through Pleiades): Sakiet Sidi Youssef ALG
 PN-NARBO,Narbo,"Narbo (Latin); Narbon (Greek, alt)",Narbonne,France,town,certain,Barrington Atlas directory (through Pleiades): Narbonne FRA
-PN-NEAPOLIS,Neapolis,"Neapolis (Latin); Neapolis (Greek, alt)",Napoli,Italy,city,certain,Barrington Atlas directory (through Pleiades): Napoli/Naples
+PN-NEAPOLIS,Neapolis,"Neapolis (Latin); Neapolis (Greek, alt); Parthenope (Latin, alt)",Napoli,Italy,city,certain,Barrington Atlas directory (through Pleiades): Napoli/Naples
 PN-NEPHERIS,Nepheris,"Nepheris (Latin); Nepheris (Greek, alt)","Henchir Bou Beker, south-east of Tunis",Tunisia,town,probable,Barrington Atlas directory (through Pleiades): Henchir-Bou-Beker
-PN-NOLA,Nola,Nola (Latin),Nola,Italy,town,certain,Barrington Atlas directory (through Pleiades): Nola
+PN-NOLA,Nola,"Nola (Latin); Nole (Greek, alt)",Nola,Italy,town,certain,Barrington Atlas directory (through Pleiades): Nola
 PN-R-NUMIDIA,Numidia,"Numidia (Latin); Nomadia (Greek, alt)",north-east Algeria and western Tunisia,Algeria; Tunisia,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-PACHYNUM,Pachynum Promontorium,"Pachynum Promontorium (Latin); Pachynos (Greek, alt)",Capo Passero,Italy,cape,certain,Barrington Atlas directory (through Pleiades): Capo Passero
 PN-PADUS,Padus,"Padus (Latin); Pados (Greek, alt); Eridanos (Greek, alt)",Po,Italy,river,certain,Barrington Atlas directory (through Pleiades): Po
@@ -170,20 +170,20 @@ PN-RHODANUS,Rhodanus,"Rhodanus (Latin); Rhodanos (Greek, alt)",Rhone,France,rive
 PN-ROMA,Roma,"Roma (Latin); Rhome (Greek, alt)",Rome,Italy,city,certain,Barrington Atlas directory (through Pleiades): Roma/Rome.
 PN-SAGUNTUM,Saguntum,"Saguntum (Latin); Zakantha (Greek, alt); Arse (Iberian, alt)",Sagunto,Spain,city,certain,Barrington Atlas directory (through Pleiades): Sagunto
 PN-R-SAMNIUM,Samnium,Samnium (Latin),Molise and inland Campania,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-SARDINIA,Sardinia,"Sardinia (Latin); Sardo (Greek, alt)",Sardinia,Italy,island,certain,Barrington Atlas directory (through Pleiades): Sardinia
+PN-SARDINIA,Sardinia,"Sardinia (Latin); Sardo (Greek, alt); Ichnoussa (Greek, alt)",Sardinia,Italy,island,certain,Barrington Atlas directory (through Pleiades): Sardinia
 PN-R-SARDINIA,Sardinia,Sardinia (Latin),Sardinia,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-SEGESTA,Segesta,"Segesta (Latin); Egesta (Greek, alt)","Segesta (ruins), near Calatafimi",Italy,town,certain,Barrington Atlas directory (through Pleiades): Segesta
-PN-SENA-GALLICA,Sena Gallica,Sena Gallica (Latin),Senigallia,Italy,town,certain,Barrington Atlas directory (through Pleiades): Senigallia
+PN-SEGESTA,Segesta,"Segesta (Latin); Egesta (Greek, alt); Aigesta (Greek, alt)","Segesta (ruins), near Calatafimi",Italy,town,certain,Barrington Atlas directory (through Pleiades): Segesta
+PN-SENA-GALLICA,Sena Gallica,"Sena Gallica (Latin); Sene (Greek, alt)",Senigallia,Italy,town,certain,Barrington Atlas directory (through Pleiades): Senigallia
 PN-SICCA,Sicca,Sicca (Latin),El Kef,Tunisia,town,certain,Barrington Atlas directory (through Pleiades): Le Kef
 PN-SICILIA,Sicilia,"Sicilia (Latin); Sikelia (Greek, alt)",Sicily,Italy,island,certain,
 PN-R-SICILIA,Sicilia,Sicilia (Latin),Sicily,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-SPOLETIUM,Spoletium,Spoletium (Latin),Spoleto,Italy,town,certain,Barrington Atlas directory (through Pleiades): Spoleto
 PN-SULCI,Sulci,Sulci (Latin),"Sant'Antioco, Sardinia",Italy,town,certain,Barrington Atlas directory (through Pleiades): S. Antioco
 PN-SYRACUSAE,Syracusae,"Syracusae (Latin); Syrakousai (Greek, alt)",Siracusa,Italy,city,certain,Barrington Atlas directory (through Pleiades): Siracusa/Syracuse
-PN-ST-SYRACUSE,Syracusani,"Syracusani (Latin); Syrakousioi (Greek, alt)",the kingdom of Hiero II (south-east Sicily),Italy,state,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-TAGUS,Tagus,Tagus (Latin),Tajo (Tejo),Spain; Portugal,river,certain,
+PN-ST-SYRACUSE,Syracusani,"Syracusani (Latin); Syrakosioi (Greek, alt)",the kingdom of Hiero II (south-east Sicily),Italy,state,area,"An area: a label point, no boundary drawn (SR-49)."
+PN-TAGUS,Tagus,"Tagus (Latin); Tagos (Greek, alt)",Tajo (Tejo),Spain; Portugal,river,certain,
 PN-TARENTUM,Tarentum,"Tarentum (Latin); Taras (Greek, alt)",Taranto,Italy,city,certain,Barrington Atlas directory (through Pleiades): Taranto
-PN-TARRACO,Tarraco,Tarraco (Latin),Tarragona,Spain,city,certain,Barrington Atlas directory (through Pleiades): Tarragona
+PN-TARRACO,Tarraco,"Tarraco (Latin); Tarrakon (Greek, alt)",Tarragona,Spain,city,certain,Barrington Atlas directory (through Pleiades): Tarragona
 PN-TAURASIA,Taurasia,Taurasia (Latin),Turin (usually),Italy,town,probable,
 PN-P-TAURINI,Taurini,"Taurini (Latin); Taurinoi (Greek, alt)",around Turin,Italy,people,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-THERMAE,Thermae Himeraeae,"Thermae Himeraeae (Latin); Thermai (Greek, alt)",Termini Imerese,Italy,town,certain,Barrington Atlas directory (through Pleiades): Termini Imerese
