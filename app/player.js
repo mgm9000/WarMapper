@@ -1032,9 +1032,9 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
     var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;
     if(SM){var d0=SM.at[i-1],d1=SM.at[i];f=d1>d0?Math.max(0,Math.min(1,(smoothD(SM,t)-d0)/(d1-d0))):1;if(f<=0)continue}   // the line keeps pace with its force
     var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
-    var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+((b.vb==='straight'||b.vb==='voyage')?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
+    var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+((b.vb==='voyage'&&P.routes&&P.routes.voyage_dots)?'v':(b.vb==='straight'||b.vb==='voyage')?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
-    var dd=by[sd][k].join(''),dsh=/d$/.test(k)?' stroke-dasharray="7 6"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)
+    var dd=by[sd][k].join(''),dsh=/d$/.test(k)?' stroke-dasharray="7 6"':/v$/.test(k)?' stroke-dasharray="0.1 '+(w+5)+'"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)
   return h}
 /* ---------- days: pauses with a summary, and where units began and ended each day ----------
    A battle longer than two days can stop at the end of each day (or week) while it plays: the map stays as it is, and the
@@ -1399,7 +1399,7 @@ function buildRecon(R,px){
     'line-opacity':iz<99?['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,iz+0.1,0.72,iz+0.9,giveWay(0.8)]:['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,14,0.8]}});
   add({id:src+'-shore',type:'line',filter:is('shore'),layout:round,paint:{'line-color':'var(--rc-ink)','line-width':zw(1.5),'line-dasharray':['case',['==',['get','lo'],1],['literal',[6,2.2]],['literal',[1,0]]]}});
   add({id:src+'-bound',type:'line',filter:is('boundary'),layout:{'line-cap':'butt'},paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,1.6,13,2.4],'line-dasharray':[5,2,1,2],'line-opacity':0.85}});   // a province or Indian boundary (since 25 Nov 2026)
-  add({id:src+'-lane',type:'line',filter:is('lane'),layout:{'line-cap':'round'},paint:{'line-color':'var(--rc-water-ink)','line-width':['interpolate',['linear'],['zoom'],4,0.9,9,1.5,13,2.2],'line-dasharray':[0.1,2.4],'line-opacity':0.75}});   // a sea lane the fleets kept to (30 Nov 2026, the Punic Wars): faint dots
+  // kind lane (a sea lane the fleets kept to) is not drawn: Morgan, 30 Nov 2026, "Keep sea lanes hidden"; routes of kind sea follow it
   add({id:src+'-break',type:'line',filter:is('breakwater'),paint:{'line-color':'var(--rc-ink)','line-width':zw(0.9),'line-gap-width':zw(1.3)}});
   var rw=function(m,o){var by=function(i){return ['match',['get','cls'],'main',m[i],o[i]]};return ['interpolate',['linear'],['zoom'],10,by(0),12,by(1),14,by(2),17,by(3)]};   // zoomed out a road is one ink line; closer in it opens into the double line of the engineer's map
   add({id:src+'-roadedge',type:'line',filter:is('road'),layout:round,paint:{'line-color':'var(--rc-ink)','line-width':rw([1,1.5,3.6,8],[0.6,1,2.6,6])}});

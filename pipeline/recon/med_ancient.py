@@ -21,7 +21,7 @@ Layers (Recon layers rows: RECON_LAYERS below; the load sessions put them in the
   roads        the Roman roads of the war's ground, drawn station to station through Pleiades' places (S186, CC BY): good to a few km
                between stations. Each from its building date where one is known; those dates need a second source (ROADS).
   lanes        sea lanes along the coasts the fleets used (Polybius, Book 1), offshore and never over land; a route of kind sea can follow one
-               (Routes along_recon). Drawn faint.
+               (Routes along_recon). Not drawn (Morgan, 30 Nov 2026: "Keep sea lanes hidden").
 
 Colonies and forts that came on with the clock are in the names seed (pipeline/recon/med_ancient_names_seed_2026_11_30.py): a place's label
 shows only from the date its first name form is valid (the player, since 30 Nov 2026).
@@ -313,7 +313,7 @@ RECON_ROW = {'recon_id': 'med-ancient', 'title': 'The Mediterranean, 264 to 146 
              'about': 'This is a WarMapper reconstruction, not a period map: no map of these years can be fitted to the ground. Its coast, rivers and lakes are today\'s (Natural Earth, '
                       'and today\'s elevation where Natural Earth has no line), corrected where an open study puts the coast or a lake of the time elsewhere: the Po and eastern Rhone '
                       'deltas, the Ebro (an estuary then), the bay north of Utica, Carthage\'s harbours, the Fucine lake. The roads are drawn station to station through the towns '
-                      'they joined, each from its building date; the sea lanes along the coasts the fleets used. The relief is today\'s ground. Nothing here has been checked by a historian.',
+                      'they joined, each from its building date; and, unseen, the sea lanes the fleets\' routes follow. The relief is today\'s ground. Nothing here has been checked by a historian.',
              'file': 'data/recon/med-ancient.geojson', 'style': None, 'made': '2026-11-30', 'review_status': REVIEW,
              'notes': 'Good to about 1-2 km for the coast and the main rivers where nothing changed; 3-6 km for the corrected coasts; a few km for the roads between stations.',
              'credit': 'WarMapper reconstruction from Natural Earth (public domain), the Mapzen Terrain Tiles (USGS, Copernicus EU-DEM, NOAA), Pleiades (CC BY) and the studies named on each line'}
@@ -330,7 +330,7 @@ RECON_LAYERS = [
     ('roads', 5, 'Roads of the war\'s ground, each from its building date', 'road', S_PL, 'https://pleiades.stoa.org/', 'Pleiades', 'interpolated', 'low',
      'Drawn station to station through Pleiades\' places (CC BY 3.0); building dates from the ancient authors as usually given, each to be checked against a second source.'),
     ('lanes', 6, 'Sea lanes along the coasts the fleets used', 'lane', S_POLYB, None, None, 'interpolated', 'low',
-     'Drawn offshore along the coasts Polybius has the fleets follow (Book 1); a route of kind sea can follow one.'),
+     'Offshore along the coasts Polybius has the fleets follow (Book 1). Not drawn on the map; a route of kind sea can follow one, and a fleet\'s route is drawn in dots.'),
 ]
 
 

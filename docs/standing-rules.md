@@ -411,7 +411,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** shared player (`rcDateTick` in `app/player.js`: the date is added to every layer's filter of a reconstruction).
 - **Check:** open the South Carolina orientation in 1776 and in 1778: the Cherokee boundary shows, then is gone.
 - **Enforced by:** player.
-- **Also (30 Nov 2026, Session 2 of the Punic Wars; built for every playback with a names index, to confirm with Morgan):** a place founded in
+- **Also (30 Nov 2026, Session 2 of the Punic Wars; Morgan: "Every map with a names index"):** a place founded in
   the period (a colony, a camp) is named on the map only from its founding: its first name form carries the date (`valid_from`), and the label
   waits for it. The Mediterranean reconstruction (`med-ancient`) dates its roads (Via Flaminia from 220 BCE, Via Aemilia from 187) and
   Carthage's enclosed harbours (from about 200 BCE).
@@ -667,6 +667,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** SR-41's hand-off, set per chapter's first section only where the rule is met (`handoff.*`).
 
 ## SR-51 The pace on the screen at each map's own scale; the middle zooms of a battle over a region
+
+- **Relief of the Mediterranean map (Morgan, 30 Nov 2026, Session 2: "Per your recommendation"; the Punic Wars):** the orientations and
+  campaigns read the regional relief at tile zoom 7 (16.5-17.5 s and 9.2 MB on an emulated phone); the hidden regional map under each battle
+  at zoom 6 (7.5-7.9 s, 5.0 MB), with the battle's own finer ring. Sea lanes are not drawn; fleets' routes are dotted (preset `ancient`).
 
 - **Decided:** 30 Nov 2026 (Morgan: "Same on-screen pace"; for the prototype's gap, "1 and 2": a ring of finer relief and a faster ease).
   **Scope of the pace: every orientation** (Morgan, the same afternoon: "Movement Speed: make them match"): the rows are in the preset
