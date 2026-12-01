@@ -18,3 +18,32 @@ A340,PW-EC-HAN,PW-EC-CAR,Hanno,Not given. Three of the fleet's four parts were i
 A341,PW-EC-LEFT,PW-EC-CAR,,A quarter of the fleet (Polybius 1.27.3); about 90 ships as Lazenby reckons it (p. 90).,-0255-06-01,-0255-08-31,S196; S214,
 A342,PW-AE-ROM,,"C. Lutatius Catulus (consul of 242), with the praetor Q. Valerius Falto","200 quinqueremes (Polybius 1.59.8). Diodorus gives 300 warships and 700 transports (24.11.1, as Lazenby cites him, p. 150).",-0240-03-10,-0240-03-10,S196; S214,
 A343,PW-AE-CAR,,Hanno,"Not given by Polybius. Diodorus gives 250 warships (as Lazenby cites him, pp. 153-155; Goldsworthy p. 124); later Roman writers 400 ships. PWH-36.",-0240-03-10,-0240-03-10,S196; S214; S199,
+A344,PW-M1a-CL,,Ap. Claudius,a consular army (no figure in the sources read),-0263-07-20,-0263-09-05,S186; S196; S216; S214; S215,Session 5 row (track M1a-CL).
+A345,PW-M1a-HI,,Hiero II,no figure in the sources read,-0263-05-01,-0263-08-20,S186; S196; S215; S214,Session 5 row (track M1a-HI).
+A346,PW-M1a-CM,,Hanno,no figure in the sources read,-0263-06-01,-0263-09-05,S196; S215; S214; S186,Session 5 row (track M1a-CM).
+A347,PW-M1a-V263,,Valerius and Otacilius,four legions (P 1.16.2),-0262-04-15,-0262-07-01,S186; S196; S215; S214,Session 5 row (track M1a-V263).
+A348,PW-M1a-P262,,Postumius and Mamilius,"four legions (P 1.17.6, both consuls)",-0261-05-15,-0260-01-20,S196; S214; S199; S186; S215,Session 5 row (track M1a-P262).
+A349,PW-M1a-HA,,Hanno,about 50 elephants (P 1.19.2),-0261-09-15,-0260-01-10,S215; S214; S186; S196; S199,Session 5 row (track M1a-HA).
+A350,PW-M1a-SC,,Cn. Cornelius Scipio,17 ships (P 1.21.4),-0259-04-01,-0259-04-15,S186; S196; S216; S214; S201,Session 5 row (track M1a-SC).
+A351,PW-M1a-BO,,Boodes,20 ships (P 1.21.6),-0259-04-05,-0259-04-15,S196; S186; S216; S214; S201,Session 5 row (track M1a-BO).
+A352,PW-M1a-HN,,Hannibal,50 ships (P 1.21.9),-0259-04-20,-0259-05-01,S186; S196; S214,Session 5 row (track M1a-HN).
+A353,PW-M1a-RF,,Duilius (from Messana),"100 quinqueremes and 20 triremes built (P 1.20.9), less 17 taken at Lipara",-0259-04-25,-0259-06-15,S196; S186; S214; S201,Session 5 row (track M1a-RF).
+A354,PW-M1a-HF,,Hannibal,130 ships (P 1.23.3),-0259-06-01,-0259-06-15,S186; S196; S214; S201,Session 5 row (track M1a-HF).
+A355,PW-T1c-RF,,Duilius (260); L. Cornelius Scipio (259); Sulpicius (258); C. Atilius Regulus (257); the consuls (256),by year: the Mylae fleet; 330 decked ships in 256 (P 1.25.7),-0259-06-15,-0255-07-01,S196; S214; S201; S216; S186; S199,Session 5 row (track T1c-RF).
+A356,PW-T1c-RA,,Duilius (260); Aquillius Florus (259); Atilius Caiatinus (258); Cornelius Blasio (257),"two legions (Lazenby p. 74), four in 258 (both consuls)",-0259-07-15,-0255-07-01,S196; S214; S186; S215; S201; S216,Session 5 row (track T1c-RA).
+A357,PW-T1c-CA,,Hamilcar,no figure in the sources read,-0259-07-01,-0258-10-01,S196; S186; S215; S201; S214,Session 5 row (track T1c-CA).
+A358,PW-T1c-CF,,Hannibal (260-258); Hamilcar (257); Hanno and Hamilcar (256),350 decked ships in 256 (P 1.25.9),-0259-06-15,-0255-07-01,S196; S214; S201; S186; S216; S199,Session 5 row (track T1c-CF).
+A359,PW-T1e-RF,,Manlius Vulso and Regulus (256); Aemilius Paullus and Fulvius Nobilior (255); Scipio Asina and Atilius Caiatinus (254); Servilius and Sempronius (253),"by year (P): 330 (256); 350, then 364 (255); 300 (254)",-0255-07-01,-0252-08-01,S196; S216; S201; S214; S186; S199; S215,Session 5 row (track T1e-RF).
+A360,PW-T1e-RR,,M. Atilius Regulus,"15,000 foot and 500 horse (P 1.29.9)",-0255-09-01,-0254-05-05,S186; S196; S201; S214; S199,Session 5 row (track T1e-RR).
+A361,PW-T1e-CA,,"Hasdrubal son of Hanno, Bostar and Hamilcar; then Xanthippus","12,000 foot, 4,000 horse, nearly 100 elephants in 255 (P 1.32.9)",-0255-09-15,-0254-06-20,S196; S201; S199; S186; S214,Session 5 row (track T1e-CA).
+A362,PW-T1e-CF,,Hanno and Hamilcar (256); not named (255); Carthalo (254),about 200 ships manned in 255 (P 1.36.9),-0255-07-01,-0253-05-20,S196; S216; S201; S214; S186; S215; S199,Session 5 row (track T1e-CF).
+A363,PW-T1e-RA,,Scipio Asina and Atilius Caiatinus (254); Aurelius Cotta and Servilius (252); Metellus (251-250),no figure in the sources read,-0253-04-01,-0249-06-15,S196; S215; S201; S214; S186; S199,Session 5 row (track T1e-RA).
+A364,PW-T1e-CS,,Carthalo (255); Hasdrubal (251-250),140 elephants with Hasdrubal (P 1.38.2),-0254-08-01,-0249-06-15,S215; S214; S201; S186; S196; S199,Session 5 row (track T1e-CS).
+A365,PW-T1f-RF,,Regulus and Manlius (250); Claudius Pulcher (249),200 ships (P 1.41.3); about 123 at Drepana (Lazenby p. 131),-0249-07-01,-0248-05-05,S215; S186; S196; S201; S214; S199,Session 5 row (track T1f-RF).
+A366,PW-T1f-RA,,the consuls of each year,four legions (Lazenby p. 124),-0249-07-15,-0249-07-15,S196; S215; S201; S214; S186,Session 5 row (track T1f-RA).
+A367,PW-T1f-RJ,,L. Junius Pullus and the quaestors,120 warships and about 800 transports (P 1.52.5-6),-0248-06-01,-0248-09-01,S196; S186; S215; S201; S214,Session 5 row (track T1f-RJ).
+A368,PW-T1f-CF,,Hannibal (250); Adherbal (249); Carthalo (249),"50 ships (250, P 1.44.2); 100 with Carthalo (P 1.53.2)",-0249-08-01,-0248-07-01,S186; S196; S201; S214; S215; S199,Session 5 row (track T1f-CF).
+A369,PW-T1f-HB,,Hamilcar Barca,no figure in the sources read,-0246-05-01,-0243-06-01,S196; S214; S201; S186; S215; S199,Session 5 row (track T1f-HB).
+A370,PW-T1f-RH,,the consuls of each year,no figure in the sources read,-0246-08-01,-0243-06-01,S186; S196; S214; S201; S215; S199,Session 5 row (track T1f-RH).
+A371,PW-T1f-RL,,C. Lutatius Catulus,200 quinqueremes (P 1.59.8),-0241-06-01,-0240-03-10,S196; S216; S214; S201; S186; S215,Session 5 row (track T1f-RL).
+A372,PW-T1f-CH,,Hanno,no figure in Polybius; 250 warships (Diod 24.11.1),-0240-02-15,-0240-03-10,S186; S196; S215; S201; S214,Session 5 row (track T1f-CH).

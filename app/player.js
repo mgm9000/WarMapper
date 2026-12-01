@@ -58,7 +58,9 @@ function nmPair(pid,fallback,v){var p=NMS&&NMS.places[pid];if(!p)return [fallbac
   return nmMode==='modern'?[m||a,'']:nmMode==='ancient'?[a,'']:[a,m&&m!==a?m:'']}
 function phaseAt(v){if(!PHS)return null;for(var i=PHS.length-1;i>=0;i--)if(v>=PHS[i].t0-1e-6)return PHS[i];return PHS[0]}
 function lday(s){var p=WM.ymd(WM.dpart(s));return p[2]+' '+LMON[p[1]-1]}
-function lspan(x){if(x.course)return 'The course page';var a=WM.dpart(x.from),b=WM.dpart(x.to),A=WM.ymd(a),Bq=WM.ymd(b),y=' '+WM.yr(Bq[0]);if(a===b)return lday(a)+y;if(A[0]!==Bq[0])return WM.yr(A[0])+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
+function lspan(x){if(x.course)return 'The course page';var a=WM.dpart(x.from),b=WM.dpart(x.to),A=WM.ymd(a),Bq=WM.ymd(b),y=' '+WM.yr(Bq[0]);
+  if(Bq[0]<=0)return A[0]===Bq[0]?WM.yr(A[0]):WM.yr(A[0]).replace(/ BCE$/,'')+' to '+WM.yr(Bq[0]);   // before 1 CE: years only, as the sources give them (1 Dec 2026, the Punic Wars; SR-44)
+  if(a===b)return lday(a)+y;if(A[0]!==Bq[0])return WM.yr(A[0])+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
   return (A[1]===Bq[1]?A[2]:lday(a))+' to '+lday(b)+y}
 function linkNow(x){return (x.kind==='battle'&&t>=x.t0-1e-6&&t<=x.t1+(byDay?0.999:0))||(x.kind==='next'&&!landing&&t>=T1-1e-6)}   // a next link: once the clock is at the end
 function linkAt(x){   // where the other playback opens: the battle at its start, or at the campaign's day if later; the campaign at the battle's day
@@ -184,6 +186,8 @@ function oDay(iso){if(!iso)return '';var p=WM.ymd(WM.dpart(iso));return p[2]+' '
 var SEASON={spring:'spring',summer:'summer',autumn:'autumn',fall:'autumn',winter:'winter'};
 function oWhen(e){var p=e&&e.precision;if(!p||p==='day'||!e.start)return oSpan(e.start||'',e.end||'');var a=WM.ymd(WM.dpart(e.start));   // a date as closely as the sources give it (30 Nov 2026): "summer 256 BCE", "Oct 218 BCE", "256 BCE"
   if(p==='year')return WM.yr(a[0]);if(p==='season')return (SEASON[String(e.season||'').toLowerCase()]||'')+(e.season?' ':'')+WM.yr(a[0]);if(p==='month')return WM.MONTHS[a[1]-1].slice(0,3)+' '+WM.yr(a[0]);return oSpan(e.start||'',e.end||'')}
+function oDayP(iso){if(B.cal.precision==='year'&&iso)return WM.yr(WM.ymd(WM.dpart(iso))[0]);return oDay(iso)}   // a day, or only its year where the playback is dated by years (1 Dec 2026, SR-44)
+function oYears(a,b){var A=WM.ymd(WM.dpart(a))[0],Z=WM.ymd(WM.dpart(b))[0];return A===Z?WM.yr(A):WM.yr(A).replace(/ BCE$/,'')+' to '+WM.yr(Z)}   // a span in years only (1 Dec 2026, SR-44)
 function oSpan(a,b){if(!b||WM.dpart(a)===WM.dpart(b))return oDay(a);var A=WM.ymd(WM.dpart(a)),Bq=WM.ymd(WM.dpart(b));if(!A)return oDay(a)+' – '+oDay(b);
   if(A[0]===Bq[0]&&A[1]===Bq[1])return (+A[2])+'–'+oDay(b);if(A[0]===Bq[0])return (+A[2])+' '+WM.MONTHS[+A[1]-1].slice(0,3)+' – '+oDay(b);return oDay(a)+' – '+oDay(b)}
 if(ORI){
@@ -287,7 +291,8 @@ function oStep(dir,v){if(LEGS.length&&!O_RV){var M=[T0].concat(LEGS.map(function
   var i=oMonth(v),a=O_MS_T[i];if(dir>0)return Math.min(T1,O_MS_T[i+1]!=null?O_MS_T[i+1]:T1);return Math.max(T0,v>a+0.5?a:O_MS_T[Math.max(0,i-1)])}
 /* the sides as an orientation draws them: colour from the side's frame colour, shape from the colour unless the playback names one */
 var O_COL={red:'var(--m-red)',blue:'var(--m-blue)',black:'var(--m-black)',purple:'var(--m-purple)'},O_SHP={red:'square',blue:'circle',black:'triangle',purple:'circle'};
-function oSide(code){if(!code||code==='indecisive'||code==='contested')return {col:'var(--m-grey)',shape:'diamond',name:code==='contested'?'Contested':'Indecisive',ui:'var(--muted)'};
+function oSide(code){if(code==='none')return {col:'var(--m-grey)',shape:'diamond',name:'No one (razed or left)',ui:'var(--muted)'};   // a place no side holds (1 Dec 2026, the Punic Wars: Selinus razed, Hercte left)
+  if(!code||code==='indecisive'||code==='contested')return {col:'var(--m-grey)',shape:'diamond',name:code==='contested'?'Contested':'Indecisive',ui:'var(--muted)'};
   var s=SIDES[code]||{},f=String(s.colour||'blue').toLowerCase();return {col:O_COL[f]||O_COL.blue,shape:(OR.shapes&&OR.shapes[code])||O_SHP[f]||'circle',name:s.short||code,ui:f==='red'?'var(--ui-red)':f==='black'?'var(--fg)':f==='purple'?'var(--ui-purple)':'var(--ui-blue)'}}
 function oShapeWords(){var w='',SH={square:'Square',circle:'Circle',triangle:'Triangle'};['square','circle','triangle'].forEach(function(sh){raw.sides.forEach(function(sd){var o=oSide(sd.code);if(o.shape===sh)w+=SH[sh]+': '+o.name+'. '})});return w}   // "Square: British. Circle: American. ..." from the sides (30 Nov 2026)
 function oShape(shape,r,fill,stroke,sw,extra){var a=' fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"'+(extra||'');
@@ -297,6 +302,11 @@ function oShape(shape,r,fill,stroke,sw,extra){var a=' fill="'+fill+'" stroke="'+
   return '<circle r="'+f1(r*1.08)+'"'+a+'/>'}
 function oSwords(r,dy){var a=r*0.56,g=r*0.3,y=dy||0,q=function(x,yy){return f1(x)+' '+f1(yy+y)};   // two crossed swords: blade, guard, grip
   return '<path d="M'+q(-a,-a)+'L'+q(a,a)+'M'+q(a,-a)+'L'+q(-a,a)+'M'+q(a*0.45-g,a*0.45+g)+'L'+q(a*0.45+g,a*0.45-g)+'M'+q(-a*0.45+g,a*0.45+g)+'L'+q(-a*0.45-g,a*0.45-g)+'" stroke="#fff" stroke-width="'+f1(Math.max(1.3,r*0.2))+'" stroke-linecap="round" fill="none"/>'}
+/* a storm (1 Dec 2026, the Punic Wars only; Morgan, 30 Nov 2026: "show a storm icon for approximately where the ships were lost"): a dark
+   cloud with a bolt, in no side's colour, since no side won it; the ship mark beside it is the fleet that was lost */
+function oStorm(r){var k=r/8,c=function(x,y,R){return '<circle cx="'+f1(x*k)+'" cy="'+f1(y*k)+'" r="'+f1(R*k)+'"/>'},cl=c(-4.2,1,4.2)+c(0,-2.2,5.4)+c(4.6,0.6,4.2)+'<rect x="'+f1(-6*k)+'" y="'+f1(0.4*k)+'" width="'+f1(11*k)+'" height="'+f1(4.4*k)+'" rx="'+f1(2*k)+'"/>';
+  return '<g fill="var(--u-halo)" stroke="var(--u-halo)" stroke-width="'+f1(3.6*k)+'">'+cl+'</g><g fill="#4b5563">'+cl+'</g>'+
+    '<path d="M'+f1(0.8*k)+' '+f1(3.2*k)+'L'+f1(-2.4*k)+' '+f1(8.4*k)+'H'+f1(0.2*k)+'L'+f1(-1.4*k)+' '+f1(12.6*k)+'L'+f1(3.6*k)+' '+f1(6.6*k)+'H'+f1(1*k)+'L'+f1(2.6*k)+' '+f1(3.2*k)+'Z" fill="#f2c230" stroke="var(--u-halo)" stroke-width="'+f1(1.1*k)+'" paint-order="stroke" stroke-linejoin="round"/>'}
 function oShip(col){return '<path d="M-7 0H7L4.5 3.6H-4.5ZM-0.6 0V-10H0.6V0ZM0.6 -9.4L6 -2.2H0.6Z" fill="'+col+'" stroke="var(--u-halo)" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"/>'}
 function oMark(c,s){   // a clash's symbol, at the origin, scale s
   var R=c.raw,sd=oSide(R.won_by),r=8*s,h='';
@@ -304,6 +314,7 @@ function oMark(c,s){   // a clash's symbol, at the origin, scale s
     h+='<path d="'+st+'" stroke="var(--u-halo)" stroke-width="4" fill="none"/><path d="'+st+'" stroke="var(--u-ink)" stroke-width="1.5" fill="none"/>';
     h+='<path d="M0 '+f1(-r*1.6)+'L'+f1(r*1.55)+' '+f1(-r*1.05)+'L0 '+f1(-r*0.5)+'Z" fill="'+fs.col+'" stroke="var(--u-halo)" stroke-width="1.6" stroke-linejoin="round"/>';
     h+='<g transform="translate(0 '+f1(r*1.2)+')">'+oShape(fs.shape,r*0.42,fs.col,'var(--u-halo)',1.4)+'</g>'}
+  else if(R.kind==='storm')h+=oStorm(r);
   else{h+=oShape(sd.shape,r,'none','var(--u-halo)',4.5)+oShape(sd.shape,r,sd.col,sd.col,1.2)+oSwords(r,sd.shape==='triangle'?r*0.22:0)}
   if(R.ships)h+='<g transform="translate('+f1(r*1.45)+' '+f1(r*0.95)+')">'+oShip(oSide(R.ships).col)+'</g>';
   if(R.disputed)h+='<text class="odag" x="'+f1(r*1.05)+'" y="'+f1(-r*0.75)+'">†</text>';
@@ -335,7 +346,7 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
     var q=S(p.p);if(q[0]<-40||q[1]<-40||q[0]>z.w+40||q[1]>z.h+40)return;
     var sel=orSel==='P:'+p.id;
     var fk=c&&FL>0?O_FL.sides[c.by]:null;
-    if(c){var sd=oSide(c.by),r=4.6,hol=c.by==='contested',so=fk?1-FL:1;hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="11" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+
+    if(c&&c.by!=='none'){var sd=oSide(c.by),r=4.6,hol=c.by==='contested',so=fk?1-FL:1;hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="11" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+
       (so>0.01?'<g opacity="'+so.toFixed(2)+'">'+oShape(sd.shape,r,'none','var(--u-halo)',3.6)+oShape(sd.shape,r,hol?'var(--u-halo)':sd.col,sd.col,hol?1.8:1)+'</g>':'')+'</g>';
       if(fk)hf+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')"><circle r="2.2" fill="var(--u-ink)"/>'+oFlag(fk,O_FL.scale,FL)+'</g>';
       if(fk){var fs=O_FL.scale;L.keep([q[0]-3,q[1]-22*fs,q[0]+18*fs,q[1]+3]);mv.hits.push({id:'P:'+p.id,r:[q[0]-4,q[1]-23*fs,q[0]+19*fs,q[1]+4]})}}   // a town's flag on a staff, its foot on the town, drawn over the clashes
@@ -370,7 +381,7 @@ function oTown(){return '<circle r="4.4" fill="var(--u-halo)"/><circle r="3" fil
 /* the reveal's bubbles: what happened and when, one beside each clash, set out once a reveal (and again if the view changes), clear of the
    other bubbles, the symbols and the map's own buttons; a thin line runs from the symbol to its bubble. HTML, so the words wrap. */
 function oBubText(c,short){if(c.unit){var tr=c.unit.tr,k=c.unit.k,lk=look(tr);   // a force's callout: its date, its name, one sentence from its waypoint's row
-    return '<div class="obd">'+esc(oDay(B.isoOf(Math.floor(k.t0+1e-6))))+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(k.co)+'</div>')}
+    return '<div class="obd">'+esc(oDayP(B.isoOf(Math.floor(k.t0+1e-6))))+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(k.co)+'</div>')}
   var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by);   // short, on a phone: the date, the name and who won; the pane has the rest
   return '<div class="obd">'+esc(oWhen(e))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed?' †':'')+'.</b>'+(short?'':' '+esc(R.result||''))+'</div>'}
 function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
@@ -406,7 +417,7 @@ function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t))
   if(g){off.hidden=false;off.textContent=g.text}else off.hidden=true}
 /* the side pane of an orientation */
 function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(WM.ymd(WM.dpart(x.from))[0]<=y&&WM.ymd(WM.dpart(x.to))[0]>=y)))hit=x});return hit}
-function oResult(R){var w=oSide(R.won_by);if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
+function oResult(R){var w=oSide(R.won_by);if(R.kind==='storm')return 'Ships lost in a storm';if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
 function oSrc(ids){var sl=WM.srcList(B.sources,(ids||[]).join('; '));return sl?'<ul class="srcs">'+sl+'</ul>':''}
 function oLoc(L){L=L||{};var g=L.precision_m?'good to about '+(L.precision_m>=1000?(L.precision_m/1000)+' km':L.precision_m+' m'):'';
   return (L.confidence?chip(L.confidence)+' ':'')+esc(L.basis||cap(found[L.source]||L.source||'Not recorded'))+(g?' ('+esc(g)+')':'')}
@@ -417,7 +428,7 @@ function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by),h='<but
   if(R.result) h+='<p>'+esc(R.result)+'</p>';
   if(e.text&&e.text!==R.result) h+='<p class="meta">'+esc(e.text)+'</p>';
   if(R.captured) h+='<h3>Captured</h3><p>'+esc(R.captured)+(R.captured_by?' <span class="meta">(by the '+esc(oSide(R.captured_by).name)+')</span>':'')+'</p>';
-  if(R.ships) h+='<p class="meta">Ships of the '+esc(oSide(R.ships).name)+' side fought here.</p>';
+  if(R.ships) h+='<p class="meta">'+(R.kind==='storm'?'Ships of the '+esc(oSide(R.ships).name)+' side were lost here, at about the place the sources name.':'Ships of the '+esc(oSide(R.ships).name)+' side fought here.')+'</p>';
   if(R.disputed){var o=R.other||{};h+='<div class="state inferred"><b>† The sources disagree</b>This map shows the reading the sources settle on (SR-19). The other reading is kept on record.</div>';
     h+='<h3>The reading shown</h3><p><b>'+esc(oResult(R))+'</b></p>'+oSrc(R.sources);
     h+='<h3>The other reading</h3><p>'+(o.won_by?'<b>'+esc(oResult({kind:R.kind,won_by:o.won_by}))+'.</b> ':'')+esc(o.text||'')+'</p>'+oSrc(o.sources)}
@@ -427,8 +438,8 @@ function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by),h='<but
   var ll=R.at;h+='<p style="margin-top:10px"><a href="https://www.openstreetmap.org/?mlat='+ll[1]+'&mlon='+ll[0]+'#map=12/'+ll[1]+'/'+ll[0]+'" target="_blank" rel="noopener">Open this spot on OpenStreetMap</a></p>';
   return h}
 function oPlaceHtml(p){var R=p.raw,c=oHeld(p,t),h='<button class="back" id="back">&larr; All events</button><div class="eyebrow">'+esc(cap(R.kind||'place'))+'</div><h2>'+esc(R.name)+'</h2>';
-  h+=c?'<div class="ores">'+oPlaceIcon(c.by)+'<b style="color:'+oSide(c.by).ui+'">'+esc(c.by==='contested'?'Contested':'Held by the '+oSide(c.by).name)+'</b> <span class="meta">from '+esc(oDay(c.raw.from))+'</span></div>':'<p class="meta">Not yet on the map at this date.</p>';
-  h+='<h3>Who held it</h3><ul class="evl">';p.ctl.forEach(function(x){var X=x.raw;h+='<li><button data-ort="'+x.t+'"><span class="tm">'+esc(oDay(X.from))+'</span><span>'+oPlaceIcon(x.by)+' '+esc(x.by==='contested'?'Contested':oSide(x.by).name)+(X.basis?': '+esc(X.basis):'')+' '+chip(X.confidence)+'</span></button></li>'});h+='</ul>';
+  h+=c?'<div class="ores">'+oPlaceIcon(c.by)+'<b style="color:'+oSide(c.by).ui+'">'+esc(c.by==='contested'?'Contested':c.by==='none'?'Held by no one (razed or left)':'Held by the '+oSide(c.by).name)+'</b> <span class="meta">from '+esc(oDayP(c.raw.from))+'</span></div>':'<p class="meta">Not yet on the map at this date.</p>';
+  h+='<h3>Who held it</h3><ul class="evl">';p.ctl.forEach(function(x){var X=x.raw;h+='<li><button data-ort="'+x.t+'"><span class="tm">'+esc(oDayP(X.from))+'</span><span>'+oPlaceIcon(x.by)+' '+esc(x.by==='contested'?'Contested':oSide(x.by).name)+(X.basis?': '+esc(X.basis):'')+' '+chip(X.confidence)+'</span></button></li>'});h+='</ul>';
   var srcs=[];p.ctl.forEach(function(x){(x.raw.sources||[]).forEach(function(s){if(srcs.indexOf(s)<0)srcs.push(s)})});(R.sources||[]).forEach(function(s){if(srcs.indexOf(s)<0)srcs.push(s)});
   h+='<h3>How sure</h3><dl><dt>Place</dt><dd>'+oLoc(R.location)+'</dd></dl>';if(R.notes)h+='<h3>Notes</h3><p>'+esc(R.notes)+'</p>';
   var s=oSrc(srcs);if(s)h+='<h3>Sources</h3>'+s;return h}
@@ -439,16 +450,16 @@ function oHoldings(v){var by={},h='';OPL.forEach(function(p){var c=oHeld(p,v);if
 function oHaltHtml(){var p=O_PH.filter(function(x){return Math.abs(x.t1-oHalt)<1e-6})[0]||(O_RV&&Math.abs(O_RV.t1-oHalt)<1e-6?{t0:T0,t1:O_RV.t1,title:O_RV.title}:null)||{t0:T0,t1:oHalt},y0=oYM(p.t0)[0],y1=oYM(p.t1)[0],h='<div class="eyebrow">A stop: '+(y0===y1?WM.yr(y0):WM.yr(y0)+' to '+WM.yr(y1))+'</div><h2>'+esc(p.title||('Where things stood at the end of '+WM.yr(y1)))+'</h2>';
   for(var y=y0;y<=y1;y++){var x=oSumOf('year',String(y));h+='<h3>'+WM.yr(y)+(x?': '+esc(x.title.replace(new RegExp('^'+WM.yr(y)+':\\s*'),'')):'')+'</h3>'+(x?'<p>'+esc(x.text)+'</p>':'<p class="meta">No summary written for this year yet.</p>')}
   O_GAPS.forEach(function(g){if(g.t1>=p.t0&&g.t0<=p.t1)h+='<div class="state unplaced"><b>A gap in the list</b>'+esc(g.text)+'</div>'});
-  var hd=oHoldings(p.t1);if(hd)h+='<h3>Who held what on '+esc(oDay(B.isoOf(p.t1)))+'</h3>'+hd;
+  var hd=oHoldings(p.t1);if(hd)h+='<h3>Who held what on '+esc(oDayP(B.isoOf(p.t1)))+'</h3>'+hd;
   return h+'<p style="margin-top:12px"><button class="lnk" id="sumgo">&#9654; Continue</button></p><p class="meta">From here the map runs month by month.</p>'}
-function oEndHtml(){var y0=oYM(T0)[0],y1=oYM(T1)[0],codes=[],has={},x=oSumOf('end'),h='<div class="eyebrow">The end of this orientation</div><h2>'+esc(x?x.title:'Where things stood on '+oDay(B.isoOf(T1)))+'</h2>';
+function oEndHtml(){var y0=oYM(T0)[0],y1=oYM(T1)[0],codes=[],has={},x=oSumOf('end'),h='<div class="eyebrow">The end of this orientation</div><h2>'+esc(x?x.title:'Where things stood on '+oDayP(B.isoOf(T1)))+'</h2>';
   if(x) h+='<p class="phase">'+esc(x.text)+'</p>'+oBridge(x)+oSrc(x.sources);
-  OC.forEach(function(c){if(c.t<=T1+1e-6){var k=c.raw.won_by||'indecisive';if(!has[k]){has[k]=1;codes.push(k)}}});
+  OC.forEach(function(c){if(c.t<=T1+1e-6&&c.raw.kind!=='storm'){var k=c.raw.won_by||'indecisive';if(!has[k]){has[k]=1;codes.push(k)}}});
   codes.sort(function(a,b){return (a==='indecisive')-(b==='indecisive')});
   if(codes.length){h+='<h3>Wins, year by year</h3><table class="otab"><tr><th></th>'+codes.map(function(k){return '<th>'+oPlaceIcon(k)+' '+esc(k==='indecisive'?'Indecisive':oSide(k).name)+'</th>'}).join('')+'</tr>';
-    for(var y=y0;y<=y1;y++){var row='<tr><th>'+WM.yr(y)+'</th>';codes.forEach(function(k){var n=OC.filter(function(c){return c.t<=T1+1e-6&&oYM(c.t)[0]===y&&(c.raw.won_by||'indecisive')===k}).length;row+='<td>'+(n||'')+'</td>'});h+=row+'</tr>'}
+    for(var y=y0;y<=y1;y++){var row='<tr><th>'+WM.yr(y)+'</th>';codes.forEach(function(k){var n=OC.filter(function(c){return c.t<=T1+1e-6&&c.raw.kind!=='storm'&&oYM(c.t)[0]===y&&(c.raw.won_by||'indecisive')===k}).length;row+='<td>'+(n||'')+'</td>'});h+=row+'</tr>'}
     h+='</table><p class="meta">Clashes and captures in this list, by the side that won. A capture with no fight counts for the side that took the place.</p>'}
-  var hd=oHoldings(T1);if(hd)h+='<h3>Who held what on '+esc(oDay(B.isoOf(T1)))+'</h3>'+hd;
+  var hd=oHoldings(T1);if(hd)h+='<h3>Who held what on '+esc(oDayP(B.isoOf(T1)))+'</h3>'+hd;
   return h}
 function oBridge(x){return x&&x.bridge?'<div class="bridge"><b>What came next.</b> '+esc(x.bridge)+'</div>':''}   // the last paragraph of a closing summary, leading on to Next (27 Nov 2026)
 function oriPanel(){
@@ -459,7 +470,7 @@ function oriPanel(){
   if(landing){h+='<div class="eyebrow">'+esc(B.opening.label||'')+'</div><p class="phase">'+esc(B.opening.text||'')+'</p><p class="meta start">Press play to begin. '+(O_RV?'Each year to '+WM.yr(oYM(O_RV.t1)[0])+' comes onto the map at once, with a note on each event; '+(O_RV.stop?'then the map stops for a recap and runs month by month.':'then the map runs month by month.'):O_PH.length?'The first years play event by event, then the map stops for a recap and runs month by month.':LEGS.length?'It plays in '+LEGS.length+' legs, a day at a time; each leg ends with a short stop and a note on each force and clash, then goes on by itself.':'The clashes come onto the map month by month.')+'</p>'}
   else if(t>=T1-1e-6) h+=oEndHtml();
   else if(LEGS.length&&oLeg(t)){var lg=oLeg(t),lr=lg.raw,les=B.events.filter(function(e){return e.t>=lg.t0-1e-6&&e.t<=lg.t1+1e-6});   // a leg of a campaign: its summary and its events
-    h+='<div class="eyebrow">Leg '+(lg.i+1)+' of '+LEGS.length+' &middot; '+esc(oSpan(lr.from,lr.to))+'</div><h2>'+esc(lr.title)+'</h2><p class="phase">'+esc(lr.text)+'</p>'+oSrc(lr.sources);
+    h+='<div class="eyebrow">Leg '+(lg.i+1)+' of '+LEGS.length+' &middot; '+esc(B.cal.precision==='year'?oYears(lr.from,lr.to):oSpan(lr.from,lr.to))+'</div><h2>'+esc(lr.title)+'</h2><p class="phase">'+esc(lr.text)+'</p>'+oSrc(lr.sources);
     h+='<h3>In this leg</h3>'+(les.length?'<ul class="evl">'+les.map(function(e){return oEvItem(e,ev&&ev.id===e.id)}).join('')+'</ul>':'<p class="meta">No events in this leg.</p>')}
   else{var ys=oSumOf('year',String(ym[0]));
     h+='<div class="eyebrow">'+WM.yr(ym[0])+'</div>'+(ys?'<h2>'+esc(ys.title)+'</h2><p class="phase">'+esc(ys.text)+'</p>':'<p class="meta">No summary written for this year yet.</p>');
@@ -478,8 +489,8 @@ function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[
 function oPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
   if(c){orSel='C:'+c.id;sel=null;info=false;panelKey='';oFrame(c)}mv.kick()}
 /* the key to the symbols, folded away on a phone */
-function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=false,rows='';
-  OC.forEach(function(c){var R=c.raw;if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
+function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=false,storm=false,rows='';
+  OC.forEach(function(c){var R=c.raw;if(R.kind==='storm'){storm=true;return}if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
   OPL.forEach(function(p){p.ctl.forEach(function(h){if(h.by==='contested')cont=true;else used[h.by]=1})});
   var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'};
   raw.sides.forEach(function(sd){if(!used[sd.code])return;var o=oSide(sd.code);rows+=sv(oShape(o.shape,6.5,o.col,o.col,1)+oSwords(6.5,o.shape==='triangle'?1.4:0))+'<span>'+esc(o.name)+'</span>'});   // no "(circle)": the symbol says it (Morgan, 29 Nov 2026)
@@ -488,6 +499,7 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
   // ships and the dagger stay on the map but out of the key; the side pane explains the dagger (Morgan, 26 Nov 2026)
   // the small "who holds a place" marks and the held-town flags stay on the map but out of the key (Morgan, 29 Nov 2026)
   if(cont) rows+=sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6))+'<span>Contested place</span>';
+  if(storm) rows+=sv(oStorm(6.5),'-10 -8 20 22')+'<span>Ships lost in a storm</span>';
 
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
 function setOKey(v){okeyOn=v;tick('cKey',v);var k=$('orkey');if(k){k.classList.toggle('shut',!v);var b=$('okb');if(b)b.setAttribute('aria-expanded',v?'true':'false')}}
@@ -1932,7 +1944,8 @@ function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v;
 
   if(ORI&&oHalt!=null&&Math.abs(v-oHalt)>1e-6){oHalt=null;$('cont').hidden=true;panelKey=''}   // an orientation's stop ends once time moves on
   if(ORI&&O_RV&&t<O_RV.t1-1e-6)O_RV.halted=false;   // back before the recap: it comes again
-  if(ORI&&!landing&&((O_MV.length&&oInMove(t))||(LEGS.length&&oLeg(t)))){$('clock').textContent=oDay(B.isoOf(Math.floor(t+1e-6)));$('clockdate').textContent='';WM.paintDayNumber(0)}   // day by day: the date (27 Nov 2026)
+  if(ORI&&!landing&&B.cal.precision==='year'){$('clock').textContent=WM.yr(oYM(t)[0]);$('clockdate').textContent='';WM.paintDayNumber(0)}   // a playback dated only by years (1 Dec 2026, the Punic Wars): the year alone, never a day the sources do not give (SR-44)
+  else if(ORI&&!landing&&((O_MV.length&&oInMove(t))||(LEGS.length&&oLeg(t)))){$('clock').textContent=oDay(B.isoOf(Math.floor(t+1e-6)));$('clockdate').textContent='';WM.paintDayNumber(0)}   // day by day: the date (27 Nov 2026)
   else if(ORI&&oInRev(t)&&!landing&&!oYearMoves(oYM(t)[0])){$('clock').textContent=WM.yr(oYM(t)[0]);$('clockdate').textContent='';WM.paintDayNumber(0)}   // the year reveal: the year alone
   else if(ORI){var ym=oYM(t);$('clock').textContent=WM.MONTHS[ym[1]-1]+' '+WM.yr(ym[0]);$('clockdate').textContent=(clk&&clk.playing&&t<T1-1e-6)?'':oDay(B.isoOf(stamp(t)));WM.paintDayNumber(0)}   // an orientation: the month, and the day once stopped
   else if(byDay){var n=stamp(t),d=B.dateOf(n),night=Math.abs(t-Math.round(t))<0.02;

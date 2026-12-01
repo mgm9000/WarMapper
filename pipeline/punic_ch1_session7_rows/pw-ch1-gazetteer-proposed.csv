@@ -1,0 +1,19 @@
+place_id,ancient,modern_name,pleiades_id,lat,lon,precision_m,ident_status,source_ids,notes
+PN-HIPPANA,Hippana,"Monte dei Cavalli, Prizzi",462247,37.70185,13.43578,1000,probable,S186,Diodorus 23.9.5's Sittana is probably the same place (Lazenby p. 76)
+PN-MYTISTRATUS,Mytistratus (Mytistraton),Monte Castellazzo di Marianopoli,462381,37.60426,13.93402,1000,probable,S186,Coins inscribed MYTI found near Marianopoli (Lazenby p. 75)
+PN-HENNA,Henna (Enna),Enna,462236,37.5672,14.28015,1000,certain,S186,
+PN-CEPHALOEDIUM,Cephaloedium (Kephaloidion),Cefalu,462154,38.03814,14.02557,1000,certain,S186,
+PN-SOLUS,Solus (Solous),"Solanto, Santa Flavia",462497,38.0825,13.52745,1000,certain,S186,The later town Soluntum (Solunto) is Pleiades 462498
+PN-SELINUS,Selinus,Selinunte (ruins),462489,37.58828,12.82489,1000,certain,S186,
+PN-OLBIA,Olbia,"Olbia, Sardinia",471987,40.923,9.50043,1000,certain,S186,
+PN-CARALIS,Caralis,Cagliari,471899,39.214886,9.109522,1000,certain,S186,A waypoint only (the sea route round southern Sardinia)
+PN-COSSYRA,Cossyra,Pantelleria (the harbour town),462167,36.83146,11.94504,1000,certain,S186,
+PN-MELITA,Melita,Malta,462311,35.88781,14.43845,10000,certain,S186,Pleiades gives a rough point for the island
+PN-PALINURUS-PR,Palinurus Promontorium,Capo Palinuro,452399,40.03048,15.27285,1000,certain,S186,
+PN-GELA,Gela,Gela,462214,37.06309,14.25847,1000,certain,S186,
+PN-ECHETLA,Echetla,Echetla (Grammichele?),465884,37.23276,14.62406,1000,probable,S186,
+PN-HADRANUM,Hadranum (Adranon),Adrano,462074,37.66197,14.83337,1000,certain,S186,
+PN-CENTURIPA,Centuripa,Centuripe,462153,37.62407,14.74002,1000,certain,S186,
+PN-VATICANUM-PR,the Italian headland (Vaticanum Pr.?),Capo Vaticano,452467,38.61937,15.82819,1000,disputed,S186,"PWH-22: Lazenby p. 67, ""perhaps"""
+PN-HALYCUS,Halycus,Platani (river),462229,37.50186,13.54158,1000,certain,S186,River; Carthalo rests his fleet at its mouth (Diodorus 24.1.8)
+PN-MACELLA (update),Macella,near Camporeale,465948,37.9,13.1,8000,unknown -> disputed,S186; S214; S218,PWH-38: the index has no point now

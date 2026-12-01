@@ -1,2 +1,6 @@
 campaign_id,war_id,name,start_date,end_date,wikidata_qid,notes
 PUN1,PUN,The First Punic War,-0263-01-01,-0240-12-31,,264 to 241 BCE (astronomical years -0263 to -0240). Session 6 loads its three sea battles; the chapter's orientation playbacks come with Session 7.
+PUN1-A,PUN,"First Punic War, 1a: Sicily, 264 to 260 BCE (the orientation)",-0263-01-01,-0259-06-15,,Part of PUN1 (the First Punic War). One campaign per section so that a section's events stay in its own playback (Session 7).
+PUN1-C,PUN,"First Punic War, 1c: the fleets, 260 to 256 BCE",-0259-06-15,-0255-07-01,,Part of PUN1 (the First Punic War). One campaign per section so that a section's events stay in its own playback (Session 7).
+PUN1-E,PUN,"First Punic War, 1e: Africa and Sicily, 256 to 250 BCE",-0255-07-01,-0249-07-15,,Part of PUN1 (the First Punic War). One campaign per section so that a section's events stay in its own playback (Session 7).
+PUN1-F,PUN,"First Punic War, 1f: Lilybaeum and the last years, 250 to 241 BCE",-0249-07-01,-0240-12-31,,Part of PUN1 (the First Punic War). One campaign per section so that a section's events stay in its own playback (Session 7).

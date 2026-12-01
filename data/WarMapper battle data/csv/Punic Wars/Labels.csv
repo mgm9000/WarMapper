@@ -23,3 +23,106 @@ aegates,Eryx,Erice,38.03652,12.58361,,0,town,current,,,PN-ERYX
 aegates,Lilybaeum,Marsala,37.80273,12.42966,,0,town,recon,,aegates-241,PN-LILYBAEUM
 aegates,Lilybaeum,Marsala,37.80273,12.42966,,0,town,current,,,PN-LILYBAEUM
 aegates,rams found on the sea floor,,38.078,12.27,,1,area,recon,yes,aegates-241,
+pw1-sicily,Carthago,,36.85306,10.32306,,0,town,recon,,med-ancient,PN-CARTHAGO
+pw1-sicily,Utica,,37.05588,10.06001,,0,town,recon,,med-ancient,PN-UTICA
+pw1-sicily,Hadrumetum,,35.82587,10.63878,,0,town,recon,,med-ancient,PN-HADRUMETUM
+pw1-sicily,Clupea,,36.83851,11.11579,,1,town,recon,,med-ancient,PN-ASPIS
+pw1-sicily,Tunes,,36.79923,10.17165,,1,town,recon,,med-ancient,PN-TUNES
+pw1-sicily,Zama,,36.11165,9.28599,,1,town,recon,,med-ancient,PN-ZAMA
+pw1-sicily,Naraggara,,36.22344,8.35608,,1,town,recon,,med-ancient,PN-NARAGGARA
+pw1-sicily,Nepheris,,36.61511,10.38307,,1,town,recon,,med-ancient,PN-NEPHERIS
+pw1-sicily,Castra Cornelia,,37.06269,10.11853,,1,place,recon,yes,med-ancient,PN-CASTRA-CORNELIA
+pw1-sicily,Hermaeum Promontorium,,37.08362,11.04166,,0,place,recon,,med-ancient,PN-HERMAEUM
+pw1-sicily,Meninx,,33.78283,10.88569,,1,place,recon,,med-ancient,PN-MENINX
+pw1-sicily,Messana,,38.19225,15.55663,,0,town,recon,,med-ancient,PN-MESSANA
+pw1-sicily,Mylae,,38.21937,15.24038,,1,town,recon,,med-ancient,PN-MYLAE
+pw1-sicily,Tyndaris,,38.14272,15.04456,,1,town,recon,,med-ancient,PN-TYNDARIS
+pw1-sicily,Agrigentum,,37.29059,13.58548,,0,town,recon,,med-ancient,PN-AGRIGENTUM
+pw1-sicily,Ecnomus,,37.10587,13.90747,,1,place,recon,,med-ancient,PN-ECNOMUS
+pw1-sicily,Heraclea Minoa,,37.39476,13.2803,,1,town,recon,,med-ancient,PN-HERACLEA-MINOA
+pw1-sicily,Panormus,,38.11123,13.35244,,0,town,recon,,med-ancient,PN-PANORMUS
+pw1-sicily,Hercte,,38.16611,13.3538,,1,hill,recon,,med-ancient,PN-HERCTE
+pw1-sicily,Lilybaeum,,37.80273,12.42966,,0,town,recon,,med-ancient,PN-LILYBAEUM
+pw1-sicily,Drepana,,38.01713,12.51782,,1,town,recon,,med-ancient,PN-DREPANA
+pw1-sicily,Eryx,,38.03652,12.58361,,1,town,recon,,med-ancient,PN-ERYX
+pw1-sicily,Aegusa,,37.93108,12.32861,,1,place,recon,,med-ancient,PN-AEGUSA
+pw1-sicily,Hiera,,37.9695,12.05864,,1,place,recon,,med-ancient,PN-HIERA
+pw1-sicily,Phorbantia,,37.9872,12.33907,,1,place,recon,,med-ancient,PN-PHORBANTIA
+pw1-sicily,Syracusae,,37.07008,15.28334,,0,town,recon,,med-ancient,PN-SYRACUSAE
+pw1-sicily,Camarina,,36.87188,14.44832,,1,town,recon,,med-ancient,PN-CAMARINA
+pw1-sicily,Pachynum Promontorium,,36.67065,15.13053,,1,place,recon,,med-ancient,PN-PACHYNUM
+pw1-sicily,Lipara,,38.4674,14.95396,,1,town,recon,,med-ancient,PN-LIPARA
+pw1-sicily,Sulci,,39.07149,8.45147,,1,town,recon,,med-ancient,PN-SULCI
+pw1-sicily,Aleria,,42.1028,9.5104,,1,town,recon,,med-ancient,PN-ALALIA
+pw1-sicily,Roma,,41.88987,12.49169,,0,town,recon,,med-ancient,PN-ROMA
+pw1-sicily,Capua,,41.08609,14.25021,,0,town,recon,,med-ancient,PN-CAPUA
+pw1-sicily,Casilinum,,41.10346,14.21708,,1,town,recon,,med-ancient,PN-CASILINUM
+pw1-sicily,Tarentum,,40.47379,17.23304,,0,town,recon,,med-ancient,PN-TARENTUM
+pw1-sicily,Brundisium,,40.63866,17.94291,,1,town,recon,,med-ancient,PN-BRUNDISIUM
+pw1-sicily,Beneventum,,41.13044,14.78116,,1,town,recon,,med-ancient,PN-BENEVENTUM
+pw1-sicily,Venusia,,40.9689,15.82727,,1,town,recon,,med-ancient,PN-VENUSIA
+pw1-sicily,Cannae,,41.29668,16.15183,,0,town,recon,,med-ancient,PN-CANNAE
+pw1-sicily,Ariminum,,44.05896,12.56319,,0,town,recon,,med-ancient,PN-ARIMINUM
+pw1-sicily,Placentia,,45.05259,9.69766,,0,town,recon,,med-ancient,PN-PLACENTIA
+pw1-sicily,Cremona,,45.13364,10.02615,,1,town,recon,,med-ancient,PN-CREMONA
+pw1-sicily,Mutina,,44.64706,10.92522,,1,town,recon,,med-ancient,PN-MUTINA
+pw1-sicily,Bononia,,44.49457,11.34555,,1,town,recon,,med-ancient,PN-BONONIA
+pw1-sicily,Parma,,44.80151,10.32797,,1,town,recon,,med-ancient,PN-PARMA
+pw1-sicily,Aquileia,,45.76963,13.37095,,1,town,recon,,med-ancient,PN-AQUILEIA
+pw1-sicily,Luna,,44.06399,10.01679,,1,town,recon,,med-ancient,PN-LUNA
+pw1-sicily,Pisaurum,,43.91208,12.91577,,1,town,recon,,med-ancient,PN-PISAURUM
+pw1-sicily,Spoletium,,42.7453,12.73839,,1,town,recon,,med-ancient,PN-SPOLETIUM
+pw1-sicily,Neapolis,,40.84,14.25287,,1,town,recon,,med-ancient,PN-NEAPOLIS
+pw1-sicily,Rhegium,,38.10928,15.64393,,1,town,recon,,med-ancient,PN-RHEGIUM
+pw1-sicily,Carthago Nova,,37.60279,-0.98795,,0,town,recon,,med-ancient,PN-CARTHAGO-NOVA
+pw1-sicily,Saguntum,,39.67813,-0.27725,,0,town,recon,,med-ancient,PN-SAGUNTUM
+pw1-sicily,Gades,,36.52928,-6.29312,,0,town,recon,,med-ancient,PN-GADES
+pw1-sicily,Dertosa,,40.811,0.52095,,1,town,recon,,med-ancient,PN-DERTOSA
+pw1-sicily,Tarraco,,41.11689,1.25834,,0,town,recon,,med-ancient,PN-TARRACO
+pw1-sicily,Emporiae,,42.13342,3.11455,,1,town,recon,,med-ancient,PN-EMPORIAE
+pw1-sicily,Narbo,,43.18362,3.0042,,1,town,recon,,med-ancient,PN-NARBO
+pw1-sicily,Massilia,,43.29685,5.3825,,0,town,recon,,med-ancient,PN-MASSALIA
+pw1-sicily,Italica,,37.44186,-6.04391,,1,town,recon,,med-ancient,PN-ITALICA
+pw1-sicily,Ilipa,,37.51821,-5.97825,,1,town,recon,,med-ancient,PN-ILIPA
+pw1-sicily,Baecula,,38.09587,-3.77489,,1,town,recon,,med-ancient,PN-BAECULA
+pw1-sicily,Castulo,,38.03647,-3.62398,,1,town,recon,,med-ancient,PN-CASTULO
+pw1-sicily,Corduba,,37.88468,-4.77917,,1,town,recon,,med-ancient,PN-CORDUBA
+pw1-sicily,Carteia,,36.18519,-5.40939,,1,town,recon,,med-ancient,PN-CARTEIA
+pw1-sicily,Padus,,45.00853,9.68595,-40,0,water,recon,,med-ancient,PN-PADUS
+pw1-sicily,Trebia,,44.75543,9.41483,-29,0,water,recon,,med-ancient,PN-TREBIA
+pw1-sicily,Ticinus,,45.87344,8.79887,61,0,water,recon,,med-ancient,PN-TICINUS
+pw1-sicily,Rhodanus,,45.12852,6.33553,0,0,water,recon,,med-ancient,PN-RHODANUS
+pw1-sicily,Druentia,,44.16514,5.86143,-13,0,water,recon,,med-ancient,PN-DRUENTIA
+pw1-sicily,Isara,,45.35347,5.98897,63,0,water,recon,,med-ancient,PN-ISARA
+pw1-sicily,Iberus,,41.96085,-1.51575,1,0,water,recon,,med-ancient,PN-IBERUS
+pw1-sicily,Baetis,,37.79012,-4.49714,-27,0,water,recon,,med-ancient,PN-BAETIS
+pw1-sicily,Tagus,,39.90371,-5.107,-53,0,water,recon,,med-ancient,PN-TAGUS
+pw1-sicily,Bagradas,,36.85088,9.64198,0,0,water,recon,,med-ancient,PN-BAGRADAS
+pw1-sicily,Aufidus,,41.07392,15.68667,-8,0,water,recon,,med-ancient,PN-AUFIDUS
+pw1-sicily,Metaurus,,43.69448,12.6855,59,0,water,recon,,med-ancient,PN-METAURUS
+pw1-sicily,Tiberis,,42.7082,12.36928,38,0,water,recon,,med-ancient,PN-TIBERIS
+pw1-sicily,Arnus,,43.68462,10.76176,-21,0,water,recon,,med-ancient,PN-ARNUS
+pw1-sicily,Volturnus,,41.28856,14.20368,-10,0,water,recon,,med-ancient,PN-VOLTURNUS
+pw1-sicily,Liris,,41.5579,13.64653,30,0,water,recon,,med-ancient,PN-LIRIS
+pw1-sicily,Lacus Trasumennus,,43.14119,12.11417,0,1,water,recon,,med-ancient,PN-TRASIMENUS
+pw1-sicily,Lacus Fucinus,,41.99,13.56,0,1,water,recon,,med-ancient,PN-FUCINUS
+pw1-sicily,Africa,,36.1,9.9,,0,area,recon,yes,med-ancient,PN-R-AFRICA
+pw1-sicily,Numidia,,36.46861,6.60429,,0,area,recon,yes,med-ancient,PN-R-NUMIDIA
+pw1-sicily,Sicilia,,37.55,14.2,,0,area,recon,yes,med-ancient,PN-R-SICILIA
+pw1-sicily,Sardinia,,40.1,9,,0,area,recon,yes,med-ancient,PN-R-SARDINIA
+pw1-sicily,Corsica,,42.15,9.1,,0,area,recon,yes,med-ancient,PN-R-CORSICA
+pw1-sicily,Hispania,,39.6,-3.6,,0,area,recon,yes,med-ancient,PN-R-HISPANIA
+pw1-sicily,Gallia,,44.7,3.3,,0,area,recon,yes,med-ancient,PN-R-GALLIA
+pw1-sicily,Gallia Cisalpina,,45.35,10.2,,0,area,recon,yes,med-ancient,PN-R-GALLIA-CIS
+pw1-sicily,Etruria,,42.67344,11.53378,,0,area,recon,yes,med-ancient,PN-R-ETRURIA
+pw1-sicily,Latium,,41.7,13.1,,0,area,recon,yes,med-ancient,PN-R-LATIUM
+pw1-sicily,Campania,,40.95,14.6,,0,area,recon,yes,med-ancient,PN-R-CAMPANIA
+pw1-sicily,Samnium,,41.58341,14.6204,,0,area,recon,yes,med-ancient,PN-R-SAMNIUM
+pw1-sicily,Apulia,,41.11972,16.17359,,0,area,recon,yes,med-ancient,PN-R-APULIA
+pw1-sicily,Bruttium,,38.96005,16.38392,,0,area,recon,yes,med-ancient,PN-R-BRUTTIUM
+pw1-sicily,Mare Tyrrhenum,,39.9,12.2,,0,area,recon,yes,med-ancient,PN-S-TYRRHENUM
+pw1-sicily,Mare Hadriaticum,,43.2,14.7,,0,area,recon,yes,med-ancient,PN-S-HADRIATICUM
+pw1-sicily,Mare Ionium,,37.9,18.6,,0,area,recon,yes,med-ancient,PN-S-IONIUM
+pw1-sicily,Mare Africum,,36.7,12.9,,0,area,recon,yes,med-ancient,PN-S-AFRICUM
+pw1-sicily,Mare Ibericum,,39.9,2,,0,area,recon,yes,med-ancient,PN-S-IBERICUM
+pw1-sicily,Mare Sardoum,,39.6,6.5,,0,area,recon,yes,med-ancient,PN-S-SARDOUM

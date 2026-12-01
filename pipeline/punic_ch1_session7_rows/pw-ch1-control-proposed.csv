@@ -1,0 +1,42 @@
+control_id,section,place,place_id,lat,lon,held_by,change,from,show,date_precision,method,confidence,dagger,sources,source_ids
+PWP-00a,1a,Carthage,PN-CARTHAGO,36.85306,10.32306,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,S196; S214,S196; S214
+PWP-00b,1a,Lilybaeum,PN-LILYBAEUM,37.80273,12.42966,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,S215 (23.1.2: Hanno gathers his forces at Lilybaeum); S214 p. 47,S215; S214
+PWP-00c,1a,Panormus,PN-PANORMUS,38.11123,13.35244,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,"S196 (1.21.6, 1.24.3); S214 p. 66",S196; S214
+PWP-00d,1a,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,"S215 (23.1.2: the citizens join Carthage, Hanno fortifies the citadel); S214 p. 47",S215; S214
+PWP-00e,1a,Lipara,PN-LIPARA,38.4674,14.95396,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,"S214 p. 66 (a Carthaginian base by 264, Diod 22.13.7)",S214
+PWP-00f,1a,Heraclea Minoa,PN-HERACLEA-MINOA,37.39476,13.2803,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,S196 (1.18.8); S214 p. 58,S196; S214
+PWP-00g,1a,Thermae,PN-THERMAE,37.9852,13.69625,Carthaginian,opening state,-0263-01-01,-0263-01-01,year,stated,medium,,S196 (1.39.13: taken from Carthage in 252); S214 p. 119,S196; S214
+PWP-00h,1a,Syracuse,PN-SYRACUSAE,37.07008,15.28334,Syracusan (Hiero),opening state,-0263-01-01,-0263-01-01,year,stated,medium,,"S196 (1.11.7: Hiero, allied with Carthage)",S196
+PWP-01,1a,Messana,PN-MESSANA,38.19225,15.55663,Mamertines (Roman protection),from Carthaginian garrison,-0263-01-01,-0263-04-01,year,stated,medium,,S196 (1.11.4-5); S214 p. 43,S196; S214
+PWP-02,1a,Syracuse,PN-SYRACUSAE,37.07008,15.28334,Roman ally (Hiero),"from Syracusan, allied to Carthage",-0262-01-01,-0262-07-01,year,stated,medium,indemnity,S196 (1.16.4-10); S215 (23.4.1); S214 p. 53,S196; S215; S214
+PWP-03,1a,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,Roman,from Carthaginian,-0261-11-01,-0260-01-20,year,stated,medium,262 or 261,S196 (1.19.12-15); S215 (23.9.1); S214 p. 60; S199 p. 392,S196; S215; S214; S199
+PWP-04,1c,Macella,PN-MACELLA,37.9,13.1,Roman,from Carthaginian,-0259-01-01,-0259-08-01,year,stated,low,site,S196 (1.24.2); S214 p. 72; S186 (465948),S196; S214; S186
+PWP-05,1c,Drepana,PN-DREPANA,38.01713,12.51782,Carthaginian (fortified),new base,-0259-01-01,-0258-10-01,year,stated,medium,260 or 259,S215 (23.9.4); S214 p. 75,S215; S214
+PWC-07,1c,Aleria,PN-ALALIA,42.1028,9.5104,Roman,from Carthaginian,-0258-01-01,-0258-05-15,year,stated,medium,,"S216 (Zonaras 8.11); S214 p. 74 (Scipio's epitaph, CIL I2.8-9); S201 p. 154",S216; S214; S201
+PWP-06a,1c,Camarina,PN-CAMARINA,36.87188,14.44832,Carthaginian,from Roman side,-0258-01-01,-0258-08-01,year,stated,medium,,S215 (23.9.4); S201 p. 154; S214 p. 75,S215; S201; S214
+PWP-06b,1c,Enna,PN-HENNA,37.5672,14.28015,Carthaginian,from Roman side,-0258-01-01,-0258-08-01,year,stated,medium,,S215 (23.9.4); S201 p. 154; S214 p. 75,S215; S201; S214
+PWP-07,1c,Hippana,PN-HIPPANA,37.70185,13.43578,Roman,from Carthaginian,-0257-01-01,-0257-05-01,year,stated,medium,,S196 (1.24.10); S215 (23.9.5); S214 pp. 75-76,S196; S215; S214
+PWP-08,1c,Mytistratus,PN-MYTISTRATUS,37.60426,13.93402,Roman (razed),from Carthaginian,-0257-01-01,-0257-06-15,year,stated,medium,,S196 (1.24.11); S215 (23.9.4); S216 (Zonaras 8.11); S214 p. 75,S196; S215; S216; S214
+PWP-09a,1c,Camarina,PN-CAMARINA,36.87188,14.44832,Roman,from Carthaginian,-0257-01-01,-0257-08-01,year,stated,medium,,S196 (1.24.12); S201 p. 154; S214 pp. 75-76,S196; S201; S214
+PWP-09b,1c,Enna,PN-HENNA,37.5672,14.28015,Roman,from Carthaginian,-0257-01-01,-0257-08-01,year,stated,medium,,S196 (1.24.12); S201 p. 154; S214 pp. 75-76,S196; S201; S214
+PWP-10,1e,Aspis,PN-ASPIS,36.83851,11.11579,Roman,from Carthaginian,-0255-01-01,-0255-08-10,year,stated,medium,,S196 (1.29.3-5); S214 p. 98; S199 p. 84,S196; S214; S199
+PWP-11,1e,Tunes,PN-TUNES,36.79923,10.17165,Roman,from Carthaginian,-0255-01-01,-0255-10-20,year,stated,medium,,S196 (1.30.15); S214 p. 101; S199 p. 87,S196; S214; S199
+PWP-12,1e,Tunes,PN-TUNES,36.79923,10.17165,Carthaginian,from Roman,-0254-03-01,-0254-05-10,season,inferred,low,,S214 p. 104 (Regulus may have withdrawn to Aspis for the winter),S214
+PWP-13,1e,Aspis,PN-ASPIS,36.83851,11.11579,Carthaginian,from Roman,-0254-05-01,-0254-06-20,season,inferred,low,,S196 (1.36.12); S214 p. 108,S196; S214
+PWP-14,1e,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,Carthaginian (burned),from Roman,-0254-07-01,-0254-10-01,year,stated,medium,year,S215 (23.18.2); S214 p. 113; S201 p. 158,S215; S214; S201
+PWP-14b,1e,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,Roman side (not held by Carthage),from Carthaginian,-0253-01-01,-0253-08-15,year,inferred,low,,"S214 p. 116 (after 254 only Thermae, Drepana, Lilybaeum, Selinus and Heraclea Minoa were left to Carthage)",S214
+PWP-15,1e,Cephaloedium,PN-CEPHALOEDIUM,38.03814,14.02557,Roman,from Carthaginian,-0253-01-01,-0253-05-01,year,stated,medium,,S215 (23.18.3); S201 p. 158; S214 p. 115,S215; S201; S214
+PWP-16,1e,Panormus,PN-PANORMUS,38.11123,13.35244,Roman,from Carthaginian,-0253-01-01,-0253-07-01,year,stated,medium,,S196 (1.38.7-10); S215 (23.18.4-5); S214 pp. 115-116; S199 p. 393,S196; S215; S214; S199
+PWP-17a,1e,Tyndaris,PN-TYNDARIS,38.14272,15.04456,Roman,from Carthaginian,-0253-01-01,-0253-08-01,year,stated,medium,,S215 (23.18.5); S201 p. 158; S214 p. 116,S215; S201; S214
+PWP-17b,1e,Solus,PN-SOLUS,38.0825,13.52745,Roman,from Carthaginian,-0253-01-01,-0253-08-01,year,stated,medium,,S215 (23.18.5); S201 p. 158; S214 p. 116,S215; S201; S214
+PWP-18a,1e,Thermae,PN-THERMAE,37.9852,13.69625,Roman,from Carthaginian,-0251-01-01,-0251-07-01,year,stated,medium,,S196 (1.39.7-13); S215 (23.19-20); S214 p. 119; S199 p. 393; S201 p. 162,S196; S215; S214; S199; S201
+PWP-18b,1e,Lipara,PN-LIPARA,38.4674,14.95396,Roman,from Carthaginian,-0251-01-01,-0251-07-01,year,stated,medium,,S196 (1.39.7-13); S215 (23.19-20); S214 p. 119; S199 p. 393; S201 p. 162,S196; S215; S214; S199; S201
+PWP-19,1e,Selinus,PN-SELINUS,37.58828,12.82489,abandoned (razed),from Carthaginian,-0249-01-01,-0249-07-01,year,stated,medium,,S215 (24.1.1); S201 p. 160; S214 p. 125,S215; S201; S214
+PWP-20,1f,Eryx,PN-ERYX,38.03652,12.58361,Roman,from Carthaginian,-0248-01-01,-0248-09-01,year,stated,medium,,S196 (1.55.7-10); S215 (24.1.10); S201 p. 162; S214 p. 140,S196; S215; S201; S214
+PWP-21,1f,Pelias,PN-DREPANA,38.01713,12.51782,Roman,from Carthaginian,-0246-01-01,-0246-05-01,year,stated,low,which island,S216 (Zonaras 8.16); S214 p. 146; S201 p. 162,S216; S214; S201
+PWP-22,1f,Hercte,PN-HERCTE,38.16611,13.3538,Carthaginian,new,-0246-01-01,-0246-07-01,year,stated,low,site,S196 (1.56.3-11); S214 p. 147; S201 p. 162,S196; S214; S201
+PWP-23,1f,Eryx (town),PN-ERYX,38.03652,12.58361,Carthaginian,from Roman,-0243-01-01,-0243-06-01,year,stated,medium,,S196 (1.58.2-6); S215 (24.8); S214 pp. 148-149; S199 p. 393,S196; S215; S214; S199
+PWP-23b,1f,Hercte,PN-HERCTE,38.16611,13.3538,abandoned,from Carthaginian,-0243-01-01,-0243-06-02,year,inferred,low,,S196 (1.58.2); S214 p. 148,S196; S214
+PWP-24a,1g,Lilybaeum,PN-LILYBAEUM,37.80273,12.42966,Roman,from Carthaginian,-0240-01-01,-0240-06-01,year,stated,medium,,S196 (1.66.1-2); S203 (Sicily 2); S214 pp. 158-159,S196; S203; S214
+PWP-24b,1g,Drepana,PN-DREPANA,38.01713,12.51782,Roman,from Carthaginian,-0240-01-01,-0240-06-01,year,stated,medium,,S196 (1.66.1-2); S203 (Sicily 2); S214 pp. 158-159,S196; S203; S214
+PWP-24c,1g,Eryx,PN-ERYX,38.03652,12.58361,Roman,from Carthaginian,-0240-01-01,-0240-06-01,year,stated,medium,,S196 (1.66.1-2); S203 (Sicily 2); S214 pp. 158-159,S196; S203; S214

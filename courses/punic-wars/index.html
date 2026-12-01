@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Punic Wars, 264 to 146 BCE</title>
+<meta name="description" content="The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #F6F1E6;
+  --panel: #EBE3D1;
+  --card: #FBF8F0;
+  --ink: #1C2430;
+  --soft: #4A4436;
+  --brass: #8A5A0A;
+  --line: #D8CDB4;
+  --blue: #1F5FA8;
+  --green: #2F6B3A;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 12px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 Inter, Arial, sans-serif; }
+a { color: var(--blue); overflow-wrap: anywhere; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 10; }
+.skip:focus { left: 8px; top: 8px; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+.home { display: inline-block; margin: 16px 0 0; font-size: 14px; font-weight: 600; }
+header { padding: 20px 0 8px; }
+.eyebrow { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--brass); }
+h1 { margin: 0; font: 700 clamp(32px, 7.5vw, 56px)/1.05 "Zilla Slab", Georgia, serif; }
+.lead { margin: 14px 0 0; font-size: clamp(17px, 2.4vw, 20px); line-height: 1.45; max-width: 38em; }
+.note { margin: 18px 0 0; padding: 12px 16px; background: var(--panel); border-left: 4px solid var(--brass); border-radius: 4px; color: var(--soft); font-size: 15px; }
+.note p { margin: 0 0 6px; } .note p:last-child { margin: 0; }
+.note b { color: var(--ink); }
+nav.jump { margin: 22px 0 0; }
+nav.jump ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+nav.jump a { display: block; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; min-height: 40px; line-height: 1.6; }
+nav.jump a:focus-visible, .day a:focus-visible, .home:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+h2 { margin: 40px 0 14px; font: 600 clamp(22px, 4.6vw, 28px)/1.2 "Zilla Slab", Georgia, serif; }
+.day, .due { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 16px; padding: 14px 16px 16px; }
+.due { background: var(--panel); border-left: 4px solid var(--brass); padding: 10px 16px; }
+.day.exam { border-left: 4px solid var(--brass); }
+.when { margin: 0 0 4px; font-size: 13.5px; font-weight: 600; color: var(--brass); display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.when .num { color: var(--ink); }
+.placeholder { font-weight: 600; font-size: 12px; padding: 1px 7px; border: 1px dashed var(--brass); border-radius: 999px; color: var(--brass); white-space: nowrap; }
+.day h3, .due h3 { margin: 0; font: 600 clamp(19px, 4.4vw, 23px)/1.25 "Zilla Slab", Georgia, serif; overflow-wrap: anywhere; }
+.due h3 { font-size: 18px; }
+h4 { margin: 16px 0 6px; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.readings { list-style: none; margin: 0; padding: 0; }
+.readings > li { padding: 10px 0; border-top: 1px solid var(--line); }
+.readings > li:first-child { border-top: 0; padding-top: 2px; }
+.rt { margin: 0; overflow-wrap: anywhere; }
+.meta { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13.5px; color: var(--soft); align-items: center; }
+.badge { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; line-height: 1.7; white-space: nowrap; }
+.badge.pd { color: var(--green); }
+.badge.cr { color: #8C2F1E; }
+.badge.nc { color: var(--soft); border-style: dashed; }
+.where { font-weight: 600; }
+.links { margin: 4px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.links li { margin: 2px 0; }
+.enote { margin: 4px 0 0; font-size: 13.5px; color: var(--soft); font-style: italic; }
+.snote { margin: 10px 0 0; font-size: 14.5px; color: var(--soft); }
+.bib { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.bib li { margin: 0 0 8px; padding-left: 2em; text-indent: -2em; overflow-wrap: anywhere; }
+.slots { display: grid; gap: 10px; }
+.slot { border: 2px dashed var(--line); border-radius: 8px; padding: 10px 12px; background: var(--paper); }
+.slot.built { border: 2px solid var(--blue); background: #fff; }
+.slot .kind { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--brass); }
+.slot .st { margin: 0; font: 600 18px/1.25 "Zilla Slab", Georgia, serif; }
+.slot .sd { margin: 2px 0 0; font-size: 14px; color: var(--soft); }
+.slot .state { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+.slot .sub { margin: 4px 0 0; font-size: 14px; color: var(--soft); }
+.chapter { border-left: 4px solid var(--brass); padding: 2px 0 4px 14px; margin: 6px 0 14px; }
+.chapter > .kind { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--brass); }
+.chapter .ct { margin: 2px 0 6px; font: 600 20px/1.25 "Zilla Slab", Georgia, serif; text-transform: none; letter-spacing: 0; color: inherit; }
+.chapter .ca, .chapter .cr { margin: 0 0 6px; font-size: 15px; }
+.chapter .cr { font-size: 14px; color: var(--soft); }
+.chain { list-style: none; counter-reset: step; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.chain > li { counter-increment: step; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start; }
+.chain > li::before { content: counter(step); width: 26px; height: 26px; border-radius: 50%; background: var(--brass); color: #fff; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-top: 8px; }
+details { margin: 30px 0 0; padding: 12px 16px; background: var(--panel); border-radius: 8px; font-size: 15px; color: var(--soft); }
+details summary { cursor: pointer; font-weight: 600; color: var(--ink); min-height: 32px; }
+details ul { margin: 8px 0 0; padding-left: 20px; }
+footer { margin: 40px 0 0; padding: 20px 0 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+footer p { margin: 0 0 8px; }
+@media (min-width: 720px) {
+  .wrap { padding: 0 24px; }
+  .day, .due { padding: 18px 22px 20px; }
+  .slots { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+@media print {
+  body { background: #fff; font-size: 11pt; } nav.jump, .skip, .home { display: none; }
+  .day, .due { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the class days</a>
+<div class="wrap">
+  <a class="home" href="../../">&larr; WarMapper</a>
+  <header>
+    <h1>The Punic Wars, 264 to 146 BCE</h1>
+    <p class="lead">The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.</p>
+  </header>
+
+  <main id="main">
+    <article class="day" id="pw"><h3>The Punic Wars, 264 to 146 BCE</h3><h4>Maps</h4><section class="chapter" id="chapter-punic-1"><h4 class="ct">Chapter 1: the First Punic War, 264 to 241 BCE</h4><p class="ca">Seven sections, read in order: the war in Sicily, three sea battles and the campaigns between them.</p><ol class="chain"><li><div class="slot built" id="slot-pw1-sicily" data-slot="pw1-sicily" data-kind="orientation"><p class="kind">Orientation</p><p class="st">Sicily, 264 to 260 BCE: the war begins</p><p class="sd">264 to 260 BCE. Reading: Polybius, Histories, Book 1, chapters 10 to 21.</p><p class="state"><a href="../../playbacks/pw1-sicily/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-mylae" data-slot="mylae" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of Mylae</p><p class="sd">260 BCE. Reading: Polybius, Histories, Book 1, chapter 23.</p><p class="state"><a href="../../playbacks/mylae/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-pw1-fleets" data-slot="pw1-fleets" data-kind="campaign"><p class="kind">Campaign</p><p class="st">The fleets, 260 to 256 BCE</p><p class="sd">260 to 256 BCE. Reading: Polybius, Histories, Book 1, chapters 24 to 26.</p><p class="state"><a href="../../playbacks/pw1-fleets/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-ecnomus" data-slot="ecnomus" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of Cape Ecnomus</p><p class="sd">summer 256 BCE. Reading: Polybius, Histories, Book 1, chapters 25 to 28.</p><p class="state"><a href="../../playbacks/ecnomus/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-pw1-africa" data-slot="pw1-africa" data-kind="campaign"><p class="kind">Campaign</p><p class="st">Rome in Africa, and the storms, 256 to 250 BCE</p><p class="sd">256 to 250 BCE. Reading: Polybius, Histories, Book 1, chapters 29 to 40.</p><p class="state"><a href="../../playbacks/pw1-africa/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-pw1-lilybaeum" data-slot="pw1-lilybaeum" data-kind="campaign"><p class="kind">Campaign</p><p class="st">The siege of Lilybaeum and the last years in Sicily, 250 to 241 BCE</p><p class="sd">250 to 241 BCE. Reading: Polybius, Histories, Book 1, chapters 41 to 59.</p><p class="state"><a href="../../playbacks/pw1-lilybaeum/">Open the playback</a></p></div></li><li><div class="slot built" id="slot-aegates" data-slot="aegates" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of the Aegates Islands</p><p class="sd">10 March 241 BCE (Roman calendar). Reading: Polybius, Histories, Book 1, chapters 59 to 63.</p><p class="state"><a href="../../playbacks/aegates/">Open the playback</a></p></div></li></ol></section><section class="chapter" id="chapter-punic-2"><h4 class="ct">Chapter 2: the Second Punic War, 218 to 201 BCE</h4><p class="ca">Not built yet.</p><ol class="chain"><li><div class="slot" id="slot-pw2-hannibal-march" data-slot="pw2-hannibal-march" data-kind="campaign"><p class="kind">Campaign</p><p class="st">Hannibal&#x27;s march: Spain, the Alps, the Po</p><p class="sd">219 to December 218 BCE. Reading: Polybius, Histories, Book 3; Livy, Book 21.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-trebia" data-slot="trebia" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of the Trebia</p><p class="sd">December 218 BCE. Reading: Polybius, Histories, Book 3; Livy, Book 21.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-pw2-italy-217-216" data-slot="pw2-italy-217-216" data-kind="campaign"><p class="kind">Campaign</p><p class="st">Italy, 217 to 216 BCE</p><p class="sd">217 to 216 BCE. Reading: Polybius, Histories, Book 3; Livy, Book 22.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-cannae" data-slot="cannae" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of Cannae</p><p class="sd">2 August 216 BCE. Reading: Polybius, Histories, Book 3; Livy, Book 22.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-pw2-the-long-war" data-slot="pw2-the-long-war" data-kind="orientation"><p class="kind">Orientation</p><p class="st">The long war, 216 to 207 BCE</p><p class="sd">216 to 207 BCE. Reading: Livy, Books 23 to 27.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-metaurus" data-slot="metaurus" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of the Metaurus</p><p class="sd">June 207 BCE. Reading: Livy, Book 27.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-pw2-africa" data-slot="pw2-africa" data-kind="campaign"><p class="kind">Campaign</p><p class="st">Scipio in Africa, 207 to 202 BCE</p><p class="sd">207 to 202 BCE. Reading: Livy, Books 28 to 30.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-zama" data-slot="zama" data-kind="battle"><p class="kind">Battle</p><p class="st">Battle of Zama</p><p class="sd">autumn 202 BCE. Reading: Polybius, Histories, Book 15; Livy, Book 30.</p><p class="state">Not built yet</p></div></li></ol></section><section class="chapter" id="chapter-punic-3"><h4 class="ct">Chapter 3: the Third Punic War, 149 to 146 BCE</h4><p class="ca">Not built yet.</p><ol class="chain"><li><div class="slot" id="slot-pw3-war-declared" data-slot="pw3-war-declared" data-kind="campaign"><p class="kind">Campaign</p><p class="st">The Third Punic War: war declared, 149 to 147 BCE</p><p class="sd">149 to 147 BCE. Reading: Appian, Libyca, sections 74 to 126.</p><p class="state">Not built yet</p></div></li><li><div class="slot" id="slot-carthage-siege" data-slot="carthage-siege" data-kind="siege"><p class="kind">Siege</p><p class="st">The Siege of Carthage</p><p class="sd">147 to 146 BCE. Reading: Appian, Libyca, sections 127 to 135.</p><p class="state">Not built yet</p></div></li></ol></section></article>
+    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">Bibliography</h2><ul class="bib"><li>Appian. <em>Roman History</em>. Vol. 1, <em>Books 1-8.1</em>. Translated by Horace White. Loeb Classical Library. London: Heinemann, 1912.</li><li>Cassius Dio. <em>Roman History</em>. Vol. 1, <em>Fragments of Books 1-11</em>. Translated by Earnest Cary. Loeb Classical Library. London: Heinemann, 1914.</li><li>Diodorus Siculus. <em>Library of History</em>. Vol. 11, <em>Fragments of Books 21-32</em>. Translated by Francis R. Walton. Loeb Classical Library. Cambridge, MA: Harvard University Press, 1957.</li><li>Goldsworthy, Adrian. <em>The Punic Wars</em>. London: Cassell, 2000.</li><li>Hoyos, Dexter, ed. <em>A Companion to the Punic Wars</em>. Chichester: Wiley-Blackwell, 2011.</li><li>Lazenby, J. F. <em>The First Punic War: A Military History</em>. London: UCL Press, 1996.</li><li>Polybius. <em>The Histories</em>. Translated by W. R. Paton. Loeb Classical Library. London: Heinemann, 1922-1927.</li></ul></section>
+  </main>
+
+  <footer>
+    <p>Ancient authors are cited by book, chapter and section, in the translations named. Modern books are cited by printed page; nothing copyrighted is hosted.</p>
+    <p>Prototype: none of the history on WarMapper has been checked by a historian. Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>
+  </footer>
+</div>
+</body>
+</html>

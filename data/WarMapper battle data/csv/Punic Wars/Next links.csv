@@ -1,1 +1,8 @@
 link_id,from_playback,to_playback,label,back_label,opens_at,back_opens_at,chapter,notes
+NPW01,pw1-sicily,mylae,Battle of Mylae,"Sicily, 264 to 260 BCE",,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW02,mylae,pw1-fleets,"The fleets, 260 to 256 BCE",Battle of Mylae,,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW03,pw1-fleets,ecnomus,Battle of Cape Ecnomus,"The fleets, 260 to 256 BCE",,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW04,ecnomus,pw1-africa,"Rome in Africa, 256 to 250 BCE",Battle of Cape Ecnomus,,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW05,pw1-africa,pw1-lilybaeum,"The siege of Lilybaeum, 250 to 241 BCE","Rome in Africa, 256 to 250 BCE",,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW06,pw1-lilybaeum,aegates,Battle of the Aegates Islands,"The siege of Lilybaeum, 250 to 241 BCE",,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026)."
+NPW07,aegates,course:punic-wars,Back to the Punic Wars course page,,,,punic-1,"Chapter 1, the First Punic War (Session 7, 1 Dec 2026). Until Chapter 2 is built the Aegates leads back to the course page."

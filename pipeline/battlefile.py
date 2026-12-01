@@ -19,7 +19,7 @@ RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
 # orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places
-CLASH_KINDS = ['fight', 'capture']
+CLASH_KINDS = ['fight', 'capture', 'storm']   # storm (1 Dec 2026, the Punic Wars only): a fleet lost at sea; no side won it
 PLACE_KINDS = ['city', 'town', 'village', 'fort', 'port', 'post', 'settlement']
 STYLES = ['tactical', 'operational', 'orientation']
 SUMMARY_KINDS = ['day', 'week', 'year', 'end', 'leg']   # year and end: an orientation's year summaries and its closing one; leg (27 Nov 2026): a named stretch of a campaign orientation; end, since 27 Nov 2026, for any playback
@@ -125,7 +125,9 @@ def validate(b, folder=None):
 
     # a regional map under a battlefield (27 Nov 2026): its lines and names lie inside the region's terrain extent, not the battle's
     BS = (b.get('playback') or {}).get('bases') or []
-    REG = {x.get('recon'): (x.get('terrain') or {}).get('extent') for x in BS if any(y.get('region') == x.get('id') for y in BS) and (x.get('terrain') or {}).get('extent')}
+    # and an orientation's own regional map (1 Dec 2026, the Punic Wars: a section's view is part of the Mediterranean its map covers)
+    ORI = (b.get('playback') or {}).get('style') == 'orientation'
+    REG = {x.get('recon'): (x.get('terrain') or {}).get('extent') for x in BS if (ORI or any(y.get('region') == x.get('id') for y in BS)) and x.get('recon') and (x.get('terrain') or {}).get('extent')}
 
     def point_ok(p, where, box=None):
         if not (isinstance(p, list) and len(p) == 2 and all(isinstance(v, (int, float)) for v in p) and -180 <= p[0] <= 180 and -90 <= p[1] <= 90):
@@ -327,12 +329,14 @@ def validate(b, folder=None):
             if sid not in sources: bad.append(w + ': source %r is not in sources' % sid)
     seen = set()
     for c in b.get('clashes', []):
-        w = 'clash %s' % c.get('id'); need(c, ['id', 'event', 'kind', 'won_by', 'at'], w)
+        storm = c.get('kind') == 'storm'
+        w = 'clash %s' % c.get('id'); need(c, ['id', 'event', 'kind', 'at'] + ([] if storm else ['won_by']), w)
         if c.get('id') in seen: bad.append(w + ': listed twice')
         seen.add(c.get('id'))
         if c.get('event') not in ev_ids: bad.append(w + ': event %r is not in events' % c.get('event'))
         if c.get('kind') not in CLASH_KINDS: bad.append(w + ': kind must be one of %s' % ', '.join(CLASH_KINDS))
-        if c.get('won_by') not in won: bad.append(w + ': won_by must be a side code or "indecisive", not %r' % c.get('won_by'))
+        if storm and c.get('won_by') is not None: bad.append(w + ': a storm is won by no side (no won_by)')
+        if not storm and c.get('won_by') not in won: bad.append(w + ': won_by must be a side code or "indecisive", not %r' % c.get('won_by'))
         if c.get('kind') == 'capture' and c.get('won_by') == 'indecisive': bad.append(w + ': a capture is won by the side that took the place')
         for k in ('captured_by', 'ships'):
             if c.get(k) and c[k] not in codes: bad.append(w + ': %s must be a side code, not %r' % (k, c[k]))
@@ -355,7 +359,7 @@ def validate(b, folder=None):
         located(p, w); last = None
         for i, h in enumerate(p.get('control', [])):
             x = '%s control %d' % (w, i + 1); need(h, ['from', 'held_by'], x); time_ok(h.get('from'), x + '.from')
-            if h.get('held_by') not in codes | {'contested'}: bad.append(x + ': held_by must be a side code or "contested", not %r' % h.get('held_by'))
+            if h.get('held_by') not in codes | {'contested', 'none'}: bad.append(x + ': held_by must be a side code, "contested" or "none" (no one: razed or left), not %r' % h.get('held_by'))
             if h.get('event') and h['event'] not in ev_ids: bad.append(x + ': event %r is not in events' % h['event'])
             if last and isinstance(h.get('from'), str) and h['from'] < last: bad.append(x + ': control changes are not in time order')
             last = h.get('from'); located(h, x)
