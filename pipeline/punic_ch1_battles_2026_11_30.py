@@ -15,6 +15,9 @@ was by the land), the PLACE and the LENGTHS are drawn for the playback and say s
 Holy Isle before and after the Aegates, Lutatius at Aegusa and at Lilybaeum, each an island or harbour Polybius names. Nothing is `high`.
 Polybius is cited by book.chapter.section, read in the Greek of the Perseus edition for the section numbers and in Paton's translation (S196);
 Lazenby (S214), Rankov in Hoyos (S201) and Goldsworthy (S199) by printed page. No hour is in any source: the clock counts phases (SR-45).
+
+Corrected since (run these after this script): pipeline/punic_mylae_index_2026_12_01.py (the names index point for Mylae) and
+pipeline/punic_ch1_audit_2026_12_01.py (the Opus audit of the position rows: 39 rows corrected; PW-AE14 is now inferred, so three rows are stated).
 """
 import os, sys, json, math
 import openpyxl

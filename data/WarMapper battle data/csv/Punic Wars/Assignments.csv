@@ -1,8 +1,8 @@
 assign_id,unit_id,parent_unit_id,commander,strength / equipment,valid_from,valid_to,source_ids,notes
 A325,PW-MY-ROM,,"C. Duilius, consul","Not given by Polybius, and none is put here. 100 quinqueremes and 20 triremes had been built (1.20.9) and 17 were lost at Lipara (1.21.4); Lazenby (p. 70) reasons that no more than 103 of the new ships can have been there, with prizes and allied ships besides.",-0259-01-01,-0259-12-31,S196; S214,
 A326,PW-MY-CAR,,Hannibal,130 ships (Polybius 1.23.3).,-0259-01-01,-0259-12-31,S196; S214,
-A327,PW-MY-VAN,PW-MY-CAR,,Thirty ships (Polybius 1.23.7).,-0259-01-01,-0259-12-31,S196,
-A328,PW-MY-FLAG,PW-MY-CAR,Hannibal,One ship.,-0259-01-01,-0259-12-31,S196,
+A327,PW-MY-VAN,PW-MY-CAR,,"Thirty ships (Polybius 1.23.7), the flagship one of them as Lazenby (p. 71) and Goldsworthy (p. 108) read him.",-0259-01-01,-0259-12-31,S196,
+A328,PW-MY-FLAG,PW-MY-CAR,Hannibal,"One ship, counted among the first thirty (Lazenby p. 71; Goldsworthy p. 108): the fleet is 130, not 131.",-0259-01-01,-0259-12-31,S196,
 A329,PW-MY-MAIN,PW-MY-CAR,,"A hundred ships: 130 less the first thirty (Polybius 1.23.3, 1.23.7).",-0259-01-01,-0259-12-31,S196,
 A330,PW-EC-ROM,,"L. Manlius Vulso and M. Atilius Regulus, consuls","330 decked ships (Polybius 1.25.7); about 140,000 men at 300 rowers and 120 soldiers a ship (1.26.7). Modern writers have thought the figures too high (Lazenby pp. 82-86): PWH-27.",-0255-06-01,-0255-08-31,S196; S214,
 A331,PW-EC-MANL,PW-EC-ROM,"L. Manlius Vulso, consul",One ship.,-0255-06-01,-0255-08-31,S196,
