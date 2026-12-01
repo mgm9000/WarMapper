@@ -470,7 +470,7 @@ def export(pb, W):
         at = {x['id']: x for x in phases}
         P = {k: dict(v) for k, v in P.items()}
         for p in P.values():
-            if text(p.get('phase_from')):
+            if text(p.get('phase_from')) in at:   # a row of another battle of the same campaign names that battle's phases: not this playback's (30 Nov 2026, three battles in one campaign)
                 a = at[text(p['phase_from'])]; b = at[text(p.get('phase_to')) or a['id']]
                 p['show_from'], p['show_to'] = a['from'], b['to']
         S.pop('clock')
@@ -616,7 +616,8 @@ def export(pb, W):
               'record': {'workbook': os.path.splitext(os.path.basename(WORKBOOK))[0], 'campaign': camp, 'battles': bf.ids(pb.get('record_battles'))},
               'time': {'unit': pb['time_unit'], 'zero': when(pb['time_zero']), 'start': when(pb['time_start']), 'end': when(pb['time_end']),
                        'focus': [when(pb['focus_start']), when(pb['focus_end'])] if not blank(pb.get('focus_start')) else None,
-                       'calendar': {'first': when(pb['calendar_first']), 'numbered': yes(pb['days_numbered']), 'days': num(pb.get('calendar_days')), 'note': text(pb.get('calendar_note'))},
+                       'calendar': {'first': when(pb['calendar_first']), 'numbered': yes(pb['days_numbered']), 'days': num(pb.get('calendar_days')), 'note': text(pb.get('calendar_note')),
+                                    'precision': text(pb.get('date_precision')), 'season': text(pb.get('season'))},   # how closely the playback's own date is known (30 Nov 2026): day, month, season, year
                        'phases': phases or None},
               'view': {'origin': bf.ll(pb['origin_lat'], pb['origin_lon']), 'extent': [float(pb[k]) for k in ('west', 'south', 'east', 'north')], 'presets': presets},
               'opening': {'label': text(pb.get('opening_label')), 'text': text(pb.get('opening_text'))}, 'playback': S,
