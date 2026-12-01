@@ -21,8 +21,8 @@ PN-HERMAEUM,Mercurii Promontorium,Latin,alt,,,S186; S196,
 PN-MENINX,Meninx,Latin,main,,,S186; S196,
 PN-MENINX,Meninx,Greek,alt,,,S186; S196,Polybius: the island of the Lotus-eaters
 PN-BAGRADAS,Bagradas,Latin,main,,,S186; S202,
-PN-ADYS,Adys,Latin,main,,,S186; S196,
-PN-ADYS,Adys,Greek,alt,,,S186; S196,Polybius
+PN-ADYS,Adys,Latin,main,,,S186; S196; S201,
+PN-ADYS,Adys,Greek,alt,,,S186; S196; S201,Polybius
 PN-NEPHERIS,Nepheris,Latin,main,,,S186; S201; S203,
 PN-NEPHERIS,Nepheris,Greek,alt,,,S186; S201; S203,Appian
 PN-ZAMA,Zama,Latin,main,,,S186; S196; S199; S211,
