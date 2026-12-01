@@ -250,7 +250,9 @@ def main():
     own = {'c': {'playback': CPB}, 'b': {'playback': BPB}}; ch = {'id': 'punic-test', 'order': ['c', 'b'], 'gate': True}
     g = build.chapter_gate(ch, own, lambda n: files[n], 'hist-340'); ok('the storyline gate on the made-up chapter' + ('' if not g else ': ' + '; '.join(g)), not g)
     # the names index page, from the made-up Gazetteer (a course's page will be written the same way by tools/build.py)
-    html, csvt = build.names_index(bf.shift_tree(W['Gazetteer'], bf.unshift), bf.shift_tree(W['Name forms'], bf.unshift), 'Places and their names (made-up test)', '../../../',
+    mine = {g[0] for g in GAZ}   # only the made-up places: the real Gazetteer has rows since Session 3 (30 Nov 2026)
+    html, csvt = build.names_index(bf.shift_tree([g for g in W['Gazetteer'] if g['place_id'] in mine], bf.unshift),
+                                   bf.shift_tree([f for f in W['Name forms'] if f['place_id'] in mine], bf.unshift), 'Places and their names (made-up test)', '../../../',
                                    {'PN-T1': '../demo-punic-campaign/index.html#view=13.36,38.12,9'})
     out = os.path.join(HERE, 'demo-punic-names'); os.makedirs(out, exist_ok=True)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(html); open(os.path.join(out, 'names.csv'), 'w', encoding='utf-8').write(csvt)

@@ -1,1 +1,336 @@
 place_id,name,language,kind,valid_from,valid_to,source_ids,notes
+PN-CARTHAGO,Carthago,Latin,main,,,S186; S196; S199; S201,
+PN-CARTHAGO,Karchedon,Greek,alt,,,S186; S196; S199; S201,Polybius
+PN-CARTHAGO,Qart-hadasht,Punic,alt,,,S186; S196; S199; S201,"""New City""; the Punic name as usually given"
+PN-BYRSA,Byrsa,Latin,main,,,S186; S201; S203,
+PN-BYRSA,Byrsa,Greek,alt,,,S186; S201; S203,Appian
+PN-COTHON,Cothon,Latin,main,-0199-01-01,,S186; S193; S194; S201; S203,the war harbour; built late 3rd or early 2nd century BCE
+PN-COTHON,Kothon,Greek,alt,-0199-01-01,,S186; S193; S194; S201; S203,"Appian, Lib. 127"
+PN-UTICA,Utica,Latin,main,,,S186; S187; S201; S202,
+PN-UTICA,Ityke,Greek,alt,,,S186; S187; S201; S202,Polybius
+PN-CASTRA-CORNELIA,Castra Cornelia,Latin,main,-0203-01-01,,S186; S187; S201,Scipio's camp of 204 BCE; Rome's landing camp again in 149
+PN-HADRUMETUM,Hadrumetum,Latin,main,,,S186; S196; S202,
+PN-HADRUMETUM,Adrymes,Greek,alt,,,S186; S196; S202,Polybius (to check)
+PN-ASPIS,Clupea,Latin,main,,,S186; S196; S201,
+PN-ASPIS,Aspis,Greek,alt,,,S186; S196; S201,"Polybius: ""the shield"""
+PN-TUNES,Tunes,Latin,main,,,S186; S196; S202,
+PN-TUNES,Tynes,Greek,alt,,,S186; S196; S202,Polybius
+PN-HERMAEUM,Hermaeum Promontorium,Latin,main,,,S186; S196,
+PN-HERMAEUM,Hermaion,Greek,alt,,,S186; S196,Polybius
+PN-HERMAEUM,Mercurii Promontorium,Latin,alt,,,S186; S196,
+PN-MENINX,Meninx,Latin,main,,,S186; S196,
+PN-MENINX,Meninx,Greek,alt,,,S186; S196,Polybius: the island of the Lotus-eaters
+PN-BAGRADAS,Bagradas,Latin,main,,,S186; S202,
+PN-ADYS,Adys,Latin,main,,,S186; S196,
+PN-ADYS,Adys,Greek,alt,,,S186; S196,Polybius
+PN-NEPHERIS,Nepheris,Latin,main,,,S186; S201; S203,
+PN-NEPHERIS,Nepheris,Greek,alt,,,S186; S201; S203,Appian
+PN-ZAMA,Zama,Latin,main,,,S186; S196; S199; S211,
+PN-ZAMA,Zama Regia,Latin,later,,,S186; S196; S199; S211,the Numidian royal town
+PN-ZAMA,Zama,Greek,alt,,,S186; S196; S199; S211,Polybius
+PN-NARAGGARA,Naraggara,Latin,main,,,S186; S202,Livy 30.29
+PN-MARGARON,Margaron,Greek,main,,,S196; S199,the manuscripts of Polybius (Magaron or Margaron); Paton prints Naragara
+PN-SICCA,Sicca,Latin,main,,,S186; S211,
+PN-CIRTA,Cirta,Latin,main,,,S186; S202,
+PN-CAMPI-MAGNI,Campi Magni,Latin,main,,,S186; S202,Livy 30.8
+PN-CAMPI-MAGNI,Megala Pedia,Greek,alt,,,S186; S202,Polybius 14 (not read)
+PN-HIPPO-DIARRHYTUS,Hippo Diarrhytus,Latin,main,,,S186; S201; S203,
+PN-HIPPO-DIARRHYTUS,Hippou Akra,Greek,alt,,,S186; S201; S203,Polybius (to check)
+PN-MESSANA,Messana,Latin,main,,,S186; S196; S199,
+PN-MESSANA,Messene,Greek,alt,,,S186; S196; S199,Polybius
+PN-MESSANA,Zancle,Greek,earlier,,-0488-12-31,S186; S196; S199,renamed about 489-488 BCE (to check)
+PN-FRETUM,Fretum Siculum,Latin,main,,,S186; S196,
+PN-FRETUM,Porthmos,Greek,alt,,,S186; S196,"Polybius: ""the strait"""
+PN-PELORUS,Pelorus,Latin,main,,,S186; S196,
+PN-PELORUS,Peloris,Greek,alt,,,S186; S196,Polybius
+PN-MYLAE,Mylae,Latin,main,,,S186; S196; S199,
+PN-MYLAE,Mylai,Greek,alt,,,S186; S196; S199,Polybius
+PN-LONGANUS,Longanus,Latin,main,,,S186; S196,
+PN-LONGANUS,Longanos,Greek,alt,,,S186; S196,Polybius
+PN-AEOLIAE,Aeoliae Insulae,Latin,main,,,S186; S196,
+PN-AEOLIAE,Liparaiai Nesoi,Greek,alt,,,S186; S196,Polybius (to check)
+PN-LIPARA,Lipara,Latin,main,,,S186; S196,
+PN-LIPARA,Lipara,Greek,alt,,,S186; S196,Polybius
+PN-TYNDARIS,Tyndaris,Latin,main,,,S186; S196; S199,
+PN-TYNDARIS,Tyndaris,Greek,alt,,,S186; S196; S199,Polybius
+PN-SEGESTA,Segesta,Latin,main,,,S186; S196,
+PN-SEGESTA,Egesta,Greek,alt,,,S186; S196,Polybius
+PN-MACELLA,Macella,Latin,main,,,S186; S196,
+PN-MACELLA,Makella,Greek,alt,,,S186; S196,Polybius
+PN-PANORMUS,Panormus,Latin,main,,,S186; S196; S199,
+PN-PANORMUS,Panormos,Greek,alt,,,S186; S196; S199,Polybius
+PN-PANORMUS,Ziz,Punic,alt,,,S186; S196; S199,coin legend (SYS)
+PN-HERCTE,Hercte,Latin,main,,,S186; S196,
+PN-HERCTE,Heirkte,Greek,alt,,,S186; S196,Polybius
+PN-THERMAE,Thermae Himeraeae,Latin,main,,,S186,
+PN-THERMAE,Thermai,Greek,alt,,,S186,
+PN-AGRIGENTUM,Agrigentum,Latin,main,,,S186; S196; S199,
+PN-AGRIGENTUM,Akragas,Greek,alt,,,S186; S196; S199,Polybius
+PN-TORUS,Torus,Latin,main,,,S196,
+PN-TORUS,Toros,Greek,alt,,,S196,Polybius
+PN-PHINTIAS,Phintias,Latin,main,,,S186,
+PN-PHINTIAS,Phintias,Greek,alt,,,S186,
+PN-ECNOMUS,Ecnomus,Latin,main,,,S186; S196; S201,
+PN-ECNOMUS,Eknomos,Greek,alt,,,S186; S196; S201,Polybius 1.25.8
+PN-HERACLEA-MINOA,Heraclea Minoa,Latin,main,,,S186; S196; S201,
+PN-HERACLEA-MINOA,Herakleia,Greek,alt,,,S186; S196; S201,Polybius
+PN-CAMARINA,Camarina,Latin,main,,,S186; S196,
+PN-CAMARINA,Kamarina,Greek,alt,,,S186; S196,Polybius
+PN-PACHYNUM,Pachynum Promontorium,Latin,main,,,S186; S196,
+PN-PACHYNUM,Pachynos,Greek,alt,,,S186; S196,Polybius
+PN-SYRACUSAE,Syracusae,Latin,main,,,S186; S196; S202,
+PN-SYRACUSAE,Syrakousai,Greek,alt,,,S186; S196; S202,Polybius
+PN-EPIPOLAE,Epipolae,Latin,main,,,S186; S202,
+PN-EPIPOLAE,Epipolai,Greek,alt,,,S186; S202,
+PN-ACHRADINA,Achradina,Latin,main,,,S202,
+PN-ACHRADINA,Achradine,Greek,alt,,,S202,
+PN-HEXAPYLON,Hexapylon,Latin,main,,,S202,
+PN-HEXAPYLON,Hexapyla,Greek,alt,,,S202,"""six gates"""
+PN-LILYBAEUM,Lilybaeum,Latin,main,,,S186; S196; S197,
+PN-LILYBAEUM,Lilybaion,Greek,alt,,,S186; S196; S197,Polybius
+PN-LILYBAEUM-PR,Lilybaeum Promontorium,Latin,main,,,S186,
+PN-DREPANA,Drepana,Latin,main,,,S186; S196; S199,
+PN-DREPANA,Drepana,Greek,alt,,,S186; S196; S199,Polybius
+PN-ERYX,Eryx,Latin,main,,,S186; S196,
+PN-ERYX,Eryx,Greek,alt,,,S186; S196,Polybius
+PN-AEGATES,Aegates Insulae,Latin,main,,,S196; S204,
+PN-AEGATES,Aigatai,Greek,alt,,,S196; S204,Polybius (to check)
+PN-AEGUSA,Aegusa,Latin,main,,,S186; S196,
+PN-AEGUSA,Aigousa,Greek,alt,,,S186; S196,Polybius
+PN-HIERA,Hiera,Greek,main,,,S186; S196,"Polybius: ""the Holy Island"""
+PN-HIERA,Maritima,Latin,later,,,S186; S196,
+PN-PHORBANTIA,Phorbantia,Latin,main,,,S186; S204; S210,
+PN-SICILIA,Sicilia,Latin,main,,,S186; S196,
+PN-SICILIA,Sikelia,Greek,alt,,,S186; S196,Polybius
+PN-SARDINIA,Sardinia,Latin,main,,,S186; S196,
+PN-SARDINIA,Sardo,Greek,alt,,,S186; S196,Polybius
+PN-CORSICA,Corsica,Latin,main,,,S186,
+PN-CORSICA,Kyrnos,Greek,alt,,,S186,
+PN-SULCI,Sulci,Latin,main,,,S186,
+PN-ALALIA,Aleria,Latin,main,,,S186,
+PN-ALALIA,Alalia,Greek,alt,,,S186,
+PN-ROMA,Roma,Latin,main,,,S186; S196; S202,
+PN-ROMA,Rhome,Greek,alt,,,S186; S196; S202,Polybius
+PN-PORTA-CAPENA,Porta Capena,Latin,main,,,S202,
+PN-ANIO,Anio,Latin,main,,,S186; S202,
+PN-TUTIA,Tutia,Latin,main,,,S202,Livy 26.11
+PN-TIBERIS,Tiberis,Latin,main,,,S186,
+PN-CAPUA,Capua,Latin,main,,,S186; S202,
+PN-CAPUA,Kapye,Greek,alt,,,S186; S202,Polybius (to check)
+PN-CASILINUM,Casilinum,Latin,main,,,S186; S202,
+PN-CASINUM,Casinum,Latin,main,,,S186; S202,
+PN-TIFATA,Tifata,Latin,main,,,S186; S202,
+PN-FALERNUS,Ager Falernus,Latin,main,,,S186; S202,
+PN-CALLICULA,Callicula,Latin,main,,,S202,Livy 22.15
+PN-VOLTURNUS,Volturnus,Latin,main,,,S186,
+PN-LIRIS,Liris,Latin,main,,,S186,
+PN-NOLA,Nola,Latin,main,,,S186,
+PN-NEAPOLIS,Neapolis,Latin,main,,,S186,
+PN-NEAPOLIS,Neapolis,Greek,alt,,,S186,
+PN-CUMAE,Cumae,Latin,main,,,S186; S196,
+PN-CUMAE,Kyme,Greek,alt,,,S186; S196,Polybius
+PN-CANNAE,Cannae,Latin,main,,,S186; S196; S199,
+PN-CANNAE,Kannai,Greek,alt,,,S186; S196; S199,Polybius
+PN-AUFIDUS,Aufidus,Latin,main,,,S186; S196; S199,
+PN-AUFIDUS,Aufidos,Greek,alt,,,S186; S196; S199,Polybius
+PN-CANUSIUM,Canusium,Latin,main,,,S186; S199; S202,
+PN-VENUSIA,Venusia,Latin,main,,,S186,
+PN-LARINUM,Larinum,Latin,main,,,S186; S202,
+PN-TARENTUM,Tarentum,Latin,main,,,S186; S196; S202,
+PN-TARENTUM,Taras,Greek,alt,,,S186; S196; S202,Polybius
+PN-BRUNDISIUM,Brundisium,Latin,main,,,S186,
+PN-BRUNDISIUM,Brentesion,Greek,alt,,,S186,
+PN-BENEVENTUM,Beneventum,Latin,main,,,S186,
+PN-BENEVENTUM,Maleventum,Latin,earlier,,-0268-12-31,S186,renamed with the colony of 268 BCE (to check)
+PN-RHEGIUM,Rhegium,Latin,main,,,S186; S196; S202,
+PN-RHEGIUM,Rhegion,Greek,alt,,,S186; S196; S202,Polybius
+PN-LOCRI,Locri,Latin,main,,,S186; S196,
+PN-LOCRI,Lokroi,Greek,alt,,,S186; S196,Polybius
+PN-LACINIUM,Lacinium Promontorium,Latin,main,,,S186; S196,
+PN-LACINIUM,Lakinion,Greek,alt,,,S186; S196,Polybius
+PN-SENA-GALLICA,Sena Gallica,Latin,main,,,S186; S202,
+PN-METAURUS,Metaurus,Latin,main,,,S186; S199; S202; S206,
+PN-METAURUS,Metauros,Greek,alt,,,S186; S199; S202; S206,
+PN-FORUM-SEMPRONII,Forum Sempronii,Latin,main,-0132-01-01,,S186; S206,named after the Gracchan land law of 133 BCE (to check)
+PN-FURLO,Petra Pertusa,Latin,later,0076-01-01,,S186; S202,the tunnel of 76 CE; no name of the gorge from the wars' time is known
+PN-FURLO,Intercisa,Latin,later,0076-01-01,,S186; S202,the road station
+PN-FANUM-FORTUNAE,Fanum Fortunae,Latin,main,,,S186; S206,
+PN-ARIMINUM,Ariminum,Latin,main,,,S186,
+PN-PISAURUM,Pisaurum,Latin,main,-0183-01-01,,S186,colony of 184 BCE (to check)
+PN-SPOLETIUM,Spoletium,Latin,main,,,S186,
+PN-ARRETIUM,Arretium,Latin,main,,,S186; S196,
+PN-CORTONA,Cortona,Latin,main,,,S186; S202,
+PN-TRASIMENUS,Lacus Trasumennus,Latin,main,,,S186; S196; S202,
+PN-TRASIMENUS,Tarsimenna limne,Greek,alt,,,S186; S196; S202,Polybius (to check)
+PN-ARNUS,Arnus,Latin,main,,,S186,
+PN-APENNINUS,Apenninus,Latin,main,,,S186; S196,
+PN-APENNINUS,Apenninos,Greek,alt,,,S186; S196,Polybius
+PN-PLACENTIA,Placentia,Latin,main,-0217-05-01,,S186; S196; S202,colony founded spring 218 BCE (Polybius 3.40: to check)
+PN-CREMONA,Cremona,Latin,main,-0217-05-01,,S186; S196,"founded with Placentia, 218 BCE (to check)"
+PN-CLASTIDIUM,Clastidium,Latin,main,,,S186; S202,
+PN-TREBIA,Trebia,Latin,main,,,S186; S196; S202,
+PN-TREBIA,Trebias,Greek,alt,,,S186; S196; S202,Polybius
+PN-TICINUS,Ticinus,Latin,main,,,S186; S196; S202,
+PN-TICINUS,Tikinos,Greek,alt,,,S186; S196; S202,Polybius
+PN-PADUS,Padus,Latin,main,,,S186; S196,
+PN-PADUS,Pados,Greek,alt,,,S186; S196,Polybius
+PN-PADUS,Eridanos,Greek,alt,,,S186; S196,the poetic name
+PN-TAURASIA,Taurasia,Latin,main,,,S186; S202,"Appian (to check); Livy 21.39 names only ""the chief town"" of the Taurini"
+PN-MUTINA,Mutina,Latin,main,,,S186,
+PN-BONONIA,Bononia,Latin,main,-0188-01-01,,S186,Latin colony of 189 BCE (to check)
+PN-BONONIA,Felsina,Etruscan,earlier,,-0189-12-31,S186,
+PN-PARMA,Parma,Latin,main,-0182-01-01,,S186,colony of 183 BCE (to check)
+PN-AQUILEIA,Aquileia,Latin,main,-0180-01-01,,S186,Latin colony of 181 BCE (to check)
+PN-LUNA,Luna,Latin,main,-0176-01-01,,S186,colony of 177 BCE (to check)
+PN-GENUA,Genua,Latin,main,,,S186; S202,
+PN-PISAE,Pisae,Latin,main,,,S186; S196,
+PN-PISAE,Pisai,Greek,alt,,,S186; S196,Polybius
+PN-FUCINUS,Lacus Fucinus,Latin,main,,,S195,
+PN-CARTHAGO-NOVA,Carthago Nova,Latin,main,-0227-01-01,,S186; S196; S199,"founded by Hasdrubal, 228 or 227 BCE (Polybius 2.13: to check)"
+PN-CARTHAGO-NOVA,Kaine Polis,Greek,alt,-0227-01-01,,S186; S196; S199,"Polybius: ""New City"""
+PN-CARTHAGO-NOVA,Qart-hadasht,Punic,alt,-0227-01-01,,S186; S196; S199,"the Punic name is inferred, not attested in a source read"
+PN-SAGUNTUM,Saguntum,Latin,main,,,S186; S196,
+PN-SAGUNTUM,Zakantha,Greek,alt,,,S186; S196,Polybius
+PN-SAGUNTUM,Arse,Iberian,alt,,,S186; S196,coin legend
+PN-IBERUS,Iberus,Latin,main,,,S186; S196; S199,
+PN-IBERUS,Iber,Greek,alt,,,S186; S196; S199,Polybius
+PN-DERTOSA,Dertosa,Latin,main,,,S186,
+PN-TARRACO,Tarraco,Latin,main,,,S186; S196; S202,
+PN-CISSA,Cissa,Latin,main,,,S186; S202,Livy 21.60
+PN-CISSA,Kissa,Greek,alt,,,S186; S202,Polybius (to check)
+PN-EMPORIAE,Emporiae,Latin,main,,,S186; S196,
+PN-EMPORIAE,Emporion,Greek,alt,,,S186; S196,Polybius
+PN-PYRENAEI,Pyrenaei Montes,Latin,main,,,S186; S196,
+PN-PYRENAEI,Pyrene,Greek,alt,,,S186; S196,Polybius
+PN-GADES,Gades,Latin,main,,,S186; S196,
+PN-GADES,Gadeira,Greek,alt,,,S186; S196,Polybius
+PN-GADES,Gadir,Punic,alt,,,S186; S196,coin legend
+PN-BAECULA,Baecula,Latin,main,,,S186; S196; S205,
+PN-BAECULA,Baikyla,Greek,alt,,,S186; S196; S205,Polybius 10 (to check)
+PN-CASTULO,Castulo,Latin,main,,,S186; S196,
+PN-CASTULO,Kastalon,Greek,alt,,,S186; S196,Polybius
+PN-ILIPA,Ilipa,Latin,main,,,S186; S196,
+PN-ILIPA,Ilipa,Greek,alt,,,S186; S196,Polybius
+PN-ILIPA,Ilipa Magna,Latin,later,,,S186; S196,
+PN-BAETIS,Baetis,Latin,main,,,S186,
+PN-TAGUS,Tagus,Latin,main,,,S186; S202,
+PN-ITALICA,Italica,Latin,main,-0205-01-01,,S186,"settled by Scipio for his wounded after Ilipa, 206 BCE (Appian, Iberica 38: to check)"
+PN-CORDUBA,Corduba,Latin,main,-0168-01-01,,S186,"the Roman foundation, 169 or 152 BCE (to check)"
+PN-CARTEIA,Carteia,Latin,main,,,S186,
+PN-BALEARES,Baliares Insulae,Latin,main,,,S186; S196,
+PN-BALEARES,Gymnesiai,Greek,alt,,,S186; S196,Polybius (to check)
+PN-COLUMNAE,Columnae Herculis,Latin,main,,,S196,
+PN-COLUMNAE,Stelai Herakleous,Greek,alt,,,S196,Polybius: the start of his measured road
+PN-NARBO,Narbo,Latin,main,,,S186; S196,
+PN-NARBO,Narbon,Greek,alt,,,S186; S196,Polybius
+PN-MASSALIA,Massilia,Latin,main,,,S186; S196; S202,
+PN-MASSALIA,Massalia,Greek,alt,,,S186; S196; S202,Polybius
+PN-RHODANUS,Rhodanus,Latin,main,,,S186; S196; S202,
+PN-RHODANUS,Rhodanos,Greek,alt,,,S186; S196; S202,Polybius
+PN-ISARA,Isara,Latin,main,,,S186; S202; S207,
+PN-DRUENTIA,Druentia,Latin,main,,,S186; S202,
+PN-DRUNA,Druna,Latin,main,,,S186; S202,
+PN-ALPES,Alpes,Latin,main,,,S186; S196; S202,
+PN-ALPES,Alpeis,Greek,alt,,,S186; S196; S202,Polybius
+PN-ALPIS-GRAIA,Alpis Graia,Latin,main,,,S186; S202,
+PN-ALPIS-COTTIA,Alpis Cottia,Latin,main,,,S186; S207,"the name of the Augustan kingdom; ""Matrona"" for the mountain"
+PN-POENINUS,Poeninus,Latin,main,,,S186; S202,"Livy 21.38: the Poenine pass, which he rejects for Hannibal"
+PN-B-MYLAE,Mylae,Latin,main,,,S196; S199,the battle's name
+PN-B-MYLAE,Mylai,Greek,alt,,,S196; S199,Polybius
+PN-B-TYNDARIS,Tyndaris,Latin,main,,,S196; S199,the battle's name
+PN-B-ECNOMUS,Ecnomus,Latin,main,,,S196; S199; S201,the battle's conventional name
+PN-B-ECNOMUS,Eknomos,Greek,alt,,,S196; S199; S201,
+PN-B-ADYS,Adys,Latin,main,,,S196,the battle's name
+PN-B-TUNES,Tunes,Latin,main,,,S196,the battle's name (also called the Bagradas)
+PN-B-HERMAEUM,Hermaeum,Latin,main,,,S196,the battle's name
+PN-B-PANORMUS,Panormus,Latin,main,,,S196; S199,the battle's name
+PN-B-DREPANA,Drepana,Latin,main,,,S196; S199,the battle's name
+PN-B-AEGATES,Aegates,Latin,main,,,S196; S204; S210,the battle's name
+PN-B-AEGATES,Aigatai,Greek,alt,,,S196; S204; S210,
+PN-B-RHONE,(no ancient name),none,main,,,S196; S202; S207; S209,"Polybius calls it only ""the crossing"""
+PN-INSULA,Insula,Latin,main,,,S196; S202; S207,Livy 21.31
+PN-INSULA,Nesos,Greek,alt,,,S196; S202; S207,"Polybius 3: ""the Island"""
+PN-B-ALPS,(no ancient name),none,main,,,S196; S199; S200; S202; S207; S208,neither Polybius nor Livy names the pass
+PN-B-TICINUS,Ticinus,Latin,main,,,S196; S202,the battle's name
+PN-B-TREBIA,Trebia,Latin,main,,,S196; S199; S202,the battle's name
+PN-B-TREBIA,Trebias,Greek,alt,,,S196; S199; S202,Polybius
+PN-B-TRASIMENE,Trasumennus,Latin,main,,,S196; S199; S202,the battle's name
+PN-B-TRASIMENE,Tarsimenna,Greek,alt,,,S196; S199; S202,Polybius (to check)
+PN-B-CANNAE,Cannae,Latin,main,,,S196; S199; S200; S202,the battle's name
+PN-B-CANNAE,Kannai,Greek,alt,,,S196; S199; S200; S202,Polybius
+PN-B-EBRO,Iberus,Latin,main,,,S196,the battle's name
+PN-B-BAECULA,Baecula,Latin,main,,,S196; S202; S205; S212,the battle's name
+PN-B-ILIPA,Ilipa,Latin,main,,,S196; S199; S202,the battle's name
+PN-B-METAURUS,Metaurus,Latin,main,,,S199; S202; S206,the battle's name
+PN-B-ZAMA,Zama,Latin,main,,,S196; S199; S202; S211,the battle's conventional name
+PN-B-CARTHAGE,Carthago,Latin,main,,,S201; S203,the siege's name
+PN-R-AFRICA,Africa,Latin,main,,,S186; S196,
+PN-R-AFRICA,Libye,Greek,alt,,,S186; S196,"Polybius: Libya, the continent"
+PN-R-NUMIDIA,Numidia,Latin,main,,,S186; S202,
+PN-R-NUMIDIA,Nomadia,Greek,alt,,,S186; S202,
+PN-R-ZEUGITANA,Zeugitana,Latin,later,0284-01-01,,S186,a late imperial province name
+PN-R-BYZACIUM,Byzacium,Latin,main,,,S186,
+PN-R-SICILIA,Sicilia,Latin,main,,,S186,
+PN-R-SARDINIA,Sardinia,Latin,main,,,S186,
+PN-R-CORSICA,Corsica,Latin,main,,,S186,
+PN-R-ITALIA,Italia,Latin,main,,,S186; S196,
+PN-R-ITALIA,Italia,Greek,alt,,,S186; S196,Polybius
+PN-R-ETRURIA,Etruria,Latin,main,,,S186; S196,
+PN-R-ETRURIA,Tyrrhenia,Greek,alt,,,S186; S196,Polybius
+PN-R-UMBRIA,Umbria,Latin,main,,,S186,
+PN-R-PICENUM,Picenum,Latin,main,,,S186; S196,
+PN-R-LATIUM,Latium,Latin,main,,,S186,
+PN-R-CAMPANIA,Campania,Latin,main,,,S186; S202,
+PN-R-SAMNIUM,Samnium,Latin,main,,,S186; S202,
+PN-R-LUCANIA,Lucania,Latin,main,,,S186; S202,
+PN-R-APULIA,Apulia,Latin,main,,,S186; S202,
+PN-R-CALABRIA,Calabria,Latin,main,,,S186,
+PN-R-BRUTTIUM,Bruttium,Latin,main,,,S186; S196; S202,
+PN-R-BRUTTIUM,Bruttii,Latin,alt,,,S186; S196; S202,the people
+PN-R-GALLIA-CIS,Gallia Cisalpina,Latin,main,,,S186; S196,
+PN-R-LIGURIA,Liguria,Latin,main,,,S186; S202,
+PN-R-LIGURIA,Ligures,Latin,alt,,,S186; S202,the people
+PN-R-GALLIA,Gallia,Latin,main,,,S186; S196,
+PN-R-GALLIA,Keltike,Greek,alt,,,S186; S196,Polybius
+PN-R-HISPANIA,Hispania,Latin,main,,,S186; S196,
+PN-R-HISPANIA,Iberia,Greek,alt,,,S186; S196,Polybius
+PN-R-CELTIBERIA,Celtiberia,Latin,main,,,S186; S202,
+PN-R-MACEDONIA,Macedonia,Latin,main,,,S186,
+PN-R-MACEDONIA,Makedonia,Greek,alt,,,S186,
+PN-R-ILLYRICUM,Illyricum,Latin,main,,,S186; S196,
+PN-R-ILLYRICUM,Illyris,Greek,alt,,,S186; S196,
+PN-P-ALLOBROGES,Allobroges,Latin,main,,,S186; S196; S202,
+PN-P-TRICASTINI,Tricastini,Latin,main,,,S186; S202,Livy 21.31
+PN-P-VOCONTII,Vocontii,Latin,main,,,S186; S202,Livy 21.31
+PN-P-TRICORII,Tricorii,Latin,main,,,S186; S202,Livy 21.31
+PN-P-VOLCAE,Volcae,Latin,main,,,S186; S202,Livy 21.26
+PN-P-VOLCAE,Volcae Arecomici,Latin,later,,,S186; S202,
+PN-P-TAURINI,Taurini,Latin,main,,,S186; S196; S202,
+PN-P-TAURINI,Taurinoi,Greek,alt,,,S186; S196; S202,Polybius
+PN-P-INSUBRES,Insubres,Latin,main,,,S186; S196; S202,
+PN-P-INSUBRES,Insombres,Greek,alt,,,S186; S196; S202,Polybius
+PN-P-BOII,Boii,Latin,main,,,S186; S196,
+PN-P-BOII,Boioi,Greek,alt,,,S186; S196,Polybius
+PN-P-CENOMANI,Cenomani,Latin,main,,,S186; S202,
+PN-P-MARRUCINI,Marrucini,Latin,main,,,S186; S202,Livy 27.43
+PN-P-FRENTANI,Frentani,Latin,main,,,S186; S202,Livy 27.43
+PN-P-PRAETUTII,Praetutii,Latin,main,,,S186; S202,Livy 27.43
+PN-P-MASSYLII,Massylii,Latin,main,,,S186,
+PN-P-MAURI,Mauri,Latin,main,,,S186; S202,Livy 30.33
+PN-P-MAURI,Maurusioi,Greek,alt,,,S186; S202,
+PN-ST-CARTHAGE,Carthaginienses,Latin,main,,,S196; S202,Livy: the Carthaginians
+PN-ST-CARTHAGE,Poeni,Latin,alt,,,S196; S202,
+PN-ST-CARTHAGE,Karchedonioi,Greek,alt,,,S196; S202,Polybius
+PN-ST-ROMA,Populus Romanus,Latin,main,,,S196; S202,
+PN-ST-ROMA,Rhomaioi,Greek,alt,,,S196; S202,Polybius
+PN-ST-SYRACUSE,Syracusani,Latin,main,,,S196,
+PN-ST-SYRACUSE,Syrakousioi,Greek,alt,,,S196,Polybius
+PN-ST-MACEDON,Macedonia,Latin,main,,,S186,
+PN-ST-MACEDON,Makedones,Greek,alt,,,S186,
+PN-S-TYRRHENUM,Mare Tyrrhenum,Latin,main,,,S186,
+PN-S-HADRIATICUM,Mare Hadriaticum,Latin,main,,,S186,
+PN-S-IONIUM,Mare Ionium,Latin,main,,,S186,
+PN-S-AFRICUM,Mare Africum,Latin,main,,,S186,
+PN-S-IBERICUM,Mare Ibericum,Latin,main,,,S186,
+PN-S-SARDOUM,Mare Sardoum,Latin,main,,,S186; S196,
+PN-S-SARDOUM,Sardonion pelagos,Greek,alt,,,S186; S196,Polybius (to check)

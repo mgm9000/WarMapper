@@ -1,0 +1,4 @@
+WarMapper battle data: Punic Wars,
+What this file is,"The battle data for one war. Every war has a workbook like this one, with the same sheets in the same order; a sheet with nothing for this war keeps its headings so the layout stays the same."
+Where the rest is,"Sources, Source candidates and the change log of the battle data are in ""Sources and notes.xlsx"", in the same folder. Every source id (S01, S02 ...) is listed there once, for every war: add a new source there, with the next free id."
+What is here so far (30 Nov 2026),"The Wars row and the Hypotheses rows PWH-01 to PWH-17 (the disputed identifications of the names index, Session 3). The campaigns, battles, units and positions come with the load sessions (claude/punic-wars-prompt.md). The names index itself (Gazetteer, Name forms) is in ""Sources and notes.xlsx"", shared by every war."

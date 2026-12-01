@@ -1,0 +1,2 @@
+war_id,name,start_year,end_year,wikidata_qid,war_atlas_slug,notes
+PUN,Punic Wars,-264,-146,,,"The three wars between Rome and Carthage, 264-241, 218-201 and 149-146 BCE (claude/punic-wars-prompt.md). start_year and end_year are years BCE written as negative numbers (not astronomical years, which the dates of the other sheets use). Wikidata id not checked."

@@ -13,6 +13,8 @@
     column) or "no reason recorded". Rows that only repeat a preset are listed too: they can go.
 (4) Rules a program can check, each named by its number in the register. A broken rule fails the check; a warning (units of the two
     sides drawn on top of each other, a difference with no reason) is listed but does not.
+(5) The names index (Sources and notes.xlsx, Gazetteer and Name forms) checked whole, used by a playback or not: a place with no source, a
+    certain identification or a battle site placed with no source that makes it so, and the other rules of export_battles.names_index_rules.
 
 Exit code 0 when nothing failed. It changes no file.
 """
@@ -406,6 +408,11 @@ def main(argv):
         print('  %s: %s' % (name, 'all checked rules kept' if not fail else '%d rule(s) broken' % len(fail)))
         for f in fail: print('    FAIL ' + f)
         for w in warn: print('    warn ' + w)
+    print('\n(5) The names index (Gazetteer and Name forms, whole)')
+    nfail, nwarn = E.names_index_rules(W); failed += len(nfail)
+    print('  %d places: %s' % (len(W.get('Gazetteer', [])), 'all checked rules kept' if not nfail else '%d rule(s) broken' % len(nfail)))
+    for f in nfail: print('    FAIL ' + f)
+    for w in nwarn: print('    warn ' + w)
     print('\n%s' % ('Nothing failed.' if not failed else '%d failure(s).' % failed))
     return 1 if failed else 0
 

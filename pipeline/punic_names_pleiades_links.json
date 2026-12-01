@@ -1,0 +1,1430 @@
+{
+ "1052": {
+  "title": "Italia",
+  "lat": 43.6941505,
+  "lon": 11.0949512,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Italian peninsula extending northward to the Alps as recognized by the Romans.",
+  "batlas_note": null,
+  "from": "places.csv"
+ },
+ "148069": {
+  "title": "Druentia (river)",
+  "lat": 44.16514235613096,
+  "lon": 5.861429594519765,
+  "wikidata": "Q754718",
+  "geonames": null,
+  "description": "Called the Durance (French), a tributary of the Rhone.",
+  "batlas_note": null
+ },
+ "148127": {
+  "title": "Massalia/Massilia",
+  "lat": 43.296854,
+  "lon": 5.382499,
+  "wikidata": "Q15141121",
+  "geonames": null,
+  "description": "Massalia/Massilia (modern Marseille, France) was founded by Phocaean Greeks ca. 600 B.C. as a trading outpost. Massalia, in turn, established its own secondary colonies. During the Punic Wars Massalia, was allied to Rome and, following the sacking of Carthage in 146 B.C., the settlement enjoyed increased economic vitality.",
+  "batlas_note": "Marseille"
+ },
+ "148168": {
+  "title": "Rhodanus (river)",
+  "lat": 45.12852163430194,
+  "lon": 6.335532195147458,
+  "wikidata": "Q602",
+  "geonames": "2983752",
+  "description": "The river now known as the Rhône is the second longest river in Gaul.",
+  "batlas_note": null
+ },
+ "148241": {
+  "title": "Vocontii",
+  "lat": 44.16050306692806,
+  "lon": 5.45529516557038,
+  "wikidata": "Q1554804",
+  "geonames": null,
+  "description": "The Vocontii were a Gallic people living to the east of the Rhone river.",
+  "batlas_note": null
+ },
+ "148242": {
+  "title": "Volcae Arecomici",
+  "lat": 43.963,
+  "lon": 3.9335,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A Gallic people of the Languedoc. Their chief town was Nemausus.",
+  "batlas_note": null
+ },
+ "167634": {
+  "title": "Allobroges",
+  "lat": 45.74650198919246,
+  "lon": 5.890582152403438,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Allobroges were an ancient Gallic tribe whose territory lay between the between the Rhodanus fl. (Rhône River) and Lemannus L. (Lake Geneva).",
+  "batlas_note": "FRA/SWI"
+ },
+ "167639": {
+  "title": "*Alpis Graia",
+  "lat": 45.68050100000001,
+  "lon": 6.8839635999999995,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 17 H2 *Alpis Graia",
+  "batlas_note": "settlement and pass at Col du Petit-St-Bernard"
+ },
+ "167743": {
+  "title": "Druantium/*Alpis Cottia/Summae Alpes",
+  "lat": 44.934099,
+  "lon": 6.7350045000000005,
+  "wikidata": null,
+  "geonames": "2992546",
+  "description": "An ancient place, cited: BAtlas 17 H4 Druantium/*Alpis Cottia/Summae Alpes",
+  "batlas_note": "settlement and pass at Montgenèvre"
+ },
+ "167745": {
+  "title": "Druna (river)",
+  "lat": 44.67968250822082,
+  "lon": 5.252607833751539,
+  "wikidata": "Q743296",
+  "geonames": null,
+  "description": "The Drôme river, a tributary of the Rhône.",
+  "batlas_note": "Drôme"
+ },
+ "167793": {
+  "title": "Isara (river)",
+  "lat": 45.35346673839092,
+  "lon": 5.988965225761426,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Isère River flows into the Rhône River at Pont-de-l'Isère.",
+  "batlas_note": "Isère"
+ },
+ "167932": {
+  "title": "Summus P(o)eninus",
+  "lat": 45.75,
+  "lon": 7.25,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 17 I2 Summus P(o)eninus",
+  "batlas_note": "Col du Grand-St-Bernard ITL"
+ },
+ "167940": {
+  "title": "Tricorii",
+  "lat": 44.77228651562842,
+  "lon": 5.84484469194613,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 17 F4 Tricorii",
+  "batlas_note": null
+ },
+ "187290": {
+  "title": "Aquileia",
+  "lat": 45.769631,
+  "lon": 13.370946,
+  "wikidata": "Q2859274",
+  "geonames": "3182943",
+  "description": "An ancient Roman city initially founded ca. 181/180 B.C., Aquileia is especially important in Late Antiquity and the Middle Ages.",
+  "batlas_note": "ITL"
+ },
+ "246322": {
+  "title": "Celtiberia",
+  "lat": 40.321049,
+  "lon": -2.8937871,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Celtiberia was inhabited by Celtic-speaking tribes of the Hallstatt culture in the latter first millennium BC. Some attested tribal names include the Arevaci, Belli, Titti, Lusones, and Berones.",
+  "batlas_note": null
+ },
+ "246347": {
+  "title": "Col. Narbo Martius",
+  "lat": 43.1836165,
+  "lon": 3.004203,
+  "wikidata": "Q6555",
+  "geonames": "2990919",
+  "description": "Col. Narbo Martius (modern Narbonne) was established in Gaul in 118 B.C. as a Roman colony.",
+  "batlas_note": "Narbonne FRA"
+ },
+ "246349": {
+  "title": "Col. Tarraco",
+  "lat": 41.116892,
+  "lon": 1.2583375,
+  "wikidata": null,
+  "geonames": "10860263",
+  "description": "An Iberian site in contact with Greek and Phoenician merchants that became a major Roman center from the third century BC onward.",
+  "batlas_note": "Tarragona"
+ },
+ "246369": {
+  "title": "Dertosa/Hibera Iulia Ilercavonia",
+  "lat": 40.811004,
+  "lon": 0.520955,
+  "wikidata": "Q8354994",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 25 F5 Dertosa/Hibera Iulia Ilercavonia",
+  "batlas_note": "Tortosa"
+ },
+ "246382": {
+  "title": "Emporiae",
+  "lat": 42.13342,
+  "lon": 3.1145495,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A major economic center in the Iberian peninsula, Emporiae (modern Empúries) had indigenous origins but would be the site of a large Greek colonial city.",
+  "batlas_note": "Empúries"
+ },
+ "246418": {
+  "title": "(H)Iberus (river)",
+  "lat": 41.96085267751189,
+  "lon": -1.5157465772434393,
+  "wikidata": "Q10965",
+  "geonames": null,
+  "description": "The Ebro river in Spain.",
+  "batlas_note": "Ebro"
+ },
+ "246452": {
+  "title": "Kissa/Cissis",
+  "lat": 41.088946,
+  "lon": 1.1803775,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Cn. Scipio defeated Hanno somewhere near Kissa in 218 BCE, before capturing the town by assault.",
+  "batlas_note": "Tarragona region"
+ },
+ "246582": {
+  "title": "Pyrenaei (mountains)",
+  "lat": 42.75998907738272,
+  "lon": 0.42531361132257406,
+  "wikidata": "Q12431",
+  "geonames": null,
+  "description": "The Pyrenees Mountains separate the Iberian Peninsula from the rest of continental Europe. The mountain ranges extends from the Bay of Biscay to Cap de Creus, for an extent of 491 km (305 miles).",
+  "batlas_note": "Pyrenees Mts."
+ },
+ "256010": {
+  "title": "Baetis/Certis (river)",
+  "lat": 37.790122948879656,
+  "lon": -4.497143172572005,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Guadalquivir river is the fifth longest of the Iberian peninsula.",
+  "batlas_note": "Guadalquivir"
+ },
+ "256063": {
+  "title": "Carteia/Calpe/Karpessos",
+  "lat": 36.18519147610856,
+  "lon": -5.4093907813779305,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A Phoenician and Roman town in Spain located on the Bay of Gibraltar. The site played a strategic role in the Punic Wars, and was given the rights of a Latin colony in 171 BC.",
+  "batlas_note": "El Rocadillo, near S. Roque"
+ },
+ "256128": {
+  "title": "Corduba/Col. Patricia",
+  "lat": 37.884683,
+  "lon": -4.779171,
+  "wikidata": null,
+  "geonames": "2519240",
+  "description": "Corduba/Col. Patricia (modern Córdoba, Andalusia) is an ancient site where prehistoric, Punic, Roman, Visigothic, and Muslim phases of occupation are known. The city's historic center was inscribed as a UNESCO World Heritage Site in 1984.",
+  "batlas_note": null
+ },
+ "256177": {
+  "title": "Gadeira/Gades/Col. Augusta Gaditana",
+  "lat": 36.529277666666665,
+  "lon": -6.293120666666667,
+  "wikidata": "Q5890310",
+  "geonames": null,
+  "description": "Gadeira/Gades/Col. Augusta Gaditana (modern Cadiz, Spain) is an ancient city of Spain and one of the oldest continuously occupied cities of Europe. Its origins may be Phoenician (Gadir (Phoenician: גדר)).",
+  "batlas_note": "Cádiz"
+ },
+ "256222": {
+  "title": "Ilipa Magna",
+  "lat": 37.518215,
+  "lon": -5.978254,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Ilipa Magna was located on the right bank of the Baetis river. It is now the modern Alcalá del Río. In antiquity it was notable for silver mines located nearby.",
+  "batlas_note": "Alcalá del Río"
+ },
+ "256231": {
+  "title": "Italica",
+  "lat": 37.44186015310173,
+  "lon": -6.043911570235585,
+  "wikidata": "Q658893",
+  "geonames": "2516420",
+  "description": "A city in Spain founded in 206 B.C. by Publius Cornelius Scipio Africanus as a site at which to settle Roman soldiers wounded in the Battle of Ilipa.",
+  "batlas_note": "Santiponce. Italica was added to the \"Tentative List\" of UNESCO World Heritage sites in 2019."
+ },
+ "256463": {
+  "title": "Tagus (river)",
+  "lat": 39.903714576910424,
+  "lon": -5.106995688337418,
+  "wikidata": "Q14294",
+  "geonames": "2262787",
+  "description": "The Tagus river is the longest river on the Iberian Peninsula.",
+  "batlas_note": null
+ },
+ "265814": {
+  "title": "Baecula?",
+  "lat": 38.095872,
+  "lon": -3.774889,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A settlement of Hispania Baetica in the territory of Castulo that was the site of Scipio's victories over Hasdrubal (209 B.C.), and over Mago and Masinissa (206 B.C.)",
+  "batlas_note": "Bailén"
+ },
+ "265817": {
+  "title": "Baliares/Gymnesiae Inss. (Maior et Minor)",
+  "lat": 39.52042639856468,
+  "lon": 3.675956886312532,
+  "wikidata": "Q5765",
+  "geonames": null,
+  "description": "Baliares/Gymnesiae Inss. (Maior et Minor) (The Balearic Islands) is an island group of the western Mediterranean Sea, located to the east of the Iberian peninsula. In modern geographical terms, the four largest islands of the group are Majorca, Minorca, Ibiza, and Formentera, but the latter two are also part of the Pityussae island group of antiquity.",
+  "batlas_note": "Mallorca and Menorca"
+ },
+ "265849": {
+  "title": "Carthago Nova/Col. Urbs Iulia",
+  "lat": 37.602787,
+  "lon": -0.9879534999999999,
+  "wikidata": "Q2727884",
+  "geonames": null,
+  "description": "Carthago Nova/Col. Urbs Iulia (modern Cartagena, Spain) was originally an indigenous settlement that was subsequently refounded first as a Punic site Qart Hadasht (\"New City\") in 228 BC and later as a Roman city.",
+  "batlas_note": "Cartagena"
+ },
+ "265855": {
+  "title": "Castulo",
+  "lat": 38.0364706128824,
+  "lon": -3.623979511223336,
+  "wikidata": "Q1049992",
+  "geonames": "10296742",
+  "description": "An Ibero-Roman settlement of Baetica that was inhabited beginning in the Neolithic period. It is noted for the silver mines of the Sierra Morena.",
+  "batlas_note": "Cortijos de S. Eufemia y de Yangues, 4.4 miles S Linares"
+ },
+ "266021": {
+  "title": "Saguntum/Arse",
+  "lat": 39.678125,
+  "lon": -0.2772475,
+  "wikidata": "Q47483",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 27 E2 Saguntum/Arse",
+  "batlas_note": "Sagunto"
+ },
+ "275674": {
+  "title": "Maurusii",
+  "lat": 34.736464052608184,
+  "lon": -4.8979081085323815,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient Berber people attested during the Roman empire. They were localized in what is now the northern part of Morocco's Cercle de Ghafsai.",
+  "batlas_note": null
+ },
+ "305064": {
+  "title": "Cirta/Constantina",
+  "lat": 36.36811466666666,
+  "lon": 6.613302666666667,
+  "wikidata": "Q1093156",
+  "geonames": null,
+  "description": "The capital city of the ancient Berber Kingdom of Numidia.",
+  "batlas_note": "Constantine"
+ },
+ "305120": {
+  "title": "Numidia (region)",
+  "lat": 36.46861288970277,
+  "lon": 6.604286435950267,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Numidia was an ancient region of North Africa. From the late third century B.C. to 40 B.C. the territory was controlled by the ancient kingdom of the Numidians. It later became a Roman client state. Numidia was located in what is now Algeria, as well as parts of Tunisia and Libya in the Maghreb. In pre-Roman terms the polity was divided between the Massylii in the east and the Masaesyli in the west.",
+  "batlas_note": null
+ },
+ "314892": {
+  "title": "Aspis/Clipea",
+  "lat": 36.838512,
+  "lon": 11.115794,
+  "wikidata": "Q11906932",
+  "geonames": null,
+  "description": "Aspis/Clipea, located on the Cap Bon peninsula, was founded in the fifth century BC by the Carthaginians. Site of the Siege of Aspis (255 BC), the first land battle in Africa during the First Punic War.",
+  "batlas_note": "Kelibia"
+ },
+ "314899": {
+  "title": "Bagrada (river)",
+  "lat": 36.85087855886256,
+  "lon": 9.641982542278082,
+  "wikidata": "Q340043",
+  "geonames": null,
+  "description": "The Medjerda River.",
+  "batlas_note": "Oued Medjerda ALG/TUN"
+ },
+ "314921": {
+  "title": "Carthago",
+  "lat": 36.853056,
+  "lon": 10.323056,
+  "wikidata": "Q6343",
+  "geonames": "2468244",
+  "description": "The ancient city of Carthage, located in modern Tunis (Tunisia). Carthage engaged the Roman state in a series of wars conventionally referred to as the Punic Wars by scholars.",
+  "batlas_note": "Carthage"
+ },
+ "314923": {
+  "title": "Castra Corneli(ana)?",
+  "lat": 37.062694,
+  "lon": 10.118533,
+  "wikidata": "Q11913219",
+  "geonames": null,
+  "description": "BAtlDir tentatively associates this site, attested in multiple ancient sources, with either modern Galaat-el-Andeless or modern Galaat el Oued in Tunisia.",
+  "batlas_note": "Galaat-el-Andeless or Galaat el Oued"
+ },
+ "315036": {
+  "title": "Hermaia Akra/Mercurii Pr./Kalon Akroterion?",
+  "lat": 37.0836241,
+  "lon": 11.0416578,
+  "wikidata": "Q849879",
+  "geonames": null,
+  "description": "Cap Bon is a peninsula of northeastern Tunisia.",
+  "batlas_note": "Cap Bon"
+ },
+ "315038": {
+  "title": "Hippo Diarrhytus",
+  "lat": 37.276147,
+  "lon": 9.873108,
+  "wikidata": "Q189546",
+  "geonames": null,
+  "description": "Hippo Diarrhytus was an ancient port located on the coast of North Africa. The site is now occupied by the city of Bizerte in Tunisia.",
+  "batlas_note": "Bizerte"
+ },
+ "315066": {
+  "title": "Magni Campi/Bullensis Campus",
+  "lat": 36.55667032268995,
+  "lon": 8.858156277792242,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A plain, mentioned by several ancient authors, that lies to the southeast of Bulla Regia (modern Hammam-Darradji in Tunisia), across the Bagradas (modern Medjerda) river.",
+  "batlas_note": "plain SE Bulla Regia"
+ },
+ "315091": {
+  "title": "Naraggara",
+  "lat": 36.223438,
+  "lon": 8.356079,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 32 B4 Naraggara",
+  "batlas_note": "Sakiet Sidi Youssef ALG"
+ },
+ "315094": {
+  "title": "Nepheris",
+  "lat": 36.615106,
+  "lon": 10.383068,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 32 F3 Nepheris",
+  "batlas_note": "Henchir-Bou-Beker"
+ },
+ "315152": {
+  "title": "Sicca Veneria",
+  "lat": 36.18057,
+  "lon": 8.712204,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Sicca Veneria was an important Punic and Roman city located in what is now Tunisia.",
+  "batlas_note": "Le Kef"
+ },
+ "315233": {
+  "title": "Tunes",
+  "lat": 36.79923,
+  "lon": 10.171649,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Tunes was a Libyan city in Africa Proconsularis. Rome prevailed in a land battle south of Tunes in 256 BC during the First Punic War.",
+  "batlas_note": "Tunis"
+ },
+ "315247": {
+  "title": "Uthina",
+  "lat": 36.607458,
+  "lon": 10.172291,
+  "wikidata": "Q269424",
+  "geonames": null,
+  "description": "Uthina was a town in the province of Africa Proconsularis with Roman colonial status.",
+  "batlas_note": "Oudna"
+ },
+ "315248": {
+  "title": "Utica",
+  "lat": 37.05587745032564,
+  "lon": 10.060007765147134,
+  "wikidata": "Q166523",
+  "geonames": null,
+  "description": "A Punic center located west of Carthage.",
+  "batlas_note": "Henchir-bou-Chateur"
+ },
+ "315267": {
+  "title": "Zama Regia/Zama *Maior",
+  "lat": 36.11165479205391,
+  "lon": 9.285991236575232,
+  "wikidata": "Q1892445",
+  "geonames": "2473656",
+  "description": "Zama Regia/Zama *Maior in Africa Proconsularis was the site of the Battle of Zama on October 19, 202 B.C., at the close of the Second Punic War fought between Rome and Carthage.",
+  "batlas_note": "Jama"
+ },
+ "315268": {
+  "title": "Zeugitana",
+  "lat": 36.87017572520301,
+  "lon": 9.862582534585393,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Zeugitana is the name given to the northern portion of Africa Proconsularis.",
+  "batlas_note": "Carthago region"
+ },
+ "324681": {
+  "title": "Byzacium",
+  "lat": 35.786543750263846,
+  "lon": 10.530425988631887,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The historical region of coastal Tunisia south of Carthage",
+  "batlas_note": "between Neapolis and Acholla."
+ },
+ "324716": {
+  "title": "Hadrumetum/Iustinianopolis",
+  "lat": 35.825866,
+  "lon": 10.63878,
+  "wikidata": "Q2736539",
+  "geonames": null,
+  "description": "Hadrumetum/Iustinianopolis was an important ancient port in North Africa. Founded by the Phoenicians, the site pre-dated Carthage. Under Roman administration, the site prospered, and Trajan assigned it colonial status as Colonia Concordia Ulpia Trajana Augusta Frugifera Hadrumetina.",
+  "batlas_note": "Sousse"
+ },
+ "334588": {
+  "title": "Massyli",
+  "lat": 35.713426532744535,
+  "lon": 6.891296209589203,
+  "wikidata": "Q603588",
+  "geonames": null,
+  "description": "A confederation of Berber tribes living in Numidia.",
+  "batlas_note": "S Numidia"
+ },
+ "344440": {
+  "title": "Meninx/Lotophagitis/Girba (island)",
+  "lat": 33.78282699872841,
+  "lon": 10.885687388055096,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Meninx/Lotophagitis/Girba Ins. (modern Djerba) is the largest island of North Africa.",
+  "batlas_note": "Gerba TUN"
+ },
+ "383614": {
+  "title": "Cenomani",
+  "lat": 45.268846846179564,
+  "lon": 10.13482644528356,
+  "wikidata": "Q1254768",
+  "geonames": null,
+  "description": "The Cenomani were a Celtic people whose territory centered on the valley of the Maine river; Vindinum or Suindinum was their principal center.",
+  "batlas_note": null
+ },
+ "383618": {
+  "title": "Clastidium",
+  "lat": 45.011113,
+  "lon": 9.123457,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Clastidium was an ancient town in Cisalpine Gaul where Marcus Claudius Marcellus won the spolia opima in 222 B.C.",
+  "batlas_note": "Casteggio"
+ },
+ "383628": {
+  "title": "Cremona",
+  "lat": 45.133639,
+  "lon": 10.026149,
+  "wikidata": "Q6231",
+  "geonames": "3177838",
+  "description": "Cremona is a city of Cisalpine Gaul located on the Po River. The Romans established a colony of 6,000 settlers there after 225 B.C. Cremona was the first Latin colony placed north of the Po River.",
+  "batlas_note": "Cremona"
+ },
+ "383664": {
+  "title": "Genua",
+  "lat": 44.406231500000004,
+  "lon": 8.931550000000001,
+  "wikidata": "Q1449",
+  "geonames": null,
+  "description": "Genua was an ancient settlement of Liguria that came to be destroyed by Carthage in 209 BC. Thereafter it received Roman municipal privileges and was rebuilt.",
+  "batlas_note": "Genoa"
+ },
+ "383678": {
+  "title": "Insubres",
+  "lat": 45.62928072413008,
+  "lon": 9.13544070298329,
+  "wikidata": "Q1097266",
+  "geonames": null,
+  "description": "A Gallic tribe of Northern Italy, giving their name to the region of Insubria.",
+  "batlas_note": null
+ },
+ "383698": {
+  "title": "Liguria (region)",
+  "lat": 44.330391399897366,
+  "lon": 8.786200437113399,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Liguria is a coastal region of northwest Italy.",
+  "batlas_note": "Liguria"
+ },
+ "383715": {
+  "title": "Mutina",
+  "lat": 44.647057,
+  "lon": 10.925223,
+  "wikidata": "Q11786862",
+  "geonames": null,
+  "description": "Ancient Mutina (originally the Etruscan town Mutna) was first inhabited by Villanovans and later by Ligurians and the Gaulish Boii. The Boii sieged the city in 218 BC, and later Mutina was re-established as a Roman colony (183 BC). It was an important city and played a role in the civil wars during the last decades of the Roman Republic.",
+  "batlas_note": "Modena"
+ },
+ "383737": {
+  "title": "Parma",
+  "lat": 44.801507,
+  "lon": 10.327967,
+  "wikidata": "Q2683",
+  "geonames": null,
+  "description": "The site of a Bronze Age terramare settlement, Parma was re-founded first by Etruscans and later by the Romans when a colony was established there in 183 B.C. The city was rebuilt by Augustus and was eventually sacked by Attila.",
+  "batlas_note": "Parma"
+ },
+ "383741": {
+  "title": "Placentia",
+  "lat": 45.0525855,
+  "lon": 9.6976645,
+  "wikidata": null,
+  "geonames": "3171058",
+  "description": "Placentia (modern Piacenza) was an ancient site with Gallic and Etruscan occupation before the Roman conquest of 218 B.C. The city persisted into Late Antiquity.",
+  "batlas_note": "Piacenza"
+ },
+ "383794": {
+  "title": "Taurini",
+  "lat": 45.1443754163682,
+  "lon": 7.674749143379995,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient people, tribe, or cultural group.",
+  "batlas_note": null
+ },
+ "383799": {
+  "title": "Ticinus (river)",
+  "lat": 45.87343598321804,
+  "lon": 8.798870280525922,
+  "wikidata": "Q14366",
+  "geonames": null,
+  "description": "Ticinus fl. (Ticino) is a left-bank tributary of the Padus fl. (Po river) in northern Italy.",
+  "batlas_note": "Ticino ITL/SWI"
+ },
+ "383802": {
+  "title": "Trebia (river)",
+  "lat": 44.75543477104947,
+  "lon": 9.4148335064934,
+  "wikidata": "Q732587",
+  "geonames": null,
+  "description": "A river of Liguria and Emilia-Romagna and one of the four main right-bank tributaries of the river Po.",
+  "batlas_note": "Trebbia"
+ },
+ "393379": {
+  "title": "Ariminum",
+  "lat": 44.0589565,
+  "lon": 12.5631945,
+  "wikidata": "Q105495122",
+  "geonames": null,
+  "description": "Ariminum (Rimini) is a Roman colony founded on the Adriatic coast in 268 BC.",
+  "batlas_note": "Rimini"
+ },
+ "393390": {
+  "title": "Boi(i)",
+  "lat": 44.67711330504719,
+  "lon": 11.068514268795516,
+  "wikidata": "Q157676",
+  "geonames": null,
+  "description": "A later Iron Age Gallic tribe, the Boii entered Italy as part of the 'Gallic Invasion' of Italy in 390 BC. They made the Etruscan city of Felsina (=Bononia (Bologna) their new capital. The Romans defeated them decisively at Mutina.",
+  "batlas_note": null
+ },
+ "393421": {
+  "title": "Felsina/Bononia",
+  "lat": 44.494573700000004,
+  "lon": 11.3455467,
+  "wikidata": "Q1054689",
+  "geonames": null,
+  "description": "A city of the Po Plain with important cultural phases related to Etruscan, Celtic, and Roman culture. Important evidence for the Iron Age Villanovan culture has been found in Bononia and its vicinity. The Romans established a Latin colony of ca. 3000 settlers at Bononia in 189 BC. After changing hands several times following the fall of the Western Roman Empire, Bologna became an important Medieval center.",
+  "batlas_note": "Bologna"
+ },
+ "393469": {
+  "title": "Padus/Eridanus (river)",
+  "lat": 45.00853184709691,
+  "lon": 9.685946019985966,
+  "wikidata": "Q643",
+  "geonames": null,
+  "description": "The Po River of northern Italy flows from the Cottian Alps (Alpes Cottiae) to the Adriatic Sea. It is the longest of Italy's rivers.",
+  "batlas_note": "Po"
+ },
+ "403181": {
+  "title": "Arnus (river)",
+  "lat": 43.68461502098509,
+  "lon": 10.761755632059089,
+  "wikidata": "Q115457",
+  "geonames": "3182820",
+  "description": "The Arno River flows from its origin at Mount Falterona to the Marina di Pisa, where it empties into the Tyrrhenian Sea.",
+  "batlas_note": "Arno"
+ },
+ "403235": {
+  "title": "Luna",
+  "lat": 44.063991648743624,
+  "lon": 10.016793477728111,
+  "wikidata": "Q579763",
+  "geonames": "3174455",
+  "description": "Luna (the modern Luni) is an ancient settlement of Liguria. It was re-founded by the Romans as a colonial settlement in 177 BC.",
+  "batlas_note": "Luni"
+ },
+ "403253": {
+  "title": "Pisae",
+  "lat": 43.719417,
+  "lon": 10.400106,
+  "wikidata": "Q17591094",
+  "geonames": "3170647",
+  "description": "A city situated on the Tyrrhenian seaboard and likely of Etruscan origin. Its early nature was that of a mercantile center. The city became a Roman colony in 89 B.C.",
+  "batlas_note": "Pisa"
+ },
+ "413032": {
+  "title": "Arretium",
+  "lat": 43.471274,
+  "lon": 11.863048,
+  "wikidata": "Q9160295",
+  "geonames": "3182884",
+  "description": "Arretium (the Etruscan Aritim) was one of the duodecim populi Etruriae and described by Livy as one of the \"Capitae Etruriae\". The Romans captured the city in 311 B.C. and it became a station on the via Cassia.",
+  "batlas_note": "Arezzo"
+ },
+ "413106": {
+  "title": "Cortona",
+  "lat": 43.274078,
+  "lon": 11.98775,
+  "wikidata": "Q52080",
+  "geonames": "3177948",
+  "description": "An Umbrian city that, under Etruscan influence, expanded and came to be called 'Curtun'. Later it became the Roman colony of Cortino.",
+  "batlas_note": "Cortona"
+ },
+ "413122": {
+  "title": "Etruria/Tuscia (region)",
+  "lat": 42.67343804907614,
+  "lon": 11.533775128682741,
+  "wikidata": "Q206730",
+  "geonames": null,
+  "description": "Etruria/Tuscia was an ancient region of Central Italy inhabited by the Etruscans. Its spatial footprint was roughly equivalent to the modern Italian regions of Toscana and northern Lazio.",
+  "batlas_note": "Toscana and N Lazio"
+ },
+ "413129": {
+  "title": "Fanum Fortunae",
+  "lat": 43.844902,
+  "lon": 13.016921,
+  "wikidata": "Q13142",
+  "geonames": "3177219",
+  "description": "Fanum Fortunae, the site of a shrine to Fortuna, is first mentioned in the ancient sources in 49 B.C. when Iulius Caesar held the town. An Augustan colony was established at the site and the Romans prevailed in the Battle of Fano in A.D. 271. The town was eventually destroyed by the Ostrogoths.",
+  "batlas_note": "Fano"
+ },
+ "413149": {
+  "title": "Forum Sempronii",
+  "lat": 43.69177,
+  "lon": 12.813782,
+  "wikidata": "Q11922647",
+  "geonames": null,
+  "description": "An ancient Roman colony, founded in the time of Gaius Sempronius Gracchus.",
+  "batlas_note": "near Fossombrone"
+ },
+ "413180": {
+  "title": "Intercisa/Petra Pertusa",
+  "lat": 43.6534372,
+  "lon": 12.7311672,
+  "wikidata": "Q1093472",
+  "geonames": null,
+  "description": "Intercisa/Petra Pertusa was a road station on the Via Flaminia. The toponym derives from the rock-cut tunnel or galleria that dates to the reign of Vespasian.",
+  "batlas_note": "Galleria del Furlo"
+ },
+ "413190": {
+  "title": "Marrucini",
+  "lat": 42.287881248956815,
+  "lon": 14.10778850039011,
+  "wikidata": "Q1165749",
+  "geonames": null,
+  "description": "The Marrucini were an Italic tribe centered around Teate in the Abruzzo. In conflict with Rome through the end of the Second Samnite War, the Marrucini became allied with Rome thereafter. Their language was likely in the Sabellic family.",
+  "batlas_note": null
+ },
+ "413199": {
+  "title": "Metaurus (river)",
+  "lat": 43.69447795497109,
+  "lon": 12.68549919947018,
+  "wikidata": "Q653678",
+  "geonames": null,
+  "description": "Metaurus fl. (Metauro river) flows from near Monte dei Frati in the Apennine Mountains to the Adriatic Sea. The Metaurus was the site of two key battles in antiquity. The first, in 207 B.C., saw the defeat of Hasdrubal Barca by the consuls Marcus Livius Salinator and Gaius Claudius Nero. The second, the Battle of Fano, saw Aurelian defeat the Alamanni in A.D. 271.",
+  "batlas_note": "Metauro"
+ },
+ "413253": {
+  "title": "Picenum (region)",
+  "lat": 43.33130393333333,
+  "lon": 13.508103493333333,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Picenum was a region of Central Italy, extending along the coast of the Adriatic Sea from the mouth of the Aesis to that of the Matrinus, and inland as far as the central Apennines.",
+  "batlas_note": "S Marche and N Abruzzo"
+ },
+ "413256": {
+  "title": "Pisaurum",
+  "lat": 43.912081,
+  "lon": 12.91577,
+  "wikidata": "Q13134",
+  "geonames": null,
+  "description": "Pisaurum (modern Pésaro) was founded as a Roman colony in the territory of the Picentes in 184 BC.",
+  "batlas_note": "Pésaro"
+ },
+ "413273": {
+  "title": "Praetuttii",
+  "lat": 42.780847403413624,
+  "lon": 13.798163438426954,
+  "wikidata": "Q2708132",
+  "geonames": null,
+  "description": "The Praetuttii were an ancient tribe of central Italy.",
+  "batlas_note": null
+ },
+ "413310": {
+  "title": "Sena Gallica",
+  "lat": 43.714978,
+  "lon": 13.21799,
+  "wikidata": "Q2470340",
+  "geonames": null,
+  "description": "Senonian Gauls founded Sena Gallica at the mouth of the Misa River in the fourth century B.C. This place became the site of Rome's earliest colony on the Adriatic seaboard before 280 B.C. Pompeius Magnus destroyed the city in 82 B.C.",
+  "batlas_note": "Senigallia"
+ },
+ "413320": {
+  "title": "Spoletium",
+  "lat": 42.745301,
+  "lon": 12.73839,
+  "wikidata": "Q20571",
+  "geonames": "3166236",
+  "description": "An ancient city along the route of the Via Flaminia; an initial colony was established there in 241 BCE.",
+  "batlas_note": "Spoleto"
+ },
+ "413347": {
+  "title": "Trasumennus (Lake)",
+  "lat": 43.141193975783345,
+  "lon": 12.114174957443312,
+  "wikidata": "Q188487",
+  "geonames": "3165310",
+  "description": "Trasumennus lacus (modern Lake Trasimeno) is the largest lake of the Italian peninsula and the site of a major engagement of the Second Punic War on June 21, 217 B.C.",
+  "batlas_note": "Lago Trasimeno"
+ },
+ "413360": {
+  "title": "Umbria (region)",
+  "lat": 42.91556555625,
+  "lon": 12.630479531250002,
+  "wikidata": null,
+  "geonames": "3165048",
+  "description": "The eponymous region of the Umbri, an ancient Italic people who spoke the Umbrian language. The physical geography of the landlocked region is hilly and dominated by the Appennine Mountains.",
+  "batlas_note": "Umbria"
+ },
+ "422834": {
+  "title": "Anio (river)",
+  "lat": 41.94294029060882,
+  "lon": 12.900089881667098,
+  "wikidata": "Q546600",
+  "geonames": null,
+  "description": "The Anio river (modern Aniene) is a river of northern Latium.",
+  "batlas_note": "Aniene"
+ },
+ "423025": {
+  "title": "Roma",
+  "lat": 41.889869746514464,
+  "lon": 12.491689660141725,
+  "wikidata": "Q18287233",
+  "geonames": "3169070",
+  "description": "The capital of the Roman Republic and Empire.",
+  "batlas_note": "Roma/Rome."
+ },
+ "423080": {
+  "title": "Tiberis (river)",
+  "lat": 42.70820040043679,
+  "lon": 12.369277191018753,
+  "wikidata": "Q13712",
+  "geonames": "3165709",
+  "description": "The Tiber River is the third-longest river of the Italian peninsula, flowing 406 km (252 mi) from the Apennine Mountains to the Tyrrhenian Sea.",
+  "batlas_note": "Tevere/Tiber"
+ },
+ "432721": {
+  "title": "Beneventum/Maleventum",
+  "lat": 41.130437,
+  "lon": 14.781161,
+  "wikidata": "Q105706880",
+  "geonames": "3182179",
+  "description": "Beneventum/Maleventum (modern Benevento) was an ancient city of Campania of Samnite origin.",
+  "batlas_note": "Benevento"
+ },
+ "432754": {
+  "title": "Capua",
+  "lat": 41.0860925,
+  "lon": 14.250207,
+  "wikidata": "Q3136685",
+  "geonames": "6538728",
+  "description": "An important ancient city of Campania with Villanovan and Etruscan origins.",
+  "batlas_note": "S. Maria Capua Vetere"
+ },
+ "432763": {
+  "title": "Casilinum",
+  "lat": 41.103459400000006,
+  "lon": 14.2170763,
+  "wikidata": "Q952753",
+  "geonames": null,
+  "description": "A settlement located in the border region between the ager Falernus and the ager Campanus, north of Capua.",
+  "batlas_note": "Capua"
+ },
+ "432764": {
+  "title": "Casinum",
+  "lat": 41.492907,
+  "lon": 13.830583,
+  "wikidata": "Q5048900",
+  "geonames": null,
+  "description": "A Volscian hilltop settlement that became a Roman colony in 312 B.C.",
+  "batlas_note": "Cassino"
+ },
+ "432808": {
+  "title": "Cumae/Kyme (Campanian)",
+  "lat": 40.847949650000004,
+  "lon": 14.0563813,
+  "wikidata": "Q243456",
+  "geonames": "8015059",
+  "description": "An ancient settlement of Campania, Cumae was the first Greek colony established on the Italian mainland in the eighth century BC.",
+  "batlas_note": "Cuma"
+ },
+ "432828": {
+  "title": "Falernus Ager",
+  "lat": 41.19448521245937,
+  "lon": 13.984144082001864,
+  "wikidata": "Q11921525",
+  "geonames": null,
+  "description": "The Ager Falernus comprised the northern portion of Campania from the Massican hills to the Vulturnus river. The area was celebrated for its fertility and, in particular, for its wines.",
+  "batlas_note": null
+ },
+ "432849": {
+  "title": "Frentani",
+  "lat": 42.01191703408468,
+  "lon": 14.68959784020687,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An Italic people of eastern Italy occupying a territory between the Apennines and the Adriatic seaboard, the Frentani had a close cultural connection with the Samnites.",
+  "batlas_note": null
+ },
+ "432910": {
+  "title": "Liris/Clanis (river)",
+  "lat": 41.55789590435394,
+  "lon": 13.646532433619775,
+  "wikidata": "Q71562",
+  "geonames": null,
+  "description": "A major river of central Italy, originating in the Colles Simbruini and flowing into the Amyclanus Sinus just south of Minturnae. The modern Garigliano.",
+  "batlas_note": "Garigliano"
+ },
+ "432981": {
+  "title": "Nola",
+  "lat": 40.926823,
+  "lon": 14.524545,
+  "wikidata": "Q72288",
+  "geonames": null,
+  "description": "The city of Nola (Nuvlana) is considered one of the oldest in Campania. Under Augustus, the settlement became a Roman colony; it was the spot where Augustus died in A.D. 14.",
+  "batlas_note": "Nola"
+ },
+ "433014": {
+  "title": "Parthenope/Neapolis",
+  "lat": 40.839995,
+  "lon": 14.25287,
+  "wikidata": "Q15122630",
+  "geonames": null,
+  "description": "Founded as Parthenope by Greeks in the eighth century B.C., the site eventually gave rise to Neapolis in the sixth century B.C. and was one of the most prominent cities of Magna Graecia. Present-day Naples, Italy.",
+  "batlas_note": "Napoli/Naples"
+ },
+ "433078": {
+  "title": "Samnium (region)",
+  "lat": 41.58341465938102,
+  "lon": 14.620402274378526,
+  "wikidata": "Q463459",
+  "geonames": null,
+  "description": "Samnium is the Latin name for a region of south and central Italy inhabited by the Samnites. The geographic limits of this region prior to sustained Roman contact are poorly defined. With the Augustan reorganization of Italy, the pre-Roman Samnium is subdivided among three of the Augustan regions.",
+  "batlas_note": null
+ },
+ "433153": {
+  "title": "Tifata (mountain)",
+  "lat": 41.116601067309446,
+  "lon": 14.310679026355661,
+  "wikidata": "Q998123",
+  "geonames": "3165673",
+  "description": "A mountainous region of central Italy known to be densely wooded with oak trees.",
+  "batlas_note": "Monti di Maddaloni"
+ },
+ "433211": {
+  "title": "Volturnus (river)",
+  "lat": 41.288560689460496,
+  "lon": 14.203683564863143,
+  "wikidata": "Q572191",
+  "geonames": "3163951",
+  "description": "The Volturno River flows 175 km from the Apennines to the Tyrrhenian Sea at Castel Volturno.",
+  "batlas_note": "Volturno"
+ },
+ "442469": {
+  "title": "Apulia",
+  "lat": 41.11972430310866,
+  "lon": 16.173591610666424,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Apulia is a region of the south-eastern Italian peninsula.",
+  "batlas_note": null
+ },
+ "442485": {
+  "title": "Aufidus (river)",
+  "lat": 41.07391650393918,
+  "lon": 15.686674016667974,
+  "wikidata": "Q841550",
+  "geonames": null,
+  "description": "The Aufidus is the longest of the rivers in Apulia.",
+  "batlas_note": "Ofanto"
+ },
+ "442509": {
+  "title": "Brundisium/Brentesion",
+  "lat": 40.638663,
+  "lon": 17.9429115,
+  "wikidata": null,
+  "geonames": "3181528",
+  "description": "A Greek and Roman port, terminus of the Via Appia.",
+  "batlas_note": "Brindisi"
+ },
+ "442518": {
+  "title": "Calabria",
+  "lat": 40.44746990561573,
+  "lon": 17.882970173995897,
+  "wikidata": "Q1458",
+  "geonames": null,
+  "description": "Ancient Calabria comprised the southern part of Apulia and the Salento peninsula.",
+  "batlas_note": null
+ },
+ "442523": {
+  "title": "Cannae",
+  "lat": 41.29668333101128,
+  "lon": 16.151832758913518,
+  "wikidata": "Q568611",
+  "geonames": null,
+  "description": "An ancient settlement of Apulia on the Aufidus River. Nearby, the Roman army suffered a major defeat at the hands of the Carthaginians in 216 B.C. during the Second Punic War.",
+  "batlas_note": "Canne"
+ },
+ "442525": {
+  "title": "Canusium",
+  "lat": 41.221427649999995,
+  "lon": 16.0655784,
+  "wikidata": "Q1033927",
+  "geonames": null,
+  "description": "A center of the ancient Daunians, Canusium became allied to Rome in 318 B.C. It received municipal status in 88 B.C.",
+  "batlas_note": "Canosa di Puglia"
+ },
+ "442629": {
+  "title": "Larinum",
+  "lat": 41.807133,
+  "lon": 14.919231,
+  "wikidata": "Q3827093",
+  "geonames": null,
+  "description": "A settlement in Apulia that originated with the Samnites and Frentani and later came under Roman influence. During the Second Punic War, the Romans defeated Hannibal at Larinum. The settlement eventually gained Roman municipal status.",
+  "batlas_note": "Larino"
+ },
+ "442639": {
+  "title": "Lucania (region)",
+  "lat": 39.885,
+  "lon": 17.276944,
+  "wikidata": "Q1131978",
+  "geonames": null,
+  "description": "An ancient region of south Italy stretching from the Tyrrhenian Sea to the Gulf of Taranto.",
+  "batlas_note": null
+ },
+ "442810": {
+  "title": "Taras/Tarentum/Neptunia",
+  "lat": 40.4737866,
+  "lon": 17.2330416,
+  "wikidata": "Q3981082",
+  "geonames": "3165926",
+  "description": "A Greek colonial city founded in 706 B.C.",
+  "batlas_note": "Taranto"
+ },
+ "442847": {
+  "title": "Venusia",
+  "lat": 40.96889922390714,
+  "lon": 15.82726823923303,
+  "wikidata": "Q52691",
+  "geonames": "3164592",
+  "description": "Originally a settlement of the Peucetti, Venusia became a Latin colony in 291 BCE following the Third Samnite War.",
+  "batlas_note": "Venosa"
+ },
+ "452275": {
+  "title": "Bruttii",
+  "lat": 38.960045878010774,
+  "lon": 16.38392218337643,
+  "wikidata": "Q994847",
+  "geonames": null,
+  "description": "An ancient Italic people of extreme southern Italy, the Bruttii inhabited an area that roughly corresponds to the modern Calabria.",
+  "batlas_note": "Calabria"
+ },
+ "452356": {
+  "title": "Lacinium (promontory)",
+  "lat": 39.0251669,
+  "lon": 17.2010063,
+  "wikidata": "Q868332",
+  "geonames": null,
+  "description": "The Capo Colonna, the ancient Promunturium Lacinium, is a cape of Calabria located near Crotone.",
+  "batlas_note": "Capo Colonna"
+ },
+ "452369": {
+  "title": "Lokroi Epizephyrioi",
+  "lat": 38.226295500000006,
+  "lon": 16.244339500000002,
+  "wikidata": "Q3836325",
+  "geonames": null,
+  "description": "Locri is a town and comune in the province of Reggio Calabria, Calabria, in southern Italy. Epizephyrian Locris was founded ca. 680 BC near modern Capo Zefirio, by the Locrians, apparently under the Opuntii (East Locrians) from the city of Opus, but also including Ozolae (West Locrians) and Lacedaemonians.",
+  "batlas_note": "Locri"
+ },
+ "452416": {
+  "title": "Rhegion/Regium",
+  "lat": 38.109279,
+  "lon": 15.64393,
+  "wikidata": "Q3429952",
+  "geonames": null,
+  "description": "A site with settlement origins in the Bronze and Iron Ages, Rhegion was eventually colonized by Chalcis in either 743 or 730 BCE.",
+  "batlas_note": "Reggio di Calabria"
+ },
+ "462076": {
+  "title": "Aeoliae (islands)",
+  "lat": 38.57983842819504,
+  "lon": 14.882582216034839,
+  "wikidata": "Q179883",
+  "geonames": null,
+  "description": "A volcanic archipelago in the Tyrrhenian Sea composed of eight islands.",
+  "batlas_note": "Isole Eolie"
+ },
+ "462084": {
+  "title": "Aigousa (island)",
+  "lat": 37.9310758,
+  "lon": 12.3286129,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Aigousa Ins. - meaning 'goat island' - is an island west of Sicily that was the scene of a major naval engagement of the First Punic War.",
+  "batlas_note": "Favignana"
+ },
+ "462086": {
+  "title": "Akragas/Agrigentum",
+  "lat": 37.290594,
+  "lon": 13.585475,
+  "wikidata": "Q13678",
+  "geonames": "2525764",
+  "description": "Akragas/Agrigentum was an ancient city of Sicily and is now known as Agrigento. The Archaeological Area of Agrigento was inscribed as a UNESCO World Heritage Site in 1997.",
+  "batlas_note": "Agrigento"
+ },
+ "462126": {
+  "title": "Camarina",
+  "lat": 36.87187848744483,
+  "lon": 14.448323419479632,
+  "wikidata": "Q854843",
+  "geonames": "2523362",
+  "description": "Camarina was founded by Syracuse in 599 B.C., but subsequently destroyed in 552 B.C. The city was re-founded by Gela in 461 B.C. Carthage razed the site in 405 B.C., but Timoleon restored it in 339 B.C. From the late third century B.C. the town fell under Roman administration.",
+  "batlas_note": "Camarina"
+ },
+ "462187": {
+  "title": "Drepanum",
+  "lat": 38.017128,
+  "lon": 12.51782,
+  "wikidata": null,
+  "geonames": "2522876",
+  "description": "Drepanum, the modern Trapani, Sicily, is an ancient port city. The archaeological remains of the ancient city are meager. During the First Punic War, Hamilcar fortified the site. The Roman Republic lost a naval engagement near Drepanum in 249 B.C. but then prevailed in the battle of the Egadi islands in 241 B.C. The city was likely of censorial status thereafter.",
+  "batlas_note": "Trapani"
+ },
+ "462191": {
+  "title": "Eknomos?",
+  "lat": 37.105865,
+  "lon": 13.907469,
+  "wikidata": "Q11917970",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 D4 Eknomos?",
+  "batlas_note": "on Monte Sole"
+ },
+ "462198": {
+  "title": "Epipolai",
+  "lat": 37.09366682963265,
+  "lon": 15.275252689044795,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A substantial plateau that is roughly triangular in shape and extends to the north and west of Syracuse.",
+  "batlas_note": "plateau NW Siracusa"
+ },
+ "462201": {
+  "title": "Eryx",
+  "lat": 38.036517,
+  "lon": 12.583607,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient, indigenous settlement of western Sicily, likely inhabited by the Elymians.",
+  "batlas_note": "Erice"
+ },
+ "462230": {
+  "title": "Heirkte (mountain)",
+  "lat": 38.1661097,
+  "lon": 13.3538035,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A mountain, probably Monte Pellegrino (contra Manni 1981, 86-87).",
+  "batlas_note": "Monte Pellegrino (contra Manni 1981, 86-87)"
+ },
+ "462237": {
+  "title": "Heraclea Minoa",
+  "lat": 37.39475657096625,
+  "lon": 13.280302877274714,
+  "wikidata": "Q1502156",
+  "geonames": "7287882",
+  "description": "An ancient Greek city on the south coast of Sicily, located at the mouth of the Halykos River. Founded by Selinus in the sixth century BC, the site was abandoned in the first century AD.",
+  "batlas_note": "Eraclea Minoa"
+ },
+ "462243": {
+  "title": "Hiera/Maritima (island)",
+  "lat": 37.96949768671932,
+  "lon": 12.0586425709581,
+  "wikidata": "Q497339",
+  "geonames": null,
+  "description": "The second largest of the Aegadian Islands, Marettimo in Sicily.",
+  "batlas_note": "Marettimo"
+ },
+ "462281": {
+  "title": "Lilybaeum",
+  "lat": 37.80273436048924,
+  "lon": 12.429664909941717,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Lilybaeum (modern Marsala) is located at the extreme westernmost point of Sicily. Lilybaeum was a Punic settlement that was conquered by the Romans in 241 B.C.",
+  "batlas_note": "Marsala"
+ },
+ "462282": {
+  "title": "Lilybaeum Pr.",
+  "lat": 37.8025,
+  "lon": 12.425278,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 A3 Lilybaeum Pr.",
+  "batlas_note": "Capo Boeo"
+ },
+ "462283": {
+  "title": "Lipara (settlement)",
+  "lat": 38.46740105,
+  "lon": 14.953957299999999,
+  "wikidata": "Q58878895",
+  "geonames": null,
+  "description": "A Greek colony and long-time settlement on the island of the same name, located to the north of Sicily in the Tyrrhenian Sea. Modern Lipari.",
+  "batlas_note": "Lipari"
+ },
+ "462288": {
+  "title": "Longanos (river)",
+  "lat": 38.045964782457155,
+  "lon": 15.188855777741562,
+  "wikidata": null,
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 G2 Longanos fl.",
+  "batlas_note": "Patri/Fantina (contra  Manni 1981, 114 )"
+ },
+ "462379": {
+  "title": "Mylae",
+  "lat": 38.219365,
+  "lon": 15.240385,
+  "wikidata": "Q487929",
+  "geonames": "2524155",
+  "description": "An ancient Greek settlement on the north-east coast of Sicily, located at the base of a peninsula that juts into the Tyrrhenian Sea. A colony of Zancle, it was probably founded in the eighth or seventh century BC. In 260 BC, during the First Punic War, the Romans won their first major naval battle against the Carthaginians in the waters off Mylae.",
+  "batlas_note": "Milazzo"
+ },
+ "462405": {
+  "title": "Pachynum (promontory)",
+  "lat": 36.67065,
+  "lon": 15.130533,
+  "wikidata": "Q1034750",
+  "geonames": null,
+  "description": "A promontory of extreme southeastern Sicily.",
+  "batlas_note": "Capo Passero"
+ },
+ "462410": {
+  "title": "Pan(h)ormus",
+  "lat": 38.1112268,
+  "lon": 13.3524434,
+  "wikidata": "Q60181639",
+  "geonames": null,
+  "description": "First founded in 734 BC by the Phoenicians as Ziz, Pan(h)ormus (modern Palermo) was an important ancient city of the Greek, Roman, and Arabic civilizations.",
+  "batlas_note": "Palermo"
+ },
+ "462416": {
+  "title": "Pelorus/Regium (promontory)",
+  "lat": 38.2678505,
+  "lon": 15.6530796,
+  "wikidata": "Q2257429",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 H2 Pelorus/Regium Pr.",
+  "batlas_note": "Capo Peloro"
+ },
+ "462424": {
+  "title": "Phintias",
+  "lat": 37.10000595484825,
+  "lon": 13.931840063917921,
+  "wikidata": "Q3745777",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 D4 Phintias",
+  "batlas_note": "Licata (contra  Uggeri 1970 , 110;  Manni 1981 , 60)"
+ },
+ "462428": {
+  "title": "Phorbantia (island)",
+  "lat": 37.9871994,
+  "lon": 12.3390689,
+  "wikidata": "Q497357",
+  "geonames": null,
+  "description": "Phorbantia Ins. (modern Levanzo) is the smallest of the Aegates Inss.",
+  "batlas_note": "Levanzo"
+ },
+ "462487": {
+  "title": "Segesta/Egesta",
+  "lat": 37.940316,
+  "lon": 12.836180500000001,
+  "wikidata": "Q692847",
+  "geonames": "2523171",
+  "description": "A center of the Elymian people in northwestern Sicily.",
+  "batlas_note": "Segesta"
+ },
+ "462492": {
+  "title": "Sicilia (island)",
+  "lat": 37.592530586002724,
+  "lon": 14.046517222907195,
+  "wikidata": "Q4951156",
+  "geonames": null,
+  "description": "Sicily is the largest island in the Mediterranean Sea and has been the site of human habitation since ca. 8,000 BC. In historical terms, Sicily has seen important settlement activity connected to numerous culture groups - Punic, Carthaginian, Greek, Roman, Vandalic, Ostrogothic, Byzantine, Arabic, and Norman.",
+  "batlas_note": null
+ },
+ "462494": {
+  "title": "Siculum Fretum",
+  "lat": 38.11676404652523,
+  "lon": 15.596238794188865,
+  "wikidata": "Q134705",
+  "geonames": null,
+  "description": "A strait separating the eastern tip of Sicily and the southern tip of Calabria in the south of Italy.",
+  "batlas_note": "Straits of Messina"
+ },
+ "462503": {
+  "title": "Syracusae/Syrakousai",
+  "lat": 37.070078971013665,
+  "lon": 15.283335658142617,
+  "wikidata": "Q13670",
+  "geonames": "2523083",
+  "description": "An important ancient city on the island of Sicily.",
+  "batlas_note": "Siracusa/Syracuse"
+ },
+ "462513": {
+  "title": "Thermae Himeraeae",
+  "lat": 37.9851965,
+  "lon": 13.696253500000001,
+  "wikidata": "Q61465927",
+  "geonames": null,
+  "description": "An ancient place, cited: BAtlas 47 D3 Thermae Himeraeae",
+  "batlas_note": "Termini Imerese"
+ },
+ "462527": {
+  "title": "Tyndaris",
+  "lat": 38.14272495,
+  "lon": 15.0445609,
+  "wikidata": "Q671481",
+  "geonames": null,
+  "description": "An ancient city on the north coast of Sicily. Modern Tindari.",
+  "batlas_note": "Tindari"
+ },
+ "462538": {
+  "title": "Zancle/Messana",
+  "lat": 38.192251,
+  "lon": 15.556634,
+  "wikidata": "Q4023782",
+  "geonames": null,
+  "description": "Zancle was founded as Greek colony in the eighth century B.C. Home of the Mamertines who called for Roman assistance against Carthaginian forces in 264 B.C., sparking the First Punic War.",
+  "batlas_note": "Messina"
+ },
+ "472014": {
+  "title": "Sardinia (island)",
+  "lat": 40.0663001682793,
+  "lon": 8.96062935971881,
+  "wikidata": "Q19740031",
+  "geonames": "2523227",
+  "description": "Sardinia is the second-largest island in the Mediterranean Sea.",
+  "batlas_note": "Sardinia"
+ },
+ "472024": {
+  "title": "Sulci(s)",
+  "lat": 39.07148583494107,
+  "lon": 8.451474331181549,
+  "wikidata": "Q1782566",
+  "geonames": null,
+  "description": "A site with Phoenician origins (founded ca. 730-700 B.C.) located in southwestern Sardinia. Site of a Roman naval victory against Carthage by Gaius Sulpicius Paterculus in 258 B.C. during the First Punic War.",
+  "batlas_note": "S. Antioco"
+ },
+ "472063": {
+  "title": "Corsica/Kyrnos (island)",
+  "lat": 41.93401379281617,
+  "lon": 9.186849446282807,
+  "wikidata": "Q1784775",
+  "geonames": null,
+  "description": "The island of Corsica, in the Mediterranean Sea.",
+  "batlas_note": "island"
+ },
+ "481865": {
+  "title": "Illyricum",
+  "lat": 41.25406451387795,
+  "lon": 19.858408575638617,
+  "wikidata": "Q753824",
+  "geonames": null,
+  "description": "Illyricum was a Roman province that existed from 167 BC until AD 10.",
+  "batlas_note": "ALB/GRE"
+ },
+ "491656": {
+  "title": "Macedonia (region)",
+  "lat": 40.969115247784025,
+  "lon": 22.4920786436148,
+  "wikidata": "Q103251",
+  "geonames": null,
+  "description": "The region of ancient Macedonia in the Balkan peninsula. The boundaries of the region have shifted significantly over time, and remain controversial.",
+  "batlas_note": "GRE/MAC"
+ },
+ "560130183": {
+  "title": "Byrsa",
+  "lat": 36.852609194455184,
+  "lon": 10.323517055664631,
+  "wikidata": null,
+  "geonames": null,
+  "description": "Walled citadel in Carthage built in the early first millennium BCE. The site was destroyed during the Third Punic War in 146 BCE by the forces of Scipio Aemilianus. The hill became the site of the city's forum in the Roman period.",
+  "batlas_note": null,
+  "from": "places.csv"
+ },
+ "783": {
+  "title": "Alpes (mountains)",
+  "lat": 43.74479437887957,
+  "lon": 7.401755916845227,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Alps are one of the great mountain ranges of Europe stretching some 1,200 km. (750 miles).",
+  "batlas_note": null,
+  "from": "places.csv"
+ },
+ "815": {
+  "title": "Ap(p)enninus M.",
+  "lat": 42.95265657198761,
+  "lon": 12.761998634560495,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The Apennine Mountains extend ca. 1,200 km (750 miles) along the length of peninsular Italy.",
+  "batlas_note": null,
+  "from": "places.csv"
+ },
+ "836358555": {
+  "title": "Carthage military harbor",
+  "lat": 36.8456504,
+  "lon": 10.3248036,
+  "wikidata": null,
+  "geonames": null,
+  "description": "The cothon at Carthage was divided into a rectangular merchant harbor and an inner protected harbor reserved for military use.",
+  "batlas_note": null,
+  "from": "places.csv"
+ },
+ "991253193": {
+  "title": "Macedonia (Hellenistic kingdom)",
+  "lat": 40.75410570264258,
+  "lon": 22.5178989487809,
+  "wikidata": null,
+  "geonames": null,
+  "description": "A major kingdom in the region of Macedon/Macedonia. In 306 BCE the successors of Alexander III declared themselves as kings, effectively creating independent kingdoms. Lysimachus originally controlled the region of Macedonia with parts of Asia Minor; afterwards, Macedonia was briefly under the control of Seleucus I and Ptolemy Keraunos until the latter's death in 279 BCE. By 277 BCE Antigonus II Gonatas controlled the kingdom. It would remain under the Antigonid dynasty until the Romans defeated Perseus, the final Antigonid king, and dissolved the kingdom following the battle of Pydna in 168 BCE.",
+  "batlas_note": null,
+  "from": "places.csv"
+ }
+}

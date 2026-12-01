@@ -660,6 +660,54 @@ def place_names(battle, W, S):
     return {'default': N.get('default', 'both'), 'lead': N.get('lead', 'Latin'), 'places': out}
 
 
+NAME_KINDS = {'city', 'town', 'port', 'fort', 'camp', 'gate', 'district', 'river', 'lake', 'island', 'archipelago', 'strait', 'sea', 'cape', 'mountain',
+              'plain', 'pass', 'region', 'state', 'people', 'battle site'}
+IDENT = {'certain', 'probable', 'disputed', 'unknown', 'area'}
+
+
+def names_index_rules(W):
+    """The names index itself (30 Nov 2026, Session 3 of the Punic Wars): the Gazetteer and Name forms sheets of Sources and notes.xlsx,
+    checked whole, whether or not a playback uses the place yet. Fails: a place with no source, or a source not on the Sources sheet; a
+    certain identification with no identifying source (ident_source_ids); a battle site whose ident_status is neither disputed nor
+    unknown with no source that places it (ident_source_ids); a place id twice; a kind or ident_status outside the lists; no point for a
+    place that is not unknown; a name form for a place not in the Gazetteer, or with no source; a place with no modern name, or no
+    ancient form of kind main, earlier or later; a form valid to before it is valid from. Warns: a disputed place no Hypotheses row argues."""
+    fail, warn = [], []
+    gz = W.get('Gazetteer', []); src = {r['source_id'] for r in W.get('Sources', [])}
+    ids = lambda v: [s.strip() for s in str(v or '').replace(',', ';').split(';') if s.strip()]
+    forms = {}
+    for f in W.get('Name forms', []): forms.setdefault(f['place_id'], []).append(f)
+    hyp = {}
+    for h in W.get('Hypotheses', []):
+        for pid in ids(h.get('rows')): hyp.setdefault(pid, []).append(h['hypothesis_id'])
+    seen = set()
+    for g in gz:
+        pid = g['place_id']; st = text(g.get('ident_status')); kind = text(g.get('kind'))
+        if pid in seen: fail.append('Names index: %s is in the Gazetteer twice' % pid)
+        seen.add(pid)
+        if kind not in NAME_KINDS: fail.append('Names index: %s has kind "%s" (one of: %s)' % (pid, kind, ', '.join(sorted(NAME_KINDS))))
+        if st not in IDENT: fail.append('Names index: %s has ident_status "%s" (one of: %s)' % (pid, st, ', '.join(sorted(IDENT))))
+        s = ids(g.get('source_ids')); isrc = ids(g.get('ident_source_ids'))
+        if not s: fail.append('Names index: %s has no source (source_ids)' % pid)
+        for x in s + isrc:
+            if x not in src: fail.append('Names index: %s cites %s, which is not on the Sources sheet' % (pid, x))
+        if st == 'certain' and not isrc: fail.append('Names index: %s is certain with no identifying source (ident_source_ids)' % pid)
+        if kind == 'battle site' and st not in ('disputed', 'unknown') and not isrc:
+            fail.append('Names index: battle site %s is %s, but no cited source places it (ident_source_ids): disputed or unknown, or cite the source' % (pid, st))
+        if st != 'unknown' and (blank(g.get('lat')) or blank(g.get('lon'))): fail.append('Names index: %s has no point and is not unknown' % pid)
+        if blank(g.get('modern_name')): fail.append('Names index: %s has no modern name (the Modern and Both settings would show nothing)' % pid)
+        if not [f for f in forms.get(pid, []) if (text(f.get('kind')) or 'main') in ('main', 'earlier', 'later')]:
+            fail.append('Names index: %s has no ancient form of kind main, earlier or later (Name forms)' % pid)
+        if st == 'disputed' and not hyp.get(pid): warn.append('Names index: %s is disputed and no Hypotheses row lists it (rows)' % pid)
+    for pid, fs in forms.items():
+        if pid not in seen: fail.append('Names index: Name forms has %s, which is not in the Gazetteer' % pid)
+        for f in fs:
+            if not ids(f.get('source_ids')): fail.append('Names index: the form %s of %s has no source' % (f.get('name'), pid))
+            a, b = when(f.get('valid_from')), when(f.get('valid_to'))
+            if a and b and bf.stamp(b) < bf.stamp(a): fail.append('Names index: the form %s of %s is valid to %s, before it is valid from %s' % (f.get('name'), pid, b, a))
+    return fail, warn
+
+
 def alternatives(name, W):
     """Disputed ground (30 Nov 2026): Hypotheses rows of this playback (column alt_playback) that carry other readings: alt_kind (route or site),
     alt_side (a side code, or blank), alt_readings ('label: lat, lon; lat, lon @ lat, lon | label: lat, lon'; after @ the point where the map
@@ -784,7 +832,12 @@ def main(argv):
             folder = os.path.join(ROOT, 'playbacks', b); bad = bf.validate(bf.shift_tree(json.load(open(os.path.join(folder, 'battle.json'), encoding='utf-8'))), folder)
             print('%s: %s' % (b, 'meets the format' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad[:40])))); failed += bool(bad)
         if not args:
-            load()                                       # the workbooks themselves: one war each, no id twice
+            W = load()                                   # the workbooks themselves: one war each, no id twice
+            nfail, nwarn = names_index_rules(W)          # 30 Nov 2026: the names index, whole
+            print('names index: %d places, %s' % (len(W.get('Gazetteer', [])), 'all checked rules kept' if not nfail else '%d rule(s) broken' % len(nfail)))
+            for f in nfail: print('  FAIL ' + f)
+            for w in nwarn: print('  warn ' + w)
+            failed += bool(nfail)
             stale = check_csv()
             print('workbooks: %s' % ('CSV copies current' if not stale else 'CSV copies out of date (run the export):\n  ' + '\n  '.join(stale)))
             failed += bool(stale)
