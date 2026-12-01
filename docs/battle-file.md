@@ -491,6 +491,11 @@ Everything below is optional; a file without it reads as before, and the format 
   label: ..."; after `@` the dagger's point), `alt_from`, `alt_to`; `adopted` from `adopted_reading` (a letter names the `reading_` column).
 - **Reconstruction feature kind `region`**: an approximate area, with `side_colour` and `approximate`, shaded softly with a blurred edge and no
   line, dated like every feature.
+- **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to, drawn as faint dots; a
+  Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; it is never a course a source gives.
+- **A place founded in the period comes on with the clock** (30 Nov 2026, Session 2; SR-31 for names): a label that names an index place is
+  drawn only from the earliest `valid_from` of the place's forms, when every form has one (a colony, a camp: Placentia from 218 BCE), and only
+  to the latest `valid_to`, when every form has one. A place with an undated form is drawn throughout.
 - **Playback settings** `region_relief.from_zoom` (a battle over a regional map: finer relief drawn from that zoom until the field has faded in),
   `opening_ease_gap.factor` (the camera eases through the middle zooms that many times faster), `orientation.march_px_second` and
   `voyage_px_second` (the pace on the screen at the playback's own view as the camera frames it, in place of the km values; every orientation since 30 Nov 2026), `checks.sea_land` (the check also fails a

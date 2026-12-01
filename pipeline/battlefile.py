@@ -15,7 +15,7 @@ LINE_KINDS = ['road', 'rail', 'water', 'former-water']
 AREA_KINDS = ['wood', 'water']
 LABEL_SHOWS = ['current', 'period', 'both', 'recon', 'far']   # far: a place too far off to zoom out to, named at the edge of the map
 # reconstructed base maps (21 Nov 2026): what a traced feature is, how it was read, and the shapes it can take
-RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region']   # region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
+RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region', 'lane']   # lane (30 Nov 2026, Session 2): a sea lane, drawn faint; region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
 # orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places

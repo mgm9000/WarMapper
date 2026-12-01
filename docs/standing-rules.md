@@ -411,6 +411,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** shared player (`rcDateTick` in `app/player.js`: the date is added to every layer's filter of a reconstruction).
 - **Check:** open the South Carolina orientation in 1776 and in 1778: the Cherokee boundary shows, then is gone.
 - **Enforced by:** player.
+- **Also (30 Nov 2026, Session 2 of the Punic Wars; built for every playback with a names index, to confirm with Morgan):** a place founded in
+  the period (a colony, a camp) is named on the map only from its founding: its first name form carries the date (`valid_from`), and the label
+  waits for it. The Mediterranean reconstruction (`med-ancient`) dates its roads (Via Flaminia from 220 BCE, Via Aemilia from 187) and
+  Carthage's enclosed harbours (from about 200 BCE).
 - **Also decided in Session 4 (South Carolina only):** the Cherokee boundary as Mouzon draws it, to the cession of 20 May 1777, and no inferred
   settlement line; the close-up ink of a Charleston siege plan, like Manila's 1898 plan, to be added after Morgan has judged the look of the pilot.
 

@@ -131,7 +131,8 @@ def sea_land_rules(b, fail, warn, tol=1500):
     (features of kind sea): a route of kind sea that crosses land fails; with playback.checks.sea_land on, so does a land route that crosses open
     sea, unless the route is a named crossing (Routes crossing yes, the Strait of Messina). A stretch within `tol` metres of the traced coast is
     allowed, because a traced coast is good to a kilometre or two. Pure Python: ray casting, and the distance to the coast only where needed."""
-    seas = [[unpack(r) for r in (f['at'] if isinstance(f['at'], list) else [f['at']])] for rc in b.get('reconstructions', []) for f in rc.get('features', []) if f.get('kind') == 'sea']
+    seas = [[unpack(r) for r in (a if isinstance(a, list) else [a])] for rc in b.get('reconstructions', []) for f in rc.get('features', []) if f.get('kind') == 'sea'
+            for a in (f['at'] if f.get('shape') == 'areas' else [f['at']])]   # an `areas` feature (several areas under one record) is each of its areas (30 Nov 2026, Session 2)
     if not seas: return
     lat0 = b['view']['origin'][1]; kx = 111320 * math.cos(math.radians(lat0)); ky = 111040
     def inside(pt, ring):
