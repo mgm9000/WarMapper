@@ -1022,3 +1022,21 @@ section above. For the four orientation pages, `tools/consistency_check.py` and 
 
 The control warnings left (Messana 264, Agrigentum 262, Panormus 258, Lilybaeum 249, Drepana 242) are forces besieging or camped beside a
 place the other side holds, as Session 5 found (`claude/punic-wars-session5-research.md`, section 3): shown to Morgan, nothing changed.
+
+## The land battles of the Second Punic War (Sessions 10 and 11, 1 Dec 2026)
+
+`trebia`, `cannae`, `metaurus` and `zama` are not yet columns of the table above (Session 12 adds them with the chapter's other playbacks).
+They are tactical battles on the phase clock and keep the rules every tactical battle keeps (`tools/consistency_check.py`: all kept), with
+these besides: SR-36 (the Mediterranean map under each), SR-44 (the date at the precision the sources give: "Dec 218 BCE", "2 Aug 216 BCE",
+"22 Jun 207 BCE", "202 BCE": no source read gives Zama a day or a season), SR-45 (phases, no hours), SR-47 (labels carry `place_id`) and
+SR-48 (the other bank at the Trebia and at Cannae, three other sites of the Metaurus and two of Zama as daggers). Every position in a fight
+is `inferred` and `low`; six rows at a town an ancient writer names are `stated` and `low`; nothing is `high` (Morgan, 30 Nov 2026).
+
+New here, each gated so that no earlier battle changes (all are byte-identical):
+- A branch of unit, `elephants`, with its own mark in the frame. Claude's choice; Morgan to confirm.
+- `bases[].region_fade`: the regional map's rivers fade out as a field's own sheet fades in, so one river is not drawn twice.
+- The loader refuses a row that lies across the river from the adopted bank (`pipeline/punic_ch2_battles_2026_12_01.py --check`), as the
+  sea battles' loader refused a row on land.
+- Zama's sheet is an illustration of a possible field and says so in its title, its details, its opening text and a label on the map.
+- The scale bar is in kilometres and a move takes 25 minutes of a phase, as in the sea battles.
+
