@@ -1,0 +1,873 @@
+{
+"note": "Cut from the Pleiades gazetteer (pleiades.stoa.org, CC BY 3.0), GIS data of github.com/isawnyu/pleiades.datasets, 30 Nov 2026.",
+"places": {
+"148056": {
+"title": "Col. Baeterrae",
+"lat": 43.341676,
+"lon": 3.217941,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148056"
+},
+"148069": {
+"title": "Druentia (river)",
+"lat": 44.165142,
+"lon": 5.86143,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148069"
+},
+"148127": {
+"title": "Massalia/Massilia",
+"lat": 43.296854,
+"lon": 5.382499,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148127"
+},
+"148142": {
+"title": "Nemausus",
+"lat": 43.843116,
+"lon": 4.354169,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148142"
+},
+"148168": {
+"title": "Rhodanus (river)",
+"lat": 45.128522,
+"lon": 6.335532,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148168"
+},
+"148223": {
+"title": "Ugernum",
+"lat": 43.811154,
+"lon": 4.635555,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/148223"
+},
+"167793": {
+"title": "Isara (river)",
+"lat": 45.353467,
+"lon": 5.988965,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/167793"
+},
+"187290": {
+"title": "Aquileia",
+"lat": 45.769631,
+"lon": 13.370946,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/187290"
+},
+"246343": {
+"title": "Col. Barcino",
+"lat": 41.387911,
+"lon": 2.169911,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246343"
+},
+"246347": {
+"title": "Col. Narbo Martius",
+"lat": 43.183616,
+"lon": 3.004203,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246347"
+},
+"246348": {
+"title": "Col. Ruscino",
+"lat": 42.708581,
+"lon": 2.94516,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246348"
+},
+"246349": {
+"title": "Col. Tarraco",
+"lat": 41.116892,
+"lon": 1.258338,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246349"
+},
+"246369": {
+"title": "Dertosa/Hibera Iulia Ilercavonia",
+"lat": 40.811004,
+"lon": 0.520955,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246369"
+},
+"246382": {
+"title": "Emporiae",
+"lat": 42.13342,
+"lon": 3.114549,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246382"
+},
+"246418": {
+"title": "(H)Iberus (river)",
+"lat": 41.960853,
+"lon": -1.515747,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/246418"
+},
+"256063": {
+"title": "Carteia/Calpe/Karpessos",
+"lat": 36.185191,
+"lon": -5.409391,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/256063"
+},
+"256128": {
+"title": "Corduba/Col. Patricia",
+"lat": 37.884683,
+"lon": -4.779171,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/256128"
+},
+"256177": {
+"title": "Gadeira/Gades/Col. Augusta Gaditana",
+"lat": 36.529278,
+"lon": -6.293121,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/256177"
+},
+"256222": {
+"title": "Ilipa Magna",
+"lat": 37.518215,
+"lon": -5.978254,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/256222"
+},
+"256231": {
+"title": "Italica",
+"lat": 37.44186,
+"lon": -6.043912,
+"precision": "rough",
+"uri": "https://pleiades.stoa.org/places/256231"
+},
+"265814": {
+"title": "Baecula?",
+"lat": 38.095872,
+"lon": -3.774889,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/265814"
+},
+"265849": {
+"title": "Carthago Nova/Col. Urbs Iulia",
+"lat": 37.602787,
+"lon": -0.987953,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/265849"
+},
+"265855": {
+"title": "Castulo",
+"lat": 38.036471,
+"lon": -3.62398,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/265855"
+},
+"265922": {
+"title": "Ilici/Helike",
+"lat": 38.2396,
+"lon": -0.6953,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/265922"
+},
+"266018": {
+"title": "Saetabis",
+"lat": 38.988461,
+"lon": -0.517807,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/266018"
+},
+"266021": {
+"title": "Saguntum/Arse",
+"lat": 39.678125,
+"lon": -0.277247,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/266021"
+},
+"314892": {
+"title": "Aspis/Clipea",
+"lat": 36.838512,
+"lon": 11.115794,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/314892"
+},
+"314899": {
+"title": "Bagrada (river)",
+"lat": 36.850879,
+"lon": 9.641983,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/314899"
+},
+"314921": {
+"title": "Carthago",
+"lat": 36.853056,
+"lon": 10.323056,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/314921"
+},
+"315036": {
+"title": "Hermaia Akra/Mercurii Pr./Kalon Akroterion?",
+"lat": 37.083624,
+"lon": 11.041658,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315036"
+},
+"315091": {
+"title": "Naraggara",
+"lat": 36.223438,
+"lon": 8.356079,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315091"
+},
+"315094": {
+"title": "Nepheris",
+"lat": 36.615106,
+"lon": 10.383068,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315094"
+},
+"315233": {
+"title": "Tunes",
+"lat": 36.79923,
+"lon": 10.171649,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315233"
+},
+"315248": {
+"title": "Utica",
+"lat": 37.055877,
+"lon": 10.060008,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315248"
+},
+"315267": {
+"title": "Zama Regia/Zama *Maior",
+"lat": 36.111655,
+"lon": 9.285991,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/315267"
+},
+"324716": {
+"title": "Hadrumetum/Iustinianopolis",
+"lat": 35.825866,
+"lon": 10.63878,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/324716"
+},
+"344440": {
+"title": "Meninx/Lotophagitis/Girba (island)",
+"lat": 33.782827,
+"lon": 10.885687,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/344440"
+},
+"383628": {
+"title": "Cremona",
+"lat": 45.133639,
+"lon": 10.026149,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383628"
+},
+"383648": {
+"title": "Fidentia",
+"lat": 44.865109,
+"lon": 10.061732,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383648"
+},
+"383715": {
+"title": "Mutina",
+"lat": 44.647057,
+"lon": 10.925223,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383715"
+},
+"383737": {
+"title": "Parma",
+"lat": 44.801507,
+"lon": 10.327967,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383737"
+},
+"383741": {
+"title": "Placentia",
+"lat": 45.052585,
+"lon": 9.697665,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383741"
+},
+"383755": {
+"title": "Regium Lepidum",
+"lat": 44.698137,
+"lon": 10.630721,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383755"
+},
+"383802": {
+"title": "Trebia (river)",
+"lat": 44.755435,
+"lon": 9.414834,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/383802"
+},
+"393379": {
+"title": "Ariminum",
+"lat": 44.058957,
+"lon": 12.563194,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393379"
+},
+"393397": {
+"title": "Caesena",
+"lat": 44.135107,
+"lon": 12.241801,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393397"
+},
+"393420": {
+"title": "Faventia",
+"lat": 44.286236,
+"lon": 11.883507,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393420"
+},
+"393421": {
+"title": "Felsina/Bononia",
+"lat": 44.494574,
+"lon": 11.345547,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393421"
+},
+"393424": {
+"title": "Forum Cornelii",
+"lat": 44.353995,
+"lon": 11.707535,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393424"
+},
+"393469": {
+"title": "Padus/Eridanus (river)",
+"lat": 45.008532,
+"lon": 9.685946,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/393469"
+},
+"403181": {
+"title": "Arnus (river)",
+"lat": 43.684615,
+"lon": 10.761756,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/403181"
+},
+"403235": {
+"title": "Luna",
+"lat": 44.063992,
+"lon": 10.016793,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/403235"
+},
+"413058": {
+"title": "Cales",
+"lat": 43.546796,
+"lon": 12.648528,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413058"
+},
+"413065": {
+"title": "Carsulae",
+"lat": 42.639799,
+"lon": 12.556807,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413065"
+},
+"413107": {
+"title": "Cosa",
+"lat": 42.411326,
+"lon": 11.288529,
+"precision": "rough",
+"uri": "https://pleiades.stoa.org/places/413107"
+},
+"413129": {
+"title": "Fanum Fortunae",
+"lat": 43.844902,
+"lon": 13.016921,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413129"
+},
+"413147": {
+"title": "Forum Flaminii",
+"lat": 42.984304,
+"lon": 12.726472,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413147"
+},
+"413149": {
+"title": "Forum Sempronii",
+"lat": 43.69177,
+"lon": 12.813782,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413149"
+},
+"413157": {
+"title": "Graviscae",
+"lat": 42.212833,
+"lon": 11.710432,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413157"
+},
+"413199": {
+"title": "Metaurus (river)",
+"lat": 43.694478,
+"lon": 12.685499,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413199"
+},
+"413200": {
+"title": "Mevania",
+"lat": 42.93488,
+"lon": 12.609394,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413200"
+},
+"413225": {
+"title": "Nequinum/Narnia",
+"lat": 42.518764,
+"lon": 12.515683,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413225"
+},
+"413227": {
+"title": "Nuceria",
+"lat": 43.113857,
+"lon": 12.788349,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413227"
+},
+"413231": {
+"title": "Ocriculum",
+"lat": 42.412746,
+"lon": 12.466611,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413231"
+},
+"413256": {
+"title": "Pisaurum",
+"lat": 43.912081,
+"lon": 12.91577,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413256"
+},
+"413320": {
+"title": "Spoletium",
+"lat": 42.745301,
+"lon": 12.73839,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413320"
+},
+"413347": {
+"title": "Trasumennus (Lake)",
+"lat": 43.141194,
+"lon": 12.114175,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/413347"
+},
+"422831": {
+"title": "Alsium",
+"lat": 41.934047,
+"lon": 12.101258,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/422831"
+},
+"422833": {
+"title": "Anagnia",
+"lat": 41.742213,
+"lon": 13.158962,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/422833"
+},
+"422844": {
+"title": "Aricia",
+"lat": 41.7214,
+"lon": 12.673347,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/422844"
+},
+"422927": {
+"title": "Forum Appii ",
+"lat": 41.46639,
+"lon": 12.9975,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/422927"
+},
+"423025": {
+"title": "Roma",
+"lat": 41.88987,
+"lon": 12.49169,
+"precision": "rough",
+"uri": "https://pleiades.stoa.org/places/423025"
+},
+"423080": {
+"title": "Tiberis (river)",
+"lat": 42.7082,
+"lon": 12.369277,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/423080"
+},
+"432695": {
+"title": "Aquinum",
+"lat": 41.492208,
+"lon": 13.705626,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432695"
+},
+"432721": {
+"title": "Beneventum/Maleventum",
+"lat": 41.130437,
+"lon": 14.781161,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432721"
+},
+"432739": {
+"title": "Cales (Campania)",
+"lat": 41.199961,
+"lon": 14.132124,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432739"
+},
+"432754": {
+"title": "Capua",
+"lat": 41.086092,
+"lon": 14.250207,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432754"
+},
+"432763": {
+"title": "Casilinum",
+"lat": 41.103459,
+"lon": 14.217076,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432763"
+},
+"432764": {
+"title": "Casinum",
+"lat": 41.492907,
+"lon": 13.830583,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432764"
+},
+"432772": {
+"title": "Castrum Novum",
+"lat": 42.035285,
+"lon": 11.833452,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432772"
+},
+"432773": {
+"title": "Caudium",
+"lat": 41.06255,
+"lon": 14.636761,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432773"
+},
+"432830": {
+"title": "Ferentinum",
+"lat": 41.692693,
+"lon": 13.253364,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432830"
+},
+"432839": {
+"title": "Formiae",
+"lat": 41.256039,
+"lon": 13.603533,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432839"
+},
+"432846": {
+"title": "Fregellae",
+"lat": 41.536681,
+"lon": 13.538937,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432846"
+},
+"432852": {
+"title": "Frusino",
+"lat": 41.64016,
+"lon": 13.351922,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432852"
+},
+"432855": {
+"title": "Fundi",
+"lat": 41.357429,
+"lon": 13.427922,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432855"
+},
+"432910": {
+"title": "Liris/Clanis (river)",
+"lat": 41.557896,
+"lon": 13.646532,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432910"
+},
+"432940": {
+"title": "Minturnae",
+"lat": 41.242153,
+"lon": 13.768418,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/432940"
+},
+"433014": {
+"title": "Parthenope/Neapolis",
+"lat": 40.839995,
+"lon": 14.25287,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/433014"
+},
+"433061": {
+"title": "Pyrgi",
+"lat": 42.015526,
+"lon": 11.9627,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/433061"
+},
+"433143": {
+"title": "Tarracina(e)/Anxur",
+"lat": 41.291169,
+"lon": 13.24885,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/433143"
+},
+"433146": {
+"title": "Teanum Sidicinum",
+"lat": 41.250279,
+"lon": 14.070075,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/433146"
+},
+"433211": {
+"title": "Volturnus (river)",
+"lat": 41.288561,
+"lon": 14.203684,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/433211"
+},
+"442451": {
+"title": "Aeclanum",
+"lat": 41.0542,
+"lon": 15.010452,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442451"
+},
+"442485": {
+"title": "Aufidus (river)",
+"lat": 41.073917,
+"lon": 15.686674,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442485"
+},
+"442509": {
+"title": "Brundisium/Brentesion",
+"lat": 40.638663,
+"lon": 17.942912,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442509"
+},
+"442523": {
+"title": "Cannae",
+"lat": 41.296683,
+"lon": 16.151833,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442523"
+},
+"442796": {
+"title": "Silvium",
+"lat": 40.819597,
+"lon": 16.412348,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442796"
+},
+"442810": {
+"title": "Taras/Tarentum/Neptunia",
+"lat": 40.473787,
+"lon": 17.233042,
+"precision": "rough",
+"uri": "https://pleiades.stoa.org/places/442810"
+},
+"442839": {
+"title": "Uria",
+"lat": 40.497834,
+"lon": 17.642349,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442839"
+},
+"442847": {
+"title": "Venusia",
+"lat": 40.968899,
+"lon": 15.827268,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/442847"
+},
+"452416": {
+"title": "Rhegion/Regium",
+"lat": 38.109279,
+"lon": 15.64393,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/452416"
+},
+"458685459": {
+"title": "Roman harbor at Carthage",
+"lat": 36.841451,
+"lon": 10.32485,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/458685459"
+},
+"462084": {
+"title": "Aigousa (island)",
+"lat": 37.931076,
+"lon": 12.328613,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462084"
+},
+"462086": {
+"title": "Akragas/Agrigentum",
+"lat": 37.290594,
+"lon": 13.585475,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462086"
+},
+"462126": {
+"title": "Camarina",
+"lat": 36.871878,
+"lon": 14.448323,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462126"
+},
+"462187": {
+"title": "Drepanum",
+"lat": 38.017128,
+"lon": 12.51782,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462187"
+},
+"462191": {
+"title": "Eknomos?",
+"lat": 37.105865,
+"lon": 13.907469,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462191"
+},
+"462201": {
+"title": "Eryx",
+"lat": 38.036517,
+"lon": 12.583607,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462201"
+},
+"462230": {
+"title": "Heirkte (mountain)",
+"lat": 38.16611,
+"lon": 13.353803,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462230"
+},
+"462237": {
+"title": "Heraclea Minoa",
+"lat": 37.394757,
+"lon": 13.280303,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462237"
+},
+"462243": {
+"title": "Hiera/Maritima (island)",
+"lat": 37.969498,
+"lon": 12.058643,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462243"
+},
+"462281": {
+"title": "Lilybaeum",
+"lat": 37.802734,
+"lon": 12.429665,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462281"
+},
+"462283": {
+"title": "Lipara (settlement)",
+"lat": 38.467401,
+"lon": 14.953957,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462283"
+},
+"462379": {
+"title": "Mylae",
+"lat": 38.219365,
+"lon": 15.240385,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462379"
+},
+"462405": {
+"title": "Pachynum (promontory)",
+"lat": 36.67065,
+"lon": 15.130533,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462405"
+},
+"462410": {
+"title": "Pan(h)ormus",
+"lat": 38.111227,
+"lon": 13.352443,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462410"
+},
+"462428": {
+"title": "Phorbantia (island)",
+"lat": 37.987199,
+"lon": 12.339069,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462428"
+},
+"462503": {
+"title": "Syracusae/Syrakousai",
+"lat": 37.070079,
+"lon": 15.283336,
+"precision": "rough",
+"uri": "https://pleiades.stoa.org/places/462503"
+},
+"462527": {
+"title": "Tyndaris",
+"lat": 38.142725,
+"lon": 15.044561,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462527"
+},
+"462538": {
+"title": "Zancle/Messana",
+"lat": 38.192251,
+"lon": 15.556634,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/462538"
+},
+"472024": {
+"title": "Sulci(s)",
+"lat": 39.071486,
+"lon": 8.451474,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/472024"
+},
+"611814584": {
+"title": "Roman amphitheater at Alalie/Aleria",
+"lat": 42.100906,
+"lon": 9.51018,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/611814584"
+},
+"836358555": {
+"title": "Carthage military harbor",
+"lat": 36.84565,
+"lon": 10.324804,
+"precision": "precise",
+"uri": "https://pleiades.stoa.org/places/836358555"
+}
+}
+}
