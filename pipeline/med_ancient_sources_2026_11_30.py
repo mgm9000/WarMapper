@@ -67,6 +67,12 @@ ROWS = [
      'Journal of Coastal Research 24 (2008), 177-197, doi 10.2112/05-0619.1', 'https://boa.unimib.it/handle/10281/1569', 'In copyright: cite, facts only.',
      'Abstract only (30 Nov 2026): no sign that the sound emerged in the last 6000 years; a Phoenician road to Motya, now submerged; channels cut Isola Grande into islets. Cited for leaving the coast as today\'s.',
      'study', 'in copyright', 'no: cite', 'boa.unimib.it'),
+    ('S198', 'A High-Resolution Dataset of Roads of the Roman Empire: Itiner-e static version 2024', 'P. de Soto, A. Pazout, T. Brughmans, P. Vahlstrup and others', '2025',
+     'Dataset (Roman roads)', 'de Soto, P. et al. (2025), Itiner-e static version 2024, Zenodo, doi 10.5281/zenodo.17122148; described in Scientific Data 12, 1731 (2025)',
+     'https://doi.org/10.5281/zenodo.17122148', 'CC BY 4.0 (Creative Commons Attribution 4.0 International): credit the authors.',
+     'Downloaded 30 Nov 2026 (itinere_roads.geojson, 78.1 MB; not kept in the repo). The roads of the war\'s ground traced along it, station to station '
+     '(pipeline/recon/med_ancient_roads_itinere_2026_11_30.py). Itiner-e draws the network of about 150 CE and rates most segments conjectured; it gives no building dates.',
+     'dataset', 'open (CC BY)', 'yes, with the credit', 'zenodo.org'),
 ]
 
 

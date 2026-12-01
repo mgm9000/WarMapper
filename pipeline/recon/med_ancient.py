@@ -18,8 +18,9 @@ Layers (Recon layers rows: RECON_LAYERS below; the load sessions put them in the
                (pipeline/recon/med_ancient_dem_2026_11_30.py, S185): the Medjerda, Isere, Arc, Trebbia, Metauro and Liri. Cut where the
                coast of the time lies inland of today's.
   lakes        Natural Earth's natural lakes (no reservoirs), and the Fucine lake
-  roads        the Roman roads of the war's ground, drawn station to station through Pleiades' places (S186, CC BY): good to a few km
-               between stations. Each from its building date where one is known; those dates need a second source (ROADS).
+  roads        the Roman roads of the war's ground, traced along Itiner-e (S198, CC BY 4.0) from station to station through Pleiades' places
+               (S186, CC BY): pipeline/recon/med_ancient_roads_itinere_2026_11_30.py. Each from its building date where one is known; those
+               dates need a second source (ROADS).
   lanes        sea lanes along the coasts the fleets used (Polybius, Book 1), offshore and never over land; a route of kind sea can follow one
                (Routes along_recon). Not drawn (Morgan, 30 Nov 2026: "Keep sea lanes hidden").
 
@@ -44,7 +45,7 @@ TOL = 0.0035                                   # simplification, degrees (about 
 REVIEW = 'Needs review'
 
 S_NE, S_DEM, S_PL = 'S136', 'S185', 'S186'     # Natural Earth; the elevation tiles; Pleiades
-S_UTICA, S_RHONE, S_PO, S_PO2, S_EBRO, S_EBRO2, S_CARTH, S_CARTH2, S_FUC, S_POLYB, S_STAG = 'S187', 'S188', 'S189', 'S190', 'S191', 'S192', 'S193', 'S194', 'S195', 'S196', 'S197'
+S_UTICA, S_RHONE, S_PO, S_PO2, S_EBRO, S_EBRO2, S_CARTH, S_CARTH2, S_FUC, S_POLYB, S_STAG, S_IT = 'S187', 'S188', 'S189', 'S190', 'S191', 'S192', 'S193', 'S194', 'S195', 'S196', 'S197', 'S198'
 
 KX = lambda lat: 111.32 * math.cos(math.radians(lat))
 def km(a, b): return math.hypot((a[0] - b[0]) * KX((a[1] + b[1]) / 2), (a[1] - b[1]) * 110.9)
@@ -261,17 +262,28 @@ ROADS = [
     ('COAST', 'The coast route from New Carthage to the Rhône (the "Heraclean way")', 'minor', FROM,
      ['265849', '265922', '266018', '266021', '246369', '246349', '246343', '246382', '246348', '246347', '148056', '148142', '148223'],
      'Polybius gives the stages of Hannibal\'s march along it (New Carthage to the Ebro, the Ebro to Emporium, Emporium to Narbo, Narbo to the Rhône) and says the Romans had since '
-     'measured it and set up milestones (3.39; Paton, S196). A route, not a built road, in these years: drawn station to station through the towns of the coast, rated low.'),
+     'measured it and set up milestones (3.39; Paton, S196). A route, not a built road, in these years (the Via Domitia and the Via Augusta came later): rated low.'),
 ]
 
 
 def roads():
     out = []
+    TR = json.load(open(os.path.join(HERE, 'med_ancient_roads.json')))['roads'] if os.path.exists(os.path.join(HERE, 'med_ancient_roads.json')) else {}
     for rid, name, cls, frm, st, basis in ROADS:
         pts = [[PLACES[s]['lon'], PLACES[s]['lat']] for s in st]
+        stations = ', '.join(PLACES[s]['title'].split('/')[0] for s in st)
+        t = TR.get(rid)
+        if t:   # since 30 Nov 2026, evening (Morgan added zenodo.org): along Itiner-e (S198)
+            ck = t['certainty_km']; tot = sum(ck.values()) or 1
+            mix = ', '.join('%s %d%%' % (k.lower(), round(100 * v / tot)) for k, v in sorted(ck.items(), key=lambda x: -x[1]) if round(100 * v / tot))
+            out.append(feat('MED-ROAD-' + rid, 'roads', 'road', name, {'type': 'LineString', 'coordinates': t['line']}, S_IT, 'traced', 'low', 2000,
+                            basis + ' Traced along Itiner-e (S198, CC BY 4.0), the shortest way through its network from station to station (Pleiades\' places, S186: ' + stations + '); '
+                            'Itiner-e rates the line it draws here ' + mix + ', and draws the network of about 150 CE, so the date is the ancient authors\'.' +
+                            (' Left straight where Itiner-e has no joined way: ' + '; '.join(t['straight']) + '.' if t['straight'] else ''), cls=cls, frm=frm))
+            continue
         out.append(feat('MED-ROAD-' + rid, 'roads', 'road', name, {'type': 'LineString', 'coordinates': [r6(p) for p in pts]}, S_PL, 'interpolated', 'low', 5000,
-                        basis + ' Drawn straight from station to station through Pleiades\' places (S186, CC BY: ' + ', '.join(PLACES[s]['title'].split('/')[0] for s in st) + '): '
-                        'good to a few km, more between stations far apart. The road itself is not traced: an open line of the roads (Itiner-e, CC BY) could replace it.', cls=cls, frm=frm))
+                        basis + ' Drawn straight from station to station through Pleiades\' places (S186, CC BY: ' + stations + '): '
+                        'good to a few km, more between stations far apart.', cls=cls, frm=frm))
     for f in out: f['properties']['class'] = f['properties'].pop('cls')
     return out
 
@@ -312,10 +324,10 @@ def lanes(land_then):
 RECON_ROW = {'recon_id': 'med-ancient', 'title': 'The Mediterranean, 264 to 146 BCE: a WarMapper reconstruction', 'label': '264-146 BCE (reconstructed)',
              'about': 'This is a WarMapper reconstruction, not a period map: no map of these years can be fitted to the ground. Its coast, rivers and lakes are today\'s (Natural Earth, '
                       'and today\'s elevation where Natural Earth has no line), corrected where an open study puts the coast or a lake of the time elsewhere: the Po and eastern Rhone '
-                      'deltas, the Ebro (an estuary then), the bay north of Utica, Carthage\'s harbours, the Fucine lake. The roads are drawn station to station through the towns '
+                      'deltas, the Ebro (an estuary then), the bay north of Utica, Carthage\'s harbours, the Fucine lake. The roads follow Itiner-e\'s lines between the towns '
                       'they joined, each from its building date; and, unseen, the sea lanes the fleets\' routes follow. The relief is today\'s ground. Nothing here has been checked by a historian.',
              'file': 'data/recon/med-ancient.geojson', 'style': None, 'made': '2026-11-30', 'review_status': REVIEW,
-             'notes': 'Good to about 1-2 km for the coast and the main rivers where nothing changed; 3-6 km for the corrected coasts; a few km for the roads between stations.',
+             'notes': 'Good to about 1-2 km for the coast and the main rivers where nothing changed; 3-6 km for the corrected coasts; about 2 km for the roads, which Itiner-e mostly rates conjectured.',
              'credit': 'WarMapper reconstruction from Natural Earth (public domain), the Mapzen Terrain Tiles (USGS, Copernicus EU-DEM, NOAA), Pleiades (CC BY) and the studies named on each line'}
 RECON_LAYERS = [
     ('coast', 1, 'Today\'s coast and the sea (Natural Earth 1:10m)', 'shore', S_NE, 'https://www.naturalearthdata.com/', 'Natural Earth', 'interpolated', 'medium',
@@ -327,8 +339,8 @@ RECON_LAYERS = [
     ('rivers', 3, 'Rivers: today\'s courses', 'stream', S_NE, 'https://www.naturalearthdata.com/', 'Natural Earth', 'interpolated', 'medium',
      'Natural Earth 1:10m rivers (public domain); the Medjerda, Isere, Arc, Trebbia, Metauro and Liri followed downhill on today\'s elevation (S185). Cut where the coast of the time lay inland.'),
     ('lakes', 4, 'Lakes: today\'s natural lakes', 'water', S_NE, 'https://www.naturalearthdata.com/', 'Natural Earth', 'interpolated', 'medium', 'Natural Earth 1:10m lakes, reservoirs left out.'),
-    ('roads', 5, 'Roads of the war\'s ground, each from its building date', 'road', S_PL, 'https://pleiades.stoa.org/', 'Pleiades', 'interpolated', 'low',
-     'Drawn station to station through Pleiades\' places (CC BY 3.0); building dates from the ancient authors as usually given, each to be checked against a second source.'),
+    ('roads', 5, 'Roads of the war\'s ground, each from its building date', 'road', S_IT, 'https://doi.org/10.5281/zenodo.17122148', 'Itiner-e (Zenodo)', 'traced', 'low',
+     'Traced along Itiner-e (CC BY 4.0) from station to station (Pleiades\' places, CC BY 3.0); building dates from the ancient authors as usually given, each to be checked against a second source.'),
     ('lanes', 6, 'Sea lanes along the coasts the fleets used', 'lane', S_POLYB, None, None, 'interpolated', 'low',
      'Offshore along the coasts Polybius has the fleets follow (Book 1). Not drawn on the map; a route of kind sea can follow one, and a fleet\'s route is drawn in dots.'),
 ]

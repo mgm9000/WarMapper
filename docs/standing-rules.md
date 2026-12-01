@@ -671,6 +671,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Relief of the Mediterranean map (Morgan, 30 Nov 2026, Session 2: "Per your recommendation"; the Punic Wars):** the orientations and
   campaigns read the regional relief at tile zoom 7 (16.5-17.5 s and 9.2 MB on an emulated phone); the hidden regional map under each battle
   at zoom 6 (7.5-7.9 s, 5.0 MB), with the battle's own finer ring. Sea lanes are not drawn; fleets' routes are dotted (preset `ancient`).
+  Also decided the same evening: no AWMC data (share-alike); roads traced along Itiner-e (CC BY 4.0); no Alpine approach lines on the base map
+  (the valleys show in the rivers and relief; Hannibal's adopted route is the playback's, the other passes daggers, SR-48); a finer coast from
+  the elevation tiles only where a battle zooms in close, and always with a sourced correction where the ancient coast differed.
 
 - **Decided:** 30 Nov 2026 (Morgan: "Same on-screen pace"; for the prototype's gap, "1 and 2": a ring of finer relief and a faster ease).
   **Scope of the pace: every orientation** (Morgan, the same afternoon: "Movement Speed: make them match"): the rows are in the preset
