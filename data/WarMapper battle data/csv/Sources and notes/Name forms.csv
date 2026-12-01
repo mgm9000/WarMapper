@@ -1,7 +1,8 @@
 place_id,name,language,kind,valid_from,valid_to,source_ids,notes
 PN-CARTHAGO,Carthago,Latin,main,,,S186; S196; S199; S201,
-PN-CARTHAGO,Karchedon,Greek,alt,,,S186; S196; S199; S201,Polybius
+PN-CARTHAGO,Karchedon,Greek,alt,,,S186; S196; S199; S201,"Polybius check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-CARTHAGO,Qart-hadasht,Punic,alt,,,S186; S196; S199; S201,"""New City""; the Punic name as usually given"
+PN-CARTHAGO,Iunonia,Greek,alt,,,S186,check: attested by Pleiades (Ἰουνωνία); Pleiades periods: hellenistic-republican; no date range set; not checked against the ancient text.
 PN-BYRSA,Byrsa,Latin,main,,,S186; S201; S203,
 PN-BYRSA,Byrsa,Greek,alt,,,S186; S201; S203,Appian
 PN-COTHON,Cothon,Latin,main,-0199-01-01,,S186; S193; S194; S201; S203,the war harbour; built late 3rd or early 2nd century BCE
@@ -9,6 +10,7 @@ PN-COTHON,Kothon,Greek,alt,-0199-01-01,,S186; S193; S194; S201; S203,"Appian, Li
 PN-UTICA,Utica,Latin,main,,,S186; S187; S201; S202,
 PN-UTICA,Ityke,Greek,alt,,,S186; S187; S201; S202,Polybius
 PN-CASTRA-CORNELIA,Castra Cornelia,Latin,main,-0203-01-01,,S186; S187; S201,Scipio's camp of 204 BCE; Rome's landing camp again in 149
+PN-CASTRA-CORNELIA,Kastra Korneliou,Greek,alt,,,S186,check: attested by Pleiades (Κάστρα Κορνηλίου); Pleiades periods: none given; no date range set; not checked against the ancient text.
 PN-HADRUMETUM,Hadrumetum,Latin,main,,,S186; S196; S202,
 PN-HADRUMETUM,Adrymes,Greek,alt,,,S186; S196; S202,Polybius (to check)
 PN-ASPIS,Clupea,Latin,main,,,S186; S196; S201,
@@ -18,8 +20,11 @@ PN-TUNES,Tynes,Greek,alt,,,S186; S196; S202,Polybius
 PN-HERMAEUM,Hermaeum Promontorium,Latin,main,,,S186; S196,
 PN-HERMAEUM,Hermaion,Greek,alt,,,S186; S196,Polybius
 PN-HERMAEUM,Mercurii Promontorium,Latin,alt,,,S186; S196,
+PN-HERMAEUM,promunturium Mercurii,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
+PN-HERMAEUM,Mercurii promunturium,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-MENINX,Meninx,Latin,main,,,S186; S196,
 PN-MENINX,Meninx,Greek,alt,,,S186; S196,Polybius: the island of the Lotus-eaters
+PN-MENINX,Lotophagitis insula,Latin,alt,,,S186,check: attested by Pleiades; Pleiades periods: hellenistic-republican; no date range set; not checked against the ancient text.
 PN-BAGRADAS,Bagradas,Latin,main,,,S186; S202,
 PN-ADYS,Adys,Latin,main,,,S186; S196; S201,
 PN-ADYS,Adys,Greek,alt,,,S186; S196; S201,Polybius
@@ -33,7 +38,7 @@ PN-MARGARON,Margaron,Greek,main,,,S196; S199,the manuscripts of Polybius (Magaro
 PN-SICCA,Sicca,Latin,main,,,S186; S211,
 PN-CIRTA,Cirta,Latin,main,,,S186; S202,
 PN-CAMPI-MAGNI,Campi Magni,Latin,main,,,S186; S202,Livy 30.8
-PN-CAMPI-MAGNI,Megala Pedia,Greek,alt,,,S186; S202,Polybius 14 (not read)
+PN-CAMPI-MAGNI,Megala Pedia,Greek,alt,,,S186; S202,"Polybius 14 (not read) check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-HIPPO-DIARRHYTUS,Hippo Diarrhytus,Latin,main,,,S186; S201; S203,
 PN-HIPPO-DIARRHYTUS,Hippou Akra,Greek,alt,,,S186; S201; S203,Polybius (to check)
 PN-MESSANA,Messana,Latin,main,,,S186; S196; S199,
@@ -41,6 +46,7 @@ PN-MESSANA,Messene,Greek,alt,,,S186; S196; S199,Polybius
 PN-MESSANA,Zancle,Greek,earlier,,-0488-12-31,S186; S196; S199,renamed about 489-488 BCE (to check)
 PN-FRETUM,Fretum Siculum,Latin,main,,,S186; S196,
 PN-FRETUM,Porthmos,Greek,alt,,,S186; S196,"Polybius: ""the strait"""
+PN-FRETUM,Siculum Fretum,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-PELORUS,Pelorus,Latin,main,,,S186; S196,
 PN-PELORUS,Peloris,Greek,alt,,,S186; S196,Polybius
 PN-MYLAE,Mylae,Latin,main,,,S186; S196; S199,
@@ -49,23 +55,33 @@ PN-LONGANUS,Longanus,Latin,main,,,S186; S196,
 PN-LONGANUS,Longanos,Greek,alt,,,S186; S196,Polybius
 PN-AEOLIAE,Aeoliae Insulae,Latin,main,,,S186; S196,
 PN-AEOLIAE,Liparaiai Nesoi,Greek,alt,,,S186; S196,Polybius (to check)
+PN-AEOLIAE,Aeoliae,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican, roman; no date range set; not checked against the ancient text."
+PN-AEOLIAE,Aiolou Nesoi,Greek,alt,,,S186,"check: attested by Pleiades (Αἰόλου νῆσοι); Pleiades periods: classical, hellenistic-republican, roman; no date range set; not checked against the ancient text."
+PN-AEOLIAE,Hephaistiades Nesoi,Greek,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-LIPARA,Lipara,Latin,main,,,S186; S196,
 PN-LIPARA,Lipara,Greek,alt,,,S186; S196,Polybius
+PN-LIPARA,Meligunis,Greek,alt,,,S186,"check: attested by Pleiades (Μελιγυνίς); Pleiades periods: archaic, classical; no date range set; not checked against the ancient text."
 PN-TYNDARIS,Tyndaris,Latin,main,,,S186; S196; S199,
 PN-TYNDARIS,Tyndaris,Greek,alt,,,S186; S196; S199,Polybius
 PN-SEGESTA,Segesta,Latin,main,,,S186; S196,
 PN-SEGESTA,Egesta,Greek,alt,,,S186; S196,Polybius
+PN-SEGESTA,Aegesta,Greek,alt,,,S186,"check: attested by Pleiades (Αἴγεστα); Pleiades periods: archaic, classical, hellenistic-roman-early-empire; no date range set; not checked against the ancient text."
 PN-MACELLA,Macella,Latin,main,,,S186; S196,
 PN-MACELLA,Makella,Greek,alt,,,S186; S196,Polybius
 PN-PANORMUS,Panormus,Latin,main,,,S186; S196; S199,
-PN-PANORMUS,Panormos,Greek,alt,,,S186; S196; S199,Polybius
+PN-PANORMUS,Panormos,Greek,alt,,,S186; S196; S199,"Polybius check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-PANORMUS,Ziz,Punic,alt,,,S186; S196; S199,coin legend (SYS)
+PN-PANORMUS,Panhormos,Greek,alt,,,S186,"check: attested by Pleiades (Πάνορμος); Pleiades periods: archaic, classical, hellenistic-roman-early-empire, late-antique; no date range set; not checked against the ancient text."
 PN-HERCTE,Hercte,Latin,main,,,S186; S196,
 PN-HERCTE,Heirkte,Greek,alt,,,S186; S196,Polybius
 PN-THERMAE,Thermae Himeraeae,Latin,main,,,S186,
 PN-THERMAE,Thermai,Greek,alt,,,S186,
+PN-THERMAE,Thermae Himerenses,Greek,alt,,,S186,"check: attested by Pleiades (Θερμαι τῶν Ἱμεραίον); Pleiades periods: classical, hellenistic-roman-early-empire; no date range set; not checked against the ancient text."
 PN-AGRIGENTUM,Agrigentum,Latin,main,,,S186; S196; S199,
 PN-AGRIGENTUM,Akragas,Greek,alt,,,S186; S196; S199,Polybius
+PN-AGRIGENTUM,Agragas,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: archaic, classical, hellenistic-republican, roman-early-empire-late-antique; no date range set; not checked against the ancient text."
+PN-AGRIGENTUM,Agrientum,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman-early-empire-late-antique; no date range set; not checked against the ancient text."
+PN-AGRIGENTUM,Agrietum,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman-early-empire-late-antique; no date range set; not checked against the ancient text."
 PN-TORUS,Torus,Latin,main,,,S196,
 PN-TORUS,Toros,Greek,alt,,,S196,Polybius
 PN-PHINTIAS,Phintias,Latin,main,,,S186,
@@ -76,6 +92,7 @@ PN-HERACLEA-MINOA,Heraclea Minoa,Latin,main,,,S186; S196; S201,
 PN-HERACLEA-MINOA,Herakleia,Greek,alt,,,S186; S196; S201,Polybius
 PN-CAMARINA,Camarina,Latin,main,,,S186; S196,
 PN-CAMARINA,Kamarina,Greek,alt,,,S186; S196,Polybius
+PN-CAMARINA,Camerina,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-roman-early-empire, late-antique; no date range set; not checked against the ancient text."
 PN-PACHYNUM,Pachynum Promontorium,Latin,main,,,S186; S196,
 PN-PACHYNUM,Pachynos,Greek,alt,,,S186; S196,Polybius
 PN-SYRACUSAE,Syracusae,Latin,main,,,S186; S196; S202,
@@ -96,7 +113,7 @@ PN-ERYX,Eryx,Greek,alt,,,S186; S196,Polybius
 PN-AEGATES,Aegates Insulae,Latin,main,,,S196; S204,
 PN-AEGATES,Aigatai,Greek,alt,,,S196; S204,Polybius (to check)
 PN-AEGUSA,Aegusa,Latin,main,,,S186; S196,
-PN-AEGUSA,Aigousa,Greek,alt,,,S186; S196,Polybius
+PN-AEGUSA,Aigousa,Greek,alt,,,S186; S196,"Polybius check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-HIERA,Hiera,Greek,main,,,S186; S196,"Polybius: ""the Holy Island"""
 PN-HIERA,Maritima,Latin,later,,,S186; S196,
 PN-PHORBANTIA,Phorbantia,Latin,main,,,S186; S204; S210,
@@ -104,6 +121,7 @@ PN-SICILIA,Sicilia,Latin,main,,,S186; S196,
 PN-SICILIA,Sikelia,Greek,alt,,,S186; S196,Polybius
 PN-SARDINIA,Sardinia,Latin,main,,,S186; S196,
 PN-SARDINIA,Sardo,Greek,alt,,,S186; S196,Polybius
+PN-SARDINIA,Ichnoussa,Greek,alt,,,S186,"check: attested by Pleiades (Ἰχνοῦσσα); Pleiades periods: archaic, classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-CORSICA,Corsica,Latin,main,,,S186,
 PN-CORSICA,Kyrnos,Greek,alt,,,S186,
 PN-SULCI,Sulci,Latin,main,,,S186,
@@ -116,23 +134,27 @@ PN-ANIO,Anio,Latin,main,,,S186; S202,
 PN-TUTIA,Tutia,Latin,main,,,S202,Livy 26.11
 PN-TIBERIS,Tiberis,Latin,main,,,S186,
 PN-CAPUA,Capua,Latin,main,,,S186; S202,
-PN-CAPUA,Kapye,Greek,alt,,,S186; S202,Polybius (to check)
+PN-CAPUA,Kapye,Greek,alt,,,S186; S202,"Polybius (to check) check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-CASILINUM,Casilinum,Latin,main,,,S186; S202,
 PN-CASINUM,Casinum,Latin,main,,,S186; S202,
 PN-TIFATA,Tifata,Latin,main,,,S186; S202,
+PN-TIFATA,Tiphatina ore,Greek,alt,,,S186,check: attested by Pleiades (Τιφατῖνα ὄρη (τὰ)); Pleiades periods: none given; no date range set; not checked against the ancient text.
 PN-FALERNUS,Ager Falernus,Latin,main,,,S186; S202,
+PN-FALERNUS,Falernus Ager,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-CALLICULA,Callicula,Latin,main,,,S202,Livy 22.15
 PN-VOLTURNUS,Volturnus,Latin,main,,,S186,
 PN-LIRIS,Liris,Latin,main,,,S186,
 PN-NOLA,Nola,Latin,main,,,S186,
+PN-NOLA,Nole,Greek,alt,,,S186,check: attested by Pleiades (Νώλη); Pleiades periods: hellenistic-republican; no date range set; not checked against the ancient text.
 PN-NEAPOLIS,Neapolis,Latin,main,,,S186,
 PN-NEAPOLIS,Neapolis,Greek,alt,,,S186,
+PN-NEAPOLIS,Parthenope,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: archaic, classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-CUMAE,Cumae,Latin,main,,,S186; S196,
 PN-CUMAE,Kyme,Greek,alt,,,S186; S196,Polybius
 PN-CANNAE,Cannae,Latin,main,,,S186; S196; S199,
 PN-CANNAE,Kannai,Greek,alt,,,S186; S196; S199,Polybius
 PN-AUFIDUS,Aufidus,Latin,main,,,S186; S196; S199,
-PN-AUFIDUS,Aufidos,Greek,alt,,,S186; S196; S199,Polybius
+PN-AUFIDUS,Aufidos,Greek,alt,,,S186; S196; S199,"Polybius check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-CANUSIUM,Canusium,Latin,main,,,S186; S199; S202,
 PN-VENUSIA,Venusia,Latin,main,,,S186,
 PN-LARINUM,Larinum,Latin,main,,,S186; S202,
@@ -146,6 +168,7 @@ PN-RHEGIUM,Rhegium,Latin,main,,,S186; S196; S202,
 PN-RHEGIUM,Rhegion,Greek,alt,,,S186; S196; S202,Polybius
 PN-LOCRI,Locri,Latin,main,,,S186; S196,
 PN-LOCRI,Lokroi,Greek,alt,,,S186; S196,Polybius
+PN-LOCRI,Lokroi Epizephyrioi,Greek,alt,,,S186,"check: attested by Pleiades; Pleiades periods: archaic, classical, hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-LACINIUM,Lacinium Promontorium,Latin,main,,,S186; S196,
 PN-LACINIUM,Lakinion,Greek,alt,,,S186; S196,Polybius
 PN-SENA-GALLICA,Sena Gallica,Latin,main,,,S186; S202,
@@ -159,9 +182,11 @@ PN-ARIMINUM,Ariminum,Latin,main,,,S186,
 PN-PISAURUM,Pisaurum,Latin,main,-0183-01-01,,S186,colony of 184 BCE (to check)
 PN-SPOLETIUM,Spoletium,Latin,main,,,S186,
 PN-ARRETIUM,Arretium,Latin,main,,,S186; S196,
+PN-ARRETIUM,Aritim,Etruscan,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican; no date range set; not checked against the ancient text."
 PN-CORTONA,Cortona,Latin,main,,,S186; S202,
 PN-TRASIMENUS,Lacus Trasumennus,Latin,main,,,S186; S196; S202,
 PN-TRASIMENUS,Tarsimenna limne,Greek,alt,,,S186; S196; S202,Polybius (to check)
+PN-TRASIMENUS,Trasumennus lacus,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-ARNUS,Arnus,Latin,main,,,S186,
 PN-APENNINUS,Apenninus,Latin,main,,,S186; S196,
 PN-APENNINUS,Apenninos,Greek,alt,,,S186; S196,Polybius
@@ -175,6 +200,7 @@ PN-TICINUS,Tikinos,Greek,alt,,,S186; S196; S202,Polybius
 PN-PADUS,Padus,Latin,main,,,S186; S196,
 PN-PADUS,Pados,Greek,alt,,,S186; S196,Polybius
 PN-PADUS,Eridanos,Greek,alt,,,S186; S196,the poetic name
+PN-PADUS,Eridanus,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-TAURASIA,Taurasia,Latin,main,,,S186; S202,"Appian (to check); Livy 21.39 names only ""the chief town"" of the Taurini"
 PN-MUTINA,Mutina,Latin,main,,,S186,
 PN-BONONIA,Bononia,Latin,main,-0188-01-01,,S186,Latin colony of 189 BCE (to check)
@@ -189,11 +215,14 @@ PN-FUCINUS,Lacus Fucinus,Latin,main,,,S195,
 PN-CARTHAGO-NOVA,Carthago Nova,Latin,main,-0227-01-01,,S186; S196; S199,"founded by Hasdrubal, 228 or 227 BCE (Polybius 2.13: to check)"
 PN-CARTHAGO-NOVA,Kaine Polis,Greek,alt,-0227-01-01,,S186; S196; S199,"Polybius: ""New City"""
 PN-CARTHAGO-NOVA,Qart-hadasht,Punic,alt,-0227-01-01,,S186; S196; S199,"the Punic name is inferred, not attested in a source read"
+PN-CARTHAGO-NOVA,Carthago Spartaria,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-SAGUNTUM,Saguntum,Latin,main,,,S186; S196,
 PN-SAGUNTUM,Zakantha,Greek,alt,,,S186; S196,Polybius
 PN-SAGUNTUM,Arse,Iberian,alt,,,S186; S196,coin legend
 PN-IBERUS,Iberus,Latin,main,,,S186; S196; S199,
 PN-IBERUS,Iber,Greek,alt,,,S186; S196; S199,Polybius
+PN-IBERUS,Hiberus,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
+PN-IBERUS,Iberos,Greek,alt,,,S186,"check: attested by Pleiades (Ἴβηρος); Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-DERTOSA,Dertosa,Latin,main,,,S186,
 PN-TARRACO,Tarraco,Latin,main,,,S186; S196; S202,
 PN-CISSA,Cissa,Latin,main,,,S186; S202,Livy 21.60
@@ -207,6 +236,7 @@ PN-GADES,Gadeira,Greek,alt,,,S186; S196,Polybius
 PN-GADES,Gadir,Punic,alt,,,S186; S196,coin legend
 PN-BAECULA,Baecula,Latin,main,,,S186; S196; S205,
 PN-BAECULA,Baikyla,Greek,alt,,,S186; S196; S205,Polybius 10 (to check)
+PN-BAECULA,Baikula,Greek,alt,,,S186,check: attested by Pleiades (Βαίκυλα); Pleiades periods: hellenistic-republican; no date range set; not checked against the ancient text.
 PN-CASTULO,Castulo,Latin,main,,,S186; S196,
 PN-CASTULO,Kastalon,Greek,alt,,,S186; S196,Polybius
 PN-ILIPA,Ilipa,Latin,main,,,S186; S196,
@@ -217,12 +247,16 @@ PN-TAGUS,Tagus,Latin,main,,,S186; S202,
 PN-ITALICA,Italica,Latin,main,-0205-01-01,,S186,"settled by Scipio for his wounded after Ilipa, 206 BCE (Appian, Iberica 38: to check)"
 PN-CORDUBA,Corduba,Latin,main,-0168-01-01,,S186,"the Roman foundation, 169 or 152 BCE (to check)"
 PN-CARTEIA,Carteia,Latin,main,,,S186,
+PN-CARTEIA,Calpe,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-BALEARES,Baliares Insulae,Latin,main,,,S186; S196,
 PN-BALEARES,Gymnesiai,Greek,alt,,,S186; S196,Polybius (to check)
+PN-BALEARES,Baliares,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
+PN-BALEARES,insulae Gymnesiae,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-COLUMNAE,Columnae Herculis,Latin,main,,,S196,
 PN-COLUMNAE,Stelai Herakleous,Greek,alt,,,S196,Polybius: the start of his measured road
 PN-NARBO,Narbo,Latin,main,,,S186; S196,
 PN-NARBO,Narbon,Greek,alt,,,S186; S196,Polybius
+PN-NARBO,Col. Narbo Martius,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: archaic, classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-MASSALIA,Massilia,Latin,main,,,S186; S196; S202,
 PN-MASSALIA,Massalia,Greek,alt,,,S186; S196; S202,Polybius
 PN-RHODANUS,Rhodanus,Latin,main,,,S186; S196; S202,
@@ -233,6 +267,7 @@ PN-DRUNA,Druna,Latin,main,,,S186; S202,
 PN-ALPES,Alpes,Latin,main,,,S186; S196; S202,
 PN-ALPES,Alpeis,Greek,alt,,,S186; S196; S202,Polybius
 PN-ALPIS-GRAIA,Alpis Graia,Latin,main,,,S186; S202,
+PN-ALPIS-GRAIA,Alpes Atrectinae,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-ALPIS-COTTIA,Alpis Cottia,Latin,main,,,S186; S207,"the name of the Augustan kingdom; ""Matrona"" for the mountain"
 PN-POENINUS,Poeninus,Latin,main,,,S186; S202,"Livy 21.38: the Poenine pass, which he rejects for Hannibal"
 PN-B-MYLAE,Mylae,Latin,main,,,S196; S199,the battle's name
@@ -276,7 +311,7 @@ PN-R-CORSICA,Corsica,Latin,main,,,S186,
 PN-R-ITALIA,Italia,Latin,main,,,S186; S196,
 PN-R-ITALIA,Italia,Greek,alt,,,S186; S196,Polybius
 PN-R-ETRURIA,Etruria,Latin,main,,,S186; S196,
-PN-R-ETRURIA,Tyrrhenia,Greek,alt,,,S186; S196,Polybius
+PN-R-ETRURIA,Tyrrhenia,Greek,alt,,,S186; S196,"Polybius check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-R-UMBRIA,Umbria,Latin,main,,,S186,
 PN-R-PICENUM,Picenum,Latin,main,,,S186; S196,
 PN-R-LATIUM,Latium,Latin,main,,,S186,
@@ -287,6 +322,7 @@ PN-R-APULIA,Apulia,Latin,main,,,S186; S202,
 PN-R-CALABRIA,Calabria,Latin,main,,,S186,
 PN-R-BRUTTIUM,Bruttium,Latin,main,,,S186; S196; S202,
 PN-R-BRUTTIUM,Bruttii,Latin,alt,,,S186; S196; S202,the people
+PN-R-BRUTTIUM,Bréttioi,Greek,alt,,,S186,check: attested by Pleiades (Βρέττιοι); Pleiades periods: hellenistic-republican; no date range set; not checked against the ancient text.
 PN-R-GALLIA-CIS,Gallia Cisalpina,Latin,main,,,S186; S196,
 PN-R-LIGURIA,Liguria,Latin,main,,,S186; S202,
 PN-R-LIGURIA,Ligures,Latin,alt,,,S186; S202,the people
@@ -316,6 +352,7 @@ PN-P-MARRUCINI,Marrucini,Latin,main,,,S186; S202,Livy 27.43
 PN-P-FRENTANI,Frentani,Latin,main,,,S186; S202,Livy 27.43
 PN-P-PRAETUTII,Praetutii,Latin,main,,,S186; S202,Livy 27.43
 PN-P-MASSYLII,Massylii,Latin,main,,,S186,
+PN-P-MASSYLII,Massyli,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-P-MAURI,Mauri,Latin,main,,,S186; S202,Livy 30.33
 PN-P-MAURI,Maurusioi,Greek,alt,,,S186; S202,
 PN-ST-CARTHAGE,Carthaginienses,Latin,main,,,S196; S202,Livy: the Carthaginians
