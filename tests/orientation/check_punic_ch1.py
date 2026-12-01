@@ -66,7 +66,12 @@ def main(argv):
                 if WEEKDAY.search(body): bad.append('%s: a weekday on the page' % tag)
                 pg.screenshot(path=os.path.join(a.out, '%s-%s-2-end.png' % (pb, name)))
                 if a.time and w > 700:   # play from the start to the end, and time it
-                    pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm&&window.__wm.mv.map.loaded()', timeout=90000); pg.wait_for_timeout(3000)
+                    for tries in (1, 2):   # a reload after a long session can miss the map's load event once
+                        pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.goto(root + 'playbacks/%s/index.html' % pb)
+                        try: pg.wait_for_function('window.__wm', timeout=90000); break   # a battle's regional relief keeps loading tiles, so map.loaded() can stay false
+                        except Exception:
+                            if tries == 2: raise
+                    pg.wait_for_timeout(5000)
                     end_t = pg.evaluate("__wm.battle.time('%s')" % b['time']['end'])
                     pg.evaluate('()=>{window.__T=[];window.__wmProbe=function(f){window.__T.push(f.t)}}')
                     pg.click('#play'); t0 = time.time(); last = None
@@ -77,7 +82,7 @@ def main(argv):
                         if not st[1] and last is not None and st[0] == last:   # a stop that waits for a click (none expected: SR-30)
                             bad.append('%s: playing stopped before the end, at %s' % (tag, st[0])); break
                         last = st[0]
-                    times[pb] = round(time.time() - t0)
+                    times[pb] = round(time.time() - t0); print('  played %-15s %4d s' % (pb, times[pb]), flush=True)
                     pg.screenshot(path=os.path.join(a.out, '%s-%s-3-played.png' % (pb, name)))
                 pg.close()
         br.close()

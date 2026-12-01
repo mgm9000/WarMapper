@@ -94,7 +94,7 @@ P['b_lipara'] = at('lipara', 1500, 'The harbour of Lipara (PN-LIPARA): Polybius 
 P['b_vaticanum'] = at('vaticanum', 15000, 'Off Capo Vaticano (proposed PN-VATICANUM-PR): Polybius 1.21.11 says only the Italian headland; Lazenby p. 67 "perhaps" Cape Vaticano (PWH-22)')
 P['b_thermae'] = at('thermae', 15000, 'Between Paropus (not located) and Thermae (PN-THERMAE): Polybius 1.24.4; drawn at Thermae with a wide circle')
 P['b_aleria'] = at('aleria', 2000, "Aleria (PN-ALALIA): Zonaras 8.11; Scipio's epitaph")
-P['b_sulci'] = at('sulci', 3000, 'The harbour of Sulci (PN-SULCI): Zonaras 8.12 and Dio; Polybius 1.24.6 "a certain harbour" (PWH-25)')
+P['b_sulci'] = at('sulci', 3000, 'The harbour of Sulci (PN-SULCI): Zonaras 8.12 and Dio; Polybius 1.24.6 "one of the harbours of Sardinia" (PWH-25)')
 P['b_drepana254'] = at('drepana', 3000, 'Drepana (PN-DREPANA): Diodorus 23.18.3; not placed closer')
 P['b_phintias'] = at('phintias', 5000, 'Off Phintias (PN-PHINTIAS): Diodorus 24.1.7; Polybius 1.53.10 a small town with no harbour, not named (PWH-34)')
 P['b_lilybaeum'] = at('lilybaeum', 2000, 'Lilybaeum (PN-LILYBAEUM): the siege lines, Polybius 1.41 to 48')
@@ -758,14 +758,14 @@ h('PWH-20', '', 'Agrigentum, 262-261: when it fell, how long the siege ran and h
   'a) The fall about January 261 (Lazenby pp. 58-60); siege of about five months, then two more with Hanno on the Torus (Polybius 1.18-19); about 50 elephants (Polybius 1.19.2).',
   'b) Six months (Diodorus 23.9.1); 50,000 foot, 6,000 horse and 60 elephants (Diodorus 23.8.1, from Philinus). Goldsworthy p. 392 puts the fall in 261.', '', '', '',
   "a) early 261; Polybius's elephants on the label, Diodorus's figures in the pane", 'Decided by Morgan, 30 Nov 2026.', 'medium', 'Decided', 'PWE-06; PWC-03; PWP-03', 'S196; S215; S214; S199', '')
-h('PWH-22', '', "\"The Italian headland\", 260: where Hannibal's 50 ships met the Roman fleet", 'a) Capo Vaticano (Lazenby p. 67, "perhaps").', 'b) Not placed (Polybius 1.21.11).', '',
+h('PWH-22', '', "\"the Cape of Italy\", 260: where Hannibal's 50 ships met the Roman fleet", 'a) Capo Vaticano (Lazenby p. 67, "perhaps").', 'b) Not placed (Polybius 1.21.11).', '',
   '', '', 'a) Capo Vaticano, 15 km, low', 'Decided by Morgan, 30 Nov 2026.', 'low', 'Decided', 'PWC-05; PN-VATICANUM-PR', 'S196; S214', '')
 h('PWH-23', '', "Hamilcar's victory between Paropus and Thermae: year and losses", 'a) 259 (Rankov p. 154; Lazenby pp. 72-73); about 4,000 allies killed (Polybius 1.24.4).',
   'b) 260 (Lazenby p. 62 allows it); 6,000 (Diodorus 23.9.4).', '', '', 'Paropus is not located.', 'a) 259; 4,000 on the label', 'Decided by Morgan, 30 Nov 2026.', 'low', 'Decided', 'PWC-06', 'S196; S215; S201; S214', '')
 h('PWH-24', '', 'Olbia, 259: did Scipio take it?', 'a) Taken (Valerius Maximus 5.1.2; Florus; Rankov p. 154).', 'b) Not taken: Scipio withdrew when the Carthaginian fleet came back (Zonaras 8.11; Lazenby p. 74).', '',
   '', '', 'Not drawn as a change of control; a callout says the sources differ', 'Decided by Morgan, 30 Nov 2026.', 'low', 'Decided', 'PWE-10', 'S201; S216; S214', '')
 h('PWH-25', '', 'Sulci, 258', "a) Sulpicius beats Hannibal's fleet; the survivors are caught in the harbour of Sulci; Hannibal is killed by his own men (Zonaras 8.12; Dio, Loeb p. 419; Rankov p. 154; Lazenby pp. 76-77).",
-  'b) Polybius 1.24.5-7: Hannibal blockaded in "a certain harbour" of Sardinia and crucified by his own officers, placed before the consuls of 258.', '', '', '',
+  'b) Polybius 1.24.5-7: Hannibal blockaded in "one of the harbours of Sardinia" and crucified by his own officers, placed before the consuls of 258.', '', '', '',
   'One clash at Sulci in 258, Roman', 'Decided by Morgan, 30 Nov 2026.', 'medium', 'Decided', 'PWC-08', 'S196; S216; S201; S214', '')
 h('PWH-26', '', 'Tyndaris, 257: numbers', "a) Polybius 1.25.2-4: the Romans lose the ten leading ships but the admiral's; the Carthaginians lose 10 taken and 8 sunk.",
   'b) Polyaenus 8.20: 200 Roman ships against 80, with a ruse (via Lazenby pp. 78-79).', '', '', '', 'a) Polybius', 'Decided by Morgan, 30 Nov 2026.', 'medium', 'Decided', 'PWC-09', 'S196; S214', '')
@@ -800,7 +800,7 @@ h('PWH-35', '', "Where was Hercte (Heirkte), Hamilcar's base of 247-244?",
 h('PWH-37', '', 'The peace of 241: the indemnity',
   'a) 2,200 Euboic talents in 20 years, then raised by the commissioners to 3,200 in 10 years with the islands between Sicily and Italy (Polybius 1.62.9, 1.63.3).',
   'b) 2,000 talents in 20 years (Appian, Sicily 2).', '', '', '', 'a) Polybius, Appian in the pane', 'Decided by Morgan, 30 Nov 2026.', 'medium', 'Decided', 'PWE-42', 'S196; S203; S214', '')
-h('PWH-38', '', 'Where was Macella?', 'a) Near Camporeale, western Sicily (the Barrington directory through Pleiades 465948, rough); Lazenby p. 53 (Macellaro, "if correctly identified").',
+h('PWH-38', '', 'Where was Macella?', 'a) Near Camporeale, western Sicily (the Barrington directory through Pleiades 465948, rough); Lazenby p. 53 (Macellaro, "if it is correctly identified").',
   'b) Unknown.', '', '', '', 'a) a point at Camporeale, 8 km, low', 'The only placing in hand.', 'low', 'Open', 'PN-MACELLA; PWP-04', 'S186; S214; S218', 'Find the Macellaro site (IGM sheet).')
 h('PWH-39', '', "Hiero's indemnity, 263", 'a) 100 talents and the prisoners freed (Polybius 1.16.9).', 'b) 200 talents (Eutropius 2.19.2, Orosius 4.7.3, via Lazenby p. 53).',
   'c) 150,000 drachmas and a 15-year peace (Diodorus 23.4.1).', '', '', 'a) Polybius in the callout', 'Decided by Morgan, 30 Nov 2026.', 'medium', 'Decided', 'PWP-02', 'S196; S215; S214', '')
