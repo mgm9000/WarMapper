@@ -638,6 +638,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   names has a form for each setting. A course with a names index has a page listing every place, searchable and filterable, with a CSV copy.
 - **Built in:** player (`NMS`); exporter (`names`, from the sheets Gazetteer and Name forms in `Sources and notes.xlsx`); check (fails on a place
   with no modern name or no ancient form); `tools/build.py` `names_index`.
+- **The index itself (30 Nov 2026, Session 3):** identification is a judgement from the sources, never `certain` without a cited source
+  (`ident_source_ids`), and a battle site is `disputed` or `unknown` unless a cited source places it. Every other reading of a disputed place is
+  a Hypotheses row (SR-19), listed in the place's `hypothesis_ids`; the reading is proposed to Morgan, and adopted only when he decides (SR-48).
+  **Check:** `export_battles.names_index_rules`, run by `export_battles.py --check` and by `consistency_check.py` (section 5), over the whole
+  index whether or not a playback uses a place yet; `tests/orientation/check_names_index_rules.py`.
 
 ## SR-48 Disputed ground: the adopted reading drawn, the others listed, a dagger for each
 

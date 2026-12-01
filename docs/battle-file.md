@@ -483,7 +483,12 @@ Everything below is optional; a file without it reads as before, and the format 
 - **`names`** (the place-names index): `{default: ancient|modern|both, lead, places: {place id: {modern, country, ident, note, forms: [[name,
   language, kind (main, alt, earlier, later), valid_from, valid_to]]}}}`, only for the places the file names. `labels[].place` and
   `places[].place` name an index place; their text then follows Map options > Place names. From the shared sheets **Gazetteer** and **Name
-  forms** (`Sources and notes.xlsx`); Labels and Control places gain `place_id`.
+  forms** (`Sources and notes.xlsx`); Labels and Control places gain `place_id`. Gazetteer columns (30 Nov 2026, Session 3): `place_id`, `kind`
+  (city, town, port, fort, camp, gate, district, river, lake, island, archipelago, strait, sea, cape, mountain, plain, pass, region, state,
+  people, battle site), `lat`, `lon`, `precision_m`, `ident_status` (certain, probable, disputed, unknown, area), `modern_name`,
+  `modern_country`, `modern_admin`, `modern_note`, `pleiades_id`, `wikidata_id`, `geonames_id`, `source_ids`, `review_status`, `notes`,
+  `ident_source_ids` (the sources that make the identification; for a battle site, that place it), `hypothesis_ids`, `point_set_by`. The
+  file itself carries only `modern`, `country`, `ident`, `note` and the forms.
 - **`alternatives`** (disputed ground): `[{id (a hypothesis), question, kind: route|site, side?, adopted, from?, to?, readings: [{label, at?:
   [[lon, lat], ...], mark?: [lon, lat]}], sources}]`. The adopted reading is the track or clash itself. No line is drawn for another reading: the
   map puts a small dagger (†) at its `mark` (else the middle of `at`), and the side pane lists every reading in a table with the sources (Morgan,
