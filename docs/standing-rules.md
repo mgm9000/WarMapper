@@ -610,6 +610,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Scope:** every war before 1 CE. **Built in:** player (`WM.ymd`, `WM.yr`, every date through them); exporter and checks (`BCE_SHIFT`);
   columns `date_precision`, `season`, `calendar_note`. **Check:** the tools refuse a date they cannot read; `make_punic_demo.py` round-trips
   `-0255` and `-0215` dates, a season and a year; `check_punic_page.py` fails on a weekday or a missing "BCE".
+- **30 Nov 2026, Session 6:** a playback says how closely its own date is known (Playbacks `date_precision`, `season`; `time.calendar.precision`,
+  `season`): Mylae prints "260 BCE", Ecnomus "summer 256 BCE", the Aegates "10 Mar 241 BCE" with "Roman calendar" in the note. Never a day
+  the sources do not give.
 
 ## SR-45 The phase clock
 
@@ -619,6 +622,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   title, the timeline is numbered by phase, the pane says what each phase rests on, and no hour is shown anywhere. The record's times stay null.
   SR-25 holds (no note that times are estimates); SR-01's 24-hour clock does not apply (there is no hour to show).
 - **Built in:** player (`PHS`); exporter (Playback settings `clock` = `phase`, Phases rows, `phase_from`, `phase_to`).
+- **30 Nov 2026, Session 6 (the first real battles on it: `mylae`, `ecnomus`, `aegates`):** the pane now carries a block for the phase on the clock
+  (its number and title, the playback's date at its precision, what the phase is, what it rests on, its sources, and the calendar note); the
+  events list, the unit panel and the closing summary print "Phase n" where a timed battle prints an hour; the clock's tooltip gives the date
+  at its precision. A campaign can hold several phase-clock battles (each playback takes only its own battles' phases). **Check:**
+  `tests/orientation/check_punic_battles.py` opens the three pages and fails on any hour on the page.
 
 ## SR-46 Fleets on sea lanes; armies on land
 
@@ -969,3 +977,11 @@ Model per the project rules in brackets. Each is a separate session or pull requ
 Run on `main` after pull request 72. Rebuild from the workbooks: all six current. Before the edits the check reported eight failures, all SR-01. Warnings left: opposing symbols within 50 m (Trenton 17, Gettysburg 11, Cowpens 63: where the lines meet in the fighting); implausibly fast moves (Luzon 9, Gettysburg 1: the Luzon ones are ship, transport and long-column moves, which the check does not yet allow for); SR-17 First Ypres 15 of 15 events without rows (F-4). A gap the check could not see: per-battle settings that no preset covers (arrow lead) have no reason written, so they are not listed as differences; F-8 closes it for the arrow lead.
 
 Morgan's answers: Gettysburg zoom-out limit, align to 0.9 (done). Arrow lead, scale with the battle (F-8). Main maps for Trenton, First Ypres and Luzon, decide later. Eight a.m./p.m. texts, yes as proposed (done). Satellite view, keep deferred. First follow-up to run: F-8.
+
+## The sea battles of the First Punic War (Session 6, 30 Nov 2026)
+
+`mylae`, `ecnomus` and `aegates` are not yet columns of the table above (Session 7 adds the Punic Wars columns with the chapter's playbacks).
+They are tactical battles and keep the rules every tactical battle keeps (`tools/consistency_check.py`: all kept), with these besides: SR-36
+(the Mediterranean map under each), SR-44, SR-45, SR-46 (every position and every move at sea: the loader refuses a row on land), SR-47
+(labels carry `place_id`), SR-48 (Ecnomus off Licata and the Aegates' older site as daggers). Ships are drawn as galleys (preset `ancient`,
+`symbols.ship`). The scale bar is in kilometres and a move takes 25 minutes of a phase (`rules.blend`), each with its why on the battle's row.

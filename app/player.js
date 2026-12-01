@@ -1097,6 +1097,11 @@ var OPC={},drawN=0;
 function oOp(id,want){var now=performance.now(),c=OPC[id];if(!O_FS||!clk||!clk.playing){OPC[id]={v:want,ts:now,f:drawN};return want}
   if(!c||c.f<drawN-1)c=OPC[id]={v:0,ts:now,f:drawN};   // not on the map at the last drawing: it comes up from nothing
   var k=Math.min(0.1,(now-c.ts)/1000)/O_FS;c.ts=now;c.f=drawN;if(want>c.v){c.v=Math.min(want,c.v+k);if(c.v<want)mv.kick()}else c.v=want;return c.v}
+/* A warship of the ancient world (30 Nov 2026, the sea battles of the First Punic War): where playback.symbols.ship is "galley" (preset ancient), a naval
+   unit is a low oared hull with a ram at the waterline and a curved stern, no funnel: the steamer of 1899 stays for every other battle. */
+var GALLEY=(P.symbols||{}).ship==='galley';
+function galleyPath(W,H){var a=W+2,k=H/9;return 'M'+(-a)+' '+f1(-1*k)+'H'+f1(a-5)+'L'+f1(a+3)+' '+f1(2*k)+'L'+f1(a-4)+' '+f1(2.6*k)+'L'+f1(a-6)+' '+f1(5*k)+'H'+f1(-a+4)+'Q'+f1(-a-1)+' '+f1(5*k)+' '+f1(-a-1)+' '+f1(-1*k)+'Q'+f1(-a-2)+' '+f1(-6*k)+' '+f1(-a+3)+' '+f1(-8*k)+'L'+f1(-a+1)+' '+f1(-4*k)+'Z'+
+  [-0.55,-0.25,0.05,0.35].map(function(q){var x=q*a;return 'M'+f1(x)+' '+f1(5*k)+'L'+f1(x-3)+' '+f1(9.5*k)+'L'+f1(x-1.6)+' '+f1(9.5*k)+'L'+f1(x+1.4)+' '+f1(5*k)+'Z'}).join('')}
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
   var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
@@ -1124,7 +1129,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     h+='<g opacity="'+op+'">';
     if(!u.line){mv.hits.push({id:tr.id,r:[c[0]-12,c[1]-9,c[0]+12,c[1]+9]});
       if(isSel) h+='<rect x="'+f1(c[0]-13)+'" y="'+f1(c[1]-8)+'" width="26" height="16" rx="3" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
-      if(tr.branch==='nav') h+='<path transform="translate('+f1(c[0])+' '+f1(c[1])+')" d="M-10 0H10L7 5H-7ZM-4 0V-3H4V0ZM-1 -3V-6H2V-3Z" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.2"'+((soft||low)?' fill-opacity=".55"':'')+'/>';
+      if(tr.branch==='nav') h+='<path transform="translate('+f1(c[0])+' '+f1(c[1])+')" d="'+(GALLEY?galleyPath(9,6):'M-10 0H10L7 5H-7ZM-4 0V-3H4V0ZM-1 -3V-6H2V-3Z')+'" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.2"'+((soft||low)?' fill-opacity=".55"':'')+'/>';
       else h+='<rect x="'+f1(c[0]-9)+'" y="'+f1(c[1]-4)+'" width="18" height="8" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.5"'+((soft||low)?' fill-opacity=".55"':'')+'/>'}
     if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     return h+'</g>'}
@@ -1142,7 +1147,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     else h+='<circle r="3.2" fill="'+col+'"/>';
     h+='<text class="ech" text-anchor="middle" y="'+(-D-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   else if(tr.branch==='nav'){   // ships: a hull, deckhouse and funnel in the side's colour, no frame and no echelon mark
-    var sp='M'+(-W-2)+' 1H'+(W+2)+'L'+(W-2)+' '+(H+1)+'H'+(-W+2)+'ZM-6 1V-3H5V1ZM-2 -3V'+(-H-1)+'H2V-3Z';
+    var sp=GALLEY?galleyPath(W,H):'M'+(-W-2)+' 1H'+(W+2)+'L'+(W-2)+' '+(H+1)+'H'+(-W+2)+'ZM-6 1V-3H5V1ZM-2 -3V'+(-H-1)+'H2V-3Z';
     h+='<path d="'+sp+'" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/><path d="'+sp+'" fill="'+col+'"'+((soft||low)?' fill-opacity=".6"':'')+' stroke="'+col+'" stroke-width="1.2" stroke-linejoin="round"'+dsh+'/></g>';}
   else{
   h+='<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="none" stroke="var(--u-halo)" stroke-width="5"/>'+'<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
@@ -1389,6 +1394,7 @@ function buildRecon(R,px){
   add({id:src+'-sea',type:'fill',filter:is('sea'),paint:{'fill-color':'var(--rc-water)','fill-antialias':false}});
   [[2.6,0.9,0.5],[6,0.75,0.36],[10.5,0.6,0.24],[16,0.5,0.14]].forEach(function(q,i){   // lines drawn along the shore, fainter as they go out
     add({id:src+'-lining'+i,type:'line',filter:is('shore'),layout:{'line-join':'round'},paint:{'line-color':'var(--rc-water-ink)','line-width':zw(q[1]),'line-offset':zw(q[0]),'line-opacity':q[2]}})});
+  add({id:src+'-depth',type:'line',filter:is('depth'),layout:round,paint:{'line-color':'var(--rc-water-ink)','line-width':['interpolate',['linear'],['zoom'],7,0.5,11,0.9,14,1.4],'line-opacity':0.55,'line-dasharray':[5,3]}});   // depth lines of a sea sheet (30 Nov 2026): thin, dashed, in the water's own ink
   add({id:src+'-water',type:'fill',filter:['any',is('river'),is('water')],paint:{'fill-color':'var(--rc-water)'}});
   add({id:src+'-stream',type:'line',filter:is('stream'),layout:round,paint:{'line-color':'var(--rc-water)','line-width':gw}});
   add({id:src+'-streambank',type:'line',filter:is('stream'),layout:{'line-join':'round'},paint:{'line-color':'var(--rc-water-ink)','line-width':zw(0.9),'line-gap-width':gw}});
@@ -1735,9 +1741,9 @@ function setBase(b,first){
 /* ---------- panel ---------- */
 function curEvent(){return B.eventAt(stamp(t))}
 function paintNarr(){var n=$('narr'),ev=curEvent(),tx=ev?ev.text:B.opening.text; n.hidden=!narrOn||!tx; if(narrOn&&tx) n.innerHTML=(ev?'<b>'+esc(ev.name)+'.</b> ':'')+esc(tx)}
-function whenText(v){if(byDay){var d=B.dateOf(v);return d.day+' '+d.mon.slice(0,3)}return WM.fmtClock(v)}
+function whenText(v){if(byDay){var d=B.dateOf(v);return d.day+' '+d.mon.slice(0,3)}if(PHS)return 'Phase '+phaseAt(v).n;return WM.fmtClock(v)}   // a phase clock shows no hour anywhere (SR-45; 30 Nov 2026)
 function toEvent(dir){var eps=byDay?0.01:0.5,hit=null;B.events.forEach(function(e){if(dir>0?(e.t>t+eps&&!hit):(e.t<t-eps))hit=e});if(hit){clk.setPlaying(false);clk.setTime(hit.t)}}
-function nowText(){if(byDay){var d=B.dateOf(stamp(t));return d.day+' '+d.mon}return WM.fmtClock(t)}
+function nowText(){if(byDay){var d=B.dateOf(stamp(t));return d.day+' '+d.mon}if(PHS)return 'phase '+phaseAt(Math.min(t,T1-0.01)).n+' of '+PHS.length;return WM.fmtClock(t)}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function viaText(k){return k.vb==='voyage'?'By sea; the course is not recorded, so the line is drawn offshore (inferred, low).':k.vb==='road'?'Along the road as the period map draws it, where the sources name it (inferred, low).':k.vb==='straight'?'A straight line between the two places: no source describes the road (inferred, low).':''}
 function rowHtml(k,head){
@@ -1761,6 +1767,14 @@ function rowHtml(k,head){
   if(k.lat!=null){var zz=compact?14:16;h+='<p style="margin-top:10px"><a href="https://www.openstreetmap.org/?mlat='+k.lat+'&mlon='+k.lon+'#map='+zz+'/'+k.lat+'/'+k.lon+'" target="_blank" rel="noopener">Open this spot on OpenStreetMap</a></p>'}
   return h;
 }
+/* The phase on the clock, in the pane (30 Nov 2026, the first battles on a phase clock): its number and title, the playback's date as closely as the
+   sources give it with whose date it is (time.calendar.note), what the phase is, what it rests on, and its sources. No hour: there is none. */
+function phaseHtml(){var ph=phaseAt(Math.min(t,T1-0.01)),d=B.dateText(),h='<div class="phs"><div class="eyebrow">Phase '+ph.n+' of '+PHS.length+(d?' &middot; '+esc(d):'')+'</div><h3>'+esc(ph.title)+'</h3>';
+  if(ph.text)h+='<p>'+esc(ph.text)+'</p>';
+  if(ph.basis)h+='<p class="meta"><b>What this rests on.</b> '+esc(ph.basis)+'</p>';
+  if(ph.sources.length&&WM.srcList)h+='<ul class="srcs">'+WM.srcList(B.sources,ph.sources.join('; '))+'</ul>';
+  h+='<p class="meta">The sources give the order of events and no hours, so the clock counts phases.'+(B.cal.note?' '+esc(B.cal.note):'')+'</p>';
+  return h+'</div>'}
 function about(){return '<details><summary>About this prototype</summary>'+(P.about||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'<p>The map is drawn with MapLibre GL JS.</p></details>'}
 function status(o){return o.s.kind==='moving'?'Moving (interpolated)':o.s.kind==='early'?'Arrived (time inferred)':o.s.kind==='after'?'Last recorded position':o.s.k.act}
 function item(o,text){return '<li><button data-pick="'+o.tr.id+'"><span class="sd" style="background:'+look(o.tr).ui+'"></span><span class="nm">'+esc(o.tr.label)+'</span><span class="ac">'+esc(text)+'</span></button></li>'}
@@ -1771,7 +1785,7 @@ function renderPanel(sc){
   if(rcSel&&!sel&&base.rc&&RCF[rcSel]){var rk2='rc|'+rcSel;if(rk2!==panelKey){panelKey=rk2;panel.innerHTML=featureHtml();panel.scrollTop=0}return}
   if(info&&!sel){var ik='info|'+base.id+'|'+(seriesShown?seriesShown.id:'')+(hsRc?'r':'');if(ik!==panelKey){panelKey=ik;panel.innerHTML=mapDetails()+aroundNote();panel.scrollTop=0}return}
   if(ORI&&!sel){var ok=oKey();if(ok!==panelKey){panelKey=ok;panel.innerHTML=oriPanel();if(orSel)panel.scrollTop=0}return}   // an orientation's own pane
-  var key=base.id+'|'+(sel?sel+'|'+(me?me.s.k.id+me.s.kind+(byDay?stamp(t):''):'x'):'now|'+(landing?'L':'')+(ev?ev.id:0)+'|'+LINKS.filter(linkNow).map(function(x){return x.id}).join(',')+'|'+sc.map(function(o){return o.tr.id+(o.drawn?1:0)+o.s.kind+o.s.k.id}).join(','));
+  var key=base.id+'|'+(sel?sel+'|'+(me?me.s.k.id+me.s.kind+(byDay?stamp(t):''):'x'):'now|'+(landing?'L':'')+(ev?ev.id:0)+'|'+(PHS?'p'+phaseAt(Math.min(t,T1-0.01)).n+'|':'')+LINKS.filter(linkNow).map(function(x){return x.id}).join(',')+'|'+sc.map(function(o){return o.tr.id+(o.drawn?1:0)+o.s.kind+o.s.k.id}).join(','));
   if(key===panelKey) return; panelKey=key; var h='';
   if(sel){
     var tr=B.track(sel),lk=look(tr),p=parentAt(tr,t),pu=p&&p[2]&&B.units[p[2]];
@@ -1792,6 +1806,7 @@ function renderPanel(sc){
     var es=!landing&&t>=T1-1e-6?SUMS.filter(function(x){return x.kind==='end'})[0]:null;   // the end of the battle: its summary and the bridge to what came next (27 Nov 2026)
     if(es)h+='<div class="endsum"><div class="eyebrow">The end of the battle &middot; '+esc(nowText())+'</div><h2>'+esc(es.title)+'</h2><p class="phase">'+esc(es.text)+'</p>'+(es.bridge?'<div class="bridge"><b>What came next.</b> '+esc(es.bridge)+'</div>':'')+(WM.srcList?'<ul class="srcs">'+WM.srcList(B.sources,(es.sources||[]).join('; '))+'</ul>':'')+'</div>';
     h+='<details class="nowd"'+(nowOpen?' open':'')+'><summary class="eyebrow">'+esc(ev?'Now: '+ev.name:B.opening.label)+'</summary><p class="phase">'+esc(ev?ev.text:B.opening.text)+'</p></details>';
+    if(PHS&&!landing) h+=phaseHtml();   // the phase clock: which phase this is and what it rests on (SR-45: "the pane says what each phase rests on")
     if(landing) h+='<p class="meta start">Press play to begin. The units come onto the map as the battle starts.</p>';
     if(B.events.length){h+='<details class="evs"'+(evOpen?' open':'')+'><summary>Key events: jump to one</summary><ul class="evl">';
       B.events.forEach(function(e){h+='<li><button data-ev="'+esc(e.id)+'"'+(ev&&ev.id===e.id?' class="cur"':'')+'><span class="tm">'+esc(whenText(e.t))+'</span><span>'+esc(e.full)+'</span></button></li>'});h+='</ul></details>'}
@@ -1922,7 +1937,7 @@ function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v;
   else if(ORI){var ym=oYM(t);$('clock').textContent=WM.MONTHS[ym[1]-1]+' '+WM.yr(ym[0]);$('clockdate').textContent=(clk&&clk.playing&&t<T1-1e-6)?'':oDay(B.isoOf(stamp(t)));WM.paintDayNumber(0)}   // an orientation: the month, and the day once stopped
   else if(byDay){var n=stamp(t),d=B.dateOf(n),night=Math.abs(t-Math.round(t))<0.02;
     $('clock').textContent=d.day+' '+d.mon+' '+WM.yr(d.year);$('clockdate').textContent=(d.year>0?d.wd+' · ':'')+(night?'at nightfall':'during the day');WM.paintDayNumber(B.cal.numbered?n+1:0)}
-  else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=c.date}   // the phase clock (30 Nov 2026): no hours
+  else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=B.dateText()||c.date}   // the phase clock (30 Nov 2026): no hours
   else{var c=WM.calOf(B.cal,t);$('clock').textContent=c.clock;$('clockdate').textContent=c.date;WM.paintDayNumber(c.n)}
   var tn=P.time_note,ne=$('clocknote'); if(tn){ne.textContent=tn.text;ne.hidden=t<B.time(tn.from)} else ne.hidden=true;
   $('done').style.width=(t2u(t)*100)+'%'; var ev=curEvent(); paintNarr();

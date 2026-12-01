@@ -80,7 +80,11 @@ WM.battle=function(raw){
   B.time=function(s){return s==null?null:byDay?Math.round((stamp(WM.dpart(s))-zero)/864e5):(stamp(s)-zero)/6e4};
   B.isoOf=function(n){var d=new Date(zero+n*(byDay?864e5:6e4)),p=function(v){return (v<10?'0':'')+v},s=WM.iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());return byDay?s:s+'T'+p(d.getUTCHours())+':'+p(d.getUTCMinutes())};   // the other way: a number back to a date or time
   B.T0=B.time(T.start); B.T1=B.time(T.end); B.focus=T.focus?[B.time(T.focus[0]),B.time(T.focus[1])]:null;
-  B.cal={first:T.calendar.first,numbered:!!T.calendar.numbered,count:T.calendar.days||0};
+  B.cal={first:T.calendar.first,numbered:!!T.calendar.numbered,count:T.calendar.days||0,note:T.calendar.note||'',precision:T.calendar.precision||'',season:T.calendar.season||''};
+  /* the playback's own date as closely as the sources give it (30 Nov 2026, the first battles on a phase clock): "260 BCE", "summer 256 BCE", "10 Mar 241 BCE".
+     Only a playback that says how closely its date is known (time.calendar.precision) gets it; '' otherwise. */
+  B.dateText=function(){var c=B.cal,a=WM.ymd(WM.dpart(c.first));if(!c.precision)return '';
+    return c.precision==='year'?WM.yr(a[0]):c.precision==='season'?(c.season?c.season+' ':'')+WM.yr(a[0]):c.precision==='month'?MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0]):a[2]+' '+MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0])};
   B.dateOf=function(n){var d=new Date(zero+n*864e5);return {day:d.getUTCDate(),mon:MON12[d.getUTCMonth()],wd:WDN[d.getUTCDay()],year:d.getUTCFullYear()}};   // the date n days after zero
   function dayText(s){var a=WM.ymd(WM.dpart(s));return a[2]+' '+MON12[a[1]-1]}
   function momentText(s){if(byDay||s.indexOf('T')<0)return dayText(s);var a=WM.ymd(s),c=WM.fmtClock(a[3]*60+a[4]);return WM.dpart(s)===T.calendar.first?c:dayText(s)+', '+c}
@@ -92,8 +96,8 @@ WM.battle=function(raw){
   var BR={infantry:'inf',cavalry:'cav',artillery:'art',naval:'nav',dragoons:'drg'};   // dragoons: 27 Nov 2026
   function step(s){var loc=s.location||{},g=s.at?s.at.map(B.fromLL):null,mid=null;
     if(s.at){var n=s.at.length,i=n>>1;mid=(n%2)?s.at[i]:[(s.at[i-1][0]+s.at[i][0])/2,(s.at[i-1][1]+s.at[i][1])/2]}
-    var phs=raw.time.phases,ph=function(v){var t=B.time(v),h=null;phs.forEach(function(p,i){if(t>=B.time(p.from)-1e-6)h='phase '+(p.n||i+1)+(p.title?': '+p.title:'')});return h||'unknown'};   // the phase clock: a step's time is its phase (30 Nov 2026)
-    return {id:s.id,t0:B.time(s.show[0]),t1:B.time(s.show[1]),ts:phs&&s.start[0]==null&&s.start[1]==null?ph(s.show[0]):B.rangeText(s.start),te:phs&&s.end[0]==null&&s.end[1]==null?ph(s.show[1]):B.rangeText(s.end),open:s.end[1]==null?1:0,
+    var phs=raw.time.phases,ph=function(v,end){var t=B.time(v)-(end?0.01:0),h=null;phs.forEach(function(p,i){if(t>=B.time(p.from)-1e-6)h='phase '+(p.n||i+1)+(p.title?': '+p.title:'')});return h||'unknown'};   // the phase clock: a step's time is its phase (30 Nov 2026)
+    return {id:s.id,t0:B.time(s.show[0]),t1:B.time(s.show[1]),ts:phs&&s.start[0]==null&&s.start[1]==null?ph(s.show[0]):B.rangeText(s.start),te:phs&&s.end[0]==null&&s.end[1]==null?ph(s.show[1],1):B.rangeText(s.end),open:s.end[1]==null?1:0,
       g:g,via:s.via?s.via.map(B.fromLL):null,on:s.on||null,vo:s.via_on||null,leaving:!!s.leaving,
       act:s.activity||'',place:s.place||'',say:s.quote||'',method:s.method,oc:s.confidence,tb:s.time_basis||'',
       basis:loc.basis||'',cb:loc.basis||(g?'':'No position on record'),cs:loc.source||'none',cc:loc.confidence||'',prec:loc.precision_m||null,

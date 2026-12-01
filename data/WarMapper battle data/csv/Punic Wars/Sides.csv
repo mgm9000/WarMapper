@@ -1,1 +1,3 @@
 side_id,war_id,name,frame,colour,notes,code,short
+PUN-ROM,PUN,Rome and its allies,red,B02A1C,"Morgan, 30 Nov 2026 (Session 1): Rome red. The colour value is the red the other wars use.",ROM,Rome
+PUN-CAR,PUN,Carthage and its allies,purple,6B3FA0,"Morgan, 30 Nov 2026 (Session 1): Carthage purple. The third side of the chapter (Syracuse) comes with Session 7.",CAR,Carthage

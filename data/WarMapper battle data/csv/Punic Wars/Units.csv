@@ -1,1 +1,20 @@
 unit_id,unit_name,map_label,side_id,nation,branch,echelon,symbol_code,wikidata_qid,source_ids,sourced?,notes
+PW-MY-ROM,The Roman fleet under Duilius,Duilius,PUN-ROM,Rome,Naval,Fleet,,,S196; S214; S201,yes,"The first Roman battle fleet, its ships fitted with the raven (Polybius 1.22). Drawn as one symbol: Polybius gives it no squadrons and no formation."
+PW-MY-CAR,The Carthaginian fleet under Hannibal,Hannibal's fleet,PUN-CAR,Carthage,Naval,Fleet,,,S196; S214,yes,Not drawn itself: its two parts are.
+PW-MY-VAN,The leading thirty Carthaginian ships,Leading thirty,PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,Not a squadron by any ancient name: the thirty ships that reached the Romans first and were taken (Polybius 1.23.7).
+PW-MY-FLAG,"Hannibal's flagship, a seven",Hannibal,PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,A seven-banked ship that had been King Pyrrhus's (Polybius 1.23.4). One ship.
+PW-MY-MAIN,The rest of the Carthaginian fleet,Carthaginian main body,PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,The ships that came up after the first thirty (Polybius 1.23.8).
+PW-EC-ROM,The Roman fleet under the consuls Manlius and Regulus,Roman fleet,PUN-ROM,Rome,Naval,Fleet,,,S196; S214; S201,yes,Not drawn itself: its squadrons are. Bound for Africa with the army on board.
+PW-EC-MANL,"The flagship of the consul Manlius, a six",Manlius,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,One of the two six-banked ships at the apex of the wedge (Polybius 1.26.11). One ship.
+PW-EC-REG,"The flagship of the consul Regulus, a six",Regulus,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,One of the two six-banked ships at the apex of the wedge (Polybius 1.26.11). One ship.
+PW-EC-SQ1,The first squadron (the first legion),1st squadron,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,Polybius calls each of the four parts both a legion and a squadron (1.26.6).
+PW-EC-SQ2,The second squadron (the second legion),2nd squadron,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,"Polybius 1.26.6, 1.26.12."
+PW-EC-SQ3,"The third squadron (the third legion), towing the horse transports",3rd squadron,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,Polybius 1.26.13-14.
+PW-EC-TRAN,The horse transports,Horse transports,PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,Towed by the third squadron (Polybius 1.26.14); cast off when it was attacked (1.28.2).
+PW-EC-SQ4,"The fourth squadron, called the triarii",4th squadron (triarii),PUN-ROM,Rome,Naval,Squadron,,,S196; S214,yes,"Named after the third line of a legion (Polybius 1.26.6, 1.26.15)."
+PW-EC-CAR,The Carthaginian fleet under Hanno and Hamilcar,Carthaginian fleet,PUN-CAR,Carthage,Naval,Fleet,,,S196; S214; S201,yes,Not drawn itself: its three bodies are.
+PW-EC-CEN,The Carthaginian centre under Hamilcar,Hamilcar (centre),PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,"Polybius gives Hamilcar the left, fighting in the centre of the whole line (1.27.6)."
+PW-EC-HAN,The Carthaginian right wing under Hanno,Hanno (right wing),PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,"The fastest quinqueremes, placed to outflank (Polybius 1.27.5)."
+PW-EC-LEFT,"The Carthaginian left wing, by the land",Left wing,PUN-CAR,Carthage,Naval,Squadron,,,S196; S214,yes,The fourth part of the fleet (Polybius 1.27.3-4). Its commander is not named.
+PW-AE-ROM,The Roman fleet under Lutatius Catulus,Lutatius,PUN-ROM,Rome,Naval,Fleet,,,S196; S214; S201,yes,"Built by private loans on the model of the blockade-runner called the Rhodian (Polybius 1.59.6-8). The praetor Q. Valerius Falto was with it and later claimed the command had been his on the day (Valerius Maximus 2.8.2, as Lazenby cites him, p. 156)."
+PW-AE-CAR,The Carthaginian relief fleet under Hanno,Hanno,PUN-CAR,Carthage,Naval,Fleet,,,S196; S214; S199,yes,"Laden with grain and stores for Hamilcar Barca's army at Eryx, with crews newly raised (Polybius 1.60.2-3, 1.61.4)."

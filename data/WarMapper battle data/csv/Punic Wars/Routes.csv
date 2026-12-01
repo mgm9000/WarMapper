@@ -1,1 +1,2 @@
-route_id,campaign_id,battle_id,unit_id,kind,start,end,from_pos_id,to_pos_id,"waypoints (lat, lon; ...)",source_ids,source_wording,confidence,notes,playback
+route_id,campaign_id,battle_id,unit_id,kind,start,end,from_pos_id,to_pos_id,"waypoints (lat, lon; ...)",source_ids,source_wording,confidence,notes,playback,crossing,along_recon
+RPW-AE1,PUN1,AEGATES,PW-AE-ROM,sea,,,PW-AE03,PW-AE04,"38.05500, 12.27600; 37.97500, 12.23500; 37.89000, 12.26000; 37.84000, 12.36000; 37.80600, 12.40500",S196,Polybius 1.61.8 says only that Lutatius sailed to Lilybaeum.,low,"Drawn west and south of Aegusa (Favignana), clear of the islands. Not from a source: a straight line would cross Favignana.",yes,,

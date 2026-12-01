@@ -1,1 +1,25 @@
-playback_id,text,other_name,lat,lon,angle,level,kind,show,approximate
+playback_id,text,other_name,lat,lon,angle,level,kind,show,approximate,recon,place_id
+mylae,Mylae,Milazzo,38.21937,15.24038,,0,town,recon,,mylae-260,PN-MYLAE
+mylae,Mylae,Milazzo,38.21937,15.24038,,0,town,current,,,PN-MYLAE
+mylae,Messana,Messina,38.19225,15.55663,,0,town,recon,,mylae-260,PN-MESSANA
+mylae,Messana,Messina,38.19225,15.55663,,0,town,current,,,PN-MESSANA
+mylae,Tyndaris,Tindari,38.14272,15.04456,,1,town,recon,,mylae-260,PN-TYNDARIS
+mylae,Lipara,Lipari,38.4674,14.95396,,1,town,recon,,mylae-260,PN-LIPARA
+mylae,Cape Pelorus,Capo Peloro,38.26785,15.65308,,1,place,recon,,mylae-260,PN-PELORUS
+ecnomus,Heraclea Minoa,Eraclea Minoa,37.39476,13.2803,,0,town,recon,,ecnomus-256,PN-HERACLEA-MINOA
+ecnomus,Heraclea Minoa,Eraclea Minoa,37.39476,13.2803,,0,town,current,,,PN-HERACLEA-MINOA
+ecnomus,Agrigentum,Agrigento,37.29059,13.58548,,0,town,recon,,ecnomus-256,PN-AGRIGENTUM
+ecnomus,Agrigentum,Agrigento,37.29059,13.58548,,0,town,current,,,PN-AGRIGENTUM
+ecnomus,"Ecnomus, where the Roman army embarked",Licata,37.10587,13.90747,,0,town,far,yes,,PN-ECNOMUS
+aegates,Hiera (the Holy Isle),Marettimo,37.9695,12.05864,,0,place,recon,,aegates-241,PN-HIERA
+aegates,Hiera (the Holy Isle),Marettimo,37.9695,12.05864,,0,place,current,,,PN-HIERA
+aegates,Aegusa,Favignana,37.93108,12.32861,,0,place,recon,,aegates-241,PN-AEGUSA
+aegates,Aegusa,Favignana,37.93108,12.32861,,0,place,current,,,PN-AEGUSA
+aegates,Phorbantia,Levanzo,37.9872,12.33907,,1,place,recon,,aegates-241,PN-PHORBANTIA
+aegates,Drepana,Trapani,38.01713,12.51782,,0,town,recon,,aegates-241,PN-DREPANA
+aegates,Drepana,Trapani,38.01713,12.51782,,0,town,current,,,PN-DREPANA
+aegates,Eryx,Erice,38.03652,12.58361,,0,town,recon,,aegates-241,PN-ERYX
+aegates,Eryx,Erice,38.03652,12.58361,,0,town,current,,,PN-ERYX
+aegates,Lilybaeum,Marsala,37.80273,12.42966,,0,town,recon,,aegates-241,PN-LILYBAEUM
+aegates,Lilybaeum,Marsala,37.80273,12.42966,,0,town,current,,,PN-LILYBAEUM
+aegates,rams found on the sea floor,,38.078,12.27,,1,area,recon,yes,aegates-241,

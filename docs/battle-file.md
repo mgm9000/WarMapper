@@ -496,6 +496,12 @@ Everything below is optional; a file without it reads as before, and the format 
   label: ..."; after `@` the dagger's point), `alt_from`, `alt_to`; `adopted` from `adopted_reading` (a letter names the `reading_` column).
 - **Reconstruction feature kind `region`**: an approximate area, with `side_colour` and `approximate`, shaded softly with a blurred edge and no
   line, dated like every feature.
+- **Reconstruction feature kind `depth`** (30 Nov 2026, Session 6: the sea sheets of Mylae, Ecnomus and the Aegates): a depth line of today's sea
+  floor, with `number` the depth in metres. Drawn thin and dashed in the water's ink. Always today's floor, never a sounding of the time.
+- **`time.calendar.precision`** and **`season`** (30 Nov 2026, Session 6; Playbacks `date_precision`, `season`; optional): how closely the playback's own
+  date is known (`day`, `month`, `season`, `year`). The phase block and the clock's tooltip print the date that closely and no closer.
+- **`playback.symbols.ship`** (30 Nov 2026, Session 6; optional): `galley` draws a naval unit as a low oared hull with a ram; without it the steamer
+  of the Philippine War is drawn.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not

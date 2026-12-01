@@ -158,10 +158,11 @@ def sea_land_rules(b, fail, warn, tol=1500):
             for i in range(n + 1): yield [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]
     centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
     both = ((b.get('playback') or {}).get('checks') or {}).get('sea_land')
+    naval = {u['id'] for u in b.get('units', []) if u.get('branch') == 'naval'}
     for tr in b.get('tracks', []):
         st = [s for s in tr['steps'] if s.get('at')]
         for a, c in zip(st, st[1:]):
-            kind = c.get('route_kind') or ('voyage' if c.get('via_basis') == 'voyage' else 'land')   # voyage: a fleet drawn before 30 Nov 2026, warned only
+            kind = c.get('route_kind') or ('voyage' if c.get('via_basis') == 'voyage' else 'sea' if both and tr['unit'] in naval else 'land')   # a fleet's move with no route on record is by sea (30 Nov 2026: squadrons in a sea battle), where the playback asks for the check   # voyage: a fleet drawn before 30 Nov 2026, warned only
             if kind == 'crossing' or (kind == 'land' and not both): continue
             pts = [centre(a['at'])] + (c.get('via') or []) + [centre(c['at'])]
             for q in samples(pts):
