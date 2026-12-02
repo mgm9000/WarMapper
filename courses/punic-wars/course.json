@@ -186,9 +186,9 @@
      "id": "pw3-war-declared",
      "kind": "campaign",
      "title": "The Third Punic War: war declared, 149 to 147 BCE",
-     "dates": "149 to 147 BCE",
+     "dates": "149 to spring 147 BCE",
      "amh": "Appian, Libyca, sections 74 to 116",
-     "playback": null,
+     "playback": "pw3-war-declared",
      "parent": null
     },
     {
@@ -236,7 +236,7 @@
     {
      "id": "punic-3",
      "title": "Chapter 3: the Third Punic War, 149 to 146 BCE",
-     "about": "Two sections, read in order. The Siege of Carthage is built and ends with a summary of the fall and of what came next, and Next returns to this page. The campaign before it (the consuls' war of 149 to 147) is not built yet, so this chapter is not yet read start to finish.",
+     "about": "Two sections, read in order: the consuls' war of 149 to 147, then the Siege of Carthage, which ends with a summary of the fall and of what came next; Next then returns to this page.",
      "order": [
       "pw3-war-declared",
       "carthage-siege"
