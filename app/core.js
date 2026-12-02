@@ -85,6 +85,11 @@ WM.battle=function(raw){
      Only a playback that says how closely its date is known (time.calendar.precision) gets it; '' otherwise. */
   B.dateText=function(){var c=B.cal,a=WM.ymd(WM.dpart(c.first));if(!c.precision)return '';
     return c.precision==='year'?WM.yr(a[0]):c.precision==='season'?(c.season?c.season+' ':'')+WM.yr(a[0]):c.precision==='month'?MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0]):a[2]+' '+MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0])};
+  /* the same for any date with its precision (2 Dec 2026: a phase with a date of its own): {first, last, precision, season}. A season or a year that
+     runs over the turn of the year prints both: "winter 147/146 BCE". */
+  B.dateTextOf=function(d){if(!d||!d.precision)return '';var a=WM.ymd(WM.dpart(d.first)),b=WM.ymd(WM.dpart(d.last||d.first)),two=a[0]!==b[0]&&(d.precision==='season'||d.precision==='year'),
+      y=two?(a[0]<=0&&b[0]<=0?(1-a[0])+'/'+(1-b[0])+' BCE':a[0]+'/'+b[0]):WM.yr(a[0]);
+    return d.precision==='year'?y:d.precision==='season'?(d.season?d.season+' ':'')+y:d.precision==='month'?MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0]):a[2]+' '+MON12[a[1]-1].slice(0,3)+' '+WM.yr(a[0])};
   B.dateOf=function(n){var d=new Date(zero+n*864e5);return {day:d.getUTCDate(),mon:MON12[d.getUTCMonth()],wd:WDN[d.getUTCDay()],year:d.getUTCFullYear()}};   // the date n days after zero
   function dayText(s){var a=WM.ymd(WM.dpart(s));return a[2]+' '+MON12[a[1]-1]}
   function momentText(s){if(byDay||s.indexOf('T')<0)return dayText(s);var a=WM.ymd(s),c=WM.fmtClock(a[3]*60+a[4]);return WM.dpart(s)===T.calendar.first?c:dayText(s)+', '+c}

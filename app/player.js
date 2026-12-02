@@ -42,7 +42,7 @@ var LMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 /* The phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. The file's time.phases lists the
    phases in order, each an equal stretch of the playback's clock (time.phases[].from, .to); the clock shows "Phase 3 of 7" and the phase's
    title, never an hour, and the timeline is numbered by phase. The record's own times stay null (SR-25 holds: no note that times are estimates). */
-var PHS=(raw.time.phases||[]).length?raw.time.phases.map(function(p,i){return {n:p.n||i+1,id:p.id,title:p.title||'',text:p.text||'',basis:p.basis||'',sources:p.sources||[],t0:B.time(p.from),t1:B.time(p.to)}}):null;
+var PHS=(raw.time.phases||[]).length?raw.time.phases.map(function(p,i){return {n:p.n||i+1,id:p.id,title:p.title||'',text:p.text||'',basis:p.basis||'',sources:p.sources||[],t0:B.time(p.from),t1:B.time(p.to),date:p.date||null}}):null;   // date (2 Dec 2026): a phase with a date of its own, where the phases of one playback are seasons apart (the siege of Carthage)
 /* Place names (30 Nov 2026, the Punic Wars; Morgan: every playback with a names index): raw.names.places holds, for each place of the index the
    playback names, its modern name and its ancient forms [name, language, kind, valid from, valid to]. Map options > Place names shows Ancient,
    Modern or Both (raw.names.default, Both unless set). Ancient: the main form valid on the clock's date (the Latin leads); Both: that, with the
@@ -726,7 +726,8 @@ function scene(){
 function actionBox(){var key=gkey(),F=P.follow||{},ex=F.exclude||[],b=[1e9,1e9,-1e9,-1e9],any=false,la=byDay?0:(F.lookahead!=null?F.lookahead:30),when=la?[0,0.2,0.4,0.6,0.8,1].map(function(f){return Math.min(T1,t+la*f)}):[t];
   var su=F.side_from||{};   // a side left out of the frame until a time (Trenton: the garrison sits still all night while the army crosses)
   var wt=F.wait||[];   // tracks left out of the frame until a time (Guilford, 29 Nov 2026: Greene's camp waits while the morning fights are framed close)
-  B.tracks.forEach(function(tr){if(tr.parent||tr.loose||ex.indexOf(tr.id)>=0)return;if(su[tr.side]&&t<B.time(su[tr.side]))return;if(wt.some(function(w){return t<B.time(w.until)&&w.tracks.indexOf(tr.id)>=0}))return;when.forEach(function(tt){if(tt>=leaveAt(tr))return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid)return;any=true;
+  // 2 Dec 2026 (the siege of Carthage): an entry may also give `from`, a time from which its tracks are left out (the army in its lines for a year while the fight is at the harbour); with both, between the two
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose||ex.indexOf(tr.id)>=0)return;if(su[tr.side]&&t<B.time(su[tr.side]))return;if(wt.some(function(w){return (w.until==null||t<B.time(w.until))&&(w.from==null||t>=B.time(w.from))&&w.tracks.indexOf(tr.id)>=0}))return;when.forEach(function(tt){if(tt>=leaveAt(tr))return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid)return;any=true;
     s.g.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])})})});
   if(!any) return base.own?[0,0,base.m.size[0]*0.75,base.m.size[1]]:((F.empty&&B.presets[F.empty])||EXT);
   var mn=base.own?[520,400]:(F.min||[1400,900]),mg=base.own?70:(F.margin||140);
@@ -1383,14 +1384,24 @@ function blockhouseIcon(){var n=28,cv=document.createElement('canvas');cv.width=
    so a fort comes on when it was built and a boundary goes when the land was ceded. Dates are compared by the day. */
 var RCFILT={},rcDayNow=null;
 function rcDayNum(v,d){return v?WM.dk(WM.dpart(v)):d}
-function rcToday(){return rcDayNum(B.isoOf(Math.floor(t+1e-6)),0)}
+/* On a phase clock a work can come on in its phase (2 Dec 2026, the siege of Carthage: Scipio's lines, the mole in lengths, the new channel). Such a
+   feature carries `show`, [from, to] on the playback's own clock, written by the exporter from the feature's phase. RCK lists the moments at which
+   anything comes on or goes; the lines are then compared by how many of those moments have passed, so the filters change only when something does.
+   A feature without `show` (the regional map's dated roads and harbours) is drawn if its dates cover the playback's date, as before. Without any
+   `show` in the file, RCK is null and nothing here is used. */
+var RCK=null;
+if(PHS){(function(){var q={};(raw.reconstructions||[]).forEach(function(R){R.features.forEach(function(x){if(x.show){q[B.time(x.show[0])]=1;q[B.time(x.show[1])]=1}})});var ks=Object.keys(q).map(Number).sort(function(a,b){return a-b});if(ks.length)RCK=ks})()}
+function rcStep(v){var n=0;for(var i=0;i<RCK.length;i++)if(RCK[i]<=v+1e-6)n++;return n}
+function rcToday(){return RCK?rcStep(Math.min(t,T1-0.01)):rcDayNum(B.isoOf(Math.floor(t+1e-6)),0)}
+function rcSpan(x){if(!RCK)return [rcDayNum(x.from,0),rcDayNum(x.to,99999999)];if(x.show)return [rcStep(B.time(x.show[0])),rcStep(B.time(x.show[1]))-1];
+  var d=rcDayNum(B.isoOf(Math.floor(T0+1e-6)),0);return rcDayNum(x.from,0)<=d&&rcDayNum(x.to,99999999)>=d?[0,99999999]:[99999999,0]}
 function rcDated(f,day){var c=['all',['<=',['get','d0'],day],['>=',['get','d1'],day]];return f?['all',f,c]:c}
 function rcDateTick(){if(!base.rc)return;var d=rcToday();if(d===rcDayNow)return;rcDayNow=d;for(var id in RCFILT)if(mv.map.getLayer(id))mv.map.setFilter(id,rcDated(RCFILT[id],d))}
 function buildRecon(R,px){
   var src='rc-'+R.id,f=[],ids=[],sh=R.sheet,is=function(k){return ['==',['get','k'],k]},round={'line-cap':'round','line-join':'round'};
   var inks=R.features.filter(function(x){return x.kind==='ink'&&x.file}),iz=inks.length?Math.min.apply(null,inks.map(function(x){return x.from_zoom||13.5})):99;   // the zoom from which a period map's own ink comes in
   INKS[R.id]=inks.map(function(x,n){var c=unpackLL(x.at[0]).slice(0,4),z0=x.from_zoom||13.5,fl=x.files&&x.files.length?x.files:[[z0,x.file]];return {n:n,id:x.id,corners:c,lv:fl.map(function(q){return {z:q[0],file:q[1]}})}});
-  R.features.forEach(function(x){RCF[x.id]=x;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,sd:x.side_colour||'',d0:rcDayNum(x.from,0),d1:rcDayNum(x.to,99999999)},g;
+  R.features.forEach(function(x){RCF[x.id]=x;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,sd:x.side_colour||'',d0:0,d1:0},g,sp=rcSpan(x);pr.d0=sp[0];pr.d1=sp[1];
     if(x.shape==='point') g={type:'Point',coordinates:x.at};
     else if(x.shape==='areas') g={type:'MultiPolygon',coordinates:x.at.map(function(a){return a.map(unpackLL)})};   // several areas under one record (the esteros of a district)
     else{var rings=x.at.map(unpackLL);g=x.shape==='line'?{type:'LineString',coordinates:rings[0]}:x.shape==='lines'?{type:'MultiLineString',coordinates:rings}:{type:'Polygon',coordinates:rings}}
@@ -1654,7 +1665,7 @@ function featureHtml(){var x=RCF[rcSel],R=base.rc,L=R.layers.filter(function(l){
   var h='<button class="back" id="back">&larr; All units</button><div class="eyebrow">On the reconstructed map</div><h2>'+esc(x.name||x.desc||L.title||x.kind)+'</h2>';
   if(x.name&&x.desc) h+='<p>'+esc(x.desc)+'</p>';
   h+='<div class="state inferred"><b>A reconstruction</b>Drawn by WarMapper from the source below. It is not a line on a period map.</div>';
-  h+='<h3>How sure</h3><dl>'+row('Layer',esc(L.title||x.layer))+row('How read',esc(M[x.method]||x.method))+row('Confidence',chip(x.confidence)+(x.precision_m?' good to about '+x.precision_m+' m':''))+row('As of',esc(spanText(x.from,x.to)))+row('Review',esc(x.review||''))+'</dl>';
+  h+='<h3>How sure</h3><dl>'+row('Layer',esc(L.title||x.layer))+row('How read',esc(M[x.method]||x.method))+row('Confidence',chip(x.confidence)+(x.precision_m?' good to about '+x.precision_m+' m':''))+row('As of',esc(x.phase&&PHS?(function(){var q=PHS.filter(function(p){return p.id===x.phase})[0];return q?'From phase '+q.n+': '+q.title+(q.date?' ('+B.dateTextOf(q.date)+')':''):spanText(x.from,x.to)})():spanText(x.from,x.to)))+row('Review',esc(x.review||''))+'</dl>';
   if(x.basis) h+='<h3>How it was read</h3><p>'+esc(x.basis)+'</p>';
   var sl=WM.srcList(B.sources,[x.source]); if(sl) h+='<h3>Source</h3><ul class="srcs">'+sl+'</ul>';
   if(L.link) h+='<p style="margin-top:10px"><a href="'+esc(L.link)+'" target="_blank" rel="noopener">Open the original map: '+esc(L.link_label||s.title||'the scan')+'</a></p>';
@@ -1800,7 +1811,7 @@ function rowHtml(k,head){
 }
 /* The phase on the clock, in the pane (30 Nov 2026, the first battles on a phase clock): its number and title, the playback's date as closely as the
    sources give it with whose date it is (time.calendar.note), what the phase is, what it rests on, and its sources. No hour: there is none. */
-function phaseHtml(){var ph=phaseAt(Math.min(t,T1-0.01)),d=B.dateText(),h='<div class="phs"><div class="eyebrow">Phase '+ph.n+' of '+PHS.length+(d?' &middot; '+esc(d):'')+'</div><h3>'+esc(ph.title)+'</h3>';
+function phaseHtml(){var ph=phaseAt(Math.min(t,T1-0.01)),d=ph.date?B.dateTextOf(ph.date):B.dateText(),h='<div class="phs"><div class="eyebrow">Phase '+ph.n+' of '+PHS.length+(d?' &middot; '+esc(d):'')+'</div><h3>'+esc(ph.title)+'</h3>';
   if(ph.text)h+='<p>'+esc(ph.text)+'</p>';
   if(ph.basis)h+='<p class="meta"><b>What this rests on.</b> '+esc(ph.basis)+'</p>';
   if(ph.sources.length&&WM.srcList)h+='<ul class="srcs">'+WM.srcList(B.sources,ph.sources.join('; '))+'</ul>';
@@ -1970,7 +1981,7 @@ function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();t=v;
   else if(ORI){var ym=oYM(t);$('clock').textContent=WM.MONTHS[ym[1]-1]+' '+WM.yr(ym[0]);$('clockdate').textContent=(clk&&clk.playing&&t<T1-1e-6)?'':oDay(B.isoOf(stamp(t)));WM.paintDayNumber(0)}   // an orientation: the month, and the day once stopped
   else if(byDay){var n=stamp(t),d=B.dateOf(n),night=Math.abs(t-Math.round(t))<0.02;
     $('clock').textContent=d.day+' '+d.mon+' '+WM.yr(d.year);$('clockdate').textContent=(d.year>0?d.wd+' · ':'')+(night?'at nightfall':'during the day');WM.paintDayNumber(B.cal.numbered?n+1:0)}
-  else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=B.dateText()||c.date}   // the phase clock (30 Nov 2026): no hours
+  else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=(ph.date?B.dateTextOf(ph.date):B.dateText())||c.date}   // the phase clock (30 Nov 2026): no hours
   else{var c=WM.calOf(B.cal,t);$('clock').textContent=c.clock;$('clockdate').textContent=c.date;WM.paintDayNumber(c.n)}
   var tn=P.time_note,ne=$('clocknote'); if(tn){ne.textContent=tn.text;ne.hidden=t<B.time(tn.from)} else ne.hidden=true;
   $('done').style.width=(t2u(t)*100)+'%'; var ev=curEvent(); paintNarr();

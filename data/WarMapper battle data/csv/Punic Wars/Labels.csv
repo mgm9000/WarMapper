@@ -152,3 +152,20 @@ zama,Naraggara,Sakiet Sidi Youssef,36.22344,8.35608,,0,town,current,,,PN-NARAGGA
 zama,A possible field of Zama (illustration),,36.16115,8.67778,,0,place,recon,yes,zama-202,
 zama,Scipio's camp (illustration),,36.13229,8.64941,,0,place,recon,yes,zama-202,
 zama,Hannibal's camp (illustration),,36.13951,8.71059,,0,place,recon,yes,zama-202,
+carthage-siege,Carthago,Carthage,36.856,10.329,,0,town,recon,,carthage-146,PN-CARTHAGO
+carthage-siege,Carthago,Carthage,36.856,10.329,,0,town,current,,,PN-CARTHAGO
+carthage-siege,Byrsa,Byrsa hill (Saint-Louis),36.8539,10.3235,,1,hill,recon,,carthage-146,PN-BYRSA
+carthage-siege,Cothon (the round harbour),the lagoons at Salammbo,36.8443,10.3222,,1,water,recon,,carthage-146,PN-COTHON
+carthage-siege,Megara,La Marsa and Sidi Bou Said,36.882,10.305,,0,area,recon,yes,carthage-146,PN-MEGARA-CARTH
+carthage-siege,The lake,Lake of Tunis,36.815,10.25,,0,water,recon,,carthage-146,PN-LACUS-TUNETANUS
+carthage-siege,The taenia,the sandbar of Le Kram and La Goulette,36.8175,10.3125,,1,place,recon,yes,carthage-146,PN-TAENIA
+carthage-siege,Sebkha er-Riana (sea or lagoon: not known),,36.908,10.24,,0,water,recon,yes,carthage-146,
+carthage-siege,The isthmus,,36.865,10.248,,1,area,recon,,carthage-146,
+carthage-siege,Forum (place not known),,36.8477,10.3222,,1,place,recon,yes,carthage-146,
+carthage-siege,Temple of Eshmun (place on the hill not known),,36.8534,10.325,,1,place,recon,yes,carthage-146,
+carthage-siege,The quay,,36.8383,10.3293,,1,place,recon,yes,carthage-146,
+carthage-siege,Tunes,Tunis,36.79923,10.17165,,0,town,recon,,carthage-146,PN-TUNES
+carthage-siege,Tunes,Tunis,36.79923,10.17165,,0,town,current,,,PN-TUNES
+carthage-siege,Nepheris,Henchir Bou Beker,36.61511,10.38307,,0,town,recon,yes,carthage-146,PN-NEPHERIS
+carthage-siege,Nepheris,Henchir Bou Beker,36.61511,10.38307,,0,town,current,yes,,PN-NEPHERIS
+carthage-siege,Diogenes's camp (place not known),,36.6193,10.388,,1,place,recon,yes,carthage-146,

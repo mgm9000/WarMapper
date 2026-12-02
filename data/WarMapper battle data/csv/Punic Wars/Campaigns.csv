@@ -6,3 +6,4 @@ PUN1-E,PUN,"First Punic War, 1e: Africa and Sicily, 256 to 250 BCE",-0255-07-01,
 PUN1-F,PUN,"First Punic War, 1f: Lilybaeum and the last years, 250 to 241 BCE",-0249-07-01,-0240-12-31,,Part of PUN1 (the First Punic War). One campaign per section so that a section's events stay in its own playback (Session 7).
 PUN2,PUN,The Second Punic War,-0217-01-01,-0200-12-31,,218 to 201 BCE (astronomical years -0217 to -0200). Sessions 10 and 11 load its four battles; the chapter's campaign and orientation playbacks come with Session 12.
 PUN2-A,PUN,"Second Punic War, 2a: Hannibal's march, 221 to 218 BCE",-0220-01-01,-0217-12-31,,"Part of PUN2 (the Second Punic War). One campaign per section, as Chapter 1 (Session 7)."
+PUN3,PUN,The Third Punic War,-0148-01-01,-0145-12-31,,149 to 146 BCE (astronomical years -0148 to -0145). Session 14 loads the siege of 147 to 146; section 3a (the consuls' war of 149 to 147) and the chapter's chain come with Session 15.

@@ -415,6 +415,12 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   the period (a colony, a camp) is named on the map only from its founding: its first name form carries the date (`valid_from`), and the label
   waits for it. The Mediterranean reconstruction (`med-ancient`) dates its roads (Via Flaminia from 220 BCE, Via Aemilia from 187) and
   Carthage's enclosed harbours (from about 200 BCE).
+- **Also (2 Dec 2026, Session 14 of the Punic Wars, the siege of Carthage): on a phase clock.** A battle on the phase clock has one date for
+  the whole playback, so its reconstruction could not change as it played. A feature may now name the phase it comes on in (`phase_from`,
+  `phase_share` in the GeoJSON; `show` in the battle file): Scipio's ditches across the isthmus come on through phase 3, the mole in ten lengths
+  through phases 4 and 5, the Carthaginians' new channel in phase 5 and the brick wall on the quay at the end of phase 7. **The rate at which a
+  work grows is the playback's, not a source's** (Appian gives twenty days for the lines and no rate for the mole): each feature's record says so.
+  **Check:** `tests/orientation/check_punic_siege.py` (which works are on the map at the end of phases 2, 3, 4, 6 and 8).
 - **Also decided in Session 4 (South Carolina only):** the Cherokee boundary as Mouzon draws it, to the cession of 20 May 1777, and no inferred
   settlement line; the close-up ink of a Charleston siege plan, like Manila's 1898 plan, to be added after Morgan has judged the look of the pilot.
 
@@ -639,6 +645,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   events list, the unit panel and the closing summary print "Phase n" where a timed battle prints an hour; the clock's tooltip gives the date
   at its precision. A campaign can hold several phase-clock battles (each playback takes only its own battles' phases). **Check:**
   `tests/orientation/check_punic_battles.py` opens the three pages and fails on any hour on the page.
+
+- **2 Dec 2026, Session 14 (the siege of Carthage):** a phase may carry a date of its own (Phases `start`, `end`, `date_precision`, `season`;
+  `time.phases[].date`), for a playback whose phases are seasons apart. The phase block and the clock's tooltip print that phase's date at its
+  precision: "spring 147 BCE", "147 BCE" (where no source read gives a season), "summer 147 BCE", "winter 147/146 BCE", "spring 146 BCE".
+  The other phase-clock battles have one date and are unchanged.
 
 ## SR-46 Fleets on sea lanes; armies on land
 
@@ -1063,3 +1074,36 @@ New here, each gated so that no earlier battle changes (all are byte-identical):
   course page: the Aegates now leads on to Hannibal's march (`tools/build.py`, `chapter_gate`).
 - The route over the Alps is Lazenby's (Morgan, 1 Dec 2026); every other reading is a dagger at its point with a short name (SR-48). The
   decisions and the scholarship behind them: `claude/punic-wars-session12-decisions-2a.md`.
+
+## The Siege of Carthage (Session 14, 2 Dec 2026)
+
+`carthage-siege` (Chapter 3, section 3b) is not yet a column of the table above (Session 15 adds Chapter 3's columns with the chain). It is a
+tactical playback on the phase clock and keeps the rules every tactical battle keeps (`tools/consistency_check.py`: all kept), with these
+besides: SR-31 (the works of the siege come on in their phases), SR-36 (the Mediterranean map under it), SR-44 (each phase's date at the
+precision the sources give; no day of the siege is in any source read), SR-45 (thirteen phases, no hours), SR-46 (ships on water, men on land:
+the loader refuses a row that is not), SR-47 (labels carry `place_id`; Megara, the taenia and the lake are new in the index) and SR-48 (Hurst's
+seafront as the dagger for the quay, PWH-87).
+
+- **The plan of the city is a WarMapper sketch, every line low** (Morgan, 2 Dec 2026: "Sketch + Falbe + Harvard"): `carthage-146`, written by
+  `pipeline/recon/punic_ch3_carthage_2026_12_02.py`. Only the two harbours and the hill of Byrsa are known on the ground. Falbe's plan of 1833
+  and the French army map of 1897 are not fitted yet (PWG-36: an Opus task, project rule 2).
+- **Every position is low.** 9 of 51 rows are `stated` (Appian names the place the body was at: the lines, the mole, the quay, the round
+  harbour, the forum, the temple on Byrsa, Nepheris); the rest are `inferred`. Four rows have their place rated `medium`, all at the round
+  harbour or on Byrsa. Nothing is `high`.
+- **New in the shared code, each gated so that no earlier playback changes** (all are unchanged against `main`): a phase's own date; a
+  reconstruction feature that comes on in its phase; `follow.wait[].from`. See `docs/battle-file.md`, "The ancient world".
+- **Where the books disagreed with the drawing, and what Morgan decided (2 Dec 2026, after the audit).** Goldsworthy's sketch map (p. 342)
+  puts the triple wall, and so the Roman lines and Megara's wall, about 3 km nearer the city than the drawing, which sets it where today's
+  isthmus is 25 stades wide: Morgan keeps the drawing as it is (PWH-79). Goldsworthy has the quay attacked from the mole (p. 351): Morgan
+  moved the quay from the seafront (Hurst), his first choice, to the sea front beside the old harbour mouth, and the seafront is now the
+  dagger (PWH-87).
+- **The position rows were audited by Opus the same day** (the project's review step; Morgan said yes). Nothing was rated too high and no
+  body moved. A `stated` row now covers only the phase in which Appian names the place: the army in its lines after phase 3 and the 4,000 on
+  the brick wall after phase 8 are separate `inferred` rows (PW-CA49, PW-CA50), and the fleet has a row from phase 1 (PW-CA51). The quay
+  force's label lost its "(4,000)", which is the number on the wall, not of the attack. Cross-checks no longer cite Polybius 38.20-21 for
+  the harbour, the forum or the streets, which those fragments do not reach, nor any book for Laelius's march, which is in Appian alone.
+- **Settings Claude set, each with its why on the row:** the scale bar in kilometres; a move taking 25 minutes of a phase; `follow.wait` for
+  the army, the garrison, the fleet and the two columns for Nepheris; terrain at tile zoom 12 with buildings cleaned off, as Manila.
+- **Check:** `tests/orientation/check_punic_siege.py` opens the page at phone and desktop widths, checks each phase's date, that no hour or day
+  is shown, that both sides are drawn in every phase and that the works come on in their phases.
+
