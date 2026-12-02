@@ -1102,6 +1102,12 @@ seafront as the dagger for the quay, PWH-87).
   the brick wall after phase 8 are separate `inferred` rows (PW-CA49, PW-CA50), and the fleet has a row from phase 1 (PW-CA51). The quay
   force's label lost its "(4,000)", which is the number on the wall, not of the attack. Cross-checks no longer cite Polybius 38.20-21 for
   the harbour, the forum or the streets, which those fragments do not reach, nor any book for Laelius's march, which is in Appian alone.
+- **Zonaras and the Periochae are cited at second hand (PWG-30).** Zonaras 9.29-30 (Loeb Dio II pp. 391-397, on LacusCurtius) and Livy's
+  *Periochae* 51 (Livius.org; new source S229) were read the same day through a web reader that returns a summary; the Internet Archive's
+  scans could not be downloaded. They are cross-checks only: no row is placed or rated from them. Both ancient accounts have the Megara
+  attack by land at night (PWH-84); both say the old harbour mouth was closed, where Appian says only that Scipio meant to close it; Zonaras
+  has Laelius against a fortress held by Bithias and names no Nepheris. The Loeb's chapter numbers for Polybius 38 were confirmed on
+  LacusCurtius's transcription of Loeb vol. VI.
 - **Settings Claude set, each with its why on the row:** the scale bar in kilometres; a move taking 25 minutes of a phase; `follow.wait` for
   the army, the garrison, the fleet and the two columns for Nepheris; terrain at tile zoom 12 with buildings cleaned off, as Manila.
 - **Check:** `tests/orientation/check_punic_siege.py` opens the page at phone and desktop widths, checks each phase's date, that no hour or day

@@ -184,7 +184,7 @@ def main():
     rm = sh['Read me']; rm.insert_rows(1, 3)
     rm.cell(1, 1, 'What changed on 2 December 2026: the Siege of Carthage (Punic Wars, Session 14)')
     rm.cell(2, 1, 'Punic Wars.xlsx: the Siege of Carthage, spring 147 to spring 146 BCE, playback "carthage-siege" on the phase clock in thirteen phases, each with its own date: %d bodies, %d position rows, %d routes, %d events, '
-                  'hypotheses PWH-79, PWH-84 to PWH-90, PWH-92 and PWH-95 to PWH-97 (PWH-79 and PWH-87 decided by Morgan; PWH-12 updated) and gaps PWG-31 to PWG-39. Sources S230 to S232 (the archaeology of the harbours, as Session 13 read them). '
+                  'hypotheses PWH-79, PWH-84 to PWH-90, PWH-92 and PWH-95 to PWH-97 (PWH-79 and PWH-87 decided by Morgan; PWH-12 updated) and gaps PWG-30 to PWG-39. Sources S229 (the Periochae) and S230 to S232 (the archaeology of the harbours, as Session 13 read them). '
                   'Three names in the index: Megara, the taenia and the lake. The plan of the city is a WarMapper sketch, every line low; every position is low. '
                   'Written by pipeline/punic_ch3_siege_2026_12_02.py and pipeline/recon/punic_ch3_carthage_2026_12_02.py.' % (len(UNITS), len(POS), len(R.ROUTES), len(EVENTS)))
     # ---- the war workbook
@@ -225,7 +225,7 @@ def main():
     have = {r[0].value for r in wb['Gaps'].iter_rows(min_row=2)}
     for gid, gap, effect, close in R.GAPS:
         assert gid not in have, gid
-        add(wb['Gaps'], {'gap_id': gid, 'battle_id': BID, 'gap': gap, 'effect on the data': effect, 'how to close it': close, 'status in v2': 'Open (new on 2 Dec 2026, Session 14; PWG-31 to PWG-36 as Session 13 proposed them).'})
+        add(wb['Gaps'], {'gap_id': gid, 'battle_id': BID, 'gap': gap, 'effect on the data': effect, 'how to close it': close, 'status in v2': 'Open (new on 2 Dec 2026, Session 14; PWG-30 to PWG-36 as Session 13 proposed them).'})
     titles = {r[0]: r[1] for r in sh['Sources'].iter_rows(min_row=2, values_only=True)}
     row, settings = playback_rows(); add(wb['Playbacks'], row)
     for s in settings: add(wb['Playback settings'], {'playback_id': PB_ID, 'setting': s[0], 'value': s[1], 'what it does': s[2], 'why': s[3]})
@@ -250,7 +250,7 @@ def main():
     for row in r2.iter_rows(min_row=1):
         if row[0].value and str(row[0].value).startswith('What is here so far'):
             row[1].value = (row[1].value or '') + (' Session 14 (2 Dec 2026): the campaign PUN3 and the Siege of Carthage, 147 to 146 BCE (battle CARTHAGE, phases PH-PW-CA1 to 13 each with its own date, units PW-CA-.., positions PW-CA01 to PW-CA%02d, '
-                                                   'routes RPW-CA1 to 8, events PWE-CA1 to 13, playback carthage-siege with its settings, labels and the sketch carthage-146; hypotheses PWH-79, PWH-84 to 90, 92, 95 to 97; gaps PWG-31 to PWG-39).' % len(POS))
+                                                   'routes RPW-CA1 to 8, events PWE-CA1 to 13, playback carthage-siege with its settings, labels and the sketch carthage-146; hypotheses PWH-79, PWH-84 to 90, 92, 95 to 97; gaps PWG-30 to PWG-39).' % len(POS))
     wb.save(WAR); sh.save(SHARED)
     print('The Siege of Carthage: %d bodies, %d positions (%d stated, %d inferred; all low), %d routes, %d events, %d hypotheses new and %d updated, %d gaps, %d sources' % (
         len(UNITS), len(POS), sum(p['position_method'] == 'stated' for p in POS), sum(p['position_method'] == 'inferred' for p in POS), len(R.ROUTES), len(EVENTS), len(R.HYP), len(R.HYP_UPDATE), len(R.GAPS), len(R.SOURCES)))
