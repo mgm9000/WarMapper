@@ -9,7 +9,7 @@ PN-COTHON,Kothon,Greek,alt,-0199-01-01,,S186; S193; S194; S201; S203,"Appian, Li
 PN-UTICA,Utica,Latin,main,,,S186; S187; S201; S202,
 PN-UTICA,Ityke,Greek,alt,,,S186; S187; S201; S202,Polybius
 PN-CASTRA-CORNELIA,Castra Cornelia,Latin,main,-0203-01-01,,S186; S187; S201,Scipio's camp of 204 BCE; Rome's landing camp again in 149
-PN-CASTRA-CORNELIA,Kastra Korneliou,Greek,alt,,,S186,check: attested by Pleiades (Κάστρα Κορνηλίου); Pleiades periods: none given; no date range set; not checked against the ancient text.
+PN-CASTRA-CORNELIA,Kastra Korneliou,Greek,alt,-0203-01-01,,S186,"check: attested by Pleiades (Kastra Korneliou); no period given there, so dated from Scipio's camp of 204 BCE like the Latin form (F9 of the Session 16 audit); not checked against the ancient text."
 PN-HADRUMETUM,Hadrumetum,Latin,main,,,S186; S196; S202,
 PN-HADRUMETUM,Adrymes,Greek,alt,,,S186; S196; S202,Polybius (to check)
 PN-ASPIS,Clupea,Latin,main,,,S186; S196; S201,
@@ -37,7 +37,7 @@ PN-CIRTA,Cirta,Latin,main,,,S186; S202,
 PN-CAMPI-MAGNI,Campi Magni,Latin,main,,,S186; S202,Livy 30.8
 PN-CAMPI-MAGNI,Megala Pedia,Greek,alt,,,S186; S202,"Polybius 14 (not read) check: not among Pleiades' Greek forms for this place (S186); form from Session 3, not yet read against the Greek text."
 PN-HIPPO-DIARRHYTUS,Hippo Diarrhytus,Latin,main,,,S186; S201; S203,
-PN-HIPPO-DIARRHYTUS,Hippou Akra,Greek,alt,,,S186; S201; S203,Polybius (to check)
+PN-HIPPO-DIARRHYTUS,Hippou Akra,Greek,alt,,,S186; S201; S203,"check: not in Polybius, who has the people, the Hippakritai (1.70.9, 1.73.3, 1.77.1, 1.82.8, 1.88.2); the author who has the form Hippou Akra is still to be found"
 PN-MESSANA,Messana,Latin,main,,,S186; S196; S199,
 PN-MESSANA,Messene,Greek,alt,,,S186; S196; S199,Polybius
 PN-MESSANA,Zancle,Greek,earlier,,-0488-12-31,S186; S196; S199,renamed about 489-488 BCE (to check)
@@ -99,7 +99,7 @@ PN-DREPANA,Drepana,Greek,alt,,,S186; S196; S199,Polybius
 PN-ERYX,Eryx,Latin,main,,,S186; S196,
 PN-ERYX,Eryx,Greek,alt,,,S186; S196,Polybius
 PN-AEGATES,Aegates Insulae,Latin,main,,,S196; S204,
-PN-AEGATES,Aigatai,Greek,alt,,,S196; S204,Polybius (to check)
+PN-AEGATES,Aigatai,Greek,alt,,,S204,"check: not in Polybius, who calls the islands the Aigoussai (1.44.2, 1.60.4); the author who has this form is still to be found"
 PN-AEGUSA,Aegusa,Latin,main,,,S186; S196,
 PN-AEGUSA,Aigoussa,Greek,alt,,,S186; S196,"Polybius 1.60.4 (Αἰγοῦσσαν), read in the Greek by the Session 4 audit."
 PN-HIERA,Hiera,Greek,main,,,S186; S196,"Polybius: ""the Holy Island"""
@@ -170,7 +170,7 @@ PN-FURLO,Intercisa,Latin,later,0076-01-01,,S186; S202,the road station
 PN-FANUM-FORTUNAE,Fanum Fortunae,Latin,main,,,S186; S206,
 PN-ARIMINUM,Ariminum,Latin,main,,,S186,
 PN-ARIMINUM,Ariminon,Greek,alt,,,S196,"check: Polybius 3.61.10; 3.68.13 (Ἀρίμινον), read in the original by the Session 4 audit; no date range set."
-PN-PISAURUM,Pisaurum,Latin,main,-0183-01-01,,S186,colony of 184 BCE (to check)
+PN-PISAURUM,Pisaurum,Latin,main,-0183-01-01,,S186; S233,colony of 184 BCE (Livy 39.44.10)
 PN-SPOLETIUM,Spoletium,Latin,main,,,S186,
 PN-ARRETIUM,Arretium,Latin,main,,,S186; S196,
 PN-ARRETIUM,Aritim,Etruscan,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican; no date range set; not checked against the ancient text."
@@ -190,14 +190,13 @@ PN-TICINUS,Tikinos,Greek,alt,,,S186; S196; S202,Polybius
 PN-PADUS,Padus,Latin,main,,,S186; S196,
 PN-PADUS,Pados,Greek,alt,,,S186; S196,Polybius
 PN-PADUS,Eridanos,Greek,alt,,,S186; S196,the poetic name
-PN-TAURASIA,Taurasia,Latin,main,,,S186; S202,"Appian (to check); Livy 21.39 names only ""the chief town"" of the Taurini"
 PN-MUTINA,Mutina,Latin,main,,,S186,
 PN-MUTINA,Motine,Greek,alt,,,S196,"check: Polybius 3.40.8 (Μοτίνην), read in the original by the Session 4 audit; no date range set."
 PN-BONONIA,Bononia,Latin,main,-0188-01-01,,S186,Latin colony of 189 BCE (Livy 37.57.7)
 PN-BONONIA,Felsina,Etruscan,earlier,,-0189-12-31,S186,
-PN-PARMA,Parma,Latin,main,-0182-01-01,,S186,colony of 183 BCE (to check)
-PN-AQUILEIA,Aquileia,Latin,main,-0180-01-01,,S186,Latin colony of 181 BCE (to check)
-PN-LUNA,Luna,Latin,main,-0176-01-01,,S186,colony of 177 BCE (to check)
+PN-PARMA,Parma,Latin,main,-0182-01-01,,S186; S233,colony of 183 BCE (Livy 39.55.6-7)
+PN-AQUILEIA,Aquileia,Latin,main,-0180-01-01,,S186; S233,Latin colony of 181 BCE (Livy 40.34.2)
+PN-LUNA,Luna,Latin,main,-0176-01-01,,S186; S233,colony of 177 BCE (Livy 41.13.4-5)
 PN-GENUA,Genua,Latin,main,,,S186; S202,
 PN-PISAE,Pisae,Latin,main,,,S186; S196,
 PN-PISAE,Pisai,Greek,alt,,,S186; S196,Polybius
@@ -240,7 +239,7 @@ PN-CORDUBA,Corduba,Latin,main,-0168-01-01,,S186,"the Roman foundation, 169 or 15
 PN-CARTEIA,Carteia,Latin,main,,,S186,
 PN-CARTEIA,Calpe,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: hellenistic-republican, roman; no date range set; not checked against the ancient text."
 PN-BALEARES,Baliares Insulae,Latin,main,,,S186; S196,
-PN-BALEARES,Gymnesiai,Greek,alt,,,S186; S196,Polybius (to check)
+PN-BALEARES,Gymnesiai,Greek,alt,,,S186,"check: not in Polybius, who names only the people, the Baliareis (1.67.7, 3.33.10); the author who has this form is still to be found"
 PN-BALEARES,insulae Gymnesiae,Latin,alt,,,S186,"check: attested by Pleiades; Pleiades periods: classical, hellenistic-republican, roman, late-antique; no date range set; not checked against the ancient text."
 PN-COLUMNAE,Columnae Herculis,Latin,main,,,S196,
 PN-COLUMNAE,Stelai Herakleous,Greek,alt,,,S196,Polybius: the start of his measured road
@@ -270,7 +269,7 @@ PN-B-HERMAEUM,Hermaeum,Latin,main,,,S196,the battle's name
 PN-B-PANORMUS,Panormus,Latin,main,,,S196; S199,the battle's name
 PN-B-DREPANA,Drepana,Latin,main,,,S196; S199,the battle's name
 PN-B-AEGATES,Aegates,Latin,main,,,S196; S204; S210,the battle's name
-PN-B-AEGATES,Aigatai,Greek,alt,,,S196; S204; S210,
+PN-B-AEGATES,Aigatai,Greek,alt,,,S204; S210,"check: not in Polybius, who calls the islands the Aigoussai (1.44.2, 1.60.4); the author who has this form is still to be found"
 PN-B-RHONE,(no ancient name),none,main,,,S196; S202; S207; S209,"Polybius calls it only ""the crossing"""
 PN-INSULA,Insula,Latin,main,,,S196; S202; S207,Livy 21.31
 PN-INSULA,Nesos,Greek,alt,,,S196; S202; S207,"Polybius 3: ""the Island"""
@@ -390,7 +389,7 @@ PN-ARBUCALA,Albocela,Latin,alt,,,S186; S196,
 PN-ILIBERRIS,Iliberris,Latin,main,,,S186; S196,
 PN-RUSCINO,Ruscino,Latin,main,,,S186; S196,
 PN-SEGUSIO,Segusio,Latin,main,,,S186; S196,
-PN-TAURINI-TOWN,Taurasia,Latin,main,,,S186; S196,
+PN-TAURINI-TOWN,Taurasia,Latin,main,,,S186; S203,"Appian, Hann. 5 (read in the Session 16 audit); Polybius and Livy name only the chief town of the Taurini"
 PN-P-OLCADES,Olcades,Latin,main,,,S186; S196,
 PN-P-OLCADES,Olkades,Greek,alt,,,S186; S196,
 PN-MEGARA-CARTH,Megara,Greek,main,,,S203,"Appian, Libyca 117 and 135 (Megara). Whether the name is Punic in origin was not looked up."

@@ -90,8 +90,8 @@ pw1-sicily,Corduba,,37.88468,-4.77917,,1,town,recon,,med-ancient,PN-CORDUBA
 pw1-sicily,Carteia,,36.18519,-5.40939,,1,town,recon,,med-ancient,PN-CARTEIA
 pw1-sicily,Padus,,45.00853,9.68595,-40,0,water,recon,,med-ancient,PN-PADUS
 pw1-sicily,Trebia,,44.75543,9.41483,-29,0,water,recon,,med-ancient,PN-TREBIA
-pw1-sicily,Ticinus,,45.87344,8.79887,61,0,water,recon,,med-ancient,PN-TICINUS
-pw1-sicily,Rhodanus,,45.12852,6.33553,0,0,water,recon,,med-ancient,PN-RHODANUS
+pw1-sicily,Ticinus,,45.4219,8.81593,61,0,water,recon,,med-ancient,PN-TICINUS
+pw1-sicily,Rhodanus,,44.437201,4.677013,0,0,water,recon,,med-ancient,PN-RHODANUS
 pw1-sicily,Druentia,,44.16514,5.86143,-13,0,water,recon,,med-ancient,PN-DRUENTIA
 pw1-sicily,Isara,,45.35347,5.98897,63,0,water,recon,,med-ancient,PN-ISARA
 pw1-sicily,Iberus,,41.96085,-1.51575,1,0,water,recon,,med-ancient,PN-IBERUS
@@ -103,7 +103,7 @@ pw1-sicily,Metaurus,,43.69448,12.6855,59,0,water,recon,,med-ancient,PN-METAURUS
 pw1-sicily,Tiberis,,42.7082,12.36928,38,0,water,recon,,med-ancient,PN-TIBERIS
 pw1-sicily,Arnus,,43.68462,10.76176,-21,0,water,recon,,med-ancient,PN-ARNUS
 pw1-sicily,Volturnus,,41.28856,14.20368,-10,0,water,recon,,med-ancient,PN-VOLTURNUS
-pw1-sicily,Liris,,41.5579,13.64653,30,0,water,recon,,med-ancient,PN-LIRIS
+pw1-sicily,Liris,,41.503949,13.582535,30,0,water,recon,,med-ancient,PN-LIRIS
 pw1-sicily,Lacus Trasumennus,,43.14119,12.11417,0,1,water,recon,,med-ancient,PN-TRASIMENUS
 pw1-sicily,Lacus Fucinus,,41.99,13.56,0,1,water,recon,,med-ancient,PN-FUCINUS
 pw1-sicily,Africa,,36.1,9.9,,0,area,recon,yes,med-ancient,PN-R-AFRICA
