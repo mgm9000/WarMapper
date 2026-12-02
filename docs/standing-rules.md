@@ -1033,7 +1033,10 @@ SR-48 (the other bank at the Trebia and at Cannae, three other sites of the Meta
 is `inferred` and `low`; six rows at a town an ancient writer names are `stated` and `low`; nothing is `high` (Morgan, 30 Nov 2026).
 
 New here, each gated so that no earlier battle changes (all are byte-identical):
-- A branch of unit, `elephants`, with its own mark in the frame. Claude's choice; Morgan to confirm.
+- A branch of unit, `elephants`, drawn as an elephant with no frame (the first mark, an arch in the usual frame, could not be found on the map:
+  Morgan, 1 Dec 2026, "Where are the elephants?"). `symbols.elephants` = `left` turns them to face west (Zama). At Zama they are three groups.
+- The Opus audit of 1 Dec 2026 (`claude/punic-wars-session10-11-audit.md`): its clear findings are made by
+  `pipeline/punic_ch2_audit_fixes_2026_12_01.py`; no rating was raised.
 - `bases[].region_fade`: the regional map's rivers fade out as a field's own sheet fades in, so one river is not drawn twice.
 - The loader refuses a row that lies across the river from the adopted bank (`pipeline/punic_ch2_battles_2026_12_01.py --check`), as the
   sea battles' loader refused a row on land.

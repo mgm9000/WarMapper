@@ -1112,9 +1112,12 @@ function oOp(id,want){var now=performance.now(),c=OPC[id];if(!O_FS||!clk||!clk.p
 /* A warship of the ancient world (30 Nov 2026, the sea battles of the First Punic War): where playback.symbols.ship is "galley" (preset ancient), a naval
    unit is a low oared hull with a ram at the waterline and a curved stern, no funnel: the steamer of 1899 stays for every other battle. */
 var GALLEY=(P.symbols||{}).ship==='galley';
-/* War elephants (1 Dec 2026, the land battles of the Second Punic War): a unit of branch "elephants" carries an arched back with a trunk and a tusk
-   inside its frame, in place of the infantry cross or the cavalry stroke. No earlier battle has the branch, so nothing else changes. */
-function tusker(col,k){return '<path d="M'+f1(-6*k)+' '+f1(4*k)+'V'+f1(-0.5*k)+'Q'+f1(-6*k)+' '+f1(-4.5*k)+' '+f1(-1.5*k)+' '+f1(-4.5*k)+'H'+f1(1*k)+'Q'+f1(5*k)+' '+f1(-4.5*k)+' '+f1(5.5*k)+' '+f1(-0.5*k)+'Q'+f1(6*k)+' '+f1(2.5*k)+' '+f1(4*k)+' '+f1(4.5*k)+'M'+f1(-2*k)+' '+f1(4*k)+'V'+f1(0.5*k)+'M'+f1(4.6*k)+' '+f1(0.2*k)+'L'+f1(8*k)+' '+f1(1.6*k)+'" fill="none" stroke="'+col+'" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'}
+/* War elephants (1 Dec 2026, the land battles of the Second Punic War): a unit of branch "elephants" is drawn as an elephant in its side's
+   colour, with no frame and no echelon mark, as a ship is. The first mark, an arch inside the usual frame, could not be told from the foot
+   beside it (Morgan, 1 Dec 2026: "Where are the elephants?"). No battle outside the Punic Wars has the branch. */
+var TUSKER='M-12 -1Q-12.5 -7.5 -6 -8H1Q3 -10 6.5 -9.5Q11 -8.5 11.5 -3.5Q11.8 0 12.6 3Q13.4 6 12.2 7.6Q10.8 8.4 10.2 6.4Q9.6 3.5 8.8 1.5L7.6 2.4Q7 3 6 3V8.5H2.6V3.6Q-1 4.6 -4.6 3.6V8.5H-8.2V3Q-10.2 2.4 -10.6 1L-11.4 4.5Q-12.6 3 -12 -1Z';
+var TUSK_LEFT=(P.symbols||{}).elephants==='left';   // which way the animals face on this battle's map: toward the enemy as it is drawn (right unless set)
+function tusker(col,faint,dsh){return '<g transform="scale('+(TUSK_LEFT?-1.45:1.45)+' 1.45)"><path d="'+TUSKER+'" fill="none" stroke="var(--u-halo)" stroke-width="3.6" stroke-linejoin="round"/><path d="'+TUSKER+'" fill="'+col+'"'+(faint?' fill-opacity=".82"':'')+' stroke="'+col+'" stroke-width=".8" stroke-linejoin="round"'+dsh+'/><path d="M8.6 .6L11.6 2.6" stroke="var(--u-halo)" stroke-width="1" stroke-linecap="round"/></g>'}
 function galleyPath(W,H){var a=W+2,k=H/9;return 'M'+(-a)+' '+f1(-1*k)+'H'+f1(a-5)+'L'+f1(a+3)+' '+f1(2*k)+'L'+f1(a-4)+' '+f1(2.6*k)+'L'+f1(a-6)+' '+f1(5*k)+'H'+f1(-a+4)+'Q'+f1(-a-1)+' '+f1(5*k)+' '+f1(-a-1)+' '+f1(-1*k)+'Q'+f1(-a-2)+' '+f1(-6*k)+' '+f1(-a+3)+' '+f1(-8*k)+'L'+f1(-a+1)+' '+f1(-4*k)+'Z'+
   [-0.55,-0.25,0.05,0.35].map(function(q){var x=q*a;return 'M'+f1(x)+' '+f1(5*k)+'L'+f1(x-3)+' '+f1(9.5*k)+'L'+f1(x-1.6)+' '+f1(9.5*k)+'L'+f1(x+1.4)+' '+f1(5*k)+'Z'}).join('')}
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
@@ -1155,13 +1158,13 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   h+='<g transform="translate('+f1(x)+' '+f1(y)+')">';
   if(isSel) h+='<rect x="'+(-W-5)+'" y="'+(foe?-D-4:-H-5)+'" width="'+(2*W+10)+'" height="'+(foe?2*D+8:2*H+10)+'" rx="4" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
   var dsh=((soft||low)?' stroke-dasharray="3 2.5"':''),q=D/2;
-  if(foe&&tr.branch!=='nav'){h+='<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
+  if(foe&&tr.branch!=='nav'&&tr.branch!=='ele'){h+='<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
     if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
     else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';if(tr.branch==='drg')h+=shoe(col,lk.fill,0.8)}
     else if(tr.branch==='cav') h+='<path d="M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';
-    else if(tr.branch==='ele') h+=tusker(col,0.62);
     else h+='<circle r="3.2" fill="'+col+'"/>';
     h+='<text class="ech" text-anchor="middle" y="'+(-D-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
+  else if(tr.branch==='ele'){h+=tusker(col,soft||low,dsh)+'</g>'}   // elephants: the animal itself, no frame and no echelon mark
   else if(tr.branch==='nav'){   // ships: a hull, deckhouse and funnel in the side's colour, no frame and no echelon mark
     var sp=GALLEY?galleyPath(W,H):'M'+(-W-2)+' 1H'+(W+2)+'L'+(W-2)+' '+(H+1)+'H'+(-W+2)+'ZM-6 1V-3H5V1ZM-2 -3V'+(-H-1)+'H2V-3Z';
     h+='<path d="'+sp+'" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/><path d="'+sp+'" fill="'+col+'"'+((soft||low)?' fill-opacity=".6"':'')+' stroke="'+col+'" stroke-width="1.2" stroke-linejoin="round"'+dsh+'/></g>';}
@@ -1171,7 +1174,6 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
     if(tr.branch==='drg')h+=shoe(col,lk.fill,1)}   // dragoons (27 Nov 2026, Morgan): the infantry cross with a small horseshoe inside
   else if(tr.branch==='cav') h+='<path d="M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
-  else if(tr.branch==='ele') h+=tusker(col,1);
   else h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
