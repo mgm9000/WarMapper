@@ -462,3 +462,24 @@ carthage-siege,bases.3.recon,med-ancient,,
 carthage-siege,bases.3.hidden,True,,
 carthage-siege,bases.3.note,The reconstruction of the Mediterranean the battle's own sheet lies on.,,
 carthage-siege,bases.3.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 6, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 6 and smoothed: not a survey of the ancient ground.""}",,
+pw3-war-declared,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
+pw3-war-declared,page_title,"The Third Punic War: war declared, 149 to 147 BCE",,
+pw3-war-declared,clock_title,Third Punic War,,
+pw3-war-declared,bases.1.id,rgn,,
+pw3-war-declared,bases.1.label,"The Mediterranean, 264-146 BCE",,
+pw3-war-declared,bases.1.short,Region,,
+pw3-war-declared,bases.1.recon,med-ancient,,
+pw3-war-declared,bases.1.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 7, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 7 and smoothed: not a survey of the ancient ground.""}",,"Relief at tile zoom 7 under orientations and campaigns (Morgan, 30 Nov 2026, Session 2)."
+pw3-war-declared,bases.2.use,current,,
+pw3-war-declared,bases.2.id,mod,,
+pw3-war-declared,orientation.flags.sides,"{""ROM"": ""pennant-red"", ""CAR"": ""pennant-purple""}",,
+pw3-war-declared,about,"[""The events, the forces and who held what come from the Punic Wars workbook. Appian's Libyca (Horace White's translation) is the only continuous account of these years; the fragments of Polybius, the summaries of Zonaras, Florus, Orosius and Livy's lost books (the Periochae), Adrian Goldsworthy's The Punic Wars (2000) and Yann Le Bohec's chapter in the Hoyos Companion (2011) add to it. Each item in the pane names its sources."", ""No ancient source gives a day in this war. Dates are printed as the sources give them, a season or a year; inside them the order of events is the playback's. Roman calendar, not converted."", ""Most of what happened here rests on Appian alone, and most places are not known on the ground: every camp, every assault point and the route of every march is drawn from his description and marked doubtful. Hippagreta is drawn at Bizerte; Appian puts it between Carthage and Utica. A dagger (\u2020) marks another reading; the Hypotheses sheet gives them all."", ""Each force is one symbol, labelled by its commander. A route between two places is drawn straight unless a straight line would cross land or water; no source gives these routes."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
+pw3-war-declared,orientation.legs.day_seconds,0.02,,As 2a: about a month in about half a second while no force moves; while forces move the on-screen pace sets the clock (SR-32).
+pw3-war-declared,preset.whole,"[8.6, 34.9, 12.9, 38.3]",,"A named view: [west, south, east, north]. The whole sheet, from Lilybaeum to Acholla, which the page opens on."
+pw3-war-declared,preset.carthage,"[9.75, 36.5, 11.2, 37.35]",,"A named view: [west, south, east, north]. Almost everything in 3a happens within 60 km of Carthage, too small to read on the whole sheet (Session 13 step 2)."
+pw3-war-declared,views.1.preset,whole,,Named views; the first is the one the page opens on (as at Mylae and the Aegates).
+pw3-war-declared,views.1.label,Sicily and Africa,,
+pw3-war-declared,views.1.short,Region,,
+pw3-war-declared,views.2.preset,carthage,,
+pw3-war-declared,views.2.label,Carthage and its country,,
+pw3-war-declared,views.2.short,Carthage,,

@@ -1,0 +1,13 @@
+control_id,section,place,place_id,lat,lon,held_by,change,from,show,date_precision,sources,source_ids,note
+PWP-00m,3a,Carthage,PN-CARTHAGO,36.85306,10.32306,CAR,opening state,-0148-01-01,-0148-01-01,year,Appian 74-75,S203,
+PWP-00n,3a,Utica,PN-UTICA,37.05588,10.06001,CAR,opening state,-0148-01-01,-0148-01-01,year,Appian 75; Polybius 36.3,S203; S196,Carthage's ally until it gives itself up to Rome (PWE-103).
+PWP-00o,3a,Aspis,PN-ASPIS,36.83851,11.11579,CAR,opening state,-0148-01-01,-0148-01-01,year,Appian 110,S203,Held for Carthage: it beats off Piso in 148.
+PWP-00p,3a,Hippagreta,PN-HIPPAGRETA,37.285,9.85,CAR,opening state,-0148-01-01,-0148-01-01,year,Appian 110-111,S203,"Held for Carthage: it beats off Piso in 148. Hippagreta drawn at Bizerte, low (PWH-81)."
+PWP-00q,3a,Nepheris,PN-B-NEPHERIS,36.61511,10.38307,CAR,opening state,-0148-01-01,-0148-01-01,year,"Appian 102, 126",S203,
+PWP-00r,3a,Hadrumetum,PN-HADRUMETUM,35.82587,10.63878,ROM,opening state,-0148-01-01,-0148-01-01,year,Appian 94,S203,On Rome's side from the first weeks: one of the five towns the Romans drew supplies from (Appian 94). When it went over is not told.
+PWP-00s,3a,Leptis,PN-LEPTIS-MINOR,35.6781,10.86633,ROM,opening state,-0148-01-01,-0148-01-01,year,Appian 94,S203,On Rome's side from the first weeks (Appian 94). When it went over is not told.
+PWP-00t,3a,Thapsus,PN-THAPSUS,35.62137,11.04271,ROM,opening state,-0148-01-01,-0148-01-01,year,Appian 94 (the Greek: Thapsos),S203,On Rome's side from the first weeks (Appian 94). When it went over is not told.
+PWP-00u,3a,Acholla,PN-ACHOLLA,35.07897,11.01975,ROM,opening state,-0148-01-01,-0148-01-01,year,Appian 94,S203,On Rome's side from the first weeks (Appian 94). When it went over is not told.
+PWP-00v,3a,Neapolis,PN-NEAPOLIS-AFR,36.44034,10.71835,none,opening state,-0148-01-01,-0148-01-01,year,Appian 110; Zonaras 9.29,S203; S216,No source says whose side it was on. Appian has its people say Piso attacked them against an agreement.
+PWP-56,3a,Utica,PN-UTICA,37.05588,10.06001,ROM,gives itself up to Rome,-0148-01-01,-0148-02-01,season,"Polybius 36.3; Appian 75; Livy, Periochae 49",S196; S203; S237,
+PWP-52,3a,Neapolis,PN-NEAPOLIS-AFR,36.44034,10.71835,ROM,taken and razed,-0147-03-01,-0147-05-05,season,Appian 110; Zonaras 9.29,S203; S216,"Appian leaves the town unnamed; Zonaras calls it Neapolis (PWH-82). Razed, so held by no one after; drawn as Rome's."
