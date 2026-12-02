@@ -1,0 +1,7 @@
+place_id,ancient,modern_name,lat,lon,precision_m,ident_status,basis
+PN-SALMANTICA,Salmantica (Polybius: Helmantica; Livy: Hermandica),Salamanca,40.965,-5.664,2000,certain,"Lazenby p. 22: on the site of modern Salamanca; point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"
+PN-ARBUCALA,Arbucala (Polybius: Arbukale),Toro,41.5236,-5.3953,3000,probable,"Lazenby p. 22: Toro on the Douro; point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"
+PN-ILIBERRIS,Iliberris,Elne,42.6,2.971,1500,certain,"Livy 21.24 names it; Elne (the Penguin note); point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"
+PN-RUSCINO,Ruscino,"Chateau-Roussillon, Perpignan",42.703,2.937,1500,certain,"Livy 21.24 names it; point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"
+PN-SEGUSIO,Segusio,Susa,45.138,7.049,1500,certain,"The town below the Clapier on the Italian side (Lazenby p. 47); point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"
+PN-TAURINI-TOWN,The Taurini's chief town (Appian: Taurasia),Turin (probably),45.0703,7.6869,5000,probable,"Lazenby p. 49: probably on the site of Turin; point of the modern town, to check against Pleiades or GeoNames (Session 4 method)"

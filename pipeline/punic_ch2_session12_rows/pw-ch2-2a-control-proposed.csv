@@ -1,0 +1,7 @@
+control_id,section,place,place_id,lat,lon,held_by,change,from,show,date_precision,sources,source_ids
+PWP-00i,2a,New Carthage,PN-CARTHAGO-NOVA,37.60279,-0.98795,CAR,opening state,-0220-01-01,-0220-01-01,year,Polybius 2.13.1; Livy 21.2,S196; S202
+PWP-00j,2a,Saguntum,PN-SAGUNTUM,39.67813,-0.27725,ROM,opening state: an independent town under Rome's protection,-0220-01-01,-0220-01-01,year,"Polybius 3.15.5, 3.30.1 (under Roman protection); Livy 21.7",S196; S202
+PWP-25,2a,Saguntum,PN-SAGUNTUM,39.67813,-0.27725,CAR,stormed after an eight months' siege,-0218-11-01,-0218-12-15,season,Polybius 3.17 (eight months); Livy 21.7-15 (pp. 29-38); Goldsworthy pp. 144-145,S196; S202; S199
+PWP-26,2a,The Taurini's town,PN-TAURINI-TOWN,45.0703,7.6869,CAR,stormed in three days,-0217-11-01,-0217-11-13,month,Polybius 3.60.8-10; Livy 21.39 (p. 64); Lazenby p. 49,S196; S202; S226
+PWP-00k,2a,Clastidium,PN-CLASTIDIUM,45.01111,9.12346,ROM,opening state,-0217-01-01,-0217-01-01,year,Polybius 3.69.1 (a Roman store),S196
+PWP-27,2a,Clastidium,PN-CLASTIDIUM,45.01111,9.12346,CAR,betrayed by its commander,-0217-11-20,-0217-12-08,month,Polybius 3.69.1-4; Livy 21.48 (p. 73); Lazenby p. 55,S196; S202; S226
