@@ -126,3 +126,29 @@ pw1-sicily,Mare Ionium,,37.9,18.6,,0,area,recon,yes,med-ancient,PN-S-IONIUM
 pw1-sicily,Mare Africum,,36.7,12.9,,0,area,recon,yes,med-ancient,PN-S-AFRICUM
 pw1-sicily,Mare Ibericum,,39.9,2,,0,area,recon,yes,med-ancient,PN-S-IBERICUM
 pw1-sicily,Mare Sardoum,,39.6,6.5,,0,area,recon,yes,med-ancient,PN-S-SARDOUM
+trebia,Placentia,Piacenza,45.05259,9.69766,,0,town,recon,,trebia-218,PN-PLACENTIA
+trebia,Placentia,Piacenza,45.05259,9.69766,,0,town,current,,,PN-PLACENTIA
+trebia,Trebia,Trebbia,44.938,9.603,,0,water,recon,,trebia-218,PN-TREBIA
+trebia,Padus,Po,45.092,9.56,,0,water,recon,,trebia-218,PN-PADUS
+trebia,Roman camp (possible site),,44.91819,9.61771,,0,place,recon,yes,trebia-218,
+trebia,Hannibal's camp (possible site),,44.98807,9.54343,,0,place,recon,yes,trebia-218,
+cannae,Cannae,Canne della Battaglia,41.29668,16.15183,,0,town,recon,,cannae-216,PN-CANNAE
+cannae,Cannae,Canne della Battaglia,41.29668,16.15183,,0,town,current,,,PN-CANNAE
+cannae,Aufidus,Ofanto,41.3,16.118,,0,water,recon,,cannae-216,PN-AUFIDUS
+cannae,Canusium,Canosa di Puglia,41.22143,16.06558,,1,town,recon,,cannae-216,PN-CANUSIUM
+cannae,Larger Roman camp (possible site),,41.33648,16.15789,,0,place,recon,yes,cannae-216,
+cannae,Smaller Roman camp (possible site),,41.33828,16.18839,,0,place,recon,yes,cannae-216,
+cannae,Hannibal's camp (possible site),,41.31799,16.12799,,0,place,recon,yes,cannae-216,
+metaurus,Fanum Fortunae,Fano,43.8449,13.01692,,0,town,recon,,metaurus-207,PN-FANUM-FORTUNAE
+metaurus,Fanum Fortunae,Fano,43.8449,13.01692,,0,town,current,,,PN-FANUM-FORTUNAE
+metaurus,Sena Gallica,Senigallia,43.71498,13.21799,,0,town,recon,,metaurus-207,PN-SENA-GALLICA
+metaurus,Sena Gallica,Senigallia,43.71498,13.21799,,0,town,current,,,PN-SENA-GALLICA
+metaurus,Metaurus,Metauro,43.751,12.952,,0,water,recon,,metaurus-207,PN-METAURUS
+metaurus,Roman camps by Sena (place not known),,43.71049,13.21235,,1,place,recon,yes,metaurus-207,
+zama,Sicca,El Kef,36.18057,8.7122,,0,town,recon,,zama-202,PN-SICCA
+zama,Sicca,El Kef,36.18057,8.7122,,0,town,current,,,PN-SICCA
+zama,Naraggara,Sakiet Sidi Youssef,36.22344,8.35608,,0,town,recon,,zama-202,PN-NARAGGARA
+zama,Naraggara,Sakiet Sidi Youssef,36.22344,8.35608,,0,town,current,,,PN-NARAGGARA
+zama,A possible field of Zama (illustration),,36.16115,8.67778,,0,place,recon,yes,zama-202,
+zama,Scipio's camp (illustration),,36.13229,8.64941,,0,place,recon,yes,zama-202,
+zama,Hannibal's camp (illustration),,36.13951,8.71059,,0,place,recon,yes,zama-202,

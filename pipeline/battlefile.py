@@ -7,7 +7,7 @@ import json, os, re
 
 FORMAT = 'warmapper-battle/1'
 ECHELONS = ['army', 'corps', 'division', 'brigade', 'regiment', 'battalion', 'squadrons', 'battery', 'company', 'section', 'detachment', 'headquarters', 'fleet', 'squadron']   # fleet, squadron (30 Nov 2026): ships, which carry no echelon mark
-BRANCHES = ['infantry', 'cavalry', 'artillery', 'naval', 'dragoons']      # naval (ships: transports, gunboats) added 21 Nov 2026; dragoons (mounted riflemen who fought on foot: the infantry cross with a horseshoe inside) 27 Nov 2026
+BRANCHES = ['infantry', 'cavalry', 'artillery', 'naval', 'dragoons', 'elephants']      # naval (ships: transports, gunboats) added 21 Nov 2026; elephants (1 Dec 2026, the land battles of the Second Punic War: war elephants, an arched back and trunk in the frame); dragoons (mounted riflemen who fought on foot: the infantry cross with a horseshoe inside) 27 Nov 2026
 METHODS = ['stated', 'inferred', 'interpolated']
 LEVELS = ['high', 'medium', 'low']
 LABEL_KINDS = ['road', 'water', 'area', 'town', 'place', 'wood', 'landmark', 'ridge', 'hill']

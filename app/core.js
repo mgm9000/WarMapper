@@ -93,7 +93,7 @@ WM.battle=function(raw){
   /* sides, units, tracks */
   B.sides={}; raw.sides.forEach(function(s){B.sides[s.id]=s});
   B.units={}; raw.units.forEach(function(u){B.units[u.id]=u});
-  var BR={infantry:'inf',cavalry:'cav',artillery:'art',naval:'nav',dragoons:'drg'};   // dragoons: 27 Nov 2026
+  var BR={infantry:'inf',cavalry:'cav',artillery:'art',naval:'nav',dragoons:'drg',elephants:'ele'};   // dragoons: 27 Nov 2026
   function step(s){var loc=s.location||{},g=s.at?s.at.map(B.fromLL):null,mid=null;
     if(s.at){var n=s.at.length,i=n>>1;mid=(n%2)?s.at[i]:[(s.at[i-1][0]+s.at[i][0])/2,(s.at[i-1][1]+s.at[i][1])/2]}
     var phs=raw.time.phases,ph=function(v,end){var t=B.time(v)-(end?0.01:0),h=null;phs.forEach(function(p,i){if(t>=B.time(p.from)-1e-6)h='phase '+(p.n||i+1)+(p.title?': '+p.title:'')});return h||'unknown'};   // the phase clock: a step's time is its phase (30 Nov 2026)

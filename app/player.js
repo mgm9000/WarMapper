@@ -1112,6 +1112,9 @@ function oOp(id,want){var now=performance.now(),c=OPC[id];if(!O_FS||!clk||!clk.p
 /* A warship of the ancient world (30 Nov 2026, the sea battles of the First Punic War): where playback.symbols.ship is "galley" (preset ancient), a naval
    unit is a low oared hull with a ram at the waterline and a curved stern, no funnel: the steamer of 1899 stays for every other battle. */
 var GALLEY=(P.symbols||{}).ship==='galley';
+/* War elephants (1 Dec 2026, the land battles of the Second Punic War): a unit of branch "elephants" carries an arched back with a trunk and a tusk
+   inside its frame, in place of the infantry cross or the cavalry stroke. No earlier battle has the branch, so nothing else changes. */
+function tusker(col,k){return '<path d="M'+f1(-6*k)+' '+f1(4*k)+'V'+f1(-0.5*k)+'Q'+f1(-6*k)+' '+f1(-4.5*k)+' '+f1(-1.5*k)+' '+f1(-4.5*k)+'H'+f1(1*k)+'Q'+f1(5*k)+' '+f1(-4.5*k)+' '+f1(5.5*k)+' '+f1(-0.5*k)+'Q'+f1(6*k)+' '+f1(2.5*k)+' '+f1(4*k)+' '+f1(4.5*k)+'M'+f1(-2*k)+' '+f1(4*k)+'V'+f1(0.5*k)+'M'+f1(4.6*k)+' '+f1(0.2*k)+'L'+f1(8*k)+' '+f1(1.6*k)+'" fill="none" stroke="'+col+'" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'}
 function galleyPath(W,H){var a=W+2,k=H/9;return 'M'+(-a)+' '+f1(-1*k)+'H'+f1(a-5)+'L'+f1(a+3)+' '+f1(2*k)+'L'+f1(a-4)+' '+f1(2.6*k)+'L'+f1(a-6)+' '+f1(5*k)+'H'+f1(-a+4)+'Q'+f1(-a-1)+' '+f1(5*k)+' '+f1(-a-1)+' '+f1(-1*k)+'Q'+f1(-a-2)+' '+f1(-6*k)+' '+f1(-a+3)+' '+f1(-8*k)+'L'+f1(-a+1)+' '+f1(-4*k)+'Z'+
   [-0.55,-0.25,0.05,0.35].map(function(q){var x=q*a;return 'M'+f1(x)+' '+f1(5*k)+'L'+f1(x-3)+' '+f1(9.5*k)+'L'+f1(x-1.6)+' '+f1(9.5*k)+'L'+f1(x+1.4)+' '+f1(5*k)+'Z'}).join('')}
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
@@ -1156,6 +1159,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
     else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';if(tr.branch==='drg')h+=shoe(col,lk.fill,0.8)}
     else if(tr.branch==='cav') h+='<path d="M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';
+    else if(tr.branch==='ele') h+=tusker(col,0.62);
     else h+='<circle r="3.2" fill="'+col+'"/>';
     h+='<text class="ech" text-anchor="middle" y="'+(-D-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   else if(tr.branch==='nav'){   // ships: a hull, deckhouse and funnel in the side's colour, no frame and no echelon mark
@@ -1167,6 +1171,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
     if(tr.branch==='drg')h+=shoe(col,lk.fill,1)}   // dragoons (27 Nov 2026, Morgan): the infantry cross with a small horseshoe inside
   else if(tr.branch==='cav') h+='<path d="M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
+  else if(tr.branch==='ele') h+=tusker(col,1);
   else h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
@@ -1680,7 +1685,15 @@ function rgFade(){ var b=base; if(!b.rg) return; var zs=rgZooms(b),X=TRN[b.rc.id
   var PROP={line:'line-opacity',fill:'fill-opacity',raster:'raster-opacity',symbol:'icon-opacity',background:'background-opacity'},has=function(x){return JSON.stringify(x).indexOf('"zoom"')>=0};
   ids.forEach(function(id){var L=mv.map.getLayer(id);if(!L)return;var pr=PROP[L.type];if(!pr)return;if(!(id in RGO)){var o=mv.map.getPaintProperty(id,pr);RGO[id]=o==null?1:o}var o=RGO[id];
     if(has(o)){mv.map.setLayerZoomRange(id,zs[1]-0.3,24);return}   // a line that already changes with the zoom (fine detail) simply comes in at the end of the fade
-    mv.map.setPaintProperty(id,pr,['interpolate',['linear'],['zoom'],zs[0],0,zs[1],o])})}
+    mv.map.setPaintProperty(id,pr,['interpolate',['linear'],['zoom'],zs[0],0,zs[1],o])});
+  rgGive(b,zs,PROP)}
+/* Kinds of line on the regional map that give way to the field's own as it fades in (bases[].region_fade, 1 Dec 2026, the land battles of the
+   Second Punic War): a river the region draws coarsely would otherwise run beside the same river drawn finely on the field's sheet. */
+function rgGive(b,zs,PROP){ var kinds=b.region_fade; if(!kinds||!kinds.length) return; var pre='rc-'+b.rg.rc.id+'-';
+  (RCL[b.rg.rc.id]||[]).forEach(function(id){ if(id.indexOf(pre)!==0) return; var k=id.slice(pre.length); if(!kinds.some(function(x){return k.indexOf(x)===0})) return;
+    var L=mv.map.getLayer(id); if(!L) return; var pr=PROP[L.type]; if(!pr) return; if(!(id in RGO)){var o=mv.map.getPaintProperty(id,pr);RGO[id]=o==null?1:o} var o=RGO[id];
+    if(typeof o!=='number') return;   // an opacity that already changes with the zoom is left alone
+    mv.map.setPaintProperty(id,pr,['interpolate',['linear'],['zoom'],zs[0],o,zs[1],0])})}
 function rgNameOff(l){ if(!base.rg||!RGZ) return false; var zz=mv.map.getZoom(),mid=(RGZ[0]+RGZ[1])/2; if(l.show==='far') return zz<mid&&B.labels.some(function(x){return x.rc===base.rg.rc.id}); if(!l.rc) return false; return l.rc===base.rg.rc.id?zz>mid:(l.rc===base.rc.id?zz<mid:false)}   // zoomed out over a region that names its own towns, the far names give way to them
 function through(){return opac<1&&!base.current&&!base.own&&!base.sat&&!base.rc}
 function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opac>=1?1:p.detail?0:opac)});if(series.length)mv.opacity('pic-series',opac);
