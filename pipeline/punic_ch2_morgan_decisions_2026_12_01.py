@@ -128,7 +128,7 @@ HYP = {
     'PWH-73': dict(status='Decided', decided_by='Morgan', decided_on=K.TODAY, reviewed_on=K.TODAY, next_step=None,
                    adopted_reading="a) The year only on the clock. c) The numbers shown are Appian's, with a note that Polybius and Livy give none and that historians use Appian with caution.",
                    adopted_because="The date: Morgan's rule of 30 Nov 2026, dates at the precision the sources give. The numbers: Morgan, 1 Dec 2026: \"Use Appian's numbers and make a note\". "
-                                   'Appian (Lib. 40-41, S203 pp. 461-463) is the only ancient writer who gives totals.',
+                                   'Appian (Lib. 40-41, S203 p. 463) is the only ancient writer who gives totals.',
                    src_add=['S203'], history_add=' 1 Dec 2026: Morgan decided the numbers.'),
     'PWH-74': dict(status='Decided', decided_by='Morgan', decided_on=K.TODAY, reviewed_on=K.TODAY, next_step=None,
                    adopted_because='Morgan, 1 Dec 2026: "Keep the second line back". It is also the reading that needs no move the sources do not describe; the row gives both.',
