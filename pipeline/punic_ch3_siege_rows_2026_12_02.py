@@ -100,9 +100,11 @@ X_FAM = 'S199 p. 349: a few ships kept getting through; the supplies kept for th
 X_MOLE = 'S199 p. 349; S201 p. 440 (%s). Polybius 38.19.1 (S196, from Plutarch) speaks of the mole. Livy, Periochae 51, as Session 13 read it.' % S13
 X_CUT = 'S199 pp. 349-350: a new channel connecting the military harbour with the sea, fifty triremes; S201 p. 440: a new channel due east (%s).' % S13
 X_SEA = 'S199 p. 350; S201 p. 440, who has the Carthaginians try their luck at sea twice in summer 147 (PWH-88) (%s).' % S13
-X_QUAY = 'S199 pp. 350-351, who has the Romans attack the quay from the new mole and the swimmers cross the harbour; S201 p. 441, who puts the foothold on Falbe\'s quadrilateral (PWH-87); Polybius 38.19.1 (S196), which the Loeb sets at the last assault: shallow sea between the wall the Romans held and the defenders, across which the mole could be attacked (%s).' % S13
+X_QUAY = 'S199 pp. 350-351, who has the Romans attack the quay from the new mole and the swimmers cross the harbour; S201 p. 441, who puts the foothold on Falbe\'s quadrilateral at the entry to the ports (PWH-87: the quay is drawn there); Polybius 38.19.1 (S196), which the Loeb sets at the last assault: shallow sea between the wall the Romans held and the defenders, across which the mole could be attacked (%s).' % S13
 X_NEPH = 'S199 p. 351: a main assault on the breach and a second party on the far side of the camp; Gulussa pursues; S201 p. 441 (%s).' % S13
-X_END = 'S199 pp. 351-353; S201 pp. 441-442; Polybius 38.20-21 (S196), who was there (%s).' % S13
+X_END = 'S199 pp. 351-353; S201 pp. 441-442; Polybius 38.20-21 (S196), who was there (%s).' % S13       # the assault as a whole and the surrender
+X_CITY = 'S199 pp. 351-353; S201 pp. 441-442 (%s).' % S13                                                # the harbour, the forum, the streets: Polybius\'s fragments do not reach them
+X_LAE = 'No cross-check: Laelius\'s march by land is in Appian 126 alone. Goldsworthy (S199 p. 351) tells the attack on Nepheris without naming him, and names him only at the harbour in spring 146 (%s).' % S13
 
 # ================================================================ THE ORDER OF BATTLE
 U('ROM', 'The Roman army and fleet before Carthage under the consul Scipio Aemilianus', 'Scipio\'s army', ROM, 'Infantry', 'Army',
@@ -127,7 +129,7 @@ U('RD', 'The force sent round against the other side of Megara', 'Second column'
 U('FLEET', 'The Roman fleet off Carthage', 'Roman fleet', ROM, 'Naval', 'Fleet',
   'Serranus had come out with Scipio to take the fleet from Mancinus (Appian 114); Appian does not name him again. The fleet of 149 was 50 quinqueremes and 100 hemioliae, with open boats and transports (75); its strength in 147 is not given.',
   'Serranus (Appian 114)', 'Not given for 147.', SRC,
-  'Appian 120: Scipio\'s ships blockaded Carthage, but did not keep their place all the time or lie close together: there was no shelter and the sea was full of reefs, and they could not anchor near the city with the enemy on the walls and the sea breaking on the rocks. '
+  'Appian 114: Serranus had come with Scipio to take command of the fleet. 120: Scipio\'s ships blockaded Carthage, but did not keep their place all the time or lie close together: there was no shelter and the sea was full of reefs, and they could not anchor near the city with the enemy on the walls and the sea breaking on the rocks. '
   '122: when the new fleet came out the Roman ships were in disorder, their sailors and rowers away at the siege of the walls. Three days later they met the Carthaginians in good order and fought until evening. 123: they attacked the ships moored at the quay.',
   'S203 114, 120, 122-123', X_SEA, parent='ROM')
 U('SIDE', 'Five ships of Side, allies of Rome', 'Ships of Side (5)', ROM, 'Naval', 'Squadron',
@@ -138,15 +140,15 @@ U('MOLE', 'The working parties on the mole', 'Mole builders', ROM, 'Infantry', '
   'Appian has the whole army at the work by day and night; drawn as one body at the head of the work.', None, 'Not given: "the whole army" (Appian 121).', SRCP,
   'Appian 121: to close the harbour mouth he carried a mole into the sea from the tongue of land between the lake and the sea, straight for the mouth, of heavy stones, 24 feet wide at the top and four times that at the base, the whole army working day and night.',
   'S203 121; S196 38.19.1', X_MOLE, parent='ROM', hide='yes')
-U('QF', 'The Roman force on the quay', 'On the quay (4,000)', ROM, 'Infantry', 'Brigade',
-  'In phase 7 the men and engines attacking the quay; from the end of that phase the 4,000 Scipio put on his brick wall there.', None, '4,000 on the brick wall (Appian 125).', SRC,
+U('QF', 'The Roman force on the quay', 'On the quay', ROM, 'Infantry', 'Brigade',
+  'In phase 7 the men and engines attacking the quay, whose number is not given; from the end of that phase the 4,000 Scipio put on his brick wall there.', None, '4,000 on the brick wall (Appian 125). The attacking force is not counted.', SRCP,
   'Appian 124: at daylight Scipio attacked the quay, because it commanded the harbour, and beat down part of its parapet with rams. 125: with new engines and mounds he burned the towers the Carthaginians had added and drove them off; '
   'master of the whole quay, he fortified it and built a brick wall as high as the wall of Carthage and not far from it, and put 4,000 men on it to throw darts and javelins. And the summer ended.',
   'S203 124-125', X_QUAY, parent='ROM')
 U('LAE', 'The force under Gaius Laelius', 'Laelius', ROM, 'Infantry', 'Brigade',
   'Scipio\'s legate. Appian names him twice: sent by land to Nepheris (126) and first into the round harbour (127).', 'C. Laelius', 'Not given.', SRC,
   'Appian 126: Scipio went against Diogenes at Nepheris by the lake and sent Gaius Laelius by land. 127: while the Carthaginians were turned toward the rectangular part of the Cothon, which Hasdrubal had fired, Laelius climbed unseen onto the other, round part.',
-  'S203 126-127', X_END, parent='ROM', hide='yes')
+  'S203 126-127', X_CITY, parent='ROM', hide='yes')
 U('SN', 'The picked men Scipio led at Nepheris', 'Scipio (3,000)', ROM, 'Infantry', 'Regiment',
   'The 3,000 who attacked the breach. Scipio himself went to and fro between Carthage and Nepheris through the winter.', 'P. Cornelius Scipio Aemilianus', '3,000 picked men at the breach (Appian 126).', SRC,
   'Appian 126: at the beginning of winter Scipio went against Diogenes, who held Nepheris, going by the lake. He camped two stades from Diogenes, left Gulussa to press him, and went to and fro between the two places. '
@@ -166,7 +168,7 @@ U('AS', 'Scipio\'s assault force in the city', 'Scipio\'s assault', ROM, 'Infant
   'S203 127-130; S196 38.19-22', X_END, parent='ROM')
 U('FR', 'The four thousand fresh troops of the second day', 'Fresh troops (4,000)', ROM, 'Infantry', 'Brigade', None, None, '4,000 (Appian 127).', SRC,
   'Appian 127: at daylight he brought in 4,000 fresh troops. They went into the temple of Apollo, whose statue stood there gilded in a shrine of beaten gold of 1,000 talents\' weight, and hacked it up with their swords, deaf to their officers, until they had shared it; then they went back to their duty.',
-  'S203 127', X_END, parent='ROM', hide='yes')
+  'S203 127', X_CITY, parent='ROM', hide='yes')
 
 U('CAR', 'The defenders of Carthage under Hasdrubal the Boetharch', 'Carthage', CAR, 'Infantry', 'Army',
   'Not drawn itself: its bodies are. Hasdrubal, who had commanded the field army at Nepheris, took command in the city in 148 (Appian 111).', 'Hasdrubal the Boetharch',
@@ -187,19 +189,19 @@ U('MG', 'The guards on the wall of Megara', 'Megara\'s guards', CAR, 'Infantry',
 U('BI', 'Bithya\'s supply ships', 'Supply ships', CAR, 'Naval', 'Squadron',
   'Bithya himself was outside the city gathering food. Merchantmen under sail, with an occasional trader: drawn as one body.', 'Bithya, the cavalry general (sending them)', 'Not given.', SRCP,
   'Appian 120: Bithya, sent out earlier to gather food, did not dare break through Scipio\'s lines and sent supplies a long way round by sea. His ships, and a merchant now and then, waited for a strong wind off the sea, spread their sails and ran in; the Roman galleys could not catch merchantmen running before the wind.',
-  'S203 120; S196 38.8.11', X_FAM, parent='CAR', hide='yes')
+  'S203 120', X_FAM, parent='CAR', hide='yes')
 U('CF', 'The new Carthaginian fleet', 'New fleet (50 triremes)', CAR, 'Naval', 'Fleet',
   'Built in secret from old timber while the mole advanced. Appian says triremes and quinqueremes were built and that fifty triremes came out.', None, '50 triremes, with pinnaces, brigantines and other small craft (Appian 121).', SRC,
   'Appian 121: they built triremes and quinqueremes from old material, in secret; at dawn they opened the new entrance and came out with fifty triremes and many small craft. 122: they only showed themselves and went back in. Three days later they came out to fight; the battle was even until evening. '
   '123: unable to get in at the mouth, the large ships took refuge at a wide quay built against the city wall and lay with their bows outward. At night those that survived withdrew into the city.',
   'S203 121-123', X_SEA, parent='CAR', hide='yes')
 U('SB', 'The small craft of the new fleet', 'Small craft', CAR, 'Naval', 'Squadron', None, None, 'Not given.', SRC,
-  'Appian 122: in the battle the small boats ran in under the tall Roman ships, holed their sterns and broke oars and rudders. 123: the small boats withdrew first, tangled together at the entrance by their numbers and blocked the mouth, so that the large ships could not get in.',
-  'S203 122-123', X_SEA, parent='CF', hide='yes')
-U('QD', 'The defenders of the quay', 'Quay defenders', CAR, 'Infantry', 'Detachment', None, None, 'Not given.', SRC,
+  'Appian 121: they came out at dawn with fifty triremes and many small craft. 122: in the battle the small boats ran in under the tall Roman ships, holed their sterns and broke oars and rudders. 123: the small boats withdrew first, tangled together at the entrance by their numbers and blocked the mouth, so that the large ships could not get in.',
+  'S203 121-123', X_SEA, parent='CF', hide='yes')
+U('QD', 'The defenders of the quay', 'Quay defenders', CAR, 'Infantry', 'Detachment', None, None, 'Not given.', SRCP,
   'Appian 123: a small parapet had been built on the quay during this war; the Carthaginians met the attack from the ships, from the quay and from the parapet. 125: by day they rebuilt the broken outwork and added towers; the Romans burned some and drove them off.',
   'S203 123, 125', X_QUAY, parent='CAR', hide='yes')
-U('SW', 'The men of the night sally against the engines', 'Night swimmers', CAR, 'Infantry', 'Detachment', 'Naked, carrying unlit torches.', None, 'Not given.', SRC,
+U('SW', 'The men of the night sally against the engines', 'Night swimmers', CAR, 'Infantry', 'Detachment', 'Naked, carrying unlit torches.', None, 'Not given.', SRCP,
   'Appian 124: by night they came against the Roman engines, not by land, for there was no way, nor in ships, for the water was too shallow, but naked with unlit torches, wading breast-deep or swimming. At the engines they lit the torches, took many wounds, burned the engines and put the Romans to flight; '
   'panic ran through the whole camp, and Scipio rode out with horsemen and had those who would not stop cut down. Then they swam home.',
   'S203 124', X_QUAY, parent='CAR', hide='yes')
@@ -209,10 +211,10 @@ U('DI', 'Diogenes\'s army in the camp by Nepheris', 'Diogenes', CAR, 'Infantry',
   'S203 126', X_NEPH, parent='CAR', hide='yes')
 U('HG', 'The guards of the Cothon', 'Harbour guards', CAR, 'Infantry', 'Detachment', None, None, 'Not given.', SRC,
   'Appian 127: the Romans climbed on all sides and bridged the gaps with timbers, engines and scaffolding; the guards resisted feebly, weak with hunger and downcast.',
-  'S203 127', X_END, parent='CAR', hide='yes')
+  'S203 127', X_CITY, parent='CAR', hide='yes')
 U('ST', 'The defenders of the three streets', 'Street defenders', CAR, 'Infantry', 'Division', 'Soldiers and townspeople together, fighting from the houses.', None, 'Not given.', SRC,
-  'Appian 128: from the houses along the three streets the Romans were pelted with missiles. War went on across the roofs and in the streets below. 129: when the streets were fired, the old, the women and the children who had hidden in the houses fell with them.',
-  'S203 128-129', X_END, parent='CAR', hide='yes')
+  'Appian 128: Byrsa, where most of the people had taken refuge. From the houses along the three streets the Romans were pelted with missiles. War went on across the roofs and in the streets below. 129: when the streets were fired, the old, the women and the children who had hidden in the houses fell with them. 130: on the seventh day 50,000 men and women came out of Byrsa by a narrow gate.',
+  'S203 128-130', X_CITY, parent='CAR', hide='yes')
 U('DE', 'The Roman deserters, with Hasdrubal and his family, in the temple of Eshmun', 'Deserters (900)', CAR, 'Infantry', 'Battalion',
   'Appian calls the god Aesculapius; the Punic god is Eshmun. Scipio refused terms to deserters.', 'Hasdrubal the Boetharch, until he gave himself up', 'About 900 (Appian 130).', SRCP,
   'Appian 130: on the seventh day suppliants came from the temple of Aesculapius, the richest in the citadel; Scipio granted life to all who would come out of Byrsa except the deserters, and 50,000 men and women came out by a narrow gate. '
@@ -221,7 +223,7 @@ U('DE', 'The Roman deserters, with Hasdrubal and his family, in the temple of Es
 
 # ================================================================ THE POSITIONS, BY PHASE
 PL_ISTH = 'On the isthmus west of the city'; PL_WALL = 'On the wall across the isthmus'; PL_MEG = 'At the wall of Megara, the northern suburb'
-PL_HARB = 'At the harbours'; PL_QUAY = 'On the quay, on the seafront east of the round harbour'; PL_SEA = 'Off the sea front of the city'
+PL_HARB = 'At the harbours'; PL_QUAY = 'On the quay, by the old harbour mouth'; PL_SEA = 'Off the sea front of the city'
 PL_ST = 'In the three streets between the forum and Byrsa'; PL_NEPH = 'By Nepheris (near modern Henchir Bou Beker), about 25 km south-south-east of Carthage'
 N_CAMP = 'Appian says only "not far from Carthage" (114): drawn about 2.6 km outside the drawn wall, so that the 20 stades of the night march to Megara fit (117).'
 N_C5 = 'Appian gives five stades from the walls (114): drawn 0.9 km outside the drawn wall, opposite the Roman camp. Where along the wall is not said.'
@@ -237,7 +239,7 @@ P('RD', 1, 'In camp with the army', PL_ISTH, north(east(CAMP_R, 250), 260), N_CA
 P('HC', 1, 'Camped five stades outside the walls, facing Scipio', PL_ISTH, CAMP_C, N_C5, prec=2000, callout='Hasdrubal and Bithya camp five stades outside the walls with 6,000 foot and 1,000 horse.')
 P('MG', (1, 1), 'On the wall of Megara', PL_MEG, ((36.8765, WALL[0][1] + 0.0010), (36.8850, WALL[0][1] + 0.0010)),
   'Megara\'s wall is drawn as the northern stretch of the outer wall, where the suburb met the isthmus (PWH-84). Where Megara ended and the inner city began is not known.', prec=2000)
-P('GAR', (1, 8), 'Holding the wall across the isthmus; fed while the people starve', PL_WALL, ((36.8545, WALL[0][1] + 0.0022), (36.8750, WALL[0][1] + 0.0022)), N_GAR, prec=2000)
+P('GAR', (1, 8), 'Holding the wall across the isthmus; from phase 3, fed while the people starve', PL_WALL, ((36.8545, WALL[0][1] + 0.0022), (36.8750, WALL[0][1] + 0.0022)), N_GAR, prec=2000)
 # ---- phase 2: the night attack on Megara
 SC_IN = P('SC', 2, 'By night to the wall of Megara, 20 stades; over by a private tower and in through a gate with 4,000; then withdrawn', 'Inside Megara, just within its wall', (36.8808, WALL[0][1] + 0.0052),
   'Drawn just inside the northern stretch of the drawn wall. The tower and the gate are not located. He withdrew the same night; the row is where he got to.', prec=2000,
@@ -248,7 +250,7 @@ P('MG', 2, 'Driven from the wall; fleeing to Byrsa', 'Between Megara and Byrsa',
 P('HC', 2, 'Abandoning the camp in the alarm and rushing into Byrsa', 'By Byrsa', (36.8530, 10.3195), 'Appian has those camped outside rush to Byrsa with the rest (117): drawn beside the hill. How they got in is not said.', prec=1500,
   callout='In the alarm the camp outside the walls is abandoned. Next day Hasdrubal tortures Roman prisoners on the wall.')
 # ---- phase 3: the lines across the isthmus
-P('ARMY', (3, 13), 'Inside the quadrangle of ditches across the isthmus: a camp and a fort that shuts the city off from the land', 'In Scipio\'s lines across the isthmus', lines_row(36.8525, 36.8790), N_LINES,
+P('ARMY', 3, 'Inside the quadrangle of ditches across the isthmus: a camp and a fort that shuts the city off from the land', 'In Scipio\'s lines across the isthmus', lines_row(36.8525, 36.8790), N_LINES,
   method='stated', csrc='named_place', prec=1500, callout='In twenty days and nights Scipio digs a quadrangle of ditches from sea to sea and brings the whole army inside. Nothing more reaches Carthage by land.')
 FL1 = P('FLEET', (3, 5), 'Blockading, loosely: no shelter, reefs, and the sea breaking under the walls', PL_SEA, ((36.8420, 10.3430), (36.8600, 10.3500)),
   'Appian says the ships could not anchor near the city or keep station (120): drawn as a line about 1.5 km off the sea front. Where they lay is not said.', prec=3000)
@@ -257,12 +259,12 @@ BI1 = P('BI', 3, 'Waiting off the gulf for a strong wind from the sea', 'Out in 
 BI2 = P('BI', 4, 'Running in before the wind to the harbour mouth, past the Roman ships', 'At the harbour mouth', (36.8349, 10.3272),
   'Drawn at the drawn harbour mouth. That the supplies came in by the harbour mouth is an inference from Appian 121: it was on seeing this that Scipio planned to close the mouth.', prec=1000,
   callout='Supply ships run the blockade on strong onshore winds. Hasdrubal feeds only his 30,000 soldiers.')
-P('MOLE', 4, 'Building the mole out from the tongue of land, by day and night', 'On the mole, at its landward end', north(east(MOLE[0], 90), 65), 'On the drawn mole (PWH-85), about a quarter of the way out.', method='stated', csrc='named_place', prec=700,
+P('MOLE', 4, 'Building the mole out from the tongue of land, by day and night', 'On the mole, about a quarter of the way out', north(east(MOLE[0], 90), 65), 'On the drawn mole (PWH-85), about a quarter of the way out.', method='stated', csrc='named_place', prec=700,
   callout='Scipio builds a mole of heavy stones from the sandbar straight for the harbour mouth.')
 CF0 = P('CF', 4, 'Being built in secret inside the harbour, from old timber', 'In the round harbour', north(COTHON, 108), 'Appian says the work went on inside the harbour (121) and that the round harbour held the ship sheds (96): drawn on its water.', prec=250, cconf='medium',
   notes='The place is rated medium because the round harbour is known on the ground (the lagoon at Salammbo); that the ships were built in it and not in the rectangular harbour is an inference.')
 # ---- phase 5: the new channel and the new fleet
-P('MOLE', 5, 'Closing the harbour mouth', 'On the mole, at its seaward end', north(east(MOLE[1], -110), -75), 'On the drawn mole (PWH-85), near the drawn mouth.', method='stated', csrc='named_place', prec=700)
+P('MOLE', 5, 'Carrying the mole on toward the harbour mouth', 'On the mole, at its seaward end', north(east(MOLE[1], -110), -75), 'On the drawn mole (PWH-85), near the drawn mouth.', method='stated', csrc='named_place', prec=700)
 CF1 = P('CF', 5, 'Out by the new entrance at dawn with fifty triremes; shows itself and goes back in', 'Off the new entrance', (36.8446, 10.3338), 'Drawn just outside the drawn new channel (PWH-86).', prec=800,
   callout='At dawn the Carthaginians open a new channel to the open sea and bring out fifty new triremes. They only parade, and go back in.')
 SB1 = P('SB', 5, 'Out with the fleet', 'Off the new entrance', (36.8436, 10.3330), 'Drawn beside the fleet.', prec=800)
@@ -272,36 +274,36 @@ FL2 = P('FLEET', 6, 'Fighting the new fleet until evening; then attacking the sh
 P('SIDE', 6, 'Anchored out on long ropes: rowing in to strike and hauling back stern first', 'Off the quay, outside the Roman line', east(QUAY[2], 620), 'Drawn outside the Roman line. Appian says only "at some distance" (123).', prec=1000,
   callout='Five ships of Side anchor on long ropes, row in to ram and haul themselves back. The whole fleet copies them.')
 CF2 = P('CF', 6, 'Shut out of the harbour by its own small craft: moored at the quay, bows outward, fighting until night', 'Along the quay', (east(QUAY[0], 55), east(QUAY[-1], 55)),
-  'Appian puts the large ships at the quay with their bows outward (123). The quay is drawn on the seafront east of the round harbour (PWH-87, Morgan\'s choice of 2 Dec 2026); the ships are a line just off it.', method='stated', csrc='named_place', prec=700,
+  'Appian puts the large ships at the quay with their bows outward (123). The quay is drawn beside the old harbour mouth (PWH-87, Morgan\'s choice of 2 Dec 2026, after Goldsworthy p. 351); the ships are a line just off it.', method='stated', csrc='named_place', prec=700,
   callout='Three days later the fleets fight until evening. The small craft jam the new mouth, and the triremes are caught at the quay.')
 SB2 = P('SB', 6, 'First back, tangled together and blocking the new entrance', 'In the mouth of the new channel', (36.8451, 10.3303), 'Drawn at the seaward end of the drawn new channel (PWH-86).', prec=600)
 P('QD', (6, 7), 'On the quay and its parapet; rebuilding the outwork with towers; at last driven off', PL_QUAY, (east(QUAY[1], -12), east(QUAY[-1], -12)), 'On the drawn quay (PWH-87).', prec=700)
 # ---- phase 7: the fight for the quay
 FL3 = P('FLEET', (7, 13), 'Lying off the harbours', PL_SEA, ((36.8400, 10.3400), (36.8520, 10.3440)), 'Not mentioned again by Appian after the battle: drawn off the harbours, where the blockade needed it.', prec=3000)
-CF3 = P('CF', 7, 'Withdrawn into the city by night, as many as survived; not heard of again', 'In the round harbour', north(COTHON, 108), 'Appian says they withdrew "to the city" (123). Drawn on the water of the round harbour, which is known on the ground; that they lay there is an inference.', prec=250, cconf='medium')
+CF3 = P('CF', 7, 'Withdrawn into the city by night, as many as survived; not named again by Appian', 'In the round harbour', north(COTHON, 108), 'Appian says they withdrew "to the city" (123). Drawn on the water of the round harbour, which is known on the ground; that they lay there is an inference.', prec=250, cconf='medium')
 P('QF', 7, 'Rams against the parapet of the quay; the engines burned in the night; new engines and mounds; the quay taken', 'At the south end of the quay', east(QUAY[0], -15),
-  'On the drawn quay (PWH-87). How the Romans reached it is not said: the swimmers had no way to the engines by land (124).', prec=700, callout='Scipio batters the quay. Naked swimmers burn his engines by night and panic the camp. He builds again and takes it.')
-P('SW', 7, 'Wading and swimming to the engines by night with unlit torches; burning them; swimming home', 'At the Roman engines by the quay', north(east(QUAY[0], -2), 38), 'Drawn at the south end of the drawn quay, beside the Roman force.', prec=700)
+  'On the drawn quay, at the end nearest the drawn mole (PWH-87). Appian does not say how the Romans reached it, only that the swimmers had no way to the engines by land (124); Goldsworthy (p. 351) has the attack made from the new mole. Where the engines stood is not known.', prec=700, callout='Scipio batters the quay. Naked swimmers burn his engines by night and panic the camp. He builds again and takes it.')
+P('SW', 7, 'Wading and swimming to the engines by night with unlit torches; burning them; swimming home', 'At the Roman engines by the quay', north(east(QUAY[0], -2), 38), 'Drawn at the south end of the drawn quay, beside the Roman force. Appian says they could not reach the engines by land (124); where the engines stood is not known.', prec=700)
 # ---- phase 8: Nepheris
-P('QF', (8, 13), 'On the brick wall on the quay, level with the city wall: darts and javelins', 'On Scipio\'s brick wall on the quay', (east(QUAY[0], -20), east(QUAY[-1], -20)),
+P('QF', 8, '4,000 men on the brick wall on the quay, level with the city wall: darts and javelins', 'On Scipio\'s brick wall on the quay', (east(QUAY[0], -20), east(QUAY[-1], -20)),
   'Appian puts 4,000 men on the brick wall he built on the quay (125). The wall is drawn along the drawn quay (PWH-87).', method='stated', csrc='named_place', prec=700)
 N_NEPH = ('Nepheris is at the names index point (Henchir Bou Beker: probable, PWH-12). Diogenes\'s camp, the breach and the ambush are not located: the camp is drawn about 550 m north of the town point, the Romans two stades (about 360 m) beyond it, as Appian gives the distance.')
-SN0 = P('SN', 7, 'In the lines, before the march', 'In Scipio\'s lines across the isthmus', (36.8500, LINES_LON), 'Not on record before the march: drawn at the south end of the lines, where Appian put the whole army (119).', prec=1500, pages='S203 119, 126')
-LA0 = P('LAE', 7, 'In the lines, before the march', 'In Scipio\'s lines across the isthmus', (36.8815, LINES_LON), 'Not on record before the march: drawn at the north end of the lines, where Appian put the whole army (119).', prec=1500, pages='S203 119, 126')
+SN0 = P('SN', 7, 'In the lines, before the march (the 3,000 were picked later, at Nepheris)', 'In Scipio\'s lines across the isthmus', (36.8500, LINES_LON), 'Not on record before the march: drawn at the south end of the lines, where Appian put the whole army (119).', prec=1500, pages='S203 119, 126')
+LA0 = P('LAE', 7, 'In the lines, before the march', 'In Scipio\'s lines across the isthmus', (36.8815, LINES_LON), 'Not on record before the march: drawn at the north end of the lines, where Appian put the whole army (119).', prec=1500, pages='S203 119, 126-127', cross=X_LAE)
 SN1 = P('SN', 8, 'By the lake to Nepheris; camped two stades from Diogenes; 3,000 picked men attack the breach in close bodies', PL_NEPH, ((36.6238, 10.3800), (36.6238, 10.3862)), N_NEPH, prec=5000,
   callout='At the beginning of winter Scipio goes against the field army at Nepheris. 3,000 picked men attack a breach while 1,000 break in behind.')
-LA1 = P('LAE', 8, 'By land to Nepheris, with Scipio\'s camp', PL_NEPH, (36.6262, 10.3770), N_NEPH + ' What Laelius did there is not said.', prec=5000)
+LA1 = P('LAE', 8, 'Sent by land to Nepheris', PL_NEPH, (36.6262, 10.3770), N_NEPH + ' What Laelius did there is not said: drawn beside Scipio\'s men.', prec=5000, cross=X_LAE)
 P('NA', 8, 'In ambush in the rear of the camp; over the palisade when the breach is attacked', PL_NEPH, (36.6172, 10.3840), N_NEPH + ' The rear is drawn on the side of the camp away from the Romans.', prec=5000)
 P('GUL', 8, 'Pressing Diogenes without pause; then pursuing with horse and elephants', PL_NEPH, (36.6205, 10.3935), N_NEPH + ' Drawn on the flank of the camp, on the way the fugitives would run.', prec=5000,
   callout='Gulussa\'s Numidian horse and elephants ride down the fugitives. The town falls after 22 more days.')
 P('DI', 8, 'In a camp with towers by Nepheris; drawn to the breach, broken from behind', PL_NEPH, ((36.6203, 10.3796), (36.6203, 10.3866)), N_NEPH, method='stated', csrc='named_place', prec=5000)
 # ---- phase 9: the Cothon
-P('GAR', 9, 'Turned toward the rectangular harbour, which Hasdrubal has set on fire in the night', 'By the rectangular harbour', (36.8414, 10.3232),
+P('GAR', 9, 'Turned toward the rectangular harbour, which Hasdrubal has set on fire in the night (the 30,000 is Appian\'s figure for 147)', 'By the rectangular harbour', (36.8414, 10.3232),
   'Drawn on the city side of the rectangular harbour, which is known on the ground. Appian says the Carthaginians were turned to that quarter (127); where they stood is drawn.', prec=400)
 P('AS', 9, 'Gathered for the assault on the Cothon', 'At the captured quay', north(east(QUAY[0], -40), 40),
-  'Appian says Laelius was still expecting Scipio to make the attack (127), and not where from. Goldsworthy (p. 351) has the assault use the captured quay as its base: drawn at the south end of the drawn quay (PWH-87).', prec=800)
+  'Appian does not say where Scipio\'s attack came from (127). Goldsworthy (p. 351) has the assault use the captured quay as its base: drawn at the south end of the drawn quay, by the old harbour mouth (PWH-87).', prec=800)
 LA2 = P('LAE', 9, 'Up onto the round part of the Cothon, unseen, while the defenders look the other way', 'On the wall of the round harbour', north(east(COTHON, 131), 131),
-  'Appian names the round part of the Cothon (127). The round harbour is known on the ground (the lagoon at Salammbo; Pleiades 836358555); on which side Laelius climbed is not said: drawn on the seaward side, toward the quay.', method='stated', csrc='named_place', prec=250, cconf='medium',
+  'Appian names the round part of the Cothon (127). The round harbour is known on the ground (the lagoon at Salammbo; Pleiades 836358555); on which side Laelius climbed is not said: drawn on the seaward side.', method='stated', csrc='named_place', prec=250, cconf='medium',
   callout='Hasdrubal fires the rectangular harbour, expecting the attack there. Laelius climbs into the round harbour instead.')
 P('HG', 9, 'On the wall round the Cothon: a feeble resistance, weak with hunger', 'On the wall of the round harbour', north(COTHON, 195), 'Drawn on the landward side of the drawn ring.', prec=300)
 # ---- phase 10: the forum and the temple of Apollo
@@ -324,6 +326,16 @@ P('DE', 13, 'In the temple of Eshmun on Byrsa, sixty steps up; they fire it and 
   'Appian names the temple of Aesculapius in the citadel (130). Byrsa is known on the ground (the hill of Saint-Louis; Pleiades 560130183); where on it the temple stood is drawn at the summit.', method='stated', csrc='named_place', prec=300, cconf='medium',
   callout='On the seventh day 50,000 come out of Byrsa. 900 deserters burn themselves in the temple; Hasdrubal gives himself up.')
 
+# ---- rows added after the Opus audit of 2 Dec 2026 (at the end, so that no row id above changes)
+P('ARMY', (4, 13), 'Holding the lines across the isthmus; its working parties and assault columns are drawn apart', 'In Scipio\'s lines across the isthmus', lines_row(36.8525, 36.8790),
+  'Appian puts the whole army inside the quadrangle when it is finished (119) and calls it Scipio\'s camp (120). He does not place the army again: he has the whole army at work on the mole (121) and a panic through "the whole camp" '
+  'during the fight for the quay (124), without saying which camp. That the main body lay in the lines to the end is inferred. The quadrangle is drawn across the isthmus about 190 m outside the drawn wall (PWH-89).', prec=1500)
+P('QF', (9, 13), 'Holding the brick wall on the quay', 'On Scipio\'s brick wall on the quay', (east(QUAY[0], -20), east(QUAY[-1], -20)),
+  'Appian puts the 4,000 on the wall at the end of the summer of 147 (125) and does not mention them again; Goldsworthy (p. 351) has the last assault use the captured quay as its base. That they stayed on the wall through the spring is inferred. '
+  'The wall is drawn along the drawn quay (PWH-87).', prec=700)
+P('FLEET', (1, 2), 'Off Carthage, having brought Scipio from Utica', PL_SEA, ((36.8420, 10.3430), (36.8600, 10.3500)),
+  'Appian brings the fleet to Carthage with Scipio (114) and does not say where it lay afterwards: drawn where the blockade is drawn from phase 3.', prec=3000, pages='S203 114')
+
 # ---- the ways the playback draws between rows (none is in a source)
 RT(1, 'SC', 'PW-CA02', SC_IN, [(36.8700, 10.2470), (36.8790, 10.2580), (36.8808, 10.2632)], 'land', 'S203', 'Appian 117: he advanced 20 stades in silence.',
    'Drawn from the drawn camp to the northern stretch of the drawn wall, about 3.6 km. That he marched 20 stades is Appian\'s; the way is not in a source.')
@@ -334,11 +346,11 @@ RT(4, 'SN', SN0, SN1, WEST + [(36.6300, 10.3780)], 'land', 'S203', 'Appian 126: 
    'Drawn round the west shore of the lake, past Tunes, and south-east to Nepheris. "By the lake" may mean along its shore or across it by boat (PWH-95); the way is not in a source.')
 RT(5, 'LAE', LA0, LA1, [(36.8600, 10.2350), (36.8200, 10.1600), (36.7650, 10.1500), (36.7100, 10.2200), (36.6600, 10.3300), (36.6320, 10.3740)], 'land', 'S203', 'Appian 126: sending Gaius Laelius by land.',
    'Drawn inland of Scipio\'s way, west of the lake. The way is not in a source.')
-RT(6, 'LAE', LA1, LA2, [(36.6600, 10.3450), (36.7150, 10.2900), (36.7600, 10.2800), (36.7750, 10.2798), (36.7905, 10.2815), (36.8070, 10.3000), (36.8200, 10.3108), (36.8300, 10.3196), (36.8362, 10.3238), (36.8400, 10.3272), (36.8440, 10.3290)], 'land',
+RT(6, 'LAE', LA1, LA2, [(36.6600, 10.3450), (36.7150, 10.2900), (36.7600, 10.2800), (36.7750, 10.2798), (36.7905, 10.2815), (36.8070, 10.3000), (36.8200, 10.3108), (36.8300, 10.3196), (36.8362, 10.3238), (36.8372, 10.3268), (36.8400, 10.3274), (36.8440, 10.3290)], 'land',
    'S203', 'Appian 127: Laelius mounted the round part of the Cothon.',
    'How Laelius came back from Nepheris and how he reached the harbour are not in a source. Drawn up the tongue of land between the lake and the sea, by which the Romans had reached the mole, and along the shore to the round harbour.')
 RT(7, 'CF', CF0, CF1, [(36.84570, 10.32640), (36.84545, 10.32800), (36.84505, 10.33050)], 'sea', 'S203', 'Appian 121: they opened the new entrance at dawn and passed out.', 'Along the drawn new channel (PWH-86).')
-RT(8, 'CF', CF2, CF3, [(36.8452, 10.3312), (36.84545, 10.32800), (36.84570, 10.32640)], 'sea', 'S203', 'Appian 123: night ended the battle and the Carthaginians withdrew to the city.', 'Back by the drawn new channel (PWH-86). By which way they got in is not said.')
+RT(8, 'CF', CF2, CF3, [(36.8415, 10.3302), (36.8452, 10.3312), (36.84545, 10.32800), (36.84570, 10.32640)], 'sea', 'S203', 'Appian 123: night ended the battle and the Carthaginians withdrew to the city.', 'North along the sea front from the drawn quay and back by the drawn new channel (PWH-86, PWH-87). Appian does not say by which way they got in; Goldsworthy (p. 350) supposes the new entrance had been cleared.')
 
 # rows that are rightly on the water though the body is not a ship (the builders on the mole), and ships that lie inside the harbour
 ON_WATER_OK = {p['pos_id'] for p in POS if p['unit_id'] == 'PW-CA-MOLE'}
@@ -356,11 +368,11 @@ PHASES = [
      'Appian 119-120. Appian gives the twenty days and no season: it falls between the spring and the summer of 147. Zonaras has only a palisade and walls. Where the lines ran is not known (PWH-89).', SRC),
     (4, 'The mole', 'Food still comes in by sea when the wind is strong. To close the harbour mouth Scipio builds a mole of heavy stones from the tongue of land toward the mouth, 24 feet wide at the top, the army working day and night. The Carthaginians, in secret, start to dig another way out and to build ships from old timber.',
      'Appian 120-121; Polybius 38.19.1. No source read gives the season in which the mole was begun, so the year alone is shown. The line of the mole is not known (PWH-85).', SRCP),
-    (5, 'The new channel and the new fleet', 'As the mole closes the mouth, the Carthaginians, women and children digging too, open a new entrance toward the open sea at dawn and bring out fifty triremes and many small craft. The Roman ships are unmanned and in disorder. The new fleet only shows itself and goes back in.',
+    (5, 'The new channel and the new fleet', 'As the mole nears the mouth, the Carthaginians, women and children digging too, open a new entrance toward the open sea at dawn and bring out fifty triremes and many small craft. The Roman ships are unmanned and in disorder. The new fleet only shows itself and goes back in.',
      'Appian 121-122; Goldsworthy pp. 349-350. The summer is Le Bohec\'s (p. 440) and fits Appian 125, where the summer ends with the quay. Where the channel was cut is not known (PWH-86).', SRC),
     (6, 'The battle off the harbour', 'Three days later the fleets fight until evening, and the small Carthaginian craft do the tall Roman ships much harm. Withdrawing, the small craft jam the new mouth. The triremes moor along a quay under the city wall with their bows outward. '
      'The Romans attack them and suffer whenever they turn away, until five ships of Side show how to strike and haul back on anchor ropes. Night ends it.',
-     'Appian 122-123. Le Bohec counts two battles (PWH-88). Where the quay was is argued (PWH-87).', SRC),
+     'Appian 122-123. Le Bohec counts two battles (PWH-88). Where the quay was is argued (PWH-87): it is drawn beside the old harbour mouth.', SRC),
     (7, 'The fight for the quay', 'At daylight Scipio batters the quay\'s parapet with rams. By night naked Carthaginians wade and swim to the engines and burn them, and panic runs through the Roman camp. The defenders rebuild with towers; Scipio builds new engines and mounds, burns the towers and takes the quay. '
      'On it he builds a brick wall as high as the city wall and mans it with 4,000. The summer ends.',
      'Appian 124-125, who ends the summer here; Goldsworthy (p. 351) has the brick wall finished at the beginning of autumn 147.', SRC),
@@ -416,7 +428,7 @@ PLAYBACK = dict(
             'In 147 BCE Rome sends Scipio Aemilianus. Press play: the siege is told in thirteen phases over a year, from his camp before the walls to the temple on Byrsa. '
             'Appian gives the order of events and the seasons, not days or hours; the plan of the city is a sketch, and every position is drawn and marked doubtful.',
     site='The plan of Carthage here is a WarMapper sketch, not a survey: no plan of the city in 146 BCE exists. The two harbours and the hill of Byrsa are known on the ground. Everything else is drawn from Appian\'s description: '
-         'the walls, the three streets, the quay, Scipio\'s lines, the mole and the new channel. The quay is drawn on the seafront, as the excavator of the harbours, Henry Hurst, reads it; a small cross marks the other reading, on the platform off the harbour mouth.',
+         'the walls, the three streets, the quay, Scipio\'s lines, the mole and the new channel. The quay is drawn beside the old harbour mouth, where Adrian Goldsworthy has the Romans attack it from the mole; a small cross marks the other reading, on the seafront further north (Henry Hurst, who dug the harbours).',
     numbers='The numbers are Appian\'s and are few: 4,000 into Megara, 30,000 soldiers fed in the city, fifty new triremes, 4,000 on the brick wall, 3,000 and 1,000 at Nepheris, 50,000 out of Byrsa and 900 deserters. '
             'His 70,000 dead at Nepheris are not trusted. No source gives the strength of Scipio\'s army during the siege.',
     map='The map is a WarMapper sketch on today\'s ground from elevation data. The coast is today\'s, changed in two places: the harbour front is carried about 55 m out, where the old shore lay, and the sandbar between the lake and the sea is narrowed to the half stade Appian gives. '
@@ -437,7 +449,7 @@ LABELS = [
     ('The isthmus', None, (36.8650, 10.2480), 1, 'area', 'recon', None, None),
     ('Forum (place not known)', None, (36.8477, 10.3222), 1, 'place', 'recon', 'yes', None),
     ('Temple of Eshmun (place on the hill not known)', None, (36.8534, 10.3250), 1, 'place', 'recon', 'yes', None),
-    ('The quay', None, (36.8480, 10.3322), 1, 'place', 'recon', 'yes', None),
+    ('The quay', None, (36.8383, 10.3293), 1, 'place', 'recon', 'yes', None),
     ('Tunes', 'Tunis', (36.79923, 10.17165), 0, 'town', 'both', None, 'PN-TUNES'),
     ('Nepheris', 'Henchir Bou Beker', NEPHERIS, 0, 'town', 'both', 'yes', 'PN-NEPHERIS'),
     ('Diogenes\'s camp (place not known)', None, (36.6193, 10.3880), 1, 'place', 'recon', 'yes', None),
@@ -517,8 +529,8 @@ HYP = [
        'Appian 95: the isthmus 25 stades wide; a triple wall toward the mainland. 119: Scipio\'s ditch, a stone\'s throw from the wall, was 25 stades from sea to sea. Reading a) puts the wall where today\'s isthmus has that width: 4.4 km on this drawing.',
        'No line on the ground was read. Today\'s lake and Sebkha shores are not those of 147 BCE. Goldsworthy\'s sketch does not follow today\'s shores (on today\'s ground the neck 2 km west of Byrsa is over 6 km wide), so it cannot be laid on this sheet without redrawing the lake; but it is a scholarly placing and it is some 3 km east of this one. '
        'If he is right, Megara and the Roman lines lie much nearer the city than drawn here.',
-       'a) One straight line where the isthmus is 25 stades wide, rated low.', 'Session 13\'s proposal: Appian\'s one measure, on today\'s ground. Kept, with Goldsworthy\'s placing recorded, because nothing better can be drawn without Lancel.', 'low',
-       'carthage-146: CAR-WALL-LAND, CAR-LINE-FRONT, CAR-LINE-REAR; ' + rows_of('GAR', 'MG', 'ARMY', 'HC', ph=(1, 3)), 'S203; S199', 'Read Lancel 1988 and 1995 (PWG-31). Morgan to say whether the wall should move toward Goldsworthy\'s placing.'),
+       'a) One straight line where the isthmus is 25 stades wide, rated low.', 'Morgan, 2 Dec 2026, shown Goldsworthy\'s placing after Session 14\'s audit: "keep as is". It was Session 13\'s proposal: Appian\'s one measure, on today\'s ground; nothing better can be drawn without Lancel.', 'low',
+       'carthage-146: CAR-WALL-LAND, CAR-LINE-FRONT, CAR-LINE-REAR; ' + rows_of('GAR', 'MG', 'ARMY', 'HC', ph=(1, 3)), 'S203; S199', 'Read Lancel 1988 and 1995 (PWG-31).', status='Decided', by='Morgan', history=HIST + ' Decided by Morgan the same day, after the audit: keep reading a).'),
     Hy('PWH-84', 'Where Scipio broke into Megara', 'a) The landward wall of Megara in the north-west of the peninsula, with the second column on the Sebkha side.',
        'b) A landing of 4,000 men toward Djebel Khaoui, to the north (Le Bohec, S201 p. 440).', None,
        'Appian 117: two attacks at once by night; he advanced 20 stades with ladders and crowbars, and sent a force round to the opposite side; a private tower outside the wall. Nothing about ships.', 'Appian gives no place. Zonaras was not checked on the page (PWG-30).',
@@ -530,11 +542,12 @@ HYP = [
     Hy('PWH-86', 'Where the Carthaginians cut the new channel', 'a) From the round harbour east to the open sea.', 'b) Due east (Le Bohec, S201 p. 440); connecting the military harbour with the sea (Goldsworthy, S199 p. 349): the same reading, no place on the ground.', None,
        'Appian 121: at another part of the harbour, toward the open sea, where the depth and the wind made a mole impossible.', 'No remains are identified.', 'a) An eastward cut from the round harbour, rated low.', 'Session 13\'s proposal; both modern books read agree with it.', 'low',
        'carthage-146: CAR-NEWCUT; ' + rows_of('CF', 'SB') + '; RPW-CA7; RPW-CA8', 'S199; S201; S203', None),
-    Hy('PWH-87', 'Where was the quay (Appian\'s choma)?', 'a) Falbe\'s quadrilateral, the platform off the Point of Salammbo (Gsell, as Yorke and Little report him, S231 p. 97; Le Bohec, S201 p. 441).',
+    Hy('PWH-87', 'Where was the quay (Appian\'s choma)?', 'a) By the old harbour mouth, where the mole came in: on or beside Falbe\'s quadrilateral, the platform off the Point of Salammbo (Gsell, as Yorke and Little report him, S231 p. 97; Le Bohec, S201 p. 441). Goldsworthy (S199 p. 351) has the quay attacked from the new mole and names no place.',
        'b) The seafront north of the quadrilateral (Hurst 2010, S232 pp. 62-63, who dug the harbours and finds only the quadrilateral\'s north mole possibly Punic).', None,
-       'Appian 123: a wide quay built against the city wall for unloading merchant ships. 124: the swimmers could not reach the engines by land, and the water was too shallow for ships. Polybius 38.19.1 (from Plutarch, set by the Loeb at the fall of the city): the sea between the wall Scipio had reached and the defenders was not deep, and Polybius advised blocking it so that the enemy could not cross and attack the mole.', 'Neither reading rests on a find dated to 147 BCE in what was read. Goldsworthy (S199 p. 351) has the Romans attack the quay from the newly built mole, which suits a quay by the old harbour mouth better than one on the seafront to the north; he names no place.',
-       'b) The seafront north of Falbe\'s quadrilateral.', 'Morgan, 2 Dec 2026 (Session 13, question 3). The quadrilateral is the dagger.', 'low',
-       'carthage-146: CAR-QUAY, CAR-BRICKWALL; ' + rows_of('FLEET', 'SIDE', 'CF', 'QD', 'QF', 'SW', 'AS', ph=(6, 7, 8, 9)), 'S196; S199; S201; S203; S231; S232', 'Morgan may want to look again at this choice in the light of Goldsworthy p. 351 and Polybius 38.19.1, read in Session 14.', alt=(PB_ID, 'site', 'Falbe\'s quadrilateral (Gsell, Le Bohec): 36.8395, 10.3290'), status='Decided', by='Morgan'),
+       'Appian 123: a wide quay built against the city wall for unloading merchant ships. 124: the swimmers could not reach the engines by land, and the water was too shallow for ships. Polybius 38.19.1 (from Plutarch, set by the Loeb at the fall of the city): the sea between the wall Scipio had reached and the defenders was not deep, and Polybius advised blocking it so that the enemy could not cross and attack the mole.', 'Neither reading rests on a find dated to 147 BCE in what was read. Hurst, who dug the harbours, finds only the quadrilateral\'s north mole possibly Punic (S232 pp. 62-63, as Session 13 read him; not read on the page, PWG-38). Goldsworthy names no place: that his quay is the shore by the old mouth follows from his mole and is this playback\'s inference.',
+       'a) By the old harbour mouth: the drawn sea front where the drawn mole comes in.', 'Morgan, 2 Dec 2026, after Session 14\'s audit: "adjust to Goldsworthy and note". Goldsworthy (S199 p. 351) has the Romans attack the quay from the newly built mole, the swimmers cross the harbour, and the last assault start from the captured quay against the rectangular harbour. Morgan\'s first choice the same morning (Session 13, question 3) was b), made before Goldsworthy was read; b) is now the dagger.', 'low',
+       'carthage-146: CAR-QUAY, CAR-BRICKWALL; ' + rows_of('FLEET', 'SIDE', 'CF', 'QD', 'QF', 'SW', 'AS', ph=(6, 7, 8, 9)), 'S196; S199; S201; S203; S231; S232', 'Read Hurst 2010 and Yorke and Little 1975 on the page (PWG-38); an open plan of Falbe\'s quadrilateral would let its outline be drawn.', alt=(PB_ID, 'site', 'The seafront north of Falbe\'s quadrilateral (Hurst): 36.8476, 10.3309'), status='Decided', by='Morgan',
+       history=HIST + ' Decided by Morgan for b) in Session 13; changed by Morgan to a) the same day, after Session 14\'s audit, and the quay, the brick wall and the rows on them moved.'),
     Hy('PWH-88', 'One sea battle in 147 or two?', 'a) One battle, three days after the fleet first showed itself, ending at the quay the same evening (Appian 122-123; Goldsworthy, S199 p. 350).',
        'b) The Carthaginians tried their luck at sea twice in summer 147 and lost both battles (Le Bohec, S201 p. 440).', 'c) One battle, lost (Livy, Periochae 51, as Session 13 read it).',
        'Appian tells a parade and then one battle.', 'Le Bohec may count the parade or the fight at the quay as a second.', 'a) One battle (Appian).', 'The one full account, and Goldsworthy follows it.', 'low', 'PWE-CA5; PWE-CA6', 'S199; S201; S203', None),

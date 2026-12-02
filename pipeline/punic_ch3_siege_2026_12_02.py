@@ -54,10 +54,10 @@ def playback_rows():
         ('rules.blend', 25, 'Minutes of a phase (each is an hour of the playback\'s own counting) over which a unit moves to its next place', 'As the sea battles of Chapter 1 (Session 6): on a phase clock a move should take a good part of the phase to be seen.'),
         ('scale_bar', 'km', 'The scale bar\'s unit', WHY + ': a siege over an isthmus 4 km wide and a march of 25 km; the tactical preset\'s yards suit a field of a mile or two.'),
         ('follow.min', PB['follow'], 'Smallest box the camera frames, metres', WHY + ': the fight in the streets is a few hundred metres across.'), ('follow.margin', 120, None, None),
-        ('follow.wait', json.dumps([{'from': T(4), 'tracks': ['PW-CA-ARMY']}, {'from': T(4), 'until': T(9), 'tracks': ['PW-CA-GAR']}, {'from': T(7), 'tracks': ['PW-CA-FLEET']},
+        ('follow.wait', json.dumps([{'from': T(4), 'tracks': ['PW-CA-ARMY']}, {'from': T(4), 'until': T(9), 'tracks': ['PW-CA-GAR']}, {'until': T(3), 'tracks': ['PW-CA-FLEET']}, {'from': T(7), 'tracks': ['PW-CA-FLEET']},
                                     {'until': T(8), 'tracks': ['PW-CA-SN', 'PW-CA-LAE']}]),
          'Bodies the camera leaves out of its frame for a stretch: `from` a moment on, `until` a moment, or between the two (times on the playback\'s own clock: phase n begins at hour n - 1)',
-         WHY + ': the army stands in its lines from phase 4, the garrison on the wall until phase 9 and the fleet off the harbours from phase 7; framing them would hold the camera 6 km wide while the fight is at the harbour. '
+         WHY + ': the army stands in its lines from phase 4, the garrison on the wall until phase 9 and the fleet off the sea front before phase 3 and from phase 7; framing them would hold the camera 6 km wide while the fight is at the harbour. '
                'Scipio\'s and Laelius\'s columns stand in the lines in phase 7 only so that they can be seen setting off for Nepheris.'),
         ('follow.hold_until', '%sT00:12' % D0, 'The camera stays on the whole ground until the armies have been seen on it, then eases in (the opening hold)', WHY + ': Guilford lesson, set with the positions.'),
         ('preset.field', json.dumps(field), 'A named view: [west, south, east, north]', None), ('preset.city', json.dumps([10.3080, 36.8300, 10.3420, 36.8580]), None, None), ('preset.sheet', json.dumps(SHEET), None, None),
@@ -184,7 +184,7 @@ def main():
     rm = sh['Read me']; rm.insert_rows(1, 3)
     rm.cell(1, 1, 'What changed on 2 December 2026: the Siege of Carthage (Punic Wars, Session 14)')
     rm.cell(2, 1, 'Punic Wars.xlsx: the Siege of Carthage, spring 147 to spring 146 BCE, playback "carthage-siege" on the phase clock in thirteen phases, each with its own date: %d bodies, %d position rows, %d routes, %d events, '
-                  'hypotheses PWH-79, PWH-84 to PWH-90, PWH-92 and PWH-95 to PWH-97 (PWH-87 decided by Morgan; PWH-12 updated) and gaps PWG-31 to PWG-39. Sources S230 to S232 (the archaeology of the harbours, as Session 13 read them). '
+                  'hypotheses PWH-79, PWH-84 to PWH-90, PWH-92 and PWH-95 to PWH-97 (PWH-79 and PWH-87 decided by Morgan; PWH-12 updated) and gaps PWG-31 to PWG-39. Sources S230 to S232 (the archaeology of the harbours, as Session 13 read them). '
                   'Three names in the index: Megara, the taenia and the lake. The plan of the city is a WarMapper sketch, every line low; every position is low. '
                   'Written by pipeline/punic_ch3_siege_2026_12_02.py and pipeline/recon/punic_ch3_carthage_2026_12_02.py.' % (len(UNITS), len(POS), len(R.ROUTES), len(EVENTS)))
     # ---- the war workbook

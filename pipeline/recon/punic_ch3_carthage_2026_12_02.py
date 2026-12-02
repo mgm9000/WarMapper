@@ -23,7 +23,7 @@ to draw anything. Falbe's plan of 1833 and the French army map of 1897 (both pub
             south on the Bay of Kram (Hurst and Stager p. 334).
   walls     the wall round the city, set back from the coast; the triple wall across the isthmus where the isthmus is about 25 stades wide; a
             ring round the hill-top of Byrsa; the wall round the round harbour. None of these lines is known on the ground (PWH-79).
-  city      the three streets from the forum to Byrsa (Appian 128), the quay on the seafront (PWH-87, Morgan's decision: Hurst's reading).
+  city      the three streets from the forum to Byrsa (Appian 128), the quay by the old harbour mouth (PWH-87, Morgan's decision of 2 Dec 2026 after the audit: Goldsworthy's reading).
   works     what was built during the siege, each with the phase it comes on in, so that the map follows the clock (SR-31 on a phase clock):
             Scipio's quadrangle of ditches across the isthmus with its wall and tower (119: phase 3), the mole in ten lengths (121: phases 4
             and 5), the Carthaginians' new channel (121: phase 5), the brick wall on the quay (125: phase 7).
@@ -69,14 +69,14 @@ STREETS = [[(10.32320, 36.84835), (10.32290, 36.84960), (10.32262, 36.85090)],
            [(10.32432, 36.84850), (10.32405, 36.84975), (10.32380, 36.85100)],
            [(10.32545, 36.84840), (10.32520, 36.84965), (10.32498, 36.85090)]]
 FORUM = (10.32432, 36.84815)
-QUAY_LATS = (36.84600, 36.84680, 36.84760, 36.84840, 36.84920)   # the seafront north of the new channel (PWH-87 b): the quay is set on the drawn shore at these latitudes
+QUAY_LATS = (36.83680, 36.83750, 36.83820, 36.83890, 36.83960)   # the sea front beside the old harbour mouth, where the mole comes in (PWH-87 a): the quay is set on the drawn shore at these latitudes
 MOLE_FROM, MOLE_TO = (10.32135, 36.83300), (10.32565, 36.83615)   # from the taenia to the harbour mouth
 
 NOT_DRAWN = [
     ('Falbe\'s plan of 1833 and the French army map of 1897', 'Both are public domain and Morgan approved both (2 Dec 2026). Fitting a map to the ground is a task the project keeps for an Opus session; nothing is traced from either here.'),
     ('The gates, the towers and the three lines of the triple wall', 'Appian gives their size (95) and no place. The wall is one line.'),
     ('A wall between Megara and the inner city', 'Appian says Megara lay next to the city wall (117) and gives no line. Megara is a name on the map, not an outline.'),
-    ('Falbe\'s quadrilateral', 'The platform off the Point of Salammbo (about 150 by 500 m: Yorke and Little p. 85). Hurst finds only its north mole possibly Punic (2010 pp. 62-63), so it is not drawn as part of the city of 146; a dagger marks it as the other reading of the quay (PWH-87).'),
+    ('Falbe\'s quadrilateral', 'The platform off the Point of Salammbo (about 150 by 500 m: Yorke and Little p. 85). Hurst finds only its north mole possibly Punic (2010 pp. 62-63), and no open plan of it was to hand, so its outline is not drawn. The quay is drawn on the shore beside where it lies (PWH-87).'),
     ('Streets, houses, temples, cisterns and cemeteries', 'Only the three streets Appian names are drawn, as three lines up the slope; the excavated quarter on Byrsa\'s south slope was not traced.'),
     ('The Roman camps of 149 and the camp of Hasdrubal and Bithya outside the wall in 147', 'Appian gives distances and no places (97, 114). The camp of 147 is a body of troops in the playback, not a line on the map.'),
     ('Where the lake met the sea', 'Hurst (2010 pp. 52-53) thinks its natural opening lay some way from the city, perhaps toward Rades. The bar is drawn unbroken inside the sheet (PWG-34).'),
@@ -242,9 +242,10 @@ def build(preview=False):
     QUAY = []
     for la in QUAY_LATS:
         g = LineString([(10.30, la), (10.36, la)]).intersection(land); QUAY.append((max(l.bounds[2] for l in lines_of(g)) - m2lon(14), la))
-    FE.append(feat('CAR-QUAY', 'city', 'breakwater', 'The quay (choma) against the city wall, on the seafront', {'type': 'LineString', 'coordinates': r6(QUAY)}, S_HURST, 'interpolated', 'low', 500,
-                   'Appian 123: a wide quay built against the city wall for unloading merchant ships, with a small parapet added in this war. Where it was is argued (PWH-87): Morgan chose, on 2 Dec 2026, the seafront north of Falbe\'s quadrilateral '
-                   '(Hurst 2010, S232, pp. 62-63, as Session 13 read him); the quadrilateral itself (Gsell; Le Bohec, S201, p. 441) is the dagger. Drawn as a stretch of the sea front east of the round harbour; its length and exact place are not known.'))
+    FE.append(feat('CAR-QUAY', 'city', 'breakwater', 'The quay (choma) against the city wall, by the old harbour mouth', {'type': 'LineString', 'coordinates': r6(QUAY)}, 'S199', 'interpolated', 'low', 500,
+                   'Appian 123: a wide quay built against the city wall for unloading merchant ships, with a small parapet added in this war. Where it was is argued (PWH-87). Goldsworthy (S199, p. 351) has the Romans attack it from the new mole, and Le Bohec (S201, p. 441) puts the Roman foothold on Falbe\'s quadrilateral at the entry to the ports: '
+                   'Morgan chose this reading on 2 Dec 2026, after the audit. The seafront further north (Hurst 2010, S232, pp. 62-63, as Session 13 read him), his first choice, is the dagger. '
+                   'Drawn as the stretch of the drawn sea front east of the old harbour mouth, about 160 m from the end of the drawn mole; its length and exact place are not known.'))
     # ---- the works of the siege: each comes on in its phase
     works = []
     def clipped(lon):
@@ -333,7 +334,7 @@ def layers():
          'From Appian\'s description (95, 96, 113, 120, 127, 130): what walls there were. No line is known on the ground: the sea wall is drawn about 110 m inside today\'s shore, the triple wall as one straight line where the isthmus is about 25 stades wide, '
          'the others as rings.'),
         ('city', 4, 'The three streets and the quay (illustrative)', 'road', S_APP, AP[0], AP[1], 'interpolated', 'low',
-         'Appian 123, 127 and 128. Three lines from just north of the round harbour to the wall of Byrsa; the quay on the seafront east of the round harbour (PWH-87, Morgan\'s choice of 2 Dec 2026).'),
+         'Appian 123, 127 and 128. Three lines from just north of the round harbour to the wall of Byrsa; the quay on the sea front beside the old harbour mouth (PWH-87, Morgan\'s choice of 2 Dec 2026).'),
         ('works', 5, 'The works of the siege: Scipio\'s lines, the mole, the new channel, the brick wall', 'entrenchment', S_APP, AP[0], AP[1], 'interpolated', 'low',
          'Appian 119, 121 and 125. Each comes on in the phase of the playback in which Appian has it made, the mole in ten lengths. What was built is Appian\'s; where it ran is drawn.'),
     ]

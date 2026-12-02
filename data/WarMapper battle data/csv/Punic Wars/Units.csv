@@ -130,7 +130,7 @@ PW-CA-RD,The force sent round against the other side of Megara,Second column,PUN
 PW-CA-FLEET,The Roman fleet off Carthage,Roman fleet,PUN-ROM,Rome,Naval,Fleet,,,S203; S199; S201,yes,"Serranus had come out with Scipio to take the fleet from Mancinus (Appian 114); Appian does not name him again. The fleet of 149 was 50 quinqueremes and 100 hemioliae, with open boats and transports (75); its strength in 147 is not given."
 PW-CA-SIDE,"Five ships of Side, allies of Rome",Ships of Side (5),PUN-ROM,Rome,Naval,Squadron,,,S203; S199; S201,yes,"Side, in Pamphylia. Their trick was copied by the whole fleet."
 PW-CA-MOLE,The working parties on the mole,Mole builders,PUN-ROM,Rome,Infantry,Detachment,,,S203; S196; S199; S201,yes,Appian has the whole army at the work by day and night; drawn as one body at the head of the work.
-PW-CA-QF,The Roman force on the quay,"On the quay (4,000)",PUN-ROM,Rome,Infantry,Brigade,,,S203; S199; S201,yes,"In phase 7 the men and engines attacking the quay; from the end of that phase the 4,000 Scipio put on his brick wall there."
+PW-CA-QF,The Roman force on the quay,On the quay,PUN-ROM,Rome,Infantry,Brigade,,,S203; S196; S199; S201,yes,"In phase 7 the men and engines attacking the quay, whose number is not given; from the end of that phase the 4,000 Scipio put on his brick wall there."
 PW-CA-LAE,The force under Gaius Laelius,Laelius,PUN-ROM,Rome,Infantry,Brigade,,,S203; S199; S201,yes,Scipio's legate. Appian names him twice: sent by land to Nepheris (126) and first into the round harbour (127).
 PW-CA-SN,The picked men Scipio led at Nepheris,"Scipio (3,000)",PUN-ROM,Rome,Infantry,Regiment,,,S203; S199; S201,yes,"The 3,000 who attacked the breach. Scipio himself went to and fro between Carthage and Nepheris through the winter."
 PW-CA-NA,The thousand in ambush at Nepheris,"Ambush (1,000)",PUN-ROM,Rome,Infantry,Battalion,,,S203; S199; S201,yes,
@@ -144,8 +144,8 @@ PW-CA-MG,The guards on the wall of Megara,Megara's guards,PUN-CAR,Carthage,Infan
 PW-CA-BI,Bithya's supply ships,Supply ships,PUN-CAR,Carthage,Naval,Squadron,,,S203; S196; S199; S201,yes,"Bithya himself was outside the city gathering food. Merchantmen under sail, with an occasional trader: drawn as one body."
 PW-CA-CF,The new Carthaginian fleet,New fleet (50 triremes),PUN-CAR,Carthage,Naval,Fleet,,,S203; S199; S201,yes,Built in secret from old timber while the mole advanced. Appian says triremes and quinqueremes were built and that fifty triremes came out.
 PW-CA-SB,The small craft of the new fleet,Small craft,PUN-CAR,Carthage,Naval,Squadron,,,S203; S199; S201,yes,
-PW-CA-QD,The defenders of the quay,Quay defenders,PUN-CAR,Carthage,Infantry,Detachment,,,S203; S199; S201,yes,
-PW-CA-SW,The men of the night sally against the engines,Night swimmers,PUN-CAR,Carthage,Infantry,Detachment,,,S203; S199; S201,yes,"Naked, carrying unlit torches."
+PW-CA-QD,The defenders of the quay,Quay defenders,PUN-CAR,Carthage,Infantry,Detachment,,,S203; S196; S199; S201,yes,
+PW-CA-SW,The men of the night sally against the engines,Night swimmers,PUN-CAR,Carthage,Infantry,Detachment,,,S203; S196; S199; S201,yes,"Naked, carrying unlit torches."
 PW-CA-DI,Diogenes's army in the camp by Nepheris,Diogenes,PUN-CAR,Carthage,Infantry,Corps,,,S203; S199; S201,yes,"The Carthaginian field army, which had fed the city and kept Africa loyal. Diogenes had succeeded Hasdrubal in command of it."
 PW-CA-HG,The guards of the Cothon,Harbour guards,PUN-CAR,Carthage,Infantry,Detachment,,,S203; S199; S201,yes,
 PW-CA-ST,The defenders of the three streets,Street defenders,PUN-CAR,Carthage,Infantry,Division,,,S203; S199; S201,yes,"Soldiers and townspeople together, fighting from the houses."
