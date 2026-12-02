@@ -2,7 +2,7 @@
  "format": "warmapper-course/2",
  "id": "punic-wars",
  "code": "The Punic Wars",
- "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapters 2 and 3 are not built yet. Edit this file, then run python3 tools/build.py courses.",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles were built on 1 Dec 2026 (Sessions 10 to 12); its campaigns and Chapter 3 are not built yet. Edit this file, then run python3 tools/build.py courses.",
  "page": {
   "title": "The Punic Wars, 264 to 146 BCE",
   "lead": "The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.",
@@ -105,7 +105,7 @@
      "id": "pw2-hannibal-march",
      "kind": "campaign",
      "title": "Hannibal's march: Spain, the Alps, the Po",
-     "dates": "219 to December 218 BCE",
+     "dates": "221 to December 218 BCE",
      "amh": "Polybius, Histories, Book 3; Livy, Book 21",
      "playback": null,
      "parent": null
@@ -116,7 +116,7 @@
      "title": "Battle of the Trebia",
      "dates": "December 218 BCE",
      "amh": "Polybius, Histories, Book 3; Livy, Book 21",
-     "playback": null,
+     "playback": "trebia",
      "parent": null
     },
     {
@@ -132,17 +132,26 @@
      "id": "cannae",
      "kind": "battle",
      "title": "Battle of Cannae",
-     "dates": "2 August 216 BCE",
+     "dates": "2 August 216 BCE (Roman calendar)",
      "amh": "Polybius, Histories, Book 3; Livy, Book 22",
-     "playback": null,
+     "playback": "cannae",
      "parent": null
     },
     {
      "id": "pw2-the-long-war",
      "kind": "orientation",
-     "title": "The long war, 216 to 207 BCE",
-     "dates": "216 to 207 BCE",
-     "amh": "Livy, Books 23 to 27",
+     "title": "The long war, 216 to 211 BCE",
+     "dates": "216 to 211 BCE",
+     "amh": "Polybius, Histories, Books 7 to 9; Livy, Books 23 to 26",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "pw2-spain-and-italy",
+     "kind": "orientation",
+     "title": "Spain and Italy, 211 to 207 BCE",
+     "dates": "211 to 207 BCE",
+     "amh": "Polybius, Histories, Book 10; Livy, Books 26 and 27",
      "playback": null,
      "parent": null
     },
@@ -150,17 +159,17 @@
      "id": "metaurus",
      "kind": "battle",
      "title": "Battle of the Metaurus",
-     "dates": "June 207 BCE",
-     "amh": "Livy, Book 27",
-     "playback": null,
+     "dates": "22 June 207 BCE (Roman calendar)",
+     "amh": "Polybius, Histories, Book 11; Livy, Book 27",
+     "playback": "metaurus",
      "parent": null
     },
     {
      "id": "pw2-africa",
      "kind": "campaign",
-     "title": "Scipio in Africa, 207 to 202 BCE",
-     "dates": "207 to 202 BCE",
-     "amh": "Livy, Books 28 to 30",
+     "title": "Spain and Africa, 206 to 202 BCE",
+     "dates": "206 to 202 BCE",
+     "amh": "Polybius, Histories, Books 11, 14 and 15; Livy, Books 28 to 30",
      "playback": null,
      "parent": null
     },
@@ -168,9 +177,9 @@
      "id": "zama",
      "kind": "battle",
      "title": "Battle of Zama",
-     "dates": "autumn 202 BCE",
+     "dates": "202 BCE",
      "amh": "Polybius, Histories, Book 15; Livy, Book 30",
-     "playback": null,
+     "playback": "zama",
      "parent": null
     },
     {
@@ -211,13 +220,14 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Not built yet.",
+     "about": "Nine sections, read in order: Hannibal's march, four land battles and the campaigns between them. The four battles are built; the five campaigns are not built yet.",
      "order": [
       "pw2-hannibal-march",
       "trebia",
       "pw2-italy-217-216",
       "cannae",
       "pw2-the-long-war",
+      "pw2-spain-and-italy",
       "metaurus",
       "pw2-africa",
       "zama"
