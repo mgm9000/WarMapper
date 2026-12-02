@@ -73,7 +73,7 @@ boxes of the same form that the playback can jump to.
                             "commander": "Col. William Gamble", "strength": "About 1,600 strong"}]}]
 ```
 
-- `branch` is `infantry`, `cavalry`, `artillery` or `naval`. A naval unit (transports, gunboats) is drawn as a ship, without a frame or Since 27 Nov 2026 also `dragoons` (Morgan, for mounted riflemen who fought on foot, the Overmountain Men): the infantry cross with a small horseshoe inside the frame, and the word "Dragoons" in its name or label. Since 1 Dec 2026 also `elephants` (the land battles of the Second Punic War): war elephants, drawn as an elephant in the side's colour with no frame and no echelon mark, as a ship is (the first mark, an arch inside the usual frame, could not be found on the map: Morgan, 1 Dec 2026).
+- `branch` is `infantry`, `cavalry`, `artillery` or `naval`. A naval unit (transports, gunboats) is drawn as a ship, without a frame or Since 27 Nov 2026 also `dragoons` (Morgan, for mounted riflemen who fought on foot, the Overmountain Men): the infantry cross with a small horseshoe inside the frame, and the word "Dragoons" in its name or label. Since 1 Dec 2026 also `elephants` (the land battles of the Second Punic War): war elephants. In a playback that sets `symbols.elephants` (the Punic Wars) they are drawn as an elephant in the side's colour with no frame and no echelon mark, as a ship is; elsewhere as the usual frame with no mark inside (the first mark, an arch inside the usual frame, could not be found on the map: Morgan, 1 Dec 2026).
   an echelon mark; its `echelon` is still required and means nothing.
 - `echelon` is one of `army`, `corps`, `division`, `brigade`, `regiment`, `battalion`, `squadrons`, `battery`,
   `company`, `section`, `detachment`, `headquarters`.
@@ -505,7 +505,7 @@ Everything below is optional; a file without it reads as before, and the format 
   floor, with `number` the depth in metres. Drawn thin and dashed in the water's ink. Always today's floor, never a sounding of the time.
 - **`time.calendar.precision`** and **`season`** (30 Nov 2026, Session 6; Playbacks `date_precision`, `season`; optional): how closely the playback's own
   date is known (`day`, `month`, `season`, `year`). The phase block and the clock's tooltip print the date that closely and no closer.
-- **`playback.symbols.elephants`** (1 Dec 2026; optional): `left` turns the elephants to face left on this battle's map; without it they face right. Set where the enemy is drawn to the west (Zama).
+- **`playback.symbols.elephants`** (1 Dec 2026; optional): `right` or `left`. Where it is set, a unit of branch `elephants` is drawn as an elephant facing that way (toward the enemy as the battle is drawn: `left` at Zama). Where it is not set, such a unit is the usual frame with no mark inside. The shape is for the Punic Wars only (Morgan, 1 Dec 2026: "Just for punic wars"), so each Punic Wars playback with elephants sets it and no preset does.
 - **`playback.symbols.ship`** (30 Nov 2026, Session 6; optional): `galley` draws a naval unit as a low oared hull with a ram; without it the steamer
   of the Philippine War is drawn.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea

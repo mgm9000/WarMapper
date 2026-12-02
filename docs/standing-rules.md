@@ -1037,6 +1037,15 @@ New here, each gated so that no earlier battle changes (all are byte-identical):
   Morgan, 1 Dec 2026, "Where are the elephants?"). `symbols.elephants` = `left` turns them to face west (Zama). At Zama they are three groups.
 - The Opus audit of 1 Dec 2026 (`claude/punic-wars-session10-11-audit.md`): its clear findings are made by
   `pipeline/punic_ch2_audit_fixes_2026_12_01.py`; no rating was raised.
+- **The elephant shape is for the Punic Wars only** (Morgan, 1 Dec 2026: "Just for punic wars", asked "all maps or just this one?").
+  It is the setting `symbols.elephants` (`right` or `left`) on each Punic Wars playback that has elephants. A later Punic Wars battle
+  with elephants must set it; a battle of another war gets the plain frame until Morgan says otherwise.
+- **Morgan's decisions on the audit's open questions** (1 Dec 2026; `pipeline/punic_ch2_morgan_decisions_2026_12_01.py`):
+  - The Trebia: "West bank, but make a note" (PWH-06). The note is on the row and in the page's notes.
+  - Cannae: "The end of the Roman left should rest on the base of the hill" (PWH-75). The foot of the hill is taken from the elevation
+    tiles; the Roman right stays on today's river; the drawing is four fifths the first one's size and faces south-west by south.
+  - The Metaurus: "Stay with Polybius" (PWH-69). The elephants stand before the Spaniards on the right, where Nero strikes.
+  - Zama: "Keep the second line back" (PWH-74). "Use Appian's numbers and make a note" (PWH-73).
 - `bases[].region_fade`: the regional map's rivers fade out as a field's own sheet fades in, so one river is not drawn twice.
 - The loader refuses a row that lies across the river from the adopted bank (`pipeline/punic_ch2_battles_2026_12_01.py --check`), as the
   sea battles' loader refused a row on land.
