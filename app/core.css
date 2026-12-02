@@ -391,6 +391,10 @@ details.umd>summary{font-size:13.5px;font-weight:600;color:var(--fg)}
 :root{--m-purple:#6b2c8f;--m-purple-fill:#f1e6f7;--ui-purple:#7b3aa3}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ui-purple:#c9a0e6; } }
 :root[data-theme="dark"]{ --ui-purple:#c9a0e6; }
+/* a black unit frame (2 Dec 2026, the Punic Wars): forces of a people acting for itself, the third side's black triangle */
+:root{--m-black-fill:#ebe9e4;--ui-black:#2b2724}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --ui-black:#d8d4cc; } }
+:root[data-theme="dark"]{ --ui-black:#d8d4cc; }
 .odag{font-size:13px;font-weight:700;fill:var(--u-ink);stroke:var(--u-halo);stroke-width:3px}
 .opl{font-size:11px;font-weight:600;fill:var(--u-ink);stroke:var(--u-halo);stroke-width:3.5px}
 .orkey{pointer-events:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18);font-size:11.5px;color:var(--fg);max-width:240px}
