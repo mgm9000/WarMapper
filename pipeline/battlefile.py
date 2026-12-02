@@ -139,6 +139,14 @@ def validate(b, folder=None):
     if bad: return bad
     if b['format'] != FORMAT: bad.append('format is %r, expected %r' % (b['format'], FORMAT))
     T = b['time']; need(T, ['unit', 'zero', 'start', 'end', 'calendar'], 'time')
+    for i, ph in enumerate(T.get('phases') or []):   # a phase with a date of its own (2 Dec 2026): the span the sources give, and how closely
+        d = ph.get('date')
+        if d is None: continue
+        w = 'time.phases.%d.date' % (i + 1)
+        time_ok(d.get('first'), w + '.first'); time_ok(d.get('last'), w + '.last')
+        if d.get('precision') not in ('day', 'month', 'season', 'year'): bad.append(w + ': precision must be day, month, season or year')
+        if d.get('precision') == 'season' and d.get('season') not in ('spring', 'summer', 'autumn', 'winter'): bad.append(w + ': a season needs its name')
+        if isinstance(d.get('first'), str) and isinstance(d.get('last'), str) and d['first'] > d['last']: bad.append(w + ': last is before first')
     if T.get('unit') not in ('minute', 'day'): bad.append('time.unit must be "minute" or "day"')
     for k in ('zero', 'start', 'end'): time_ok(T.get(k), 'time.' + k)
     if T.get('start', '') > T.get('end', ''): bad.append('time.start is after time.end')
@@ -393,6 +401,12 @@ def validate(b, folder=None):
             if f.get('confidence') not in LEVELS: bad.append(x + ': unknown confidence %r' % f.get('confidence'))
             if f.get('source') not in sources: bad.append(x + ': source %r is not in sources' % f.get('source'))
             for k in ('from', 'to'): time_ok(f.get(k), x + '.' + k)
+            if f.get('show') is not None:   # a work that comes on in a phase (2 Dec 2026, the siege of Carthage): only on a phase clock, and it must begin before it ends
+                if not (b['time'].get('phases')): bad.append(x + ': show is for a playback on the phase clock (time.phases)')
+                if not (isinstance(f['show'], list) and len(f['show']) == 2): bad.append(x + ': show must be [from, to]')
+                else:
+                    for k, v in zip(('from', 'to'), f['show']): time_ok(v, x + '.show.' + k)
+                    if all(isinstance(v, str) for v in f['show']) and not f['show'][0] < f['show'][1]: bad.append(x + ': show ends before it begins')
             if f.get('kind') == 'ink':           # a period map's own ink as a picture (22 Nov 2026): the area is the picture's four corners, from the top-left clockwise
                 if f.get('shape') != 'area' or not f.get('file'): bad.append(x + ': an ink picture needs shape "area" (its four corners) and a file')
                 elif isinstance(f.get('at'), list) and f['at'] and isinstance(f['at'][0], str) and f['at'][0].count(';') not in (3, 4): bad.append(x + ': the area of an ink picture is its four corners')

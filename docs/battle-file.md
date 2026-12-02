@@ -521,6 +521,26 @@ Everything below is optional; a file without it reads as before, and the format 
   `voyage_px_second` (the pace on the screen at the playback's own view as the camera frames it, in place of the km values; every orientation since 30 Nov 2026), `checks.sea_land` (the check also fails a
   land route that crosses open sea), `names.default`, `names.lead`.
 
+- **A phase with a date of its own** (2 Dec 2026, Session 14: the siege of Carthage, whose thirteen phases run from spring 147 to spring 146 BCE).
+  `time.phases[].date`: `{first, last, precision, season}`, the span the sources give for that phase and how closely (`day`, `month`, `season`,
+  `year`). The pane's phase block and the clock's tooltip then print that phase's date ("summer 147 BCE") in place of the playback's one date; a
+  season or year that runs over the turn of the year prints both ("winter 147/146 BCE"). The dates are a record, not a clock: the playback still
+  counts an hour a phase from `time.zero`. Workbook: Phases `start`, `end`, `date_precision`, `season` (the last two are new columns, on
+  `Punic Wars.xlsx` only). A phase without them shows the playback's date, as before.
+- **A work that comes on in its phase** (2 Dec 2026, Session 14; SR-31 on a phase clock). A reconstruction feature may carry `show`: `[from, to]`
+  on the playback's own clock, and `phase`, the id of the phase it comes on in. The page draws it only between those moments, so siege lines, a
+  mole in lengths and a new channel come onto the map as the phases play; its `from` and `to` stay the record (the span the sources give). In
+  the GeoJSON the feature has `phase_from` (a phase id), optionally `phase_to` (else to the end) and `phase_share` (0 to 1: how far through the
+  phase it comes on); the exporter turns them into `show`. Only on a phase clock (`time.phases`): the check refuses it elsewhere. Features
+  without `show` in such a playback (the regional map's dated roads and harbours) are drawn if their dates cover the playback's date, as before.
+  A tap on such a feature says "From phase n: title (date)" in place of a span of days.
+- **`playback.follow.wait[].from`** (2 Dec 2026, Session 14): an entry of `follow.wait` may give `from`, a time from which its tracks are left out
+  of the Follow frame, as well as or instead of `until`; with both, between the two (the siege of Carthage: the army stands in its lines for a
+  year while the fight is at the harbour). An entry with `until` alone reads as before.
+- **A wall written in two-point pieces.** The page fills the inside of any `wall` feature as a town (Manila's Intramuros), and MapLibre fills an
+  open line as if it were closed. Where the inside of a wall is not known to be built over (Carthage: Megara was gardens), write the wall as a
+  `MultiLineString` of two-point pieces: it is drawn as the same line, and nothing is filled.
+
 ## What is not in the file
 
 Code. The page (`app/page.html`) and the player are the same for every battle; `tools/build.py` writes the

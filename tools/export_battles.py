@@ -272,7 +272,7 @@ def in_order(o):
     return o
 
 
-def reconstructions(name, W, shared=()):
+def reconstructions(name, W, shared=(), phases=()):
     """Reconstructed base maps of a playback (Reconstructions and Recon layers sheets, and the GeoJSON each names): maps WarMapper draws
     itself from traced lines. Every feature keeps its own source, method, confidence and dates; a layer row gives the layer its title and
     the link to the original map. `shared` (since 27 Nov 2026): ids of reconstructions another playback of the war owns that this one's
@@ -299,6 +299,12 @@ def reconstructions(name, W, shared=()):
                           'name': p.get('name'), 'desc': p.get('desc'), 'class': p.get('class'), 'width_m': p.get('width_m'), 'min_px': p.get('min_px'), 'number': p.get('number'), 'side': p.get('side'), 'part': p.get('part'), 'file': p.get('file'), 'from_zoom': p.get('from_zoom'), 'files': p.get('files'), 'under': p.get('under'),
                           'from': bf.iso(bf.shift(p.get('from'))), 'to': bf.iso(bf.shift(p.get('to'))), 'side_colour': p.get('side_colour'), 'approximate': p.get('approximate'), 'source': p.get('source_id'), 'method': p.get('method'), 'confidence': p.get('confidence'),
                           'precision_m': p.get('precision_m'), 'basis': p.get('basis'), 'review': p.get('review')})
+            if p.get('phase_from'):   # a work that comes on in a phase of a phase-clock playback (2 Dec 2026, the siege of Carthage; SR-31 on a phase clock): `show` is when the page draws it, on the playback's own clock
+                at = {x['id']: x for x in phases}
+                assert p['phase_from'] in at and (p.get('phase_to') or p['phase_from']) in at, 'Reconstruction %s, feature %s: phase %r or %r is not a phase of playback %s' % (rid, p['id'], p['phase_from'], p.get('phase_to'), name)
+                a = bf.stamp(at[p['phase_from']]['from']) + dt.timedelta(minutes=round(60 * float(p.get('phase_share') or 0)))
+                feats[-1]['show'] = [a.isoformat()[:16], at[p['phase_to']]['to'] if p.get('phase_to') else phases[-1]['to']]
+                feats[-1]['phase'] = p['phase_from']
         for l in layers: l['features'] = sum(1 for f in feats if f['layer'] == l['id'])
         out.append({'id': rid, 'title': r['title'], 'label': text(r.get('label')), 'about': text(r.get('about')), 'note': text(r.get('notes')), 'credit': text(r.get('credit')), 'style': text(r.get('style')),
                     'made': when(r.get('made')), 'review': text(r.get('review_status')), 'file': r['file'], 'sheet': G.get('sheet'), 'layers': layers, 'features': feats})
@@ -467,6 +473,8 @@ def export(pb, W):
         for i, r in enumerate(rows):
             phases.append({'n': i + 1, 'id': r['phase_id'], 'title': r['label'], 'text': text(r.get('text')), 'basis': text(r.get('basis')), 'sources': bf.ids(r.get('source_ids')),
                            'from': nominal(i), 'to': nominal(i + 1)})
+            if not blank(r.get('start')):   # a phase with a date of its own (2 Dec 2026, the siege of Carthage: phases a year apart): the span the sources give and how closely (Phases start, end, date_precision, season)
+                phases[-1]['date'] = {'first': when(r['start']), 'last': when(r.get('end')) or when(r['start']), 'precision': text(r.get('date_precision')), 'season': text(r.get('season'))}
         at = {x['id']: x for x in phases}
         P = {k: dict(v) for k, v in P.items()}
         for p in P.values():
@@ -629,7 +637,7 @@ def export(pb, W):
     if pl: battle['places'] = pl
     lk = links(pb, W)
     if lk: battle['links'] = lk
-    rc = reconstructions(name, W, shared_rc)
+    rc = reconstructions(name, W, shared_rc, phases)
     if rc: battle['reconstructions'] = rc
     nm = place_names(battle, W, S)
     if nm: battle['names'] = nm

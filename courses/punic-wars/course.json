@@ -2,7 +2,7 @@
  "format": "warmapper-course/2",
  "id": "punic-wars",
  "code": "The Punic Wars",
- "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles were built on 1 Dec 2026 (Sessions 10 to 12); its campaigns and Chapter 3 are not built yet. Edit this file, then run python3 tools/build.py courses.",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles were built on 1 Dec 2026 (Sessions 10 to 12); its other campaigns are not built yet. Of Chapter 3 the Siege of Carthage was built on 2 Dec 2026 (Session 14). Edit this file, then run python3 tools/build.py courses.",
  "page": {
   "title": "The Punic Wars, 264 to 146 BCE",
   "lead": "The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.",
@@ -187,7 +187,7 @@
      "kind": "campaign",
      "title": "The Third Punic War: war declared, 149 to 147 BCE",
      "dates": "149 to 147 BCE",
-     "amh": "Appian, Libyca, sections 74 to 126",
+     "amh": "Appian, Libyca, sections 74 to 116",
      "playback": null,
      "parent": null
     },
@@ -196,8 +196,8 @@
      "kind": "siege",
      "title": "The Siege of Carthage",
      "dates": "147 to 146 BCE",
-     "amh": "Appian, Libyca, sections 127 to 135",
-     "playback": null,
+     "amh": "Appian, Libyca, sections 117 to 131",
+     "playback": "carthage-siege",
      "parent": null
     }
    ],
@@ -236,7 +236,7 @@
     {
      "id": "punic-3",
      "title": "Chapter 3: the Third Punic War, 149 to 146 BCE",
-     "about": "Not built yet.",
+     "about": "Two sections, read in order. The Siege of Carthage is built (Session 14, 2 Dec 2026); the campaign before it, and the summaries and Next buttons that join the two, are not built yet.",
      "order": [
       "pw3-war-declared",
       "carthage-siege"
