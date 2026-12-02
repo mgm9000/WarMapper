@@ -622,6 +622,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **1 Dec 2026, Session 7:** an orientation or campaign dated only by years (`time.calendar.precision` `year`: Chapter 1's 1a, 1c, 1e, 1f)
   shows the year alone on its clock, in its legs' spans, in its force bubbles and in who held what, and a link to a section before 1 CE gives
   its years only ("250 to 241 BCE"). The order of events inside a year is the playback's, never printed as a day.
+- **2 Dec 2026, Session 12:** a campaign dated by months (`time.calendar.precision` `month`: Chapter 2's 2a, Hannibal's march) shows the month
+  alone on its clock ("Oct 218 BCE"), in its legs' spans and in its force bubbles and who held what; each event keeps its own precision in the pane
+  (a year, a season, a month). The order inside a month follows Lazenby's diary of the march, never printed as a day.
 
 ## SR-45 The phase clock
 
@@ -1052,3 +1055,11 @@ New here, each gated so that no earlier battle changes (all are byte-identical):
 - Zama's sheet is an illustration of a possible field and says so in its title, its details, its opening text and a label on the map.
 - The scale bar is in kilometres and a move takes 25 minutes of a phase, as in the sea battles.
 
+**2 Dec 2026, Session 12 (Chapter 2, section 2a, Hannibal's march):**
+- A third side for **peoples acting for themselves** (`PUN-IND`, black triangle; Morgan, 2 Dec 2026), each force labelled by its people: the
+  Volcae, the Allobroges, the tribes of the gorge, the Vaccaei, the Carpetani, the peoples north of the Ebro. Gauls or Spaniards serving in an army
+  are drawn with that army. A unit on a black side is drawn in black (before, it fell back to blue: Hiero's army in 1a changes colour).
+- The storyline gate (SR-35) lets a chapter's last section lead on to the next chapter's first section once that is built, instead of the
+  course page: the Aegates now leads on to Hannibal's march (`tools/build.py`, `chapter_gate`).
+- The route over the Alps is Lazenby's (Morgan, 1 Dec 2026); every other reading is a dagger at its point with a short name (SR-48). The
+  decisions and the scholarship behind them: `claude/punic-wars-session12-decisions-2a.md`.

@@ -104,10 +104,10 @@
     {
      "id": "pw2-hannibal-march",
      "kind": "campaign",
-     "title": "Hannibal's march: Spain, the Alps, the Po",
+     "title": "Hannibal's march, 221 to 218 BCE",
      "dates": "221 to December 218 BCE",
      "amh": "Polybius, Histories, Book 3; Livy, Book 21",
-     "playback": null,
+     "playback": "pw2-hannibal-march",
      "parent": null
     },
     {
@@ -220,7 +220,7 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Nine sections, read in order: Hannibal's march, four land battles and the campaigns between them. The four battles are built; the five campaigns are not built yet.",
+     "about": "Nine sections, read in order: Hannibal's march, four land battles and the campaigns between them. Hannibal's march and the four battles are built; the other four campaigns are not built yet.",
      "order": [
       "pw2-hannibal-march",
       "trebia",

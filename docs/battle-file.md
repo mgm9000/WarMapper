@@ -504,7 +504,8 @@ Everything below is optional; a file without it reads as before, and the format 
 - **Reconstruction feature kind `depth`** (30 Nov 2026, Session 6: the sea sheets of Mylae, Ecnomus and the Aegates): a depth line of today's sea
   floor, with `number` the depth in metres. Drawn thin and dashed in the water's ink. Always today's floor, never a sounding of the time.
 - **`time.calendar.precision`** and **`season`** (30 Nov 2026, Session 6; Playbacks `date_precision`, `season`; optional): how closely the playback's own
-  date is known (`day`, `month`, `season`, `year`). The phase block and the clock's tooltip print the date that closely and no closer.
+  date is known (`day`, `month`, `season`, `year`). The phase block and the clock's tooltip print the date that closely and no closer. An orientation dated by `year` shows the year alone (1 Dec 2026); one dated by `month` shows the month alone on its clock and in its legs and
+  bubbles (2 Dec 2026, the Punic Wars 2a).
 - **`playback.symbols.elephants`** (1 Dec 2026; optional): `right` or `left`. Where it is set, a unit of branch `elephants` is drawn as an elephant facing that way (toward the enemy as the battle is drawn: `left` at Zama). Where it is not set, such a unit is the usual frame with no mark inside. The shape is for the Punic Wars only (Morgan, 1 Dec 2026: "Just for punic wars"), so each Punic Wars playback with elephants sets it and no preset does.
 - **`playback.symbols.ship`** (30 Nov 2026, Session 6; optional): `galley` draws a naval unit as a low oared hull with a ram; without it the steamer
   of the Philippine War is drawn.

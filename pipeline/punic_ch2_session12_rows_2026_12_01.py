@@ -50,18 +50,20 @@ pt('arno', 43.68, 10.27, 3000, 'Off the mouth of the Arno, below Pisae, where th
 # New places (proposed Gazetteer rows): modern towns named by Lazenby or by the sources' editors. Points of today's towns, to be checked against
 # Pleiades or GeoNames in the names-index way (Session 4) before loading; marked so.
 TOWN = 'point of the modern town, to check against Pleiades or GeoNames (Session 4 method)'
-NEW = [  # key, id, ancient, modern, lat, lon, prec, status, basis
-    ('salmantica', 'PN-SALMANTICA', 'Salmantica (Polybius: Helmantica; Livy: Hermandica)', 'Salamanca', 40.9650, -5.6640, 2000, 'certain', 'Lazenby p. 22: on the site of modern Salamanca; ' + TOWN),
-    ('arbucala', 'PN-ARBUCALA', 'Arbucala (Polybius: Arbukale)', 'Toro', 41.5236, -5.3953, 3000, 'probable', 'Lazenby p. 22: Toro on the Douro; ' + TOWN),
-    ('iliberris', 'PN-ILIBERRIS', 'Iliberris', 'Elne', 42.6000, 2.9710, 1500, 'certain', 'Livy 21.24 names it; Elne (the Penguin note); ' + TOWN),
-    ('ruscino', 'PN-RUSCINO', 'Ruscino', 'Chateau-Roussillon, Perpignan', 42.7030, 2.9370, 1500, 'certain', 'Livy 21.24 names it; ' + TOWN),
-    ('segusio', 'PN-SEGUSIO', 'Segusio', 'Susa', 45.1380, 7.0490, 1500, 'certain', 'The town below the Clapier on the Italian side (Lazenby p. 47); ' + TOWN),
-    ('taurini_town', 'PN-TAURINI-TOWN', "The Taurini's chief town (Appian: Taurasia)", 'Turin (probably)', 45.0703, 7.6869, 5000, 'probable', 'Lazenby p. 49: probably on the site of Turin; ' + TOWN),
+PLE_PT = 'Pleiades representative point (S186), read from the datasets\' places.csv on 2 Dec 2026'
+NEW = [  # key, id, ancient, modern, lat, lon, prec, status, basis, pleiades id   (Morgan, 2 Dec 2026: points from Pleiades; decision 3 in claude/punic-wars-session12-decisions-2a.md)
+    ('salmantica', 'PN-SALMANTICA', 'Salmantica (Polybius: Helmantica; Livy: Hermandica)', 'Salamanca', 40.964964, -5.663086, 1000, 'certain', 'Walbank p. 317, Lazenby p. 22: Salamanca; ' + PLE_PT + ' (236642)', '236642'),
+    ('arbucala', 'PN-ARBUCALA', 'Arbucala (Polybius: Arbukale; Livy: Arbocala; Itinerary: Albocela)', 'Toro', 41.525944, -5.394988, 2000, 'probable', 'Walbank p. 317 and Lazenby p. 22: Toro on the Douro. The Barrington directory reads El Alba de Villalazan, with a query; Morgan chose Toro, 2 Dec 2026. ' + PLE_PT + ' (236340, at Toro)', '236340'),
+    ('iliberris', 'PN-ILIBERRIS', 'Iliberris (Illiberis; later Helena)', 'Elne', 42.599218, 2.972194, 1000, 'certain', 'Livy 21.24 names it; Walbank p. 372, Lazenby p. 34: Elne; ' + PLE_PT + ' (246433)', '246433'),
+    ('ruscino', 'PN-RUSCINO', 'Ruscino', 'Chateau-Roussillon, Perpignan', 42.708581, 2.945160, 1000, 'certain', 'Livy 21.24 names it; Lazenby p. 34; ' + PLE_PT + ' (246348, Col. Ruscino)', '246348'),
+    ('segusio', 'PN-SEGUSIO', 'Segusio', 'Susa', 45.138348, 7.048364, 1000, 'certain', 'The town below the Mont-Cenis group of passes (Walbank p. 386; Lazenby p. 47); ' + PLE_PT + ' (167919)', '167919'),
+    ('taurini_town', 'PN-TAURINI-TOWN', "The Taurini's chief town (Appian: Taurasia)", 'Turin (probably)', 45.071780, 7.685998, 3000, 'probable', "Walbank p. 386 (after De Sanctis) and Lazenby p. 49: probably on the site of Turin; Appian, Hann. 5, calls it Taurasia (Pleiades 438849, unlocated). The point is that of Augusta Taurinorum, the later Roman town at Turin: " + PLE_PT + ' (383580)', '438849'),
 ]
-for k, pid, anc, mod, la, lo, pr, st, b in NEW: pt(k, la, lo, pr, 'Proposed names index %s (%s): %s' % (pid, mod, b), pid, named=(st == 'certain' and k != 'segusio'))   # Susa: on the adopted route, no source names it
+for k, pid, anc, mod, la, lo, pr, st, b, _ in NEW: pt(k, la, lo, pr, 'Proposed names index %s (%s): %s' % (pid, mod, b), pid, named=(st == 'certain' and k != 'segusio'))   # Susa: on the adopted route, no source names it
 
 # Places on the ground no source names closely: Lazenby's placing, or an inference, rated low
-pt('b_tagus', 39.857, -4.024, 25000, 'Lazenby p. 22: probably somewhere near Toledo on the Tagus; the ford is not located (point: Toledo)', 'PN-B-TAGUS')
+pt('olcades', 38.994269, -4.562112, 40000, "The Olcades: on the upper waters of the Guadiana, in La Mancha (Walbank p. 317; Lazenby p. 22). Their town, Althaea in Polybius and Cartala in Livy, is not located (Walbank p. 317). Drawn as the people's area at the Pleiades point 'Olcades?' (265984, S186), 40 km; Altea (Lazenby's mention of Stephanus) is a dagger (PWH-76; Morgan, 2 Dec 2026)", 'PN-P-OLCADES')
+pt('b_tagus', 39.857, -4.024, 25000, 'Walbank p. 317 and Lazenby p. 22: probably not far from Toledo on the Tagus; the ford is not located (point: Toledo)', 'PN-B-TAGUS')
 pt('b_ilergetes', 41.617, 0.620, 40000, 'Among the Ilergetes, Bargusii, Aerenosii and Andosini north of the Ebro (Polybius 3.35.2); no town named: drawn at Ilerda (Lleida), the Ilergetes\' town, with a wide circle')
 pt('ebro_x', 40.85, 0.50, 15000, 'The Ebro crossing: no source names the place; drawn by Dertosa (Tortosa), the lowest crossing, with a wide circle (inferred)')
 pt('rhone_mouth', 43.40, 4.87, 10000, "The Massaliot (eastern) mouth of the Rhone (Polybius 3.41.5); the ancient mouth is not located: drawn at today's Grand Rhone mouth")
@@ -76,7 +78,7 @@ pt('b_gorge', 45.448, 6.065, 4000, 'Lazenby p. 44: possibly the gorge between Po
 pt('aiguebelle', 45.543, 6.306, 3000, 'Lazenby p. 275: a possible rest-day at Aiguebelle, in the Maurienne (the valley of the Arc); ' + TOWN)
 pt('stjean', 45.276, 6.345, 3000, "Up the Arc (the Maurienne), Lazenby p. 46: Saint-Jean-de-Maurienne as a waypoint on today's valley road; " + TOWN)
 pt('bramans', 45.224, 6.776, 3000, 'Bramans, at the foot of the Clapier on the French side (Lazenby p. 46, plate IV); ' + TOWN)
-pt('b_ticinus', 45.12, 8.795, 12000, "Lazenby p. 53: probably near Lomello, between Pavia and Casale Monferrato; Livy 21.45.3 says near Victumulae (PWH-49); " + TOWN)
+pt('b_ticinus', 45.122041, 8.79735, 12000, "Walbank p. 399 and Lazenby p. 53: probably near Lomello (Laumellum), from Polybius's day and a half west of the Ticinus (3.65.1-2); the point is Laumellum, Pleiades 383690 (S186). Vigevano (Paton's note) is a dagger (PWH-49; Morgan, 2 Dec 2026)", 'PN-B-TICINUS')
 pt('ticinus_bridge', 45.185, 9.155, 5000, "The Romans' bridge over the Ticinus, where 600 were taken (Polybius 3.66.1-4): not located; drawn at Pavia (inferred)")
 pt('po_x', 45.08, 9.45, 10000, 'Hannibal bridges the Po two days upstream from the Ticinus (Polybius 3.66.6; Livy 21.47): not located (inferred)')
 pt('cam_rom', 44.92, 9.6126, 1500, "The Roman camp east of the Trebbia, as drawn in the battle (row PW-TR04; Goldsworthy p. 172 near Rivergaro)")
@@ -99,20 +101,20 @@ Y = lambda y: ((y, 1, 1), (y, 12, 31))
 # leg 0: Spain, 221 to 219 (years)
 ev('PWP-00i', 'control', 'New Carthage at the start', *Y(221), (221, 1, 1), 'year', 'ncarthage', 'Polybius 2.13.1; Livy 21.2', f'{POLY}; {LIVY}', control=('New Carthage', 'CAR', 'opening state'), callout='')
 ev('PWP-00j', 'control', 'Saguntum at the start', *Y(221), (221, 1, 1), 'year', 'saguntum', 'Polybius 3.15.5, 3.30.1 (under Roman protection); Livy 21.7', f'{POLY}; {LIVY}', control=('Saguntum', 'ROM', 'opening state: an independent town under Rome\'s protection'), callout='')
-ev('PWE-44', 'event', 'Hannibal takes command; the Olcades subdued; winter at New Carthage', *Y(221), (221, 9, 1), 'year', 'ncarthage', 'Polybius 3.13.5-7; Livy 21.5 (p. 27); Goldsworthy p. 394', f'{POLY}; {LIVY}; {GOLD}',
-   dagger='†', callout="Hannibal, given the command at twenty-six, storms the chief town of the Olcades (Polybius's Althaea, Livy's Cartala: not located) and winters at New Carthage.")
+ev('PWE-44', 'event', 'Hannibal takes command; the Olcades subdued', *Y(221), (221, 8, 1), 'year', 'olcades', 'Polybius 3.13.5-7; Livy 21.5 (p. 27); Goldsworthy p. 394; Walbank p. 317; Lazenby p. 22', f'{POLY}; {LIVY}; {GOLD}; S225; {LAZ}',
+   dagger='†', hyp='PWH-76', callout="Hannibal, given the command at twenty-six, storms the chief town of the Olcades, probably on the upper Guadiana (Polybius's Althaea, Livy's Cartala: not located), and winters at New Carthage.")
 ev('PWC-18', 'clash', 'The Vaccaei: Salmantica and Arbucala stormed', (220, 4, 1), (220, 9, 30), (220, 6, 1), 'year', 'salmantica', 'Polybius 3.14.1; Livy 21.5 (p. 27); Lazenby p. 22', f'{POLY}; {LIVY}; {LAZ}',
    result='CAR', dagger='†', callout="Against the Vaccaei on the Douro Hannibal storms Helmantica (Salamanca) and Arbucala (Toro).")
 ev('PWC-19', 'clash', 'The Carpetani beaten at the Tagus crossing', (220, 6, 1), (220, 10, 31), (220, 8, 15), 'year', 'b_tagus', 'Polybius 3.14.2-8; Livy 21.5 (pp. 27-28); Lazenby p. 22', f'{POLY}; {LIVY}; {LAZ}',
    result='CAR', dagger='†', callout="On the way back the Carpetani and their allies catch him at the Tagus; he crosses, waits for them in the ford, and routs them with his cavalry and about forty elephants.")
-ev('PWP-25', 'control', 'Saguntum falls', (219, 11, 1), (218, 2, 28), (219, 12, 15), 'season', 'saguntum', 'Polybius 3.17 (eight months); Livy 21.7-15 (pp. 29-38); Goldsworthy pp. 144-145', f'{POLY}; {LIVY}; {GOLD}',
-   dagger='†', hyp='PWH-45', season='winter 219/218', control=('Saguntum', 'CAR', 'stormed after an eight months\' siege'),
+ev('PWP-25', 'control', 'Saguntum falls', (219, 10, 1), (218, 1, 31), (219, 12, 1), 'season', 'saguntum', 'Polybius 3.17 (eight months); Livy 21.7-15 (pp. 29-38); Goldsworthy pp. 144-145; Walbank p. 328; Lazenby p. 26', f'{POLY}; {LIVY}; {GOLD}; S225; {LAZ}',
+   dagger='†', hyp='PWH-45', season='late 219', control=('Saguntum', 'CAR', 'stormed after an eight months\' siege'),
    callout="After eight months' siege Saguntum is stormed; its booty goes to Carthage. Rome demands Hannibal's surrender and declares war.")
 ev('PWE-45', 'event', 'Troops exchanged between Spain and Africa; Hasdrubal left in Spain', (219, 11, 1), (218, 3, 31), (218, 2, 1), 'season', 'ncarthage', 'Polybius 3.33.5-16; Livy 21.21-22 (pp. 44-45)', f'{POLY}; {LIVY}',
    drawn=False, season='winter 219/218', callout="Hannibal sends Spanish troops to Africa and African troops to Spain, and leaves his brother Hasdrubal in Spain with 50 quinqueremes and 21 elephants.")
 # leg 1
-ev('PWE-46', 'event', 'Hannibal leaves New Carthage', (218, 4, 15), (218, 6, 30), (218, 6, 8), 'season', 'ncarthage', 'Polybius 3.35.1; Livy 21.23 (p. 46); Goldsworthy p. 158; Lazenby p. 275', f'{POLY}; {LIVY}; {GOLD}; {LAZ}',
-   dagger='†', hyp='PWH-46', season='late spring 218', callout="Late spring 218: Hannibal marches from New Carthage with 90,000 foot, about 12,000 horse and 37 elephants (Polybius's figures).")
+ev('PWE-46', 'event', 'Hannibal leaves New Carthage', (218, 4, 15), (218, 6, 30), (218, 6, 8), 'season', 'ncarthage', 'Polybius 3.35.1; Livy 21.23 (p. 46); Goldsworthy p. 154; Lazenby pp. 33, 275; Walbank p. 366', f'{POLY}; {LIVY}; {GOLD}; {LAZ}; S225',
+   dagger='†', hyp='PWH-46', season='late spring 218', callout="Late spring 218: Hannibal marches from New Carthage with 37 elephants and an army Polybius puts at 90,000 foot and 12,000 horse, figures historians doubt.")
 ev('PWE-47', 'event', 'The Ebro crossed in three columns', (218, 6, 1), (218, 8, 31), (218, 7, 15), 'season', 'ebro_x', 'Livy 21.23 (p. 46); Goldsworthy p. 158; Lazenby p. 275', f'{LIVY}; {GOLD}; {LAZ}',
    season='summer 218', callout="He crosses the Ebro in three columns.")
 ev('PWC-20', 'clash', 'The peoples north of the Ebro subdued', (218, 6, 1), (218, 8, 31), (218, 8, 5), 'season', 'b_ilergetes', 'Polybius 3.35.2-3; Livy 21.23 (p. 46)', f'{POLY}; {LIVY}',
@@ -164,8 +166,8 @@ ev('PWE-61', 'event', 'Scipio moves to the Trebia', (218, 11, 20), (218, 12, 15)
 ev('PWP-00k', 'control', 'Clastidium at the start', *Y(218), (218, 1, 1), 'year', 'clastidium', 'Polybius 3.69.1 (a Roman store)', f'{POLY}', control=('Clastidium', 'ROM', 'opening state'))
 ev('PWP-27', 'control', 'Clastidium betrayed', (218, 11, 20), (218, 12, 20), (218, 12, 8), 'month', 'clastidium', 'Polybius 3.69.1-4; Livy 21.48 (p. 73); Lazenby p. 55', f'{POLY}; {LIVY}; {LAZ}',
    control=('Clastidium', 'CAR', 'betrayed by its commander'), callout="Clastidium (Casteggio), the Roman store, is betrayed to him by its commander, a man of Brundisium.")
-ev('PWE-62', 'event', "Sempronius's army from Sicily", (218, 10, 15), (218, 12, 20), (218, 12, 12), 'month', 'ariminum', 'Polybius 3.61, 3.68.12-14; Livy 21.51 (p. 77); Lazenby p. 55', f'{POLY}; {LIVY}; {LAZ}',
-   dagger='†', hyp='PWH-50', callout="Recalled from Lilybaeum, the consul Sempronius brings his army to Ariminum, forty days' march by land in Polybius (Livy has it go by sea), and on to Scipio.")
+ev('PWE-62', 'event', "Sempronius's army from Sicily", (218, 9, 1), (218, 12, 10), (218, 11, 15), 'month', 'ariminum', 'Polybius 3.61, 3.68.12-14; Livy 21.51 (p. 77); Walbank p. 396; Lazenby p. 55', f'{POLY}; {LIVY}; S225; {LAZ}',
+   dagger='†', hyp='PWH-50', callout="Recalled from Lilybaeum, the consul Sempronius sends his army north under oath to gather at Ariminum (Rimini); it marches most of the way by land and is there about the middle of November. Livy has it go by sea.")
 ev('PWC-26', 'clash', 'Skirmish across the Trebia', (218, 12, 10), (218, 12, 31), (218, 12, 18), 'month', 'b_trebia_skirmish', 'Polybius 3.69.8-14; Livy 21.52 (p. 78)', f'{POLY}; {LIVY}',
    result='ROM', callout="Sempronius's horse and light troops drive off Hannibal's raiders across the Trebia; the success makes him eager for battle.")
 ev('B4-2a', 'marker', 'The Trebia', (218, 12, 15), (218, 12, 31), (218, 12, 22), 'month', 'b_trebia', 'PWH-06', f'{POLY}; {LIVY}', result='CAR', dagger='†', hyp='PWH-06',
@@ -185,15 +187,16 @@ EV = {e['id']: e for e in E}
 T = []
 def tr(i, side, force, cmdr, branch, size, steps): T.append(dict(id=i, side=side, force=force, cmdr=cmdr, branch=branch, size=size, steps=steps))
 # step: (show (y,m,d), place, tie, route kind into it, note)
-tr('T2a-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', '90,000 foot, 12,000 horse at the start; 20,000 foot, 6,000 horse in Italy (Polybius 3.35.1, 3.56.4): PWH-46', [
+tr('T2a-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', "20,000 foot and 6,000 horse in Italy, from Hannibal's own inscription at Lacinium (Polybius 3.56.4); Polybius's earlier figures are doubted (PWH-46)", [
     ((221, 3, 1), 'ncarthage', '', None, 'New Carthage, 221'),
-    ((221, 9, 1), 'ncarthage', 'PWE-44', 'land', 'The Olcades subdued (not located); winter at New Carthage'),
+    ((221, 8, 1), 'olcades', 'PWE-44', 'land', 'The Olcades subdued; their town stormed (not located)'),
+    ((221, 11, 1), 'ncarthage', '', 'land', 'Winter at New Carthage'),
     ((220, 6, 1), 'salmantica', 'PWC-18', 'land', 'Salmantica stormed'),
     ((220, 7, 1), 'arbucala', '', 'land', 'Arbucala stormed'),
     ((220, 8, 15), 'b_tagus', 'PWC-19', 'land', 'The Carpetani routed at the Tagus'),
     ((220, 11, 1), 'ncarthage', '', 'land', 'Winter at New Carthage'),
     ((219, 5, 1), 'saguntum', '', 'land', 'The siege begins, just before summer'),
-    ((219, 12, 15), 'saguntum', 'PWP-25', 'land', 'Saguntum stormed'),
+    ((219, 12, 1), 'saguntum', 'PWP-25', 'land', 'Saguntum stormed'),
     ((218, 1, 15), 'ncarthage', '', 'land', 'Winter at New Carthage'),
     ((218, 6, 8), 'ncarthage', 'PWE-46', 'land', 'The march begins (Lazenby\'s diary: 8 June, an arbitrary date)'),
     ((218, 7, 15), 'ebro_x', 'PWE-47', 'land', 'The Ebro, in three columns'),
@@ -223,6 +226,15 @@ tr('T2a-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', '90,000 foot, 12,
     ((218, 12, 4), 'cam_car', '', 'land', 'Camp 40 stades from the Romans'),
     ((218, 12, 22), 'cam_car', 'B4-2a', 'land', 'The Trebia'),
 ])
+tr('T2a-VA', 'IND', 'The Vaccaei', 'Vaccaei', 'infantry', 'no figure in the sources', [
+    ((220, 4, 1), 'arbucala', '', None, 'On the middle Douro (Walbank p. 317)'),
+    ((220, 6, 1), 'salmantica', 'PWC-18', 'land', 'Salmantica stormed')])
+tr('T2a-CP', 'IND', 'The Carpetani and their neighbours', 'Carpetani', 'infantry', 'over 100,000 in Polybius (3.14.2), a figure no one follows', [
+    ((220, 7, 1), 'b_tagus', '', None, 'Gathering north of the Tagus'),
+    ((220, 8, 15), 'b_tagus', 'PWC-19', 'land', 'Routed in the ford')])
+tr('T2a-IL', 'IND', 'The peoples north of the Ebro', 'Ilergetes and neighbours', 'infantry', 'no figure in the sources', [
+    ((218, 7, 15), 'b_ilergetes', '', None, 'The Ilergetes, Bargusii, Aerenosii and Andosini'),
+    ((218, 8, 5), 'b_ilergetes', 'PWC-20', 'land', 'Subdued')])
 tr('T2a-HN', 'CAR', "Hanno's force north of the Ebro", 'Hanno', 'infantry', '10,000 foot, 1,000 horse (Polybius 3.35.5)', [
     ((218, 8, 25), 'b_ilergetes', 'PWE-48', None, 'Left north of the Ebro'),
     ((218, 11, 10), 'cissa', 'PWC-27', 'land', 'Beaten and taken at Cissa')])
@@ -230,13 +242,13 @@ tr('T2a-HD', 'CAR', "Hasdrubal's army in Spain", 'Hasdrubal', 'infantry', 'no fi
     ((218, 3, 1), 'ncarthage', 'PWE-45', None, 'Left in Spain'),
     ((218, 11, 15), 'dertosa', '', 'land', 'Over the Ebro, too late for Hanno'),
     ((218, 11, 25), 'b_tarraco', 'PWC-28', 'land', 'The Roman crews cut up near Tarraco; back over the Ebro')])
-tr('T2a-VO', 'GAL', 'The Volcae', 'Volcae', 'infantry', 'no figure in the sources', [
+tr('T2a-VO', 'IND', 'The Volcae', 'Volcae', 'infantry', 'no figure in the sources', [
     ((218, 9, 20), 'crossing', '', None, 'On the east bank'),
     ((218, 9, 25), 'crossing', 'PWC-21', 'land', 'Scattered')])
-tr('T2a-AL', 'GAL', 'The Allobroges', 'Allobroges', 'infantry', 'no figure in the sources', [
+tr('T2a-AL', 'IND', 'The Allobroges', 'Allobroges', 'infantry', 'no figure in the sources', [
     ((218, 10, 14), 'allobroges_town', '', None, 'Their town'),
     ((218, 10, 16), 'b_bourne', 'PWC-23', 'land', 'On the heights of the defile')])
-tr('T2a-AG', 'GAL', 'The tribesmen of the gorge', 'Alpine Gauls', 'infantry', 'no figure in the sources', [
+tr('T2a-AG', 'IND', 'The tribesmen of the gorge', 'Alpine Gauls', 'infantry', 'no figure in the sources', [
     ((218, 10, 21), 'tencin', '', None, 'With branches and hostages'),
     ((218, 10, 23), 'b_gorge', 'PWC-24', 'land', 'The ambush')])
 tr('T2a-PS', 'ROM', 'Publius Scipio', 'P. Cornelius Scipio, consul', 'infantry', '60 ships to the Rhone (Polybius 3.41.4); in Italy the praetors\' legions (3.40.14, 3.56.6)', [
@@ -264,10 +276,10 @@ tr('T2a-GS', 'ROM', "Gnaeus Scipio's army and fleet", 'Cn. Cornelius Scipio', 'n
     ((218, 10, 10), 'emporiae', 'PWE-63', 'sea', 'Lands at Emporiae'),
     ((218, 11, 10), 'cissa', 'PWC-27', 'land', 'Cissa')])
 tr('T2a-SE', 'ROM', "Sempronius's army", 'Ti. Sempronius Longus, consul', 'infantry', 'a consular army (no figure in the passage)', [
-    ((218, 11, 1), 'lilybaeum', '', None, 'Recalled from Lilybaeum'),
-    ((218, 11, 6), 'rhegium', '', 'sea', 'Over the strait'),
-    ((218, 12, 10), 'ariminum', 'PWE-62', 'land', "Ariminum, forty days' march"),
-    ((218, 12, 15), 'cam_rom', '', 'land', 'Joins Scipio'),
+    ((218, 9, 15), 'lilybaeum', '', None, 'Recalled from Lilybaeum (about mid-September: Walbank p. 396, after De Sanctis)'),
+    ((218, 9, 25), 'rhegium', '', 'sea', 'Over the strait'),
+    ((218, 11, 15), 'ariminum', 'PWE-62', 'land', "Ariminum, forty days' march from Rhegium (Walbank p. 396; Lazenby p. 55)"),
+    ((218, 12, 6), 'cam_rom', '', 'land', 'Joins Scipio'),
     ((218, 12, 18), 'b_trebia_skirmish', 'PWC-26', 'land', 'The skirmish across the Trebia'),
     ((218, 12, 22), 'cam_rom', 'B4-2a', 'land', 'The Trebia')])
 
@@ -370,7 +382,7 @@ w('pw-ch2-2a-events-proposed.csv', ['id', 'section', 'kind', 'name', 'earliest',
 w('pw-ch2-2a-control-proposed.csv', ['control_id', 'section', 'place', 'place_id', 'lat', 'lon', 'held_by', 'change', 'from', 'show', 'date_precision', 'sources', 'source_ids'],
   [[e['id'], '2a', e['control'][0], e['pt']['place_id'], round(e['pt']['lat'], 5), round(e['pt']['lon'], 5), e['control'][1], e['control'][2], D(e['a']), D(e['show']), e['prec'], e['src'], e['sids']]
    for e in E if e['control']])
-w('pw-ch2-2a-gazetteer-proposed.csv', ['place_id', 'ancient', 'modern_name', 'lat', 'lon', 'precision_m', 'ident_status', 'basis'], [[pid, anc, mod, la, lo, pr, st, b] for _, pid, anc, mod, la, lo, pr, st, b in NEW])
+w('pw-ch2-2a-gazetteer-proposed.csv', ['place_id', 'ancient', 'modern_name', 'lat', 'lon', 'precision_m', 'ident_status', 'basis', 'pleiades_id'], [[pid, anc, mod, la, lo, pr, st, b, pl] for _, pid, anc, mod, la, lo, pr, st, b, pl in NEW])
 LEGS = [('L0', '221 to 219: Spain', (221, 1, 1), (218, 5, 31), 'Before the march: Hannibal takes command in Spain, campaigns on the Tagus and the Douro, and takes Saguntum.'),
         ('L1', 'Summer 218: to the Pyrenees', (218, 6, 1), (218, 9, 10), 'Late spring 218: Hannibal marches from New Carthage for Italy.'),
         ('L2', 'September 218: the Rhone', (218, 9, 11), (218, 9, 30), 'At the Rhone the Volcae hold the far bank, and a Roman consul has landed at its mouth.'),

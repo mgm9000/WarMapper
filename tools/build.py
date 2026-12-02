@@ -14,7 +14,7 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
 import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'trebia', 'cannae', 'metaurus', 'zama']
+BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'cannae', 'metaurus', 'zama']
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css']
 HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
@@ -109,17 +109,20 @@ def validate_course(c, cdir):
                     assert any(x['kind'] == 'previous' and x['playback'] == pa for x in lb), 'chapter %s: %s does not lead back to %s' % (ch['id'], pb, pa)
         ins = [k for ch in e.get('chapters', []) for k in ch['order']]
         assert len(ins) == len(set(ins)), '%s: a slot is in two chapters' % e['id']
-        for ch in e.get('chapters', []):   # a chapter marked "gate": the storyline gate (27 Nov 2026)
+        chs = e.get('chapters', [])
+        for i, ch in enumerate(chs):   # a chapter marked "gate": the storyline gate (27 Nov 2026)
             if ch.get('gate'):
-                bad = chapter_gate(ch, own, lambda pb: json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')), c['id'])
+                nxt = own.get(chs[i + 1]['order'][0], {}).get('playback') if i + 1 < len(chs) and chs[i + 1].get('order') else None
+                bad = chapter_gate(ch, own, lambda pb: json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')), c['id'], nxt)
                 assert not bad, 'chapter %s, the storyline gate:\n  %s' % (ch['id'], '\n  '.join(bad))
 
 
-def chapter_gate(ch, own, load, course):
+def chapter_gate(ch, own, load, course, next_first=None):
     """The storyline gate (27 Nov 2026, the South Carolina storyline: Morgan, "at the end of 1a to 1d, there should be a summary and have the
     user click 'next' to move to the next section"). For a chapter marked "gate": true in course.json, every slot has its playback built;
     every playback ends with an end summary (Summaries kind end) and a bridge (its column bridge); each leads on to the next by a Next link
-    and the next leads back; the last leads on to the course page. Returns the problems found, as a list of lines."""
+    and the next leads back; the last leads on to the course page, or, once the next chapter's first section is built, on to it (2 Dec 2026,
+    the Punic Wars: the Aegates leads on to Hannibal's march). Returns the problems found, as a list of lines."""
     bad = []; order = ch['order']; pbs = [own[k].get('playback') for k in order]
     for k, pb in zip(order, pbs):
         if not pb: bad.append('%s: no playback built yet' % k)
@@ -132,7 +135,7 @@ def chapter_gate(ch, own, load, course):
     for a, b in zip(pbs, pbs[1:]):
         if not any(x['kind'] == 'next' and x.get('playback') == b for x in files[a].get('links', [])): bad.append('%s does not lead on to %s (Next links)' % (a, b))
         if not any(x['kind'] == 'previous' and x.get('playback') == a for x in files[b].get('links', [])): bad.append('%s does not lead back to %s (Next links)' % (b, a))
-    if not any(x['kind'] == 'next' and x.get('course') == course for x in files[pbs[-1]].get('links', [])):
+    if not any(x['kind'] == 'next' and (x.get('course') == course or (next_first and x.get('playback') == next_first)) for x in files[pbs[-1]].get('links', [])):
         bad.append('%s, the last of the chapter, does not lead on to the course page (Next links: to_playback course:%s)' % (pbs[-1], course))
     return bad
 
