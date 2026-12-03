@@ -1215,11 +1215,16 @@ BCE"**, the month and not a day.
   the Roman march from the camp and the night march of the cavalry and the western Celts as routes, so no body is shown crossing the lake.
 - **Where 2c-1 must end** (for P-5 and P-7): the Roman army in camp by the lake at the east foot of Monte Gualandro (about 43.194, 12.061) and
   Hannibal on the rise behind Torricella (about 43.1555, 12.199), the evening before; the battle marker at PN-B-TRASIMENE (43.168, 12.187).
-- **For Morgan (register D-39):** PWH-109 (which body stood across the head of the column: Lazenby and Polybius against Goldsworthy), PWH-110
-  (one column or three, and where its tail was) and PWH-111 (the ambush laid in the night, or on the way in) are Proposed.
+- **Decided by Morgan, 3 Dec 2026 (register D-39):** PWH-109 (which body stood across the head of the column: Lazenby and Polybius against
+  Goldsworthy), PWH-110 (one column or three, and where its tail was) and PWH-111 (the ambush laid in the night, or on the way in) were
+  waiting for him; he chose a) in all three, as drawn.
+- **Morgan's three decisions and Hannibal's numbers (`pipeline/punic_trasimene_decisions_2026_12_03.py`).** PWH-109, 110 and 111 are now
+  Decided, a) in each case: as drawn, so nothing moves. Hannibal's army is printed as "50,000+" (the Assignments row for PW-TS-CAR and the
+  playback's `about.4`), with Kromayer's and Lazenby's figures kept beside it as the basis.
 - **The Opus audit of 3 Dec 2026** (Morgan: "Yes, do an Opus Audit"; `pipeline/punic_p6_audit_fixes_2026_12_03.py`): rule 1 kept, the order of
   battle and of the phases right; twelve clear slips of wording and citation put right, the Roman camp rows moved about 400 m onto the flat by
   the lake, the label of Hannibal's camp moved onto the rise. No rating changed. The hidden bodies are no longer said to lie behind the crest:
   on today's bare ground most of them can be seen from the track, and Kromayer relies on folds and woods.
+- **Kromayer's plan as another map (register D-42, 3 Dec 2026; `pipeline/punic_trasimene_kromayer_map_2026_12_03.py`).** Map `kromayer-1922` (S239: Kromayer and Veith, Schlachten-Atlas, 1922, Röm. Abt. Blatt 4, map 2, 1:50,000) is fitted by `pipeline/georef/trasimene_kromayer_1922_2026_12_03.py`: a turn, one scale and a shift on the two islands and twelve summits with a printed spot height, matched to the elevation tiles (no gazetteer, PWG-44). RMS 50 m, worst 86 m, no point more than 97 m off when left out; 12.32 m a pixel against 12.35 by the plate's own scale bar; turned 0.8 degrees. The inset (map 4) is masked. It is base `bases.4` (`k22`), `hidden`, so the map details offer it under Other maps of this ground (SR-15). Rights read 3 Dec 2026: the work is public domain and Heidelberg's scan carries the Public Domain Mark; the picture is kept beside the battle file, credited to Universitätsbibliothek Heidelberg, and the full scan is offered as IIIF tiles.
 - **Check:** `tests/orientation/check_punic_ch2_battles.py` now opens five pages (Trasimene: "Jun 217 BCE"); the chain check counts 20 slots.
 
