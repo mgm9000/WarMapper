@@ -99,6 +99,9 @@ pt('frentani_land', 42.02, 14.72, 30000, 'The lands of the Marrucini and the Fre
 pt('ebro_shore', 40.71, 0.66, 12000, "On the shore by the mouth of the Ebro, where Hasdrubal's army stood while the fleets fought (Polybius 3.95.3, 3.96.2-3)")
 pt('sag_camp', 39.70, -0.25, 8000, 'The camp about 40 stades from Saguntum, by the temple of Aphrodite (Polybius 3.97.6): not located')
 gz('dertosa_x', 'PN-DERTOSA', 15000, 'The crossing of the Ebro (Polybius 3.97.5): the place is not given; drawn by Dertosa.', named=False)
+gz('spain_coast', 'PN-CARTHAGO-NOVA', 150000, 'The coast of Spain from the Ebro to New Carthage and across to Ebusus, raided by the Roman fleet (Livy 22.20.3-10): an anchor for a callout, not a place.', named=False)
+gz('pisae', 'PN-PISAE', None, 'Polybius 3.96.9: the Carthaginian fleet touched at Pisae.', named=True)
+pl('hippo_regius', 'PN-HIPPO-REGIUS', 'Hippo Regius', 'Annaba', 36.882539, 7.750146, 5000, '305090', "Livy 29.3.7: Laelius reached 'Hippo Regius' by night and plundered the country (which Hippo is meant is argued; not gone into)", named=True, status='probable')
 
 # ================================================================ 2c1  pw2-to-trasimene: spring to June 217
 S = '2c1'
@@ -166,9 +169,9 @@ ev(S, 'PWC-33', 'clash', 'Minucius ambushed, and saved by Fabius', (217, 10, 1),
 ev(S, 'PWC-34', 'clash', 'The mouth of the Ebro: the fleets', (217, 5, 15), (217, 8, 31), (217, 7, 10), 'season', 'b_ebro',
    'Polybius 3.95-96.6; Livy 22.19-20.2 (pp. 115-116); Lazenby p. 126', f'{PL}; {LIVY}; {LAZ}', result='ROM', season='summer 217',
    callout="Off the mouth of the Ebro Gnaeus Scipio's 35 ships meet Hamilcar's 40, with Hasdrubal's army drawn up on the shore. The Carthaginian crews run their ships aground and flee to the army: two sunk, four crippled, 25 taken.")
-ev(S, 'PWE-71', 'event', 'Roman raids down the Spanish coast', (217, 6, 1), (217, 10, 31), (217, 8, 10), 'season', 'ncarthage', 'Livy 22.20.3-21.8 (pp. 116-117); Lazenby p. 127', f'{LOEB}; {LIVY}; {LAZ}',
+ev(S, 'PWE-71', 'event', 'Roman raids down the Spanish coast', (217, 6, 1), (217, 10, 31), (217, 8, 10), 'season', 'spain_coast', 'Livy 22.20.3-21.8 (pp. 116-117); Lazenby p. 127', f'{LOEB}; {LIVY}; {LAZ}',
    drawn=False, season='summer 217', callout='The Roman fleet raids Onusa, the land round New Carthage, Longuntica and the island of Ebusus (Ibiza). Livy alone tells it.')
-ev(S, 'PWE-72', 'event', 'A Carthaginian fleet off Pisae', (217, 6, 1), (217, 10, 31), (217, 7, 20), 'season', 'roma', 'Polybius 3.96.8-14; Livy 22.11.6-7; Lazenby pp. 60, 68', f'{PL}; {LAZ}',
+ev(S, 'PWE-72', 'event', 'A Carthaginian fleet off Pisae', (217, 6, 1), (217, 10, 31), (217, 7, 20), 'season', 'pisae', 'Polybius 3.96.8-14; Livy 22.11.6-7; Lazenby pp. 60, 68', f'{PL}; {LAZ}',
    drawn=False, season='summer 217', callout='Seventy Carthaginian ships touch at Sardinia and Pisae, hoping to meet Hannibal. Servilius chases them off with 120 ships and raids the African coast.')
 ev(S, 'PWE-73', 'event', 'The Scipios cross the Ebro and camp by Saguntum', (217, 8, 1), (217, 12, 31), (217, 10, 20), 'season', 'sag_camp',
    'Polybius 3.97; Livy 22.22.1-3 (p. 118); Lazenby p. 127', f'{PL}; {LIVY}; {LAZ}', season='autumn 217',
@@ -749,7 +752,7 @@ ev(S, 'PWE-92', 'event', 'Mago lands at Genua', *Y(205), (205, 6, 15), 'year', '
 ev(S, 'PWP-49', 'control', 'Locri retaken', *Y(205), (205, 9, 1), 'year', 'locri',
    'Livy 29.6-8 (pp. 573-577); Goldsworthy pp. 289-290; Lazenby pp. 199-200; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Locri', 'ROM', 'one citadel betrayed; Hannibal driven off by Scipio'),
    callout="Craftsmen let 3,000 men from Rhegium into one of Locri's two citadels. Hannibal comes up to retake it; Scipio crosses from Messana, sallies, and Hannibal withdraws. Scipio's officer Pleminius then plunders the town.")
-ev(S, 'PWE-93', 'event', 'Laelius raids the African coast', *Y(205), (205, 7, 20), 'year', 'carthage',
+ev(S, 'PWE-93', 'event', 'Laelius raids the African coast', *Y(205), (205, 7, 20), 'year', 'hippo_regius',
    'Livy 29.1.14, 29.3.7-5.1 (pp. 571-572); Lazenby p. 197', f'{LOEB}; {LIVY}; {LAZ}', drawn=False,
    callout="Laelius lands by night at 'Hippo Regius' in Livy's text and plunders the country; Carthage thinks Scipio has come. Masinissa rides in to urge the invasion.")
 ev(S, 'PWE-94', 'event', 'Scipio sails from Lilybaeum and lands by Utica', *Y(204), (204, 6, 25), 'year', 'cap_farina',
