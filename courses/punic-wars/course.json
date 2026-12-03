@@ -2,7 +2,7 @@
  "format": "warmapper-course/2",
  "id": "punic-wars",
  "code": "The Punic Wars",
- "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12); its other campaigns are not built yet. Of Chapter 3 the Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it is not built. Edit this file, then run python3 tools/build.py courses.",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12) and Lake Trasimene on 3 Dec 2026 (P-6), when the section for 217 to 216 was cut in two round it; its other campaigns are not built yet. Of Chapter 3 the Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it is not built. Edit this file, then run python3 tools/build.py courses.",
  "names_index": {
   "title": "The Punic Wars: places, ancient and modern",
   "link_text": "Places on these maps, by their ancient and modern names (searchable; CSV)"
@@ -139,11 +139,29 @@
      "parent": null
     },
     {
+     "id": "pw2-to-trasimene",
+     "kind": "campaign",
+     "title": "Into Etruria, spring 217 BCE: the Apennines to Lake Trasimene",
+     "dates": "spring to June 217 BCE",
+     "amh": "Polybius, Histories, Book 3, chapters 77 to 82; Livy, Book 22, chapters 1 to 3",
+     "playback": null,
+     "parent": null
+    },
+    {
+     "id": "trasimene",
+     "kind": "battle",
+     "title": "Battle of Lake Trasimene",
+     "dates": "June 217 BCE (Roman calendar)",
+     "amh": "Polybius, Histories, Book 3, chapters 83 to 85; Livy, Book 22, chapters 4 to 7",
+     "playback": "trasimene",
+     "parent": null
+    },
+    {
      "id": "pw2-italy-217-216",
      "kind": "campaign",
-     "title": "Italy, 217 to 216 BCE",
-     "dates": "217 to 216 BCE",
-     "amh": "Polybius, Histories, Book 3; Livy, Book 22",
+     "title": "Italy, 217 to 216 BCE: Fabius, the Falernian plain and the road to Cannae",
+     "dates": "June 217 to summer 216 BCE",
+     "amh": "Polybius, Histories, Book 3, chapters 86 to 110; Livy, Book 22, chapters 8 to 44",
      "playback": null,
      "parent": null
     },
@@ -239,10 +257,12 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Nine sections, read in order: Hannibal's march, four land battles and the campaigns between them. Hannibal's march and the four battles are built; the other four campaigns are not built yet.",
+     "about": "Eleven sections, read in order: Hannibal's march, five land battles and the campaigns between them. Hannibal's march and the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) are built; the other five campaigns are not built yet.",
      "order": [
       "pw2-hannibal-march",
       "trebia",
+      "pw2-to-trasimene",
+      "trasimene",
       "pw2-italy-217-216",
       "cannae",
       "pw2-the-long-war",
