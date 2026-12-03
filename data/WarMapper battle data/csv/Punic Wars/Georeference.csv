@@ -58,3 +58,26 @@ Roman theatre (centre of the cavea),4517,7418,36.857737,10.329436,8,Q18008299,
 Island of the round harbour (centre),3769,10344,36.8452,10.3251,28,Q2743152,
 ,,,,,,,
 "Median misfit 14 m, largest 28 m. Not used: Wikidata's Cothon point (Q132156407, 80 m off, in the lagoon's water) and the points given only to 0.01 degree. Today's coast from the elevation tiles (S185) lies 15 to 140 m from the 1897 coast, mostly seaward along the harbour front; the tiles are too coarse to check a fit by.",,,,,,,
+,,,,,,,
+"Georeference: Lake Trasimene, Kromayer's plan of 1922 (S239, map kromayer-1922)",,,,,,,
+"Kromayer's plan (Schlachten-Atlas, Röm. Abt. Blatt 4, map 2, 1:50,000) was read on Heidelberg's scan at half size. No gazetteer could be reached (PWG-44), so the control points are the two islands and twelve summits where the plate prints a spot height, each matched to the top of the same hill on the Terrarium elevation tiles (S185) at zoom 13. A best-fit turn, uniform scale and shift (least squares) gives RMS 50 m, worst 86 m (Spot height 536, north of Monte Ruffiano), 12.318 m a pixel (the plate's own scale bar: 12.346), turned 0.8 degrees. Left out one at a time, no point falls more than 97 m off. The affine fit is no clear gain (RMS 48 m) and is not used. Script: pipeline/georef/trasimene_kromayer_1922_2026_12_03.py; every figure in pipeline/georef/trasimene_kromayer_1922_fit.json.",,,,,,,
+,,,,,,,
+Control point,pixel x (half size),pixel y (half size),lat,lon,misfit (m),left out (m),used
+Isola Maggiore (centre),568.9,1602.9,43.1758,12.09146,24,27,yes
+Isola Minore (centre),642.4,1569.2,43.17957,12.10268,13,15,yes
+"Spot height 487, hill north-east of Terontola",208,1168,43.22325,12.03595,8,11,yes
+"Spot height 488, hill east of Terontola",199.3,1264,43.21237,12.03492,32,40,yes
+"Spot height 439, Monte Gualandro",222.6,1335.4,43.20524,12.03853,50,61,yes
+"Spot height 362, hill by C. Dogana",266.7,1411,43.19623,12.04608,58,69,yes
+"Spot height 635, Poggio Bandito",919.3,1229.3,43.21762,12.14427,14,16,yes
+"Spot height 331, the Montigeto hill",768.7,1413.3,43.19648,12.12178,66,71,yes
+"Spot height 575, by C. Pierla",981.7,1387.3,43.20098,12.15371,80,87,yes
+"Spot height 536, north of Monte Ruffiano",1154.3,1402.7,43.19961,12.18032,86,97,yes
+Spot height 566,1222.5,1437.3,43.19523,12.1901,39,45,yes
+Spot height 565,1254.3,1460,43.19235,12.19594,55,64,yes
+"Spot height 436, above S. Vito",1269.3,1593.3,43.17783,12.19834,31,37,yes
+"Spot height 451, above Torricella",1333,1769,43.1583,12.20744,61,78,yes
+Passignano's point (shore),875,1541,43.18259,12.13766,66,,check
+Point at Monte del Lago (shore),1017,1886,43.1449,12.1592,99,,check
+,,,,,,,
+"Kept back as checks: the two rocky headlands, because the plate's water stands at 259 m, above today's, so its shore lies inland of today's (both fall inland of today's tip, by the figures below); fitting to them would pull the plan that way. Not used at all: the point at Torricella (today's shore there is a straight beach on the tiles, with no point to match), the flat shores at Tuoro and Borghetto (the brief's warning: the shore has moved), spot heights that are not on a hill top (424, 441, 541, 561, 485, 518, 382, 370, 373 and others: no summit on the tiles within 300 m), and Monte Ruffiano 434 (a triangle on a slope: the nearest summit on the tiles is 491 m).",,,,,,,

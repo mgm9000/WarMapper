@@ -1,0 +1,416 @@
+{
+ "map": "kromayer-1922",
+ "source": "S239",
+ "picture": {
+  "file": "playbacks/trasimene/kromayer-1922.webp",
+  "size": [
+   1265,
+   779
+  ],
+  "bytes": 268994,
+  "from": "half-size scan of Blatt 4 (1582 x 2189 px; full scan 3152 x 4361 px)"
+ },
+ "crop": [
+  120,
+  1123,
+  1385,
+  1902
+ ],
+ "inset_masked": [
+  961,
+  1123,
+  1385,
+  1386
+ ],
+ "corners": [
+  [
+   43.228121,
+   12.022588
+  ],
+  [
+   43.230153,
+   12.214522
+  ],
+  [
+   43.143975,
+   12.21624
+  ],
+  [
+   43.141939,
+   12.024306
+  ]
+ ],
+ "corners_order": "top-left, top-right, bottom-right, bottom-left; [lat, lon]",
+ "method": "turn, uniform scale and shift (similarity) by least squares in Web Mercator on 14 points: the two islands and 12 summits with a printed spot height, matched to the Mapzen Terrarium tiles (S185) at zoom 13. No gazetteer point (PWG-44).",
+ "rms_m": 50,
+ "worst": {
+  "name": "Spot height 536, north of Monte Ruffiano",
+  "misfit_m": 86
+ },
+ "m_per_px_ground": 12.318,
+ "turn_deg": 0.83,
+ "scale_bar": {
+  "px_per_km": 81.0,
+  "m_per_px": 12.346,
+  "fit_against_bar_pct": -0.23,
+  "how": "ticks at 0, 1, 2 and 3 km read on the pixel rows of the bar; the fit uses no part of it"
+ },
+ "left_out": {
+  "max_m": 97,
+  "mean_m": 51
+ },
+ "affine": {
+  "rms_m": 48,
+  "left_out_max_m": 89,
+  "m_per_px_x": 12.324,
+  "m_per_px_y": 12.4,
+  "shear_deg": 0.4,
+  "verdict": "not used: only a little better than the similarity (RMS 48 against 50 m, worst left-out 89 against 97 m) for two more unknowns; its two scales differ by 0.6 per cent and its axes by 0.4 degrees from square, within what reading summits on 14 m tiles can tell, so no stretch of the paper or of the projection is shown and the simpler fit is kept"
+ },
+ "checks": "Kept back as checks: the two rocky headlands, because the plate's water stands at 259 m, above today's, so its shore lies inland of today's (both fall inland of today's tip, by the figures below); fitting to them would pull the plan that way. Not used at all: the point at Torricella (today's shore there is a straight beach on the tiles, with no point to match), the flat shores at Tuoro and Borghetto (the brief's warning: the shore has moved), spot heights that are not on a hill top (424, 441, 541, 561, 485, 518, 382, 370, 373 and others: no summit on the tiles within 300 m), and Monte Ruffiano 434 (a triangle on a slope: the nearest summit on the tiles is 491 m).",
+ "iiif": {
+  "service": "https://digi.ub.uni-heidelberg.de/iiif/2/kromayer1922lfg1%3ABlatt_04b.jpg",
+  "width": 3152,
+  "height": 4361,
+  "tile": 256,
+  "scale_factors": [
+   1,
+   2,
+   4,
+   8,
+   16,
+   32
+  ],
+  "region": [
+   239,
+   2237,
+   2759,
+   3789
+  ],
+  "reduced": 0.5019
+ },
+ "points": [
+  {
+   "name": "Isola Maggiore (centre)",
+   "plate_px": [
+    568.9,
+    1602.9
+   ],
+   "lat": 43.1758,
+   "lon": 12.09146,
+   "how_read": "centre of the island's outline on the plate (the outline filled by machine from a crop and checked against a crop enlarged 5 times); centre of the island on the Terrarium tiles at zoom 13 (the dry cells inside the lake's flat)",
+   "used": true,
+   "misfit_m": 24,
+   "misfit_east_north_m": [
+    24,
+    -4
+   ],
+   "left_out_m": 27,
+   "affine_misfit_m": 26,
+   "affine_left_out_m": 37
+  },
+  {
+   "name": "Isola Minore (centre)",
+   "plate_px": [
+    642.4,
+    1569.2
+   ],
+   "lat": 43.17957,
+   "lon": 12.10268,
+   "how_read": "centre of the island's outline on the plate (the outline filled by machine from a crop and checked against a crop enlarged 5 times); centre of the island on the Terrarium tiles at zoom 13 (the dry cells inside the lake's flat)",
+   "used": true,
+   "misfit_m": 13,
+   "misfit_east_north_m": [
+    12,
+    5
+   ],
+   "left_out_m": 15,
+   "affine_misfit_m": 11,
+   "affine_left_out_m": 13
+  },
+  {
+   "name": "Spot height 487, hill north-east of Terontola",
+   "plate_px": [
+    208.0,
+    1168.0
+   ],
+   "lat": 43.22325,
+   "lon": 12.03595,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 8,
+   "misfit_east_north_m": [
+    7,
+    4
+   ],
+   "height_plate_m": 487,
+   "height_tiles_m": 477,
+   "left_out_m": 11,
+   "affine_misfit_m": 24,
+   "affine_left_out_m": 34
+  },
+  {
+   "name": "Spot height 488, hill east of Terontola",
+   "plate_px": [
+    199.3,
+    1264.0
+   ],
+   "lat": 43.21237,
+   "lon": 12.03492,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 32,
+   "misfit_east_north_m": [
+    1,
+    32
+   ],
+   "height_plate_m": 488,
+   "height_tiles_m": 478,
+   "left_out_m": 40,
+   "affine_misfit_m": 33,
+   "affine_left_out_m": 42
+  },
+  {
+   "name": "Spot height 439, Monte Gualandro",
+   "plate_px": [
+    222.6,
+    1335.4
+   ],
+   "lat": 43.20524,
+   "lon": 12.03853,
+   "how_read": "spot height triangle read on a crop enlarged 3 to 5 times; matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 50,
+   "misfit_east_north_m": [
+    8,
+    -49
+   ],
+   "height_plate_m": 439,
+   "height_tiles_m": 437,
+   "left_out_m": 61,
+   "affine_misfit_m": 56,
+   "affine_left_out_m": 70
+  },
+  {
+   "name": "Spot height 362, hill by C. Dogana",
+   "plate_px": [
+    266.7,
+    1411.0
+   ],
+   "lat": 43.19623,
+   "lon": 12.04608,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 58,
+   "misfit_east_north_m": [
+    -49,
+    31
+   ],
+   "height_plate_m": 362,
+   "height_tiles_m": 380,
+   "left_out_m": 69,
+   "affine_misfit_m": 54,
+   "affine_left_out_m": 69
+  },
+  {
+   "name": "Spot height 635, Poggio Bandito",
+   "plate_px": [
+    919.3,
+    1229.3
+   ],
+   "lat": 43.21762,
+   "lon": 12.14427,
+   "how_read": "spot height triangle read on a crop enlarged 3 to 5 times; matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 14,
+   "misfit_east_north_m": [
+    -14,
+    4
+   ],
+   "height_plate_m": 635,
+   "height_tiles_m": 631,
+   "left_out_m": 16,
+   "affine_misfit_m": 24,
+   "affine_left_out_m": 33
+  },
+  {
+   "name": "Spot height 331, the Montigeto hill",
+   "plate_px": [
+    768.7,
+    1413.3
+   ],
+   "lat": 43.19648,
+   "lon": 12.12178,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 66,
+   "misfit_east_north_m": [
+    -10,
+    65
+   ],
+   "height_plate_m": 331,
+   "height_tiles_m": 324,
+   "left_out_m": 71,
+   "affine_misfit_m": 67,
+   "affine_left_out_m": 72
+  },
+  {
+   "name": "Spot height 575, by C. Pierla",
+   "plate_px": [
+    981.7,
+    1387.3
+   ],
+   "lat": 43.20098,
+   "lon": 12.15371,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 80,
+   "misfit_east_north_m": [
+    17,
+    -78
+   ],
+   "height_plate_m": 575,
+   "height_tiles_m": 567,
+   "left_out_m": 87,
+   "affine_misfit_m": 73,
+   "affine_left_out_m": 82
+  },
+  {
+   "name": "Spot height 536, north of Monte Ruffiano",
+   "plate_px": [
+    1154.3,
+    1402.7
+   ],
+   "lat": 43.19961,
+   "lon": 12.18032,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 86,
+   "misfit_east_north_m": [
+    -15,
+    -84
+   ],
+   "height_plate_m": 536,
+   "height_tiles_m": 532,
+   "left_out_m": 97,
+   "affine_misfit_m": 74,
+   "affine_left_out_m": 89
+  },
+  {
+   "name": "Spot height 566",
+   "plate_px": [
+    1222.5,
+    1437.3
+   ],
+   "lat": 43.19523,
+   "lon": 12.1901,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 39,
+   "misfit_east_north_m": [
+    37,
+    -10
+   ],
+   "height_plate_m": 566,
+   "height_tiles_m": 561,
+   "left_out_m": 45,
+   "affine_misfit_m": 39,
+   "affine_left_out_m": 48
+  },
+  {
+   "name": "Spot height 565",
+   "plate_px": [
+    1254.3,
+    1460.0
+   ],
+   "lat": 43.19235,
+   "lon": 12.19594,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 55,
+   "misfit_east_north_m": [
+    -41,
+    36
+   ],
+   "height_plate_m": 565,
+   "height_tiles_m": 563,
+   "left_out_m": 64,
+   "affine_misfit_m": 60,
+   "affine_left_out_m": 74
+  },
+  {
+   "name": "Spot height 436, above S. Vito",
+   "plate_px": [
+    1269.3,
+    1593.3
+   ],
+   "lat": 43.17783,
+   "lon": 12.19834,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 31,
+   "misfit_east_north_m": [
+    -27,
+    14
+   ],
+   "height_plate_m": 436,
+   "height_tiles_m": 427,
+   "left_out_m": 37,
+   "affine_misfit_m": 37,
+   "affine_left_out_m": 45
+  },
+  {
+   "name": "Spot height 451, above Torricella",
+   "plate_px": [
+    1333.0,
+    1769.0
+   ],
+   "lat": 43.1583,
+   "lon": 12.20744,
+   "how_read": "spot height diamond read on a crop enlarged 3 times (grid every 20 px); matched to the highest cell of the same hill on the Terrarium tiles at zoom 13",
+   "used": true,
+   "misfit_m": 61,
+   "misfit_east_north_m": [
+    50,
+    35
+   ],
+   "height_plate_m": 451,
+   "height_tiles_m": 437,
+   "left_out_m": 78,
+   "affine_misfit_m": 38,
+   "affine_left_out_m": 64
+  },
+  {
+   "name": "Passignano's point (shore)",
+   "plate_px": [
+    875.0,
+    1541.0
+   ],
+   "lat": 43.18259,
+   "lon": 12.13766,
+   "how_read": "tip of the headland's shore line on a crop enlarged 5 times; tip of today's shore on the Terrarium tiles at zoom 13 (edge of the lake's flat)",
+   "used": false,
+   "misfit_m": 66,
+   "misfit_east_north_m": [
+    33,
+    57
+   ]
+  },
+  {
+   "name": "Point at Monte del Lago (shore)",
+   "plate_px": [
+    1017.0,
+    1886.0
+   ],
+   "lat": 43.1449,
+   "lon": 12.1592,
+   "how_read": "tip of the headland's shore line on a crop enlarged 5 times; tip of today's shore on the Terrarium tiles at zoom 13 (edge of the lake's flat)",
+   "used": false,
+   "misfit_m": 99,
+   "misfit_east_north_m": [
+    95,
+    28
+   ]
+  }
+ ]
+}
