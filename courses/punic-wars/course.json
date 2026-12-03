@@ -3,6 +3,10 @@
  "id": "punic-wars",
  "code": "The Punic Wars",
  "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12); its other campaigns are not built yet. Of Chapter 3 the Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it is not built. Edit this file, then run python3 tools/build.py courses.",
+ "names_index": {
+  "title": "The Punic Wars: places, ancient and modern",
+  "link_text": "Places on these maps, by their ancient and modern names (searchable; CSV)"
+ },
  "page": {
   "title": "The Punic Wars, 264 to 146 BCE",
   "lead": "The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.",
