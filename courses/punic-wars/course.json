@@ -26,10 +26,25 @@
     "text": "Hoyos, Dexter, ed. *A Companion to the Punic Wars*. Chichester: Wiley-Blackwell, 2011."
    },
    {
+    "text": "Lazenby, J. F. *Hannibal's War: A Military History of the Second Punic War*. Warminster: Aris and Phillips, 1978."
+   },
+   {
     "text": "Lazenby, J. F. *The First Punic War: A Military History*. London: UCL Press, 1996."
    },
    {
+    "text": "Livy. *Ab urbe condita*. Books 21-30, edited and translated by B. O. Foster and F. G. Moore, Loeb Classical Library, 1929-1949; Books 39-43, translated by Canon Roberts, 1912. As encoded by the Perseus Digital Library, Tufts University."
+   },
+   {
+    "text": "Livy. *The War with Hannibal*. Translated by Aubrey de Selincourt. Harmondsworth: Penguin, 1965."
+   },
+   {
+    "text": "O'Connell, Robert L. *The Ghosts of Cannae: Hannibal and the Darkest Hour of the Roman Republic*. New York: Random House, 2010."
+   },
+   {
     "text": "Polybius. *The Histories*. Translated by W. R. Paton. Loeb Classical Library. London: Heinemann, 1922-1927."
+   },
+   {
+    "text": "Walbank, F. W. *A Historical Commentary on Polybius*. Vol. 1, *Commentary on Books I-VI*. Oxford: Clarendon Press, 1957."
    }
   ]
  },
@@ -187,7 +202,7 @@
      "kind": "campaign",
      "title": "The Third Punic War: war declared, 149 to 147 BCE",
      "dates": "149 to spring 147 BCE",
-     "amh": "Appian, Libyca, sections 74 to 116",
+     "amh": "Appian, Libyca, sections 74 to 113",
      "playback": "pw3-war-declared",
      "parent": null
     },
@@ -196,7 +211,7 @@
      "kind": "siege",
      "title": "The Siege of Carthage",
      "dates": "147 to 146 BCE",
-     "amh": "Appian, Libyca, sections 117 to 131",
+     "amh": "Appian, Libyca, sections 114 to 135",
      "playback": "carthage-siege",
      "parent": null
     }
