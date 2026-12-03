@@ -726,6 +726,26 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   through that band four times faster.
 - **Built in:** player (`march_px_second`, `region_relief`, `opening_ease_gap`).
 
+## SR-52 Every session that changes the project checks the PRD and the tracker, and leaves them current
+
+- **Decided:** 3 Dec 2026 (Morgan: "make checking the PRD a rule, and the link to it to keep updated"). Why: the PRD and the tracker are Claude
+  documents, not files in the repo, so no commit touches them; before this rule they were updated only when a session happened to have them attached
+  (Sessions 8 to 13 were logged late, in one batch, in Session 18; Sessions 19 to 21 have no line).
+- **Where they are (keep these links current; if one moves, fix it here, in `claude/standing-rules.md` and in every prompt's shared block):**
+  - PRD (Claude Doc): https://claude.ai/artifact/ALMPKBAXnQPPTKcf9Vutfk
+  - Feature tracker (Claude Sheet "WarMapper feature status"): https://claude.ai/artifact/NDCxxvHedLiNM2LKrV8VVo
+- **Rule:** every session that adds, changes or finishes a feature, battle, chapter, rule or decision does three things before it reports done:
+  1. **Opens the PRD and the tracker.** If they are not attached or cannot be read, the session stops and asks Morgan for them (or for a go-ahead
+     to leave them), and says in its report that they were not updated. It never finishes in silence.
+  2. **Adds one dated line to the PRD's progress notes** (what the session did, the feature numbers it moved), and updates the tracker's
+     "What exists today" and "What is missing" cells and the Summary note for those features. Requirement text is not edited; a status changes only
+     when "What is missing" no longer lists anything for that feature (SR-21's habit: never above the evidence).
+  3. **Lists in its report** every PRD line and tracker row it changed, with the PRD's and the tracker's links.
+- **Morgan's edits:** Morgan edits the PRD in Word with tracked changes. A session adds its line in its own clearly dated paragraph and keeps his edits.
+- **Check:** the daily brief (section 5) compares the date of the last PRD line with the date of the last merged pull request and flags a gap.
+- **Scope:** all work on all battles and courses. **Built in:** manual (each prompt's "end of every session" step).
+- **Enforced by:** document only; the daily brief's check is the backstop.
+
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 
 `claude/punic-wars-session1-design.md` in the Project holds the full table. In short: the Next chain of sixteen sections in three chapters
