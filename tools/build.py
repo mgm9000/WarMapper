@@ -193,6 +193,8 @@ def course_page(cdir):
     tpl = read(os.path.join(ROOT, 'courses', 'page.html'))
     titles = {x['id']: x['title'] for e in c['sections'] for x in e.get('playbacks', [])}
     header = ['    <h1>%s</h1>' % esc(pg['title']), '    <p class="lead">%s</p>' % esc(pg['lead'])]
+    if c.get('names_index'):   # since 2 Dec 2026 (W-08): a course with a names index links to it under the lead
+        header.append('    <p class="lead"><a href="names.html">%s</a></p>' % esc(c['names_index']['link_text']))
     body = ['    ' + render_section(e, titles, pg) for e in c['sections']]
     if pg.get('references'):   # one bibliography for the whole packet, at the bottom of the page, in Chicago style, in alphabetical order
         body.append('    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">%s</h2><ul class="bib">' % esc(pg['references_heading'])
@@ -249,6 +251,14 @@ def build_courses():
             out = course_page(cdir)
             open(os.path.join(cdir, 'index.html'), 'w', encoding='utf-8').write(out)
             print('courses/%s' % name, 'index.html', len(out.encode('utf-8')))
+            ni = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8')).get('names_index')
+            if ni:   # the place-names index (SR-47), from the Gazetteer and Name forms sheets: names.html and names.csv beside the course page
+                import export_battles as E
+                W = E.load()
+                html_, csv_ = names_index(W['Gazetteer'], W['Name forms'], ni['title'], home='../../')
+                open(os.path.join(cdir, 'names.html'), 'w', encoding='utf-8').write(html_)
+                open(os.path.join(cdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
+                print('courses/%s' % name, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
 
 
 def main(argv):
