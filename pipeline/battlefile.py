@@ -19,7 +19,9 @@ RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
 # orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places
-CLASH_KINDS = ['fight', 'capture', 'storm']   # storm (1 Dec 2026, the Punic Wars only): a fleet lost at sea; no side won it
+CLASH_KINDS = ['fight', 'capture', 'storm', 'aground']   # storm (1 Dec 2026, the Punic Wars only): a fleet lost at sea; no side won it
+# aground (2 Dec 2026, the Punic Wars only; Morgan, D-21 option A): a fleet ran aground and got off; no side won it
+NO_WINNER = ('storm', 'aground')
 PLACE_KINDS = ['city', 'town', 'village', 'fort', 'port', 'post', 'settlement']
 STYLES = ['tactical', 'operational', 'orientation']
 SUMMARY_KINDS = ['day', 'week', 'year', 'end', 'leg']   # year and end: an orientation's year summaries and its closing one; leg (27 Nov 2026): a named stretch of a campaign orientation; end, since 27 Nov 2026, for any playback
@@ -337,18 +339,19 @@ def validate(b, folder=None):
             if sid not in sources: bad.append(w + ': source %r is not in sources' % sid)
     seen = set()
     for c in b.get('clashes', []):
-        storm = c.get('kind') == 'storm'
+        storm = c.get('kind') in NO_WINNER
         w = 'clash %s' % c.get('id'); need(c, ['id', 'event', 'kind', 'at'] + ([] if storm else ['won_by']), w)
         if c.get('id') in seen: bad.append(w + ': listed twice')
         seen.add(c.get('id'))
         if c.get('event') not in ev_ids: bad.append(w + ': event %r is not in events' % c.get('event'))
         if c.get('kind') not in CLASH_KINDS: bad.append(w + ': kind must be one of %s' % ', '.join(CLASH_KINDS))
-        if storm and c.get('won_by') is not None: bad.append(w + ': a storm is won by no side (no won_by)')
+        if storm and c.get('won_by') is not None: bad.append(w + ': a %s is won by no side (no won_by)' % c.get('kind'))
         if not storm and c.get('won_by') not in won: bad.append(w + ': won_by must be a side code or "indecisive", not %r' % c.get('won_by'))
         if c.get('kind') == 'capture' and c.get('won_by') == 'indecisive': bad.append(w + ': a capture is won by the side that took the place')
         for k in ('captured_by', 'ships'):
             if c.get(k) and c[k] not in codes: bad.append(w + ': %s must be a side code, not %r' % (k, c[k]))
         if 'at' in c: point_ok(c['at'], w + '.at')
+        if c.get('line_to') is not None: point_ok(c['line_to'], w + '.line_to')   # 2 Dec 2026: a thin line from the mark to this point
         if c.get('disputed'):
             o = c.get('other') or {}
             if not o.get('text'): bad.append(w + ': disputed, so it needs the other reading (other.text) and its sources')

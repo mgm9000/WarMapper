@@ -65,10 +65,12 @@ TAENIA = [(10.3236, 36.8376), (10.3223, 36.8340), (10.3203, 36.8320), (10.3196, 
 TAENIA_ZONE = [(10.2980, 36.8412), (10.3270, 36.8361), (10.3320, 36.8340), (10.3220, 36.8150), (10.3020, 36.7950), (10.2920, 36.7800), (10.2900, 36.7745), (10.2700, 36.7745), (10.2550, 36.7800), (10.2550, 36.8120), (10.2850, 36.8405)]
 SEBKHA_MOUTH = [(10.2530, 36.9400), (10.2245, 36.9550)]   # where the Sebkha's water is parted from the sea's on the map: across the gap in today's bar, tip to tip
 FRONT_ZONE = [(10.3195, 36.8368), (10.3320, 36.8368), (10.3400, 36.8560), (10.3330, 36.8585), (10.3255, 36.8420)]   # the harbour front, Bay of Kram to the Antonine Baths
-STREETS = [[(10.32320, 36.84835), (10.32290, 36.84960), (10.32262, 36.85090)],
-           [(10.32432, 36.84850), (10.32405, 36.84975), (10.32380, 36.85100)],
-           [(10.32545, 36.84840), (10.32520, 36.84965), (10.32498, 36.85090)]]
-FORUM = (10.32432, 36.84815)
+# 2 Dec 2026, P-2 (Morgan, D-23 on PWH-96): the forum moved next to the merchant (rectangular) harbour, as Goldsworthy (S199 p. 352) has it;
+# the three streets now climb from there, west of the round harbour, to the foot of Byrsa
+STREETS = [[(10.32000, 36.84320), (10.32100, 36.84695), (10.32200, 36.85070)],
+           [(10.32080, 36.84330), (10.32190, 36.84695), (10.32300, 36.85060)],
+           [(10.32160, 36.84320), (10.32280, 36.84695), (10.32400, 36.85070)]]
+FORUM = (10.32150, 36.84250)
 QUAY_LATS = (36.83680, 36.83750, 36.83820, 36.83890, 36.83960)   # the sea front beside the old harbour mouth, where the mole comes in (PWH-87 a): the quay is set on the drawn shore at these latitudes
 MOLE_FROM, MOLE_TO = (10.32135, 36.83300), (10.32565, 36.83615)   # from the taenia to the harbour mouth
 
@@ -237,7 +239,7 @@ def build(preview=False):
                    'Appian 96: a double wall hid the naval docks; 127: "the wall around Cothon being taken". Drawn as one ring 38 m outside the water.'))
     # ---- the city
     b_s = ('Appian 128: three streets climbed from the forum to Byrsa between houses six storeys high. 127: the forum lay next to the Cothon. Streets about 7 m wide at a slope of about 1 in 7 have been dug on Byrsa\'s slope '
-           '(Goldsworthy, S199, p. 352, after Lancel, as Session 13 read him). Which streets Appian means is not known, nor where the forum was: three lines are drawn from a point just north of the round harbour up to the wall of Byrsa.')
+           '(Goldsworthy, S199, p. 352, after Lancel, as Session 13 read him). Which streets Appian means is not known. Goldsworthy (S199 p. 352) puts the forum next to the merchant (rectangular) harbour (Morgan, D-23, 2 Dec 2026): three lines are drawn from just west of it, past the round harbour, up to the wall of Byrsa.')
     FE.append(feat('CAR-STREETS', 'city', 'road', 'The three streets from the forum up to Byrsa (illustrative)', {'type': 'MultiLineString', 'coordinates': [r6(s) for s in STREETS]}, S_APP, 'interpolated', 'low', 400, b_s, **{'class': 'minor'}))
     QUAY = []
     for la in QUAY_LATS:

@@ -22,7 +22,7 @@ PWP-1c-MACELLA,pw1-fleets,Macella,town,37.9,13.1,modern_map,8000,"Names index PN
 PWP-1c-DREPANA,pw1-fleets,Drepana,city,38.01713,12.51782,modern_map,1000,Names index PN-DREPANA (Trapani; Pleiades representative point (S186)),medium,S186; S196; S199,,PN-DREPANA
 PWP-1c-CAMARINA,pw1-fleets,Camarina,town,36.87188,14.44832,modern_map,1000,"Names index PN-CAMARINA (Camarina (ruins), near Santa Croce Camerina; Pleiades representative point (S186))",medium,S186; S196,,PN-CAMARINA
 PWP-1c-HENNA,pw1-fleets,Henna,city,37.5672,14.28015,modern_map,1000,Names index PN-HENNA (Enna; Pleiades representative point (S186)),medium,S186,,PN-HENNA
-PWP-1c-HIPPANA,pw1-fleets,Hippana,town,37.70185,13.43578,modern_map,1000,"Names index PN-HIPPANA (Monte dei Cavalli, Prizzi; Pleiades representative point (S186))",medium,S186,,PN-HIPPANA
+PWP-1c-HIPPANA,pw1-fleets,Hippana,town,37.985,13.66,estimate,8000,"On the coast near Termini, as Lazenby p. 75 reads it (PWH-100; Morgan, D-24); Pleiades's inland site is the dagger",low,S186,,PN-HIPPANA
 PWP-1c-MYTISTRATUS,pw1-fleets,Mytistratus,town,37.60426,13.93402,modern_map,1000,Names index PN-MYTISTRATUS (Monte Castellazzo di Marianopoli; Pleiades representative point (S186)),medium,S186,,PN-MYTISTRATUS
 PWP-1e-CARTHAGO,pw1-africa,Carthago,city,36.85306,10.32306,modern_map,1000,"Names index PN-CARTHAGO (Carthage, near Tunis; Pleiades representative point (S186))",medium,S186; S196; S199; S201,,PN-CARTHAGO
 PWP-1e-LILYBAEUM,pw1-africa,Lilybaeum,city,37.80273,12.42966,modern_map,1000,Names index PN-LILYBAEUM (Marsala; Pleiades representative point (S186)),medium,S186; S196; S197,,PN-LILYBAEUM

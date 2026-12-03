@@ -458,6 +458,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **30 Nov 2026 (Morgan, Punic Wars Session 5: "Yes just Punic Wars"):** for the Punic Wars only, a loss at sea is a third kind of event a
   movement may end at: a storm, drawn with a storm icon where the ships were approximately lost (clash `kind` `storm`, built 1 Dec 2026 in
   Session 7). South Carolina and the other maps are unchanged.
+- **2 Dec 2026 (Morgan, Punic Wars P-2, D-21: "Do A"; "Aground is ok"):** for the Punic Wars only, a fleet that ran aground and got off is a
+  clash of `kind` `aground` (a ship heeled over on a shoal line, won by no side, left out of the wins). A clash may carry `line_to`, a thin line
+  from its mark to the inferred place: Meninx, 252, the mark on the island and the line to the shoal where the fleet is drawn.
 - **1 Dec 2026, Session 7:** the sea-and-land check (`sea_land_rules`) no longer tests a leg of kind sea or land within 3 km of either end, or
   the end's own precision up to 10 km: a port the sources name is a town's point, often a little inland (the rule Session 5's rows were made to).
   The older `voyage` routes (South Carolina) are unchanged.
