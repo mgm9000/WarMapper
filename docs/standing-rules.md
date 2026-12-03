@@ -1213,9 +1213,13 @@ BCE"**, the month and not a day.
   gives way to the sheet's (no change to the player or the format).
 - **Drawn by choice, and said so on the page:** the Roman column as three bodies end to end and the Celts as two (the sources divide neither);
   the Roman march from the camp and the night march of the cavalry and the western Celts as routes, so no body is shown crossing the lake.
-- **Where 2c-1 must end** (for P-5 and P-7): the Roman army in camp by the lake at the east foot of Monte Gualandro (about 43.192, 12.056) and
+- **Where 2c-1 must end** (for P-5 and P-7): the Roman army in camp by the lake at the east foot of Monte Gualandro (about 43.194, 12.061) and
   Hannibal on the rise behind Torricella (about 43.1555, 12.199), the evening before; the battle marker at PN-B-TRASIMENE (43.168, 12.187).
-- **For Morgan (register D-39):** PWH-109 (which body stood across the head of the column: Lazenby and Polybius against Goldsworthy's map) and
-  PWH-110 (one column or three) are Proposed.
+- **For Morgan (register D-39):** PWH-109 (which body stood across the head of the column: Lazenby and Polybius against Goldsworthy), PWH-110
+  (one column or three, and where its tail was) and PWH-111 (the ambush laid in the night, or on the way in) are Proposed.
+- **The Opus audit of 3 Dec 2026** (Morgan: "Yes, do an Opus Audit"; `pipeline/punic_p6_audit_fixes_2026_12_03.py`): rule 1 kept, the order of
+  battle and of the phases right; twelve clear slips of wording and citation put right, the Roman camp rows moved about 400 m onto the flat by
+  the lake, the label of Hannibal's camp moved onto the rise. No rating changed. The hidden bodies are no longer said to lie behind the crest:
+  on today's bare ground most of them can be seen from the track, and Kromayer relies on folds and woods.
 - **Check:** `tests/orientation/check_punic_ch2_battles.py` now opens five pages (Trasimene: "Jun 217 BCE"); the chain check counts 20 slots.
 
