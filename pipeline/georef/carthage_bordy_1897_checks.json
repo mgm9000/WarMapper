@@ -1,0 +1,46 @@
+[
+ {
+  "name": "Amphitheatre (centre of the arena)",
+  "wikidata": "Q2844404",
+  "lat": 36.85612,
+  "lon": 10.315078,
+  "scan_px": [
+   1831,
+   7795
+  ],
+  "misfit_m": 10
+ },
+ {
+  "name": "Basilica of Damous el-Karita (centre of the nave)",
+  "wikidata": "Q2887146",
+  "lat": 36.861613,
+  "lon": 10.331193,
+  "scan_px": [
+   4820,
+   6520
+  ],
+  "misfit_m": 17
+ },
+ {
+  "name": "Roman theatre (centre of the cavea)",
+  "wikidata": "Q18008299",
+  "lat": 36.857737,
+  "lon": 10.329436,
+  "scan_px": [
+   4517,
+   7418
+  ],
+  "misfit_m": 8
+ },
+ {
+  "name": "Island of the round harbour (centre)",
+  "wikidata": "Q2743152",
+  "lat": 36.8452,
+  "lon": 10.3251,
+  "scan_px": [
+   3769,
+   10344
+  ],
+  "misfit_m": 28
+ }
+]
