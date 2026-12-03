@@ -1,0 +1,12 @@
+control_id,section,place,place_id,lat,lon,held_by,change,from,show,date_precision,sources,source_ids
+PWP-00a-2f,2f,Salapia,PN-SALAPIA,41.39857,15.95987,CAR,opening state: went over after Cannae,-0210-01-01,-0210-10-01,year,"Livy 24.20.15, 26.38.6 (held for Hannibal since Cannae)",S227
+PWP-00b-2f,2f,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,CAR,opening state: Carthaginian since 213 (PWP-37),-0210-01-01,-0210-10-01,year,"Livy 24.35.6, 26.40.1-13",S227
+PWP-00c-2f,2f,New Carthage,PN-CARTHAGO-NOVA,37.60279,-0.98795,CAR,opening state,-0210-01-01,-0210-10-01,year,Polybius 10.8; Livy 26.42.2-4,S196; S227
+PWP-00d-2f,2f,Tarentum,PN-TARENTUM,40.47379,17.23304,CAR,opening state: Carthaginian since 212 (PWP-40); the citadel Roman,-0210-01-01,-0210-10-01,year,Polybius 8.24-34; Livy 25.11,S196; S227
+PWP-00e-2f,2f,Capua,PN-CAPUA,41.08609,14.25021,ROM,opening state: Roman again since 211 (PWP-43),-0210-01-01,-0210-10-01,year,Livy 26.14-16,S227
+PWP-00f-2f,2f,Syracuse,PN-SYRACUSAE,37.07008,15.28334,ROM,opening state: Roman since 212 (PWP-42),-0210-01-01,-0210-10-01,year,Livy 25.31,S227
+PWP-00g-2f,2f,Placentia,PN-PLACENTIA,45.05259,9.69766,ROM,opening state,-0210-01-01,-0210-10-01,year,"Polybius 3.40.5; Livy 27.39.11-14 (a Roman colony, held throughout)",S196; S227
+PWP-44,2f,Salapia,PN-SALAPIA,41.39857,15.95987,ROM,betrayed; 500 Numidian horse cut down,-0209-01-01,-0209-04-01,year,Livy 26.38.6-14 (p. 404); Goldsworthy p. 236; Lazenby p. 170,S227; S202; S199; S226
+PWP-45,2f,Agrigentum,PN-AGRIGENTUM,37.29059,13.58548,ROM,betrayed by the Numidian Mottones,-0209-01-01,-0209-10-15,year,Livy 26.40.1-13 (p. 407); Lazenby p. 172; Hoyos Companion p. 302,S227; S202; S226; S201
+PWP-46,2f,New Carthage,PN-CARTHAGO-NOVA,37.60279,-0.98795,ROM,"stormed by land, by sea and across the lagoon",-0209-03-01,-0208-04-08,year,Polybius 10.9-15; Livy 26.42-46 (pp. 410-416); Goldsworthy pp. 271-277; Lazenby pp. 134-140,S196; S227; S202; S199; S226
+PWP-47,2f,Tarentum,PN-TARENTUM,40.47379,17.23304,ROM,betrayed by the commander of its Bruttian guard,-0208-01-01,-0208-06-25,year,Polybius 10.1; Livy 27.15.4-16.9 (pp. 447-449); Goldsworthy pp. 235-236; Lazenby pp. 175-176,S196; S227; S202; S199; S226

@@ -1,0 +1,5 @@
+control_id,section,place,place_id,lat,lon,held_by,change,from,show,date_precision,sources,source_ids
+PWP-00a-2c2,2c2,Gerunium,PN-GERUNIUM,41.665,15.145,ROM,opening state,-0216-01-01,-0216-06-22,year,Polybius 3.100.1-4 (a town of Apulia on the Roman side until Hannibal took it),S196
+PWP-00b-2c2,2c2,Cannae,PN-CANNAE,41.29668,16.15183,ROM,opening state,-0216-01-01,-0216-06-22,year,Polybius 3.107.2-3 (a Roman store),S196
+PWP-28,2c2,Gerunium,PN-GERUNIUM,41.665,15.145,CAR,taken and kept as a granary (Polybius: stormed; Livy: found empty),-0216-08-20,-0216-09-03,season,Polybius 3.100.1-8; Livy 22.18.7 (p. 114); Goldsworthy p. 195; Lazenby p. 71,S196; S227; S202; S199; S226
+PWP-29,2c2,Cannae,PN-CANNAE,41.29668,16.15183,CAR,the citadel and the stores seized,-0215-05-15,-0215-06-15,season,Polybius 3.107.1-5; Livy 22.43.5-10 (p. 143); Goldsworthy p. 200; Lazenby p. 76,S196; S227; S202; S199; S226
