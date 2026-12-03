@@ -39,7 +39,7 @@ gz('b_cannae', 'PN-B-CANNAE', 5000, 'The battle by the Aufidus, as the battle pl
 gz('b_metaurus', 'PN-B-METAURUS', 20000, 'The battle on the right bank of the Metaurus, as the battle playback draws it (PWH-17), with a circle that takes in the camps by Sena, about 18 km off, where the armies had faced each other (Livy 27.46.4; PWH-70).')
 gz('b_zama', 'PN-B-ZAMA', 15000, 'The battle, drawn at Draa el Metnan as an illustration of a possible field (PWH-01; Morgan, 1 Dec 2026).')
 gz('b_ebro', 'PN-B-EBRO', 12000, 'At sea off the mouth of the Ebro (Polybius 3.95.4-96.6; Livy 22.19-20).')
-gz('b_baecula', 'PN-B-BAECULA', 30000, "Baecula: the names index draws the Cerro de las Albahacas by Santo Tome (PWH-14, Open); Lazenby p. 141 reads Bailen, 60 km to the west. The circle takes in both until Morgan decides.", named=False)
+gz('b_baecula', 'PN-B-BAECULA', 5000, "Baecula: the hills east of Bailen, where Lazenby p. 141 puts Hasdrubal's hill (the town 'probably' Bailen). Morgan, 3 Dec 2026 (D-47); the names index was changed the same day. The other reading, the Cerro de las Albahacas by Santo Tome (55 km east, the battlefield archaeology of 2016), is the dagger (PWH-14).", named=False)
 gz('b_ilipa', 'PN-B-ILIPA', 15000, 'The plain by Ilipa (Alcala del Rio), PWH-15, Open: the field is not located (Polybius 11.20.1; Livy 28.12.14-15 calls the town Silpia).', named=False)
 gz('zama_town', 'PN-ZAMA', 40000, "Polybius's Zama, five days' march west of Carthage (15.5.3): which Zama is argued (Jama here; Lazenby p. 218: Seba Biar). PWH-01.", named=False)
 gz('naraggara', 'PN-NARAGGARA', 40000, "Livy's Naraggara (30.29.9), Polybius's Margaron (15.5.14): PWH-02, PWH-03, both Open. Drawn at Sakiet Sidi Youssef with a wide circle; the battle playback's illustration lies 27 km east of it (Lazenby p. 219).", named=False)
@@ -714,7 +714,7 @@ pt('utica_camp', 37.045, 10.045, 3000, "Scipio's camp about a mile from Utica, m
 pt('salaeca_town', 37.0, 9.83, 25000, "Salaeca, about fifteen miles from the Roman camp (Livy 29.34.6): not located (Pleiades 321693 has no point). Drawn west of Utica with a wide circle")
 pt('b_salaeca', 37.02, 9.95, 15000, "Where Masinissa drew Hanno's horse onto Scipio's cavalry, by the hills near the Roman camp (Livy 29.34.8-17): not located")
 pt('b_camps', 36.99, 10.04, 8000, "The two camps of Hasdrubal and Syphax, ten stades apart and about sixty stades from Scipio's (Polybius 14.1.14, 14.4.1): Lazenby p. 207 puts them on two hills south of Utica (Douar Touba and Koudiat el Mabtouha, not checked on a map). Drawn 60 stades from Castra Cornelia")
-pt('campi_magni', 36.61, 8.97, 15000, "The Great Plains, five days' march from Utica (Polybius 14.7.9-8.2; Livy 30.8.3): Lazenby p. 209 and Goldsworthy p. 295, probably the plain of Souk el Khemis (Bou Salem). The names index point PN-CAMPI-MAGNI, 11 km west, is given as Souk el Arba (to settle with the index). PWH-62", 'PN-CAMPI-MAGNI')
+gz('campi_magni', 'PN-CAMPI-MAGNI', 15000, "The Great Plains, five days' march from Utica (Polybius 14.8.2; Livy 30.8.3): Lazenby p. 209 and Goldsworthy p. 295, probably the plain of Souk el Khemis (Bou Salem). The names index point was brought to Bou Salem on 3 Dec 2026 (Morgan, D-49). PWH-62", named=False)
 pt('utica_sea', 37.075, 10.10, 4000, 'In the roadstead between Utica and the Roman camp, where the transports were moored in rows as a wall (Polybius 14.10.9-12; Livy 30.10)', named=True)
 pt('b_syphax', 36.3, 6.95, 80000, "In Syphax's own kingdom, some days' march from the Roman camp (Livy 30.11): not located. Drawn east of Cirta with a wide circle")
 pt('bagradas_towns', 36.6, 9.6, 50000, 'The towns of the Bagradas valley, which Scipio took by storm one after another (Polybius 15.4.1-3): none is named')
@@ -894,14 +894,14 @@ hyp('PWH-53', 'Proposed', 'Where was the pass out of the Falernian plain (Polybi
     "a) by Pietravairano and the pass of Borgo S. Antonio (Lazenby p. 70: 'one plausible theory'); b) unknown: the names index has PN-CALLICULA with no point; Goldsworthy p. 194 names no place",
     'a) as one point with a 10 km circle; inferred, low; both ancient names in the pane', 'Lazenby alone gives a place; Goldsworthy is silent and does not differ.', 'PWC-31; T2c2-HA; T2c2-RO; PN-CALLICULA', 'S196; S227; S226; S199',
     'For Morgan: confirm, or draw no point. The point of the modern village is to check against a gazetteer. Walbank vol. I on 3.92 was not read.')
-hyp('PWH-54', 'Proposed', 'Where was Gerunium, Hannibal\'s winter quarters of 217/216?',
+hyp('PWH-54', 'Decided (Morgan, 3 Dec 2026, D-45)', 'Where was Gerunium, Hannibal\'s winter quarters of 217/216?',
     "a) between Dragonara and Casalnuovo Monterotaro (Lazenby p. 71), about 24 km from Luceria; b) near Casacalenda, at Gerione (Pleiades 442599 'Gereonium?', after the Barrington Atlas), about 46 km from Luceria. Polybius 3.100.3 gives 200 stades (about 35 km) from Luceria; Goldsworthy p. 195 gives no place",
-    "a) Lazenby's, with a 12 km circle; inferred, low; b) as a dagger", "The book rule: Lazenby gives a place and Goldsworthy is silent. Neither reading matches Polybius's distance.", 'PWP-28; T2c2-HA; PN-GERUNIUM', 'S196; S226; S199; S186',
-    'For Morgan (D-45). The two modern places are not checked against a gazetteer. Walbank vol. I on 3.100 was not read.')
-hyp('PWH-55', 'Proposed', 'By which road did Hannibal march on Rome in 211?',
+    "a) Lazenby's, with a 12 km circle; inferred, low; b) as a dagger", "Morgan, 3 Dec 2026 (D-45): 'Use Lazenby'. The book rule: Lazenby gives a place and Goldsworthy is silent. Neither reading matches Polybius's distance.", 'PWP-28; T2c2-HA; PN-GERUNIUM', 'S196; S226; S199; S186',
+    'Decided. The two modern places are not checked against a gazetteer. Walbank vol. I on 3.100 was not read.')
+hyp('PWH-55', 'Decided (Morgan, 3 Dec 2026, D-46)', 'By which road did Hannibal march on Rome in 211?',
     "a) through Samnium, by the Paeligni, Sulmo, Alba, the Marsi, Amiternum, Reate and Eretum: Coelius's route in Livy 26.11.10-13, which Lazenby pp. 121-122 takes as the true road out, agreeing with Polybius 9.5.8 ('through Samnium'); b) by the Latin Way: Cales, Casinum, Fregellae, Frusino, Labici, Tusculum, Gabii (Livy 26.9); Goldsworthy p. 234 gives no road",
-    "a) Coelius's route as Lazenby reads it; every waypoint inferred, low; b) as a dagger on the Latin Way", "The book rule: Lazenby gives a reading and Goldsworthy is silent. Session 8-9 had proposed b); this changes it.", 'PWE-82; T2e-HA', 'S196; S227; S226; S199',
-    'For Morgan (D-46): the approved list proposed the Latin Way. Livy 26.7-11 was read in Session 8-9, not again here.')
+    "a) Coelius's route as Lazenby reads it; every waypoint inferred, low; b) as a dagger on the Latin Way", "Morgan, 3 Dec 2026 (D-46): 'Use Lazenby'. The book rule: Lazenby gives a reading and Goldsworthy is silent. Session 8-9 had proposed b); this changes it.", 'PWE-82; T2e-HA', 'S196; S227; S226; S199',
+    'Decided. Livy 26.7-11 was read in Session 8-9, not again here.')
 hyp('PWH-56', 'Decided (by the rule D-08) for the year; the places Proposed', 'When and where were the Scipios killed?',
     "The year: a) 211 (Goldsworthy pp. 251-253; Lazenby pp. 129-131); b) 212 (Livy 25.32-36). The places: Publius 'perhaps as far as Castulo' (Lazenby p. 130, from Appian, Iberica 16); Gnaeus at Ilorci (Pliny, as Lazenby p. 130 cites him), 'plausibly' Lorqui; Livy names only 'Amtorgis', not located",
     '211; Publius about Castulo with a 40 km circle; Gnaeus at Lorqui with a 20 km circle; all inferred, low', D08 + ' on 211. The places are Lazenby\'s; Goldsworthy gives none.', 'PWC-44; PWC-45; T2e-SC; T2e-PS; T2e-HB; T2e-MG', 'S227; S203; S199; S226',
@@ -916,25 +916,24 @@ hyp('PWH-61', 'Decided (by the rule D-08)', 'Where did Scipio land in 204?',
     "a) the Promontory of the Fair One, Cap Farina or Ras Sidi Ali el Mekki (Livy 29.27.12; Goldsworthy p. 291; Lazenby p. 204); b) the Emporia, far to the south, which Livy 29.25.12 says he had named to his pilots; c) driven by storm to Aegimurus (Coelius, in Livy 29.27.14-15)",
     'a) Cap Farina; stated (Livy names the cape and the landing)', D08 + '.', 'PWE-94; T2h-SC; PN-PULCHRI-PR', 'S227; S199; S226', '')
 hyp('PWH-62', 'Decided (by the rule D-08)', 'Where were the Great Plains?',
-    "a) the plain of Souk el Khemis (Bou Salem) on the middle Bagradas (Goldsworthy p. 295, probably; Lazenby p. 209, probably); b) the names index's PN-CAMPI-MAGNI, described as the plain of Souk el Arba (Jendouba), 11 km west",
-    'a) with a 15 km circle; inferred, low', D08 + '.', 'PWC-58; PN-CAMPI-MAGNI', 'S196; S227; S199; S226', "The index row's modern name and point should be brought into line (D-49): a Sonnet fix once Morgan agrees.")
+    "a) the plain of Souk el Khemis (Bou Salem) on the middle Bagradas (Goldsworthy p. 295, probably; Lazenby p. 209, probably); b) Pleiades' point for the plain (315066), 11 km west-south-west, which the names index used until 3 Dec 2026",
+    'a) with a 15 km circle; inferred, low', D08 + '.', 'PWC-58; PN-CAMPI-MAGNI', 'S196; S227; S199; S226', "Done: Morgan agreed on 3 Dec 2026 (D-49) and the names index row PN-CAMPI-MAGNI now stands at Bou Salem (pipeline/punic_p5_decisions_2026_12_03.py).")
 hyp('PWH-112', 'Proposed', 'Where was Centenius\'s cavalry destroyed, a few days after Trasimene?',
     "a) by the Plestine marsh in Umbria, on the plain of Colfiorito (Appian, Hannibalic War 9-11); b) the 'Umbrian lake' near Assisi (Lazenby p. 65 and n. 27, probably); c) no place (Polybius 3.86.1-5; Livy 22.8.1; Goldsworthy p. 190)",
     'One point at the Plestine lake with a 25 km circle that takes in Assisi; inferred, low', 'Appian is the only ancient writer to give a place, and Lazenby\'s lies 22 km from it.', 'PWC-30; T2c2-MA; T2c2-CE; PN-PLESTINUS', 'S196; S227; S203; S226; S199',
     "Lazenby's note 27 was not read. Appian makes Centenius a private citizen with 8,000 men sent from Rome, which neither Polybius nor Livy supports.")
 hyp('PWH-113', 'Proposed', 'Where was Gracchus killed in 212?', "a) at 'the Old Plains' (Campi Veteres) in Lucania, not located (Livy 25.16.5-24); b) by the Calor near Beneventum (Livy 25.17.1-3); Lazenby p. 113 gives both",
     'a) a point in Lucania with a 60 km circle; inferred, low; b) as a dagger by Beneventum', 'Livy tells a) as his main account; no modern book read fixes the place.', 'PWC-42; T2e-GR', 'S227; S226', '')
-hyp('PWH-114', 'Proposed', 'In which year did Bomilcar land reinforcements at Locri?', 'a) 215 (Livy 23.41.10-12; Lazenby p. 98); b) 214 (Goldsworthy p. 226)', '215',
-    'Livy tells it under 215 and Lazenby follows; Goldsworthy\'s 214 has no reference to another source.', 'PWE-77; T2e-BO', 'S227; S226; S199', 'For Morgan (D-48): the two books differ, so the rule brings both to him. Recommended: 215.')
+hyp('PWH-114', 'Decided (Morgan, 3 Dec 2026, D-48)', 'In which year did Bomilcar land reinforcements at Locri?', 'a) 215 (Livy 23.41.10-12; Lazenby p. 98); b) 214 (Goldsworthy p. 226)', '215',
+    'Morgan, 3 Dec 2026 (D-48): "Livy and Lazenby". Livy tells it under 215 and Lazenby follows; Goldsworthy\'s 214 has no reference to another source.', 'PWE-77; T2e-BO', 'S227; S226; S199', 'Decided: 215; 214 in the pane as the other reading.')
 hyp('PWH-115', 'Proposed', 'Who won at Canusium in 209?',
     "a) no clear winner: 'confused and indecisive' (Goldsworthy p. 236); the victory 'doubtful', and Marcellus was blamed at Rome for two defeats (Lazenby p. 175, from Livy 27.21.3); b) Marcellus, on the third day, with 8,000 enemy dead (Livy 27.14)",
     'a) no winner shown (a grey mark, out of the wins); Livy\'s account in the callout', D08 + ' that it was not a clear Roman victory.', 'PWC-50', 'S227; S199; S226', '')
 hyp('PWH-116', 'Proposed', 'When did Tarentum fall to Hannibal?',
     "a) in the winter of 213/212 (Lazenby p. 110: Polybius 8.34.13 and Livy 25.11.20 both put him back in winter quarters after it); b) 212 (Goldsworthy p. 395; the majority of Livy's sources, 25.11.20); c) 213 (others of Livy's sources)",
     "Printed 'winter 213/212'; the step shown in February 212", 'Lazenby\'s winter and Goldsworthy\'s 212 both fit the first weeks of 212.', 'PWP-40', 'S196; S227; S226; S199', '')
-hyp('PWH-14', 'Open (a reading added)', 'Where was the battle of Baecula (208 BCE)?',
-    "a) the Cerro de las Albahacas by Santo Tome (the names index; proposed in Session 3); b) Bailen (Lazenby p. 141: 'probably'); Goldsworthy pp. 277-279 gives no site",
-    'Not changed: drawn at a) with a 30 km circle until Morgan decides', 'The book rule: Lazenby differs from the sheet and Goldsworthy is silent, so both readings go to Morgan.', 'PWC-51; PN-B-BAECULA', 'S226; S199', 'For Morgan (D-47). The survey that argues for the Cerro de las Albahacas (Bellon and others) has not been read in this project.')
+# PWH-14 (Baecula) is not proposed here any more: Morgan decided it on 3 Dec 2026 (D-47) and pipeline/punic_p5_decisions_2026_12_03.py wrote the
+# decision to the workbook (Hypotheses PWH-14, Decided, b) near Bailen; names index PN-B-BAECULA and PN-BAECULA).
 
 if __name__ == '__main__':
     probs = run([('2c1', '2c1'), ('2c2', '2c2'), ('2e', '2e'), ('2f', '2f'), ('2h', '2h')])

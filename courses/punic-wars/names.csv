@@ -26,8 +26,8 @@ PN-ARIMINUM,Ariminum,"Ariminum (Latin); Ariminon (Greek, alt)",Rimini,Italy,city
 PN-ARNUS,Arnus,Arnus (Latin),Arno,Italy,river,certain,Barrington Atlas directory (through Pleiades): Arno
 PN-ARRETIUM,Arretium,"Arretium (Latin); Aritim (Etruscan, alt)",Arezzo,Italy,town,certain,Barrington Atlas directory (through Pleiades): Arezzo
 PN-AUFIDUS,Aufidus,"Aufidus (Latin); Auphidos (Greek, alt)",Ofanto,Italy,river,certain,Barrington Atlas directory (through Pleiades): Ofanto
-PN-BAECULA,Baecula,"Baecula (Latin); Baikyla (Greek, alt)","site argued: near Bailen, or Turrunuelos near Santo Tome",Spain,town,disputed,Barrington Atlas directory (through Pleiades): Bailén
-PN-B-BAECULA,Baecula,Baecula (Latin),"Cerro de las Albahacas, Santo Tome (Jaen)",Spain,battle site,probable,
+PN-BAECULA,Baecula,"Baecula (Latin); Baikyla (Greek, alt)",Bailen (probable; Turrunuelos near Santo Tome is also argued),Spain,town,disputed,Barrington Atlas directory (through Pleiades): Bailén
+PN-B-BAECULA,Baecula,Baecula (Latin),the hills east of Bailen (Jaen),Spain,battle site,disputed,
 PN-BAETIS,Baetis,"Baetis (Latin); Baitis (Greek, alt)",Guadalquivir,Spain,river,certain,Barrington Atlas directory (through Pleiades): Guadalquivir
 PN-BAGRADAS,Bagradas,Bagradas (Latin),Medjerda,Tunisia,river,certain,Barrington Atlas directory (through Pleiades): Oued Medjerda ALG/TUN
 PN-BALEARES,Baliares Insulae,"Baliares Insulae (Latin); Gymnesiai (Greek, alt); insulae Gymnesiae (Latin, alt)",Balearic Islands,Spain,archipelago,certain,Barrington Atlas directory (through Pleiades): Mallorca and Menorca
@@ -42,7 +42,7 @@ PN-R-CALABRIA,Calabria,Calabria (Latin),the Salento peninsula of Puglia (not mod
 PN-CALLICULA,Callicula,Callicula (Latin),"a height on the edge of the Falernian plain, not identified",Italy,mountain,unknown,
 PN-CAMARINA,Camarina,"Camarina (Latin); Kamarina (Greek, alt)","Camarina (ruins), near Santa Croce Camerina",Italy,town,certain,Barrington Atlas directory (through Pleiades): Camarina
 PN-R-CAMPANIA,Campania,Campania (Latin),Campania,Italy,region,area,"An area: a label point, no boundary drawn (SR-49)."
-PN-CAMPI-MAGNI,Campi Magni,"Campi Magni (Latin); Megala Pedia (Greek, alt)",the plain of Souk el-Arba (Jendouba) and Bou Salem,Tunisia,plain,probable,Barrington Atlas directory (through Pleiades): plain SE Bulla Regia
+PN-CAMPI-MAGNI,Campi Magni,"Campi Magni (Latin); Megala Pedia (Greek, alt)",the plain of Souk el Khemis (Bou Salem),Tunisia,plain,probable,Barrington Atlas directory (through Pleiades): plain SE Bulla Regia
 PN-CANNAE,Cannae,"Cannae (Latin); Kannai (Greek, alt)","Canne della Battaglia, near Barletta",Italy,town,certain,Barrington Atlas directory (through Pleiades): Canne
 PN-B-CANNAE,Cannae,"Cannae (Latin); Kannai (Greek, alt)",by the Ofanto below Canne della Battaglia,Italy,battle site,disputed,
 PN-CANUSIUM,Canusium,"Canusium (Latin); Kanusion (Greek, alt)",Canosa di Puglia,Italy,town,certain,Barrington Atlas directory (through Pleiades): Canosa di Puglia
