@@ -10,7 +10,7 @@ Part A, done in this script (Morgan's decisions; no book needed):
 Part B, W-11: the Po crossing (T2a-HA-35) moved above the Ticinus (Polybius 3.66.5-6; Livy 21.47; Goldsworthy p. 171; Walbank I p. 400).
 Part C, W-12: the ten Session 7 conflicts, read against Lazenby and Goldsworthy (D-08); 1, 2, 5, 6 (the symbol), 7, 8, 10 applied;
        3, 4, 6 (the route), 9 left for Morgan. Recorded as PWH-98 to PWH-107; the Po as PWH-108.
-Part D, W-18: PWH-36 decided on both books (about 250 Carthaginian warships, A343). PWH-68 and PWH-96 go to Morgan unchanged.
+Part D, W-18: PWH-36 decided on both books (about 250 Carthaginian warships, A343). PWH-68 decided by Morgan (keep Lazenby); PWH-96 goes to Morgan unchanged.
 
 Only rows found by id are touched. Safe to run again.
 Run: python3 pipeline/punic_p2_placements_2026_12_02.py, then python3 tools/export_battles.py and python3 tools/build.py
@@ -343,6 +343,17 @@ append_like(H, model, 'PWH-108', battle_id=None, question='Where did Hannibal br
             rows='T2a-HA-35; RPW-T2a-HA-35; RPW-T2a-HA-36', source_ids='S196; S202; S199; S225; S226',
             next_step='Morgan to confirm that Lazenby\'s "eastwards" is a slip.', history='%s, W-11 (Session 16 F5).' % WHO,
             alt_playback=None, alt_kind=None, alt_side=None, alt_readings=None, alt_from=None, alt_to=None)
+
+# ------------------------------------------------------------------ PWH-68, Cannae's commanders: Morgan, 2 Dec 2026 18:26 PT, "Keep Lazenby"
+# Lazenby (Hannibal's War pp. 80, 82, 85) keeps Polybius's commanders: Servilius with "Marcus" in the centre (probably Minucius, not Atilius),
+# Hasdrubal left, Hanno with the Numidians on the right (p. 82). The sheet already draws this; the row is decided and A404 cites him.
+H.put('PWH-68', adopted_reading="a) Polybius's commanders as Lazenby keeps them (Hannibal's War pp. 80, 82, 85): Paullus right, Varro left, "
+      "Servilius in the centre with a Marcus who was probably Minucius (c); Hasdrubal left, Hanno with the Numidians right; the foot drawn "
+      "as one body. Goldsworthy (pp. 205, 207: Servilius alone; Livy's Maharbal) beside it.",
+      adopted_because="Morgan, 2 Dec 2026: keep Lazenby (D-22), the books having disagreed (D-08).",
+      status='Decided', decided_by='Morgan', decided_on='2026-12-02', reviewed_on='2026-12-02')
+H.note('PWH-68', '%s: D-22, Morgan: keep Lazenby.' % WHO, 'D-22, Morgan', c='history')
+A.put('A404', commander='Hanno (Polybius 3.114.7; Lazenby p. 82); Maharbal in Livy (22.46.7) and Goldsworthy p. 207')
 
 wb.save(PW)
 print('Saved', PW)
