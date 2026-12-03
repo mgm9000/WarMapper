@@ -17,7 +17,7 @@ A339,PW-EC-CEN,PW-EC-CAR,Hamilcar,Not given. Three of the fleet's four parts wer
 A340,PW-EC-HAN,PW-EC-CAR,Hanno,Not given. Three of the fleet's four parts were in the long line (Polybius 1.27.3); how they were shared between the centre and Hanno's wing is not said.,-0255-06-01,-0255-08-31,S196; S214,
 A341,PW-EC-LEFT,PW-EC-CAR,,A quarter of the fleet (Polybius 1.27.3); about 90 ships as Lazenby reckons it (p. 90).,-0255-06-01,-0255-08-31,S196; S214,
 A342,PW-AE-ROM,,"C. Lutatius Catulus (consul of 242), with the praetor Q. Valerius Falto","200 quinqueremes (Polybius 1.59.8). Diodorus gives 300 warships and 700 transports (24.11.1, as Lazenby cites him, p. 150).",-0240-03-10,-0240-03-10,S196; S214,
-A343,PW-AE-CAR,,Hanno,"Not given by Polybius. Diodorus gives 250 warships (as Lazenby cites him, pp. 153-155; Goldsworthy p. 124); later Roman writers 400 ships. PWH-36.",-0240-03-10,-0240-03-10,S196; S214; S199,
+A343,PW-AE-CAR,,Hanno,About 250 warships (Diodorus 24.11.1; accepted by Lazenby p. 155 and Goldsworthy p. 124). Polybius gives no total; later Roman writers 400 ships. PWH-36.,-0240-03-10,-0240-03-10,S196; S214; S199,
 A344,PW-M1a-CL,,Ap. Claudius,a consular army (no figure in the sources read),-0263-07-20,-0263-09-05,S186; S196; S216; S214; S215,Session 5 row (track M1a-CL).
 A345,PW-M1a-HI,,Hiero II,no figure in the sources read,-0263-05-01,-0263-08-20,S186; S196; S215; S214,Session 5 row (track M1a-HI).
 A346,PW-M1a-CM,,Hanno,no figure in the sources read,-0263-06-01,-0263-09-05,S196; S215; S214; S186,Session 5 row (track M1a-CM).
@@ -78,7 +78,7 @@ A400,PW-CN-HCAV,PW-CN-CAR,Hasdrubal (Polybius 3.114.7; Livy 22.46.7),"Not given.
 A401,PW-CN-LIBL,PW-CN-CAR,,Not given.,-0215-08-02,-0215-08-02,S196; S227; S226,
 A402,PW-CN-CEN,PW-CN-CAR,"Hannibal, with his brother Mago (Polybius 3.114.7)","Not given. Of Hannibal's dead about 4,000 were Celts and 1,500 Iberians and Libyans (Polybius 3.117.6).",-0215-08-02,-0215-08-02,S196; S227; S226,
 A403,PW-CN-LIBR,PW-CN-CAR,,Not given.,-0215-08-02,-0215-08-02,S196; S227; S226,
-A404,PW-CN-NUM,PW-CN-CAR,Hanno (Polybius 3.114.7); Maharbal in Livy (22.46.7),Not given.,-0215-08-02,-0215-08-02,S196; S227; S226,
+A404,PW-CN-NUM,PW-CN-CAR,Hanno (Polybius 3.114.7; Lazenby p. 82); Maharbal in Livy (22.46.7) and Goldsworthy p. 207,Not given.,-0215-08-02,-0215-08-02,S196; S227; S226,
 A405,PW-ME-ROM,,"M. Livius Salinator and C. Claudius Nero, consuls","Not given by Livy or Polybius. Nero had brought 6,000 foot and 1,000 horse (Livy 27.43.11; Goldsworthy p. 240); Goldsworthy (p. 242) doubts the Romans had many more than 40,000.",-0206-06-22,-0206-06-22,S227; S226; S199,
 A406,PW-ME-NCAV,PW-ME-ROM,"C. Claudius Nero, consul, in the pursuit",Not given.,-0206-06-22,-0206-06-22,S227; S226; S199,
 A407,PW-ME-PLT,PW-ME-ROM,"L. Porcius Licinus, praetor, in the pursuit",Not given.,-0206-06-22,-0206-06-22,S227; S226; S199,
