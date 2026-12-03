@@ -458,6 +458,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **30 Nov 2026 (Morgan, Punic Wars Session 5: "Yes just Punic Wars"):** for the Punic Wars only, a loss at sea is a third kind of event a
   movement may end at: a storm, drawn with a storm icon where the ships were approximately lost (clash `kind` `storm`, built 1 Dec 2026 in
   Session 7). South Carolina and the other maps are unchanged.
+- **2 Dec 2026 (Morgan, Punic Wars P-2, D-21: "Do A"; "Aground is ok"):** for the Punic Wars only, a fleet that ran aground and got off is a
+  clash of `kind` `aground` (a ship heeled over on a shoal line, won by no side, left out of the wins). A clash may carry `line_to`, a thin line
+  from its mark to the inferred place: Meninx, 252, the mark on the island and the line to the shoal where the fleet is drawn.
 - **1 Dec 2026, Session 7:** the sea-and-land check (`sea_land_rules`) no longer tests a leg of kind sea or land within 3 km of either end, or
   the end's own precision up to 10 km: a port the sources name is a town's point, often a little inland (the rule Session 5's rows were made to).
   The older `voyage` routes (South Carolina) are unchanged.
@@ -1006,7 +1009,8 @@ Morgan's answers: Gettysburg zoom-out limit, align to 0.9 (done). Arrow lead, sc
 `mylae`, `ecnomus` and `aegates` are not yet columns of the table above (Session 7 adds the Punic Wars columns with the chapter's playbacks).
 They are tactical battles and keep the rules every tactical battle keeps (`tools/consistency_check.py`: all kept), with these besides: SR-36
 (the Mediterranean map under each), SR-44, SR-45, SR-46 (every position and every move at sea: the loader refuses a row on land), SR-47
-(labels carry `place_id`), SR-48 (Ecnomus off Licata and the Aegates' older site as daggers). Ships are drawn as galleys (preset `ancient`,
+(labels carry `place_id`), SR-48 (Ecnomus off Heraclea Minoa and the Aegates' older site as daggers; since P-3, 2 Dec 2026, Ecnomus is drawn
+off Licata, PWH-13 a, and the Heraclea reading is the dagger). Ships are drawn as galleys (preset `ancient`,
 `symbols.ship`). The scale bar is in kilometres and a move takes 25 minutes of a phase (`rules.blend`), each with its why on the battle's row.
 
 ## The Punic Wars, Chapter 1 (Session 7, 1 Dec 2026)

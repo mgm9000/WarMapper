@@ -196,7 +196,12 @@ state or a theatre over years (the HIST 340 South Carolina chapter, 1775 to Cowp
 - `kind` is `fight` (a clash of arms: crossed swords) or `capture` (a post, arms or stores taken with no fight recorded: a small flag), or
   `storm` (since 1 Dec 2026, the Punic Wars only: a fleet lost at sea in a storm, drawn as a dark cloud with a bolt at about the place the
   sources name; it has no `won_by`, `ships` is the side whose ships were lost, and it is left out of the wins by side and year; a movement may
-  end at one, SR-33).
+  end at one, SR-33), or `aground` (since 2 Dec 2026, the Punic Wars only; Morgan, D-21 option A: a fleet ran aground and got off,
+  drawn as a ship heeled over on a shoal line; like a storm it has no `won_by`, `ships` is the side whose ships ran aground, and it is left
+  out of the wins by side and year).
+- `line_to` (optional, since 2 Dec 2026): `[lon, lat]`. A thin dashed line is drawn from the clash's true place to this point, with a dot
+  at its end: where the sources name a place but the event is set elsewhere (the Punic Wars' fleet aground at Meninx: the mark on the island
+  the sources name, the line to the shoal where the fleet is drawn). From the Clashes columns `line_to_lat` and `line_to_lon`.
 - `won_by` is the code of the side that won (for a capture, the side that took it), or `indecisive` (a grey diamond).
 - `ships`, a side's code: that side's ships fought there; a small ship is drawn beside the symbol (Morgan, 25 Nov 2026: orientations only).
 - `disputed` (true): the sources disagree on the date or the result. The symbol carries a dagger. `won_by` is the reading the sources

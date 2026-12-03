@@ -6,11 +6,11 @@ mylae,Messana,Messina,38.19225,15.55663,,0,town,current,,,PN-MESSANA
 mylae,Tyndaris,Tindari,38.14272,15.04456,,1,town,recon,,mylae-260,PN-TYNDARIS
 mylae,Lipara,Lipari,38.4674,14.95396,,1,town,recon,,mylae-260,PN-LIPARA
 mylae,Cape Pelorus,Capo Peloro,38.26785,15.65308,,1,place,recon,,mylae-260,PN-PELORUS
-ecnomus,Heraclea Minoa,Eraclea Minoa,37.39476,13.2803,,0,town,recon,,ecnomus-256,PN-HERACLEA-MINOA
-ecnomus,Heraclea Minoa,Eraclea Minoa,37.39476,13.2803,,0,town,current,,,PN-HERACLEA-MINOA
+ecnomus,Ecnomus,Licata,37.10587,13.90747,,0,hill,recon,,ecnomus-256,PN-ECNOMUS
+ecnomus,Ecnomus,Licata,37.10587,13.90747,,0,hill,current,,,PN-ECNOMUS
 ecnomus,Agrigentum,Agrigento,37.29059,13.58548,,0,town,recon,,ecnomus-256,PN-AGRIGENTUM
 ecnomus,Agrigentum,Agrigento,37.29059,13.58548,,0,town,current,,,PN-AGRIGENTUM
-ecnomus,"Ecnomus, where the Roman army embarked",Licata,37.10587,13.90747,,0,town,far,yes,,PN-ECNOMUS
+ecnomus,"Heraclea Minoa, where the Carthaginian fleet lay",Eraclea Minoa,37.39476,13.2803,,0,town,far,yes,,PN-HERACLEA-MINOA
 aegates,Hiera (the Holy Isle),Marettimo,37.9695,12.05864,,0,place,recon,,aegates-241,PN-HIERA
 aegates,Hiera (the Holy Isle),Marettimo,37.9695,12.05864,,0,place,current,,,PN-HIERA
 aegates,Aegusa,Favignana,37.93108,12.32861,,0,place,recon,,aegates-241,PN-AEGUSA
@@ -161,7 +161,7 @@ carthage-siege,The lake,Lake of Tunis,36.815,10.25,,0,water,recon,,carthage-146,
 carthage-siege,The taenia,the sandbar of Le Kram and La Goulette,36.8175,10.3125,,1,place,recon,yes,carthage-146,PN-TAENIA
 carthage-siege,Sebkha er-Riana (sea or lagoon: not known),,36.908,10.24,,0,water,recon,yes,carthage-146,
 carthage-siege,The isthmus,,36.865,10.248,,1,area,recon,,carthage-146,
-carthage-siege,Forum (place not known),,36.8477,10.3222,,1,place,recon,yes,carthage-146,
+carthage-siege,Forum (by the merchant harbour),,36.8418,10.3215,,1,place,recon,yes,carthage-146,
 carthage-siege,Temple of Eshmun (place on the hill not known),,36.8534,10.325,,1,place,recon,yes,carthage-146,
 carthage-siege,The quay,,36.8383,10.3293,,1,place,recon,yes,carthage-146,
 carthage-siege,Tunes,Tunis,36.79923,10.17165,,0,town,recon,,carthage-146,PN-TUNES

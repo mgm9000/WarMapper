@@ -18,6 +18,10 @@ Nothing here is traced from a map, and nothing has been checked by a historian. 
 (decimetres: Delile, S187); on these rocky coasts that is below the sheet's scale.
 
 Needs numpy, scipy, scikit-image, shapely, Pillow. Tiles are cached outside the repo (~/.cache/warmapper-tiles). Coordinates [lon, lat].
+
+P-3, 2 Dec 2026: the sheet ecnomus-256 is now the sea off Ecnomus (modern Licata), not the sea off Heraclea Minoa (PWH-13 a, Morgan, 1 Dec
+2026: align with Goldsworthy and Lazenby). Only its box, its title and the notes that name Heraclea changed; the other two sheets come out
+byte for byte as before. The workbook rows that go with it are changed by pipeline/punic_p3_ch1_realignment_2026_12_02.py.
 """
 import importlib, json, math, os, sys
 import numpy as np
@@ -35,8 +39,8 @@ DEPTHS = (100, 200)
 SEAS = [
     ('mylae-260', [14.90, 38.08, 15.72, 38.56], ('-0259-01-01', '-0259-12-31'), 'MYL',
      'The sea off Mylae, 260 BCE: a WarMapper reconstruction'),
-    ('ecnomus-256', [13.02, 37.08, 13.72, 37.56], ('-0255-06-01', '-0255-08-31'), 'ECN',
-     'The sea off Heraclea Minoa, summer 256 BCE: a WarMapper reconstruction'),
+    ('ecnomus-256', [13.50, 36.86, 14.20, 37.34], ('-0255-06-01', '-0255-08-31'), 'ECN',     # until P-3: [13.02, 37.08, 13.72, 37.56], off Heraclea Minoa
+     'The sea off Ecnomus (Licata), summer 256 BCE: a WarMapper reconstruction'),
     ('aegates-241', [11.93, 37.74, 12.72, 38.22], ('-0240-03-09', '-0240-03-10'), 'AEG',
      'The Aegates Islands, 10 March 241 BCE: a WarMapper reconstruction'),
 ]
@@ -48,10 +52,10 @@ FINDS = {'centre': [12.270, 38.055], 'area_km2': 4.0, 'precision_m': 3000}
 NOT_DRAWN = [
     ('Shoals and the 10, 20 and 50 m depth lines', 'The only sea floor that could be reached is ETOPO1 through the elevation tiles: one value every 1.8 km. At the Aegates find ground it reads about '
      '45 m where the survey measured 70 to 95 m, so lines shallower than 100 m would mislead. EMODnet (about 115 m cells, CC BY) and the nautical charts could not be reached from the workspace.'),
-    ('The Platani (Halycus) at Heraclea Minoa, and the streams of the Milazzo plain', 'Not on the regional map; not followed on the elevation here. Heraclea stood at the mouth of the Halycus.'),
-    ('The coast as it stood then where it has changed', 'Milazzo: only uplift studies were found (Session 2). Capo Bianco at Heraclea Minoa is a soft marl cliff that has been cut back; '
-     'no study with a dated line was read. Trapani and Marsala: the salt pans and the Stagnone are drawn as the tiles give them (ground below half a metre joined to the sea).'),
-    ('Harbours, moles and beaches of the time', 'No plan of Mylae\'s, Heraclea\'s or Drepana\'s harbour in these years was read.'),
+    ('The Salso (Himera) at Licata, and the streams of the Milazzo plain', 'Not on the regional map; not followed on the elevation here. The hill of Ecnomus stands on the right bank of the Himera, by its mouth.'),
+    ('The coast as it stood then where it has changed', 'Milazzo: only uplift studies were found (Session 2). Licata: the quays and the ground built up behind the modern harbour stay on the sheet as land (only its narrow moles are taken off); '
+     'no study of the shore under Ecnomus with a dated line was read. Trapani and Marsala: the salt pans and the Stagnone are drawn as the tiles give them (ground below half a metre joined to the sea).'),
+    ('Harbours, moles and beaches of the time', 'No plan of Mylae\'s or Drepana\'s harbour, or of the roadstead of Phintias under Ecnomus (Polybius 1.53.10), in these years was read.'),
 ]
 
 KX = lambda lat: 111.32 * math.cos(math.radians(lat))

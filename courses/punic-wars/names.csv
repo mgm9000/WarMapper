@@ -81,7 +81,7 @@ PN-DRUENTIA,Druentia,Druentia (Latin),Durance,France,river,certain,
 PN-DRUNA,Druna,Druna (Latin),Drome,France,river,certain,Barrington Atlas directory (through Pleiades): Drôme
 PN-ECHETLA,Echetla,Echetla (Latin),Echetla (Grammichele?),Italy,town,probable,
 PN-ECNOMUS,Ecnomus,"Ecnomus (Latin); Eknomos (Greek, alt)","Monte Sole, by Licata (the Barrington Atlas, via Pleiades)",Italy,mountain,probable,Barrington Atlas directory (through Pleiades): on Monte Sole
-PN-B-ECNOMUS,Ecnomus,"Ecnomus (Latin); Eknomos (Greek, alt)","at sea off southern Sicily (off Eraclea Minoa, or off Licata)",Italy,battle site,disputed,
+PN-B-ECNOMUS,Ecnomus,"Ecnomus (Latin); Eknomos (Greek, alt)","at sea off southern Sicily (off Licata, or off Eraclea Minoa)",Italy,battle site,disputed,
 PN-EMPORIAE,Emporiae,"Emporiae (Latin); Emporion (Greek, alt)","Empuries, L'Escala",Spain,town,certain,Barrington Atlas directory (through Pleiades): Empúries
 PN-EPIPOLAE,Epipolae,"Epipolae (Latin); Epipolai (Greek, alt)","the Epipolae plateau, Siracusa",Italy,district,certain,Barrington Atlas directory (through Pleiades): plateau NW Siracusa
 PN-ERYX,Eryx,"Eryx (Latin); Eryx (Greek, alt)",Erice (Monte San Giuliano),Italy,town,certain,Barrington Atlas directory (through Pleiades): Erice
@@ -106,7 +106,7 @@ PN-HERMAEUM,Hermaeum Promontorium,"Hermaeum Promontorium (Latin); Hermaion (Gree
 PN-HEXAPYLON,Hexapylon,"Hexapylon (Latin); Hexapyla (Greek, alt)",a gate on the north side of Epipolae (near Scala Greca: to check),Italy,gate,probable,
 PN-HIERA,Hiera,"Hiera (Greek); Maritima (Latin, later)",Marettimo,Italy,island,probable,Barrington Atlas directory (through Pleiades): Marettimo
 PN-HIPPAGRETA,Hippagreta,Hippagreta (Greek),Bizerte (doubtful),Tunisia,city,disputed,"Appian's town; read as Bizerte (Hippo Diarrhytus) by Le Bohec, rated low. Appian puts it between Carthage and Utica, and Pleiades does not locate it."
-PN-HIPPANA,Hippana,Hippana (Latin),"Monte dei Cavalli, Prizzi",Italy,town,probable,
+PN-HIPPANA,Hippana,Hippana (Latin),"on the coast near Termini Imerese (Lazenby); or Monte dei Cavalli, Prizzi (Pleiades)",Italy,town,disputed,
 PN-HIPPO-DIARRHYTUS,Hippo Diarrhytus,"Hippo Diarrhytus (Latin); Hippou Akra (Greek, alt)",Bizerte,Tunisia,city,certain,Barrington Atlas directory (through Pleiades): Bizerte
 PN-R-HISPANIA,Hispania,"Hispania (Latin); Iberia (Greek, alt)",Spain and Portugal,Spain; Portugal,region,area,"An area: a label point, no boundary drawn (SR-49)."
 PN-IBERUS,Iberus,"Iberus (Latin); Iber (Greek, alt); Hiberus (Latin, alt)",Ebro,Spain,river,certain,Barrington Atlas directory (through Pleiades): Ebro

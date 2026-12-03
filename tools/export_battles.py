@@ -412,6 +412,8 @@ def orientation(pb, W):
                         'ships': text(r.get('ships')), 'disputed': True if yes(r.get('disputed')) else None, 'other': other, 'hypothesis': text(r.get('hypothesis_id')),
                         'method': text(r.get('result_method')), 'confidence': text(r.get('overall_confidence')), 'location': located(r),
                         'sources': bf.ids(r.get('source_ids')), 'notes': text(r.get('notes')), 'review': text(r.get('review_status'))})
+        if not blank(r.get('line_to_lat')) and not blank(r.get('line_to_lon')):   # 2 Dec 2026 (Punic Wars P-2, D-21): a thin line from the mark to a point
+            clashes[-1]['line_to'] = bf.ll(r['line_to_lat'], r['line_to_lon'])
     changes = {}
     for r in W.get('Control', []): changes.setdefault(r['cplace_id'], []).append(r)
     places = []
