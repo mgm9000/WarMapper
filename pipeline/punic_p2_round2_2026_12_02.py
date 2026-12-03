@@ -211,6 +211,25 @@ for tid, after, new in (('M1a-CL', 'M1a-CL-04', 'M1a-CL-05'), ('T1e-RF', 'T1e-RF
         ids.insert(ids.index(after) + 1, new)
         T.put(tid, rows='; '.join(ids))
 
+# ------------------------------------------------------------------ the Opus audit (D-27): P-2's own rows put right
+# (Session 17's rows and the Sempronius dates are reported to Morgan, not changed here)
+R.put('RPW-T1e-RF-04', WP=pts([(36.83851, 11.11579), (37.96, 12.42), (38.04, 12.50), (38.20, 12.72), (38.24, 13.48), (38.32, 15.62), (38.60, 15.75),
+                                (39.50, 15.70), (40.00, 15.30), (40.15, 14.85), (40.40, 14.70), (40.55, 13.80), (41.10, 13.20), (41.35, 12.75),
+                                (41.62, 12.35), (41.74, 12.25)]))          # round Punta Licosa
+P.put('T1f-RH-02', coord_precision_m=1500)   # 1,002 m from Hercte's point with two 1,000 m circles; Polybius's 5 stades are about 900 m
+R.put('RPW-T2a-HA-35', WP=pts([(45.185, 9.155), (45.07, 8.82), (45.040, 8.805)]))   # up the north bank, not over the Po before the crossing
+P.put('T2a-HA-35', coordinate_basis="Not located. Polybius 3.66.5-6 has Hannibal turn back up the Po (west) for two days to bridge it, and "
+      "Goldsworthy p. 171 the same; Livy 21.47.4-6 gives the two days but no direction (Coelius's 'higher up' is the version he rejects). "
+      "Walbank I p. 400 reports Kromayer's site just below the Tanaro confluence and calls it hypothetical: set there by hand, on the Po as drawn")
+P.put('T1c-RA-03', source_ids='S196; S215; S201; S214; S199; S186')
+P.note('T1c-RA-03', 'Goldsworthy p. 83 dates it 260; Lazenby pp. 72-73 early 259 (PWH-99).', 'Goldsworthy p. 83 dates')
+Asg = Sheet(wb, 'Assignments', 'assign_id')
+Asg.put('A343', source_ids='S196; S215; S214; S199')
+Asg.put('A404', source_ids='S196; S227; S226; S199')
+H.put('PWH-98', reading_b='b) Philinus (Polybius 1.15): Claudius besieges Syracuse and Echetla; Diodorus 23.3 (Lazenby p. 50) has him besiege '
+      'Echetla and fall back to Messana.')
+H.note('PWH-99', 'Goldsworthy p. 83 puts it in 260, Lazenby pp. 72-73 early in 259; the event spans both.', 'Goldsworthy p. 83 puts', c='evidence_against')
+
 wb.save(PW)
 
 # ------------------------------------------------------------------ the names index: Hippana
