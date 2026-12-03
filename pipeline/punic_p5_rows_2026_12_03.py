@@ -39,7 +39,7 @@ gz('b_cannae', 'PN-B-CANNAE', 5000, 'The battle by the Aufidus, as the battle pl
 gz('b_metaurus', 'PN-B-METAURUS', 20000, 'The battle on the right bank of the Metaurus, as the battle playback draws it (PWH-17), with a circle that takes in the camps by Sena, about 18 km off, where the armies had faced each other (Livy 27.46.4; PWH-70).')
 gz('b_zama', 'PN-B-ZAMA', 15000, 'The battle, drawn at Draa el Metnan as an illustration of a possible field (PWH-01; Morgan, 1 Dec 2026).')
 gz('b_ebro', 'PN-B-EBRO', 12000, 'At sea off the mouth of the Ebro (Polybius 3.95.4-96.6; Livy 22.19-20).')
-gz('b_baecula', 'PN-B-BAECULA', 30000, "Baecula: the names index draws the Cerro de las Albahacas by Santo Tome (PWH-14, Open); Lazenby p. 141 reads Bailen, 60 km to the west. The circle takes in both until Morgan decides.", named=False)
+gz('b_baecula', 'PN-B-BAECULA', 5000, "Baecula: the hills east of Bailen, where Lazenby p. 141 puts Hasdrubal's hill (the town 'probably' Bailen). Morgan, 3 Dec 2026 (D-47); the names index was changed the same day. The other reading, the Cerro de las Albahacas by Santo Tome (55 km east, the battlefield archaeology of 2016), is the dagger (PWH-14).", named=False)
 gz('b_ilipa', 'PN-B-ILIPA', 15000, 'The plain by Ilipa (Alcala del Rio), PWH-15, Open: the field is not located (Polybius 11.20.1; Livy 28.12.14-15 calls the town Silpia).', named=False)
 gz('zama_town', 'PN-ZAMA', 40000, "Polybius's Zama, five days' march west of Carthage (15.5.3): which Zama is argued (Jama here; Lazenby p. 218: Seba Biar). PWH-01.", named=False)
 gz('naraggara', 'PN-NARAGGARA', 40000, "Livy's Naraggara (30.29.9), Polybius's Margaron (15.5.14): PWH-02, PWH-03, both Open. Drawn at Sakiet Sidi Youssef with a wide circle; the battle playback's illustration lies 27 km east of it (Lazenby p. 219).", named=False)
@@ -79,8 +79,8 @@ pt('allifae', 41.3287, 14.33329, 8000, "Livy 22.17.7: he camped in the land of A
 pl('aesernia_via', 'PN-AESERNIA', 'Aesernia', 'Isernia', 41.596276, 14.232433, 10000, '432652', "Lazenby p. 71: round the north end of the Matese by Aesernia (his reading of Polybius's 'Mount Liburnus', 3.100.2); no source names the town", index=False)
 pl('bovianum_via', 'PN-BOVIANUM', 'Bovianum', 'Boiano', 41.48673, 14.473913, 10000, '432725', 'Lazenby p. 71: back to Apulia by Bovianum; no source names the town', index=False)
 pt('gerunium', 41.665, 15.145, 12000, "Gerunium, 200 stades from Luceria (Polybius 3.100.3): drawn where Lazenby p. 71 puts it, 'somewhere between Dragonara and Casalnuovo Monterotaro' (the middle of the two, to check against a gazetteer). Pleiades and the Barrington Atlas put 'Gereonium?' near Casacalenda (442599: 41.752, 14.890), 22 km west: a dagger. PWH-54", 'PN-GERUNIUM')
-pt('larinum_camp', 41.76, 15.02, 12000, "The Roman camp in the land of Larinum (Polybius 3.101.3; Lazenby p. 71): not located")
-pt('minucius_camp', 41.745, 15.045, 12000, "Minucius's own camp, about twelve stades from Fabius's (Polybius 3.103.8): not located")
+pt('larinum_camp', 41.76, 15.02, 12000, "The Roman camp in the land of Larinum, on a height called Calena (Polybius 3.101.3; Lazenby p. 71): not located")
+pt('minucius_camp', 41.69, 15.12, 12000, "Minucius's own camp, about twelve stades from Fabius's (Polybius 3.103.8); Lazenby p. 72: perhaps the forward camp Hannibal had left. Not located: drawn about 2 km from the hill, toward Gerunium")
 pt('b_minucius1', 41.70, 15.10, 12000, 'The hill between the camps that Minucius took (Polybius 3.101.4-102.11): not located')
 pt('b_minucius2', 41.695, 15.11, 12000, 'The hill and the hollows round it where Minucius was ambushed (Polybius 3.104-105; Livy 22.28-29): not located')
 pt('cn_50st', 41.36, 16.12, 5000, "The Roman camp 50 stades from the enemy (Polybius 3.110.1): Lazenby p. 77, 'probably a little east of Trinitapoli'")
@@ -120,7 +120,7 @@ tr(S, 'T2c1-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', '50,000+ at t
     ((217, 3, 1), 'po_winter', '', None, 'Winter among the Celts of the Po valley (Polybius 3.77.3)'),
     ((217, 5, 12), 'bononia_via', '', 'land', 'Down the Po valley, then south (Lazenby p. 60)'),
     ((217, 5, 19), 'porretta', '', 'land', 'Over the Apennines, probably by the Porretta pass'),
-    ((217, 5, 26), 'marshes', 'PWE-65', 'land', 'Four days and three nights through the flooded marshes'),
+    ((217, 5, 26), 'marshes', 'PWE-65', 'land', 'Four days and three nights through the flooded marshes (Livy 22.2.7; Lazenby p. 61; Goldsworthy p. 184 has three days and nights)'),
     ((217, 5, 30), 'faesulae', '', 'land', 'Rests near Faesulae (Polybius 3.82.1)'),
     ((217, 6, 14), 'arretium_past', '', 'land', 'Past the Roman camp at Arretium'),
     ((217, 6, 18), 'cortona_road', 'PWE-66', 'land', 'Cortona on the left, the lake on the right'),
@@ -137,8 +137,8 @@ leg(S, 'L2', 'June 217: past Flaminius to the lake', (217, 6, 1), (217, 6, 21), 
 
 # ================================================================ 2c2  pw2-italy-217-216: June 217 to 2 August 216
 S = '2c2'
-ev(S, 'PWP-00a-2c2', 'control', 'Gerunium at the start', *Y(217), (217, 6, 22), 'year', 'gerunium', 'Polybius 3.100.1-4 (a town of Apulia on the Roman side until Hannibal took it)', POLY, control=('Gerunium', 'ROM', 'opening state'))
-ev(S, 'PWP-00b-2c2', 'control', 'Cannae at the start', *Y(217), (217, 6, 22), 'year', 'cannae', 'Polybius 3.107.2-3 (a Roman store)', POLY, control=('Cannae', 'ROM', 'opening state'))
+ev(S, 'PWP-00a-2c2', 'control', 'Gerunium at the start', *Y(217), (217, 6, 22), 'year', 'gerunium', 'Polybius 3.100.1-4 (a town of Apulia on the Roman side until Hannibal took it); Lazenby p. 71', f'{POLY}; {LAZ}', control=('Gerunium', 'ROM', 'opening state'))
+ev(S, 'PWP-00b-2c2', 'control', 'Cannae at the start', *Y(217), (217, 6, 22), 'year', 'cannae', 'Polybius 3.107.2-3 (a Roman store); Lazenby p. 76 (the Roman supply base)', f'{POLY}; {LAZ}', control=('Cannae', 'ROM', 'opening state'))
 ev(S, 'PWC-30', 'clash', "Centenius's four thousand horse destroyed", (217, 6, 22), (217, 7, 10), (217, 6, 26), 'month', 'plestia',
    'Polybius 3.86.1-5; Livy 22.8.1 (p. 102); Appian, Hannibalic War 9-11; Goldsworthy p. 190; Lazenby pp. 65-66', f'{PL}; {LIVY}; {APP}; {GOLD}; {LAZ}', result='CAR', dagger='†', hyp='PWH-112', season='June 217',
    callout="Servilius has sent his 4,000 horse ahead under Centenius. Maharbal, with the spearmen and part of the cavalry, kills half and takes the rest next day. Polybius and Livy give no place; Appian puts it by the Plestine marsh in Umbria.")
@@ -161,35 +161,35 @@ ev(S, 'PWP-28', 'control', 'Gerunium taken for winter quarters', (217, 8, 20), (
    control=('Gerunium', 'CAR', 'taken and kept as a granary (Polybius: stormed; Livy: found empty)'),
    callout='Hannibal takes Gerunium in Apulia, 200 stades from Luceria, keeps its houses as granaries and camps before it for the winter. The Roman army camps in the land of Larinum.')
 ev(S, 'PWC-32', 'clash', "Minucius's success before Gerunium", (217, 9, 10), (217, 11, 30), (217, 10, 10), 'season', 'b_minucius1',
-   'Polybius 3.101-102; Livy 22.24 (pp. 121-122); Goldsworthy p. 195; Lazenby p. 71; Hoyos Companion p. 300', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', season='autumn 217',
+   'Polybius 3.101-102; Livy 22.24 (pp. 121-122); Goldsworthy p. 195; Lazenby p. 71; Hoyos Companion p. 301', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', season='autumn 217',
    callout='With Fabius away at Rome, Minucius takes a hill between the camps, cuts up the foragers and presses Hannibal back to Gerunium. Rome makes him the equal of the dictator.')
 ev(S, 'PWC-33', 'clash', 'Minucius ambushed, and saved by Fabius', (217, 10, 1), (217, 12, 31), (217, 11, 5), 'season', 'b_minucius2',
-   'Polybius 3.104-105; Livy 22.28-29 (pp. 126-128); Goldsworthy pp. 195-196; Lazenby pp. 72-73; Hoyos Companion p. 300', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', season='autumn 217',
+   'Polybius 3.104-105; Livy 22.28-29 (pp. 126-128); Goldsworthy pp. 195-196; Lazenby pp. 72-73; Hoyos Companion p. 301', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', season='autumn 217',
    callout='Hannibal hides men in the hollows round another hill and draws Minucius onto it. His half of the army is breaking when Fabius brings up the other half; Hannibal draws off. Minucius puts himself back under Fabius.')
 ev(S, 'PWC-34', 'clash', 'The mouth of the Ebro: the fleets', (217, 5, 15), (217, 8, 31), (217, 7, 10), 'season', 'b_ebro',
-   'Polybius 3.95-96.6; Livy 22.19-20.2 (pp. 115-116); Lazenby p. 126', f'{PL}; {LIVY}; {LAZ}', result='ROM', season='summer 217',
-   callout="Off the mouth of the Ebro Gnaeus Scipio's 35 ships meet Hamilcar's 40, with Hasdrubal's army drawn up on the shore. The Carthaginian crews run their ships aground and flee to the army: two sunk, four crippled, 25 taken.")
+   'Polybius 3.95-96.6; Livy 22.19-20.2 (pp. 115-116); Lazenby pp. 126-127', f'{PL}; {LIVY}; {LAZ}', result='ROM', season='summer 217',
+   callout="Off the mouth of the Ebro Gnaeus Scipio's 35 ships meet Hamilcar's 40, with Hasdrubal's army drawn up on the shore. The Carthaginian crews run their ships aground and flee to the army: six ships are lost in the fighting and 25 of the 40 are taken in all.")
 ev(S, 'PWE-71', 'event', 'Roman raids down the Spanish coast', (217, 6, 1), (217, 10, 31), (217, 8, 10), 'season', 'spain_coast', 'Livy 22.20.3-21.8 (pp. 116-117); Lazenby p. 127', f'{LOEB}; {LIVY}; {LAZ}',
    drawn=False, season='summer 217', callout='The Roman fleet raids Onusa, the land round New Carthage, Longuntica and the island of Ebusus (Ibiza). Livy alone tells it.')
-ev(S, 'PWE-72', 'event', 'A Carthaginian fleet off Pisae', (217, 6, 1), (217, 10, 31), (217, 7, 20), 'season', 'pisae', 'Polybius 3.96.8-14; Livy 22.11.6-7; Lazenby pp. 60, 68', f'{PL}; {LAZ}',
+ev(S, 'PWE-72', 'event', 'A Carthaginian fleet off Pisae', (217, 6, 1), (217, 10, 31), (217, 7, 20), 'season', 'pisae', 'Polybius 3.96.8-14; Lazenby pp. 60, 68 (Livy 22.11.6-7 has a Punic fleet taking supply ships off Cosa, and does not name Pisae)', f'{PL}; {LAZ}',
    drawn=False, season='summer 217', callout='Seventy Carthaginian ships touch at Sardinia and Pisae, hoping to meet Hannibal. Servilius chases them off with 120 ships and raids the African coast.')
 ev(S, 'PWE-73', 'event', 'The Scipios cross the Ebro and camp by Saguntum', (217, 8, 1), (217, 12, 31), (217, 10, 20), 'season', 'sag_camp',
-   'Polybius 3.97; Livy 22.22.1-3 (p. 118); Lazenby p. 127', f'{PL}; {LIVY}; {LAZ}', season='autumn 217',
+   'Polybius 3.97; Livy 22.22.1-3 (p. 118); Lazenby pp. 127-128', f'{PL}; {LIVY}; {LAZ}', season='autumn 217',
    callout='Publius Scipio joins his brother with 20 ships (Livy: 30, and 8,000 men). For the first time the Romans cross the Ebro, and camp about 40 stades from Saguntum.')
-ev(S, 'PWE-74', 'event', 'Abelux and the Spanish hostages', (217, 8, 1), (217, 12, 31), (217, 11, 1), 'season', 'saguntum', 'Polybius 3.98-99; Livy 22.22.4-21 (pp. 118-119)', f'{PL}; {LIVY}',
+ev(S, 'PWE-74', 'event', 'Abelux and the Spanish hostages', (217, 8, 1), (217, 12, 31), (217, 11, 1), 'season', 'saguntum', 'Polybius 3.98-99; Livy 22.22.4-21 (pp. 118-119); Lazenby p. 128', f'{PL}; {LIVY}; {LAZ}',
    drawn=False, season='autumn 217', callout='A Spaniard, Abelux, tricks the Carthaginian commander at Saguntum into handing him the hostages of the Spanish peoples, and gives them to the Scipios to send home.')
 ev(S, 'PWP-29', 'control', 'The citadel of Cannae and the Roman stores seized', (216, 5, 15), (216, 7, 15), (216, 6, 15), 'season', 'cannae',
-   'Polybius 3.107.1-5; Livy 22.43.5-10 (p. 143); Goldsworthy p. 200; Lazenby p. 76', f'{PL}; {LIVY}; {GOLD}; {LAZ}', season='early summer 216',
+   'Polybius 3.107.1-5; Goldsworthy p. 200; Lazenby p. 76 (Livy 22.43.9, p. 143, has only the camp by the village of Cannae)', f'{PL}; {LIVY}; {GOLD}; {LAZ}', season='early summer 216',
    control=('Cannae', 'CAR', 'the citadel and the stores seized'),
    callout='When the crops are ripe enough to live on, Hannibal leaves Gerunium and seizes the citadel of Cannae, where the Romans keep the grain of the country round Canusium.')
 ev(S, 'PWE-75', 'event', 'The consuls come up with eight legions', (216, 7, 1), (216, 8, 1), (216, 7, 28), 'month', 'cn_50st',
-   'Polybius 3.107.6-110.1; Livy 22.40.5-41.1, 22.44.1 (pp. 139-144); Goldsworthy pp. 198-200; Lazenby pp. 75-77', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-67', season='late July 216',
+   'Polybius 3.107.6-110.1; Goldsworthy pp. 198-201; Lazenby pp. 75-77 (Livy 22.40.5-6 differs: the consuls join at Gerunium, before Hannibal moves to Cannae; both books prefer Polybius); Livy 22.44.1 (p. 144) for the camps', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-67', season='late July 216',
    callout='Paullus and Varro join the army with the new levies: eight legions, the largest army Rome has fielded. In two days they camp 50 stades from the enemy.')
 ev(S, 'PWC-35', 'clash', "Varro's day: the column attacked on the march", (216, 7, 15), (216, 8, 1), (216, 7, 29), 'month', 'b_cn_skirmish',
-   'Polybius 3.110.4-7; Livy 22.41.1-3 (p. 140); Lazenby p. 77', f'{PL}; {LIVY}; {LAZ}', result='ROM', season='late July 216',
+   'Polybius 3.110.4-7; Goldsworthy p. 202; Lazenby p. 77 (Livy 22.41.1-3 has a different fight, a foraging clash by Gerunium on Paullus\'s day)', f'{PL}; {GOLD}; {LAZ}', result='ROM', season='late July 216',
    callout="On Varro's day of command the army moves on. Hannibal's horse and light troops attack the column; the legions hold them, and the Romans have the better of it by nightfall.")
 ev(S, 'PWE-76', 'event', 'Two Roman camps on the Aufidus', (216, 7, 15), (216, 8, 1), (216, 7, 30), 'month', 'cn_cam_rom',
-   'Polybius 3.110.8-11; Livy 22.44.1-3 (p. 144); Goldsworthy p. 200; Lazenby p. 77', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-04; PWH-66', season='late July 216',
+   'Polybius 3.110.8-11; Livy 22.44.1-3 (p. 144); Goldsworthy p. 202; Lazenby p. 77', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-04; PWH-66', season='late July 216',
    callout='Paullus camps on the river with two thirds of the army and puts the other third across it in a smaller camp, to cover his foragers and threaten the enemy\'s.')
 ev(S, 'B5-2c2', 'marker', 'Cannae', (216, 8, 1), (216, 8, 3), (216, 8, 2), 'day', 'b_cannae', 'Polybius 3.110-117; Livy 22.44-49; Goldsworthy pp. 200-214; Lazenby pp. 77-85', f'{PL}; {GOLD}; {LAZ}',
    result='CAR', dagger='†', hyp='PWH-04', callout='')
@@ -208,7 +208,7 @@ tr(S, 'T2c2-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', HA_SIZE, [
     ((217, 8, 16), 'falernus', 'PWE-70', 'land', 'The Falernian plain: camp by the Volturnus'),
     ((217, 8, 24), 'callicula', 'PWC-31', 'land', 'Out by the pass, behind the oxen'),
     ((217, 8, 26), 'allifae', '', 'land', 'Camp in the land of Allifae (Livy 22.17.7)'),
-    ((217, 8, 29), 'aesernia_via', '', 'land', 'Round the Matese (Lazenby p. 71)'),
+    ((217, 8, 29), 'aesernia_via', '', 'land', 'Round the Matese (Lazenby p. 71, reading Polybius 3.100.2; Livy 22.18.6-7 has a feint toward Rome through the Paeligni instead)'),
     ((217, 8, 31), 'bovianum_via', '', 'land', 'By Bovianum (Lazenby p. 71)'),
     ((217, 9, 3), 'gerunium', 'PWP-28', 'land', 'Gerunium taken; winter quarters'),
     ((217, 10, 10), 'b_minucius1', 'PWC-32', 'land', 'The forward camp and the hill, lost to Minucius'),
@@ -226,7 +226,7 @@ tr(S, 'T2c2-MA', 'CAR', "Maharbal's detachment", 'Maharbal', 'cavalry', 'the spe
 tr(S, 'T2c2-CE', 'ROM', "Centenius's horse", 'C. Centenius', 'cavalry', '4,000 horse (Polybius 3.86.3)', [
     ((217, 6, 16), 'ariminum', '', None, 'Sent ahead by Servilius (Polybius 3.86.3)'),
     ((217, 6, 26), 'plestia', 'PWC-30', 'land', 'Destroyed')])
-tr(S, 'T2c2-RO', 'ROM', "The Roman army in the field", "Servilius; from July 217 the dictator Fabius; in 216 the consuls Paullus and Varro", 'infantry',
+tr(S, 'T2c2-RO', 'ROM', "The Roman army in the field", "Servilius; from July 217 the dictator Fabius, with Minucius in command in his absence; in the winter of 217/216 the proconsuls Servilius and Atilius Regulus; in 216 the consuls Paullus and Varro", 'infantry',
    'four legions and allies under Fabius, at least 40,000 (Goldsworthy p. 193); eight legions in 216 (Polybius 3.107.9)', [
     ((217, 6, 16), 'ariminum', '', None, "Servilius's army at Ariminum"),
     ((217, 7, 8), 'narnia', '', 'land', 'Fabius takes it over near Narnia (Polybius 3.88.8)'),
@@ -235,11 +235,11 @@ tr(S, 'T2c2-RO', 'ROM', "The Roman army in the field", "Servilius; from July 217
     ((217, 8, 5), 'aecae', 'PWE-69', 'land', 'Camp near Aecae, 50 stades from Hannibal'),
     ((217, 8, 18), 'massicus', '', 'land', 'On Mount Massicus, above the plain'),
     ((217, 8, 24), 'callicula', 'PWC-31', 'land', 'On the hill by the pass; 4,000 men in the pass itself'),
-    ((217, 9, 6), 'larinum_camp', '', 'land', 'In the land of Larinum, facing Gerunium'),
+    ((217, 9, 6), 'larinum_camp', '', 'land', 'In the land of Larinum, at Calena, facing Gerunium. Polybius 3.94.8-10 and 3.101.1-3: Minucius brings the army here, Fabius having gone to Rome (Lazenby p. 71 thinks him probably right); Livy 22.18.8 has Fabius still with it'),
     ((217, 10, 10), 'b_minucius1', 'PWC-32', 'land', 'Minucius, in command while Fabius is at Rome, takes the hill'),
-    ((217, 10, 20), 'larinum_camp', '', 'land', 'Fabius returns; the army is divided'),
+    ((217, 10, 20), 'b_minucius1', '', 'land', 'Fabius returns; the army, now camped by the hill Minucius took (Polybius 3.102.10-11), is divided'),
     ((217, 11, 5), 'b_minucius2', 'PWC-33', 'land', 'Fabius brings his half up and saves Minucius'),
-    ((217, 11, 8), 'larinum_camp', '', 'land', 'Winter; Servilius and Atilius take over (Livy 22.31.7)'),
+    ((217, 11, 8), 'b_minucius1', '', 'land', 'One camp again, before Gerunium, for the winter (Polybius 3.105.10-11); the proconsuls Servilius and Atilius take over (Polybius 3.106.2; Livy 22.32.1)'),
     ((216, 7, 26), 'arpi_join', '', 'land', 'Follows Hannibal south; the new consuls join'),
     ((216, 7, 28), 'cn_50st', 'PWE-75', 'land', 'Camp 50 stades from the enemy'),
     ((216, 7, 29), 'b_cn_skirmish', 'PWC-35', 'land', "Varro's day: attacked on the march"),
@@ -254,7 +254,7 @@ tr(S, 'T2c2-GS', 'ROM', "Gnaeus Scipio's fleet and army", 'Cn. Cornelius Scipio;
     ((217, 7, 20), 'tarraco', '', 'sea', 'Back with 25 prizes', {'inferred': True}),
     ((217, 10, 10), 'dertosa_x', '', 'land', 'With Publius, over the Ebro'),
     ((217, 10, 20), 'sag_camp', 'PWE-73', 'land', 'Camp 40 stades from Saguntum')])
-tr(S, 'T2c2-HF', 'CAR', "Hamilcar's fleet", 'Hamilcar', 'naval', '40 decked ships (Polybius 3.95.2)', [
+tr(S, 'T2c2-HF', 'CAR', "Hamilcar's fleet", 'Hamilcar (Polybius 3.95.2; Livy 22.19.3 calls him Himilco)', 'naval', '40 decked ships (Polybius 3.95.2)', [
     ((217, 6, 22), 'ncarthage', '', None, 'New Carthage (Polybius 3.95.2)'),
     ((217, 7, 10), 'b_ebro', 'PWC-34', 'sea', 'Beaten off the Ebro; the crews flee ashore')])
 tr(S, 'T2c2-HD', 'CAR', "Hasdrubal's army in Spain", 'Hasdrubal Barca', 'infantry', 'no figure in the sources read', [
@@ -267,12 +267,12 @@ leg(S, 'L3', 'Autumn 217 to spring 216: Gerunium, and Spain', (217, 9, 6), (216,
 leg(S, 'L4', 'Summer 216: to Cannae', (216, 6, 1), (216, 8, 2), 'Summer 216: Hannibal seizes the Roman stores at Cannae, and Rome sends both consuls with eight legions.')
 
 # ================================================================ places for 2e and 2f (Italy, Sicily, Spain)
-pl('compsa', 'PN-COMPSA', 'Compsa', 'Conza della Campania', 40.870455, 15.330481, 3000, '442550', 'Livy 23.1.1-3: Compsa was handed over to Hannibal after Cannae; Lazenby p. 88', named=True)
+pl('compsa', 'PN-COMPSA', 'Compsa', 'Conza della Campania', 40.870455, 15.330481, 3000, '442550', 'Livy 23.1.1-3: Compsa was handed over to Hannibal after Cannae; Lazenby p. 89', named=True)
 gz('neapolis_land', 'PN-NEAPOLIS', 12000, 'Livy 23.1.5-10: he came down toward Neapolis and did not attack it; Lazenby p. 89.', named=False)
 gz('capua_ravage', 'PN-CAPUA', 8000, "Livy 23.46.9-10: Fabius moved his camp nearer Capua and laid its land waste.", named=False)
 gz('capua_lines', 'PN-CAPUA', 4000, 'Before Capua: the three camps and the double line of ditch and rampart (Livy 25.22.7-9, 25.22.16, 26.1.2).', named=True)
 gz('tifata', 'PN-TIFATA', 4000, "Hannibal's camp on Mount Tifata above Capua (Livy 23.36.1, 24.12.3, 26.5.4).", named=True)
-pl('suessula', 'PN-SUESSULA', 'Suessula', 'near Acerra (Cancello)', 40.99008, 14.398617, 4000, '433133', "Livy 23.46.9, 24.17.2, 24.46.1, 25.22.7: the Roman camp above Suessula (the 'Claudian Camp'); Lazenby pp. 97, 100", named=True)
+pl('suessula', 'PN-SUESSULA', 'Suessula', 'near Acerra (Cancello)', 40.99008, 14.398617, 4000, '433133', "Livy 23.39.8, 23.46.9, 24.17.2, 24.46.1, 25.22.7: the Roman camp above Suessula (the 'Claudian Camp'); Lazenby pp. 97, 100", named=True)
 pl('petelia', 'PN-PETELIA', 'Petelia', 'Strongoli', 39.266064, 17.05108, 3000, '452403', 'Polybius 7.1.3; Livy 23.20.4-10, 23.30.1-5; Lazenby p. 95', named=True)
 pl('croton', 'PN-CROTON', 'Croton', 'Crotone', 39.08116, 17.12796, 3000, '452317', 'Livy 24.2-3 (taken by the Bruttians), 29.36.4 and 30.19.11 (Hannibal fights in its territory), 30.20.6 (the temple of Juno Lacinia, before he sails); Lazenby pp. 96, 215', named=True)
 pt('bruttium_pt', 38.95, 16.55, 60000, "In Bruttium (Livy 23.46.8, 24.20.2: Hanno sent back, and withdrawing, 'into the land of the Bruttii'): no town is named")
@@ -284,7 +284,7 @@ pl('metapontum', 'PN-METAPONTUM', 'Metapontum', 'Metaponto', 40.383641, 16.82433
 pl('thurii', 'PN-THURII', 'Thurii', 'Sibari', 39.717328, 16.494262, 3000, '452457', 'Livy 25.15.7-17, 27.1.14; Lazenby p. 112', named=True)
 pt('tarentum_near', 40.50, 17.22, 6000, 'Before Tarentum: camp about a mile from the walls (Livy 24.20.11); Polybius 8.24-34', named=True)
 pt('tarentum_5mi', 40.52, 17.18, 8000, 'Five miles from Tarentum, where he halted on hearing it was lost (Livy 27.16.10-11); the side of the town is not given', named=True)
-pl('leontini', 'PN-LEONTINI', 'Leontini', 'Lentini', 37.285478, 14.998115, 3000, '462279', 'Livy 24.30.1: Marcellus stormed Leontini at the first assault; Lazenby p. 106', named=True)
+pl('leontini', 'PN-LEONTINI', 'Leontini', 'Lentini', 37.285478, 14.998115, 3000, '462279', 'Livy 24.30.1: Marcellus stormed Leontini at the first assault; Lazenby p. 104', named=True)
 pl('murgantia', 'PN-MURGANTIA', 'Murgantia (Morgantina)', 'Serra Orlando, near Aidone', 37.428845, 14.476982, 3000, '462372', 'Livy 24.36.10; Lazenby p. 108: plausibly the site at Serra Orlando', named=True, status='probable')
 pt('syr_camp', 37.052, 15.262, 4000, 'The Roman camp by the Olympieum, a mile and a half from Syracuse (Livy 24.33.3)', named=True)
 pt('anapus_camp', 37.05, 15.16, 8000, "Himilco's camp by the river Anapus, about eight miles from Syracuse (Livy 24.36.1-2); not located closer", named=True)
@@ -295,10 +295,10 @@ pt('ibera', 40.79, 0.53, 15000, "Near Ibera, a town on the south bank of the Ebr
 pt('upper_baetis', 38.0, -3.2, 60000, "The Scipios' advance to 'Amtorgis', where the armies divided (Livy 25.32.9): not located (Lazenby p. 130). Drawn on the upper Baetis with a wide circle. PWH-56")
 pt('castulo_area', 38.03647, -3.62398, 40000, "Where Publius Scipio fell: not located. Lazenby p. 130: perhaps as far as Castulo (Appian, Iberica 16); drawn at Castulo with a wide circle (Pleiades 265855, S186). PWH-56")
 pt('castulo_w', 37.9, -4.3, 60000, "Mago and Hasdrubal son of Gisgo, about five days' march from the Romans (Livy 25.32.4-6): not located")
-pl('ilorci', 'PN-ILORCI', 'Ilorci', 'Lorqui (if it is Ilorci)', 38.081834, -1.254941, 20000, '265927', "Where Gnaeus Scipio fell: Pliny, Natural History 3.9 (not read), as Lazenby p. 130 cites and places it, 'plausibly' at Lorqui north of Murcia. Livy 25.35-36 names no place. PWH-56", status='disputed')
+pl('ilorci', 'PN-ILORCI', 'Ilorci', 'Lorqui (if it is Ilorci)', 38.081834, -1.254941, 20000, '265927', "Where Gnaeus Scipio fell: Pliny, Natural History 3.9 (not read), as Lazenby p. 131 cites and places it, 'plausibly' at Lorqui north of Murcia. Livy 25.35-36 names no place. PWH-56", status='disputed')
 pt('ebro_n', 41.0, 0.9, 30000, 'North of the Ebro, where Marcius and Fonteius fortified a camp (Livy 25.37.5-7): not located')
-pt('anio_camp', 41.945, 12.545, 4000, "Hannibal's camp by the Anio, three miles from Rome (Livy 26.10.3; Polybius 9.5.9: 40 stades): not located closer", named=True)
-pt('anio_ford', 41.94, 12.57, 5000, 'The crossing of the Anio where the Romans fell on his rear (Polybius 9.7.2-5): not located')
+pt('anio_camp', 41.922, 12.548, 4000, "Hannibal's camp by the Anio, three miles from Rome (Livy 26.10.3; Polybius 9.5.9: 40 stades, after he had crossed the river, so on the Rome side): not located closer; drawn on the south bank between today's Ponte Nomentano and Ponte Mammolo", named=True)
+pt('anio_ford', 41.920, 12.567, 5000, "The crossing of the Anio where the Romans fell on his rear (Polybius 9.7.2-5): not located; drawn on the river by today's Ponte Mammolo")
 gz('rhegium_land', 'PN-RHEGIUM', 10000, 'Polybius 9.7.10 and Livy 26.12.2: he came down on Rhegium so fast that he took many of its people in the fields.', named=True)
 pl('sulmo', 'PN-SULMO', 'Sulmo', 'Sulmona', 42.046817, 13.925673, 10000, '433134', "Coelius's route, in Livy 26.11.10-11: by the Paeligni and Sulmo; Lazenby p. 122", index=False)
 pl('alba', 'PN-ALBA-FUCENS', 'Alba Fucens', 'Albe', 42.079904, 13.411179, 10000, '413005', "Coelius's route (Livy 26.11.11): by Alba and the Marsi; Lazenby p. 122", index=False)
@@ -320,7 +320,7 @@ pt('canusium_cam', 41.21, 16.05, 8000, "The camps near Canusium, Hannibal's and 
 gz('larinum_via', 'PN-LARINUM', 15000, "Nero's road: supplies ordered through the land of Larinum (Livy 27.43.10); the towns on the line are inferred.", named=False)
 pt('marrucini_via', 42.3446529, 14.1659738, 20000, "Nero's road: the land of the Marrucini (Livy 27.43.10); the point is Teate (Chieti), Pleiades 413333 (S186)")
 pt('praetutii_via', 42.661254, 13.698507, 20000, "Nero's road: the land of the Praetutii (Livy 27.43.10); the point is Interamnia (Teramo), Pleiades 413179 (S186)")
-pt('carpetania', 40.0, -3.9, 80000, 'Hasdrubal Barca among the Carpetani (Polybius 10.7.5); no place is given')
+pt('carpetania', 40.0, -3.9, 80000, 'Hasdrubal Barca among the Carpetani in the winter of 210/209 (Polybius 10.7.5; Lazenby p. 134); no place is given')
 pt('gaul_winter', 45.7, 3.1, 150000, "Hasdrubal's winter in Gaul; he came through the Arverni (Livy 27.36.1-4, 27.39.6): no place is given")
 pt('ebro_mouth', 40.78, 0.56, 12000, 'The mouth of the Ebro, where Scipio gathered fleet and army (Polybius 10.9.6-7; Lazenby p. 135)', named=True)
 pl('puteoli', 'PN-PUTEOLI', 'Puteoli', 'Pozzuoli', 40.825838, 14.121741, 3000, '432815', 'Livy 26.17.2: Nero embarked his troops at Puteoli', named=True, index=False)
@@ -334,17 +334,17 @@ op('PWP-00c-2e', 'Petelia', 'petelia', 'ROM', 'Livy 23.20.4-10; Polybius 7.1.3',
 op('PWP-00d-2e', 'Locri', 'locri', 'ROM', 'Livy 23.30.8, 24.1', LOEB)
 op('PWP-00e-2e', 'Syracuse', 'syracuse', 'ROM', 'Polybius 7.2-8; Livy 24.4.1 (Hiero, an ally of Rome, to 215)', PL, "opening state: Hiero's kingdom, Rome's ally")
 op('PWP-00f-2e', 'Leontini', 'leontini', 'ROM', "Livy 24.7.1-2, 24.29-30 (a town of Hiero's kingdom)", LOEB, "opening state: a town of Hiero's kingdom")
-op('PWP-00g-2e', 'Agrigentum', 'agrigentum', 'ROM', 'Livy 24.35.6 (Roman until Himilco took it)', LOEB)
+op('PWP-00g-2e', 'Agrigentum', 'agrigentum', 'ROM', 'Livy 24.35.5 (Roman until Himilco took it)', LOEB)
 op('PWP-00h-2e', 'Murgantia', 'murgantia', 'ROM', 'Livy 24.36.10 (a Roman store with a garrison)', LOEB)
 op('PWP-00i-2e', 'Arpi', 'arpi', 'CAR', 'Livy 22.61.11; Polybius 3.118.3 (went over after Cannae)', PL, 'opening state: went over to Hannibal after Cannae')
 op('PWP-00j-2e', 'Tarentum', 'tarentum', 'ROM', 'Polybius 8.24.1-3; Livy 24.13.1-5', PL)
 op('PWP-00k-2e', 'Metapontum', 'metapontum', 'ROM', 'Livy 25.15.5-6 (a Roman garrison until 212)', LOEB)
 op('PWP-00l-2e', 'Thurii', 'thurii', 'ROM', 'Livy 25.15.7-17', LOEB)
 ev(S, 'PWP-30', 'control', 'Capua goes over to Hannibal', (216, 8, 15), (216, 12, 31), (216, 9, 20), 'season', 'capua',
-   'Polybius 7.1.1-2; Livy 23.2-10 (pp. 170-180); Goldsworthy pp. 222-224; Lazenby pp. 89-90; Hoyos Companion p. 304', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', season='autumn 216',
+   'Polybius 7.1.1-2; Livy 23.2-10 (pp. 170-180); Goldsworthy pp. 222-224; Lazenby pp. 89-90; Hoyos Companion p. 305', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', season='autumn 216',
    control=('Capua', 'CAR', 'went over by treaty'), callout='After Cannae much of the south changes sides. Capua, the second city of Italy, makes a treaty with Hannibal and admits him.')
 ev(S, 'PWC-36', 'clash', 'Nola: Marcellus beats off Hannibal', (216, 9, 1), (216, 12, 31), (216, 10, 5), 'season', 'nola',
-   'Livy 23.14.5-16.16 (pp. 183-187); Lazenby pp. 90-92; Hoyos Companion pp. 300-301', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†', season='autumn 216',
+   'Livy 23.14.5-16.16 (pp. 183-187); Lazenby pp. 90-92; Hoyos Companion p. 301', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†', season='autumn 216',
    callout="At Nola the praetor Marcellus sallies from three gates and drives Hannibal off. Livy doubts his own sources' figures; it was the first check since Cannae.")
 ev(S, 'PWP-31', 'control', 'Casilinum starved into surrender', (216, 11, 1), (215, 4, 30), (215, 3, 1), 'season', 'casilinum',
    'Livy 23.17.7-19.18 (pp. 187-192); Goldsworthy p. 225; Lazenby pp. 92-93', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', dagger='†', season='late winter 216/215',
@@ -354,32 +354,32 @@ ev(S, 'PWP-32', 'control', 'Petelia falls after eleven months', *Y(215), (215, 6
    'Polybius 7.1.3; Livy 23.30.1-5 (p. 205); Lazenby p. 95', f'{PL}; {LIVY}; {LAZ}', control=('Petelia', 'CAR', 'starved out after a siege of eleven months'),
    callout='Petelia, the one Bruttian town that stayed with Rome, is starved out after eleven months.')
 ev(S, 'PWP-33', 'control', 'Locri goes over', *Y(215), (215, 7, 1), 'year', 'locri',
-   'Livy 23.30.8, 24.1 (pp. 205, 229-231); Lazenby pp. 95-96', f'{LOEB}; {LIVY}; {LAZ}', control=('Locri', 'CAR', 'went over to the Bruttians and Carthaginians'),
+   'Livy 23.30.8, 23.41.12 (pp. 205, 219); Lazenby pp. 95-96 (Livy 24.1.1, pp. 229-231, tells it again and brings Hanno to Locri only after Nola)', f'{LOEB}; {LIVY}; {LAZ}', control=('Locri', 'CAR', 'went over to the Bruttians and Carthaginians'),
    callout="Locri goes over, and with it and Croton most of the toe of Italy; Rhegium stays Roman.")
 ev(S, 'PWE-77', 'event', 'Bomilcar lands men, elephants and supplies at Locri', *Y(215), (215, 7, 25), 'year', 'locri',
-   'Livy 23.41.10-12 (p. 219); Lazenby p. 98; Goldsworthy pp. 226, 238 (he gives 214)', f'{LOEB}; {LIVY}; {LAZ}; {GOLD}', dagger='†', hyp='PWH-114',
+   'Livy 23.41.10-12 (p. 219); Lazenby p. 98; Goldsworthy p. 238 (215; at p. 226 he gives 214)', f'{LOEB}; {LIVY}; {LAZ}; {GOLD}', dagger='†', hyp='PWH-114',
    callout='Bomilcar brings soldiers, elephants and supplies from Carthage to Locri: the only reinforcement to reach Hannibal by sea in the whole war.')
-ev(S, 'PWC-37', 'clash', 'Ibera (Dertosa): the Scipios beat Hasdrubal', (216, 9, 1), (215, 8, 31), (215, 4, 1), 'season', 'ibera',
-   'Livy 23.28.7-29.17 (pp. 202-204); Goldsworthy p. 250; Lazenby p. 128; Hoyos Companion p. 321', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', season='spring 215',
+ev(S, 'PWC-37', 'clash', 'Ibera, by the Ebro: the Scipios beat Hasdrubal', (216, 9, 1), (215, 8, 31), (215, 4, 1), 'season', 'ibera',
+   'Livy 23.28.7-29.17 (pp. 202-204); Goldsworthy p. 250; Lazenby p. 128; Hoyos Companion p. 322', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', season='spring 215',
    callout='Hasdrubal, ordered to Italy, meets the Scipios near Ibera on the Ebro. His Spanish centre gives way and his army is destroyed: no second army will leave Spain for Italy for seven years.')
 ev(S, 'PWC-38', 'clash', 'Nola again: Marcellus beats Hannibal in the open', *Y(215), (215, 8, 10), 'year', 'nola',
-   'Livy 23.44.3-46.7 (pp. 223-225); Lazenby p. 97; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†',
+   'Livy 23.44.3-46.7 (pp. 223-225); Lazenby p. 97; Hoyos Companion p. 301', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†',
    callout='A year later Hannibal, joined by Hanno from Bruttium, tries Nola again. Marcellus fights him in the plain and drives him to his camp; Livy gives 5,000 Carthaginian dead. Hannibal goes to winter near Arpi.')
 ev(S, 'PWE-78', 'event', 'A treaty with Philip of Macedon; Hiero of Syracuse dies', *Y(215), (215, 9, 1), 'year', 'syracuse',
-   'Polybius 7.9; Livy 23.33-34, 24.4 (pp. 208-210, 233); Goldsworthy pp. 253-254, 261', f'{PL}; {LIVY}; {GOLD}', drawn=False,
+   'Polybius 7.9; Livy 23.33-34, 24.4 (pp. 208-210, 233); Goldsworthy pp. 255-256, 261', f'{PL}; {LIVY}; {GOLD}', drawn=False,
    callout="Hannibal and Philip V of Macedon swear a treaty, which the Romans capture with its bearers. At Syracuse old king Hiero, Rome's ally for fifty years, dies; his grandson Hieronymus turns to Carthage.")
 ev(S, 'PWC-39', 'clash', 'The Calor, by Beneventum: Gracchus and the slave volunteers beat Hanno', *Y(214), (214, 6, 15), 'year', 'calor',
-   'Livy 24.14-16 (pp. 247-250); Goldsworthy p. 227; Lazenby p. 102; Hoyos Companion p. 301', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM',
+   'Livy 24.14-16 (pp. 247-250); Goldsworthy p. 226; Lazenby p. 102; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM',
    callout="By the Calor, three miles from Beneventum, Gracchus's two legions of slave volunteers, promised their freedom, destroy Hanno's 17,000 Bruttians and Lucanians and 1,200 horse; fewer than 2,000 escape.")
 ev(S, 'PWP-34', 'control', 'Casilinum retaken by Fabius and Marcellus', *Y(214), (214, 7, 20), 'year', 'casilinum',
-   'Livy 24.19 (pp. 253-254); Goldsworthy p. 228; Lazenby p. 102; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Casilinum', 'ROM', 'retaken by the two consuls'),
+   'Livy 24.19 (pp. 253-254); Goldsworthy p. 228; Lazenby p. 102; Hoyos Companion p. 303', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Casilinum', 'ROM', 'retaken by the two consuls'),
    callout='The consuls Fabius and Marcellus besiege Casilinum together. While its Campanians are asking Fabius for terms, Marcellus seizes a gate and takes the town.')
-ev(S, 'PWP-35', 'control', 'Syracuse turns to Carthage', *Y(214), (214, 9, 1), 'year', 'syracuse',
-   'Polybius 7.2-8; Livy 24.21-32 (pp. 256-270); Goldsworthy pp. 261-263; Lazenby pp. 103-106; Hoyos Companion p. 327', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}',
+ev(S, 'PWP-35', 'control', 'Syracuse turns to Carthage', *Y(214), (214, 10, 5), 'year', 'syracuse',
+   'Polybius 7.2-8; Livy 24.21-32 (pp. 256-270); Goldsworthy pp. 261-263; Lazenby pp. 103-106; Hoyos Companion pp. 327-328', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}',
    control=('Syracuse', 'CAR', "taken over by Hannibal's agents Hippocrates and Epicydes"),
    callout="Hieronymus is murdered at Leontini. After months of faction Hannibal's agents, the brothers Hippocrates and Epicydes, raise the soldiers and seize Syracuse.")
 ev(S, 'PWP-36', 'control', 'Leontini stormed by Marcellus', *Y(214), (214, 9, 20), 'year', 'leontini',
-   'Livy 24.29.1-30.1 (pp. 266-267); Lazenby p. 106; Hoyos Companion p. 327', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Leontini', 'ROM', 'stormed at the first assault'),
+   'Livy 24.29.1-30.1 (pp. 266-267); Lazenby p. 104; Hoyos Companion p. 328', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Leontini', 'ROM', 'stormed at the first assault'),
    callout='Marcellus, now in Sicily, storms Leontini at the first assault after Hippocrates and Epicydes raid Roman posts from it.')
 ev(S, 'PWC-40', 'clash', 'Syracuse assaulted by land and sea; the engines of Archimedes', (214, 9, 1), (213, 12, 31), (213, 4, 1), 'year', 'syracuse',
    'Polybius 8.3-7; Livy 24.33.9-34.16 (pp. 272-273); Goldsworthy pp. 263-264; Lazenby pp. 106-107', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='CAR', dagger='†',
@@ -388,61 +388,61 @@ ev(S, 'PWE-79', 'event', 'Himilco lands at Heraclea Minoa', *Y(213), (213, 5, 20
    'Livy 24.35.3-5 (p. 274); Goldsworthy p. 264; Lazenby p. 107', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}',
    callout='Carthage sends Himilco to Sicily with 25,000 foot, 3,000 horse and 12 elephants; he lands at Heraclea Minoa.')
 ev(S, 'PWP-37', 'control', 'Agrigentum taken by Himilco', *Y(213), (213, 6, 10), 'year', 'agrigentum',
-   'Livy 24.35.6 (p. 274); Lazenby p. 107', f'{LOEB}; {LIVY}; {LAZ}', control=('Agrigentum', 'CAR', 'taken within days of the landing'),
+   'Livy 24.35.5 (p. 274); Lazenby p. 107', f'{LOEB}; {LIVY}; {LAZ}', control=('Agrigentum', 'CAR', 'taken within days of the landing'),
    callout='Within days Himilco has Agrigentum, before Marcellus can reach it.')
 ev(S, 'PWP-38', 'control', 'Murgantia betrays its Roman garrison', *Y(213), (213, 8, 1), 'year', 'murgantia',
    'Livy 24.36.10 (p. 276); Lazenby p. 108', f'{LOEB}; {LIVY}; {LAZ}', control=('Murgantia', 'CAR', 'betrayed with its garrison and stores'),
    callout='Murgantia, a Roman store, hands its garrison to Himilco; other towns follow.')
 ev(S, 'PWP-39', 'control', 'Arpi retaken by the younger Fabius', *Y(213), (213, 6, 1), 'year', 'arpi',
-   'Livy 24.45-47.11 (pp. 285-288); Goldsworthy p. 228; Lazenby p. 105; Hoyos Companion p. 309', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Arpi', 'ROM', 'entered by night in the rain; its people changed sides in the streets'),
+   'Livy 24.45-47.11 (pp. 285-288); Lazenby p. 105; Goldsworthy p. 228 (who puts it near the end of Fabius\'s year of office, which reads as the father, in the winter of 214/213); Hoyos Companion p. 310', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Arpi', 'ROM', 'entered by night in the rain; its people changed sides in the streets'),
    callout="The consul Fabius, the dictator's son, gets 600 picked men over the wall of Arpi in a night of rain. In the streets the townsmen change sides; the garrison's thousand Spaniards come over and the rest are let go.")
 ev(S, 'PWP-40', 'control', 'Tarentum betrayed to Hannibal by night', (213, 11, 1), (212, 5, 31), (212, 2, 15), 'season', 'tarentum',
-   'Polybius 8.24-34; Livy 25.7.10-11.20 (pp. 303-309); Goldsworthy pp. 229-232; Lazenby pp. 110-112; Hoyos Companion p. 299', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', dagger='†', hyp='PWH-116', season='winter 213/212',
+   'Polybius 8.24-34; Livy 25.7.10-11.20 (pp. 303-309); Goldsworthy pp. 229-232; Lazenby pp. 110-112; Hoyos Companion p. 300', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', dagger='†', hyp='PWH-116', season='winter 213/212',
    control=('Tarentum', 'CAR', 'betrayed by night; the Roman garrison held the citadel to the end'),
    callout="Young nobles of Tarentum let Hannibal in by night through two gates. The Roman garrison keeps the citadel, which commands the harbour mouth, and holds it until the city is retaken.")
-ev(S, 'PWP-41', 'control', 'Metapontum goes over', *Y(212), (212, 4, 15), 'year', 'metapontum',
-   'Livy 25.15.5-7 (p. 314); Lazenby p. 112; Hoyos Companion p. 312', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Metapontum', 'CAR', 'went over when its garrison left for Tarentum'), callout='Metapontum goes over as soon as its Roman garrison leaves to hold the citadel of Tarentum.')
-ev(S, 'PWP-41b', 'control', 'Thurii goes over', *Y(212), (212, 5, 1), 'year', 'thurii',
-   'Livy 25.15.7-17 (pp. 314-315); Lazenby p. 112; Hoyos Companion p. 312', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Thurii', 'CAR', 'betrayed to Hanno and Mago'), callout='Thurii follows: the whole coast of the instep is Carthaginian.')
+ev(S, 'PWP-41', 'control', 'Metapontum goes over', *Y(212), (212, 6, 25), 'year', 'metapontum',
+   'Livy 25.15.5-7 (p. 314); Lazenby p. 112; Hoyos Companion p. 313', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Metapontum', 'CAR', 'went over when its garrison left for Tarentum'), callout='Metapontum goes over as soon as its Roman garrison leaves to hold the citadel of Tarentum.')
+ev(S, 'PWP-41b', 'control', 'Thurii goes over', *Y(212), (212, 7, 10), 'year', 'thurii',
+   'Livy 25.15.7-17 (pp. 314-315); Lazenby p. 112', f'{LOEB}; {LIVY}; {LAZ}', control=('Thurii', 'CAR', 'betrayed to Hanno and Mago'), callout='Thurii follows: the whole coast of the instep is Carthaginian.')
 ev(S, 'PWC-41', 'clash', "Beneventum: Hanno's supply camp stormed", *Y(212), (212, 5, 15), 'year', 'benev_camp',
-   'Livy 25.13-14 (pp. 311-313); Lazenby pp. 112-113; Hoyos Companion p. 305', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM',
+   'Livy 25.13-14 (pp. 311-313); Lazenby pp. 112-113; Hoyos Companion p. 306', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM',
    callout="Hanno gathers grain for Capua in a camp near Beneventum. The consul Fulvius marches by night from Bovianum and storms it; the Capuans' carts are taken with it.")
 ev(S, 'PWC-42', 'clash', 'Gracchus killed in an ambush', *Y(212), (212, 6, 1), 'year', 'b_gracchus',
    'Livy 25.16-17 (pp. 316-319); Lazenby p. 113; Goldsworthy p. 395', f'{LOEB}; {LIVY}; {LAZ}; {GOLD}', result='CAR', dagger='†', hyp='PWH-113',
    callout="Gracchus is betrayed by a Lucanian guest-friend and killed in an ambush: at 'the Old Plains' in Lucania in most accounts, by the Calor in another. His slave volunteers disband.")
 ev(S, 'PWC-43', 'clash', "Herdonea: the praetor Fulvius's army destroyed", *Y(212), (212, 8, 1), 'year', 'herdonea',
-   'Livy 25.20.6-21.10 (pp. 322-324); Goldsworthy p. 236; Lazenby p. 114; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†',
+   'Livy 25.20.6-21.10 (pp. 322-324); Goldsworthy p. 236; Lazenby p. 114; Hoyos Companion pp. 300-301', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†',
    callout="Near Herdonea Hannibal hides 3,000 light troops in farms and woods and 2,000 horse on the roads, then attacks. Of the praetor Fulvius's 18,000 men about 2,000 escape. Some scholars think it a double of the battle of 210; Lazenby and Goldsworthy keep both.")
 ev(S, 'PWE-80', 'event', 'The siege lines round Capua are closed', (212, 8, 1), (211, 3, 15), (212, 10, 1), 'season', 'capua_lines',
    'Polybius 9.3.1-4.6; Livy 25.22.5-16, 26.1.2-4 (pp. 325-326, 356); Goldsworthy pp. 233-234; Lazenby p. 114', f'{PL}; {LIVY}; {GOLD}; {LAZ}', season='autumn 212',
    callout='Three Roman armies, six legions, camp round Capua and dig a double ditch and rampart round it. The consuls are told not to leave until it falls.')
 ev(S, 'PWP-42', 'control', 'Syracuse falls', (212, 6, 1), (212, 12, 31), (212, 10, 1), 'season', 'syracuse',
-   'Polybius 8.37; Livy 25.23-31 (pp. 327-338); Goldsworthy pp. 265-267; Lazenby pp. 115-119; Hoyos Companion p. 302', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', dagger='†', season='autumn 212',
-   control=('Syracuse', 'ROM', 'Epipolae climbed during a festival; the rest betrayed'),
-   callout="During a festival of Artemis the Romans climb the wall of Epipolae. Plague destroys Himilco's relieving army in the marshes; Bomilcar's fleet turns away; Achradina and the Island are betrayed. Archimedes is killed in the sack.")
+   'Polybius 8.37; Livy 25.23-31 (pp. 327-338); Goldsworthy pp. 265-267; Lazenby pp. 115-119; Hoyos Companion p. 303', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', dagger='†', season='autumn 212',
+   control=('Syracuse', 'ROM', 'Epipolae climbed during a festival; the Island betrayed; Achradina surrendered'),
+   callout="During a festival of Artemis the Romans climb the wall of Epipolae. Plague destroys Himilco's relieving army in the marshes; Bomilcar's fleet turns away; the Island is betrayed and Achradina surrenders. Archimedes is killed in the sack.")
 ev(S, 'PWC-44', 'clash', 'Publius Scipio killed', (212, 1, 1), (211, 12, 31), (211, 5, 25), 'year', 'castulo_area',
    'Livy 25.32-34 (pp. 338-342); Appian, Iberica 16; Goldsworthy pp. 251-252; Lazenby pp. 129-130', f'{LOEB}; {LIVY}; {APP}; {GOLD}; {LAZ}', result='CAR', dagger='†', hyp='PWH-56',
    callout="The Scipios divide their army against three Carthaginian armies. Publius, beset by Masinissa's Numidians, marches by night against Indibilis and is caught between them all and killed. Livy puts it in 212; Goldsworthy and Lazenby in 211.")
 ev(S, 'PWC-45', 'clash', 'Gnaeus Scipio killed', (212, 1, 1), (211, 12, 31), (211, 6, 20), 'year', 'ilorci',
-   'Livy 25.35-36 (pp. 342-345); Goldsworthy pp. 252-253; Lazenby pp. 130-131; Hoyos Companion p. 321', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†', hyp='PWH-56',
+   'Livy 25.35-36 (pp. 342-345); Goldsworthy pp. 252-253; Lazenby pp. 130-131; Hoyos Companion p. 322', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†', hyp='PWH-56',
    callout="Twenty-nine days later Gnaeus, deserted by his Celtiberians and overtaken on a bare hill, is killed with most of his men. Rome keeps only the coast north of the Ebro.")
 ev(S, 'PWE-81', 'event', 'Marcius rallies the survivors north of the Ebro', (212, 1, 1), (211, 12, 31), (211, 7, 15), 'year', 'ebro_n',
-   'Livy 25.37-39 (pp. 345-350); Goldsworthy p. 253; Lazenby pp. 131-132; Hoyos Companion p. 321', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', drawn=False, dagger='†',
+   'Livy 25.37-39 (pp. 345-350); Goldsworthy p. 253; Lazenby pp. 131-132; Hoyos Companion p. 322', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', drawn=False, dagger='†',
    callout="A Roman knight, Lucius Marcius, is chosen general by the survivors and holds a camp north of the Ebro. Livy's sources gave him two captured camps and up to 37,000 enemy dead; Goldsworthy and Lazenby think the victories much exaggerated.")
 ev(S, 'PWC-46', 'clash', 'Hannibal attacks the lines at Capua and is held', *Y(211), (211, 4, 15), 'year', 'capua_lines',
-   'Polybius 9.3-4; Livy 26.5-6 (pp. 361-363); Goldsworthy p. 234; Lazenby pp. 120-121; Hoyos Companion p. 300', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM',
+   'Polybius 9.3-4; Livy 26.5-6 (pp. 361-363); Goldsworthy p. 234; Lazenby pp. 120-121; Hoyos Companion pp. 300-301', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM',
    callout='Hannibal comes down from Tifata and attacks the Roman lines from outside while the Capuans sally from within. The lines hold.')
 ev(S, 'PWE-82', 'event', 'The march on Rome', *Y(211), (211, 5, 18), 'year', 'anio_camp',
-   'Polybius 9.5-7; Livy 26.7-11 (pp. 363-369); Goldsworthy p. 234; Lazenby pp. 121-123', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-55',
+   'Polybius 9.5-7; Livy 26.7-11 (pp. 363-369); Goldsworthy pp. 221, 235; Lazenby pp. 121-123', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-55',
    callout="To draw the legions off Capua Hannibal marches on Rome and camps by the Anio three miles from the walls. Rome does not recall the army; in Livy storms stop a battle on two days. He rides up to the Colline Gate and goes.")
 ev(S, 'PWC-47', 'clash', "At the Anio: Hannibal's rear caught at the crossing", *Y(211), (211, 5, 22), 'year', 'anio_ford',
-   'Polybius 9.7.2-5; Lazenby p. 122; Hoyos Companion p. 300', f'{POLY}; {LAZ}; {HOY}', result='ROM', dagger='†',
+   'Polybius 9.7.2-5; Lazenby p. 122; Hoyos Companion p. 301', f'{POLY}; {LAZ}; {HOY}', result='ROM', dagger='†',
    callout="As he withdraws the consul Sulpicius breaks the bridges and falls on his rear at the river, taking back much of the booty. Polybius alone tells it; a few days later Hannibal turns at night and mauls his pursuers' camp.")
 ev(S, 'PWE-83', 'event', 'Hannibal turns south to Rhegium', *Y(211), (211, 7, 1), 'year', 'rhegium_land',
-   'Polybius 9.7.7-10; Livy 26.12.1-2 (p. 369); Goldsworthy p. 234; Lazenby p. 122', f'{PL}; {LIVY}; {GOLD}; {LAZ}',
+   'Polybius 9.7.7-10; Livy 26.12.1-2 (p. 369); Lazenby p. 122; Goldsworthy p. 235 (back to Bruttium; he does not name Rhegium)', f'{PL}; {LIVY}; {GOLD}; {LAZ}',
    callout='Leaving Capua to its fate, he marches the length of the south and falls on Rhegium so fast that he all but takes it.')
 ev(S, 'PWP-43', 'control', 'Capua surrenders', *Y(211), (211, 9, 1), 'year', 'capua',
-   'Livy 26.12-16 (pp. 369-376); Goldsworthy pp. 234-235; Lazenby pp. 123-124; Hoyos Companion p. 308', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Capua', 'ROM', 'surrendered; its senators executed, its land made Roman'),
+   'Livy 26.12-16 (pp. 369-376); Goldsworthy pp. 234-235; Lazenby pp. 123-124; Hoyos Companion p. 309', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Capua', 'ROM', 'surrendered; its senators executed, its land made Roman'),
    callout='Capua opens its gates. Vibius Virrius and some 27 senators take poison first; the proconsul Fulvius has 53 others beheaded. The city is left standing with no government of its own.')
 
 tr(S, 'T2e-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', HA_SIZE, [
@@ -461,7 +461,7 @@ tr(S, 'T2e-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', HA_SIZE, [
     ((214, 8, 15), 'tarentum_near', '', 'land', 'Before Tarentum: no gate opens (Livy 24.20.9-15)'),
     ((214, 11, 1), 'salapia', '', 'land', 'Winter at Salapia (Livy 24.20.15)'),
     ((212, 2, 15), 'tarentum', 'PWP-40', 'land', 'Tarentum betrayed'),
-    ((212, 3, 5), 'tarentum_near', '', 'land', "Winter quarters three days' march off (Polybius 8.34.13)", {'inferred': True}),
+    ((212, 3, 5), 'tarentum_near', '', 'land', "In camp by Tarentum while the citadel is walled off (Polybius 8.32-34 puts the camp about 40 stades off, on the Galaesus). He then winters three days' march away, at a camp no source places (Polybius 8.34.13; Lazenby p. 111): not drawn", {'inferred': True}),
     ((212, 6, 15), 'tifata', '', 'land', 'To the neighbourhood of Capua: a cavalry fight before the town (Livy 25.19.1-5)', {'inferred': True}),
     ((212, 8, 1), 'herdonea', 'PWC-43', 'land', 'Herdonea'),
     ((212, 9, 15), 'tarentum_near', '', 'land', 'To Tarentum, then toward Brundisium (Livy 25.22.14)'),
@@ -476,15 +476,17 @@ tr(S, 'T2e-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', HA_SIZE, [
     ((211, 5, 22), 'anio_ford', 'PWC-47', 'land', 'The rear caught at the river'),
     ((211, 7, 1), 'rhegium_land', 'PWE-83', 'land', 'Down on Rhegium')])
 tr(S, 'T2e-HN', 'CAR', "Hanno's army in Bruttium", 'Hanno', 'infantry', '17,000 foot, mostly Bruttians and Lucanians, and 1,200 horse in 214 (Livy 24.15.2)', [
-    ((215, 7, 1), 'locri', 'PWP-33', None, 'In Bruttium: Locri comes over (Livy 24.1)', {'inferred': True}),
+    ((215, 7, 1), 'locri', 'PWP-33', None, 'In Bruttium: Locri comes over (Livy 23.30.8; in 24.1.1 Hanno himself reaches Locri only after Nola)', {'inferred': True}),
     ((215, 8, 8), 'nola', 'PWC-38', 'land', 'Brings men and elephants to Hannibal before Nola (Livy 23.43.6)'),
     ((215, 10, 1), 'bruttium_pt', '', 'land', 'Sent back to Bruttium (Livy 23.46.8)'),
     ((214, 6, 15), 'calor', 'PWC-39', 'land', 'Destroyed on the Calor'),
     ((214, 8, 1), 'bruttium_pt', '', 'land', 'Back into Bruttium (Livy 24.20.2)'),
     ((212, 5, 15), 'benev_camp', 'PWC-41', 'land', 'The supply camp near Beneventum stormed'),
-    ((212, 6, 15), 'bruttium_pt', '', 'land', 'Back to Bruttium (Livy 25.14.14)')])
-tr(S, 'T2e-MA', 'ROM', "Marcellus's army", 'M. Claudius Marcellus', 'infantry', 'the survivors of Cannae at first; in Sicily about two legions with the fleet (Livy 24.27.5-6)', [
-    ((216, 8, 28), 'canusium', '', None, 'Takes over the survivors of Cannae at Canusium (Livy 22.57.1, 23.14.10; Lazenby p. 90)'),
+    ((212, 6, 15), 'bruttium_pt', '', 'land', 'Back to Bruttium (Livy 25.14.14)'),
+    ((212, 7, 10), 'thurii', 'PWP-41b', 'land', 'Thurii betrayed to him and Mago, who were among the Bruttians (Livy 25.15.8-17)')])
+tr(S, 'T2e-MA', 'ROM', "Marcellus's army", 'M. Claudius Marcellus', 'infantry', 'the survivors of Cannae in 216; two city legions in 215 and 214 (Lazenby p. 95); in Sicily three or four legions, the Cannae legions among them, and a fleet of 100 ships (Livy 24.27.5; Lazenby pp. 107-108; Goldsworthy p. 264)', [
+    ((216, 8, 28), 'canusium', '', None, 'Takes over the survivors of Cannae at Canusium (Livy 22.57.1, 22.57.7-8; Lazenby p. 90)'),
+    ((216, 9, 25), 'casilinum', '', 'land', 'At Casilinum with his army; from there round to Nola (Livy 23.14.10-13; Lazenby p. 91)'),
     ((216, 10, 5), 'nola', 'PWC-36', 'land', 'Holds Nola'),
     ((216, 11, 1), 'suessula', '', 'land', 'The camp above Suessula'),
     ((215, 8, 10), 'nola', 'PWC-38', 'land', 'Nola again'),
@@ -503,7 +505,7 @@ tr(S, 'T2e-GR', 'ROM', "Gracchus's slave volunteers", 'Ti. Sempronius Gracchus',
     ((213, 6, 1), 'lucania_pt', '', 'land', 'In Lucania'),
     ((212, 6, 1), 'b_gracchus', 'PWC-42', 'land', 'Gracchus killed; the army disbands')])
 tr(S, 'T2e-FA', 'ROM', "Fabius's army", 'Q. Fabius Maximus; in 213 his son, the consul', 'infantry', 'two legions and allies (Lazenby p. 100)', [
-    ((215, 7, 1), 'suessula', '', None, 'The camp above Suessula (Livy 23.46.9)'),
+    ((215, 7, 1), 'suessula', '', None, 'The Claudian camp above Suessula (Livy 23.39.8; Lazenby p. 96)'),
     ((215, 10, 15), 'capua_ravage', '', 'land', "Nearer Capua, laying its land waste (Livy 23.46.9-10)"),
     ((214, 7, 20), 'casilinum', 'PWP-34', 'land', 'Besieges and takes Casilinum'),
     ((214, 8, 15), 'caudium_land', '', 'land', 'Into Samnium: the land round Caudium (Livy 24.20.3-5)'),
@@ -523,15 +525,17 @@ tr(S, 'T2e-RC', 'ROM', "The consuls' legions at Rome", 'P. Sulpicius Galba and C
     ((211, 5, 15), 'roma', '', None, 'At Rome (Polybius 9.6.5-7)'),
     ((211, 5, 22), 'anio_ford', 'PWC-47', 'land', "Falls on Hannibal's rear at the crossing")])
 tr(S, 'T2e-SY', 'CAR', 'The Syracusans', 'Hippocrates and Epicydes', 'infantry', 'no figure in the passages read', [
-    ((214, 9, 1), 'syracuse', 'PWP-35', None, 'Syracuse seized'),
+    ((214, 10, 5), 'syracuse', 'PWP-35', None, 'Syracuse seized, after Leontini falls: the soldiers sent to relieve it are won over on the road (Livy 24.30.3-32.9)'),
     ((213, 4, 1), 'syracuse', 'PWC-40', 'land', 'The assault beaten off'),
     ((212, 10, 1), 'syracuse', 'PWP-42', 'land', 'The city falls')])
 tr(S, 'T2e-HI', 'CAR', "Himilco's army", 'Himilco', 'infantry', '25,000 foot, 3,000 horse, 12 elephants (Livy 24.35.3)', [
     ((213, 5, 1), 'carthage', '', None, 'From Carthage', {'inferred': True}),
     ((213, 5, 20), 'heraclea_minoa', 'PWE-79', 'sea', 'Lands at Heraclea Minoa'),
     ((213, 6, 10), 'agrigentum', 'PWP-37', 'land', 'Takes Agrigentum'),
-    ((213, 7, 15), 'anapus_camp', '', 'land', 'Camp by the Anapus, eight miles from Syracuse'),
-    ((212, 9, 15), 'syr_marsh', 'PWP-42', 'land', 'Destroyed by plague in the low ground by the harbour')])
+    ((213, 7, 15), 'anapus_camp', '', 'land', 'Camp by the Anapus, eight miles from Syracuse (Livy 24.36.2)'),
+    ((213, 8, 1), 'murgantia', 'PWP-38', 'land', 'Marches off to raise the towns: Murgantia betrayed to him (Livy 24.36.8-10)'),
+    ((213, 11, 1), 'agrigentum', '', 'land', 'Falls back from Enna to Agrigentum for the winter (Livy 24.39.10; Goldsworthy p. 264)'),
+    ((212, 9, 15), 'syr_marsh', 'PWP-42', 'land', 'Back to relieve Syracuse (Livy 25.26.3-4); destroyed by plague in the low ground by the harbour')])
 tr(S, 'T2e-BO', 'CAR', "Bomilcar's fleet", 'Bomilcar', 'naval', 'soldiers, elephants and supplies (Livy 23.41.10)', [
     ((215, 7, 5), 'carthage', '', None, 'From Carthage', {'inferred': True}),
     ((215, 7, 25), 'locri', 'PWP-33', 'sea', 'Lands at Locri, now in Carthaginian hands (PWE-77)')])
@@ -573,54 +577,54 @@ op('PWP-00e-2f', 'Capua', 'capua', 'ROM', 'Livy 26.14-16', LOEB, 'opening state:
 op('PWP-00f-2f', 'Syracuse', 'syracuse', 'ROM', 'Livy 25.31', LOEB, 'opening state: Roman since 212 (PWP-42)')
 op('PWP-00g-2f', 'Placentia', 'placentia', 'ROM', 'Polybius 3.40.5; Livy 27.39.11-14 (a Roman colony, held throughout)', PL)
 ev(S, 'PWE-84', 'event', 'Nero sent to Spain', (211, 9, 1), (211, 12, 31), (211, 11, 20), 'season', 'tarraco',
-   'Livy 26.17.1-3 (p. 377); Lazenby p. 132; Hoyos Companion p. 321', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', season='late 211',
+   'Livy 26.17.1-3 (p. 377); Lazenby p. 132; Goldsworthy p. 268 (Hoyos Companion p. 322 dates his arrival to 210)', f'{LOEB}; {LIVY}; {LAZ}; {GOLD}; {HOY}', season='late 211',
    callout='With Capua taken, Rome ships Claudius Nero from Puteoli to Tarraco with 6,000 Roman foot and 300 horse and as many Latin foot and 800 horse, to hold the line of the Ebro.')
 ev(S, 'PWE-85', 'event', 'The younger Scipio lands at Emporiae', *Y(210), (210, 8, 1), 'year', 'emporiae',
-   'Livy 26.19.10-20.4 (p. 380); Goldsworthy p. 271; Lazenby p. 133', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}',
-   callout='Publius Scipio, son and nephew of the dead generals, lands at Emporiae with 10,000 foot and marches to Tarraco: 28,000 foot and 3,000 horse in all against three Carthaginian armies.')
+   'Livy 26.19.10-20.4 (p. 380); Polybius 10.6.7, 10.9.6; Goldsworthy p. 271; Lazenby pp. 132-133', f'{PL}; {LIVY}; {GOLD}; {LAZ}',
+   callout='Publius Scipio, son and nephew of the dead generals, lands at Emporiae with 10,000 foot and 1,000 horse and marches to Tarraco: 28,000 foot and 3,000 horse in all, as Lazenby and Goldsworthy count them from Polybius, against three Carthaginian armies. Livy puts his sending in 211; both books say 210.')
 ev(S, 'PWP-44', 'control', 'Salapia betrayed to Marcellus', *Y(210), (210, 4, 1), 'year', 'salapia',
    'Livy 26.38.6-14 (p. 404); Goldsworthy p. 236; Lazenby p. 170', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', control=('Salapia', 'ROM', 'betrayed; 500 Numidian horse cut down'),
    callout="Salapia is betrayed to Marcellus. Its garrison of 500 Numidians, Hannibal's best horse, fight to the last fifty.")
 ev(S, 'PWC-48', 'clash', 'Herdonea again: the proconsul Fulvius Centumalus killed', *Y(210), (210, 6, 1), 'year', 'herdonea',
-   'Livy 27.1.3-15 (pp. 425-426); Goldsworthy p. 236; Lazenby pp. 170-171; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†',
+   'Livy 27.1.3-15 (pp. 425-426); Goldsworthy p. 236; Lazenby pp. 170-171; Hoyos Companion pp. 300-301', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='CAR', dagger='†',
    callout='Hannibal comes by forced marches from Bruttium on the proconsul Fulvius Centumalus near Herdonea. His cavalry take the camp and the rear; Fulvius and eleven tribunes fall, with 7,000 or 13,000 men. Hannibal burns the town and moves its people to Metapontum and Thurii.')
 ev(S, 'PWC-49', 'clash', 'Numistro: Marcellus and Hannibal, no result', *Y(210), (210, 6, 20), 'year', 'numistro',
-   'Livy 27.2.1-10 (pp. 426-427); Lazenby p. 171; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='', dagger='†',
+   'Livy 27.2.1-10 (pp. 426-427); Lazenby p. 171; Hoyos Companion pp. 300-301', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='', dagger='†',
    callout='Marcellus follows into Lucania and fights Hannibal at Numistro from mid-morning until dark with no result. Hannibal slips away by night; Frontinus (not read) gives him the victory.')
 ev(S, 'PWP-45', 'control', 'Agrigentum betrayed to Laevinus; the war in Sicily ends', *Y(210), (210, 10, 15), 'year', 'agrigentum',
-   'Livy 26.40.1-13 (p. 407); Lazenby p. 172; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', control=('Agrigentum', 'ROM', 'betrayed by the Numidian Mottones'),
+   'Livy 26.40.1-13 (p. 407); Lazenby p. 172', f'{LOEB}; {LIVY}; {LAZ}', control=('Agrigentum', 'ROM', 'betrayed by the Numidian Mottones'),
    callout="The Numidian cavalry leader Mottones, slighted by Hanno, opens a gate of Agrigentum to the consul Laevinus. Sicily is Rome's.")
 ev(S, 'PWP-46', 'control', 'New Carthage stormed in a day', (210, 3, 1), (209, 12, 31), (209, 4, 8), 'year', 'ncarthage',
    'Polybius 10.9-15; Livy 26.42-46 (pp. 410-416); Goldsworthy pp. 271-277; Lazenby pp. 134-140', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-57',
    control=('New Carthage', 'ROM', 'stormed by land, by sea and across the lagoon'),
    callout="Scipio marches from the Ebro in seven days while Laelius brings the fleet. He assaults the land wall and the sea front and, when the lagoon ebbs, sends 500 men wading to an unguarded wall. Carthage's base in Spain, its treasure and the Spanish hostages fall in a day. Livy puts it in 210.")
 ev(S, 'PWC-50', 'clash', 'Canusium: Marcellus and Hannibal, three days', *Y(209), (209, 5, 1), 'year', 'canusium_field',
-   'Livy 27.12.7-14.15 (pp. 441-446); Goldsworthy p. 236; Lazenby p. 175; Hoyos Companion p. 301', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='', dagger='†', hyp='PWH-115',
+   'Livy 27.12.7-14.15 (pp. 441-446); Goldsworthy p. 236; Lazenby p. 175; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='', dagger='†', hyp='PWH-115',
    callout="Marcellus pins Hannibal near Canusium while Fabius moves on Tarentum. In Livy the first day is drawn, the second lost with 2,700 dead, the third won. Goldsworthy calls the fighting confused and indecisive; Lazenby doubts the victory. Hannibal goes south by night; Marcellus cannot follow.")
 ev(S, 'PWP-47', 'control', 'Tarentum retaken by Fabius', *Y(209), (209, 6, 25), 'year', 'tarentum',
-   'Polybius 10.1; Livy 27.15.4-16.9 (pp. 447-449); Goldsworthy pp. 235-236; Lazenby pp. 175-176', f'{PL}; {LIVY}; {GOLD}; {LAZ}', control=('Tarentum', 'ROM', "betrayed by the commander of its Bruttian guard"),
+   'Livy 27.15.4-16.9 (pp. 447-449); Goldsworthy pp. 235-236; Lazenby pp. 175-176 (Polybius 10.1 has only the harbours and Fabius\'s purpose: his account of the taking is lost)', f'{PL}; {LIVY}; {GOLD}; {LAZ}', control=('Tarentum', 'ROM', "betrayed by the commander of its Bruttian guard"),
    callout="The commander of the Bruttians in Tarentum's garrison lets Fabius over the wall by night. The city is sacked; 30,000 are sold. Hannibal, hurrying from Caulonia, halts five miles off.")
 ev(S, 'PWC-51', 'clash', 'Baecula: Scipio beats Hasdrubal Barca', *Y(208), (208, 6, 1), 'year', 'b_baecula',
-   'Polybius 10.38-40; Livy 27.18-19 (pp. 452-454); Goldsworthy pp. 277-279; Lazenby pp. 141-142; Hoyos Companion p. 322', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', hyp='PWH-14',
+   'Polybius 10.38-40; Livy 27.18-19 (pp. 452-454); Goldsworthy pp. 277-279; Lazenby pp. 141-142; Hoyos Companion p. 323', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', hyp='PWH-14',
    callout='Scipio attacks Hasdrubal on a terraced hill near Baecula, pinning the front with light troops and climbing both flanks. Hasdrubal gets away north with his treasure and elephants, bound for Italy.')
 ev(S, 'PWC-52', 'clash', 'The consuls ambushed; Marcellus killed', *Y(208), (208, 7, 1), 'year', 'venusia_bantia',
-   'Polybius 10.32; Livy 27.26-27 (pp. 464-466); Goldsworthy pp. 236-237; Lazenby p. 178', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='CAR',
+   'Polybius 10.32; Livy 27.26-27 (pp. 463-466); Goldsworthy pp. 236-237; Lazenby p. 178', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='CAR',
    callout='Between Venusia and Bantia the consuls Marcellus and Crispinus ride out with 220 horse to look at a wooded hill between the camps. Numidians are waiting in it. Marcellus is killed; Crispinus dies of his wounds.')
 ev(S, 'PWE-86', 'event', 'Hasdrubal winters in Gaul and crosses the Alps', (208, 9, 1), (207, 5, 31), (207, 4, 10), 'season', 'gaul_winter',
    'Livy 27.36.1-4, 27.39.1-9 (pp. 476-481); Appian, Hannibalic War 52; Goldsworthy pp. 238-239; Lazenby pp. 181-182', f'{LOEB}; {LIVY}; {APP}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-58', season='winter 208/207 to spring 207',
    callout="Hasdrubal winters in Gaul, hiring as he goes, and crosses the Alps in spring faster and more easily than his brother; no source names his pass.")
 ev(S, 'PWC-53', 'clash', 'Placentia besieged; the siege given up', *Y(207), (207, 5, 1), 'year', 'placentia',
-   'Livy 27.39.10-14, 27.43.1 (p. 481); Goldsworthy p. 239; Lazenby p. 182; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM',
+   'Livy 27.39.10-14, 27.43.1 (p. 481); Goldsworthy p. 239; Lazenby p. 182', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', result='ROM',
    callout='In the Po valley Hasdrubal besieges the colony of Placentia, to impress the Gauls, and fails. He sends six riders with a letter to his brother and marches for the Adriatic.')
 ev(S, 'PWC-54', 'clash', 'Grumentum: Nero and Hannibal', *Y(207), (207, 5, 1), 'year', 'grumentum',
-   'Livy 27.41-42 (pp. 483-485); Lazenby p. 185; Hoyos Companion p. 301', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†',
+   'Livy 27.41-42 (pp. 483-485); Lazenby p. 185; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM', dagger='†',
    callout='In Lucania the consul Nero hides cohorts behind a hill and beats Hannibal before Grumentum (Livy: 8,000 dead). Hannibal slips away to Venusia and Metapontum and back to Canusium, with Nero at his heels.')
 ev(S, 'PWE-87', 'event', "Hasdrubal's letter taken near Tarentum", *Y(207), (207, 6, 10), 'year', 'canusium_cam',
    'Livy 27.43.1-5 (pp. 485-486); Goldsworthy pp. 239-240; Lazenby p. 186', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', drawn=False,
    callout="Hasdrubal's six riders, looking for Hannibal, stray near Tarentum and are taken. The letter, asking his brother to meet him in Umbria, is brought to Nero near Canusium.")
 ev(S, 'PWE-88', 'event', "Nero's march", *Y(207), (207, 6, 20), 'year', 'sena_cam_rom',
    'Livy 27.43.6-46.5, 27.50.1 (pp. 486-489, 494); Goldsworthy p. 240; Lazenby pp. 186-187', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-60',
-   callout="Nero picks 6,000 foot and 1,000 horse, gives out a raid into Lucania, and marches north by the Adriatic side, fed and carted by the towns on the road. About 250 miles on, he enters Livius's camp by Sena at night. Livy gives no count of days out; the return took six.")
+   callout="Nero picks 6,000 foot and 1,000 horse, gives out a raid into Lucania, and marches north by the Adriatic side, fed and carted by the towns on the road. About 250 miles on by Goldsworthy's count (Lazenby reckons the way back at more than 470 km), he enters Livius's camp by Sena at night. Livy gives no count of days out and six for the return, which Lazenby finds hard to believe.")
 ev(S, 'B6-2f', 'marker', 'The Metaurus', (207, 6, 15), (207, 6, 30), (207, 6, 22), 'day', 'b_metaurus', 'Polybius 11.1-3; Livy 27.46-49; Goldsworthy pp. 238-243; Lazenby pp. 187-190', f'{PL}; {GOLD}; {LAZ}',
    result='ROM', dagger='†', hyp='PWH-17; PWH-70', callout='')
 tr(S, 'T2f-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', 'no figure in the passages read', [
@@ -635,7 +639,7 @@ tr(S, 'T2f-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', 'no figure in 
     ((208, 6, 1), 'lacinium', '', 'land', 'By the Lacinian cape (Livy 27.25.12)'),
     ((208, 7, 1), 'venusia_bantia', 'PWC-52', 'land', 'The ambush of the consuls'),
     ((208, 8, 1), 'locri_siege', '', 'land', 'Relieves Locri (Livy 27.28.13-17)'),
-    ((207, 5, 1), 'grumentum', 'PWC-54', 'land', 'Grumentum'),
+    ((207, 5, 1), 'grumentum', 'PWC-54', 'land', 'Grumentum. Livy 27.40.10-12 also has him near Larinum earlier in 207, which Lazenby p. 185 thinks belongs to 208: not drawn'),
     ((207, 5, 20), 'venusia_land', '', 'land', 'Venusia (Livy 27.42.14-15)'),
     ((207, 6, 1), 'metapontum', '', 'land', 'Metapontum, for its garrison (Livy 27.42.16)'),
     ((207, 6, 10), 'canusium_cam', '', 'land', 'In camp near Canusium, waiting for word of his brother')])
@@ -676,8 +680,8 @@ tr(S, 'T2f-SC', 'ROM', "Scipio's army", 'P. Cornelius Scipio', 'infantry', '25,0
 tr(S, 'T2f-LF', 'ROM', "Laelius's fleet", 'C. Laelius', 'naval', 'the fleet (Polybius 10.9.1-4; Livy 26.42.5)', [
     ((209, 4, 1), 'b_ebro', '', None, 'Off the mouth of the Ebro', {'inferred': True}),
     ((209, 4, 8), 'ncarthage', 'PWP-46', 'sea', 'Into the harbour of New Carthage as the army arrives')])
-tr(S, 'T2f-HB', 'CAR', "Hasdrubal Barca's army", 'Hasdrubal Barca', 'infantry', 'no agreed figure (Lazenby p. 190: perhaps 30,000 at the Metaurus)', [
-    ((211, 11, 1), 'carpetania', '', None, 'Among the Carpetani (Polybius 10.7.5)'),
+tr(S, 'T2f-HB', 'CAR', "Hasdrubal Barca's army", 'Hasdrubal Barca', 'infantry', 'no agreed figure (Lazenby p. 190: between 20,000 and 30,000 at the Metaurus)', [
+    ((211, 11, 1), 'carpetania', '', None, 'In the interior: among the Carpetani by the winter of 210/209 (Polybius 10.7.5; Lazenby p. 134); for 211/210 Livy 26.20.6 has him near Saguntum'),
     ((208, 6, 1), 'b_baecula', 'PWC-51', 'land', 'Beaten at Baecula; gets away with treasure and elephants'),
     ((208, 11, 1), 'gaul_winter', '', 'land', 'North round the Pyrenees to winter in Gaul', {'nodraw': 'no source gives the road round the western Pyrenees (Polybius 10.39.7-8; Livy 27.19.1)'}),
     ((207, 5, 1), 'placentia', 'PWC-53', 'land', 'Over the Alps; besieges Placentia', {'nodraw': 'the pass is not named: no line over the Alps (PWH-58)'}),
@@ -685,7 +689,7 @@ tr(S, 'T2f-HB', 'CAR', "Hasdrubal Barca's army", 'Hasdrubal Barca', 'infantry', 
     ((207, 6, 22), 'me_bank', 'B6-2f', 'land', 'The night retreat up the Metaurus')])
 tr(S, 'T2f-LI', 'ROM', "Livius's and Porcius's armies", 'M. Livius Salinator, consul, with the praetor L. Porcius Licinus', 'infantry', 'no agreed figure', [
     ((207, 6, 10), 'sena_cam_rom', '', None, 'In camp by Sena (Livy 27.46.4)'),
-    ((207, 6, 22), 'sena_cam_rom', 'B6-2f', 'land', 'The Metaurus')])
+    ((207, 6, 22), 'sena_cam_rom', 'B6-2f', 'land', 'Still in camp by Sena: the battle playback opens here, and follows Hasdrubal to the Metaurus')])
 tr(S, 'T2f-NE', 'ROM', "Nero's army facing Hannibal", 'C. Claudius Nero, consul', 'infantry', '40,000 foot and 2,500 horse (Livy 27.40.14)', [
     ((207, 5, 1), 'grumentum', 'PWC-54', None, 'Grumentum'),
     ((207, 5, 20), 'venusia_land', '', 'land', 'After Hannibal to Venusia'),
@@ -696,7 +700,7 @@ tr(S, 'T2f-NP', 'ROM', "Nero's picked force", 'C. Claudius Nero, consul', 'infan
     ((207, 6, 17), 'marrucini_via', '', 'land', 'The Marrucini'),
     ((207, 6, 18), 'praetutii_via', '', 'land', 'The Praetutii'),
     ((207, 6, 20), 'sena_cam_rom', 'PWE-88', 'land', "Into Livius's camp by night"),
-    ((207, 6, 22), 'sena_cam_rom', 'B6-2f', 'land', 'The Metaurus')])
+    ((207, 6, 22), 'sena_cam_rom', 'B6-2f', 'land', 'In camp by Sena: the battle playback opens here')])
 for n, (y, a, c) in enumerate([(210, (211, 10, 1), 'Late 211 and 210: Rome sends Nero and then the younger Scipio to Spain; Hannibal wins again at Herdonea; Sicily is won.'),
                                (209, (209, 1, 1), 'Scipio storms New Carthage; Fabius retakes Tarentum.'), (208, (208, 1, 1), 'Baecula: Hasdrubal leaves Spain for Italy. Marcellus is killed.'),
                                (207, (207, 1, 1), 'Hasdrubal crosses the Alps; Nero marches north to meet him.')]):
@@ -714,7 +718,8 @@ pt('utica_camp', 37.045, 10.045, 3000, "Scipio's camp about a mile from Utica, m
 pt('salaeca_town', 37.0, 9.83, 25000, "Salaeca, about fifteen miles from the Roman camp (Livy 29.34.6): not located (Pleiades 321693 has no point). Drawn west of Utica with a wide circle")
 pt('b_salaeca', 37.02, 9.95, 15000, "Where Masinissa drew Hanno's horse onto Scipio's cavalry, by the hills near the Roman camp (Livy 29.34.8-17): not located")
 pt('b_camps', 36.99, 10.04, 8000, "The two camps of Hasdrubal and Syphax, ten stades apart and about sixty stades from Scipio's (Polybius 14.1.14, 14.4.1): Lazenby p. 207 puts them on two hills south of Utica (Douar Touba and Koudiat el Mabtouha, not checked on a map). Drawn 60 stades from Castra Cornelia")
-pt('campi_magni', 36.61, 8.97, 15000, "The Great Plains, five days' march from Utica (Polybius 14.7.9-8.2; Livy 30.8.3): Lazenby p. 209 and Goldsworthy p. 295, probably the plain of Souk el Khemis (Bou Salem). The names index point PN-CAMPI-MAGNI, 11 km west, is given as Souk el Arba (to settle with the index). PWH-62", 'PN-CAMPI-MAGNI')
+gz('campi_magni', 'PN-CAMPI-MAGNI', 15000, "The Great Plains, five days' march from Utica (Polybius 14.8.2; Livy 30.8.3): Lazenby p. 209 and Goldsworthy p. 295, probably the plain of Souk el Khemis (Bou Salem). The names index point was brought to Bou Salem on 3 Dec 2026 (Morgan, D-49). PWH-62", named=False)
+pt('abba', 36.91, 9.95, 12000, "Abba, the town 'quite near' where Syphax halted after the fire (Polybius 14.6.12; Livy 30.7.3: a fortified place about eight miles off; Lazenby pp. 208-209; Goldsworthy p. 294): not located. Drawn eight Roman miles from the burned camps, on the inland side")
 pt('utica_sea', 37.075, 10.10, 4000, 'In the roadstead between Utica and the Roman camp, where the transports were moored in rows as a wall (Polybius 14.10.9-12; Livy 30.10)', named=True)
 pt('b_syphax', 36.3, 6.95, 80000, "In Syphax's own kingdom, some days' march from the Roman camp (Livy 30.11): not located. Drawn east of Cirta with a wide circle")
 pt('bagradas_towns', 36.6, 9.6, 50000, 'The towns of the Bagradas valley, which Scipio took by storm one after another (Polybius 15.4.1-3): none is named')
@@ -729,15 +734,15 @@ op('PWP-00a-2h', 'Gades', 'gades', 'CAR', 'Livy 28.16.8, 28.23.6-8', LOEB)
 op('PWP-00b-2h', 'New Carthage', 'ncarthage', 'ROM', 'Polybius 10.15; Livy 26.46', PL, 'opening state: Roman since 209 (PWP-46)')
 op('PWP-00c-2h', 'Locri', 'locri', 'CAR', 'Livy 29.6.1', LOEB, 'opening state: Carthaginian since 215 (PWP-33)')
 op('PWP-00d-2h', 'Utica', 'utica', 'CAR', 'Polybius 14.1-2; Livy 29.35.6-12 (besieged, never taken)', PL)
-op('PWP-00e-2h', 'Tunis', 'tunes', 'CAR', 'Polybius 14.10.2-5', POLY)
+op('PWP-00e-2h', 'Tunis', 'tunes', 'CAR', 'Polybius 14.10.2-5; Livy 30.9.10-12 (held for Carthage until its garrison fled before Scipio in 203)', PL)
 op('PWP-00f-2h', 'Cirta', 'cirta', 'CAR', "Livy 30.12.3-10 (Syphax's capital; Syphax is Carthage's ally from 205)", LOEB, "opening state: the capital of Syphax, who sides with Carthage from 205")
 ev(S, 'PWE-89', 'event', 'Hasdrubal son of Gisgo and Mago gather by Ilipa', (206, 3, 1), (206, 6, 30), (206, 4, 5), 'season', 'ilipa_car',
    'Polybius 11.20.1-2; Livy 28.12.13-15 (p. 513); Goldsworthy p. 279; Lazenby p. 145', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', season='spring 206',
    callout='For a last effort in Spain Hasdrubal son of Gisgo and Mago gather an army by Ilipa: 70,000 foot, 4,000 horse and 32 elephants in Polybius; Livy has 50,000 foot.')
 ev(S, 'PWC-55', 'clash', 'Ilipa', (206, 3, 1), (206, 7, 31), (206, 4, 25), 'season', 'b_ilipa',
-   'Polybius 11.20-24; Livy 28.13-16 (pp. 513-518); Goldsworthy pp. 279-285; Lazenby pp. 145-150; Hoyos Companion p. 322', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', hyp='PWH-15', season='spring 206',
+   'Polybius 11.20-24; Livy 28.13-16 (pp. 513-518); Goldsworthy pp. 279-285; Lazenby pp. 145-150; Hoyos Companion p. 323', f'{PL}; {LIVY}; {GOLD}; {LAZ}; {HOY}', result='ROM', dagger='†', hyp='PWH-15', season='spring 206',
    callout="After days of forming with his legions in the centre, Scipio comes out at dawn with the Spaniards in the centre and the legions on the wings, and wheels the wings in on the enemy's weaker flanks. A cloudburst ends the day; the Carthaginian army breaks up in the retreat.")
-ev(S, 'PWE-90', 'event', 'Scipio crosses to Syphax', *Y(206), (206, 7, 15), 'year', 'siga_note',
+ev(S, 'PWE-90', 'event', 'Scipio crosses to Syphax', *Y(206), (206, 7, 20), 'year', 'siga_note',
    'Livy 28.17.10-18.12 (pp. 519-521); Polybius 11.24a.4; Lazenby p. 151', f'{LOEB}; {LIVY}; {POLY}; {LAZ}', drawn=False,
    callout='Scipio sails to Africa with two quinqueremes to win over the Numidian king Syphax, and finds Hasdrubal son of Gisgo at the same table.')
 ev(S, 'PWE-91', 'event', 'Mutiny in the camp at the Sucro', *Y(206), (206, 8, 15), 'year', 'sucro',
@@ -747,10 +752,10 @@ ev(S, 'PWP-48', 'control', 'Gades goes over to Rome', (206, 6, 1), (206, 12, 31)
    'Livy 28.37.10 (p. 547); Goldsworthy p. 285; Lazenby p. 155', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', season='autumn 206', control=('Gades', 'ROM', 'surrendered when Mago sailed'),
    callout="Mago, shut out of Gades, crucifies its magistrates and sails for the Balearic islands. Gades surrenders to Rome: Carthage holds nothing in Spain.")
 ev(S, 'PWE-92', 'event', 'Mago lands at Genua', *Y(205), (205, 6, 15), 'year', 'genua',
-   'Livy 28.46.7-11 (p. 563); Lazenby p. 196; Hoyos Companion p. 299', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', season='summer 205',
+   'Livy 28.46.7-11 (p. 563); Lazenby p. 196', f'{LOEB}; {LIVY}; {LAZ}', season='summer 205',
    callout='From Minorca Mago crosses with 30 warships, 12,000 foot and about 2,000 horse, takes Genua by surprise and bases himself at Savo among the Ligurians.')
 ev(S, 'PWP-49', 'control', 'Locri retaken', *Y(205), (205, 9, 1), 'year', 'locri',
-   'Livy 29.6-8 (pp. 573-577); Goldsworthy pp. 289-290; Lazenby pp. 199-200; Hoyos Companion p. 302', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Locri', 'ROM', 'one citadel betrayed; Hannibal driven off by Scipio'),
+   'Livy 29.6-8 (pp. 573-577); Goldsworthy pp. 289-290; Lazenby pp. 199-200; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', control=('Locri', 'ROM', 'one citadel betrayed; Hannibal driven off by Scipio'),
    callout="Craftsmen let 3,000 men from Rhegium into one of Locri's two citadels. Hannibal comes up to retake it; Scipio crosses from Messana, sallies, and Hannibal withdraws. Scipio's officer Pleminius then plunders the town.")
 ev(S, 'PWE-93', 'event', 'Laelius raids the African coast', *Y(205), (205, 7, 20), 'year', 'hippo_regius',
    'Livy 29.1.14, 29.3.7-5.1 (pp. 571-572); Lazenby p. 197', f'{LOEB}; {LIVY}; {LAZ}', drawn=False,
@@ -762,7 +767,7 @@ ev(S, 'PWC-56', 'clash', "Salaeca: Hanno's cavalry destroyed", *Y(204), (204, 8,
    'Livy 29.34 (pp. 610-611); Goldsworthy p. 292; Lazenby pp. 205-206', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', result='ROM',
    callout="Hanno quarters 4,000 new horse in a town called Salaeca, fifteen miles off. Masinissa rides up and draws them out past the hills where Scipio's cavalry wait: Hanno and a thousand fall at once, 2,000 more in the pursuit.")
 ev(S, 'PWE-95', 'event', 'Utica besieged; winter on the headland', *Y(204), (204, 9, 1), 'year', 'utica',
-   'Livy 29.35.6-15 (pp. 612-613); Goldsworthy p. 292; Lazenby p. 206; Hoyos Companion p. 437', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}; {HOY}', season='autumn 204',
+   'Livy 29.35.6-15 (pp. 612-613); Goldsworthy p. 292; Lazenby p. 206', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', season='autumn 204',
    callout='Scipio besieges Utica by land and sea for forty days. When Hasdrubal and Syphax come up with far larger armies he gives it up and winters on a headland nearby, later called Castra Cornelia.')
 ev(S, 'PWC-57', 'clash', 'The two camps burned by night', (203, 2, 15), (203, 5, 15), (203, 4, 1), 'season', 'b_camps',
    'Polybius 14.1-5; Livy 30.3-6 (pp. 622-625); Goldsworthy pp. 293-294; Lazenby pp. 207-208', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='ROM', dagger='†', season='spring 203',
@@ -774,22 +779,22 @@ ev(S, 'PWP-50', 'control', 'Tunis occupied', *Y(203), (203, 5, 25), 'year', 'tun
    'Polybius 14.10.2-5; Livy 30.9.10-12 (p. 628); Goldsworthy p. 296; Lazenby p. 211', f'{PL}; {LIVY}; {GOLD}; {LAZ}', control=('Tunis', 'ROM', 'occupied when its garrison fled'),
    callout='Scipio occupies Tunis, in sight of Carthage, 120 stades off.')
 ev(S, 'PWC-59', 'clash', 'The fleet at Utica: sixty transports towed away', *Y(203), (203, 6, 1), 'year', 'utica_sea',
-   'Polybius 14.10.6-12; Livy 30.10 (pp. 629-630); Goldsworthy p. 296; Lazenby p. 211', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='CAR',
-   callout='The Carthaginian fleet puts out against the ships at Utica, which are loaded with siege engines. Scipio hurries back and moors transports in rows as a wall. The Carthaginians drag away about sixty with grapnels.')
+   'Livy 30.10 (pp. 629-630); Goldsworthy p. 296; Lazenby p. 211; Polybius 14.10.6-12 for the wall of transports only (his book breaks off there)', f'{PL}; {LIVY}; {GOLD}; {LAZ}', result='CAR',
+   callout='The Carthaginian fleet puts out against the ships at Utica, which are loaded with siege engines. Scipio hurries back and moors transports in rows as a wall. The Carthaginians drag away about sixty with grapnels (Livy alone gives the number, and one manuscript reads six).')
 ev(S, 'PWC-60', 'clash', 'Syphax beaten and taken', *Y(203), (203, 6, 22), 'year', 'b_syphax',
    'Livy 30.11-12.5 (pp. 632-634); Goldsworthy pp. 296-297; Lazenby p. 212', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', result='ROM',
    callout="Laelius and Masinissa follow Syphax into his own kingdom. His new levies break when the Roman foot come up, and the king is taken as his horse falls. Polybius's account is lost.")
 ev(S, 'PWP-51', 'control', 'Cirta opens its gates to Masinissa', *Y(203), (203, 6, 28), 'year', 'cirta',
-   'Livy 30.12.3-10 (p. 634); Goldsworthy p. 297; Lazenby p. 212', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', control=('Cirta', 'ROM', 'surrendered to Masinissa at the sight of Syphax in chains'),
-   callout="Masinissa rides ahead to Cirta and shows its people their king in chains; the town surrenders. Rome makes him king of Numidia.")
+   'Livy 30.12.3-10 (p. 632); Lazenby p. 212; Goldsworthy p. 297 (who has Laelius move on Cirta and take it)', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', control=('Cirta', 'ROM', 'surrendered to Masinissa at the sight of Syphax in chains'),
+   callout="Masinissa rides ahead to Cirta, with Laelius following, and shows its people their king in chains; the town surrenders. Rome makes him king of Numidia.")
 ev(S, 'PWC-61', 'clash', 'Mago beaten in the land of the Insubres', *Y(203), (203, 6, 15), 'year', 'b_mago',
    'Livy 30.18-19.5 (pp. 641-643); Lazenby pp. 213-214; Hoyos Companion p. 300', f'{LOEB}; {LIVY}; {LAZ}; {HOY}', result='ROM',
    callout='A praetor and a proconsul with four legions beat Mago in the land of the Insubrian Gauls. Wounded in the thigh, he is recalled to Africa and dies at sea off Sardinia.')
 ev(S, 'PWE-96', 'event', 'Hannibal recalled: from Croton to Leptis', (203, 8, 1), (203, 12, 31), (203, 10, 20), 'season', 'leptis',
-   'Livy 30.19.11-20.9, 30.25.11-12 (pp. 643-649); Goldsworthy pp. 298-299; Lazenby p. 215', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', season='autumn 203',
+   'Livy 30.19.11-20.9, 30.25.11-12 (pp. 643-649); Goldsworthy p. 244; Lazenby p. 215 (Leptis Minor, Lamta)', f'{LOEB}; {LIVY}; {GOLD}; {LAZ}', season='autumn 203',
    callout='After fifteen years in Italy Hannibal is called home. He sails from Croton with the men he can carry, about 12,000 by Lazenby\'s reckoning, lands at Leptis and moves to Hadrumetum.')
 ev(S, 'PWE-97', 'event', 'The armistice broken', (203, 10, 1), (202, 5, 31), (202, 2, 1), 'season', 'carthage',
-   'Polybius 15.1-2; Livy 30.24.5-25.10 (pp. 647-649); Goldsworthy pp. 298-300; Lazenby pp. 215-216', f'{PL}; {LIVY}; {GOLD}; {LAZ}', drawn=False, season='winter 203/202',
+   'Polybius 15.1-2; Livy 30.24.5-25.10 (pp. 647-649); Goldsworthy pp. 298-300 (p. 299 prints spring 203 for the convoy, a slip for 202); Lazenby pp. 215-216 (probably early 202)', f'{PL}; {LIVY}; {GOLD}; {LAZ}', drawn=False, season='winter 203/202',
    callout="With terms agreed, a Roman supply convoy is driven ashore in sight of Carthage and seized, and Scipio's envoys are attacked at sea on their way back. The war begins again.")
 ev(S, 'PWE-98', 'event', 'Scipio storms the towns of the Bagradas valley', *Y(202), (202, 8, 1), 'year', 'bagradas_towns',
    'Polybius 15.4.1-4; Goldsworthy p. 300; Lazenby p. 217', f'{POLY}; {GOLD}; {LAZ}',
@@ -797,15 +802,18 @@ ev(S, 'PWE-98', 'event', 'Scipio storms the towns of the Bagradas valley', *Y(20
 ev(S, 'PWE-99', 'event', 'Hannibal marches from Hadrumetum to Zama', *Y(202), (202, 9, 20), 'year', 'zama_town',
    'Polybius 15.5.3; Livy 30.29.1-2 (p. 654); Goldsworthy p. 300; Lazenby p. 218', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-01',
    callout="Pressed by Carthage, Hannibal marches inland from Hadrumetum and camps at Zama, five days' march west of Carthage. His scouts are caught and shown round the Roman camp.")
-ev(S, 'PWE-100', 'event', 'Masinissa joins Scipio; the camp at Naraggara', *Y(202), (202, 9, 28), 'year', 'naraggara',
+ev(S, 'PWE-100', 'event', 'Masinissa joins Scipio; the camp at Naraggara', *Y(202), (202, 10, 5), 'year', 'naraggara',
    'Polybius 15.5.12-14; Livy 30.29.4-10 (p. 654); Goldsworthy p. 301; Lazenby pp. 218-219', f'{PL}; {LIVY}; {GOLD}; {LAZ}', dagger='†', hyp='PWH-02; PWH-03',
-   callout="Masinissa arrives with 6,000 foot and 4,000 horse. Scipio moves to a town Livy calls Naraggara (Polybius's text has Margaron) and camps where water is within a javelin's throw; Hannibal comes up to a hill 30 stades away, with none.")
+   callout="Masinissa arrives with 6,000 foot and 4,000 horse (Livy; Lazenby reads Polybius as 6,000 horse). Scipio then moves to a town Livy calls Naraggara (Polybius's manuscripts have Margaron) and camps where water is within a javelin's throw; Hannibal comes up to a hill 30 stades away, with none.")
 ev(S, 'B7-2h', 'marker', 'Zama', *Y(202), (202, 10, 15), 'year', 'b_zama', 'Polybius 15.5-16; Livy 30.29-35; Goldsworthy pp. 300-307; Lazenby pp. 218-227', f'{PL}; {GOLD}; {LAZ}',
    result='ROM', dagger='†', hyp='PWH-01; PWH-73', callout='')
 tr(S, 'T2h-SC', 'ROM', "Scipio's army", 'P. Cornelius Scipio', 'infantry', 'figures differ: Livy 29.25.1-4 gives three counts for the army that sailed, from 10,000 foot and 2,200 horse to 35,000 in all', [
     ((206, 3, 1), 'tarraco', '', None, 'Tarraco (Livy 28.13.4)'),
     ((206, 4, 10), 'castulo_206', '', 'land', 'By Castulo and Baecula, gathering allies'),
     ((206, 4, 25), 'b_ilipa', 'PWC-55', 'land', 'Ilipa'),
+    ((206, 7, 4), 'tarraco', '', 'land', "Back to Tarraco, a march of seventy days (Livy 28.16.9-10)"),
+    ((206, 7, 16), 'ncarthage', '', 'land', 'By forced marches to New Carthage; from there to Syphax with two ships, and back (Livy 28.17.11-18.12; PWE-90)'),
+    ((206, 8, 3), 'castulo_206', '', 'land', "Storms Iliturgi, five days from New Carthage (its site is argued: not placed), then takes Castulo (Livy 28.19.3-20.12; Lazenby p. 152, who notes Appian's 'Castax')"),
     ((206, 8, 15), 'ncarthage', '', 'land', 'New Carthage: his illness, and the mutineers from the Sucro (PWE-91)'),
     ((206, 10, 15), 'tarraco', '', 'land', 'Back to Tarraco; hands over Spain (Livy 28.35.12, 28.38.1)'),
     ((206, 11, 15), 'ostia', '', 'sea', 'To Rome with ten ships', {'inferred': True}),
@@ -826,8 +834,8 @@ tr(S, 'T2h-SC', 'ROM', "Scipio's army", 'P. Cornelius Scipio', 'infantry', 'figu
     ((203, 6, 1), 'castra_cornelia', 'PWC-59', 'land', 'Hurries back: the wall of transports'),
     ((203, 7, 15), 'tunes', '', 'land', 'Tunis again; Carthage asks for terms (Livy 30.16.1-3)'),
     ((202, 8, 1), 'bagradas_towns', 'PWE-98', 'land', 'Up the Bagradas, storming the towns'),
-    ((202, 9, 28), 'naraggara', 'PWE-100', 'land', 'Joined by Masinissa'),
-    ((202, 10, 12), 'za_cam_rom', 'B7-2h', 'land', "Camp with water within a javelin's throw")])
+    ((202, 10, 5), 'za_cam_rom', 'PWE-100', 'land', "Joined by Masinissa at a camp no source places, he moves to the town Livy calls Naraggara (Polybius's manuscripts: Margaron) and camps with water within a javelin's throw (Polybius 15.5.12-14; Livy 30.29.4, 30.29.9). Drawn at the Roman camp of the Zama illustration, 27 km east of Sidi Youssef, where the names index puts Naraggara (PWH-02, PWH-03)"),
+    ((202, 10, 12), 'za_cam_rom', 'B7-2h', 'land', 'In camp before the battle')])
 tr(S, 'T2h-HG', 'CAR', "Hasdrubal son of Gisgo's army", 'Hasdrubal son of Gisgo; in Spain with Mago', 'infantry', '70,000 foot, 4,000 horse, 32 elephants at Ilipa in Polybius (11.20.2); 30,000 foot and 3,000 horse before Utica (Livy 29.35.10)', [
     ((206, 4, 5), 'ilipa_car', 'PWE-89', None, 'Camp by Ilipa'),
     ((206, 4, 25), 'b_ilipa', 'PWC-55', 'land', 'Ilipa'),
@@ -841,16 +849,17 @@ tr(S, 'T2h-SY', 'IND', "Syphax's Numidians", 'Syphax, king of the Masaesyli', 'c
     ((204, 9, 25), 'cirta', '', None, 'His kingdom', {'inferred': True}),
     ((204, 10, 10), 'b_camps', '', 'land', 'Joins Hasdrubal before Utica (Livy 29.35.11-12)'),
     ((203, 4, 1), 'b_camps', 'PWC-57', 'land', 'His camp of reeds fired first'),
-    ((203, 4, 20), 'cirta', '', 'land', 'Home, and persuaded to fight on (Polybius 14.6.12-7.6)', {'inferred': True}),
+    ((203, 4, 20), 'abba', '', 'land', 'Halts at Abba; about to go home, he is met by 4,000 Celtiberians and persuaded to fight on (Polybius 14.6.12-7.6; Livy 30.7.3-9)', {'inferred': True}),
     ((203, 5, 5), 'campi_magni', 'PWC-58', 'land', 'The Great Plains'),
     ((203, 6, 22), 'b_syphax', 'PWC-60', 'land', 'Beaten and taken')])
 tr(S, 'T2h-LM', 'ROM', 'Laelius and Masinissa', 'C. Laelius, with Masinissa', 'cavalry', "the Numidians and part of the Roman horse and foot (Polybius 14.9.2)", [
     ((203, 5, 8), 'campi_magni', '', None, 'Sent after Syphax from the Great Plains'),
     ((203, 6, 22), 'b_syphax', 'PWC-60', 'land', 'Syphax taken'),
     ((203, 6, 28), 'cirta', 'PWP-51', 'land', 'Cirta surrenders')])
-tr(S, 'T2h-MS', 'IND', "Masinissa's Numidians", 'Masinissa, king of the Massylii', 'cavalry', '6,000 foot and 4,000 horse (Polybius 15.5.12)', [
+tr(S, 'T2h-MS', 'IND', "Masinissa's Numidians", 'Masinissa, king of the Massylii', 'cavalry', "6,000 foot and 4,000 horse (Livy 30.29.4; Polybius 15.5.12 in Paton's text; Lazenby p. 219 reads Polybius as 6,000 horse)", [
     ((202, 9, 1), 'numidia_e', '', None, 'In his kingdom, securing it'),
-    ((202, 9, 28), 'naraggara', 'PWE-100', 'land', 'Joins Scipio'),
+    ((202, 9, 28), 'bagradas_towns', '', 'land', "Joins Scipio at his camp (Polybius 15.5.12; Livy 30.29.4): the place is not given; drawn where Scipio's last step stands", {'inferred': True}),
+    ((202, 10, 5), 'za_cam_rom', 'PWE-100', 'land', 'With Scipio to the camp at Naraggara'),
     ((202, 10, 12), 'za_cam_rom', 'B7-2h', 'land', 'With Scipio before the battle')])
 tr(S, 'T2h-HN', 'CAR', "Hanno's cavalry", 'Hanno son of Hamilcar', 'cavalry', 'about 4,000 horse (Livy 29.34.6)', [
     ((204, 7, 25), 'salaeca_town', '', None, 'Quartered in Salaeca'),
@@ -860,7 +869,9 @@ tr(S, 'T2h-CF', 'CAR', 'The Carthaginian fleet', 'not named', 'naval', 'no figur
     ((203, 6, 1), 'utica_sea', 'PWC-59', 'sea', 'Tows away about sixty transports')])
 tr(S, 'T2h-MG', 'CAR', "Mago's fleet and army", 'Mago', 'naval', '30 warships, 12,000 foot and about 2,000 horse at Genua (Livy 28.46.7)', [
     ((206, 5, 20), 'gades', '', None, 'Gades (Livy 28.16.13, 28.36.1-3)'),
-    ((206, 11, 15), 'mago_minorca', '', 'sea', 'Winter on the smaller Balearic island'),
+    ((206, 10, 20), 'ncarthage', '', 'sea', 'A night attack on New Carthage, beaten off (Livy 28.36.4-13)'),
+    ((206, 11, 10), 'gades', 'PWP-48', 'sea', 'Shut out of Gades; anchors at Cimbii nearby (Livy 28.37.1-2)'),
+    ((206, 12, 1), 'mago_minorca', '', 'sea', 'By Pityusa (Ibiza) to the smaller Balearic island for the winter (Livy 28.37.3-9)'),
     ((205, 6, 15), 'genua', 'PWE-92', 'sea', 'Takes Genua'),
     ((205, 8, 1), 'savo', '', 'sea', 'Savo, among the Ligurians'),
     ((203, 6, 15), 'b_mago', 'PWC-61', 'land', 'Beaten in the land of the Insubres; recalled, he dies at sea')])
@@ -869,7 +880,7 @@ tr(S, 'T2h-RG', 'ROM', 'The Roman armies in Gaul', 'P. Quinctilius Varus, praeto
 tr(S, 'T2h-HA', 'CAR', "Hannibal's army", 'Hannibal', 'infantry', 'about 12,000 brought from Italy (Lazenby p. 215); 36,000 foot at Zama in the battle playback', [
     ((206, 3, 1), 'bruttium_pt', '', None, 'In Bruttium'),
     ((205, 9, 1), 'locri_siege', 'PWP-49', 'land', 'Comes up to save Locri, and draws off (Livy 29.7.3-10)'),
-    ((205, 9, 15), 'croton', '', 'land', 'The territory of Croton (Livy 29.36.4, 30.19.11, 30.20.6)'),
+    ((204, 8, 1), 'croton', '', 'land', 'The territory of Croton (Livy 29.36.4, in 204; 30.19.11 and 30.20.6, in 203)'),
     ((203, 10, 20), 'leptis', 'PWE-96', 'sea', 'Lands at Leptis'),
     ((203, 11, 5), 'hadrumetum', '', 'land', 'Hadrumetum (Livy 30.29.1; Polybius 15.5.3)'),
     ((202, 9, 20), 'zama_town', 'PWE-99', 'land', 'Camp at Zama'),
@@ -894,47 +905,46 @@ hyp('PWH-53', 'Proposed', 'Where was the pass out of the Falernian plain (Polybi
     "a) by Pietravairano and the pass of Borgo S. Antonio (Lazenby p. 70: 'one plausible theory'); b) unknown: the names index has PN-CALLICULA with no point; Goldsworthy p. 194 names no place",
     'a) as one point with a 10 km circle; inferred, low; both ancient names in the pane', 'Lazenby alone gives a place; Goldsworthy is silent and does not differ.', 'PWC-31; T2c2-HA; T2c2-RO; PN-CALLICULA', 'S196; S227; S226; S199',
     'For Morgan: confirm, or draw no point. The point of the modern village is to check against a gazetteer. Walbank vol. I on 3.92 was not read.')
-hyp('PWH-54', 'Proposed', 'Where was Gerunium, Hannibal\'s winter quarters of 217/216?',
+hyp('PWH-54', 'Decided (Morgan, 3 Dec 2026, D-45)', 'Where was Gerunium, Hannibal\'s winter quarters of 217/216?',
     "a) between Dragonara and Casalnuovo Monterotaro (Lazenby p. 71), about 24 km from Luceria; b) near Casacalenda, at Gerione (Pleiades 442599 'Gereonium?', after the Barrington Atlas), about 46 km from Luceria. Polybius 3.100.3 gives 200 stades (about 35 km) from Luceria; Goldsworthy p. 195 gives no place",
-    "a) Lazenby's, with a 12 km circle; inferred, low; b) as a dagger", "The book rule: Lazenby gives a place and Goldsworthy is silent. Neither reading matches Polybius's distance.", 'PWP-28; T2c2-HA; PN-GERUNIUM', 'S196; S226; S199; S186',
-    'For Morgan (D-45). The two modern places are not checked against a gazetteer. Walbank vol. I on 3.100 was not read.')
-hyp('PWH-55', 'Proposed', 'By which road did Hannibal march on Rome in 211?',
+    "a) Lazenby's, with a 12 km circle; inferred, low; b) as a dagger", "Morgan, 3 Dec 2026 (D-45): 'Use Lazenby'. The book rule: Lazenby gives a place and Goldsworthy is silent. Neither reading matches Polybius's distance.", 'PWP-28; T2c2-HA; PN-GERUNIUM', 'S196; S226; S199; S186',
+    'Decided. The two modern places are not checked against a gazetteer. Walbank vol. I on 3.100 was not read.')
+hyp('PWH-55', 'Decided (Morgan, 3 Dec 2026, D-46)', 'By which road did Hannibal march on Rome in 211?',
     "a) through Samnium, by the Paeligni, Sulmo, Alba, the Marsi, Amiternum, Reate and Eretum: Coelius's route in Livy 26.11.10-13, which Lazenby pp. 121-122 takes as the true road out, agreeing with Polybius 9.5.8 ('through Samnium'); b) by the Latin Way: Cales, Casinum, Fregellae, Frusino, Labici, Tusculum, Gabii (Livy 26.9); Goldsworthy p. 234 gives no road",
-    "a) Coelius's route as Lazenby reads it; every waypoint inferred, low; b) as a dagger on the Latin Way", "The book rule: Lazenby gives a reading and Goldsworthy is silent. Session 8-9 had proposed b); this changes it.", 'PWE-82; T2e-HA', 'S196; S227; S226; S199',
-    'For Morgan (D-46): the approved list proposed the Latin Way. Livy 26.7-11 was read in Session 8-9, not again here.')
+    "a) Coelius's route as Lazenby reads it; every waypoint inferred, low; b) as a dagger on the Latin Way", "Morgan, 3 Dec 2026 (D-46): 'Use Lazenby'. The book rule: Lazenby gives a reading and Goldsworthy is silent. Session 8-9 had proposed b); this changes it.", 'PWE-82; T2e-HA', 'S196; S227; S226; S199',
+    'Decided. Livy 26.7-11 was read in Session 8-9, not again here.')
 hyp('PWH-56', 'Decided (by the rule D-08) for the year; the places Proposed', 'When and where were the Scipios killed?',
-    "The year: a) 211 (Goldsworthy pp. 251-253; Lazenby pp. 129-131); b) 212 (Livy 25.32-36). The places: Publius 'perhaps as far as Castulo' (Lazenby p. 130, from Appian, Iberica 16); Gnaeus at Ilorci (Pliny, as Lazenby p. 130 cites him), 'plausibly' Lorqui; Livy names only 'Amtorgis', not located",
+    "The year: a) 211 (Goldsworthy pp. 251-253; Lazenby pp. 129-131); b) 212 (Livy 25.32-36). The places: Publius 'perhaps as far as Castulo' (Lazenby p. 130, from Appian, Iberica 16); Gnaeus at Ilorci (Pliny, as Lazenby p. 131 cites him), 'plausibly' Lorqui; Livy names only 'Amtorgis', not located",
     '211; Publius about Castulo with a 40 km circle; Gnaeus at Lorqui with a 20 km circle; all inferred, low', D08 + ' on 211. The places are Lazenby\'s; Goldsworthy gives none.', 'PWC-44; PWC-45; T2e-SC; T2e-PS; T2e-HB; T2e-MG', 'S227; S203; S199; S226',
     'Pliny, Natural History 3.9, was not read. Lorqui is 200 km from Castulo: the two deaths lie far apart on the map, as Lazenby\'s readings put them.')
 hyp('PWH-57', 'Decided (by the rule D-08)', 'In which year did New Carthage fall?', 'a) 209 (Goldsworthy p. 271; Lazenby p. 135; Polybius\'s order); b) 210 (Livy 26.41-51)', '209; Livy\'s year in the pane', D08 + '.', 'PWP-46', 'S196; S227; S199; S226', '')
 hyp('PWH-58', 'Proposed', 'By which pass did Hasdrubal cross the Alps in 207?',
     'No source names it. Livy 27.39.6-7: through the Arverni and by the way his brother had opened; Appian, Hannibalic War 52: by Hannibal\'s pass; Goldsworthy p. 239 and Lazenby pp. 181-182 name none',
     'No line over the Alps: a step in Gaul and a step at Placentia, the route between them not drawn', 'No source gives the pass; Morgan\'s route for Hannibal (the Clapier) is itself inferred.', 'PWE-86; T2f-HB', 'S227; S203; S199; S226', 'Lazenby pp. 180-183 were read only at the passages on Placentia and the letter.')
-hyp('PWH-60', 'Proposed', "How many days did Nero's march to Sena take?", 'a) not given (Goldsworthy p. 240); b) six days back (Livy 27.50.1); c) seven days out (the Penguin note, no source)', "'About a week': the steps run 13 to 20 June as an order only; the days in the pane",
+hyp('PWH-60', 'Proposed', "How many days did Nero's march to Sena take?", 'a) not given: about 250 miles (Goldsworthy p. 240); b) six days back (Livy 27.50.1), over more than 472 km, which Lazenby p. 190 finds very hard to believe; c) seven days out (the Penguin note, no source)', "'About a week': the steps run 13 to 20 June as an order only; the days in the pane",
     'Livy gives no count for the way out.', 'PWE-88; T2f-NP', 'S227; S202; S199', 'The drawn pace, about 55 km a day, is what 250 miles in a week needs.')
 hyp('PWH-61', 'Decided (by the rule D-08)', 'Where did Scipio land in 204?',
     "a) the Promontory of the Fair One, Cap Farina or Ras Sidi Ali el Mekki (Livy 29.27.12; Goldsworthy p. 291; Lazenby p. 204); b) the Emporia, far to the south, which Livy 29.25.12 says he had named to his pilots; c) driven by storm to Aegimurus (Coelius, in Livy 29.27.14-15)",
     'a) Cap Farina; stated (Livy names the cape and the landing)', D08 + '.', 'PWE-94; T2h-SC; PN-PULCHRI-PR', 'S227; S199; S226', '')
 hyp('PWH-62', 'Decided (by the rule D-08)', 'Where were the Great Plains?',
-    "a) the plain of Souk el Khemis (Bou Salem) on the middle Bagradas (Goldsworthy p. 295, probably; Lazenby p. 209, probably); b) the names index's PN-CAMPI-MAGNI, described as the plain of Souk el Arba (Jendouba), 11 km west",
-    'a) with a 15 km circle; inferred, low', D08 + '.', 'PWC-58; PN-CAMPI-MAGNI', 'S196; S227; S199; S226', "The index row's modern name and point should be brought into line (D-49): a Sonnet fix once Morgan agrees.")
+    "a) the plain of Souk el Khemis (Bou Salem) on the middle Bagradas (Goldsworthy p. 295, probably; Lazenby p. 209, probably); b) Pleiades' point for the plain (315066), 11 km west-south-west, which the names index used until 3 Dec 2026",
+    'a) with a 15 km circle; inferred, low', D08 + '.', 'PWC-58; PN-CAMPI-MAGNI', 'S196; S227; S199; S226', "Done: Morgan agreed on 3 Dec 2026 (D-49) and the names index row PN-CAMPI-MAGNI now stands at Bou Salem (pipeline/punic_p5_decisions_2026_12_03.py).")
 hyp('PWH-112', 'Proposed', 'Where was Centenius\'s cavalry destroyed, a few days after Trasimene?',
     "a) by the Plestine marsh in Umbria, on the plain of Colfiorito (Appian, Hannibalic War 9-11); b) the 'Umbrian lake' near Assisi (Lazenby p. 65 and n. 27, probably); c) no place (Polybius 3.86.1-5; Livy 22.8.1; Goldsworthy p. 190)",
     'One point at the Plestine lake with a 25 km circle that takes in Assisi; inferred, low', 'Appian is the only ancient writer to give a place, and Lazenby\'s lies 22 km from it.', 'PWC-30; T2c2-MA; T2c2-CE; PN-PLESTINUS', 'S196; S227; S203; S226; S199',
-    "Lazenby's note 27 was not read. Appian makes Centenius a private citizen with 8,000 men sent from Rome, which neither Polybius nor Livy supports.")
+    "Lazenby's note 27 cites De Sanctis and Walbank I pp. 420-421 (neither read); the bibliographic note in his reprint reports Alfieri (1986) arguing for Appian's Plestine lake, without endorsing it (read by the audit of 3 Dec). Appian makes Centenius a private citizen with 8,000 men sent from Rome, and has Hannibal himself attack in front: neither Polybius nor Livy supports that.")
 hyp('PWH-113', 'Proposed', 'Where was Gracchus killed in 212?', "a) at 'the Old Plains' (Campi Veteres) in Lucania, not located (Livy 25.16.5-24); b) by the Calor near Beneventum (Livy 25.17.1-3); Lazenby p. 113 gives both",
     'a) a point in Lucania with a 60 km circle; inferred, low; b) as a dagger by Beneventum', 'Livy tells a) as his main account; no modern book read fixes the place.', 'PWC-42; T2e-GR', 'S227; S226', '')
-hyp('PWH-114', 'Proposed', 'In which year did Bomilcar land reinforcements at Locri?', 'a) 215 (Livy 23.41.10-12; Lazenby p. 98); b) 214 (Goldsworthy p. 226)', '215',
-    'Livy tells it under 215 and Lazenby follows; Goldsworthy\'s 214 has no reference to another source.', 'PWE-77; T2e-BO', 'S227; S226; S199', 'For Morgan (D-48): the two books differ, so the rule brings both to him. Recommended: 215.')
+hyp('PWH-114', 'Decided (Morgan, 3 Dec 2026, D-48)', 'In which year did Bomilcar land reinforcements at Locri?', 'a) 215 (Livy 23.41.10-12; Lazenby p. 98; Goldsworthy p. 238); b) 214 (Goldsworthy p. 226, against his own p. 238)', '215',
+    'Morgan, 3 Dec 2026 (D-48): "Livy and Lazenby". Livy tells it under 215 and Lazenby follows; Goldsworthy gives 214 on p. 226 and 215 on p. 238 (the audit of 3 Dec).', 'PWE-77; T2e-BO', 'S227; S226; S199', 'Decided: 215; 214 in the pane as the other reading.')
 hyp('PWH-115', 'Proposed', 'Who won at Canusium in 209?',
     "a) no clear winner: 'confused and indecisive' (Goldsworthy p. 236); the victory 'doubtful', and Marcellus was blamed at Rome for two defeats (Lazenby p. 175, from Livy 27.21.3); b) Marcellus, on the third day, with 8,000 enemy dead (Livy 27.14)",
     'a) no winner shown (a grey mark, out of the wins); Livy\'s account in the callout', D08 + ' that it was not a clear Roman victory.', 'PWC-50', 'S227; S199; S226', '')
 hyp('PWH-116', 'Proposed', 'When did Tarentum fall to Hannibal?',
     "a) in the winter of 213/212 (Lazenby p. 110: Polybius 8.34.13 and Livy 25.11.20 both put him back in winter quarters after it); b) 212 (Goldsworthy p. 395; the majority of Livy's sources, 25.11.20); c) 213 (others of Livy's sources)",
     "Printed 'winter 213/212'; the step shown in February 212", 'Lazenby\'s winter and Goldsworthy\'s 212 both fit the first weeks of 212.', 'PWP-40', 'S196; S227; S226; S199', '')
-hyp('PWH-14', 'Open (a reading added)', 'Where was the battle of Baecula (208 BCE)?',
-    "a) the Cerro de las Albahacas by Santo Tome (the names index; proposed in Session 3); b) Bailen (Lazenby p. 141: 'probably'); Goldsworthy pp. 277-279 gives no site",
-    'Not changed: drawn at a) with a 30 km circle until Morgan decides', 'The book rule: Lazenby differs from the sheet and Goldsworthy is silent, so both readings go to Morgan.', 'PWC-51; PN-B-BAECULA', 'S226; S199', 'For Morgan (D-47). The survey that argues for the Cerro de las Albahacas (Bellon and others) has not been read in this project.')
+# PWH-14 (Baecula) is not proposed here any more: Morgan decided it on 3 Dec 2026 (D-47) and pipeline/punic_p5_decisions_2026_12_03.py wrote the
+# decision to the workbook (Hypotheses PWH-14, Decided, b) near Bailen; names index PN-B-BAECULA and PN-BAECULA).
 
 if __name__ == '__main__':
     probs = run([('2c1', '2c1'), ('2c2', '2c2'), ('2e', '2e'), ('2f', '2f'), ('2h', '2h')])

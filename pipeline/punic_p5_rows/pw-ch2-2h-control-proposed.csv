@@ -3,9 +3,9 @@ PWP-00a-2h,2h,Gades,PN-GADES,36.52928,-6.29312,CAR,opening state,-0205-01-01,-02
 PWP-00b-2h,2h,New Carthage,PN-CARTHAGO-NOVA,37.60279,-0.98795,ROM,opening state: Roman since 209 (PWP-46),-0205-01-01,-0205-03-01,year,Polybius 10.15; Livy 26.46,S196; S227
 PWP-00c-2h,2h,Locri,PN-LOCRI,38.2263,16.24434,CAR,opening state: Carthaginian since 215 (PWP-33),-0205-01-01,-0205-03-01,year,Livy 29.6.1,S227
 PWP-00d-2h,2h,Utica,PN-UTICA,37.05588,10.06001,CAR,opening state,-0205-01-01,-0205-03-01,year,"Polybius 14.1-2; Livy 29.35.6-12 (besieged, never taken)",S196; S227
-PWP-00e-2h,2h,Tunis,PN-TUNES,36.79923,10.17165,CAR,opening state,-0205-01-01,-0205-03-01,year,Polybius 14.10.2-5,S196
+PWP-00e-2h,2h,Tunis,PN-TUNES,36.79923,10.17165,CAR,opening state,-0205-01-01,-0205-03-01,year,Polybius 14.10.2-5; Livy 30.9.10-12 (held for Carthage until its garrison fled before Scipio in 203),S196; S227
 PWP-00f-2h,2h,Cirta,PN-CIRTA,36.36811,6.6133,CAR,"opening state: the capital of Syphax, who sides with Carthage from 205",-0205-01-01,-0205-03-01,year,Livy 30.12.3-10 (Syphax's capital; Syphax is Carthage's ally from 205),S227
 PWP-48,2h,Gades,PN-GADES,36.52928,-6.29312,ROM,surrendered when Mago sailed,-0205-06-01,-0205-11-15,season,Livy 28.37.10 (p. 547); Goldsworthy p. 285; Lazenby p. 155,S227; S202; S199; S226
-PWP-49,2h,Locri,PN-LOCRI,38.2263,16.24434,ROM,one citadel betrayed; Hannibal driven off by Scipio,-0204-01-01,-0204-09-01,year,Livy 29.6-8 (pp. 573-577); Goldsworthy pp. 289-290; Lazenby pp. 199-200; Hoyos Companion p. 302,S227; S202; S199; S226; S201
+PWP-49,2h,Locri,PN-LOCRI,38.2263,16.24434,ROM,one citadel betrayed; Hannibal driven off by Scipio,-0204-01-01,-0204-09-01,year,Livy 29.6-8 (pp. 573-577); Goldsworthy pp. 289-290; Lazenby pp. 199-200; Hoyos Companion p. 300,S227; S202; S199; S226; S201
 PWP-50,2h,Tunis,PN-TUNES,36.79923,10.17165,ROM,occupied when its garrison fled,-0202-01-01,-0202-05-25,year,Polybius 14.10.2-5; Livy 30.9.10-12 (p. 628); Goldsworthy p. 296; Lazenby p. 211,S196; S227; S202; S199; S226
-PWP-51,2h,Cirta,PN-CIRTA,36.36811,6.6133,ROM,surrendered to Masinissa at the sight of Syphax in chains,-0202-01-01,-0202-06-28,year,Livy 30.12.3-10 (p. 634); Goldsworthy p. 297; Lazenby p. 212,S227; S202; S199; S226
+PWP-51,2h,Cirta,PN-CIRTA,36.36811,6.6133,ROM,surrendered to Masinissa at the sight of Syphax in chains,-0202-01-01,-0202-06-28,year,Livy 30.12.3-10 (p. 632); Lazenby p. 212; Goldsworthy p. 297 (who has Laelius move on Cirta and take it),S227; S202; S199; S226
