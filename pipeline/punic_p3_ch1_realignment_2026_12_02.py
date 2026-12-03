@@ -17,7 +17,10 @@ What this script changes (rows found by id; safe to run again):
   Hypotheses     PWH-13 and PWH-35 recorded; PWH-40 gets what Goldsworthy's map and Kromayer's plan show (it stays Proposed).
 
 Run first:  python3 -I pipeline/recon/punic_ch1_seas_2026_11_30.py   (the sheet ecnomus-256, now the sea off Licata)
-Then:       python3 pipeline/punic_p3_ch1_realignment_2026_12_02.py, then python3 tools/export_battles.py and python3 tools/build.py
+Then:       python3 pipeline/punic_p3_ch1_realignment_2026_12_02.py
+Then:       python3 pipeline/punic_p3_audit_fixes_2026_12_03.py   (the Opus audit of 3 Dec corrected some texts, one route and five ratings set
+            here; always run it after this script, because its values are the later ones)
+Then:       python3 tools/export_battles.py and python3 tools/build.py
 
 Books read on the page for this (Morgan's copies, cited by printed page, nothing stored): Lazenby, The First Punic War, pp. 81-97;
 Goldsworthy, The Punic Wars, pp. 109-115 and the maps on pp. 66 and 110; Walbank, Commentary I, pp. 82-88 (the plan after Kromayer,
@@ -85,11 +88,14 @@ def add_id(cell, sid):
 # of Licata runs west-north-west (from 13.86 E, 37.11 N to 13.72 E, 37.165 N: bearing 295) and due west under the hill of Ecnomus itself
 # (13.86 to 13.94 E at 37.10 N), so the Roman course is drawn on a bearing of 285. The origin is the apex of the wedge in phase 1. It is
 # set so that the shore lies about 7 km to the right of the course from the rear of the wedge to the Carthaginian line (x from -3.5 to
-# +3), which is what the Session 6 drawing had off Heraclea: every squadron keeps its distance from the shore to within about 300 m (the
-# third squadron, shut in against the land, is about 2 km off today's shore, as the Opus audit of 1 Dec left it). The fight then lies
+# +3), which is what the Session 6 drawing had off Heraclea: the rear and the inshore rows keep their distance from the shore to within
+# about 300 m (the third squadron, shut in against the land, is about 2 km off today's shore, as the Opus audit of 1 Dec left it). The
+# forward rows (x of 2 km and more) lie 0.4 to 3.4 km further out than they did, because west of 13.84 E the coast falls back to the north
+# (measured by the Opus audit of 3 Dec; each row's reviewer_notes gives its figure). The fight then lies
 # south and south-west of the hill of Ecnomus (PN-ECNOMUS, 37.106 N 13.907 E): the rear of the wedge 7 km south of Licata, the third
 # squadron driven in under the hill, the pursuit running west toward Palma di Montechiaro. Goldsworthy's map (S199 p. 110) and Kromayer's
-# plan as Walbank prints it (S225 p. 84) draw the same shape off Licata, a little closer in; neither is to scale on the water.
+# plan as Walbank prints it (S225 p. 84) draw the same shape off Licata. Walbank's plan has a bar of 2 km, and by it the wedge's course
+# runs about 6 km off the shore under Ecnomus, as here; Goldsworthy's copy has a bar of the same length marked 1 km, so his reads half the size.
 FRAME = (37.039, 13.877, 285.0)
 
 
