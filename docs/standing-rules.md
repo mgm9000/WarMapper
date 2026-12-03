@@ -1191,3 +1191,31 @@ an event after their last clash), SR-44 (the clock prints the year; the pane pri
 - **Still to do (Sonnet):** the siege's opening text picks up 3a's bridge, and Chapter 3 is marked `gate`.
 - **Check:** `tests/orientation/check_punic_ch3.py` (a copy of the Chapter 2 check for Chapter 3): the end summary, bridge and Next, the daggers,
   no hour or weekday, at phone and desktop widths; 3a plays in about 196 s at 1440 by 900 (headless).
+
+
+## The Punic Wars, Lake Trasimene (P-6, 3 Dec 2026)
+
+`trasimene` (Chapter 2: Lake Trasimene, June 217 BCE) is a ninth battle playback, on the phase clock like the other eight (SR-45), built by
+`pipeline/punic_p6_trasimene_2026_12_03.py`. Morgan's three answers of 3 Dec 2026: **cut 2c in two round the battle**; **the north-east shore
+between Passignano and Torricella** (PWH-05 decided: Lazenby and Goldsworthy both put it there, by the rule of 2 Dec 2026); **print "June 217
+BCE"**, the month and not a day.
+
+| | Slots | Built | `gate` | Next from the last built section |
+|---|---|---|---|---|
+| Chapter 2 | 11 (was 9) | 6 (2a, the Trebia, Trasimene, Cannae, the Metaurus, Zama) | no | the Trebia, Trasimene, Cannae and the Metaurus lead to the course page until the campaigns between them are built |
+
+- **The course has 20 slots** (7, 11 and 2), not the 19 of the prompt: one more for cutting 2c in two (`pw2-to-trasimene`, then
+  `pw2-italy-217-216`), one more for the battle. The two campaign slots are in `course.json` with no playback; their rows are not loaded.
+- **Ratings.** 32 position rows, all `inferred`, `low`: no ancient writer gives a place on the ground for any body, and the site is a choice
+  among readings. The order is Polybius 3.83-84 and Livy 22.4-6; the places are drawn against today's shore.
+- **The sheet `trasimene-217`** draws today's lake from the flat of the elevation tiles, and today's streams. The shore of 217 BCE is not known
+  (PWG-43). It is the first battle sheet with a lake: `bases[].region_fade` also names `water` and `bank`, so the regional map's coarse lake
+  gives way to the sheet's (no change to the player or the format).
+- **Drawn by choice, and said so on the page:** the Roman column as three bodies end to end and the Celts as two (the sources divide neither);
+  the Roman march from the camp and the night march of the cavalry and the western Celts as routes, so no body is shown crossing the lake.
+- **Where 2c-1 must end** (for P-5 and P-7): the Roman army in camp by the lake at the east foot of Monte Gualandro (about 43.192, 12.056) and
+  Hannibal on the rise behind Torricella (about 43.1555, 12.199), the evening before; the battle marker at PN-B-TRASIMENE (43.168, 12.187).
+- **For Morgan (register D-39):** PWH-109 (which body stood across the head of the column: Lazenby and Polybius against Goldsworthy's map) and
+  PWH-110 (one column or three) are Proposed.
+- **Check:** `tests/orientation/check_punic_ch2_battles.py` now opens five pages (Trasimene: "Jun 217 BCE"); the chain check counts 20 slots.
+
