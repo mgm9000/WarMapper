@@ -33,7 +33,7 @@ TODAY = '2026-12-03'
 LOADED = 'Placed by Claude (Fable 5.2) in P-5, audited by Opus and decided by Morgan on 3 Dec 2026; loaded unchanged by P-7 (Sonnet 5.5), 3 Dec 2026'
 ORDER = ['2c1', '2c2', '2e', '2f', '2h']
 # Three forces stand at one place and are tied only to a plain event (no clash, no change of hands). The connection rule (SR-33, checked by consistency_check.py) needs every
-# symbol tied to one of those, so they are loaded (unit, assignment, position) but given no Tracks row: they are not drawn, and the events' callouts tell them. For Morgan (D-54).
+# symbol tied to one of those, so they are loaded (unit, assignment, position) but given no Tracks row: they are not drawn, and the events' callouts tell them. For Morgan (D-55).
 NOT_DRAWN = {'T2c1-SE': 'Servilius at Ariminum (PWE-64)', 'T2e-MR': 'Marcius north of the Ebro (PWE-81)', 'T2f-NS': "Nero at Tarraco (PWE-84)"}
 EXTENT = (-7.5, 33.0, 23.5, 46.5)    # the terrain's extent (west, south, east, north)
 SRC_BY_AUTHOR = [(r'Lazenby', 'S226'), (r'Walbank', 'S225'), (r'Polybius', 'S196'), (r'Livy', 'S227'), (r'Goldsworthy', 'S199'), (r'Appian', 'S203'), (r'Hoyos', 'S201'), (r'Kromayer', 'S239')]
@@ -218,7 +218,7 @@ def main():
             sids = list(dict.fromkeys(s for st in ss if st['tie'] for s in ids_in(EV[st['tie']]['source_ids'])))
             S['Units'].add({'unit_id': uid, 'unit_name': f0['force'], 'map_label': T.LABEL[t], 'side_id': SIDE[f0['side']], 'nation': NATION[f0['side']], 'branch': BRANCH[f0['branch']],
                             'echelon': 'Fleet' if f0['branch'] == 'naval' else 'Army', 'source_ids': '; '.join(sids), 'sourced?': 'yes',
-                            'notes': 'One symbol for the force as the sources name it (the connection rule). Commander(s): %s. Size: %s.%s' % (f0['commander'], f0['size_label'], (' NOT DRAWN: it stands at one place and no clash or change of hands ties it, which the connection rule needs (SR-33); the event callout tells it. For Morgan (D-54).' if t in NOT_DRAWN else ''))})
+                            'notes': 'One symbol for the force as the sources name it (the connection rule). Commander(s): %s. Size: %s.%s' % (f0['commander'], f0['size_label'], (' NOT DRAWN: it stands at one place and no clash or change of hands ties it, which the connection rule needs (SR-33); the event callout tells it. For Morgan (D-55).' if t in NOT_DRAWN else ''))})
             an += 1
             S['Assignments'].add({'assign_id': 'A%d' % an, 'unit_id': uid, 'commander': f0['commander'], 'strength / equipment': f0['size_label'], 'valid_from': ss[0]['show'],
                                   'valid_to': ss[-1]['show'], 'source_ids': '; '.join(sids), 'notes': 'P-7 row (track %s).' % t})
@@ -329,7 +329,7 @@ def main():
              **{'effect on the data': "Sardinia in 215 (Manlius and Hampsicora, Livy 23.40-41) and Cumae in 215 are not rows: they were not on the list Morgan approved. Places no source locates are drawn with circles of 12 to 150 km "
                                       "(the winter quarters of 218/217, the Picene coast, Amtorgis, Marmoreae and Meles, Salaeca, Syphax's last battle, Abba, Mago's defeat, Hasdrubal's winter in Gaul, Masinissa's kingdom). "
                                       "The other readings the daggers (†) mark are given in the Hypotheses sheet's text and the event's pane; no dagger point is drawn for the new rows of these five sections except where a hypothesis row carries alt_readings. "
-                                      "Hasdrubal's two legs to Gaul and over the Alps are stored but not drawn (PWH-58). Eleven forces stand at one place and move nowhere; three of them (Servilius at Ariminum, Marcius north of the Ebro, Nero at Tarraco) are tied only to a plain event, which the connection rule does not accept, so their unit and position rows are loaded and they have no Tracks row (not drawn; D-54).",
+                                      "Hasdrubal's two legs to Gaul and over the Alps are stored but not drawn (PWH-58). Eleven forces stand at one place and move nowhere; three of them (Servilius at Ariminum, Marcius north of the Ebro, Nero at Tarraco) are tied only to a plain event, which the connection rule does not accept, so their unit and position rows are loaded and they have no Tracks row (not drawn; D-55).",
                 'how to close it': 'Ask Morgan whether to add Sardinia and Cumae (215) as rows; draw the dagger points as alt_readings where a book names one; place a source-named point for the unlocated places if one turns up.',
                 'status in v2': 'Open (new on 3 Dec 2026, P-7).'}),
     ]
