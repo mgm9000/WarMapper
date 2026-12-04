@@ -76,6 +76,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-49 Boundaries and soft regions where no map of the time draws them | N | N | N | N | N | N | N | reconstruction data; player |
 | SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
 | SR-51 Pace at each map's scale (every orientation); the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
+| SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`offshore`); player; check (`naval_rules`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -745,6 +746,38 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Check:** the daily brief (section 5) compares the date of the last PRD line with the date of the last merged pull request and flags a gap.
 - **Scope:** all work on all battles and courses. **Built in:** manual (each prompt's "end of every session" step).
 - **Enforced by:** document only; the daily brief's check is the backstop.
+
+## SR-53 Fleets never on land; one meaning for each ship mark; a land force aboard is shown with its ship
+
+- **Decided:** 4 Dec 2026 (Morgan's map review of Chapter 1: G1 "naval units never on land; offshore with a line to the shore; rivers and
+  straits traced", F2, A1, G2, F4, F3, A2; R-1 of `claude/punic-wars-map-review-prompts.md`). His answers the same morning: **the Punic Wars
+  only**; "you can have more than one ship icon, but tell me what each one is for. I like the Trimene icon and the ship icon"; the berth is
+  worked out by the exporter ("Exporter works it out"); no new mark for a ship lost ("No, the storm mark is enough").
+- **Rule:**
+  1. A naval unit is never drawn on land. Where its row places it on land (a port is a town's point, often a little inland), it is drawn at a
+     **berth**: open water about 8 km off the nearest coast (less where a strait or bay is narrower), as near the place as that allows, with a
+     thin line and a dot to the place. Its routes start and end at the berth. Set out on a ring (SR-39), it takes a place over the water.
+  2. **Exceptions:** a route of kind `river` or `lake` follows the water's own line and is not tested against the sea; a route of kind `strait`
+     (the Strait of Messina first) runs down the channel and keeps SR-46's 1.5 km allowance all along, because no traced coast is finer than
+     the strait is wide.
+  3. **Two ship marks, one meaning each:** the **galley** is a fleet, always (in port, under way, fighting); the **small sailing ship** under a
+     unit's frame is a land force aboard ship, at sea or waiting to sail. Once landed the force is its frame alone (SR-08). The key names both.
+     A force is aboard when its own track has a leg by sea (Routes `kind` sea or strait): no new column. The sailing ship is a map symbol for
+     "carried by sea", not a claim about the ships that carried them.
+  4. A fleet's track that marches inland (a leg of kind `land`) or stands more than 15 km from the sea gets no berth: the check warns that a
+     ground track is wanted (Junius at Eryx in 1f; Mago in 2h; the Rhône in 2a). That is a modelling gap, not a fleet afloat on land.
+- **Check:** `naval_rules` in `tools/consistency_check.py`: each naval unit's drawn point at every step (its berth, else its place) must be at sea,
+  with no allowance; every move is sampled at every 1 per cent and fails on land, except within 3 km of either end and 1.5 km of the coast
+  (SR-46's allowance, kept for the ends) or all along a strait. **Fails** where the playback sets `naval.strict` (the seven Chapter 1 playbacks),
+  **warns** elsewhere until R-12 sweeps them. Before R-1 it found 108 failures in 10 of the 20 slots (71 positions, 37 moves; Chapter 1: 74);
+  after the berths, 25; after R-1's 14 route fixes in Chapter 1, none in Chapter 1 and 5 warned in Chapters 2 and 3.
+- **Scope:** the Punic Wars (preset `punic-wars`: `naval.offshore`, `naval.berth_km`). Every other battle is byte-identical; South Carolina's
+  Clinton is still drawn as the sailing ship at sea. **Built in:** exporter (`offshore`, `pipeline/seamask.py`); player (`core.js` step `port`,
+  `portLine`, `wetXY` in `oriSpread`, the `aboard` mark, the key); check (`naval_rules`); workbook (`pipeline/punic_r1_naval_2026_12_04.py`).
+- **The storm and the aground marks (L6), unchanged:** a storm (clash `kind` `storm`, SR-33, 1 Dec 2026) is drawn where a fleet was lost, from the
+  moment of its event: off Camarina in 255 BCE (PWE-24, `pw1-africa`), off Cape Palinurus in 253 (PWE-27, `pw1-africa`) and off Camarina again in
+  249, Junius's fleet (PWE-35, `pw1-lilybaeum`: the storm of L6). The aground mark
+  (`aground`, D-21) is ships that grounded and got off (Meninx, PWE-26), with a line to where they probably grounded. No third mark.
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

@@ -540,8 +540,8 @@ def export(pb, W):
                 b['via'] = along(lines, bf.ids(r['along_recon']), centre(a['at']), centre(b['at']), r['route_id']); b['via_basis'] = 'road'
             elif r and a['at'] and b['at']:
                 b['via'] = way(r)                                                   # the record gives the route between the two rows
-                if text(r.get('kind')) in ('voyage', 'sea'): b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026); sea: a lane near the coast, checked against the land (30 Nov 2026)
-                if text(r.get('kind')) in ('sea', 'land') or yes(r.get('crossing')): b['route_kind'] = 'crossing' if yes(r.get('crossing')) else text(r['kind'])   # for the sea-and-land check
+                if text(r.get('kind')) in ('voyage', 'sea', 'strait', 'river', 'lake'): b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026); sea: a lane near the coast, checked against the land (30 Nov 2026)
+                if text(r.get('kind')) in ('sea', 'land', 'strait', 'river', 'lake') or yes(r.get('crossing')): b['route_kind'] = 'crossing' if yes(r.get('crossing')) else text(r['kind'])   # for the sea-and-land check; strait, river, lake: SR-53 (4 Dec 2026)
                 if text(r.get('kind')) == 'escape': b['leaving'] = True   # Follow lets a unit getting away go off the screen
             elif ((a.get('virtual') and not b.get('shared')) or (a.get('shared') and not b.get('shared'))) and not blank(tr.get('start_route')) and b['at']:   # from the stand-in start, or from the last row it shares   # one route, or several in order ("RT01; RT02"); the points cap the last
                 names = bf.ids(tr['start_route']); via = []
@@ -641,6 +641,7 @@ def export(pb, W):
     if lk: battle['links'] = lk
     rc = reconstructions(name, W, shared_rc, phases)
     if rc: battle['reconstructions'] = rc
+    if rc and (S.get('naval') or {}).get('offshore'): offshore(battle)
     nm = place_names(battle, W, S)
     if nm: battle['names'] = nm
     alt = alternatives(name, W)
@@ -650,6 +651,42 @@ def export(pb, W):
     battle['sources'] = bf.used_sources(bf.clean(battle), catalogue, [base['source']] if base.get('source') in catalogue else [])
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     return battle
+
+
+def offshore(battle):
+    """SR-53 (4 Dec 2026, R-1 of Morgan's map review; Morgan chose \"the exporter works it out\"): a naval unit is never drawn on land. Where a
+    fleet's row places it on land (a port is a town's point, often a little inland), the step gets a `berth`: open water about
+    playback.naval.berth_km off the nearest coast of the reconstruction's sea, as near the place as that allows (seamask.Sea.berth). The row's
+    own place (`at`) is unchanged: the player draws the fleet at the berth with a thin line and a dot to it. A route that starts or ends at such
+    a step starts or ends at the berth instead. Only where the playback asks (playback.naval.offshore: the preset punic-wars)."""
+    import seamask
+    N = battle['playback'].get('naval') or {}; off = float(N.get('berth_km') or 2) * 1000; reach = max(15000, 2 * off)   # a port or shore place lies within reach of the sea
+    polys = [p for rc in battle.get('reconstructions', []) for p in seamask.sea_polys(rc.get('features', []))]
+    if not polys: return
+    sea = seamask.Sea(polys, battle['view']['origin'][1])
+    naval = {u['id'] for u in battle['units'] if u.get('branch') == 'naval'}
+    centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
+    for tr in battle['tracks']:
+        if tr['unit'] not in naval: continue
+        for s in tr['steps']:
+            if not s.get('at'): continue
+            c = centre(s['at']); landed = s.get('route_kind') == 'land'
+            if landed or sea.at_sea(c): continue      # a fleet's men marching on land are not given a berth: the check names the row (a ground track is wanted)
+            if sea.to_coast(c, within=reach) >= reach: continue   # a place well inland is no port: the check names it
+            b = sea.berth(c, off)
+            if b: s['berth'] = b
+        st = [s for s in tr['steps'] if s.get('at')]
+        for a, c in zip(st, st[1:]):
+            V = c.get('via')
+            if not V or len(V) < 2 or c.get('route_kind') == 'land': continue   # a march on land starts and ends at the places themselves
+            V = [list(p) for p in V]
+            if a.get('berth'):
+                if sea.metres(V[0], centre(a['at'])) < 100: V[0] = a['berth']
+                else: V.insert(0, a['berth'])
+            if c.get('berth'):
+                if sea.metres(V[-1], centre(c['at'])) < 100: V[-1] = c['berth']
+                else: V.append(c['berth'])
+            c['via'] = V
 
 
 def place_names(battle, W, S):
