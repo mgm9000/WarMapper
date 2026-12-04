@@ -528,6 +528,30 @@ def movement_rules(b, fail, warn):
                     warn.append('Connection rule (control): %s waypoint %s is at %s on %s, which the record has held by %s then; check it against the Control row' % (tr['id'], st['id'], p['name'], st['show'][0][:10], held[-1]['held_by']))
 
 
+ROUTE_METHODS = ('road', 'relief', 'coast', 'open-sea', 'straight', 'source', 'keep')
+
+
+def route_ground_rules(W):
+    """SR-56 (proposed; R-4 of Morgan's map review, 4 Dec 2026; the Punic Wars): routes follow the ground, and a straight line needs a recorded
+    reason. Over the Routes rows of the Punic Wars of kind land or sea: a row whose `route_method` is set (written by pipeline/route_infer.py,
+    or by hand after R-4) fails if the method is not one the rule knows, or if it gives no `route_basis` (the reason, which for a line of two
+    points says why it is straight); a row with no `route_method` (drawn before R-4) is warned, counted by campaign, if it has two points or
+    fewer. Returns (failures, warnings)."""
+    fail, warn, legacy = [], [], {}
+    for r in W.get('Routes', []):
+        if not str(r.get('campaign_id') or '').startswith('PUN') or str(r.get('kind') or '') not in ('land', 'sea'): continue
+        pts = [q for q in str(r.get('waypoints (lat, lon; ...)') or '').split(';') if q.strip()]
+        m = str(r.get('route_method') or '').strip(); why = str(r.get('route_basis') or '').strip()
+        if m:
+            if m not in ROUTE_METHODS: fail.append('Routes %s: route_method %r is not one of %s' % (r['route_id'], m, ', '.join(ROUTE_METHODS)))
+            elif not why: fail.append('Routes %s: route_method %s but no route_basis%s' % (r['route_id'], m, ' (a straight line needs its reason)' if len(pts) <= 2 else ''))
+        elif len(pts) <= 2 and not r.get('battle_id'):
+            legacy.setdefault(r.get('campaign_id'), []).append(r['route_id'])
+    for c, ids in sorted(legacy.items()):
+        warn.append('Routes of %s: %d straight route(s) drawn before R-4 with no recorded reason (run pipeline/route_infer.py): %s%s' % (c, len(ids), ', '.join(ids[:4]), ', ...' if len(ids) > 4 else ''))
+    return fail, warn
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('--against'); ap.add_argument('--expect', default=None)
     a = ap.parse_args(argv)
@@ -571,6 +595,11 @@ def main(argv):
     print('  %d places: %s' % (len(W.get('Gazetteer', [])), 'all checked rules kept' if not nfail else '%d rule(s) broken' % len(nfail)))
     for f in nfail: print('    FAIL ' + f)
     for w in nwarn: print('    warn ' + w)
+    print('\n(6) Routes that follow the ground (SR-56 proposed, R-4: the Punic Wars)')
+    rfail, rwarn = route_ground_rules(W); failed += len(rfail)
+    print('  %s' % ('all checked rules kept' if not rfail else '%d rule(s) broken' % len(rfail)))
+    for f in rfail: print('    FAIL ' + f)
+    for w in rwarn: print('    warn ' + w)
     print('\n%s' % ('Nothing failed.' if not failed else '%d failure(s).' % failed))
     return 1 if failed else 0
 
