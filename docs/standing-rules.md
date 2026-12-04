@@ -79,6 +79,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`offshore`); player; check (`naval_rules`) |
 | SR-54 The camera plan, by scale in km (Punic Wars); quiet stretches speed up smoothly (every war) | N | N | N | N | N | N | N | preset `all` (`pace.quiet`), preset `punic-wars` (`camera.allowed`); exporter (`resolve_camera`); player; check (`camera_rules`, `camera_check.py`) |
 | SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
+| SR-56 Routes follow the ground; a straight line needs its reason (Punic Wars) | N | N | N | N | N | N | N | workbook (Routes `route_method`, `route_basis`); `pipeline/route_infer.py`; check (section 6, `route_ground_rules`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -875,6 +876,33 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   rows, `stays` on 164 tracks and `broken` on the battles' 41).
 - **Data still to write (later prompts):** 1a's eleven end states and Hanno's origin (R-5); the origins, retreats and named moves of 1c, 1e and
   1f (R-7, R-9, R-10); Chapters 2 and 3, the siege's 20 bodies among them (R-12).
+
+## SR-56 Routes follow the ground; a straight line needs a recorded reason
+
+- **Decided:** 4 Dec 2026 (Morgan's map review of Chapter 1: G4, S5, part of L3; R-4 of `claude/punic-wars-map-review-prompts.md`). The method
+  was shown on a sample (1a's routes and 1f's land routes) and approved at 13:44 PT: "I approve the method"; the two Routes columns approved;
+  S5 "per your recommendation". It extends SR-06 (21 Nov 2026: an arrow follows "the approximate route, not a straight line").
+- **Why:** 326 of the 468 Punic routes had two points (70 per cent), 287 of the 359 land routes; the `pw1-fleets` page said routes were drawn
+  straight "unless a straight line would cross land or sea".
+- **Rule (the method, `pipeline/route_infer.py`, deterministic):**
+  1. **A land leg** follows the roads Itiner-e draws (S198, CC BY 4.0; SR-51's roads note), within a corridor of 25 km or a third of the leg,
+     ends joined within 4 to 8 km, used only if no longer than 1.45 times the straight line plus 8 km. Else the lowest-cost path over today's
+     relief (Tobler's walking time both ways; the reconstruction's rivers three times their ground; the sea a barrier). Else a straight line,
+     with its reason. A march keeps 4 km clear of a town the other side holds on the day it sets out (the Control rows; its own two places
+     excepted).
+  2. **A sea leg** runs along the coast from berth to berth (SR-53's berth), the 2 km next to the traced coast four times dearer, water more than
+     20 km out twice, more than 60 km out three times; a route that goes more than 40 km from land is marked an open-sea crossing.
+  3. **Kept:** kinds `strait`, `river`, `lake`; a route along a traced line; a route whose `route_method` is `source` (a source gives the course).
+  4. **Every route the method draws is `inferred`, `low`**; Itiner-e draws the roads of about 150 CE and dates almost none, so the basis says
+     the road is the likely line, not a source's. The Routes columns `route_method` (road, relief, coast, open-sea, straight, source, keep) and
+     `route_basis` record it; the exporter does not read them (no change to the battle file format).
+  5. **Disputed ways** follow SR-48: the adopted way is drawn, another is a dagger (S5: the Alcantara valley, PWH-123).
+- **Check:** `tools/consistency_check.py` section (6), `route_ground_rules`: a Punic land or sea route with a `route_method` and no
+  `route_basis`, or a method the rule does not know, **fails**; a straight route drawn before R-4 is **warned**, counted by campaign.
+- **Scope:** the Punic Wars (Morgan was not asked about other wars; the trends register recommends "All" for TR-02). Battles' squadron
+  courses (Routes with a `battle_id`) are hand-drawn and left alone. **Built in:** workbook (`pipeline/punic_r4_routes_2026_12_04.py`).
+- **Status:** Chapter 1 done (104 routes: 27 road, 11 relief, 30 coast, 15 open-sea, 5 straight, 16 kept). Chapters 2 and 3 (274 straight
+  routes warned): R-12 or a later session.
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 
