@@ -94,6 +94,13 @@ part of: a regiment inside its brigade), `hide_after` (take the symbol off the m
 `hold_until` (keep it on until this time), `loose` (a scattered line: skirmishers), `off_map` (text saying where
 the unit is when that is off the map), `nudge` (shift the symbol by this many screen pixels so it does not sit on
 another).
+**Since 4 Dec 2026 (R-2, the Punic Wars, SR-55)**, read only where `playback.lifecycle.on`: `end` (how the force leaves the record:
+`{state, event?, into?, edge?, text?, sources?, approved?}`; `state` one of `stays` (the default), `retreats`, `destroyed` (with `event`, a
+clash its side lost), `merges` (with `into`, a track), `leaves` (with `approved`, Morgan's word and date), `broken` (a battle's routed body);
+`text` is the box's sentence) and `origin` (where a force that comes on after the opening came from: `{kind, track?, at?, text?, sources?}`;
+`kind` one of `start`, `continues` (with `track`), `edge` (with `at`, [lon, lat]), `arrives`, `raised`). A step reached by a retreat carries
+`retreat` (true). Settings: `lifecycle` (`on`, `stay_dim` 0.7, `strict`), `boxes.<kind>` (`seconds`, `hold`; kinds `engagement`, `retreat`,
+`origin`, `merge`, `leave`, `broken`, `circle`) and, on an orientation, `trails.arrive_fade_seconds`.
 
 A step is one row of the record: one unit, at one place, for one stretch of time.
 

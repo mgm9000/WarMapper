@@ -77,6 +77,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
 | SR-51 Pace at each map's scale (every orientation); the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
 | SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`offshore`); player; check (`naval_rules`) |
+| SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -236,6 +237,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Check:** `Playback settings.csv`: `trails.on`.
 - **Enforced by:** preset `all`: routes on, opacity 0.55, fading after 4 seconds of play over 4 more, worked out by the exporter (Gettysburg 12 min, First Ypres 2 days, Luzon 4 days); Trenton (10 min, 19 Nov), Manila (120 and 60) and Cowpens (6 and 6, opacity 0.5) keep theirs with reasons; player: the switch is offered only where a battle has a route; check: fails without the layer.
 - **Status:** Trenton, Manila, Cowpens: applied. Gettysburg, First Ypres, Luzon have no routes layer: A* (F-3; fade times to be set for each battle's scale). **Session B (24 Nov, branch `presets-and-checks`):** done for Gettysburg and Luzon; First Ypres has the layer but no routes yet (F-7).
+
+- **4 Dec 2026 (R-2, Morgan: S9; every orientation):** on an orientation a force stands from its arrival at a row until it sets out for the next
+  row that has a route, however its rows are cut; once it stands, its line fades over about `trails.arrive_fade_seconds` (3) seconds of play,
+  whatever the page's speed (preset `orientation`). Before, standing was measured by each row's own length, and the Punic rows are a day each.
 
 ## SR-17 Events tied to units on the map
 
@@ -445,6 +450,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Status:** built and tested on made-up rows (`tests/orientation/make_demo.py`). South Carolina's movements come in Sessions 3 and 5.
 - **Carry-forward:** SR-06, SR-07 and SR-16 (arrows ahead of long moves, their reach, routes taken) now reach orientations through the forces
   on the move, at campaign scale (arrows only for moves over 20 km); SR-11's 70% is replaced in orientations by full strength.
+
+- **4 Dec 2026 (R-2): replaced for the Punic Wars by SR-55.** "When a movement reaches its fight in 1a the symbol leaves", and the evening rule
+  of 29 Nov that an orientation's force fades out after its last row, no longer apply to a Punic playback: every force has an end state. South
+  Carolina, Cowpens and Guilford Courthouse keep this rule.
 
 ## SR-33 The connection rule: every movement meets an event on the map
 
@@ -778,6 +787,48 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   moment of its event: off Camarina in 255 BCE (PWE-24, `pw1-africa`), off Cape Palinurus in 253 (PWE-27, `pw1-africa`) and off Camarina again in
   249, Junius's fleet (PWE-35, `pw1-lilybaeum`: the storm of L6). The aground mark
   (`aground`, D-21) is ships that grounded and got off (Meninx, PWE-26), with a line to where they probably grounded. No third mark.
+
+## SR-55 Units enter and leave with a reason; boxes explain what happens; every movement is named
+
+- **Decided:** 4 Dec 2026 (Morgan's map review of Chapter 1: G3, S3, S4, S6, S7, S8, S9, S12, F1, AE3; R-2 of
+  `claude/punic-wars-map-review-prompts.md`; the design `claude/punic-wars-map-review-r2-design.md`). His answers that morning: **the Punic Wars
+  only**; **SR-32's rule of 27 Nov ("when a movement reaches its fight the symbol leaves") is replaced for the Punic Wars** by an end state on
+  every track, the routed bodies of the battles becoming "broken" with a box (Cowpens and Guilford keep the old rule); the route-line fade fixed
+  on **every orientation**. Then (10:04 PT): the design approved; forces that stay at 70 per cent; the engagement box holds the clock 4 seconds;
+  "build as designed" (no cap on faded forces).
+- **What R-2 found (why):** the player read `hide_after` only in the battles. On every orientation a force left the map after its last row (a
+  stop within 10 days, else 5 days of fading: SR-32's evening rule of 29 Nov) and **between two of its own rows** whenever the next had no route
+  (`rules.linger`, 2 days): 77 of the 102 Punic campaign forces left after their last row, and 48 times a force vanished between its rows (the
+  armies of 262 for seven months at Agrigentum). SR-16's fade measured standing still by each row's own length, so a chain of one-day rows
+  looked like a force on the move: Postumius and Mamilius's line stayed at full strength 220 days after they reached Agrigentum (S9).
+- **Rule:**
+  1. **Every track has an end state** (Tracks `end_state`): **stays** (the default: after its last row it stands where that row puts it, at 70
+     per cent, `lifecycle.stay_dim`, to the page's end); **retreats** (its last move is on a route marked `retreat`: drawn dashed with an
+     arrowhead and named in the key, opened by a retreat box; then it stays, or with `end_edge` goes off the edge with its box); **destroyed**
+     (`end_event` names a clash its side lost; it fades out with the box); **merges** (`end_into`: it slides into that force's symbol, with a
+     box); **leaves** (only with `end_approved`, Morgan's word and date); **broken** (a battle only: a routed body leaves with a box giving its
+     last row's own words). Box texts come from `end_text`, from a cited source, paraphrased.
+  2. **A force stands where its row put it until it sets out for the next row**: no force vanishes between its own rows.
+  3. **Every force that comes on after the opening day has an origin** (Tracks `origin`): `start`, `continues` (`origin_track`: it comes out of
+     that force's symbol), `edge` (`origin_at`: it comes in along a dashed line from there), `arrives` or `raised` (a box from `origin_text`).
+     Where the sources do not say, the box says so; no route is drawn unless a source gives one.
+  4. **Boxes** (`boxes.<kind>.seconds`, `.hold`): an **engagement box** at each clash's own moment (on an orientation, from the clash row: who
+     won, the result; in a phase-clock battle, from each event that names its rows), 4 s, **holding the clock**, with a ring that goes with it;
+     a stop at a leg's end no longer repeats the clash. Retreat, origin, merge, leave and broken boxes, 3 s, the clock running on. Boxes are set
+     off the units, their names and the towns, out to sea where they can be (SR-32's placer). Passed over without playing (a jump, a link), a
+     box is not shown and a force that leaves is simply gone.
+  5. **Every movement is named**: a move longer than a symbol's width at the opening view is named by an event, a callout or a retreat box.
+- **Check:** `lifecycle_rules` in `tools/consistency_check.py`: a bad end state always **fails**; a missing origin and an unnamed move **fail**
+  where the playback sets `lifecycle.strict` (Chapter 1 once R-5 to R-11 have written their data), **warn** elsewhere, one line a playback (at
+  R-2: 87 forces with no origin, 200 of 329 moves unnamed). `tests/orientation/check_punic_lifecycle.py` plays the pages and fails if a drawn
+  force vanishes with no box in the 8 s before, or a route line is at full strength 10 s after its force stopped.
+- **Scope:** the Punic Wars (preset `punic-wars`: `lifecycle.on`, `lifecycle.stay_dim`, `boxes.*`); the route-line fade (SR-16's
+  `trails.arrive_fade_seconds` 3, preset `orientation`) on every orientation, South Carolina's two pages included. Every other battle file is
+  byte-identical. **Built in:** exporter (`track_end`, `track_origin`, Routes `retreat`); format check (`end`, `origin`); player (`lcAdjust`,
+  `lcCross`, `lcSvg`, the stand between rows, `trailsSvg`); workbook (`pipeline/punic_r2_lifecycle_2026_12_04.py`: the new columns, the preset
+  rows, `stays` on 164 tracks and `broken` on the battles' 41).
+- **Data still to write (later prompts):** 1a's eleven end states and Hanno's origin (R-5); the origins, retreats and named moves of 1c, 1e and
+  1f (R-7, R-9, R-10); Chapters 2 and 3, the siege's 20 bodies among them (R-12).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

@@ -225,6 +225,75 @@ def naval_rules(b, fail, warn, force=False):
     return bad
 
 
+def lifecycle_rules(b, fail, warn):
+    """SR-55 (4 Dec 2026, R-2 of Morgan's map review; the Punic Wars only, playback.lifecycle.on): no force leaves the map, or comes on, without
+    a reason the reader is shown, and every movement is named.
+    - end_state_rules: every track has an end state; `destroyed` names a clash (end.event) the force's side lost and that names one of its rows;
+      `broken` is for a battle only; `merges` names a track that is on the map when the force joins it; `leaves` carries Morgan's approval
+      (end.approved); `retreats` has a move on a retreat route. A bad end state always fails: it is the record, not a sweep still to do.
+    - continuity_rules: on an orientation, a force that comes on after the opening day has an origin (start, continues, edge, arrives, raised).
+    - coverage_rules: on an orientation, every move longer than a symbol's width at the opening view (22 px of the extent at 1100 px) is named
+      by an event (its pos_ids) or a callout on the row it reaches, or opens a retreat box.
+    The last two fail on a playback with lifecycle.strict (Chapter 1 once R-5 to R-11 have written their data, as naval.strict) and are
+    warned elsewhere, one line a playback. Returns the counts, so a session can report them."""
+    P = b.get('playback') or {}; L = P.get('lifecycle') or {}
+    if not L.get('on'): return {}
+    import math
+    out = fail if L.get('strict') else warn; ori = P.get('style') == 'orientation'
+    tracks = {t['id']: t for t in b.get('tracks', [])}; units = {u['id']: u for u in b.get('units', [])}
+    code = {s['id']: s['code'] for s in b.get('sides', [])}; clashes = {}
+    for c in b.get('clashes', []): clashes[c['event']] = c; clashes[c['id']] = c
+    evsteps = {}
+    for e in b.get('events', []):
+        for sid in e.get('steps') or []: evsteps.setdefault(sid, []).append(e['id'])
+    when = lambda s: bf.stamp(s) if 'T' in s else bf.stamp(s + 'T00:00')
+    n = {'tracks': len(tracks), 'no_end': 0, 'bad_end': 0, 'no_origin': 0, 'unnamed_moves': 0, 'moves': 0}
+    for tr in tracks.values():
+        en = tr.get('end'); w = 'Lifecycle (SR-55): %s' % tr['id']
+        if not en: fail.append(w + ' has no end state (Tracks end_state)'); n['no_end'] += 1; continue
+        st = en.get('state'); ids = {s['id'] for s in tr['steps']}; bad = None
+        if st == 'destroyed':
+            c = clashes.get(en.get('event') or '')
+            side = code.get(units.get(tr['unit'], {}).get('side'))
+            if not c: bad = 'is destroyed but end_event %r is not a clash of this playback' % en.get('event')
+            elif c.get('won_by') == side: bad = 'is destroyed at %s, which its own side won' % en['event']
+        elif st == 'broken' and ori: bad = 'is broken, which is for a battle only (an orientation\'s force is destroyed, merges, retreats or leaves)'
+        elif st == 'merges':
+            T = tracks.get(en.get('into') or '')
+            if not T: bad = 'merges into %r, which is not a track of this playback' % en.get('into')
+            else:
+                at = when(tr['steps'][-1]['show'][1]); t0 = when(T['steps'][0]['show'][0]); t1 = when(T['steps'][-1]['show'][1])
+                if at < t0 or (at > t1 and (T.get('end') or {}).get('state') not in (None, 'stays', 'retreats')): bad = 'merges into %s, which is not on the map then' % T['id']
+        elif st == 'leaves' and not en.get('approved'): bad = 'leaves the map with no approval from Morgan (Tracks end_approved)'
+        elif st == 'retreats' and not any(s.get('retreat') for s in tr['steps'][1:]): bad = 'retreats, but no move of it is on a retreat route (Routes retreat)'
+        if bad: fail.append(w + ' ' + bad); n['bad_end'] += 1
+    if not ori: return n
+    T0 = when(b['time']['start']); miss = []
+    for tr in tracks.values():
+        if (when(tr['steps'][0]['show'][0]) - T0).total_seconds() > 86400 and not (tr.get('origin') or {}).get('kind'): miss.append(tr['id'])   # on the map within the opening day: `start`
+    n['no_origin'] = len(miss)
+    if miss:
+        if L.get('strict'): fail.extend('Lifecycle (SR-55): %s comes on after the opening with no origin (Tracks origin)' % i for i in miss)
+        else: warn.append('Lifecycle (SR-55): %d of %d forces come on after the opening with no origin (Tracks origin): %s' % (len(miss), len(tracks), ', '.join(miss)))
+    ext = b['view']['extent']; lat = (ext[1] + ext[3]) / 2
+    km_px = (ext[2] - ext[0]) * 111.32 * math.cos(math.radians(lat)) / 1100; lim = 22 * km_px
+    km = lambda p, q: 6371 * math.hypot(math.radians(q[0] - p[0]) * math.cos(math.radians((p[1] + q[1]) / 2)), math.radians(q[1] - p[1]))
+    cen = lambda g: [sum(x[0] for x in g) / len(g), sum(x[1] for x in g) / len(g)]
+    un = []
+    for tr in tracks.values():
+        st = [s for s in tr['steps'] if s.get('at')]
+        for a, c in zip(st, st[1:]):
+            if km(cen(a['at']), cen(c['at'])) < lim: continue
+            n['moves'] += 1
+            if c['id'] in evsteps or c.get('callout') or c.get('retreat'): continue
+            un.append(c['id'])
+    n['unnamed_moves'] = len(un)
+    if un:
+        if L.get('strict'): fail.extend('Lifecycle (SR-55): the move to %s (over %.0f km) is named by no event, callout or retreat box' % (i, lim) for i in un)
+        else: warn.append('Lifecycle (SR-55): %d of %d moves over %.0f km are named by no event, callout or retreat box: %s' % (len(un), n['moves'], lim, ', '.join(un)))
+    return n
+
+
 def _rules(b, W):
     P = b.get('playback') or {}; fail = []; warn = []; day = b['time']['unit'] == 'day'
     ori = P.get('style') == 'orientation'   # an orientation (25 Nov 2026): clashes and places, no units, so the rules about units do not apply
@@ -280,6 +349,7 @@ def _rules(b, W):
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
     sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
+    lifecycle_rules(b, fail, warn)  # 4 Dec 2026, SR-55: units enter and leave with a reason, every move named (Punic Wars: playback.lifecycle.on)
     for pid, pl in sorted(((b.get('names') or {}).get('places') or {}).items()):   # 30 Nov 2026: the place-names mode needs a name for each of its three settings
         if not pl.get('modern'): fail.append('Names: %s has no modern name (Gazetteer, modern_name): the Modern and Both settings would have nothing to show' % pid)
         if not [f for f in pl.get('forms', []) if (f[2] or 'main') in ('main', 'earlier', 'later')]: fail.append('Names: %s has no ancient form (Name forms, kind main, earlier or later): the Ancient setting would fall back to the label' % pid)

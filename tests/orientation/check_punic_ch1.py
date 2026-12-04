@@ -44,11 +44,13 @@ def main(argv):
                     pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate('__wm.setTime(%s)' % mid); pg.wait_for_timeout(2500)
                     pg.screenshot(path=os.path.join(a.out, '%s-%s-1-middle.png' % (pb, name)))
                     if pb in NAMES and w > 700:
-                        anc, mod, (lon, lat, z) = NAMES[pb]; pg.evaluate('__wm.mv.map.jumpTo({center:[%f,%f],zoom:%f})' % (lon, lat, z)); pg.wait_for_timeout(1500); seen = {}
+                        anc, mod, (lon, lat, z) = NAMES[pb]; pg.evaluate('__wm.mv.map.jumpTo({center:[%f,%f],zoom:%f})' % (lon, lat, z)); seen = {}
+                        pg.evaluate('__wm.setUnits(false)'); pg.wait_for_timeout(1500)   # the names alone: since R-2 (4 Dec 2026) forces stay on the map and a faded one can take a name's room
                         for mode in ('ancient', 'modern', 'both'):
                             pg.evaluate("document.getElementById('pn-%s').click()" % mode); pg.wait_for_timeout(900); o = pg.inner_html('#ov')
                             seen[mode] = (anc in o, mod in o)
                             pg.screenshot(path=os.path.join(a.out, '%s-%s-names-%s.png' % (pb, name, mode)))
+                        pg.evaluate('__wm.setUnits(true)')
                         if seen != {'ancient': (True, False), 'modern': (False, True), 'both': (True, True)}: bad.append('%s: place names by setting %r (%s / %s)' % (tag, seen, anc, mod))
                         pg.evaluate("document.getElementById('pn-both').click()")
                 # the end: the closing summary, its bridge, Next, and the way back

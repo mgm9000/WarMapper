@@ -1,0 +1,81 @@
+"""The Punic Wars' unit lifecycle in a browser (4 Dec 2026, R-2 of Morgan's map review; SR-55, SR-16).
+
+  python3 tests/orientation/check_punic_lifecycle.py                      the seven sections of Chapter 1, played from start to end
+  python3 tests/orientation/check_punic_lifecycle.py --only pw1-sicily    one or more (comma-separated)
+  python3 tests/orientation/check_punic_lifecycle.py --all                every built Punic playback (about an hour)
+
+Each page is played at its own speed, as a reader sees it, and sampled four times a second. It fails if:
+  - a force drawn in one sample is gone in the next while the clock runs forward, unless a box about that force (an exit, a merge, a broken
+    body) or an engagement box naming it showed in the 8 seconds before (SR-55: no force leaves the map without a reason shown);
+  - a route line is still at full strength 10 seconds after its force stopped (SR-16: the line fades once its force stands).
+It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
+where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
+import argparse, json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_page import serve, NET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CH1 = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
+SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
+  return {t:__wm.link().split('&')[0].slice(4), drawn:sc.filter(s=>s.drawn&&s.c).map(s=>[s.id,s.kind]), trails:tr.map(r=>[r.id,r.step,r.op]), boxes:bx,
+          playing:document.documentElement.classList.contains('wm-playing')}})()"""
+
+
+def play(br, root, pb, limit):
+    b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))
+    t1 = b['time']['end']; ends = {tr['id']: (tr.get('end') or {}).get('state', 'stays') for tr in b['tracks']}
+    pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+    pg.on('pageerror', lambda e: errs.append('page error %s' % e))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
+    pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
+    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''
+    while time.time() - t0 < limit:
+        s = pg.evaluate(SAMPLE); now = time.time()
+        for m in s['boxes']:
+            for i in (m['who'] or []) + ([m['track']] if m['track'] else []): seen_box[i] = now
+        ids = {d[0] for d in s['drawn']}
+        crowd = max(crowd, sum(1 for d in s['drawn'] if d[1] == 'after'))
+        forward = s['t'] >= prev_t if not s['t'].startswith('-') else True   # BCE dates do not sort as text: the clock only runs forward here
+        if last is not None and forward:
+            for i in last - ids:
+                if now - seen_box.get(i, -1e9) <= 8: continue
+                bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], ends.get(i)))
+        moving = {d[0] for d in s['drawn'] if d[1] == 'moving'}
+        for tid, step, op in s['trails']:
+            k = (tid, step)
+            if op >= 0.99 and tid not in moving: full_since.setdefault(k, now)
+            else: full_since.pop(k, None)
+            if k in full_since and now - full_since[k] > 10:
+                bad.append('%s: the route line of %s to %s is still at full strength %.0f s after its force stopped (at %s)' % (pb, tid, step, now - full_since[k], s['t'])); full_since[k] = 1e18
+        last = ids; prev_t = s['t']
+        if not s['playing'] and now - t0 > 3: break
+        time.sleep(0.25)
+    took = time.time() - t0; pg.close()
+    return bad, errs, took, crowd
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--limit', type=float, default=900)
+    a = ap.parse_args(argv)
+    if a.only: pages = a.only.split(',')
+    elif a.all:
+        pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_'))
+    else: pages = CH1
+    from playwright.sync_api import sync_playwright
+    root = serve(); proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); bad = []; errs = []
+    args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] + (['--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1;localhost'] if proxy else [])
+    with sync_playwright() as pw:
+        exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if os.path.exists(p)), None)
+        br = pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
+        for pb in pages:
+            b, e, took, crowd = play(br, root, pb, a.limit)
+            print('%-22s played in %4.0f s; at most %2d faded forces on screen at once; %d problem(s)' % (pb, took, crowd, len(b)), flush=True)
+            bad += b; errs += ['%s: %s' % (pb, x) for x in e]
+        br.close()
+    for x in bad + errs: print('  FAIL ' + x)
+    print('all kept' if not bad and not errs else '%d failure(s)' % (len(bad) + len(errs)))
+    return 1 if bad or errs else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
