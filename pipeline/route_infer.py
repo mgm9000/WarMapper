@@ -31,10 +31,10 @@ A land leg (Routes kind `land`):
 A sea leg (kind `sea`):
   1. COAST. Along the coast: the lowest-cost path over the reconstruction's sea, from berth to berth (the exporter's own berth, SR-53),
      the land a barrier, the two kilometres next to the traced coast four times dearer (the traced coast is good to a kilometre or two, and R-1
-     keeps a fleet 2 km clear of it), and water more than 20 km out a little dearer (x 1.3: galleys kept to the coast), so it rounds capes and
-     cuts across a bay only where that is shorter.
-  2. OPEN SEA. But where the straight line from berth to berth keeps to the water and the way along the coast is at least 1.25 times as
-     long (a crossing, as Sicily to Africa or Panormus to Italy), it stays straight and is marked an open-sea crossing.
+     keeps a fleet 2 km clear of it), and water more than 20 km out twice as dear (more than 60 km out, three times) (galleys kept to the coast and crossed open water where
+     the crossing was much the shorter way), so it rounds capes and cuts across a bay or a strait of open sea only where that is shorter.
+  2. OPEN SEA. Where that line runs more than 40 km from any land (a crossing, as Sicily to Africa), the route is marked an open-sea
+     crossing: the crossing itself is the straight stretch the path takes over the water, and the row says how far out it goes.
   3. STRAIGHT, with the reason, if neither works.
 
 Kept as they are, with the reason recorded: kind `strait`, `river`, `lake` (R-1's routes through the Strait of Messina and on the water's own
@@ -70,9 +70,10 @@ ROAD_SNAP_KM = (4.0, 8.0)
 ROAD_DETOUR = (1.45, 8.0)
 MAIN_ROAD = 0.8
 RIVER_FRICTION = 3.0
-OPEN_SEA_SHARE = 1.25
+OPEN_SEA_KM = 40.0
 COAST_CLEAR_KM, COAST_CLEAR_COST = 2.0, 4.0
-FAR_OUT_KM, FAR_OUT_COST = 20.0, 1.3
+FAR_OUT_KM, FAR_OUT_COST = 20.0, 2.0
+DEEP_OUT_KM, DEEP_OUT_COST = 60.0, 3.0
 BERTH_KM = 8.0
 MAX_GRID = 1400
 AVOID_KM, AVOID_COST = 4.0, 25.0
@@ -319,7 +320,7 @@ def sea_path(a, b, recon, sea):
     G = Grid(box, recon, need_dem=False)
     from scipy.ndimage import distance_transform_edt
     off = distance_transform_edt(G.sea) * G.res_km         # km from the nearest land cell
-    cost = np.ones(G.shape); cost[off < COAST_CLEAR_KM] = COAST_CLEAR_COST; cost[off > FAR_OUT_KM] = FAR_OUT_COST; cost[~G.sea] = 1e9
+    cost = np.ones(G.shape); cost[off < COAST_CLEAR_KM] = COAST_CLEAR_COST; cost[off > FAR_OUT_KM] = FAR_OUT_COST; cost[off > DEEP_OUT_KM] = DEEP_OUT_COST; cost[~G.sea] = 1e9
     ar, br = G.cell(ba), G.cell(bb)
     ar = ar if G.sea[ar] else G.nearest(ar, True); br = br if G.sea[br] else G.nearest(br, True)
     if ar is None or br is None: return None, 'no sea cell near a berth'
@@ -342,7 +343,7 @@ def crosses(line, sea, want_sea, ends_km=3.0, tol_km=1.5):
 
 
 def max_offshore(line, sea):
-    return max((sea.to_coast(q, within=200000) / 1000 for q in samples(line, 2.0) if sea.at_sea(q)), default=0.0)
+    return max((sea.to_coast(q, within=200000) / 1000 for q in samples(line, 4.0) if sea.at_sea(q)), default=0.0)
 
 
 # ---- one route ---------------------------------------------------------------------------------------------------------------------------
@@ -398,10 +399,10 @@ def infer(r, P, recon, segs, ctl=None):
     if kind == 'sea':
         sp, why = sea_path(a, b, recon, sea)
         if sp:
-            ba, bb = sp['berths']; S = km(ba, bb)
-            if crosses([ba, bb], sea, want_sea=True, ends_km=0) is None and sp['km'] >= OPEN_SEA_SHARE * S:
-                return dict(base, method='open-sea', line=[a, b], km=round(L, 1),
-                            basis='an open-sea crossing: straight, since the way along the coast is %.0f km against %.0f km across open water; no source gives the course' % (sp['km'], S))
+            far = max_offshore(sp['line'], sea)
+            if far > OPEN_SEA_KM:
+                return dict(base, method='open-sea', line=sp['line'], km=round(sp['km'], 1), detail={'cell_km': sp['cell_km'], 'offshore_km': round(far)},
+                            basis='an open-sea crossing: along the coast where it can, then straight over open water (up to %.0f km from land) where that is much the shorter way (%.2f km cells); no source gives the course' % (far, sp['cell_km']))
             return dict(base, method='coast', line=sp['line'], km=round(sp['km'], 1), detail={'cell_km': sp['cell_km'], 'zoom': sp['zoom']},
                         basis='along the coast from berth to berth over the reconstruction\'s sea, round the capes (%.2f km cells); no source gives the course' % sp['cell_km'])
         if crosses([a, b], sea, want_sea=True, ends_km=3.0) is None:
@@ -471,9 +472,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--routes', default=''); ap.add_argument('--campaigns', default=''); ap.add_argument('--kinds', default='land,sea,strait,river,lake')
     ap.add_argument('--out', default=''); ap.add_argument('--write', action='store_true')
+    ap.add_argument('--skip-battles', action='store_true', help='leave rows of a battle (battle_id set) alone: hand-drawn squadron courses')
     o = ap.parse_args()
     R, P, ctl = load(); want_r = set(filter(None, o.routes.split(','))); want_c = set(filter(None, o.campaigns.split(','))); kinds = set(o.kinds.split(','))
-    sel = [r for r in R if (r['route_id'] in want_r or r.get('campaign_id') in want_c) and (r.get('kind') or '') in kinds]
+    sel = [r for r in R if (r['route_id'] in want_r or r.get('campaign_id') in want_c) and (r.get('kind') or '') in kinds
+           and not (o.skip_battles and r.get('battle_id'))]
     recon = Recon(); segs = itinere(); props = []
     for r in sel:
         p = infer(r, P, recon, segs, ctl); p['line'] = [[round(q[0], 5), round(q[1], 5)] for q in p['line']]; props.append(p)
