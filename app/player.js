@@ -384,7 +384,8 @@ function oEdges(L,z){var h='',m=34,cx=z.w/2,cy=z.h/2,kept=[];L.forEach(function(
     var nm=tr.label+(org?' · from '+org:''),an=Math.atan2(dy,dx),ax=x+Math.cos(an)*16,ay=y+Math.sin(an)*16,right=x<cx;
     var tw=nm.length*6.6,tx=right?x+12:x-12-tw,ty=y<40?y+22:y+4;tx=Math.max(4,Math.min(z.w-4-tw,tx));   // the name kept on the screen
     h+='<g class="oedge" opacity=".95"><line x1="'+f1(x)+'" y1="'+f1(y)+'" x2="'+f1(ax)+'" y2="'+f1(ay)+'" stroke="'+lk.col+'" stroke-width="2"/><path d="M0 0L-7 -4L-7 4Z" fill="'+lk.col+'" transform="translate('+f1(ax)+' '+f1(ay)+') rotate('+f1(an*180/Math.PI)+')"/>'+
-      '<rect x="'+f1(x-8)+'" y="'+f1(y-5.5)+'" width="16" height="11" fill="'+lk.fill+'" stroke="'+lk.col+'" stroke-width="1.5"/>'+
+      ((GALLEY&&tr.branch==='nav')?'<path transform="translate('+f1(x)+' '+f1(y)+')" d="'+galleyPath(7,6)+'" fill="'+lk.col+'" stroke="var(--u-halo)" stroke-width="1"/>':   // SR-53: a fleet at the edge is the galley too
+      '<rect x="'+f1(x-8)+'" y="'+f1(y-5.5)+'" width="16" height="11" fill="'+lk.fill+'" stroke="'+lk.col+'" stroke-width="1.5"/>')+
       '<text class="ulab" text-anchor="start" x="'+f1(tx)+'" y="'+f1(ty)+'">'+esc(nm)+'</text></g>';
     mv.hits.push({id:tr.id,r:[x-10,y-8,x+10,y+8]})});return h}
 function oTown(){return '<circle r="4.4" fill="var(--u-halo)"/><circle r="3" fill="var(--surface)" stroke="var(--u-ink)" stroke-width="1.5"/>'}

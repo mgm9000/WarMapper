@@ -91,12 +91,33 @@ class Sea:
 
     def berth(self, pt, off):
         """Where a fleet whose place `pt` is on land is drawn (SR-53): open water about `off` metres off the nearest coast, as near the place as
-        that allows. Deterministic. Tries straight out from the nearest coast first, then a ring of bearings round that coast point, then
-        shorter distances (a narrow bay or strait cannot give the full `off`). None if no sea lies within 80 km."""
+        that allows. Deterministic. Tries straight out from the nearest coast first, then a ring of bearings round that coast point; where the
+        water there is too narrow (a gulf, a lagoon, a strait), the nearest water round the place with a clear margin of up to 2 km; then
+        shorter distances. None if no sea lies within 80 km."""
         q = self.nearest_coast(pt)
         if q is None: return None
         dx, dy = (q[0] - pt[0]) * self.kx, (q[1] - pt[1]) * self.ky; n = math.hypot(dx, dy)
-        for want in (off, off * 0.75, off * 0.5, off * 0.3, min(off, 1500) * 0.5):
+        found = self._berth_out(pt, q, n, dx, dy, off, off * 0.6)
+        if found: return found
+        # no full berth off the nearest coast (a gulf, a lagoon): the nearest water round the place itself with a clear margin (2 km, or a
+        # quarter of `off`), because the traced coast is coarser than the relief drawn under it and a berth hard by it can look ashore
+        clear = min(2000, max(off * 0.25, 1200))
+        for r in range(1000, int(max(30000, 3 * off)) + 1, 1000):
+            best = None
+            for a in range(0, 360, 10):
+                c = [pt[0] + math.sin(math.radians(a)) * r / self.kx, pt[1] + math.cos(math.radians(a)) * r / self.ky]
+                if not self.at_sea(c): continue
+                d = self.to_coast(c, within=clear * 2)
+                if d >= clear and (best is None or d > best[0]): best = (d, c)
+            if best: return [round(best[1][0], 5), round(best[1][1], 5)]
+        for want in (off * 0.5, off * 0.3, min(off, 1500) * 0.5):
+            found = self._berth_out(pt, q, n, dx, dy, want, want * 0.6)
+            if found: return found
+        return None
+
+    def _berth_out(self, pt, q, n, dx, dy, want, need):
+        """Open water `want` metres out from the coast point q (straight out first, then a ring of bearings), at least `need` metres from any coast."""
+        for want in (want,):
             tries = []
             if n > 1: tries.append((dx / n, dy / n))   # straight on, from the place across the coast
             tries += [(math.sin(math.radians(a)), math.cos(math.radians(a))) for a in range(0, 360, 10)]
@@ -105,7 +126,7 @@ class Sea:
                 c = [q[0] + ux * want / self.kx, q[1] + uy * want / self.ky]
                 if not self.at_sea(c): continue
                 d = self.to_coast(c, within=want * 2)
-                if d < want * 0.6: continue
+                if d < need: continue
                 score = self.metres(c, pt)
                 if best is None or score < best[0] - 1: best = (score, c)
                 if (ux, uy) == tries[0] and n > 1: break   # straight out works: take it
