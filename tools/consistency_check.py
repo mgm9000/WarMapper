@@ -294,6 +294,37 @@ def lifecycle_rules(b, fail, warn):
     return n
 
 
+CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)
+
+
+def camera_rules(b, fail, warn):
+    """SR-54 (4 Dec 2026, R-3 of Morgan's map review). The camera plan (playback.camera.keyframes) is for the Punic Wars only (Morgan, 4 Dec 2026:
+    the preset punic-wars sets camera.allowed); each keyframe has a moment inside the playback, a centre inside its reach, a scale_km the bar can
+    read, and an ease of at least half a second; the first keyframe is at the playback's start (the page opens on it). The quiet-time speed-up
+    (playback.pace.quiet, every war) has a factor above 1 and a ramp of at least a quarter second. Whether the bar reads the plan's scale on the
+    page, and whether a phase shows nothing, is tests/orientation/camera_check.py (a browser)."""
+    P = b.get('playback') or {}; C = P.get('camera') or {}; K = C.get('keyframes') or []
+    Q = (P.get('pace') or {}).get('quiet')
+    if Q:
+        if not (float(Q.get('factor') or 0) > 1): fail.append('pace.quiet: factor %r is not above 1' % Q.get('factor'))
+        if float(Q.get('ramp_seconds') if Q.get('ramp_seconds') is not None else 1) < 0.25: fail.append('pace.quiet: ramp_seconds under 0.25 would be a jump, not a ramp')
+    if not K: return
+    if not C.get('allowed'): fail.append('SR-54 camera plan: playback.camera.keyframes is set, but the camera plan is for the Punic Wars only (Morgan, 4 Dec 2026; the preset punic-wars sets camera.allowed)'); return
+    t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end']); z0 = bf.stamp(b['time']['zero'])
+    w, s_, e, n = b['view']['extent']; dx, dy = (e - w) * 1.5, (n - s_) * 1.5
+    prev = None
+    for i, k in enumerate(K):
+        at = bf.stamp(k['at']); tag = 'SR-54 camera plan, keyframe %d (%s)' % (i + 1, k.get('at_ref') or k['at'])
+        if at < min(t0, z0) or at > t1: fail.append('%s: %s is outside the playback (%s to %s)' % (tag, k['at'], b['time']['start'], b['time']['end']))
+        if prev is not None and at < prev: fail.append('%s: out of order' % tag)
+        prev = at
+        c = k.get('center') or [None, None]
+        if c[0] is None or not (w - dx <= c[0] <= e + dx and s_ - dy <= c[1] <= n + dy): fail.append('%s: the centre %s is far outside the playback\'s ground' % (tag, c))
+        if not any(abs(float(k.get('scale_km') or 0) - v) < 1e-9 for v in CAM_STEPS_KM): fail.append('%s: scale_km %r is not a reading of the scale bar' % (tag, k.get('scale_km')))
+        if float(k.get('ease_seconds') if k.get('ease_seconds') is not None else 3) < 0.5: fail.append('%s: ease_seconds under 0.5 would be a jump' % tag)
+    if bf.stamp(K[0]['at']) > max(t0, z0): warn.append('SR-54 camera plan: the first keyframe (%s) is after the start: the page opens on it all the same' % K[0].get('at_ref'))
+
+
 def _rules(b, W):
     P = b.get('playback') or {}; fail = []; warn = []; day = b['time']['unit'] == 'day'
     ori = P.get('style') == 'orientation'   # an orientation (25 Nov 2026): clashes and places, no units, so the rules about units do not apply
@@ -349,6 +380,7 @@ def _rules(b, W):
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
     sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
+    camera_rules(b, fail, warn)     # 4 Dec 2026, SR-54: the camera plan (Punic Wars: camera.allowed) and the quiet-time speed-up (every war)
     lifecycle_rules(b, fail, warn)  # 4 Dec 2026, SR-55: units enter and leave with a reason, every move named (Punic Wars: playback.lifecycle.on)
     for pid, pl in sorted(((b.get('names') or {}).get('places') or {}).items()):   # 30 Nov 2026: the place-names mode needs a name for each of its three settings
         if not pl.get('modern'): fail.append('Names: %s has no modern name (Gazetteer, modern_name): the Modern and Both settings would have nothing to show' % pid)

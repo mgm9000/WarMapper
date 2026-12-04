@@ -14,7 +14,7 @@ A battle file that breaks the format is not written. Positions that would have a
 are places where one side's symbol is drawn on top of the other's (a unit overrun on the map without the data saying what became of it).
 After exporting, run tools/build.py to put the new data into the pages.
 """
-import csv, datetime as dt, io, json, math, os, sys
+import csv, datetime as dt, io, json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
@@ -672,6 +672,7 @@ def export(pb, W):
     catalogue = {s['source_id']: {'title': s['title'], 'author': text(s.get('author')), 'date': str(s['date']) if not blank(s.get('date')) else None, 'citation': text(s['citation']),
                                   'type': text(s['type']), 'url': text(s['url']), 'rights': text(s.get('rights'))} for s in W['Sources']}
     battle['sources'] = bf.used_sources(bf.clean(battle), catalogue, [base['source']] if base.get('source') in catalogue else [])
+    resolve_camera(battle, W)   # 4 Dec 2026 (SR-54): the camera plan's moments and places
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     return battle
 
@@ -930,6 +931,52 @@ def main(argv):
             with contextlib.redirect_stdout(io.StringIO()): bf.write(export(pb, W), f)
     print('CSV copies: %d sheets' % write_csv())
     return 0
+
+
+CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)   # what the scale bar can read (WM.scaleBar)
+
+
+def resolve_camera(battle, W):
+    """The camera plan (SR-54; 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars). Playback settings rows camera.keyframes.N.at,
+    .centre, .scale_km and .ease_seconds become playback.camera.keyframes [{at, center, keep?, scale_km, ease_seconds, at_ref, centre_ref}]:
+    - at: `phase:N` or `phase:<phase id>` (the phase's start), `leg:N` (the start of the Nth leg summary), `event:<id>` or `clash:<id>` (its
+      moment on this playback's clock), or a date or time as the workbook writes them;
+    - centre: a names-index place (Gazetteer), a control place of this playback, or "lat, lon"; two or more joined by ";" are all kept in view,
+      centred between them;
+    - scale_km: what the scale bar reads at a 1440 by 900 window (Morgan, 4 Dec 2026); one of the bar's own steps.
+    The keyframes are put in time order. Nothing else changes: a playback without the rows has no plan."""
+    C = (battle.get('playback') or {}).get('camera')
+    if not C or not C.get('keyframes'): return
+    phases = battle['time'].get('phases') or []; legs = [x for x in battle.get('summaries', []) if x['kind'] == 'leg']
+    ev = {e['id']: e['at'] for e in battle.get('events', [])}; gz = {r['place_id']: r for r in W.get('Gazetteer', [])}
+    cp = {p['id']: p['at'] for p in battle.get('places', [])}
+    def moment(a):
+        a = str(a).strip(); k, _, v = a.partition(':')
+        if k == 'phase' and v:
+            m = [p for p in phases if p['id'] == v or str(p['n']) == v]; assert m, 'camera: no phase %r in %s' % (v, battle['id']); return m[0]['from']
+        if k == 'leg' and v:
+            assert v.isdigit() and 1 <= int(v) <= len(legs), 'camera: no leg %r in %s (it has %d)' % (v, battle['id'], len(legs)); return legs[int(v) - 1]['from']
+        if k in ('event', 'clash') and v:
+            assert v in ev, 'camera: no event or clash %r on %s' % (v, battle['id']); return ev[v]
+        return when(a)
+    def place(q):
+        q = q.strip()
+        if re.match(r'^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$', q): la, lo = [float(x) for x in q.split(',')]; return [round(lo, 6), round(la, 6)]
+        if q in cp: return cp[q]
+        assert q in gz and not blank(gz[q].get('lat')), 'camera: %r is not a names-index place, a control place of %s, or "lat, lon"' % (q, battle['id'])
+        return [round(float(gz[q]['lon']), 6), round(float(gz[q]['lat']), 6)]
+    out = []
+    for k in C['keyframes']:
+        if not k: continue
+        ref = str(k.get('centre') or k.get('center') or '').strip(); pts = [place(x) for x in ref.split(';') if x.strip()]
+        assert pts, 'camera: a keyframe of %s has no centre' % battle['id']
+        km = float(k['scale_km']); assert any(abs(km - s) < 1e-9 for s in CAM_STEPS_KM), 'camera: scale_km %g on %s is not a reading of the scale bar %s' % (km, battle['id'], CAM_STEPS_KM)
+        x = {'at': moment(k['at']), 'center': [round(sum(p[0] for p in pts) / len(pts), 6), round(sum(p[1] for p in pts) / len(pts), 6)], 'scale_km': num(km),
+             'ease_seconds': num(float(k['ease_seconds'])) if not blank(k.get('ease_seconds')) else 3, 'at_ref': str(k['at']), 'centre_ref': ref}
+        if len(pts) > 1: x['keep'] = pts
+        out.append(x)
+    out.sort(key=lambda x: bf.stamp(x['at']))
+    C['keyframes'] = out
 
 
 def resolve_handoff(b):
