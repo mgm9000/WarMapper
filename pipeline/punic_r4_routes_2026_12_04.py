@@ -51,4 +51,4 @@ def hypothesis():
 if __name__ == '__main__':
     hypothesis()
     subprocess.check_call([sys.executable, os.path.join(HERE, 'route_infer.py'), '--campaigns', 'PUN1-A,PUN1-C,PUN1-E,PUN1-F', '--skip-battles',
-                           '--out', os.path.join(HERE, 'route_infer_chapter1.json'), '--write'])
+                           '--out', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'route_infer_chapter1.json'), '--write'])
