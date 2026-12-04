@@ -537,6 +537,22 @@ Everything below is optional; a file without it reads as before, and the format 
   it will leave by sea, keeps its own frame with the small sailing ship under it, and is its frame alone once landed (SR-08). The orientation's
   key names both: "A fleet (galleys)", "Aboard ship, at sea". A force is aboard when its own track has a leg by sea (Routes `kind` sea or strait):
   no new column. Elsewhere (South Carolina's Clinton) a force at sea is still drawn as the ship, as before.
+- **The camera plan (SR-54, 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars only, by the preset `punic-wars`: `camera.allowed`).**
+  Optional `playback.camera`: `keyframes` `[{at, center, keep?, scale_km, ease_seconds, at_ref, centre_ref}]`, and optionally `fit` (true),
+  `fit_seconds` (4), `ref_px` ([1068, 740]: the map's size at a 1440 by 900 window) and `bar_px` (90). In the workbook, Playback settings rows
+  `camera.keyframes.N.at`, `.centre`, `.scale_km` and `.ease_seconds`; the exporter (`resolve_camera`) writes the battle file's form:
+  `at` is `phase:N` or `phase:<phase id>`, `leg:N` (the Nth leg summary), `event:<id>` or `clash:<id>`, or a date or time, and becomes a moment
+  on the playback's clock (`at_ref` keeps what was written); `centre` is a names-index place, a control place of the playback, or "lat, lon",
+  or several joined by ";" to keep all in view (`keep`), and becomes `center` `[lon, lat]` (their middle; `centre_ref` keeps what was written);
+  `scale_km` is what the scale bar reads at a 1440 by 900 window (Morgan, 4 Dec 2026: one of 1, 2, 5, 10, 20, 50, 100, 200 ...), the same
+  ground on a narrower window; `ease_seconds` (3) how long the camera takes to come to it. The page opens on the first keyframe (no wide
+  opening, no glide from the region); the camera eases from keyframe to keyframe, panning before it closes in; between them it widens slowly to
+  keep what is happening at the same time in view, at most one bar step past the keyframe's scale (`fit`). With a plan, the Follow button
+  switches the plan on and off, and + and - make its view closer or wider, as with Follow. A playback without a plan is unchanged.
+- **The quiet-time speed-up (SR-54, 4 Dec 2026, R-3; every war, by the preset `all`).** `playback.pace.quiet`: `factor` (4), `ramp_seconds` (1),
+  `min_seconds` (2). Through a stretch where nothing moves, fights or begins, the clock runs up to `factor` times its pace, taking `ramp_seconds`
+  to gather speed and to slow again before the next action; a stretch shorter than `min_seconds` of play is left alone. The page marks the
+  stretches as it loads; no workbook column.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not

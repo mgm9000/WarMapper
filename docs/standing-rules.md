@@ -77,6 +77,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
 | SR-51 Pace at each map's scale (every orientation); the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
 | SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`offshore`); player; check (`naval_rules`) |
+| SR-54 The camera plan, by scale in km (Punic Wars); quiet stretches speed up smoothly (every war) | N | N | N | N | N | N | N | preset `all` (`pace.quiet`), preset `punic-wars` (`camera.allowed`); exporter (`resolve_camera`); player; check (`camera_rules`, `camera_check.py`) |
 | SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
@@ -787,6 +788,51 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   moment of its event: off Camarina in 255 BCE (PWE-24, `pw1-africa`), off Cape Palinurus in 253 (PWE-27, `pw1-africa`) and off Camarina again in
   249, Junius's fleet (PWE-35, `pw1-lilybaeum`: the storm of L6). The aground mark
   (`aground`, D-21) is ships that grounded and got off (Meninx, PWE-26), with a line to where they probably grounded. No third mark.
+
+## SR-54 The camera plan: where the camera is, at what scale; quiet stretches speed up smoothly
+
+- **Decided:** 4 Dec 2026 (Morgan's map review of Chapter 1: S1, S10, M1, M5, E1, E2, E3, A3, A4, L1, L3, AE1, AE2 on the camera, S11 and L5 on the
+  pace; R-3 of `claude/punic-wars-map-review-prompts.md`). His answers the same day: **the camera plan for the Punic Wars only; the speed-up for
+  every war** (S11: "this is the case for all battles"); **"scale" is what the scale bar reads at a 1440 by 900 window** (D-58), the same ground on
+  a phone; the plan and the speed-up approved as designed.
+- **What was wrong (measured, `tests/orientation/camera_check.py`):** the three sea battles open over the whole Mediterranean (a 200 km bar, centred
+  west of Sardinia, 260 to 440 km from the fight), hold there until the first units come on (`follow.hold_until`, about 8 s), then glide in. The
+  glide closes in and pans at the same share of the way each frame, and closing in shrinks the view far faster than the pan covers the distance,
+  so for 9 to 23 s the camera showed close-up open sea 30 to 190 km off, with every fleet off the screen (M1, E1, AE1). Mylae then settles at a
+  1 km bar (M5 asks 2 km). The orientations hold one view throughout (1a reads 20 km; 1c and 1e 100 km; 1f 50 km): nothing follows the action.
+- **Rule:**
+  1. **Scale is named in kilometres: what the scale bar reads at a 1440 by 900 window** (the bar shows the largest of 1, 2, 5, 10, 20, 50, 100,
+     200 km that fits in 130 px). At that window the map is 1068 by 740 px beside the pane; a plan sets the bar about 90 px long, so "2 km"
+     shows about 24 km of ground across the map (16 to 41 km keep the bar at 2 km) and "100 km" about 1,200 km (Rome at the top, Carthage near
+     the bottom). A narrower window keeps the same ground in view, so a phone's bar reads less. A check allows one bar step either way.
+  2. **A playback may carry a camera plan** (Playback settings `camera.keyframes.N.at`, `.centre`, `.scale_km`, `.ease_seconds`): at a phase, a
+     leg, an event or clash, or a date, the camera is centred on a place (a names-index place, a control place, or "lat, lon"), or between two or
+     more kept in view, at a scale in km. **The page opens on the first keyframe**, with no glide from a wider view (on such a page this replaces
+     SR-04's wide opening and SR-36's opening over the region). From one keyframe to the next it eases over `ease_seconds` (3), **panning before
+     it closes in**, so the place it is going to is never off the screen.
+  3. **Auto-fit:** between keyframes, when what is happening at the same time does not fit (every unit drawn, in a battle; the forces on the move
+     and the clashes coming on, on an orientation), the camera widens slowly (one bar step in `camera.fit_seconds`, 4), **at most one bar step**
+     past the keyframe's scale, and never closer than the keyframe. What still does not fit is for the plan's values to answer (the check names it).
+  4. A playback with no plan plays exactly as before.
+  5. **Quiet stretches speed up, smoothly (every war):** the page marks every stretch of the clock in which nothing moves, nothing fights and no
+     event, stop, phase or leg begins (with a second or two of play's room either side), and leaves alone a stretch shorter than 2 s of play.
+     Playing through one, the clock gathers speed over about 1 s to 4 times its pace, and slows so that it is back at its pace as the stretch
+     ends: never a jump. Never while a box, a stop, a hand-off or a summary is on, nor inside an orientation's year reveal or its event-by-event
+     stretches, nor in a skip (those keep their own pace). Moving the clock by hand is not affected. (The page marks the stretches rather than the
+     exporter, because only the page knows when an orientation's force sets out.)
+  6. **No empty phase:** in every phase or leg, something moves on the screen or a box says what is happening.
+- **Default scales** (Morgan's own numbers, 4 Dec 2026; the per-playback values are set in R-5 to R-11, one playback at a time): an orientation
+  **100 km**; a campaign leg **20 to 50 km**; a battle **2 to 5 km**.
+- **Check:** `camera_rules` in `tools/consistency_check.py` (fails): a plan only where the preset allows it (`camera.allowed`: the Punic Wars);
+  each keyframe inside the playback, in order, centred on its ground, with a `scale_km` the bar can read and an ease of at least 0.5 s;
+  `pace.quiet` with a factor above 1 and a ramp of at least 0.25 s. `tests/orientation/camera_check.py` plays a page and records the camera every
+  second (centre, zoom, the bar's reading, the clock, the units on screen, the boxes, the speed-up): with a plan it **fails** if the page does not
+  open on the first keyframe, if the bar is more than one step off a keyframe's scale once its ease is over, if fewer than 80 per cent of the
+  drawn units are on the screen in a phase, or if a phase shows nothing moving and no box; without a plan it reports them.
+- **Scope:** the camera plan: the Punic Wars (preset `punic-wars`, `camera.allowed`); no playback has a plan yet. The speed-up: every battle,
+  orientation and campaign of every war (preset `all`: `pace.quiet.factor` 4, `ramp_seconds` 1, `min_seconds` 2). **Built in:** player (`CAM`,
+  `camOf`, `camTarget`, `camStep`; `quietMark`, `quietMul`); exporter (`resolve_camera`); check (`camera_rules`); `camera_check.py`; workbook
+  (`pipeline/punic_r3_camera_2026_12_04.py`).
 
 ## SR-55 Units enter and leave with a reason; boxes explain what happens; every movement is named
 

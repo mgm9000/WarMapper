@@ -584,7 +584,7 @@ function startBase(){ var byId=P.start_base&&bases.filter(function(b){return b.i
 function worldOf(b){return b.own?'own:'+b.map:(b.rg&&WORLDS['terrain:'+b.rg.id])?'terrain:'+b.rg.id:(WORLDS['terrain:'+b.id]?'terrain:'+b.id:'ground')}
 
 /* ---------- state ---------- */
-var base=bases[0],landing=true,t=T0,sel=null,follow=!!P.follow,names=true,unitsOn=true,foldOn=true,sNow=0.1,preset=null,goal=null,S,mv,clk;
+var base=bases[0],landing=true,t=T0,sel=null,follow=!!(P.follow||(P.camera&&P.camera.keyframes&&P.camera.keyframes.length)),names=true,unitsOn=true,foldOn=true,sNow=0.1,preset=null,goal=null,S,mv,clk;
 /* Disputed ground (30 Nov 2026, the Punic Wars; Morgan, the same afternoon: "Do not draw alternate routes on the map. Reference alternate routes
    on the table. Can use small cross on map like in other instances to represent other options"). raw.alternatives comes from the Hypotheses rows
    that carry other readings. The adopted reading is the track or clash itself. The map draws no line for another reading: each other option is a
@@ -862,7 +862,7 @@ var ZIN_MIN=0.3,ZIN_WAIT=1500,zinSince=0;
 function calmTarget(){var tg=target(),z=mv.map.getZoom(),now=Date.now();
   if(tg.zoom>z){if(tg.zoom-z<ZIN_MIN){zinSince=0;tg.zoom=z}else{if(!zinSince)zinSince=now;if(now-zinSince<ZIN_WAIT)tg.zoom=z}}else zinSince=0;
   return tg}
-function target(){var n=mv.size().w<520?36:56,W=WORLDS[worldOf(base)],cam=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+function target(){if(CAM&&!base.own)return camTarget();var n=mv.size().w<520?36:56,W=WORLDS[worldOf(base)],cam=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
   if(followK!==1){cam.zoom=Math.min(cam.zoom+Math.log2(followK),mv.zoomFor(W.maxScale));
     if(followK>1){var f=focusPoint();if(f)cam.center=W.toLL(f)}}
   return cam}
@@ -881,12 +881,56 @@ function toast(msg){var e=document.createElement('div');e.className='toast';e.te
 function followMax(){if(base.own)return 1.3;var mx=Z.follow_max||Z.max||2,m=base.m&&!base.current&&!base.sat?base.m:null,f=m&&m.raw&&m.raw.fit,mpp=f&&(f.m_per_px||f.metres_per_pixel);
   if(mpp&&!(m.raw.iiif))mx=Math.min(mx,2.5/mpp);return mx}
 function pauseFollow(){fpause=Date.now()+FOL.pause_ms;mv.kick()}
-function resumeFollow(){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+function resumeFollow(){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camOf(camKf(t)):mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
   followK=Math.max(0.35,Math.min(Math.pow(2,mv.map.getZoom()-fit.zoom),Math.pow(2,mv.zoomFor(W.maxScale)-fit.zoom)));if(Math.abs(followK-1)<0.15)followK=1}
 function zoomStep(f){ // the + and - buttons: while Follow is on they tighten or widen the Follow camera, which stays on the action
-  if(follow&&P.follow){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+  if(follow&&(P.follow||CAM)){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camOf(camKf(t)):mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
     followK=Math.max(0.35,Math.min(followK*f,Math.pow(2,mv.zoomFor(W.maxScale)-fit.zoom)));if(Math.abs(followK-1)<0.05)followK=1;mv.kick();return}
   setPreset(null);mv.zoomBy(f)}
+/* The camera plan (SR-54; 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars). playback.camera.keyframes: [{at, center [lon, lat], keep?
+   [[lon, lat], ...], scale_km, ease_seconds?}], laid out by the exporter from the Playback settings rows camera.keyframes.N.* (at: a phase, a leg,
+   an event, a clash or a date; centre: a names-index place, a control place or "lat, lon", or two of them "A; B" to keep both in view).
+   scale_km is what the scale bar reads at a 1440 by 900 window (Morgan, 4 Dec 2026), where the map is camera.ref_px (1068 by 740) wide and the
+   bar about camera.bar_px (90) long; a narrower window keeps the same ground in view, so its bar reads less. The page opens on the first keyframe
+   with no glide from a wide view (in place of SR-04's wide opening, where a plan is set). From one keyframe to the next the camera eases over
+   ease_seconds (3), panning before it closes in, so the place it is going to is never off the screen. camera.fit (true): between keyframes, when
+   what is happening at the same time does not fit, the camera widens slowly (one bar step in camera.fit_seconds, 4), at most one bar step past
+   the keyframe's, and never closer than the keyframe. A playback without a plan is unchanged. */
+var CAM=(P.camera&&P.camera.keyframes&&P.camera.keyframes.length)?P.camera:null,CAM_STEPS=[1,2,5,10,20,50,100,200,500,1000,2000],camAt=null;
+if(CAM){CAM.k=CAM.keyframes.map(function(k){return {t:B.time(k.at),c:k.center,keep:k.keep||null,km:+k.scale_km,ease:k.ease_seconds!=null?+k.ease_seconds:3}}).sort(function(a,b){return a.t-b.t});
+  CAM.ref=CAM.ref_px||[1068,740];CAM.bar=+(CAM.bar_px||90);CAM.fitOn=CAM.fit!==false;CAM.fitS=+(CAM.fit_seconds||4)}
+function camKf(v){var k=CAM.k[0];for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)k=CAM.k[i];return k}
+function camMpp(km){var w=mv.size().w;return km*1000/CAM.bar*Math.max(1,CAM.ref[0]/Math.max(200,w))}   // metres a screen pixel for a bar reading km at 1440 by 900; the same ground on a narrower window
+function camZoom(mpp,lat){return Math.log2(EARTH*Math.cos(lat*Math.PI/180)/(512*mpp))}
+function camNext(km){for(var i=0;i<CAM_STEPS.length;i++)if(CAM_STEPS[i]>km*1.001)return CAM_STEPS[i];return km*2}
+function camOf(k){var c=k.c,z=camZoom(camMpp(k.km),c[1]);
+  if(k.keep){var f=mv.cameraFor(k.keep,{t:80,b:60,l:60,r:60});if(f.zoom<z)z=f.zoom}   // two places to keep in view: wider if the scale cannot hold both
+  return {center:c.slice(),zoom:Math.max(mv.map.getMinZoom(),Math.min(mv.map.getMaxZoom(),z))}}
+function camAction(){   // what is happening now and over the next few seconds of play: every unit drawn in a battle; on an orientation the forces on the move and the clashes coming on
+  var key=gkey(),la=Math.max(0,quietBase(t)*3),pts=[];
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;[t,t+la/2,t+la].forEach(function(tt){if(tt>T1)return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap')return;if(ORI&&s.kind!=='moving')return;s.g.forEach(function(p){pts.push(p)})})});
+  if(ORI)OC.forEach(function(c){if(c.t>=t-1e-6&&c.t<=t+la)pts.push(c.p)});
+  return pts.length?pts.map(B.toLL):null}
+function camTarget(){var k=camKf(t),cm=camOf(k),z=cm.zoom;
+  if(CAM.fitOn&&!landing){var A=camAction();if(A){var n=mv.size().w<520?30:50,f=mv.cameraFor(A.concat(camCorners(cm)),{t:n+30,b:n+20,l:n,r:n});
+      var zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]);   // at most one bar step wider than the keyframe
+      if(f.zoom<z-0.02){cm={center:f.center,zoom:Math.max(zmin,f.zoom),fit:true}}}}
+  if(followK!==1)cm.zoom=Math.min(mv.map.getMaxZoom(),cm.zoom+Math.log2(followK));   // + and - while the plan drives the camera
+  return cm}
+function camCorners(cm){var s=mv.size(),mpp=EARTH*Math.cos(cm.center[1]*Math.PI/180)/(512*Math.pow(2,cm.zoom)),dx=s.w/2*mpp/(111320*Math.cos(cm.center[1]*Math.PI/180)),dy=s.h/2*mpp/110540;
+  return [[cm.center[0]-dx,cm.center[1]-dy],[cm.center[0]+dx,cm.center[1]+dy]]}   // the ground the camera shows, as two corners
+/* The plan's camera eases toward its target by time: ease_seconds to arrive, the zoom no faster than one bar step in fit_seconds while it only
+   widens to fit. While where it is going is off the screen it pans first: it may not close in further than keeps that place inside the middle
+   of the screen. */
+function camStep(){var tg=camTarget(),k=camKf(t),now=performance.now(),dt=camAt?Math.max(0.008,Math.min(0.25,(now-camAt)/1000)):1/60;camAt=now;
+  var c=mv.map.getCenter(),z=mv.map.getZoom(),a=[c.lng,c.lat],sz=mv.size(),m=function(p){var s=Math.sin(p[1]*Math.PI/180);return [(p[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]},
+      A=m(a),Bm=m(tg.center),d=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512;   // how far to pan, in world pixels at zoom 0
+  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=Math.min(tg.zoom,zKeep);   // pan first: the target stays within the middle of the screen
+  var r=1-Math.pow(0.05,dt/Math.max(0.3,k.ease)),dz=(zt-z)*r,cap=Math.log2(2.5)/CAM.fitS*dt;   // about 95 per cent of the way in ease_seconds
+  if(dz<0&&tg.fit&&zKeep>=tg.zoom)dz=Math.max(dz,-cap);   // only widening to fit: slowly
+  var px=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512*Math.pow(2,z);
+  if(Math.abs(zt-z)<0.004&&px<0.6){if(px>0||zt!==z)mv.map.jumpTo(tg);return false}
+  mv.map.jumpTo({center:[a[0]+(tg.center[0]-a[0])*r,a[1]+(tg.center[1]-a[1])*r],zoom:z+dz});return true}
 function cameraOf(p){return mv.cameraFor(B.presets[p],{t:48,b:22,l:14,r:14})}
 /* The opening view (Morgan, 24 Nov 2026: every battle opens zoomed out, so the reader sees the ground around it): before play, the
    page stands playback.opening_zoom_out zoom levels wider than the battle's first view (1 by default: twice as wide), then eases in. */
@@ -906,7 +950,7 @@ function hoSvg(op){if(op<=0.01)return '';var HL=HO.units.map(function(x){var c=S
   lastSpreadL=HL;oriSpread(HL);lastSpreadL=null;   // set out on a ring, each with a line to its place, clear of the town there
   return HL.map(function(u){var lf=u.x<u.c[0]-1;u.lab=lf?[u.x-16-u.w,u.y-8,u.x-16,u.y+8,'end',u.x-17,u.y+4.5]:[u.x+16,u.y-8,u.x+16+u.w,u.y+8,'start',u.x+17,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
 function wide(c){return (landing&&OPEN_OUT&&!base.own)?{center:c.center,zoom:Math.max(mv.map.getMinZoom(),c.zoom-OPEN_OUT)}:c}   // not on a picture not drawn to scale: there is no ground around it
-function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
+function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();if(CAM&&!preset&&!base.own)return (follow&&!landing)?camTarget():camOf(CAM.k[0]);return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
 function press(id,v){var e=$(id);if(e)e.setAttribute('aria-pressed',v?'true':'false')}
 function setFollow(v){if(v&&!follow)followK=1;fpause=0;follow=v;press('bFollow',v);if(v)mv.kick()}   // switched on again, Follow starts from its widest view
 function setPreset(p,jump){preset=p;(P.views||[]).forEach(function(v){press('v-'+v.preset,p===v.preset)});
@@ -2048,7 +2092,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
     dd=function(id,pop,label,title,extra){return '<button class="chipbtn dd" id="'+id+'" aria-expanded="false" aria-controls="'+pop+'" title="'+esc(title)+'"><span>'+label+'</span>'+(extra||'')+'<span class="car">&#9662;</span></button>'};
   var many=bases.filter(function(b){return !b.of&&!b.hidden}).length>1||P.views;
   if(many) h+=dd('bType','pType','Type of map','Which map the battle is drawn on','<span class="cur" id="typeCur"></span>');
-  if(P.follow) h+=chipb('bFollow','Follow<span class="long"> the action</span>','Keep the units in view as time moves (F)',true);
+  if(P.follow||CAM) h+=chipb('bFollow','Follow<span class="long"> the action</span>','Keep the units in view as time moves (F)',true);
   h+=dd('bLayers','layers','Map options','How the map and its names are drawn');
   h+=dd('bBattle','pBattle','Battle options','How the units are drawn, and pauses with summaries');
   $('ctl').innerHTML=h;
@@ -2086,7 +2130,7 @@ try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
   onUserMove:function(){if(follow)pauseFollow();if(preset||goal)setPreset(null)},
   onResize:function(){if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
-  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
+  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
 mv.map.on('moveend',queueTiles); mv.map.on('error',tileError);
@@ -2131,6 +2175,39 @@ function fitNames(){
 window.addEventListener('resize',fitNames);
 /* the time step: how far one arrow key or one notch of the scroll wheel moves time. Only steps the battle's span can use are offered. */
 /* The same step sets how fast the playback runs: one step of battle time for each second played. */
+/* The quiet-time speed-up (4 Dec 2026, R-3 of Morgan's map review; Morgan: "this is the case for all battles"; every war). playback.pace.quiet:
+   {factor (4), ramp_seconds (1), min_seconds (2)}, from the preset all. The page marks, once, every stretch of the clock in which nothing moves,
+   nothing fights and no event, stop, phase or leg begins (each with a second or two of play's room on either side); a stretch shorter than
+   min_seconds of play is left alone. Playing through one, the clock gathers speed over ramp_seconds to factor times its pace and slows again so
+   that it is back at its pace as the stretch ends: the change is never a jump. Never while a box, a stop, a hand-off or a summary is on, nor
+   inside an orientation's year reveal or its event-by-event stretches, nor in a skip: those keep their own pace. Moving the clock by hand is not
+   affected. (The page marks the stretches rather than the exporter: it already knows when each force sets out.) */
+var QP=(P.pace&&P.pace.quiet&&+P.pace.quiet.factor>1)?P.pace.quiet:null,QS=null,qMul=1,qAt=0,qWhy='';
+function quietBase(v){var n=STEPS[stepI][0];if(ORI)return oRate(v);if(byDay&&stepI===0&&P.rate>0&&P.rate<1)return P.rate;   /* a day battle can play slower than a day a second (Ypres: half a day) */
+  return (LD&&v<LDT)?Math.max(LD.rate,n):n}
+function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Math.max(T0,Math.min(T1,v))))},add=function(a,b){if(b>a)busy.push([a,b])},
+    mark=function(v,pre,post){add(v-r(v)*pre,v+r(v)*post)};
+  if(ORI){O_MV.forEach(function(w){add(w[0],w[1])});OC.forEach(function(c){mark(c.t,1,2)});O_RA.forEach(function(a){mark(a.t,1.5,1)});LEGS.forEach(function(g){mark(g.t0,1,1.5)});
+    B.tracks.forEach(function(tr){if(tr.k.length)mark(tr.k[0].t0-1.35,1,1.5)});if(O_RV)add(T0,O_RV.t1+1)}   // forces on the move (with their tails), clashes, stops, legs, forces coming on; the year reveal keeps its own pace
+  else{B.tracks.forEach(function(tr){var ks=tr.k;for(var i=0;i<ks.length;i++){var k=ks[i],nx=ks[i+1];
+      if(i===0)mark(k.t0,1,1);
+      if(k.along||k.virtual)add(k.t0-r(k.t0),nx?nx.t0:k.t1);
+      if(nx){var g=k.g,gn=nx.g,far=!g||!gn||nx.via||Math.hypot(cen(g)[0]-cen(gn)[0],cen(g)[1]-cen(gn)[1])>=NEAR;if(far)add(k.t1-(byDay?0:BLEND)-r(k.t1),nx.t0+r(nx.t0))}   // a move between two steps (or its last minutes' shift)
+      else{mark(k.t1,1,1);if(tr.hideAfter)add(k.t1,k.t1+LINGER)}}});
+    if(PHS)PHS.forEach(function(p){mark(p.t0,1,1)});SKIP.forEach(function(x){add(x.a,x.b)});if(FHOLD!=null)mark(FHOLD,1,1);
+    if(PZ_OK)[].concat(stopsFor('day')||[]).forEach(function(v){mark(v,1.5,1)})}
+  B.events.forEach(function(e){mark(e.t,1,2)});add(T0,T0+r(T0));add(T1-r(T1)*1.5,T1);
+  busy.sort(function(a,b){return a[0]-b[0]});var m=[];busy.forEach(function(w){var l=m[m.length-1];if(l&&w[0]<=l[1])l[1]=Math.max(l[1],w[1]);else m.push(w.slice())});
+  var out=[],from=T0,mn=+(QP.min_seconds!=null?QP.min_seconds:2),play=function(a,b){var n=12,s=0;for(var i=0;i<n;i++){var v=a+(b-a)*(i+0.5)/n;s+=(b-a)/n/r(v)}return s};
+  m.concat([[T1,T1]]).forEach(function(w){var a=Math.max(T0,from),b=Math.min(T1,w[0]);if(b>a&&play(a,b)>=mn)out.push([a,b]);from=Math.max(from,w[1])});
+  QS=out}
+function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.now()<holdUntil)return 'hold';if(sumAt!=null)return 'summary';if(hoPhase())return 'hand-off';
+  if(ORI&&(oHalt!=null||oRev))return 'stop';if(ORI&&(oPhase(v)||(O_RV&&v<O_RV.t1)))return 'own pace';
+  return LC_MOM.some(function(x){return x.on&&lcOp(x)>0})?'box':''}   // a box on the map: read at the clock's own pace
+function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1;qAt=now;
+  var F=+QP.factor,R=+(QP.ramp_seconds!=null?QP.ramp_seconds:1),s=null,want=1;for(var i=0;i<QS.length;i++)if(v>=QS[i][0]&&v<QS[i][1]){s=QS[i];break}
+  qWhy=s?quietBlocked(v):'busy';if(s&&!qWhy){var brake=r*(qMul+1)/2*R*(qMul-1)/Math.max(1e-6,F-1)+r*qMul*0.12;want=(s[1]-v)>brake?F:1;if(want===1)qWhy='slowing'}   // slow down in time to be back at the pace when the stretch ends
+  var st=(F-1)/Math.max(0.05,R)*dt;qMul=want>qMul?Math.min(want,qMul+st):Math.max(want,qMul-st);return qMul}
 var STEPS=ORI?O_SP.map(function(x){return [x,(x===0.5?'\u00bd':String(x))+' s a month']}):(byDay?[[1,'1 day'],[7,'1 week'],[30,'1 month']]:[[1,'1 min'],[5,'5 min'],[15,'15 min'],[60,'1 hour'],[1440,'1 day']]).filter(function(x,i){return i===0||x[0]*3<=T1-T0});   // an orientation: the speeds, as seconds of play for a month
 function setStep(i){stepI=(i+STEPS.length)%STEPS.length;wheelAcc=0;var e=$('step'),w=STEPS[stepI][1];e.textContent=w;e.hidden=STEPS.length<2;
   e.title='Step: '+w+'. The back and forward buttons and the arrow keys move '+w+'; playing runs '+w+' a second. Click to change.';
@@ -2145,15 +2222,14 @@ function stepBy(dir,v){var n=STEPS[stepI][0];
 var rng=$('time'); rng.min=0; rng.max=RNG; rng.step=1; rng.value=0; rng.setAttribute('aria-label',byDay?'Day of the battle':'Time of day');
 clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)},
   beforePlay:function(){if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
-  rate:function(v){var n=STEPS[stepI][0];if(ORI)return oRate(v);if(byDay&&stepI===0&&P.rate>0&&P.rate<1)return P.rate;   /* a day battle can play slower than a day a second (Ypres: half a day) */
-    return (LD&&v<LDT)?Math.max(LD.rate,n):n},onTime:paintTime,
+  rate:function(v){var r=quietBase(v);return r*quietMul(v,r)},onTime:paintTime,   // the clock's pace, faster through a quiet stretch (pace.quiet)
   snap:byDay?function(v){return Math.round(v)}:null,   // the sources give one position a day, so time settles on nightfall
   arrow:stepBy,
   wheel:function(dd,v){if(stepI===0&&!ORI)return u2t(Math.max(0,Math.min(1,t2u(v)+dd*0.0002)));   // at the finest step scrolling is smooth; at a coarser one each notch is one step
     wheelAcc+=dd;if(Math.abs(wheelAcc)<50)return v;var dir=wheelAcc>0?1:-1;wheelAcc=0;return stepBy(dir,v)},
   onKey:function(e){var k=e.key.toLowerCase();
     if(e.key==='['||e.key==='PageUp'){toEvent(-1);e.preventDefault()}else if(e.key===']'||e.key==='PageDown'){toEvent(1);e.preventDefault()}
-    else if(e.key==='Escape')select(null);else if(k==='n')setNames(!names);else if(k==='u')setUnits(!unitsOn);else if(k==='f'&&P.follow)setFollow(!follow);
+    else if(e.key==='Escape')select(null);else if(k==='n')setNames(!names);else if(k==='u')setUnits(!unitsOn);else if(k==='f'&&(P.follow||CAM))setFollow(!follow);
     else if(k==='m'&&bases.length>1){var vis=bases.filter(function(x){return !x.of}),cb=base.of?bases.filter(function(x){return x.id===base.of})[0]:base;setBase(vis[(vis.indexOf(cb)+1)%vis.length])}}});
 
 /* timeline furniture: ticks, the part the data covers best, and the events */
@@ -2268,7 +2344,7 @@ var pane=(function(){var st=document.querySelector('.stage'),b=$('bpane');
 // back and forward one step; [ and ] jump between key events
 on('restart',restart);   // start over: the first moment, the opening map and view, no unit picked
 function restart(){closeSummary();orSel=null;if(ORI){oHalt=null;$('cont').hidden=true;oRev=null;oStopKind=null;if(O_RV)O_RV.halted=false}$('ask').hidden=true;clk.setPlaying(false);select(null);setPreset(null);fpause=0;followK=1;glide=0;skipAcc=0;brk={};mrg={};lastW=null;holdUntil=0;
-  if(P.follow){follow=true;press('bFollow',true)} landing=true;panelKey='';clk.setTime(T0);setBase(startBase(),true);mv.jump(home());mv.kick()}
+  if(P.follow||CAM){follow=true;press('bFollow',true)} landing=true;camAt=null;panelKey='';clk.setTime(T0);setBase(startBase(),true);mv.jump(home());mv.kick()}
 on('evprev',function(){clk.setPlaying(false);clk.setTime(stepBy(-1,t))}); on('evnext',function(){clk.setPlaying(false);clk.setTime(stepBy(1,t))}); on('step',function(){setStep(stepI+1)});
 WM.panelClicks(panel,select);
 panel.addEventListener('click',function(e){var b=e.target.closest('[data-ev]');if(!b)return;var ev=B.events.filter(function(x){return x.id===b.getAttribute('data-ev')})[0];if(ev){clk.setPlaying(false);if(b.hasAttribute('data-evu')){sel=null;panelKey=''}clk.setTime(ev.t);frameEvent(ev)}});
@@ -2316,7 +2392,7 @@ try{if(localStorage.getItem('wm.'+B.id+'.arrow')==='0'){arwOn=false;tick('cArrow
 try{if(EVH_OK&&localStorage.getItem('wm.'+B.id+'.evh')==='0'){evhOn=false;tick('cEvh',false)}}catch(e){}
 try{if(localStorage.getItem('wm.'+B.id+'.hill')==='0'){hsOn=false;tick('cHill',false)} if(localStorage.getItem('wm.'+B.id+'.mute')==='0'){muteOn=false;tick('cMute',false);wrap.classList.add('vivid')} if(localStorage.getItem('wm.'+B.id+'.names')==='0'){names=false;tick('cNames',false)} if(localStorage.getItem('wm.'+B.id+'.narr')==='1'){narrOn=true;tick('cNarr',true);wrap.classList.add('narr-on')} var fs=localStorage.getItem('wm.'+B.id+'.form'); if(FM&&fs!=null){fmOn=fs==='1';tick('cForm',fmOn)} var ts=localStorage.getItem('wm.'+B.id+'.trail'); if(TRL&&ts!=null){trlOn=ts==='1';tick('cTrail',trlOn)}}catch(_){ }
 setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
-if(P.views&&!HO) preset=P.views[0].preset;   // a hand-off opens on the last map's view instead (29 Nov 2026)
+if(P.views&&!HO&&!CAM) preset=P.views[0].preset;   // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
 mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv)});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setFold:setFold,setPreset:setPreset,mv:mv,
@@ -2324,7 +2400,7 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
-api.stops=function(m){return stopsFor(m)};
+api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km}:null};
 api.trails=function(){return TRL_SEEN};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
