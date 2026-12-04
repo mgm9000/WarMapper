@@ -486,7 +486,7 @@ Everything below is optional; a file without it reads as before, and the format 
   the playback's `record_battles`, in the order of a new column `n` (with `text`, `basis`); Positions and Events name `phase_from` and
   `phase_to` (phase ids).
 - **Fleets.** Unit echelons `fleet` and `squadron` (no echelon mark). A step's `route_kind`: `sea` (a lane traced near the coast; drawn as a
-  ship, `via_basis` `voyage`), `land`, or `crossing` (a named short crossing on a land route). Routes columns `kind` (`sea`, `land`, `voyage`)
+  ship, `via_basis` `voyage`), `land`, `crossing` (a named short crossing on a land route), or since 4 Dec 2026 `strait`, `river`, `lake` (SR-53, below). Routes columns `kind` (`sea`, `land`, `voyage`, `strait`, `river`, `lake`)
   and `crossing`.
 - **Sides.** A side's `colour` may be `purple` (Carthage). Orientation flags may be `pennant-red`, `pennant-purple`, `pennant-black`,
   `pennant-blue`: a plain pennant in the side's colour (no invented heraldry).
@@ -514,6 +514,22 @@ Everything below is optional; a file without it reads as before, and the format 
 - **`playback.symbols.elephants`** (1 Dec 2026; optional): `right` or `left`. Where it is set, a unit of branch `elephants` is drawn as an elephant facing that way (toward the enemy as the battle is drawn: `left` at Zama). Where it is not set, such a unit is the usual frame with no mark inside. The shape is for the Punic Wars only (Morgan, 1 Dec 2026: "Just for punic wars"), so each Punic Wars playback with elephants sets it and no preset does.
 - **`playback.symbols.ship`** (30 Nov 2026, Session 6; optional): `galley` draws a naval unit as a low oared hull with a ram; without it the steamer
   of the Philippine War is drawn.
+- **Fleets never on land (SR-53, 4 Dec 2026, R-1 of Morgan's map review; the Punic Wars only, by the preset `punic-wars`).** Playback settings
+  `naval.offshore` (true: the rule is on), `naval.berth_km` (8: how far off the coast a berth lies where the water allows) and `naval.strict`
+  (true: the check fails rather than warns; set on the seven Chapter 1 playbacks until R-12 sweeps the rest). A step of a naval unit whose place
+  (`at`) is on land gets **`berth`** (optional, `[lon, lat]`; since 4 Dec 2026): open water about `berth_km` off the nearest coast of the
+  reconstruction's sea, as near the place as that allows (a narrow strait or bay gives less). The exporter works it out from the sea areas
+  (`pipeline/seamask.py`); no workbook column. The player draws the fleet at the berth with a thin line and a dot to its place (`at` is unchanged,
+  and the unit panel gives it), and a route (`via`) that starts or ends at such a step starts or ends at the berth. No berth is given to a step
+  reached by a march on land (`route_kind` `land`: the fleet's men acting ashore) or to a place more than 15 km from the sea: the check names
+  both (a ground track is wanted). Set out on a ring (SR-39), a fleet takes a place on the ring over the water. Route kinds **`strait`** (a sea
+  route through a narrow strait: the check keeps SR-46's 1.5 km allowance all along), **`river`** and **`lake`** (the route follows the
+  water's own line; not tested against the sea), each drawn as a voyage. **Two ship marks, each with one meaning** (Morgan, 4 Dec 2026: "you
+  can have more than one ship icon, but tell me what each one is for"): where `symbols.ship` is `galley`, a naval unit on an orientation is
+  always the galley, under way or not (before, it became the small sailing ship while afloat); a land force at sea, or waiting aboard at a place
+  it will leave by sea, keeps its own frame with the small sailing ship under it, and is its frame alone once landed (SR-08). The orientation's
+  key names both: "A fleet (galleys)", "Aboard ship, at sea". A force is aboard when its own track has a leg by sea (Routes `kind` sea or strait):
+  no new column. Elsewhere (South Carolina's Clinton) a force at sea is still drawn as the ship, as before.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not

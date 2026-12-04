@@ -163,7 +163,8 @@ def sea_land_rules(b, fail, warn, tol=1500):
         st = [s for s in tr['steps'] if s.get('at')]
         for a, c in zip(st, st[1:]):
             kind = c.get('route_kind') or ('voyage' if c.get('via_basis') == 'voyage' else 'sea' if both and tr['unit'] in naval else 'land')   # a fleet's move with no route on record is by sea (30 Nov 2026: squadrons in a sea battle), where the playback asks for the check   # voyage: a fleet drawn before 30 Nov 2026, warned only
-            if kind == 'crossing' or (kind == 'land' and not both): continue
+            if kind == 'crossing' or kind in ('river', 'lake') or (kind == 'land' and not both): continue   # river, lake: on the water's own line (SR-53)
+            if kind == 'strait': kind = 'sea'   # a strait is sea, with the traced coast's allowance (SR-53)
             pts = [centre(a['at'])] + (c.get('via') or []) + [centre(c['at'])]
             # a port or a shore named by the sources is often a town's point a little inland (1 Dec 2026, Punic Wars Session 7): near each end of a
             # leg of kind sea or land, within 3 km or the end's own precision (up to 10 km), the line is not tested (the Session 5 rule the rows were made to)
@@ -174,6 +175,54 @@ def sea_land_rules(b, fail, warn, tol=1500):
                 wrong = (not at_sea(q)) if kind in ('sea', 'voyage') else at_sea(q)
                 if wrong and to_coast(q) > tol:
                     (warn if kind == 'voyage' else fail).append('Sea and land: %s from %s to %s %s near %.3f, %.3f' % (tr['id'], a['id'], c['id'], 'crosses land' if kind in ('sea', 'voyage') else 'crosses open sea', q[1], q[0])); break
+
+
+def naval_rules(b, fail, warn, force=False):
+    """SR-53 (4 Dec 2026, R-1 of Morgan's map review; Punic Wars only, playback.naval.offshore): a naval unit is never drawn on land. Its drawn
+    point at every step (the berth where the exporter set one, else the row's place) must be at sea, with no allowance for the traced coast;
+    along every move it is sampled at every 1 per cent of the line the player draws (the route's waypoints, else a straight line), and a sample
+    on land fails unless it lies within 3 km of either end of the move and within 1.5 km of the coast (SR-46's allowance, kept for the ends).
+    A move on a route of kind river or lake is not tested (it follows the water's own line); one of kind strait keeps the 1.5 km allowance all
+    along (no traced coast is finer than a strait is wide). Returns the failing items, so a session can count them."""
+    P = b.get('playback') or {}
+    if not (force or (P.get('naval') or {}).get('offshore')): return []
+    import seamask
+    polys = [p for rc in b.get('reconstructions', []) for p in seamask.sea_polys(rc.get('features', []))]
+    if not polys: return []
+    sea = seamask.Sea(polys, b['view']['origin'][1]); bad = []
+    centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
+    drawn = lambda s: s.get('berth') or centre(s['at'])
+    naval = {u['id'] for u in b.get('units', []) if u.get('branch') == 'naval'}
+    for tr in b.get('tracks', []):
+        if tr['unit'] not in naval: continue
+        st = [s for s in tr['steps'] if s.get('at')]
+        strict = (P.get('naval') or {}).get('strict') or force
+        out = fail if strict else warn       # a playback not yet swept (R-12) is warned, not failed
+        for s in st:
+            if s.get('route_kind') == 'land' and not s.get('berth'):   # the fleet's men marching on land: a modelling gap, not a fleet afloat on land
+                warn.append('Naval on land (SR-53): %s reaches %s by land: a fleet\'s track that marches inland wants a ground track of its own' % (tr['id'], s['id'])); continue
+            if not sea.at_sea(drawn(s)):
+                m = 'Naval on land (SR-53): %s at %s is drawn on land near %.3f, %.3f (%.1f km from the coast)' % (tr['id'], s['id'], drawn(s)[1], drawn(s)[0], sea.to_coast(drawn(s)) / 1000)
+                out.append(m); bad.append(('step', tr['id'], s['id']))
+        for a, c in zip(st, st[1:]):
+            kind = c.get('route_kind') or ''
+            if kind in ('river', 'lake', 'land'): continue   # up a river or on a lake the route follows the water's line; a march on land is warned above
+            V = c['via'] if c.get('via') and len(c['via']) > 1 else [drawn(a), drawn(c)]
+            segs = list(zip(V, V[1:])); L = sum(sea.metres(p, q) for p, q in segs)
+            if L < 1: continue
+            ends = [V[0], V[-1]]
+            for i in range(101):
+                d = L * i / 100; q = V[-1]
+                for p0, p1 in segs:
+                    s_ = sea.metres(p0, p1)
+                    if d <= s_: f = d / s_ if s_ else 0; q = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f]; break
+                    d -= s_
+                if sea.at_sea(q): continue
+                tol = kind == 'strait' or any(sea.metres(q, e) <= 3000 for e in ends)
+                if tol and sea.to_coast(q, within=2000) <= 1500: continue
+                out.append('Naval on land (SR-53): %s moving from %s to %s crosses land near %.3f, %.3f (%d%% along)' % (tr['id'], a['id'], c['id'], q[1], q[0], i))
+                bad.append(('route', tr['id'], a['id'] + '>' + c['id'])); break
+    return bad
 
 
 def _rules(b, W):
@@ -230,6 +279,7 @@ def _rules(b, W):
     span = bf.stamp   # BCE-safe (30 Nov 2026)
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
     sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
+    naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
     for pid, pl in sorted(((b.get('names') or {}).get('places') or {}).items()):   # 30 Nov 2026: the place-names mode needs a name for each of its three settings
         if not pl.get('modern'): fail.append('Names: %s has no modern name (Gazetteer, modern_name): the Modern and Both settings would have nothing to show' % pid)
         if not [f for f in pl.get('forms', []) if (f[2] or 'main') in ('main', 'earlier', 'later')]: fail.append('Names: %s has no ancient form (Name forms, kind main, earlier or later): the Ancient setting would fall back to the label' % pid)

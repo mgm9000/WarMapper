@@ -384,7 +384,8 @@ function oEdges(L,z){var h='',m=34,cx=z.w/2,cy=z.h/2,kept=[];L.forEach(function(
     var nm=tr.label+(org?' · from '+org:''),an=Math.atan2(dy,dx),ax=x+Math.cos(an)*16,ay=y+Math.sin(an)*16,right=x<cx;
     var tw=nm.length*6.6,tx=right?x+12:x-12-tw,ty=y<40?y+22:y+4;tx=Math.max(4,Math.min(z.w-4-tw,tx));   // the name kept on the screen
     h+='<g class="oedge" opacity=".95"><line x1="'+f1(x)+'" y1="'+f1(y)+'" x2="'+f1(ax)+'" y2="'+f1(ay)+'" stroke="'+lk.col+'" stroke-width="2"/><path d="M0 0L-7 -4L-7 4Z" fill="'+lk.col+'" transform="translate('+f1(ax)+' '+f1(ay)+') rotate('+f1(an*180/Math.PI)+')"/>'+
-      '<rect x="'+f1(x-8)+'" y="'+f1(y-5.5)+'" width="16" height="11" fill="'+lk.fill+'" stroke="'+lk.col+'" stroke-width="1.5"/>'+
+      ((GALLEY&&tr.branch==='nav')?'<path transform="translate('+f1(x)+' '+f1(y)+')" d="'+galleyPath(7,6)+'" fill="'+lk.col+'" stroke="var(--u-halo)" stroke-width="1"/>':   // SR-53: a fleet at the edge is the galley too
+      '<rect x="'+f1(x-8)+'" y="'+f1(y-5.5)+'" width="16" height="11" fill="'+lk.fill+'" stroke="'+lk.col+'" stroke-width="1.5"/>')+
       '<text class="ulab" text-anchor="start" x="'+f1(tx)+'" y="'+f1(ty)+'">'+esc(nm)+'</text></g>';
     mv.hits.push({id:tr.id,r:[x-10,y-8,x+10,y+8]})});return h}
 function oTown(){return '<circle r="4.4" fill="var(--u-halo)"/><circle r="3" fill="var(--surface)" stroke="var(--u-ink)" stroke-width="1.5"/>'}
@@ -511,6 +512,9 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
   if(cont) rows+=sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6))+'<span>Contested place</span>';
   if(storm) rows+=sv(oStorm(6.5),'-10 -8 20 22')+'<span>Ships lost in a storm</span>';
   if(agr) rows+=sv(oAground(6.5),'-10 -10 20 20')+'<span>Ships aground, got off</span>';
+  if((P.symbols||{}).ship==='galley'){var nv=false,ab=false;B.tracks.forEach(function(tr){if(tr.branch==='nav')nv=true;else if(tr.k.some(function(k){return k.vb==='voyage'}))ab=true});   // SR-53 (4 Dec 2026): what each ship mark is for (Morgan: "tell me what each one is for")
+    if(nv) rows+=sv('<path d="'+galleyPath(5.5,5)+'" fill="var(--u-ink)" stroke="var(--u-halo)" stroke-width="1"/>','-10 -8 20 16')+'<span>A fleet (galleys)</span>';
+    if(ab) rows+=sv('<g transform="translate(0 3) scale(1.1)">'+oShip('var(--u-ink)')+'</g>','-10 -10 20 18')+'<span>Aboard ship, at sea</span>'}
 
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
 function setOKey(v){okeyOn=v;tick('cKey',v);var k=$('orkey');if(k){k.classList.toggle('shut',!v);var b=$('okb');if(b)b.setAttribute('aria-expanded',v?'true':'false')}}
@@ -865,6 +869,16 @@ function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unpr
 /* An orientation's crowded places (Morgan, 29 Nov 2026: "At Charleston and other cities where there are a number of units in the same area,
    offset the unit symbols and point to the location with a thin line"): units whose symbols would touch one another, or sit on a town or a
    clash, are set out on a ring around the spot, each with a thin line back to where it is. */
+/* SR-53 (4 Dec 2026): where the sea is, from the reconstruction's sea areas, so that a fleet set out on a ring (SR-39) keeps to the water.
+   Asked by screen point; answers are kept on a grid of about 500 m, as the ring asks again every frame. */
+var SEAP=null,SEAC={};
+function seaPolys(){if(SEAP)return SEAP;SEAP=[];var un=function(t){var o=[],x=0,y=0;String(t).split(';').forEach(function(q,i){var v=q.split(','),a=+v[0],c=+v[1];if(i){x+=a;y+=c}else{x=a;y=c}o.push([x/1e5,y/1e5])});return o};
+  (raw.reconstructions||[]).forEach(function(rc){(rc.features||[]).forEach(function(f){if(f.kind!=='sea')return;(f.shape==='areas'?f.at:[f.at]).forEach(function(a){var R=(Array.isArray(a)?a:[a]).map(un);
+    var bb=[1e9,1e9,-1e9,-1e9];R[0].forEach(function(q){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])});SEAP.push({r:R,bb:bb})})})});return SEAP}
+function inRing(p,r){var x=p[0],y=p[1],c=false;for(var i=0,j=r.length-1;i<r.length;j=i++){var a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function atSeaLL(p){var k=Math.round(p[0]*200)+','+Math.round(p[1]*200);if(k in SEAC)return SEAC[k];
+  var v=seaPolys().some(function(P){var b=P.bb;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&inRing(p,P.r[0])&&!P.r.slice(1).some(function(h){return inRing(p,h)})});return (SEAC[k]=v)}
+function wetXY(x,y){if(!seaPolys().length)return true;var q=mv.map.unproject([x,y]);return atSeaLL([q.lng,q.lat])}
 function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.noSym&&!u.ghost&&!u.line});if(!U.length)return;
   if(octlOn)OPL.forEach(function(p){var q=S(p.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
   if(ocOn)OC.forEach(function(c){if(c.t>t+1e-6)return;var q=S(c.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40)obs.push(q)});
@@ -879,8 +893,10 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
     var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
     g.ring=true;g.u.sort(function(a,b){return (SLOT[b.o.tr.id]?1:0)-(SLOT[a.o.tr.id]?1:0)||a.pr-b.pr}).forEach(function(u){var id=u.o.tr.id,pick=null,sl=id?SLOT[id]:null;
-      if(sl){var q=at(sl[0],sl[1],cx,cy);if(free(q[0],q[1]))pick=q}   // a force keeps its place on the ring while it can: places changing hands made the symbols jump
-      for(var R=44;R<=92&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var q2=at(R,k,cx,cy);if(free(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // from above left, round clockwise, then a wider ring
+      var wet=GALLEY&&u.o.tr.branch==='nav',ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water
+      if(sl){var q=at(sl[0],sl[1],cx,cy);if(ok(q[0],q[1]))pick=q}   // a force keeps its place on the ring while it can: places changing hands made the symbols jump
+      for(var R=44;R<=(wet?140:92)&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var q2=at(R,k,cx,cy);if(ok(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // from above left, round clockwise, then a wider ring
+      if(!pick&&wet){pick=[u._x0,u._y0];if(id)delete SLOT[id]}   // no free water on the ring: the fleet stays at its berth
       if(!pick){pick=[cx,cy-44-placed.length*24];if(id)delete SLOT[id]}placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})}
   G.forEach(setOut);
   for(var pass=0;pass<3;pass++){var again=false;   // a force whose symbol would lie on one already set out joins that ring (one marching past a force that stands beside a town)
@@ -942,7 +958,8 @@ function layout(sc){
       else if(rear){var dot=px*(rear[0]-c[0])+py*(rear[1]-c[1]);if((dot<0)===(tr.side===P.rear.side)){px=-px;py=-py}x+=px*21;y+=py*17}
       else{if(px<0){px=-px;py=-py}x+=px*20;y+=py*13}}
     var conf=(P.question_mark==='location'&&o.s.k.cc)||o.s.k.oc,low=(conf==='low'&&o.s.kind!=='moving'),txt=tr.label+((low&&!compact)?' ?':'');
-    L.push({o:o,pts:pts,len:len,c:c,x:x,y:y,low:low,txt:txt,w:txt.length*(compact?6.7:7.1)+6,pr:rank(tr),nudged:!!(nx||ny),line:len>7})});
+    var pk=o.s.k&&o.s.k.port&&o.s.kind!=='moving'?S(cen(o.s.k.port)):null;   // SR-53: a fleet at its berth, with the place it stands for
+    L.push({o:o,pts:pts,len:len,c:c,x:x,y:y,low:low,txt:txt,w:txt.length*(compact?6.7:7.1)+6,pr:rank(tr),nudged:!!(nx||ny),line:len>7,port:pk})});
   if(FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below))){ var F={};
     L.forEach(function(u){var tr=u.o.tr;if(!tr.id||tr.parent||tr.id===sel)return;var me=B.units[tr.unit],f=isFormation(me)?me:formationOf(tr.unit);if(!f||f.side==null)return;(F[f.id]=F[f.id]||{f:f,u:[]}).u.push(u)});
     Object.keys(F).forEach(function(id){var g=F[id],n=g.u.length,x=0,y=0,cx=0,cy=0,mov=0,tr0=g.u[0].o.tr; if(n<(FM.min_units||1)) return;
@@ -1134,6 +1151,7 @@ var TUSKS=(P.symbols||{}).elephants,TUSK_LEFT=TUSKS==='left';   // which way the
 function tusker(col,faint,dsh){return '<g transform="scale('+(TUSK_LEFT?-1.45:1.45)+' 1.45)"><path d="'+TUSKER+'" fill="none" stroke="var(--u-halo)" stroke-width="3.6" stroke-linejoin="round"/><path d="'+TUSKER+'" fill="'+col+'"'+(faint?' fill-opacity=".82"':'')+' stroke="'+col+'" stroke-width=".8" stroke-linejoin="round"'+dsh+'/><path d="M8.6 .6L11.6 2.6" stroke="var(--u-halo)" stroke-width="1" stroke-linecap="round"/></g>'}
 function galleyPath(W,H){var a=W+2,k=H/9;return 'M'+(-a)+' '+f1(-1*k)+'H'+f1(a-5)+'L'+f1(a+3)+' '+f1(2*k)+'L'+f1(a-4)+' '+f1(2.6*k)+'L'+f1(a-6)+' '+f1(5*k)+'H'+f1(-a+4)+'Q'+f1(-a-1)+' '+f1(5*k)+' '+f1(-a-1)+' '+f1(-1*k)+'Q'+f1(-a-2)+' '+f1(-6*k)+' '+f1(-a+3)+' '+f1(-8*k)+'L'+f1(-a+1)+' '+f1(-4*k)+'Z'+
   [-0.55,-0.25,0.05,0.35].map(function(q){var x=q*a;return 'M'+f1(x)+' '+f1(5*k)+'L'+f1(x-3)+' '+f1(9.5*k)+'L'+f1(x-1.6)+' '+f1(9.5*k)+'L'+f1(x+1.4)+' '+f1(5*k)+'Z'}).join('')}
+function portLine(u,x,y,col){var p=u.port;return '<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-halo)" stroke-width="3" opacity=".8"/><line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="2.5" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1"/>'}   // SR-53: a fleet at its berth, the line and dot to the port it stands for
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
   var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
@@ -1150,11 +1168,13 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     h+='<path d="'+d+'" stroke="var(--u-halo)" stroke-width="'+(w+(compact?3:4))+'"'+(compact?'':' stroke-linecap="butt"')+'/><path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'"'+((compact||tr.loose)?'':' stroke-linecap="butt"')+dash+'/>';
     return h+'</g>'; }
   if(u.noSym) return '';
-  if(ORI&&tr.k&&afloat(tr,s)){   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
+  var aboard=false;if(ORI&&tr.k&&GALLEY&&afloat(tr,s)){if(tr.branch!=='nav')aboard=true}   // SR-53 (4 Dec 2026, Morgan: "you can have more than one ship icon, but tell me what each one is for"): a fleet is the galley, sailing or not;
+  // a land force carried by sea keeps its own frame, with the small sailing ship beside it while it is aboard
+  else if(ORI&&tr.k&&afloat(tr,s)){   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
     mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
       '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale(1.7)">'+oShip(col)+'</g>';
     if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
-    if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
+    if(u.port)h+=portLine(u,x,y,col);else if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
     return h+'</g>'}
   var W=compact?12:13,H=compact?8:9;
   if(symbols==='period'){ // period style: no frame. A line is its own mark, as on the maps of the time; a unit at a point is a small block
@@ -1167,8 +1187,9 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     return h+'</g>'}
   var foe=!!seenFrom&&tr.side!==seenFrom,D=W+1;   // seen from one side, the other side's units take the diamond frame of the standard symbols
   h+='<g opacity="'+op+'">'; mv.hits.push({id:tr.id,r:[x-W-4,y-H-11,x+W+4,y+H+4]});
-  if((compact&&u.line)||u.nudged) h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="'+(compact?col:'var(--u-ink)')+'" stroke-width="'+(compact?1.2:1)+'"/>';
-  if(u.nudged&&!(compact&&u.line)) h+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
+  if(u.port) h+=portLine(u,x,y,col);   // SR-53: the thin line and dot run to the fleet's place, not to its berth
+  else{if((compact&&u.line)||u.nudged) h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="'+(compact?col:'var(--u-ink)')+'" stroke-width="'+(compact?1.2:1)+'"/>';
+  if(u.nudged&&!(compact&&u.line)) h+='<circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>'}
   h+='<g transform="translate('+f1(x)+' '+f1(y)+')">';
   if(isSel) h+='<rect x="'+(-W-5)+'" y="'+(foe?-D-4:-H-5)+'" width="'+(2*W+10)+'" height="'+(foe?2*D+8:2*H+10)+'" rx="4" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
   var dsh=((soft||low)?' stroke-dasharray="3 2.5"':''),q=D/2;
@@ -1190,6 +1211,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.branch==='cav') h+='<path d="M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
   else if(tr.branch!=='ele') h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
+  if(aboard) h+='<g transform="translate('+f1(x)+' '+f1(y+H+11)+') scale(1.35)">'+oShip(col)+'</g>';   // aboard ship: the small sailing ship under the frame   // aboard ship: the small sailing ship beside the frame
   if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
   return h+'</g>';
 }
