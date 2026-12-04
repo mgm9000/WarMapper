@@ -2,7 +2,7 @@
  "format": "warmapper-course/2",
  "id": "punic-wars",
  "code": "The Punic Wars",
- "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12) and Lake Trasimene on 3 Dec 2026 (P-6), when the section for 217 to 216 was cut in two round it; its other campaigns are not built yet. Of Chapter 3 the Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it is not built. Edit this file, then run python3 tools/build.py courses.",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12), Lake Trasimene on 3 Dec 2026 (P-6), and its other five campaigns (2c-1, 2c-2, 2e, 2f and 2h) on 3 Dec 2026 (P-7). Chapter 3's Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it, the consuls' war of 149 to 147, was built on 2 Dec 2026 (Session 13). Chapters 1 to 3 are all built and are gate chapters. Edit this file, then run python3 tools/build.py courses.",
  "names_index": {
   "title": "The Punic Wars: places, ancient and modern",
   "link_text": "Places on these maps, by their ancient and modern names (searchable; CSV)"
@@ -144,7 +144,7 @@
      "title": "Into Etruria, spring 217 BCE: the Apennines to Lake Trasimene",
      "dates": "spring to June 217 BCE",
      "amh": "Polybius, Histories, Book 3, chapters 77 to 82; Livy, Book 22, chapters 1 to 3",
-     "playback": null,
+     "playback": "pw2-to-trasimene",
      "parent": null
     },
     {
@@ -162,7 +162,7 @@
      "title": "Italy, 217 to 216 BCE: Fabius, the Falernian plain and the road to Cannae",
      "dates": "June 217 to summer 216 BCE",
      "amh": "Polybius, Histories, Book 3, chapters 86 to 110; Livy, Book 22, chapters 8 to 44",
-     "playback": null,
+     "playback": "pw2-italy-217-216",
      "parent": null
     },
     {
@@ -180,7 +180,7 @@
      "title": "The long war, 216 to 211 BCE",
      "dates": "216 to 211 BCE",
      "amh": "Polybius, Histories, Books 7 to 9; Livy, Books 23 to 26",
-     "playback": null,
+     "playback": "pw2-the-long-war",
      "parent": null
     },
     {
@@ -189,7 +189,7 @@
      "title": "Spain and Italy, 211 to 207 BCE",
      "dates": "211 to 207 BCE",
      "amh": "Polybius, Histories, Book 10; Livy, Books 26 and 27",
-     "playback": null,
+     "playback": "pw2-spain-and-italy",
      "parent": null
     },
     {
@@ -207,7 +207,7 @@
      "title": "Spain and Africa, 206 to 202 BCE",
      "dates": "206 to 202 BCE",
      "amh": "Polybius, Histories, Books 11, 14 and 15; Livy, Books 28 to 30",
-     "playback": null,
+     "playback": "pw2-africa",
      "parent": null
     },
     {
@@ -257,7 +257,7 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Eleven sections, read in order: Hannibal's march, five land battles and the campaigns between them. Hannibal's march and the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) are built; the other five campaigns are not built yet.",
+     "about": "Eleven sections, read in order: Hannibal's march, five land battles and the campaigns between them. All eleven are built: the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) and the six campaigns, each ending with a summary and a Next button.",
      "order": [
       "pw2-hannibal-march",
       "trebia",
@@ -270,7 +270,8 @@
       "metaurus",
       "pw2-africa",
       "zama"
-     ]
+     ],
+     "gate": true
     },
     {
      "id": "punic-3",
@@ -279,7 +280,8 @@
      "order": [
       "pw3-war-declared",
       "carthage-siege"
-     ]
+     ],
+     "gate": true
     }
    ]
   }

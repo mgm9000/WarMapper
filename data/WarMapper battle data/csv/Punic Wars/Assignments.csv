@@ -169,3 +169,56 @@ A491,PW-TS-LT,PW-TS-CAR,,"Not given for this battle. Walbank (p. 418) counts abo
 A492,PW-TS-CELE,PW-TS-CAR,,"Not given. Kromayer reckons about 20,000 Celtic foot in all (as Walbank reports, p. 419).",-0216-06-01,-0216-06-30,S196; S227; S226; S199; S225,
 A493,PW-TS-CELW,PW-TS-CAR,,"Not given. Kromayer reckons about 20,000 Celtic foot in all (as Walbank reports, p. 419).",-0216-06-01,-0216-06-30,S196; S227; S226; S199; S225,
 A494,PW-TS-CAV,PW-TS-CAR,,"Not given for this battle. About 10,000 by Kromayer and Veith (S239 col. 19); Polybius gave over 10,000 at the Trebia (3.72.9).",-0216-06-01,-0216-06-30,S196; S227; S226; S199; S225; S239,
+A495,PW-T2c1-HA,,Hannibal,"50,000+ at the lake (Morgan, 3 Dec 2026; Kromayer about 50,000, Lazenby p. 65 well over 60,000)",-0216-03-01,-0216-06-20,S196; S227; S202; S199; S226,P-7 row (track T2c1-HA).
+A496,PW-T2c1-FL,,"C. Flaminius, consul","about 25,000 (Lazenby p. 61, from Livy 22.7.2-4)",-0216-03-15,-0216-06-20,S196; S227; S199; S226,P-7 row (track T2c1-FL).
+A497,PW-T2c1-SE,,"Cn. Servilius Geminus, consul","a consular army, with no fewer than 4,000 horse (Polybius 3.86.3)",-0216-04-20,-0216-04-20,,P-7 row (track T2c1-SE).
+A498,PW-T2c2-HA,,Hannibal,"40,000 foot and 10,000 horse at Cannae (Polybius 3.114.5)",-0216-06-22,-0215-08-02,S196; S227; S202; S199; S226; S201,P-7 row (track T2c2-HA).
+A499,PW-T2c2-MA,,Maharbal,the spearmen and part of the cavalry (Polybius 3.86.4),-0216-06-23,-0216-06-26,S196; S227; S202; S203; S199; S226,P-7 row (track T2c2-MA).
+A500,PW-T2c2-CE,,C. Centenius,"4,000 horse (Polybius 3.86.3)",-0216-06-16,-0216-06-26,S196; S227; S202; S203; S199; S226,P-7 row (track T2c2-CE).
+A501,PW-T2c2-RO,,"Servilius; from July 217 the dictator Fabius, with Minucius in command in his absence; in the winter of 217/216 the proconsuls Servilius and Atilius Regulus; in 216 the consuls Paullus and Varro","four legions and allies under Fabius, at least 40,000 (Goldsworthy p. 193); eight legions in 216 (Polybius 3.107.9)",-0216-06-16,-0215-08-02,S196; S227; S202; S199; S226; S201,P-7 row (track T2c2-RO).
+A502,PW-T2c2-MI,,"M. Minucius Rufus, Master of Horse",half of the army (Polybius 3.103.7-8),-0216-10-25,-0216-11-05,S196; S227; S202; S199; S226; S201,P-7 row (track T2c2-MI).
+A503,PW-T2c2-GS,,Cn. Cornelius Scipio; from autumn 217 with his brother Publius,35 ships (Polybius 3.95.5),-0216-06-25,-0216-10-20,S196; S227; S202; S226,P-7 row (track T2c2-GS).
+A504,PW-T2c2-HF,,Hamilcar (Polybius 3.95.2; Livy 22.19.3 calls him Himilco),40 decked ships (Polybius 3.95.2),-0216-06-22,-0216-07-10,S196; S227; S202; S226,P-7 row (track T2c2-HF).
+A505,PW-T2c2-HD,,Hasdrubal Barca,no figure in the sources read,-0216-06-22,-0216-09-01,S196; S227; S202; S226,P-7 row (track T2c2-HD).
+A506,PW-T2e-HA,,Hannibal,"40,000 foot and 10,000 horse at Cannae (Polybius 3.114.5)",-0215-08-03,-0210-07-01,S196; S227; S202; S199; S226; S201,P-7 row (track T2e-HA).
+A507,PW-T2e-HN,,Hanno,"17,000 foot, mostly Bruttians and Lucanians, and 1,200 horse in 214 (Livy 24.15.2)",-0214-06-20,-0211-07-10,S227; S226; S201; S202; S199,P-7 row (track T2e-HN).
+A508,PW-T2e-MA,,M. Claudius Marcellus,"the survivors of Cannae in 216; two city legions in 215 and 214 (Lazenby p. 95); in Sicily three or four legions, the Cannae legions among them, and a fleet of 100 ships (Livy 24.27.5; Lazenby pp. 107-108; Goldsworthy p. 264)",-0215-08-28,-0211-10-01,S227; S202; S226; S201; S199; S196,P-7 row (track T2e-MA).
+A509,PW-T2e-GR,,Ti. Sempronius Gracchus,two legions of slave volunteers (Livy 24.14.3),-0214-06-01,-0211-06-01,S227; S202; S199; S226; S201,P-7 row (track T2e-GR).
+A510,PW-T2e-FA,,"Q. Fabius Maximus; in 213 his son, the consul",two legions and allies (Lazenby p. 100),-0214-07-01,-0212-06-01,S227; S202; S199; S226; S201,P-7 row (track T2e-FA).
+A511,PW-T2e-CA,,Q. Fulvius Flaccus and Ap. Claudius Pulcher,"with the praetor Nero, six legions (Livy 25.22.7-8; Lazenby p. 114)",-0211-05-10,-0210-09-01,S227; S202; S226; S201; S196; S199,P-7 row (track T2e-CA).
+A512,PW-T2e-FU,,"Cn. Fulvius Flaccus, praetor","18,000 men (Livy 25.21.10)",-0211-06-15,-0211-08-01,S227; S202; S199; S226; S201,P-7 row (track T2e-FU).
+A513,PW-T2e-RC,,"P. Sulpicius Galba and Cn. Fulvius Centumalus, consuls",the legions then being enrolled at Rome (Polybius 9.6.6),-0210-05-15,-0210-05-22,S196; S226; S201,P-7 row (track T2e-RC).
+A514,PW-T2e-SY,,Hippocrates and Epicydes,no figure in the passages read,-0213-10-05,-0211-10-01,S196; S227; S202; S199; S226; S201,P-7 row (track T2e-SY).
+A515,PW-T2e-HI,,Himilco,"25,000 foot, 3,000 horse, 12 elephants (Livy 24.35.3)",-0212-05-01,-0211-09-15,S227; S202; S199; S226; S196; S201,P-7 row (track T2e-HI).
+A516,PW-T2e-BO,,Bomilcar,"soldiers, elephants and supplies (Livy 23.41.10)",-0214-07-05,-0214-07-25,S227; S202; S226,P-7 row (track T2e-BO).
+A517,PW-T2e-SC,,P. and Cn. Cornelius Scipio; in 211 Gnaeus with a third of it,no figure in the passages read,-0215-09-01,-0210-06-20,S227; S202; S199; S226; S201,P-7 row (track T2e-SC).
+A518,PW-T2e-PS,,P. Cornelius Scipio,two thirds of the army (Livy 25.32.7),-0210-05-01,-0210-05-25,S227; S202; S203; S199; S226,P-7 row (track T2e-PS).
+A519,PW-T2e-HB,,Hasdrubal Barca,no figure in the passages read,-0215-10-01,-0210-06-20,S227; S202; S199; S226; S201,P-7 row (track T2e-HB).
+A520,PW-T2e-MG,,Mago and Hasdrubal son of Gisgo,with Masinissa's Numidian horse (Livy 25.34.1-6),-0210-05-01,-0210-06-20,S227; S202; S203; S199; S226; S201,P-7 row (track T2e-MG).
+A521,PW-T2e-SL,,"Ti. Sempronius Longus, the consul of 218 (Lazenby p. 96: presumably now a legate)",no figure in the passages read,-0214-06-20,-0214-06-20,S227; S226; S201,P-7 row (track T2e-SL).
+A522,PW-T2e-CN,,"M. Centenius Paenula, a former centurion (not the Centenius of 217)","8,000 given him by the Senate and nearly doubled by volunteers (Livy 25.19.12-13); 8,000 (Goldsworthy p. 233)",-0211-07-10,-0211-07-10,S227; S226; S199; S201,P-7 row (track T2e-CN).
+A523,PW-T2e-MR,,L. Marcius,the remnants of two armies (Livy 25.37.4),-0210-07-15,-0210-07-15,,P-7 row (track T2e-MR).
+A524,PW-T2f-HA,,Hannibal,no figure in the passages read,-0210-11-01,-0206-06-10,S227; S202; S199; S226; S201; S196,P-7 row (track T2f-HA).
+A525,PW-T2f-MA,,M. Claudius Marcellus,two legions and allies,-0209-04-01,-0207-07-01,S227; S202; S199; S226; S201; S196,P-7 row (track T2f-MA).
+A526,PW-T2f-FC,,"Cn. Fulvius Centumalus, proconsul",two legions and allies (Livy 27.1.8-11),-0209-05-15,-0209-06-01,S227; S202; S199; S226; S201,P-7 row (track T2f-FC).
+A527,PW-T2f-FA,,"Q. Fabius Maximus, consul","a consular army, with the fleet",-0208-05-25,-0208-06-25,S196; S227; S202; S199; S226,P-7 row (track T2f-FA).
+A528,PW-T2f-CR,,"T. Quinctius Crispinus, consul",a consular army,-0207-05-15,-0207-07-01,S196; S227; S202; S199; S226,P-7 row (track T2f-CR).
+A529,PW-T2f-LA,,"M. Valerius Laevinus, consul",no figure in the passages read,-0209-09-01,-0209-10-15,S227; S202; S226,P-7 row (track T2f-LA).
+A530,PW-T2f-HS,,"Hanno, with Mottones",no figure in the passages read,-0210-11-01,-0209-10-15,S227; S202; S226,P-7 row (track T2f-HS).
+A531,PW-T2f-NS,,C. Claudius Nero,"6,000 Roman and 6,000 Latin foot, 1,100 horse (Livy 26.17.1)",-0210-11-20,-0210-11-20,S227; S202; S226; S199; S201,P-7 row (track T2f-NS).
+A532,PW-T2f-SC,,P. Cornelius Scipio,"25,000 foot and 2,500 horse on the march to New Carthage (Polybius 10.9.6)",-0209-08-01,-0207-10-01,S196; S227; S202; S199; S226; S201,P-7 row (track T2f-SC).
+A533,PW-T2f-LF,,C. Laelius,the fleet (Polybius 10.9.1-4; Livy 26.42.5),-0208-04-01,-0208-04-08,S196; S227; S202; S199; S226,P-7 row (track T2f-LF).
+A534,PW-T2f-HB,,Hasdrubal Barca,"no agreed figure (Lazenby p. 190: between 20,000 and 30,000 at the Metaurus)",-0210-11-01,-0206-06-22,S196; S227; S202; S199; S226; S201,P-7 row (track T2f-HB).
+A535,PW-T2f-LI,,"M. Livius Salinator, consul, with the praetor L. Porcius Licinus",no agreed figure,-0206-06-10,-0206-06-22,S196; S227; S199; S226,P-7 row (track T2f-LI).
+A536,PW-T2f-NE,,"C. Claudius Nero, consul","40,000 foot and 2,500 horse (Livy 27.40.14)",-0206-05-01,-0206-06-10,S227; S202; S226; S201,P-7 row (track T2f-NE).
+A537,PW-T2f-NP,,"C. Claudius Nero, consul","6,000 foot and 1,000 horse (Livy 27.43.11)",-0206-06-13,-0206-06-22,S227; S202; S199; S226; S196,P-7 row (track T2f-NP).
+A538,PW-T2h-SC,,P. Cornelius Scipio,"figures differ: Livy 29.25.1-4 gives three counts for the army that sailed, from 10,000 foot and 2,200 horse to 35,000 in all",-0205-03-01,-0201-10-12,S196; S227; S202; S199; S226; S201,P-7 row (track T2h-SC).
+A539,PW-T2h-HG,,Hasdrubal son of Gisgo; in Spain with Mago,"70,000 foot, 4,000 horse, 32 elephants at Ilipa in Polybius (11.20.2); 30,000 foot and 3,000 horse before Utica (Livy 29.35.10)",-0205-04-05,-0202-05-05,S196; S227; S202; S199; S226; S201,P-7 row (track T2h-HG).
+A540,PW-T2h-SY,,"Syphax, king of the Masaesyli","50,000 foot and 10,000 horse (Livy 29.35.11), figures that are doubted",-0203-09-25,-0202-06-22,S196; S227; S202; S199; S226,P-7 row (track T2h-SY).
+A541,PW-T2h-LM,,"C. Laelius, with Masinissa",the Numidians and part of the Roman horse and foot (Polybius 14.9.2),-0202-05-08,-0202-06-28,S227; S202; S199; S226,P-7 row (track T2h-LM).
+A542,PW-T2h-MS,,"Masinissa, king of the Massylii","6,000 foot and 4,000 horse (Livy 30.29.4; Polybius 15.5.12 in Paton's text; Lazenby p. 219 reads Polybius as 6,000 horse)",-0201-09-01,-0201-10-12,S196; S227; S202; S199; S226,P-7 row (track T2h-MS).
+A543,PW-T2h-HN,,Hanno son of Hamilcar,"about 4,000 horse (Livy 29.34.6)",-0203-07-25,-0203-08-01,S227; S202; S199; S226,P-7 row (track T2h-HN).
+A544,PW-T2h-CF,,not named,no figure in the passages read,-0202-05-30,-0202-06-01,S196; S227; S202; S199; S226,P-7 row (track T2h-CF).
+A545,PW-T2h-MG,,Mago,"30 warships, 12,000 foot and about 2,000 horse at Genua (Livy 28.46.7)",-0205-05-20,-0202-06-15,S227; S202; S199; S226; S201,P-7 row (track T2h-MG).
+A546,PW-T2h-RG,,"P. Quinctilius Varus, praetor, and M. Cornelius Cethegus, proconsul",four legions (Livy 30.18.1-2),-0202-06-15,-0202-06-15,S227; S202; S226; S201,P-7 row (track T2h-RG).
+A547,PW-T2h-HA,,Hannibal,"about 12,000 brought from Italy (Lazenby p. 215); 36,000 foot at Zama in the battle playback",-0205-03-01,-0201-10-12,S227; S202; S199; S226; S201; S196,P-7 row (track T2h-HA).
