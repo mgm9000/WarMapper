@@ -427,6 +427,27 @@ def orientation(pb, W):
     return clashes, places
 
 
+END_STATES = ('stays', 'retreats', 'destroyed', 'merges', 'leaves', 'broken')
+ORIGINS = ('start', 'continues', 'edge', 'arrives', 'raised')
+def track_end(tr):
+    """How a force leaves the record (R-2, 4 Dec 2026; the Punic Wars, SR-55): Tracks columns end_state, end_event, end_into, end_edge, end_text,
+    end_sources, end_approved. Absent where the sheet has no end_state (every other war)."""
+    st = str(text(tr.get('end_state')) or '').lower()
+    if not st: return None
+    assert st in END_STATES, 'Tracks %s: end_state %r is not one of %s' % (tr['track_id'], st, ', '.join(END_STATES))
+    return {'state': st, 'event': text(tr.get('end_event')), 'into': text(tr.get('end_into')), 'edge': True if yes(tr.get('end_edge')) else None,
+            'text': text(tr.get('end_text')), 'sources': bf.ids(tr.get('end_sources')), 'approved': text(tr.get('end_approved'))}
+def track_origin(tr):
+    """Where a force that comes on after the opening came from (R-2): Tracks columns origin, origin_track, origin_at (lat, lon: for `edge`),
+    origin_text, origin_sources."""
+    k = str(text(tr.get('origin')) or '').lower()
+    if not k: return None
+    assert k in ORIGINS, 'Tracks %s: origin %r is not one of %s' % (tr['track_id'], k, ', '.join(ORIGINS))
+    at = None
+    if not blank(tr.get('origin_at')):
+        la, lo = [float(v) for v in str(tr['origin_at']).split(',')]; at = bf.ll(la, lo)
+    return {'kind': k, 'track': text(tr.get('origin_track')), 'at': at, 'text': text(tr.get('origin_text')), 'sources': bf.ids(tr.get('origin_sources'))}
+
 def export(pb, W):
     """One battle file, from the workbook's rows for the playback `pb` (a row of the Playbacks sheet)."""
     name, camp = pb['playback_id'], pb['campaign_id']
@@ -543,6 +564,7 @@ def export(pb, W):
                 if text(r.get('kind')) in ('voyage', 'sea', 'strait', 'river', 'lake'): b['via_basis'] = 'voyage'      # by sea: the force is drawn as a ship on it (29 Nov 2026); sea: a lane near the coast, checked against the land (30 Nov 2026)
                 if text(r.get('kind')) in ('sea', 'land', 'strait', 'river', 'lake') or yes(r.get('crossing')): b['route_kind'] = 'crossing' if yes(r.get('crossing')) else text(r['kind'])   # for the sea-and-land check; strait, river, lake: SR-53 (4 Dec 2026)
                 if text(r.get('kind')) == 'escape': b['leaving'] = True   # Follow lets a unit getting away go off the screen
+                if yes(r.get('retreat')): b['retreat'] = True   # a retreat (R-2, 4 Dec 2026, Punic Wars): drawn dashed with an arrowhead, a box opens it
             elif ((a.get('virtual') and not b.get('shared')) or (a.get('shared') and not b.get('shared'))) and not blank(tr.get('start_route')) and b['at']:   # from the stand-in start, or from the last row it shares   # one route, or several in order ("RT01; RT02"); the points cap the last
                 names = bf.ids(tr['start_route']); via = []
                 for i, n in enumerate(names):
@@ -555,7 +577,8 @@ def export(pb, W):
         placed[tr['unit_id']] = steps
         tracks.append({'id': tr['track_id'], 'unit': tr['unit_id'], 'label': text(tr.get('label')), 'echelon': text(tr.get('echelon')), 'parent': text(tr.get('part_of_track')),
                        'hide_after': True if yes(tr.get('hide_after_last_row')) else None, 'hold_until': when(tr.get('hold_until')), 'loose': True if yes(tr.get('loose')) else None,
-                       'off_map': text(tr.get('off_map')), 'nudge': [float(v) for v in str(tr['nudge']).split(',')] if not blank(tr.get('nudge')) else None, 'steps': steps})
+                       'off_map': text(tr.get('off_map')), 'nudge': [float(v) for v in str(tr['nudge']).split(',')] if not blank(tr.get('nudge')) else None,
+                       'end': track_end(tr), 'origin': track_origin(tr), 'steps': steps})
     used = {s['id'] for t in tracks for s in t['steps']}
 
     sides = [{'id': s['side_id'], 'code': s['code'], 'name': s['name'], 'short': s['short'], 'colour': s['frame']} for s in W['Sides'] if s['war_id'] == war]

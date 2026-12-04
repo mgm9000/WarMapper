@@ -113,6 +113,9 @@ def clean(o):
 
 
 # ---------- the check ----------
+END_STATES = ('stays', 'retreats', 'destroyed', 'merges', 'leaves', 'broken')   # R-2 (4 Dec 2026): a track's end.state
+ORIGINS = ('start', 'continues', 'edge', 'arrives', 'raised')                    # and its origin.kind
+
 def validate(b, folder=None):
     """Return a list of problems (empty when the battle file is sound). `folder` is where its map pictures should be."""
     bad = []
@@ -236,6 +239,18 @@ def validate(b, folder=None):
                 if sid not in sources: bad.append(x + ': source %r is not in sources' % sid)
     for tr in b['tracks']:
         if tr.get('parent') and tr['parent'] not in tracks: bad.append('track %s: parent track %r not found' % (tr['id'], tr['parent']))
+        en, og = tr.get('end'), tr.get('origin')   # R-2 (4 Dec 2026, the Punic Wars): how a force leaves the record and where it came from
+        if en is not None:
+            if en.get('state') not in END_STATES: bad.append('track %s: end.state must be one of %s' % (tr['id'], ', '.join(END_STATES)))
+            if en.get('into') and en['into'] not in tracks: bad.append('track %s: end.into track %r not found' % (tr['id'], en['into']))
+            for sid in en.get('sources', []):
+                if sid not in sources: bad.append('track %s: end source %r is not in sources' % (tr['id'], sid))
+        if og is not None:
+            if og.get('kind') not in ORIGINS: bad.append('track %s: origin.kind must be one of %s' % (tr['id'], ', '.join(ORIGINS)))
+            if og.get('track') and og['track'] not in tracks: bad.append('track %s: origin.track %r not found' % (tr['id'], og['track']))
+            if og.get('at'): point_ok(og['at'], 'track %s origin.at' % tr['id'])
+            for sid in og.get('sources', []):
+                if sid not in sources: bad.append('track %s: origin source %r is not in sources' % (tr['id'], sid))
 
     P = b.get('playback', {})
     for bs in P.get('bases', []):
