@@ -2,7 +2,7 @@ playback_id,track_id,unit_id,rows,label,echelon,part_of_track,hide_after_last_ro
 mylae,PW-MY-ROM,PW-MY-ROM,PW-MY01; PW-MY02,,,,,,,,,,,,,,,stays,,,,,,,,,,,
 mylae,PW-MY-VAN,PW-MY-VAN,PW-MY10; PW-MY11,,,,yes,,yes,,,,,,,,,broken,,,,,,,,,,,
 mylae,PW-MY-FLAG,PW-MY-FLAG,PW-MY15; PW-MY16,,,,yes,,,,,,,,,,,broken,,,,,,,,,,,
-mylae,PW-MY-MAIN,PW-MY-MAIN,PW-MY20; PW-MY21; PW-MY22; PW-MY23,,,,,,yes,,,,,,,,,stays,,,,,,,,,,,
+mylae,PW-MY-MAIN,PW-MY-MAIN,PW-MY20; PW-MY21; PW-MY22; PW-MY23,,,,,,yes,,,,,,,,,retreats,,,,"The rest of the Carthaginian fleet turns and flees, fifty ships lost in all, the first thirty probably among them (Polybius 1.23.10; Lazenby pp. 71-72). No source says which way: drawn making off to seaward.",S196; S214,,,,,,
 ecnomus,PW-EC-MANL,PW-EC-MANL,PW-EC01; PW-EC02; PW-EC03; PW-EC04,,,,,,,,,,,,,,,stays,,,,,,,,,,,
 ecnomus,PW-EC-REG,PW-EC-REG,PW-EC05; PW-EC06; PW-EC07; PW-EC08; PW-EC09,,,,,,,,,,,,,,,stays,,,,,,,,,,,
 ecnomus,PW-EC-SQ1,PW-EC-SQ1,PW-EC10; PW-EC11; PW-EC12; PW-EC13,,,,,,,,,,,,,,,stays,,,,,,,,,,,

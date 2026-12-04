@@ -80,6 +80,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-54 The camera plan, by scale in km (Punic Wars); quiet stretches speed up smoothly (every war) | N | N | N | N | N | N | N | preset `all` (`pace.quiet`), preset `punic-wars` (`camera.allowed`); exporter (`resolve_camera`); player; check (`camera_rules`, `camera_check.py`) |
 | SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
 | SR-56 Routes follow the ground; a straight line needs its reason (Punic Wars) | N | N | N | N | N | N | N | workbook (Routes `route_method`, `route_basis`); `pipeline/route_infer.py`; check (section 6, `route_ground_rules`) |
+| SR-57 Lines keep their order: a line unfolds, never folds or flips, between two rows (every war) | A | A | A | A | A | A | A | preset `all` (`rules.unfold`); player (`blendG`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -666,6 +667,16 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   precision: "spring 147 BCE", "147 BCE" (where no source read gives a season), "summer 147 BCE", "winter 147/146 BCE", "spring 146 BCE".
   The other phase-clock battles have one date and are unchanged.
 
+- **4 Dec 2026, R-6 (Morgan's map review of Mylae, M4; Ecnomus E2): moves play in their own phase.** Before, the player moved a unit into a
+  phase's row in the last `rules.blend` minutes (25) of the phase before, so each phase's movement played under the title of the one before
+  and the last phase had nothing left to show (Mylae phase 4, "The Carthaginians break off"; Ecnomus phase 5). Now, with `rules.phase_moves`
+  "start" (preset `punic-wars`; Morgan: all nine phase-clock battles), the move into a phase's row plays in the first `rules.blend` minutes of
+  that phase, after its box; a route on record is drawn out as the force goes (a retreat dashed with its arrowhead, SR-55), and a line moving
+  to a line keeps its shape (SR-57) with its route drawn beside it. The quiet-time speed-up (SR-54) marks the same minutes busy. In a battle a
+  retreat draws no arrow ahead (SR-06) besides its own line. A **key to the lines** stands on every phase-clock battle (TR-07): solid, a line in
+  its place this phase; dashed, on the move or after its last record; dotted, strung out in no order (a `loose` track); the arrow ahead; a
+  retreat; a fleet. **Built in:** player (`PSTART`, `phaseIn`, `bKeyHtml`). Pages without a phase clock are unchanged.
+
 ## SR-46 Fleets on sea lanes; armies on land
 
 - **Decided:** 30 Nov 2026 (the design approved; SR-08 carried to whole sea battles). **Scope:** every playback with a reconstruction that
@@ -903,6 +914,23 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   courses (Routes with a `battle_id`) are hand-drawn and left alone. **Built in:** workbook (`pipeline/punic_r4_routes_2026_12_04.py`).
 - **Status:** Chapter 1 done (104 routes: 27 road, 11 relief, 30 coast, 15 open-sea, 5 straight, 16 kept). Chapters 2 and 3 (274 straight
   routes warned): R-12 or a later session.
+
+## SR-57 Lines keep their order: a line unfolds, never folds or flips, between two rows
+
+- **Decided:** 4 Dec 2026 (Morgan's map review of Chapter 1: M2, Mylae, "show the straight line, then the smooth extension of the Carthaginian
+  line on the Roman flanks, as already drawn at its end"; E4, Ecnomus; TR-12; R-6 of `claude/punic-wars-map-review-prompts.md`). Shown three
+  ways on Mylae's own rows (padded as before; resampled; unfolded); Morgan chose **"C: unfold"**, for **every war**.
+- **Why:** between two rows a line changed shape point by point, the shorter padded with copies of its last point. A line of 2 points becoming
+  one of 5 folded (Mylae phase 2 to 3: through the Roman line); a line whose next row runs the other way flipped through itself (Ecnomus has four:
+  EC13, EC23, EC52, EC81; Metaurus ME35; the Trebia TR56; Trenton T42). Counted on 4 Dec 2026: 15 such changes in the Punic battles, one
+  elsewhere (Trenton).
+- **Rule:** two lines with the same points in the same order blend point by point, as before. Otherwise both are spaced evenly along their length
+  with their ends matched, and the line **unfolds**: its middle settles onto the next line's middle while its wings run out along the line drawn
+  for the next row; a line that grows shorter draws its wings in the same way. Positions are unchanged: this is how the page moves between them.
+  Two friendly lines do not cross unless a source says they did (to check by eye at R-8 for Ecnomus).
+- **Built in:** player (`blendG`: the battle clock's shift between rows and its moves with no route); preset `all`, `rules.unfold`. The orientations
+  already resampled their lines (`morph`) and are unchanged.
+- **Status:** built; Mylae checked by eye. The other battles change only where their lines did not pair up (the list above).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

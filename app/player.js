@@ -522,8 +522,40 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
     if(ab) rows+=sv('<g transform="translate(0 3) scale(1.1)">'+oShip('var(--u-ink)')+'</g>','-10 -10 20 18')+'<span>Aboard ship, at sea</span>'}
 
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
+/* The key to the lines on a battle on the phase clock (R-6, 4 Dec 2026; Morgan, Mylae M3: "Explain the solid and dashed lines on the page and in
+   the key"; TR-07, every mark on the map is in the key or a box, the Punic Wars). How unitSvg draws a body's line: solid where it stands in
+   its place for the phase, dashed while it moves or after its last record, dotted where it is strung out in no order (a loose track); a
+   retreat (R-2) is dashed with an arrowhead; the arrow ahead (SR-06) is dashed until the body sets off. Only the rows a page uses. */
+var BKEY=!ORI&&!!PHS;
+function bKeyHtml(){var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},rows='',ln=function(da,cap){return '<path d="M-9 0H9" stroke="var(--u-ink)" stroke-width="3"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'};
+  var lines=B.tracks.some(function(tr){return tr.k.some(function(k){return k.g&&k.g.length>1})}),loose=B.tracks.some(function(tr){return tr.loose}),ret=B.tracks.some(function(tr){return tr.k.some(function(k){return k.ret})});
+  if(lines){rows+=sv(ln(''))+'<span>A line in its place this phase</span>';rows+=sv(ln('4 3'))+'<span>On the move, or after its last record</span>'}
+  if(loose) rows+=sv(ln('0.5 4.5',1))+'<span>Strung out, in no order</span>';
+  if(arrowsAny()) rows+=sv('<path d="M-9 0H3" stroke="var(--u-ink)" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M9 0L2 -4.5L2 4.5Z" fill="var(--u-ink)"/>')+'<span>Where it goes next: dashed until it sets off, solid as it moves</span>';
+  if(ret) rows+=sv('<path d="M-9 0H4" stroke="var(--u-ink)" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M9 0L3 -4L3 4Z" fill="var(--u-ink)"/>')+'<span>A retreat</span>';
+  if((P.symbols||{}).ship==='galley'&&B.tracks.some(function(tr){return tr.branch==='nav'})) rows+=sv('<path d="'+galleyPath(5.5,5)+'" fill="var(--u-ink)" stroke="var(--u-halo)" stroke-width="1"/>','-10 -8 20 16')+'<span>A fleet (galleys)</span>';
+  return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
 function setOKey(v){okeyOn=v;tick('cKey',v);var k=$('orkey');if(k){k.classList.toggle('shut',!v);var b=$('okb');if(b)b.setAttribute('aria-expanded',v?'true':'false')}}
 var BLEND=RU.blend||4,NEAR=RU.near||15,LEAD_IN=RU.lead||0.35,LINGER=RU.linger||2,PACE=RU.pace||null;
+/* R-6 (4 Dec 2026, Morgan's review of Mylae, M4; Ecnomus E2): on the phase clock a unit moves into a phase's row in the first `blend` minutes
+   of that phase, after the phase's box, so what moves plays under its own phase's title (rules.phase_moves "start"; the Punic Wars). Before,
+   it moved in the last minutes of the phase before, so the last phase had nothing left to show. */
+var PSTART=!!(PHS&&RU.phase_moves==='start');
+function phaseIn(ks,i){var k=ks[i],pv=i>0?ks[i-1]:null;if(!PSTART||!pv||pv.virtual||k.t0-pv.t1>=0.01)return 0;return Math.min(BLEND,(k.t1-k.t0)/2)}   // minutes over which step i is moved into at its phase's start (0: not so)
+/* Lines keep their order (R-6, 4 Dec 2026; Morgan, M2: "show the straight line, then the smooth extension of the Carthaginian line on the
+   Roman flanks"; SR-57, every war, rules.unfold). Two lines with the same points in the same order blend point by point, as before. Where
+   the number of points differs, or the next line runs the other way, pairing point by point folds the line (the shorter was padded with
+   its last point) or flips it: instead both are spaced evenly along their length, their ends matched, and the line unfolds: its middle
+   settles while its wings run out along the line drawn for the next row (a line that grows shorter draws its wings in the same way). */
+function subArc(g,a,b,n){var o=[];for(var i=0;i<n;i++)o.push(WM.along(g,a+(b-a)*i/(n-1)).p);return o}
+function blendG(a,b,f){
+  if(!RU.unfold||!a||!b||a.length<2||b.length<2) return lerpG(a,b,f);
+  var n1=a.length-1,m1=b.length-1,same=Math.hypot(a[0][0]-b[0][0],a[0][1]-b[0][1])+Math.hypot(a[n1][0]-b[m1][0],a[n1][1]-b[m1][1]),
+      flip=Math.hypot(a[0][0]-b[m1][0],a[0][1]-b[m1][1])+Math.hypot(a[n1][0]-b[0][0],a[n1][1]-b[0][1]);
+  if(a.length===b.length&&same<=flip) return lerpG(a,b,f);
+  var La=plen(a),Lb=plen(b); if(La>Lb) return blendG(b,a,1-f);   // drawing in: the same unfolding, run backwards
+  var N=25,A=resample(a,N),Bm=flip<same?b.slice().reverse():b,r=Lb>0?Math.min(1,La/Lb):1,s=r+(1-r)*f;
+  return lerpG(A,subArc(Bm,0.5-s/2,0.5+s/2,N),f)}
 /* march pace in metres a minute (rules.pace: one number, or one per branch). A unit moving to a step marked "march", with nothing on record
    between, leaves when the earlier record ends and moves at that pace, rather than drifting across the whole gap; it then waits there. */
 function paceOf(tr){if(!PACE)return 0;if(typeof PACE==='number')return PACE;return PACE[{inf:'infantry',cav:'cavalry',art:'artillery'}[tr.branch]]||PACE.infantry||0}
@@ -630,7 +662,7 @@ function move(a,b,f,key){ // from step a to step b: along the route the record g
     if(ga){var c0=cen(ga);if(Math.hypot(c0[0]-V[0][0],c0[1]-V[0][1])>1)V=[c0].concat(V)}   // the route may begin a little way off: the unit walks to it, it does not jump
     if(f>0.92&&G.length>1){return lerpG([alongP(V,1)],G,(f-0.92)/0.08)}   // at the route's end it opens out into its line (from the end, not back along the route)
     return [alongP(V,Math.min(f/0.92,1))]; }
-  return lerpG(geo(a,key),geo(b,key),f)}
+  return blendG(geo(a,key),geo(b,key),f)}
 /* A battle followed by the clock. A unit stands at a step's place for the step's time; between two steps it moves; where one step
    ends as the next begins it shifts over the last few minutes; after its last step it stays, faded, unless the record says it left. */
 function stateClock(tr,tt,key){
@@ -642,7 +674,11 @@ function stateClock(tr,tt,key){
       if(k.virtual) return nx?{k:k,g:g,kind:'moving',from:k,hid:true}:null;   // a stand-in start: nothing is drawn until the unit sets off
       if(!g){var u=noPlace(k,key);return {k:k,g:u==='unplaced'?prevGeo(ks,i,key):null,kind:u}}
       if(k.along) return {k:k,g:[alongP(g,(tt-k.t0)/Math.max(1,k.t1-k.t0))],kind:'stated'};   // the step's line is the path the unit takes during it
-      if(nx&&gn&&nx.t0-end<0.01&&!nx.via){var M=Math.min(BLEND,(end-k.t0)/2); if(M>0&&tt>end-M) return {k:nx,from:k,g:lerpG(g,gn,(tt-(end-M))/M),kind:'moving'}}
+      if(PSTART){var Mi=phaseIn(ks,i),pv=ks[i-1],gp=pv?geo(pv,key):null;   // R-6: it moves into this row at its phase's start
+        if(Mi>0&&gp&&tt<k.t0+Mi){var fi=ease((tt-k.t0)/Mi),Vk=key==='g'?k.via:(k.vo&&k.vo[key]);
+          return {k:k,from:pv,g:(Vk&&Vk.length>1&&!(gp.length>1&&g.length>1))?move(pv,k,fi,key):blendG(gp,g,fi),kind:'moving'}}   // a line to a line keeps its shape; its route is drawn beside it
+        return {k:k,g:g,kind:placed(k)}}
+      if(nx&&gn&&nx.t0-end<0.01&&!nx.via){var M=Math.min(BLEND,(end-k.t0)/2); if(M>0&&tt>end-M) return {k:nx,from:k,g:blendG(g,gn,(tt-(end-M))/M),kind:'moving'}}
       return {k:k,g:g,kind:placed(k)};
     }
     if(nx&&tt>end&&tt<nx.t0){
@@ -1162,7 +1198,7 @@ function evOp(id){   // a unit's opacity under the event focus, easing towards i
   if(Math.abs(want-c.v)<=k)c.v=want;else{c.v+=want>c.v?k:-k;mv.kick()}return c.v}
 var ARW=P.arrows||{},arwOn=ARW.on!==false,ARW_MIN=(ARW.min_km!=null?ARW.min_km:20)*1000,ARW_ANY=null;
 function arrowsAny(){ // does any unit of this battle make a move long enough for an arrow? If none, the menu does not offer them
-  if(ARW_ANY==null){ARW_ANY=false;B.tracks.forEach(function(tr){var ks=tr.k,i;for(i=1;i<ks.length&&!ARW_ANY;i++){var a=ks[i-1].g,b=ks[i].g;if(a&&b&&plen((ks[i].via&&ks[i].via.length>1)?ks[i].via:[cen(a),cen(b)])>=ARW_MIN)ARW_ANY=true}})}
+  if(ARW_ANY==null){ARW_ANY=false;B.tracks.forEach(function(tr){var ks=tr.k,i;for(i=1;i<ks.length&&!ARW_ANY;i++){var a=ks[i-1].g,b=ks[i].g;if(ks[i].ret&&!ORI)continue;if(a&&b&&plen((ks[i].via&&ks[i].via.length>1)?ks[i].via:[cen(a),cen(b)])>=ARW_MIN)ARW_ANY=true}})}
   return ARW_ANY}
 function setArrows(v){arwOn=v;tick('cArrow',v);remember('arrow',v);mv.kick()}
 function ahead(V,c){ // the route from the point on it nearest c to its end
@@ -1174,6 +1210,7 @@ function arrowsSvg(sc){ if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) re
   sc.forEach(function(o){ if(!o.drawn||o.hidden||o.folded||!o.s.g) return; var tr=o.tr,ks=tr.k,st=o.s,a,b,moving=st.kind==='moving'&&st.from;
     if(moving){a=st.from;b=st.k} else {a=st.k;b=ks[ks.indexOf(a)+1]; if(!b||st.kind==='lost'||t<a.t1-lead) return}
     var ga=geo(a,'g'),gb=geo(b,'g'); if(!ga||!gb) return;
+    if(b.ret&&!ORI) return;   // R-6 (M3): in a battle a retreat draws its own dashed line and arrowhead from where the force is; a second arrow would start from its middle
     var V=(b.via&&b.via.length>1)?b.via:[cen(ga),cen(gb)]; if(plen(V)<minU) return;
     var Vg=moving?ahead(V,cen(st.g)):V;
     if(ARW.reach_minutes){var cap=plen(V)*ARW.reach_minutes/Math.max(1,b.t0-a.t1),lv=plen(Vg); if(lv>cap) Vg=subPath(Vg,cap/lv)}   // the arrow runs a few minutes' march ahead of the unit, not to the end of a long road
@@ -1200,7 +1237,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if(op<=0)continue}}
     else if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
       var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
-      var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+FA;
+      var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+phaseIn(ks,j)+FA;   // R-6: a move made at a phase's start arrives Mi minutes into it
       if(t>gone){op=1-(t-gone)/FO;if(op<=0)continue}}
     /* the unit moves on from the end of this route without a route of its own (a line forming, a charge): the route would be left
        lying on the map apart from it, so it fades as the unit leaves, over a third of fade_over */
@@ -1209,7 +1246,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       if(Math.hypot(ca[0]-cc[0],ca[1]-cc[1])>(key==='g'?30:3)){var lv=ks[m-1].t1;if(t>lv){op=Math.min(op,1-(t-lv)/(FO/3));if(op<=0)op=0}break}}
     if(op<=0)continue;
     if(byDay&&key==='g'){end=legStart(a,b,V);if(t<=end)continue}
-    var f=Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;
+    var Mi=ORI?0:phaseIn(ks,i),f=Mi>0?ease((t-b.t0)/Mi):Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;   // R-6: drawn out as the force moves, at its phase's start
     if(SM){var d0=SM.at[i-1],d1=SM.at[i];f=d1>d0?Math.max(0,Math.min(1,(smoothD(SM,t)-d0)/(d1-d0))):1;if(f<=0)continue}   // the line keeps pace with its force
     var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
     if(b.ret&&pts.length>1){var p1=pts[pts.length-1],p0=pts[pts.length-2],ax=p1[0]-p0[0],ay=p1[1]-p0[1],al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;   // a retreat: an arrowhead at the line's head (R-2)
@@ -2112,11 +2149,13 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   // Battle options
   if(ORI) G+='<div class="grp"><div class="gh">Show</div>'+ck('cClash','Clashes and captures',true)+(OPL.length?ck('cCtl','Who held each place',true):'')+ck('cKey','Key to the symbols',true)+ck('cNarr','The current event, in words, on the map',false)+'<p class="gn">'+oShapeWords()+'Diamond: no side won, or a place contested. The colours say the same.</p></div>';
   else{
-  G+='<div class="grp"><div class="gh">Show</div>'+ck('cUnits','Units',true,'U')+ck('cNames','Unit names',true,'N')+((P.fold&&P.fold.label)?ck('cFold',esc(P.fold.label)+' when zoomed in',true):'')+(FM?ck('cForm',esc(FM.label||'Divisions')+' when zoomed out',fmOn):'')+(TRL?ck('cTrail','Routes taken',trlOn):'')+(arrowsAny()?ck('cArrow','Arrows to where units go next',arwOn):'')
+  G+='<div class="grp"><div class="gh">Show</div>'+ck('cUnits','Units',true,'U')+ck('cNames','Unit names',true,'N')+((P.fold&&P.fold.label)?ck('cFold',esc(P.fold.label)+' when zoomed in',true):'')+(FM?ck('cForm',esc(FM.label||'Divisions')+' when zoomed out',fmOn):'')+(TRL?ck('cTrail','Routes taken',trlOn):'')+(arrowsAny()?ck('cArrow','Arrows to where units go next',arwOn):'')+(BKEY?ck('cKey','Key to the lines',true):'')
     +(DE_OK?ck('cDayEnds','Where units began and ended each day',deOn):'')+ck('cNarr','The current event, in words, on the map',false)+(EVH_OK?ck('cEvh','Highlight the units in the current event',evhOn):'')+(DE_OK?'<p class="gn">Dashed: where a unit began the day. Thin solid: where it ended it.</p>':'')+'</div>';
   G+='<div class="grp"><div class="gh">Unit symbols</div>'+seg('Unit symbols',[sb('fr-none','Neutral',true)].concat(raw.sides.map(function(sd){return sb('fr-'+sd.code,sd.short,false)})))+'<p class="gn">Choose a side to see the battle from its point of view: the other side&rsquo;s units take the diamond frame of the standard military symbols.</p></div>';}
   if(PZ_OK) G+='<div class="grp"><div class="gh">Pause and summary</div>'+seg('Pause and summary',[sb('pz-off','Off',pzMode==='off'),sb('pz-day','Each day',pzMode==='day'),sb('pz-week','Each week',pzMode==='week')])+'<p class="gn">While it plays, the battle stops at the end of each day or week and shows a summary. Press Continue to go on.</p></div>';
   $('pBattle').innerHTML=G;
+  if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey';kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
+    var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
   if(ORI){var ob=document.createElement('div');ob.id='obub';ob.className='obub';ob.setAttribute('aria-hidden','true');wrap.insertBefore(ob,$('ov').nextSibling);   // the year reveal's bubbles
     var bl=wrap.querySelector('.bl'),k=document.createElement('div');k.className='orkey';k.id='orkey';k.innerHTML=oKeyHtml();bl.insertBefore(k,bl.firstChild);wrap.classList.add('ori');
     var narrow=window.matchMedia&&matchMedia('(max-width:860px)').matches,ks=null;try{ks=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=ks!=null?ks==='1':!narrow}
@@ -2192,7 +2231,9 @@ function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Ma
   else{B.tracks.forEach(function(tr){var ks=tr.k;for(var i=0;i<ks.length;i++){var k=ks[i],nx=ks[i+1];
       if(i===0)mark(k.t0,1,1);
       if(k.along||k.virtual)add(k.t0-r(k.t0),nx?nx.t0:k.t1);
-      if(nx){var g=k.g,gn=nx.g,far=!g||!gn||nx.via||Math.hypot(cen(g)[0]-cen(gn)[0],cen(g)[1]-cen(gn)[1])>=NEAR;if(far)add(k.t1-(byDay?0:BLEND)-r(k.t1),nx.t0+r(nx.t0))}   // a move between two steps (or its last minutes' shift)
+      if(nx){var g=k.g,gn=nx.g,far=!g||!gn||nx.via||Math.hypot(cen(g)[0]-cen(gn)[0],cen(g)[1]-cen(gn)[1])>=NEAR,Mi=phaseIn(ks,i+1);
+        if(far&&Mi>0)add(nx.t0-r(nx.t0),nx.t0+Mi+r(nx.t0+Mi));   // R-6: the move is made at the next phase's start
+        else if(far)add(k.t1-(byDay?0:BLEND)-r(k.t1),nx.t0+r(nx.t0))}   // a move between two steps (or its last minutes' shift)
       else{mark(k.t1,1,1);if(tr.hideAfter)add(k.t1,k.t1+LINGER)}}});
     if(PHS)PHS.forEach(function(p){mark(p.t0,1,1)});SKIP.forEach(function(x){add(x.a,x.b)});if(FHOLD!=null)mark(FHOLD,1,1);
     if(PZ_OK)[].concat(stopsFor('day')||[]).forEach(function(v){mark(v,1.5,1)})}
@@ -2276,7 +2317,7 @@ bases.forEach(function(b){var e=$('b-'+b.id);if(e)e.addEventListener('click',fun
 function onCheck(id,fn){var e=$(id);if(e)e.addEventListener('change',function(){fn(e.checked)})}
 onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
 onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);remember('key',v)});
-if(ORI){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
+if(ORI||BKEY){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
 if(NMS)['ancient','modern','both'].forEach(function(k){on('pn-'+k,function(){nmMode=k;['ancient','modern','both'].forEach(function(j){press('pn-'+j,j===k)});try{localStorage.setItem('wm.'+B.id+'.pnames',k)}catch(_){ }mv.kick()})}); onCheck('cLines',function(v){lineNames=v;mv.kick()});
 on('sy-standard',function(){setSymbols('standard')}); on('sy-period',function(){setSymbols('period')});
 on('fr-none',function(){setSeenFrom('')}); raw.sides.forEach(function(sd){on('fr-'+sd.code,function(){setSeenFrom(sd.code)})});
