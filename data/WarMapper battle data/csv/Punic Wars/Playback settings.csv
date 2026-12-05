@@ -761,3 +761,9 @@ aegates,marks.1.at,phase:3+25,"The Roman line has formed on the find ground: 25 
 aegates,marks.1.centre,"38.055, 12.27","The middle of the find ground, about 7 km north-west of Levanzo (the centre of the circle that was drawn)",
 aegates,marks.1.label,Where the rams were found,The name beside the dagger,
 aegates,marks.1.seconds,3,"Seconds of play the dagger stays on (Morgan, 5 Dec 2026)",
+pw2-to-trasimene,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-italy-217-216,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-the-long-war,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-spain-and-italy,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-africa,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw3-war-declared,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
