@@ -1026,9 +1026,10 @@ function camOf(k){var c=k.c,z=camZoom(camMpp(k.km),c[1]);
 /* SR-58 (5 Dec 2026; Morgan: "Maps should not pulse in and out over short periods of time. These small zoom changes are distracting."):
    between two keyframes the plan's camera stands still. Until then the fit was worked out afresh each frame from what was happening in the
    next few seconds, so the camera widened for each march and came back after it (1a: 38 changes of scale in 262 s of play, 30 of them a reversal within 12 s). Now each keyframe's
-   view is worked out once, for its whole stretch (to the next keyframe): the keyframe's own view, widened if need be to hold every unit drawn
-   in that stretch (on an orientation: every force on the move and every clash coming on), at most one bar step past the keyframe's scale, as
-   before. The scale changes only at a keyframe, and the page opens on its first keyframe's view for the stretch. */
+   view is worked out once, for its whole stretch (to the next keyframe): the keyframe's ground with the screen's margins round it, which is
+   the view the page showed before whenever a force was moving (the bar reads the same), widened if need be to hold every unit drawn in that
+   stretch (on an orientation: every force on the move and every clash coming on), at most one bar step past the keyframe's scale, as before.
+   The scale changes only at a keyframe, and the page opens on its first keyframe's view for the stretch. */
 var camSpanC={};
 function camSpanPts(a,b){var key=gkey(),pts=[],N=80,i,grid=[];b=Math.min(b,T1);if(!(b>a))return null;for(i=0;i<=N;i++)grid.push(a+(b-a)*i/N);
   B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;var ts=grid.slice();
@@ -1038,14 +1039,10 @@ function camSpanPts(a,b){var key=gkey(),pts=[],N=80,i,grid=[];b=Math.min(b,T1);i
   return pts.length?pts.map(B.toLL):null}
 function camIdx(v){var j=0;for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)j=i;return j}
 function camSpanView(i){var sz=mv.size(),key=i+'|'+sz.w+'x'+sz.h+'|'+gkey();if(camSpanC[key])return camSpanC[key];
-  var k=CAM.k[i],cm=camOf(k),A=CAM.fitOn?camSpanPts(k.t,CAM.k[i+1]?CAM.k[i+1].t:T1+1e-3):null;
-  if(A){   // in screen pixels at the keyframe's own view: does the stretch's action stand on the screen, clear of the edges and the boxes?
-    var n=sz.w<520?30:50,pad={t:n+30,b:n+20,l:n,r:n},ws=512*Math.pow(2,cm.zoom),c=mercLL(cm.center),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
-    A.forEach(function(p){var q=mercLL(p),x=(q[0]-c[0])*ws,y=(q[1]-c[1])*ws;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y});
-    if(x0<-sz.w/2+pad.l||x1>sz.w/2-pad.r||y0<-sz.h/2+pad.t||y1>sz.h/2-pad.b){   // it does not: widen to hold the keyframe's view and the action together
-      var s=1,L,R,T,Bm;for(var it=0;it<3;it++){L=Math.min(-sz.w/2,x0-pad.l*s);R=Math.max(sz.w/2,x1+pad.r*s);T=Math.min(-sz.h/2,y0-pad.t*s);Bm=Math.max(sz.h/2,y1+pad.b*s);s=Math.max(1,(R-L)/sz.w,(Bm-T)/sz.h)}
-      var zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]),z=Math.max(zmin,cm.zoom-Math.log2(s)),mx=c[0]+(L+R)/2/ws,my=c[1]+(T+Bm)/2/ws;   // at most one bar step wider than the keyframe
-      cm={center:[mx*360-180,Math.atan(Math.sinh(Math.PI*(1-2*my)))*180/Math.PI],zoom:z,fit:true}}}
+  var k=CAM.k[i],cm=camOf(k);
+  if(CAM.fitOn){   // the keyframe's ground with the screen's margins round it (about a third of a zoom level: the bar still reads the plan's scale), so what stands at its edge is clear of the buttons and boxes; and the stretch's action, where that reaches further
+    var A=camSpanPts(k.t,CAM.k[i+1]?CAM.k[i+1].t:T1+1e-3)||[],n=sz.w<520?30:50,f=mv.cameraFor(A.concat(camCorners(cm)),{t:n+30,b:n+20,l:n,r:n}),zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]);   // at most one bar step wider than the keyframe
+    if(f.zoom<cm.zoom-0.02)cm={center:f.center,zoom:Math.max(zmin,f.zoom),fit:true}}
   return (camSpanC[key]=cm)}
 function camTarget(){var v=camSpanView(camIdx(t)),cm={center:v.center.slice(),zoom:v.zoom,fit:v.fit};
   if(followK!==1)cm.zoom=Math.min(mv.map.getMaxZoom(),cm.zoom+Math.log2(followK));   // + and - while the plan drives the camera

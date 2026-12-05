@@ -563,9 +563,9 @@ Everything below is optional; a file without it reads as before, and the format 
   `scale_km` is what the scale bar reads at a 1440 by 900 window (Morgan, 4 Dec 2026: one of 1, 2, 5, 10, 20, 50, 100, 200 ...), the same
   ground on a narrower window; `ease_seconds` (3) how long the camera takes to come to it. The page opens on the first keyframe (no wide
   opening, no glide from the region); the camera eases from keyframe to keyframe, panning before it closes in. **Between two keyframes it stands still (SR-58, 5 Dec 2026):** each
-  keyframe's view is worked out once for its whole stretch, to the next keyframe: the keyframe's own view, widened only if the stretch's action
-  (every unit drawn; on an orientation every force on the move and every clash) does not stand on the screen at that view, at most one bar step
-  past the keyframe's scale (`fit`). The page opens on the first keyframe's view for its stretch. Going to a keyframe whose view is no closer
+  keyframe's view is worked out once for its whole stretch, to the next keyframe: the keyframe's ground with the screen's margins round it (the bar reads the plan's scale), widened further
+  only if the stretch's action (every unit drawn; on an orientation every force on the move and every clash) reaches beyond it, at most one
+  bar step past the keyframe's scale (`fit`). The page opens on the first keyframe's view for its stretch. Going to a keyframe whose view is no closer
   than the camera's own, it never widens on the way (no dip out and back between two keyframes of one scale). With a plan, the Follow button
   switches the plan on and off, and + and - make its view closer or wider, as with Follow. A playback without a plan is unchanged.
   **`at` also takes `phase:N+minutes`** (R-11, 5 Dec 2026): `phase:3+25` is 25 minutes into phase 3's time of day (the sum stays in the same
