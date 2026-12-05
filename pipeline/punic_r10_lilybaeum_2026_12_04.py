@@ -47,36 +47,42 @@ CALLOUT = {
     'T1f-RJ-02': 'Junius sails on from Messana to Syracuse to gather grain and ships, and sends the quaestors ahead with part of the convoy (Polybius 1.52.6-8).',
     'T1f-RJ-06': ('With the two ships the storm left him, Junius comes back to the camp before Lilybaeum by sea (Diodorus 24.1.9-10, '
                   'as Lazenby p. 140 reads him; Polybius 1.55.5).'),
-    'T1f-HB-02': 'Hamilcar Barca takes the fleet to ravage the coast of Italy and lays waste the land of Locri and the Bruttians (Polybius 1.56.2-3).',
-    'T1f-RL-02': "Lutatius takes the best of his soldiers aboard and crosses to Aegusa, across Hanno's way to Eryx (Polybius 1.60.4).",
+    'T1f-HB-02': 'Hamilcar Barca sets out with the fleet to plunder Italy and lays waste the land of Locri and the Bruttians (Polybius 1.56.2-3).',
+    'T1f-RL-02': "Lutatius takes the best of his soldiers aboard and crosses to Aegusa, across Hanno's way to Eryx (Polybius 1.60.3-4, 1.61.1).",
     'T1f-CH-02': 'Hanno, his ships laden with grain for the army at Eryx, puts in at the Holy Isle (Polybius 1.60.2-3).',
 }
 SOURCE_PAGES = {'T1f-RJ-02': 'S196 1.52.6-8', 'T1f-CF-02': 'S196 1.44.1-2', 'T1f-CF-04': 'S196 1.46.1', 'T1f-CF-06': 'S196 1.53.2-4',
-                'T1f-HB-02': 'S196 1.56.2-3', 'T1f-RL-02': 'S196 1.60.4', 'T1f-CH-02': 'S196 1.60.2-3'}
+                'T1f-HB-02': 'S196 1.56.2-3', 'T1f-RL-02': 'S196 1.60.3-4, 1.61.1', 'T1f-CH-02': 'S196 1.60.2-3'}
+
+# The Opus audit of R-10's rows (5 Dec 2026; Morgan: "apply to PR143"): source_pages it corrected, set whatever the cell holds
+AUDIT_PAGES = {'T1f-RL-02': 'S196 1.60.3-4, 1.61.1', 'T1f-RJ-06': 'S196 1.55.5; S215 24.1.9-10; S214 p. 140'}
 
 # --- origins (L4; SR-55) --------------------------------------------------------------------------------------------------------------------
 ORIGIN = {
-    'T1f-RA': ('arrives', None, 'S196', 'The army meets the consuls and their 200 ships at Lilybaeum, and the siege begins by land and sea (Polybius 1.41).'),
+    'T1f-RA': ('arrives', None, 'S196', 'The army meets the consuls and their 200 ships at Lilybaeum, and the siege begins by land and sea (Polybius 1.41.3-4).'),
     'T1f-CF': ('raised', None, 'S196', 'Fitted out at Carthage: 50 ships and 10,000 soldiers under Hannibal, sent to relieve Lilybaeum (Polybius 1.44.1-2).'),
-    'T1f-RJ': ('arrives', None, 'S196', 'Sent from Rome with grain for the camp at Lilybaeum in 800 transports and 60 warships, Junius reaches Messana and gathers more ships there (Polybius 1.52.5-6).'),
+    'T1f-RJ': ('arrives', None, 'S196', 'Sent from Rome with grain and supplies for the besiegers of Lilybaeum, escorted by 60 warships, Junius gathers more ships at Messana and comes on to Syracuse with 120 warships and about 800 transports (Polybius 1.52.5-6).'),
     'T1f-HB': ('arrives', None, 'S196; S216; S214',
-               'Carthage appoints Hamilcar Barca to command and gives him the fleet (Polybius 1.56.1-2); he arrives in Sicily (Zonaras 8.16, Lazenby p. 145). '
+               'Carthage appoints Hamilcar Barca to command and gives him the fleet (Polybius 1.56.1-2); he succeeds Carthalo and puts down mutinous mercenaries, '
+               'in Sicily as Lazenby p. 145 reads Zonaras 8.16. '
                'No source says where he set out from.'),
-    'T1f-RH': ('arrives', None, 'S196', 'The Romans, who hold Panormus, come out to camp in front of the city, about five stades from Hamilcar (Polybius 1.56.10).'),
+    'T1f-RH': ('arrives', None, 'S196', 'The Romans camp in front of Panormus, about five stades from Hamilcar, and fight him on land for almost three years (Polybius 1.56.11).'),
     'T1f-RL': ('arrives', None, 'S196', 'Citizens pay for 200 quinqueremes; the consul Lutatius Catulus brings them to Sicily early in the summer (Polybius 1.59.6-9).'),
     'T1f-CH': ('raised', None, 'S196', 'Carthage fits out its ships, loads them with grain for the army at Eryx and puts Hanno in command (Polybius 1.60.1-3).'),
     'T1f-RE': ('continues', 'T1f-RA', 'S196; S215',
-               'Back in the camp, Junius takes a force from the army before Lilybaeum and seizes Eryx by surprise, the town and the temple on the summit '
-               '(Polybius 1.55.5-6; Diodorus 24.1.10).'),
+               'Back in the camp before Lilybaeum, Junius sets out from there by night and seizes Eryx by surprise, the town and the temple of Aphrodite '
+               'on the summit (Polybius 1.55.5-8; Diodorus 24.1.10). No source says which men he took or how many.'),
 }
 
 # --- W-22 (b): Junius at Eryx, a ground force of its own ------------------------------------------------------------------------------------
 UNIT = {'unit_id': 'PW-T1f-RE', 'unit_name': 'Junius at Eryx', 'map_label': 'Junius (Eryx)', 'side_id': 'PUN-ROM', 'nation': 'Rome',
         'branch': 'Infantry', 'echelon': 'Army', 'source_ids': 'S196; S215; S214', 'sourced?': 'yes',
         'notes': ("R-10 (4 Dec 2026; W-22 b): the men Junius took from the camp before Lilybaeum to seize Eryx (Polybius 1.55.5-6; Diodorus "
-                  "24.1.10). Before, the Eryx row stood on the convoy's track, so a fleet marched inland. Size: no figure in the sources read.")}
-ASSIGN = {'assign_id': 'A548', 'unit_id': 'PW-T1f-RE', 'commander': 'L. Junius Pullus', 'strength / equipment': 'no figure in the sources read',
-          'valid_from': '-0248-08-15', 'valid_to': '-0240-03-10', 'source_ids': 'S196; S215; S214',
+                  "24.1.10). Before, the Eryx row stood on the convoy's track, so a fleet marched inland. Size: no figure for the force at Eryx; "
+                  "Diodorus 24.1.10 has him leave 800 men to hold Aegithallus (the audit of R-10, 5 Dec 2026).")}
+ASSIGN = {'assign_id': 'A548', 'unit_id': 'PW-T1f-RE', 'commander': 'L. Junius Pullus (249; captured by Carthalo, Zonaras 8.15); later commanders not named',
+          'strength / equipment': 'no figure for the force at Eryx; 800 left at Aegithallus (Diodorus 24.1.10)',
+          'valid_from': '-0248-08-15', 'valid_to': '-0240-03-10', 'source_ids': 'S196; S215; S214; S216',
           'notes': 'R-10 row (track T1f-RE): the force that seized Eryx in 249, out of the army before Lilybaeum.'}
 RE01 = {
     'pos_id': 'T1f-RE-01', 'campaign_id': 'PUN1-F', 'unit_id': 'PW-T1f-RE',
@@ -131,6 +137,7 @@ def main():
         r = find(ws, H, lambda g: g('pos_id') == pid); assert r, pid
         ws.cell(r, H['callout'], text)
         if pid in SOURCE_PAGES and not ws.cell(r, H['source_pages']).value: ws.cell(r, H['source_pages'], SOURCE_PAGES[pid])
+        if pid in AUDIT_PAGES: ws.cell(r, H['source_pages'], AUDIT_PAGES[pid])
         n = str(ws.cell(r, H['notes']).value or '')
         if NOTE not in n: ws.cell(r, H['notes'], (n + ' ' + NOTE).strip())
     r = find(ws, H, lambda g: g('pos_id') == 'T1f-RJ-07'); assert r
@@ -216,7 +223,8 @@ def main():
     r = find(ws, H, lambda g: g('playback_id') == PB and g('setting') == 'about'); assert r
     about = json.loads(ws.cell(r, H['value']).value)
     about[2] = ("Each force is one symbol, labelled by its commander or by what the sources call it. Marches follow the roads and the ground, "
-                "voyages the coasts, unless a crossing is marked as open sea; no source gives these routes, so they are inferred and low. "
+                "voyages keep to the coasts except where a crossing of open sea is much the shorter way (Africa to Sicily); no source gives these "
+                "routes, so they are inferred and low. "
                 "A galley is a fleet; a small sailing ship under a force's frame means it is aboard.")
     about[3] = ("A storm cloud marks where a fleet was lost in a storm, at about the place the sources name (off Camarina, 249: Junius's convoy), "
                 "with a box as it comes on. A dagger (†) means the sources disagree; the Hypotheses sheet gives each reading.")
