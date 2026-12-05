@@ -673,6 +673,7 @@ def export(pb, W):
                                   'type': text(s['type']), 'url': text(s['url']), 'rights': text(s.get('rights'))} for s in W['Sources']}
     battle['sources'] = bf.used_sources(bf.clean(battle), catalogue, [base['source']] if base.get('source') in catalogue else [])
     resolve_camera(battle, W)   # 4 Dec 2026 (SR-54): the camera plan's moments and places
+    resolve_marks(battle, W)   # 5 Dec 2026 (R-11): the daggers shown for a few seconds
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     return battle
 
@@ -942,6 +943,53 @@ def main(argv):
 CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)   # what the scale bar can read (WM.scaleBar)
 
 
+def moment_and_place(battle, W, what):
+    """The two readers the camera plan and the marks share: a moment on the playback's clock and a place, as the Playback settings write them."""
+    phases = battle['time'].get('phases') or []; legs = [x for x in battle.get('summaries', []) if x['kind'] == 'leg']
+    ev = {e['id']: e['at'] for e in battle.get('events', [])}; gz = {r['place_id']: r for r in W.get('Gazetteer', [])}
+    cp = {p['id']: p['at'] for p in battle.get('places', [])}
+    def moment(a):
+        a = str(a).strip()
+        m_ = re.match(r'^((?:phase|leg|event|clash):[^+]+)\+(\d+)$', a)
+        if m_:   # R-11: 'phase:3+25' is 25 minutes after the start of phase 3 (a phase-clock playback, whose unit is the minute)
+            base = moment(m_.group(1)); mt = re.match(r'^(.*T)(\d{2}):(\d{2})$', base); assert mt, '%s: %r has no time of day to add minutes to in %s' % (what, a, battle['id'])
+            tot = int(mt.group(2)) * 60 + int(mt.group(3)) + int(m_.group(2)); assert tot < 1440, '%s: %r runs past the end of the day in %s' % (what, a, battle['id'])
+            return '%s%02d:%02d' % (mt.group(1), tot // 60, tot % 60)
+        k, _, v = a.partition(':')
+        if k == 'phase' and v:
+            m = [p for p in phases if p['id'] == v or str(p['n']) == v]; assert m, '%s: no phase %r in %s' % (what, v, battle['id']); return m[0]['from']
+        if k == 'leg' and v:
+            assert v.isdigit() and 1 <= int(v) <= len(legs), '%s: no leg %r in %s (it has %d)' % (what, v, battle['id'], len(legs)); return legs[int(v) - 1]['from']
+        if k in ('event', 'clash') and v:
+            assert v in ev, '%s: no event or clash %r on %s' % (what, v, battle['id']); return ev[v]
+        return when(a)
+    def place(q):
+        q = q.strip()
+        if re.match(r'^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$', q): la, lo = [float(x) for x in q.split(',')]; return [round(lo, 6), round(la, 6)]
+        if q in cp: return cp[q]
+        assert q in gz and not blank(gz[q].get('lat')), '%s: %r is not a names-index place, a control place of %s, or "lat, lon"' % (what, q, battle['id'])
+        return [round(float(gz[q]['lon']), 6), round(float(gz[q]['lat']), 6)]
+    return moment, place
+
+
+def resolve_marks(battle, W):
+    """Marks (R-11, 5 Dec 2026, Morgan on the Aegates; the Punic Wars). Playback settings rows marks.N.at, .centre, .label and .seconds become
+    playback.marks [{at, center, label, seconds, at_ref, centre_ref}]: a small dagger (U+2020) with a short name at a place, shown for `seconds` (3)
+    of play when the clock passes `at` (a phase, a leg, an event or clash, or a time, as in the camera plan); `centre` is a names-index place, a
+    control place of this playback, or "lat, lon". A playback without the rows has none."""
+    M = (battle.get('playback') or {}).get('marks')
+    if not M: return
+    moment, place = moment_and_place(battle, W, 'marks')
+    out = []
+    for k in M:
+        if not k: continue
+        ref = str(k.get('centre') or k.get('center') or '').strip(); assert ref, 'marks: a mark of %s has no centre' % battle['id']
+        out.append({'at': moment(k['at']), 'center': place(ref), 'label': text(k.get('label')) or '',
+                    'seconds': num(float(k['seconds'])) if not blank(k.get('seconds')) else 3, 'at_ref': str(k['at']), 'centre_ref': ref})
+    out.sort(key=lambda x: bf.stamp(x['at']))
+    battle['playback']['marks'] = out
+
+
 def resolve_camera(battle, W):
     """The camera plan (SR-54; 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars). Playback settings rows camera.keyframes.N.at,
     .centre, .scale_km and .ease_seconds become playback.camera.keyframes [{at, center, keep?, scale_km, ease_seconds, at_ref, centre_ref}]:
@@ -953,24 +1001,7 @@ def resolve_camera(battle, W):
     The keyframes are put in time order. Nothing else changes: a playback without the rows has no plan."""
     C = (battle.get('playback') or {}).get('camera')
     if not C or not C.get('keyframes'): return
-    phases = battle['time'].get('phases') or []; legs = [x for x in battle.get('summaries', []) if x['kind'] == 'leg']
-    ev = {e['id']: e['at'] for e in battle.get('events', [])}; gz = {r['place_id']: r for r in W.get('Gazetteer', [])}
-    cp = {p['id']: p['at'] for p in battle.get('places', [])}
-    def moment(a):
-        a = str(a).strip(); k, _, v = a.partition(':')
-        if k == 'phase' and v:
-            m = [p for p in phases if p['id'] == v or str(p['n']) == v]; assert m, 'camera: no phase %r in %s' % (v, battle['id']); return m[0]['from']
-        if k == 'leg' and v:
-            assert v.isdigit() and 1 <= int(v) <= len(legs), 'camera: no leg %r in %s (it has %d)' % (v, battle['id'], len(legs)); return legs[int(v) - 1]['from']
-        if k in ('event', 'clash') and v:
-            assert v in ev, 'camera: no event or clash %r on %s' % (v, battle['id']); return ev[v]
-        return when(a)
-    def place(q):
-        q = q.strip()
-        if re.match(r'^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$', q): la, lo = [float(x) for x in q.split(',')]; return [round(lo, 6), round(la, 6)]
-        if q in cp: return cp[q]
-        assert q in gz and not blank(gz[q].get('lat')), 'camera: %r is not a names-index place, a control place of %s, or "lat, lon"' % (q, battle['id'])
-        return [round(float(gz[q]['lon']), 6), round(float(gz[q]['lat']), 6)]
+    moment, place = moment_and_place(battle, W, 'camera')
     out = []
     for k in C['keyframes']:
         if not k: continue

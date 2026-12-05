@@ -781,6 +781,10 @@ if(LC){
      callout shows only at its leg's end, and only the latest of each force (TR-30). With boxes.callout set, each one also shows as its force
      arrives at that waypoint, for boxes.callout.seconds (3), without stopping the clock. */
   if(ORI&&LEGS.length&&BXS.callout)B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k.co&&k.t0>T0+1e-6)lcMom('callout',k.t0,{tr:tr,k:k})})});
+  /* R-11 (5 Dec 2026, Morgan on the Aegates: "show a dagger for 3 seconds" where the ships reach the find ground; the Punic Wars, a page that sets
+     playback.marks): a small dagger (†) with a short name at a place, on for `seconds` (3) of play when the clock passes `at`, fading in and out
+     like a box. No box, no ring, and it never holds the clock; what it stands for is explained in the pane. */
+  (P.marks||[]).forEach(function(k){if(k&&k.center&&k.at!=null)lcMom('mark',B.time(k.at),{mk:k,sec:k.seconds!=null?+k.seconds:3})});
   B.tracks.forEach(function(tr){var ks=tr.k,n=ks.length,last=ks[n-1],og=tr.origin;
     if(lcExits(tr))tr._xm=lcMom(LC_EXIT[lcEnd(tr)]||'leave',Math.min(last.t1,T1-0.02),{tr:tr});
     for(var i=1;i<n;i++)if(ks[i].ret){var V=ks[i].via;lcMom('retreat',(ORI&&V&&V.length>1)?legStart(ks[i-1],ks[i],V):ks[i-1].t1,{tr:tr,k:ks[i],last:i===n-1})}
@@ -820,8 +824,12 @@ function lcAnchor(m,L){var key='g',pts=[];if(m.clash)return S(m.clash.p);
   if(!pts.length)return null;return [pts.reduce(function(a,p){return a+p[0]},0)/pts.length,pts.reduce(function(a,p){return a+p[1]},0)/pts.length]}
 function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
   if(!box){box=document.createElement('div');box.id='lcbox';box.className='obub';box.setAttribute('aria-hidden','true');wrap.insertBefore(box,$('ov').nextSibling)}
-  var act=landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0}),z=mv.size(),narrow=z.w<560,h='';
-  if(!act.length){if(box.innerHTML){box.innerHTML='';lcKey=''}return ''}
+  var act=landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}),z=mv.size(),narrow=z.w<560,h='',
+      dg=(landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind==='mark'})).map(function(m){var q=S(B.fromLL(m.mk.center)),op=lcOp(m).toFixed(2);   // R-11: the daggers on now
+        return '<text class="altx" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+5)+'" opacity="'+op+'" style="font:700 15px Georgia,serif;fill:var(--u-ink);paint-order:stroke;stroke:var(--u-halo);stroke-width:3px">†</text>'+
+          (m.mk.label?'<text class="lm" x="'+f1(q[0]+9)+'" y="'+f1(q[1]-14)+'" opacity="'+op+'">'+esc(m.mk.label)+'</text>':'')}).join('');
+  if(dg)mv.kick();
+  if(!act.length){if(box.innerHTML){box.innerHTML='';lcKey=''}return dg?'<g class="lcb" style="pointer-events:none">'+dg+'</g>':''}
   var A=act.map(function(m){return lcAnchor(m,L)}),key=act.map(function(m){return m.id}).join(';')+'|'+z.w+'x'+z.h;
   if(key!==lcKey){lcKey=key;var W=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+lcText(m,narrow)+'</div>'}).join('');
     /* placed as the orientation's bubbles are: off the units and their names, off the towns, off the map's own buttons, out to sea where it can be */
@@ -846,7 +854,7 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
     h+='<line x1="'+f1(at[0]+dx/d*18)+'" y1="'+f1(at[1]+dy/d*18)+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1.3" opacity="'+(0.75*op).toFixed(2)+'"/>';
     if(m.kind==='engagement')h+='<circle class="os" cx="'+f1(at[0])+'" cy="'+f1(at[1])+'" r="18" fill="none" stroke="var(--u-ink)" stroke-width="1.6" opacity="'+(0.8*op).toFixed(2)+'"/>';   // the box's own ring: it goes with the box
     if(m.kind==='origin'&&m.tr.origin.kind==='edge'&&m.tr.origin.at){var q=S(B.fromLL(m.tr.origin.at));h+='<line x1="'+f1(q[0])+'" y1="'+f1(q[1])+'" x2="'+f1(at[0])+'" y2="'+f1(at[1])+'" style="stroke:'+look(m.tr).col+'" stroke-width="2" stroke-dasharray="6 5" opacity="'+(0.7*op).toFixed(2)+'"/>'}});
-  mv.kick();return '<g class="lcb" style="pointer-events:none">'+h+'</g>'}
+  mv.kick();return '<g class="lcb" style="pointer-events:none">'+h+dg+'</g>'}
 function stamp(tt){return byDay?Math.ceil(tt-1e-6):tt}   // the day a moment belongs to
 function parentAt(tr,tt){var p=null,d=stamp(tt);tr.par.forEach(function(a){if(d>=a[0]&&d<=a[1])p=a});return p||tr.par[tr.par.length-1]||null}   // who the unit answered to then: [from, to, parent, commander, strength]
 /* Everything on the map at this moment. Two ways a unit folds into its parent when the reader zooms out:
@@ -2448,7 +2456,7 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease}:null};
-api.trails=function(){return TRL_SEEN};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
+api.trails=function(){return TRL_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
 global.__wm=api; return api;
