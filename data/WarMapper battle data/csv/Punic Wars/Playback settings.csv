@@ -211,9 +211,99 @@ pw1-lilybaeum,bases.1.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 
 pw1-lilybaeum,bases.2.use,current,,
 pw1-lilybaeum,bases.2.id,mod,,
 pw1-lilybaeum,orientation.flags.sides,"{""ROM"": ""pennant-red"", ""CAR"": ""pennant-purple"", ""SYR"": ""pennant-black""}",,
-pw1-lilybaeum,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Book 1, W. R. Paton's translation), Diodorus and Zonaras (Loeb), J. F. Lazenby's The First Punic War (1996), Boris Rankov's chapter in A Companion to the Punic Wars (2011) and Adrian Goldsworthy's The Punic Wars (2000). Each item in the pane names its sources."", ""Dates are printed as closely as the sources give them: a year, sometimes a season. Inside a year the order of events is the playback's, not a day the sources give. Roman calendar, not converted."", ""Each force is one symbol, labelled by its commander or by what the sources call it. A route between two places is drawn straight unless a straight line would cross land or sea, or a sea lane of the map is used; no source gives these routes, so they are inferred and low."", ""A storm cloud marks where a fleet was lost in a storm, at about the place the sources name. A dagger (\u2020) means the sources disagree; the Hypotheses sheet gives each reading."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
+pw1-lilybaeum,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Book 1, W. R. Paton's translation), Diodorus and Zonaras (Loeb), J. F. Lazenby's The First Punic War (1996), Boris Rankov's chapter in A Companion to the Punic Wars (2011) and Adrian Goldsworthy's The Punic Wars (2000). Each item in the pane names its sources."", ""Dates are printed as closely as the sources give them: a year, sometimes a season. Inside a year the order of events is the playback's, not a day the sources give. Roman calendar, not converted."", ""Each force is one symbol, labelled by its commander or by what the sources call it. Marches follow the roads and the ground, voyages keep to the coasts except where a crossing of open sea is much the shorter way (Africa to Sicily); no source gives these routes, so they are inferred and low. A galley is a fleet; a small sailing ship under a force's frame means it is aboard."", ""A storm cloud marks where a fleet was lost in a storm, at about the place the sources name (off Camarina, 249: Junius's convoy), with a box as it comes on. A dagger (†) means the sources disagree; the Hypotheses sheet gives each reading."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
 pw1-lilybaeum,orientation.legs.day_seconds,0.011,,"A season a second for the years-long legs (Session 1, question 9); slower while a force moves (the on-screen pace)."
 pw1-lilybaeum,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-1 of the map review of 4 Dec 2026 fixed Chapter 1; the other chapters are warned until R-12 sweeps them
+pw1-lilybaeum,boxes.callout.seconds,3,"On this campaign in legs a move's box (its waypoint's callout) shows for this long as its force arrives, as well as at the leg's end","Morgan, 4 Dec 2026 (R-10, L2: ""Show as it arrives""); TR-30"
+pw1-lilybaeum,lifecycle.strict,True,"The lifecycle check (SR-55) fails, rather than warns, on a force with no origin or a move with no name","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.1.at,-0249-07-01,L1: the opening at 20 km: the Roman fleet comes from Panormus to Lilybaeum (Polybius 1.41; Diodorus 24.1.1),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.1.centre,"37.96, 12.89",,
+pw1-lilybaeum,camera.keyframes.1.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.1.ease_seconds,3,,
+pw1-lilybaeum,camera.keyframes.2.at,-0249-07-18,"L1, L4: Carthage at 20 km, clear of the key, as Hannibal's fleet is fitted out there and sails (it sets out about 6 Aug)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.2.centre,"37.10, 10.85",,
+pw1-lilybaeum,camera.keyframes.2.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.2.ease_seconds,6,,
+pw1-lilybaeum,camera.keyframes.3.at,-0249-08-09,"Cape Bon to the Aegusae, Lilybaeum and Drepana: Hannibal runs into Lilybaeum (the plan widens one step if the fleet needs it)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.3.centre,"37.60, 11.85",,
+pw1-lilybaeum,camera.keyframes.3.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.3.ease_seconds,4,,
+pw1-lilybaeum,camera.keyframes.4.at,-0249-09-08,Lilybaeum and Drepana: the winter and the battle of Drepana (249),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.4.centre,"37.93, 12.55",,
+pw1-lilybaeum,camera.keyframes.4.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.4.ease_seconds,5,,
+pw1-lilybaeum,camera.keyframes.5.at,-0248-05-15,"One step wider (50 km): Junius at Messana and Carthalo at Lilybaeum at the same time, 280 km apart (L1: widen slowly)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.5.centre,"37.45, 14.00",,
+pw1-lilybaeum,camera.keyframes.5.scale_km,50,,
+pw1-lilybaeum,camera.keyframes.5.ease_seconds,6,,
+pw1-lilybaeum,camera.keyframes.6.at,-0248-08-05,Back to 20 km: Junius at Lilybaeum and on to Eryx,"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.6.centre,"37.95, 12.60",,
+pw1-lilybaeum,camera.keyframes.6.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.6.ease_seconds,6,,
+pw1-lilybaeum,camera.keyframes.7.at,-0246-04-20,L3: Hamilcar Barca in Sicily (247),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.7.centre,"38.03, 12.70",,
+pw1-lilybaeum,camera.keyframes.7.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.7.ease_seconds,4,,
+pw1-lilybaeum,camera.keyframes.8.at,-0246-05-13,"L3: the camera follows Hamilcar at 20 km; Africa leaves the view. Centre: the stretch he sails in the next three days, as the page plays it","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.8.centre,"38.10, 12.60",,
+pw1-lilybaeum,camera.keyframes.8.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.8.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.9.at,-0246-05-17,"L3: following Hamilcar (round Cape San Vito, along the north coast)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.9.centre,"38.21, 13.20",,
+pw1-lilybaeum,camera.keyframes.9.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.9.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.10.at,-0246-05-20,L3: following Hamilcar (the north coast),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.10.centre,"38.20, 14.20",,
+pw1-lilybaeum,camera.keyframes.10.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.10.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.11.at,-0246-05-23,L3: following Hamilcar (towards the Strait of Messina),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.11.centre,"38.24, 15.17",,
+pw1-lilybaeum,camera.keyframes.11.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.11.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.12.at,-0246-05-26,L3: following Hamilcar (through the strait and round the toe of Italy),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.12.centre,"38.07, 15.92",,
+pw1-lilybaeum,camera.keyframes.12.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.12.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.13.at,-0246-05-29,L3: Hamilcar at Locri: the raid on Locri and the Bruttians,"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.13.centre,"38.20, 16.22",,
+pw1-lilybaeum,camera.keyframes.13.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.13.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.14.at,-0246-06-17,L3: following Hamilcar (leaving Locri),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.14.centre,"38.06, 16.08",,
+pw1-lilybaeum,camera.keyframes.14.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.14.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.15.at,-0246-06-21,L3: following Hamilcar (back through the strait),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.15.centre,"38.11, 15.55",,
+pw1-lilybaeum,camera.keyframes.15.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.15.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.16.at,-0246-06-24,L3: following Hamilcar (the north coast of Sicily),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.16.centre,"38.26, 14.67",,
+pw1-lilybaeum,camera.keyframes.16.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.16.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.17.at,-0246-06-27,L3: following Hamilcar (towards Panormus),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.17.centre,"38.19, 13.74",,
+pw1-lilybaeum,camera.keyframes.17.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.17.ease_seconds,1,,
+pw1-lilybaeum,camera.keyframes.18.at,-0246-06-30,"Hercte and Panormus: Hamilcar on Hercte, the Romans camped before Panormus (247 to 244)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.18.centre,"38.12, 13.30",,
+pw1-lilybaeum,camera.keyframes.18.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.18.ease_seconds,1.5,,
+pw1-lilybaeum,camera.keyframes.19.at,-0243-05-01,"Hercte to Eryx: Hamilcar by sea at night, the Romans on the summit and at the foot (244)","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.19.centre,"38.10, 12.97",,
+pw1-lilybaeum,camera.keyframes.19.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.19.ease_seconds,5,,
+pw1-lilybaeum,camera.keyframes.20.at,-0241-05-15,Lutatius takes the harbour of Drepana and the roads of Lilybaeum (242),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.20.centre,"37.95, 12.45",,
+pw1-lilybaeum,camera.keyframes.20.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.20.ease_seconds,5,,
+pw1-lilybaeum,camera.keyframes.21.at,-0240-02-05,L4: Carthage at 20 km as Hanno's fleet is fitted out there and sails (it sets out about 1 Mar 241),"Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.21.centre,"37.10, 10.85",,
+pw1-lilybaeum,camera.keyframes.21.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.21.ease_seconds,6,,
+pw1-lilybaeum,camera.keyframes.22.at,-0240-03-03,"Cape Bon, the Holy Isle, the Aegusae, Drepana and Eryx: the last approach to the battle","Morgan, map review of 4 Dec 2026 (L1 to L4); R-10 (4 Dec 2026)"
+pw1-lilybaeum,camera.keyframes.22.centre,"37.60, 11.85",,
+pw1-lilybaeum,camera.keyframes.22.scale_km,20,,
+pw1-lilybaeum,camera.keyframes.22.ease_seconds,4,,
 trebia,page_title,Battle of the Trebia (218 BCE) Playback,,
 trebia,based_on,"[""tactical"", ""world-maps"", ""ancient"", ""punic-wars""]","The presets this battle is based on (Playback presets sheet in Sources and notes.xlsx), laid on in turn after ""all""; this battle's own rows win over them",
 trebia,clock_title,The Trebia,,

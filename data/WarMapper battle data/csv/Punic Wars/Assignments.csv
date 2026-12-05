@@ -41,7 +41,7 @@ A363,PW-T1e-RA,,Scipio Asina and Atilius Caiatinus (254); Aurelius Cotta and Ser
 A364,PW-T1e-CS,,Carthalo (255); Hasdrubal (251-250),140 elephants with Hasdrubal (P 1.38.2),-0254-08-01,-0249-06-15,S215; S214; S201; S186; S196; S199,Session 5 row (track T1e-CS).
 A365,PW-T1f-RF,,Regulus and Manlius (250); Claudius Pulcher (249),200 ships (P 1.41.3); about 123 at Drepana (Lazenby p. 131),-0249-07-01,-0248-05-05,S215; S186; S196; S201; S214; S199,Session 5 row (track T1f-RF).
 A366,PW-T1f-RA,,the consuls of each year,four legions (Lazenby p. 124),-0249-07-15,-0249-07-15,S196; S215; S201; S214; S186,Session 5 row (track T1f-RA).
-A367,PW-T1f-RJ,,L. Junius Pullus and the quaestors,120 warships and about 800 transports (P 1.52.5-6),-0248-06-01,-0248-09-01,S196; S186; S215; S201; S214,Session 5 row (track T1f-RJ).
+A367,PW-T1f-RJ,,L. Junius Pullus and the quaestors,120 warships and about 800 transports (P 1.52.5-6),-0248-06-01,-0248-08-01,S196; S186; S215; S201; S214,Session 5 row (track T1f-RJ). R-10 (4 Dec 2026): ends at Lilybaeum; the force at Eryx is PW-T1f-RE (A548).
 A368,PW-T1f-CF,,Hannibal (250); Adherbal (249); Carthalo (249),"50 ships (250, P 1.44.2); 100 with Carthalo (P 1.53.2)",-0249-08-01,-0248-07-01,S186; S196; S201; S214; S215; S199,Session 5 row (track T1f-CF).
 A369,PW-T1f-HB,,Hamilcar Barca,no figure in the sources read,-0246-05-01,-0243-06-01,S196; S214; S201; S186; S215; S199,Session 5 row (track T1f-HB).
 A370,PW-T1f-RH,,the consuls of each year,no figure in the sources read,-0246-08-01,-0243-06-01,S186; S196; S214; S201; S215; S199,Session 5 row (track T1f-RH).
@@ -222,3 +222,4 @@ A544,PW-T2h-CF,,not named,no figure in the passages read,-0202-05-30,-0202-06-01
 A545,PW-T2h-MG,,Mago,"30 warships, 12,000 foot and about 2,000 horse at Genua (Livy 28.46.7)",-0205-05-20,-0202-06-15,S227; S202; S199; S226; S201,P-7 row (track T2h-MG).
 A546,PW-T2h-RG,,"P. Quinctilius Varus, praetor, and M. Cornelius Cethegus, proconsul",four legions (Livy 30.18.1-2),-0202-06-15,-0202-06-15,S227; S202; S226; S201,P-7 row (track T2h-RG).
 A547,PW-T2h-HA,,Hannibal,"about 12,000 brought from Italy (Lazenby p. 215); 36,000 foot at Zama in the battle playback",-0205-03-01,-0201-10-12,S227; S202; S199; S226; S201; S196,P-7 row (track T2h-HA).
+A548,PW-T1f-RE,,"L. Junius Pullus (249; captured by Carthalo, Zonaras 8.15); later commanders not named",no figure for the force at Eryx; 800 left at Aegithallus (Diodorus 24.1.10),-0248-08-15,-0240-03-10,S196; S215; S214; S216,"R-10 row (track T1f-RE): the force that seized Eryx in 249, out of the army before Lilybaeum."

@@ -890,6 +890,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   rows, `stays` on 164 tracks and `broken` on the battles' 41).
 - **Data still to write (later prompts):** 1a's eleven end states and Hanno's origin (R-5); the origins, retreats and named moves of 1c, 1e and
   1f (R-7, R-9, R-10); Chapters 2 and 3, the siege's 20 bodies among them (R-12).
+- **4 Dec 2026 (R-10; Morgan: "Show as it arrives"; TR-30): a move's box on a campaign in legs.** On a campaign played in legs a waypoint's
+  callout showed only at its leg's end, and only the latest of each force, so most named moves were never seen on the map (Junius's return by
+  sea in 1f among them). Where a page sets `boxes.callout` (`seconds`, 3), each callout also shows as a box as its force arrives at that
+  waypoint, the clock running on; the leg's end is unchanged. Punic Wars only, page by page: on `pw1-lilybaeum` since R-10; the other campaign
+  pages in legs (1c, 1e, Chapter 2) opt in with the row when their prompts look at them.
 
 ## SR-56 Routes follow the ground; a straight line needs a recorded reason
 

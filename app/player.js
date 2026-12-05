@@ -777,6 +777,10 @@ function lcMom(kind,t,o){var m={kind:kind,t:Math.max(T0,Math.min(T1,t)),sec:bxSe
 if(LC){
   if(ORI)OC.forEach(function(c){lcMom('engagement',c.t,{clash:c})});
   else if(BXS.engagement)B.events.forEach(function(e){if(e.steps&&e.steps.length)lcMom('engagement',e.t,{ev:e})});   // a battle on the phase clock: a box for each event that names its rows
+  /* R-10 (4 Dec 2026, Morgan: "Show as it arrives"; the Punic Wars, a page that sets boxes.callout): on a campaign played in legs a waypoint's
+     callout shows only at its leg's end, and only the latest of each force (TR-30). With boxes.callout set, each one also shows as its force
+     arrives at that waypoint, for boxes.callout.seconds (3), without stopping the clock. */
+  if(ORI&&LEGS.length&&BXS.callout)B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k.co&&k.t0>T0+1e-6)lcMom('callout',k.t0,{tr:tr,k:k})})});
   B.tracks.forEach(function(tr){var ks=tr.k,n=ks.length,last=ks[n-1],og=tr.origin;
     if(lcExits(tr))tr._xm=lcMom(LC_EXIT[lcEnd(tr)]||'leave',Math.min(last.t1,T1-0.02),{tr:tr});
     for(var i=1;i<n;i++)if(ks[i].ret){var V=ks[i].via;lcMom('retreat',(ORI&&V&&V.length>1)?legStart(ks[i-1],ks[i],V):ks[i-1].t1,{tr:tr,k:ks[i],last:i===n-1})}
@@ -804,6 +808,7 @@ function lcText(m,short){var tr=m.tr,en=(tr&&tr.end)||{},og=(tr&&tr.origin)||{},
   if(m.kind==='engagement'){if(m.clash)return oBubText(m.clash,short);var e=m.ev,ph=(raw.time.phases||[]),pi=0;ph.forEach(function(p,i){if(B.time(p.from)<=e.t+1e-6)pi=i});
     var who=lcWho(m).map(function(x){return x.name});
     return '<div class="obd">'+(ph.length?'Phase '+(ph[pi].n||pi+1):'')+'</div><div class="obn"><b>'+esc(e.full||e.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(e.text||who.join(', '))+'</div>')}
+  if(m.kind==='callout')return oBubText({unit:{tr:m.tr,k:m.k}},short);   // R-10: a move's own sentence, as at a leg's end
   if(m.kind==='retreat'){head='Retreats';line=(m.last&&en.text)||m.k.co||'Falls back.'}
   else if(m.kind==='origin'){head=og.kind==='continues'?'Sent off':og.kind==='edge'?'Comes in':og.kind==='raised'?'Raised':'Arrives';line=og.text||'Where this force came from is not recorded.'}
   else if(m.kind==='merge'){var T=B.track(en.into);head='Joins '+(T?T.name:'another force');line=en.text||''}
@@ -2442,7 +2447,7 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
-api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km}:null};
+api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease}:null};
 api.trails=function(){return TRL_SEEN};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
