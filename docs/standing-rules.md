@@ -786,6 +786,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      unit's frame is a land force aboard ship, at sea or waiting to sail. Once landed the force is its frame alone (SR-08). The key names both.
      A force is aboard when its own track has a leg by sea (Routes `kind` sea or strait): no new column. The sailing ship is a map symbol for
      "carried by sea", not a claim about the ships that carried them.
+     **Added 4 Dec 2026 (R-7, Morgan: "Keep the ship mark"):** a land force that stands at a place out at sea, reached by sea, is still
+     aboard there (the step's `aboard`, set by the exporter): the army on board off Ecnomus at the end of `pw1-fleets` keeps its ship and,
+     on a ring, a place over the water, where before it was drawn as a frame alone and pushed onto the land near Licata.
   4. A fleet's track that marches inland (a leg of kind `land`) or stands more than 15 km from the sea gets no berth: the check warns that a
      ground track is wanted (Junius at Eryx in 1f; Mago in 2h; the Rhône in 2a). That is a modelling gap, not a fleet afloat on land.
 - **Check:** `naval_rules` in `tools/consistency_check.py`: each naval unit's drawn point at every step (its berth, else its place) must be at sea,

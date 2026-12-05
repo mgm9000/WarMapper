@@ -691,7 +691,13 @@ def offshore(battle):
     naval = {u['id'] for u in battle['units'] if u.get('branch') == 'naval'}
     centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
     for tr in battle['tracks']:
-        if tr['unit'] not in naval: continue
+        if tr['unit'] not in naval:
+            # R-7 (4 Dec 2026; Morgan: "Keep the ship mark"): a land force whose own place is out at sea is aboard ship there (the army of 256
+            # BCE on board for Ecnomus, Polybius 1.26.5). The step gets `aboard`; the player keeps the small ship under its frame and keeps it
+            # over the water on a ring, as it does while the force sails. Once a later step puts it on land it is its frame alone.
+            for s in tr['steps']:
+                if s.get('at') and s.get('route_kind') in ('sea', 'strait') and sea.at_sea(centre(s['at'])): s['aboard'] = True   # reached by sea (not a mole, not a first row)
+            continue
         for s in tr['steps']:
             if not s.get('at'): continue
             c = centre(s['at']); landed = s.get('route_kind') == 'land'
