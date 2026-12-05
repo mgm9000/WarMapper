@@ -537,6 +537,10 @@ Everything below is optional; a file without it reads as before, and the format 
   it will leave by sea, keeps its own frame with the small sailing ship under it, and is its frame alone once landed (SR-08). The orientation's
   key names both: "A fleet (galleys)", "Aboard ship, at sea". A force is aboard when its own track has a leg by sea (Routes `kind` sea or strait):
   no new column. Elsewhere (South Carolina's Clinton) a force at sea is still drawn as the ship, as before.
+  **`aboard`** (optional step field, `true`; since 4 Dec 2026, R-7, Morgan: "Keep the ship mark"): the exporter sets it on a land force's step
+  reached by sea (`route_kind` `sea` or `strait`) whose place is out at sea (the reconstruction's sea areas, no allowance): the army of 256 BCE
+  on board off Ecnomus (`pw1-fleets`, T1c-RA-10). Standing there, the force keeps the small sailing ship under its frame (before, only while it
+  sailed or waited to sail) and, set out on a ring (SR-39), takes a place over the water as a fleet does. No workbook column.
 - **The camera plan (SR-54, 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars only, by the preset `punic-wars`: `camera.allowed`).**
   Optional `playback.camera`: `keyframes` `[{at, center, keep?, scale_km, ease_seconds, at_ref, centre_ref}]`, and optionally `fit` (true),
   `fit_seconds` (4), `ref_px` ([1068, 740]: the map's size at a 1440 by 900 window) and `bar_px` (90). In the workbook, Playback settings rows

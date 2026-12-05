@@ -1061,7 +1061,7 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
     var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
     g.ring=true;g.u.sort(function(a,b){return (SLOT[b.o.tr.id]?1:0)-(SLOT[a.o.tr.id]?1:0)||a.pr-b.pr}).forEach(function(u){var id=u.o.tr.id,pick=null,sl=id?SLOT[id]:null;
-      var wet=GALLEY&&u.o.tr.branch==='nav',ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water
+      var us=u.o.s||{},wet=GALLEY&&(u.o.tr.branch==='nav'||!!(us.k&&us.k.ab&&us.kind!=='moving')),ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water; R-7: so is a force standing aboard at sea
       if(sl){var q=at(sl[0],sl[1],cx,cy);if(ok(q[0],q[1]))pick=q}   // a force keeps its place on the ring while it can: places changing hands made the symbols jump
       for(var R=44;R<=(wet?140:92)&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var q2=at(R,k,cx,cy);if(ok(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // from above left, round clockwise, then a wider ring
       if(!pick&&wet){pick=[u._x0,u._y0];if(id)delete SLOT[id]}   // no free water on the ring: the fleet stays at its berth
@@ -1311,7 +1311,8 @@ function dayEndsSvg(sc){ if(!DE_OK||!deOn||landing||!unitsOn) return ''; var key
 function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);mv.kick()}
 function shoe(col,fill,k){return '<circle r="'+f1(5.2*k)+'" fill="'+fill+'"/><path d="M'+f1(-3.3*k)+' '+f1(-3.4*k)+'V'+f1(0.3*k)+'A'+f1(3.3*k)+' '+f1(3.3*k)+' 0 0 0 '+f1(3.3*k)+' '+f1(0.3*k)+'V'+f1(-3.4*k)+'" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linecap="round"/>'}   // a horseshoe, open at the top
 /* afloat: moving on a voyage, or waiting at a place it will leave by sea (aboard: Clinton off Tybee) */
-function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';var i=tr.k.indexOf(st.k),nx=i>=0?tr.k[i+1]:null;return !!(nx&&nx.vb==='voyage')}
+function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';if(st.k.ab)return true;   // R-7 (4 Dec 2026): standing at a place out at sea, aboard (the army on board for Ecnomus)
+var i=tr.k.indexOf(st.k),nx=i>=0?tr.k[i+1]:null;return !!(nx&&nx.vb==='voyage')}
 /* an orientation's force comes on over force_fade_seconds of play, however fast the clock is running (30 Nov 2026, Morgan: forces
    "flashing on screen too quickly"); going off, it follows the clock as before */
 var OPC={},drawN=0;
