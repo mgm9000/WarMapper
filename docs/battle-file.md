@@ -549,7 +549,7 @@ Everything below is optional; a file without it reads as before, and the format 
   this much play); `band` (0.4: it closes in only where a view at least this much of a zoom level closer holds the next `hold_seconds`);
   `step` (0.3: it widens by at least this much, so a widening is made once); `dwell_seconds` (15: it does not close in this soon after
   widening); `in_seconds` (9), `out_seconds` (4) and `pan_seconds` (3): how long closing in, widening and a pan alone take (95 per cent of
-  the way, with a smooth start and stop). The page opens on the whole action: every unit that `follow` frames, wherever it stands at any time
+  the way, with a smooth start and stop). It does not close in at the end of a playback (its last 15 per cent, or its last few seconds of play). The page opens on the whole action: every unit that `follow` frames, wherever it stands at any time
   in the playback (`follow.exclude` and units that get away left out), with `follow.min` and `follow.margin` around it. A hand-off still
   opens on the last map's view. A link to a moment, and Follow switched on again, open on that moment's own view. Seconds of play allow for
   the quiet-time speed-up (`pace.quiet`) and for a `skip`. Checked by `tests/orientation/pulse_check.py`.

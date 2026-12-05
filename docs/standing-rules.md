@@ -81,6 +81,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
 | SR-56 Routes follow the ground; a straight line needs its reason (Punic Wars) | N | N | N | N | N | N | N | workbook (Routes `route_method`, `route_basis`); `pipeline/route_infer.py`; check (section 6, `route_ground_rules`) |
 | SR-57 Lines keep their order: a line unfolds, never folds or flips, between two rows (every war) | A | A | A | A | A | A | A | preset `all` (`rules.unfold`); player (`blendG`) |
+| SR-58 The calm camera: no pulsing; open on the whole action; close in slowly; widen for a retreat (every war) | A | A | A (one view) | A | A (one view) | A | A | player (`calmView`, `camSpanView`); check (`tests/orientation/pulse_check.py`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -134,6 +135,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** player (opening one zoom level wide); preset `tactical`: Follow eases in over 14 s at 0.006 a frame; preset `operational`: `opening_ease` 0.006 (new setting, the battles without Follow); a battle whose first units come later holds with `follow.hold_until` (Cowpens 06:12); check: fails if Follow eases in faster than 10 s or a battle without Follow has no `opening_ease`.
 - **Added 24 Nov 2026 (Morgan's answer):** every battle holds on the whole ground until its first units are on the map, then eases in slowly (Cowpens: `follow.hold_until` 06:12, `follow.glide_rate` 0.006, on `main` since pull request 70).
 - **Status:** the wide opening is applied everywhere (PR 66 table: opening zooms 10.95, 10.26, 9.18, 10.74, 5.40, 12.49). The hold-then-ease is built for Cowpens only (on `main` since pull request 70): Cowpens applied, A* for the other five (Follow-up F-2; First Ypres and Luzon have no Follow and need the same idea in their own ease). **Session B (24 Nov, branch `presets-and-checks`):** done for all six (presets `tactical` and `operational`).
+
+- **Since 5 Dec 2026 (SR-58, Morgan, every map):** a battle with Follow and no camera plan opens on its whole action (every unit, wherever it
+  stands at any time), holds two to three seconds once play is pressed, then closes in slowly. The opening one zoom level wide and the glide
+  now reach only the playbacks without Follow (First Ypres, Luzon 1899, the orientations and campaigns with no plan).
 
 ## SR-05 Day pauses and summaries
 
@@ -514,6 +519,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   side ("Morgan's detachment" and "Tarleton's detachment"; "Greene's army" and "Cornwallis's army"), `opening_zoom_out` 4. 1a's terrain covers
   the same window at zoom 9. Measured on an emulated phone: 1a 30.8 s and 17 MB to the relief (main: 22.5 s, 12 MB); Cowpens 15.4 s, 10 MB.
 
+- **Since 5 Dec 2026 (SR-58):** arriving from Next the battle still opens on the last map's view (the hand-off, SR-41), then goes to its whole
+  action and closes in from there; it no longer glides in from the region. The regional map is still under the battle for a reader who zooms out.
+
 ## SR-37 Boundaries of the time on every zoomed-out map that crosses them
 
 - **Decided:** 29 Nov 2026 (Morgan, on the South Carolina orientation: "The dotted line border should continue along the colonial borders of
@@ -828,6 +836,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   3. **Auto-fit:** between keyframes, when what is happening at the same time does not fit (every unit drawn, in a battle; the forces on the move
      and the clashes coming on, on an orientation), the camera widens slowly (one bar step in `camera.fit_seconds`, 4), **at most one bar step**
      past the keyframe's scale, and never closer than the keyframe. What still does not fit is for the plan's values to answer (the check names it).
+     **Changed 5 Dec 2026 (SR-58):** the fit is worked out once for each keyframe's whole stretch, so between two keyframes the camera stands
+     still; and it widens only where the stretch's action does not stand on the screen at the keyframe's own view.
   4. A playback with no plan plays exactly as before.
   5. **Quiet stretches speed up, smoothly (every war):** the page marks every stretch of the clock in which nothing moves, nothing fights and no
      event, stop, phase or leg begins (with a second or two of play's room either side), and leaves alone a stretch shorter than 2 s of play.
@@ -941,6 +951,132 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** player (`blendG`: the battle clock's shift between rows and its moves with no route); preset `all`, `rules.unfold`. The orientations
   already resampled their lines (`morph`) and are unchanged.
 - **Status:** built; Mylae checked by eye. The other battles change only where their lines did not pair up (the list above).
+
+## SR-58 The calm camera: no pulsing; open on the whole action; close in slowly; widen for a retreat
+
+- **Decided:** 5 Dec 2026 (Morgan, for **every map**: "Maps should not pulse in and out over short periods of time. These small zoom changes
+  are distracting. In general, maps should start centered on where the events and actions will occur zoomed out far enough to see all the units,
+  where units might be coming from during the action, and where units might retreat to at the conclusion of the time covered for the specific
+  map." His example of a map pulsing: 1a, `pw1-sicily`, May 262 BCE). He went on: "Before actions begin and before units deploy into formations
+  to fight, the map should slowly zoom in on the area. The current speed used is generally good. The scale will depend on the size of the battle
+  and if other events are happening elsewhere on the map. In general 2km-5km scale for naval engagements and 1km scale for ground. However, its
+  more important to see other units moving or retreating as part of the battle then to zoom in too close. When there are battles happening
+  across a large area: for instance Spain and Italy during the 2nd Punic Wars, then keep zoomed out to show both for 2-3 seconds and zoom in on
+  the more important / bigger battle. The map can zoom back out from a battle to show a longer line of retreat, to show reinforcements
+  approaching and so on. If multiple events are happening in something like the size of Italy, its ok to keep the map zoomed out far enough to
+  see them all. I may provide specific instructions on certain maps to change zooms."
+- **What was wrong (measured, `tests/orientation/pulse_check.py`, the camera recorded five times a second):**
+  1. **A plan's fit pulsed.** With a camera plan (SR-54) the fit between keyframes was worked out afresh every frame from what was happening in
+     the next three seconds of play, and it fitted the keyframe's own view together with the action *with the screen's margins added*, which
+     is wider than the keyframe's view even when everything is already in it. So the camera sat a third of a zoom level wide whenever any force
+     was on the move and came back to the keyframe's scale whenever none was: on 1a, **38 changes of scale in 262 s of play**, 30 of them a
+     reversal within 12 s; on 1e 26 (12); on 1f 38 (28).
+  2. **A plan dipped out and back between keyframes.** Going from one keyframe to another the camera first widened until its goal was within the
+     middle of the screen, then closed in again, even between two keyframes of the same scale (1f, following Hamilcar: out 0.66 of a zoom level
+     and back within two seconds).
+  3. **Follow battles opened far out.** The Punic land battles and the siege opened over the whole Mediterranean (seven zoom levels out) and
+     glided in for 70 s or more; Cowpens and Guilford Courthouse opened over the region. None of them pulsed in the sense of 1, but none opened
+     on its action, and several closed in on the first units and drew back as the rest came on (Trenton: in 3.6 levels, out 1.1, in 0.9).
+  4. **Guilford Courthouse dived at its end.** The view for "what came next" (SR-43) was read as metres, not as west, south, east, north, so at
+     16:05 the camera went to its closest zoom (a 10-yard bar) on the frame's corner instead of widening to the two retreat routes.
+  5. **After a hand-off the camera stayed one and a half zoom levels wide.** On Cowpens and Guilford Courthouse the hand-off's wait (SR-41) was
+     taken for the reader's hand on the map, so Follow kept "the reader's zoom" for the whole battle: the fight at Cowpens was shown at a
+     250-yard bar with the symbols on top of each other, where Follow's own frame is a 100-yard bar.
+- **Rule:**
+  1. **No pulse.** A change of scale is made once and stands. The camera never widens and closes in again (or the reverse) within a short time,
+     and it makes no small changes of scale. Checked: two changes of scale in opposite directions must begin at least 12 s apart, and a change
+     of less than 0.15 of a zoom level that stands alone fails.
+  2. **Open on the whole action.** A battle opens centred on where the fighting will be, wide enough to hold every unit wherever it stands at
+     any time in the playback: where it comes from and where it retreats to. (Before this: one zoom level wider than the battle's first view,
+     SR-04, or the region, SR-36. A hand-off, SR-41, still opens on the last map's view and then goes to the whole action.)
+  3. **Hold, then close in slowly, before the fight.** Once play is pressed the camera holds the opening two to three seconds, then closes in
+     slowly, as far as holds everything that happens in the next stretch of play, so it closes in as the forces come together and is in place
+     as they form up. It closes in no further than a view that keeps every unit that is moving, arriving or retreating on the screen.
+  4. **Then it stands still.** It moves again only when a unit would leave the screen: for a retreat, or for reinforcements coming up. It then
+     frames what comes next, by a pan alone where the same scale still holds everything, otherwise wider, in one move.
+  5. **Scales, in general** (what the scale bar reads at a 1440 by 900 window, D-58): a naval engagement **2 to 5 km**; a battle on land
+     **1 km**; but seeing the units that move or retreat as part of the battle comes before closing in. Where several things happen at once in
+     a space the size of Italy, the map stays wide enough to show them all.
+  6. **Battles far apart at the same time** (Spain and Italy in the Second Punic War): show both for two to three seconds, then close in on the
+     bigger or more important one. This is set in a page's camera plan (two keyframes: both places kept in view, then the battle); which battle
+     is the bigger one is Morgan's or the page's review notes' to say.
+  7. **A camera plan changes scale only at a keyframe.** Between two keyframes the camera stands still: each keyframe's view is worked out once,
+     for its whole stretch, as the keyframe's own view, widened only if the stretch's action does not stand on the screen at that view (at
+     most one bar step, as before). Going to a keyframe the camera never widens on the way to a view no wider than its own.
+  8. Morgan may give a map its own zooms; a plan's keyframes or `camera.calm` rows carry them, with the reason in `why`.
+- **Scope:** every map, every war. **Built in:** the shared player, so no battle file changes:
+  - **the calm camera** (`calmView`, `calmStep`, `envGrid`): every battle with Follow and no camera plan (Gettysburg, Trenton, Manila, Cowpens,
+    Guilford Courthouse, the Trebia, Trasimene, Cannae, the Metaurus, Zama, the siege of Carthage). Defaults, which a battle may change in
+    `playback.camera.calm`: `open_seconds` 2.5; `hold_seconds` 25 (the stretch of play a view must hold); `ahead_seconds` 5 (how soon a unit
+    leaving the screen moves the camera); `band` 0.4 (it closes in only by at least this much of a zoom level); `step` 0.3 (it widens by at
+    least this much); `dwell_seconds` 15 (no closing in this soon after widening); `in_seconds` 9, `out_seconds` 4, `pan_seconds` 3 (the
+    eases, with a smooth start and stop). It does not close in at the end of a playback (its last 15 per cent, or its last few seconds of play). `on: false` gives a battle the old Follow camera back. `follow.hold_until`, `follow.wait`,
+    `follow.side_from`, `follow.exclude`, `follow.min` and `follow.margin` keep their meaning. A link to a moment opens on that moment's view.
+  - **the camera plan** (`camSpanView`, `camStep`): rule 7, on every page with a plan (1a, 1e, 1f, Mylae, Ecnomus, the Aegates).
+  - Pages with neither Follow nor a plan (the other campaign pages and orientations, First Ypres, Luzon 1899) hold one view after their
+    opening ease, as before.
+- **Check:** `python3 tests/orientation/pulse_check.py <playback>` (or `--all`, about an hour) plays the page, records the camera five times a
+  second and fails on a pulse or a small change of scale; it lists every change of scale, the bar's readings and the share of drawn units on
+  the screen. `camera_check.py` (SR-54) still checks a plan's opening, scales and empty phases.
+- **Measured, 5 Dec 2026** (1440 by 900, headless Chrome; "changes" are changes of scale of at least 0.05 of a zoom level during play, with reversals inside 12 s in brackets; "before" is `main` at
+  pull request 144, where a long glide that pauses counts as more than one change. On the 17 playbacks with a plan or Follow: **170 changes
+  and 72 pulses before, 26 changes and no pulse after.** The 12 without either were measured after only (their code is unchanged): their one
+  change is the opening ease.):
+
+| Playback | Camera | Changes of scale before (pulses) | After (pulses) | Opened at zoom, before | Opens at, after | Scale bar during play, after | Drawn units on screen, after |
+|---|---|---|---|---|---|---|---|
+| `pw1-sicily` | plan (2 keyframes) | 38 (30) | 1 (0) | 5.8 | 5.8 (100 km) | 100 km > 50 km | 100% |
+| `pw1-fleets` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km > 100 km | 100% |
+| `ecnomus` | plan (2 keyframes) | 2 (0) | 1 (0) | 11.5 | 11.5 (2 km) | 2 km > 5 km | 100% |
+| `mylae` | plan (1 keyframes) | 1 (0) | 0 (0) | 11.4 | 11.4 (2 km) | 2 km | 100% |
+| `pw1-africa` | plan (4 keyframes) | 26 (12) | 3 (0) | 5.7 | 5.8 (100 km) | 100 km > 50 km > 100 km | 100% |
+| `pw1-lilybaeum` | plan (22 keyframes) | 38 (28) | 2 (0) | 8.0 | 8.1 (20 km) | 20 km > 50 km > 20 km | 80% |
+| `aegates` | plan (1 keyframes) | 1 (0) | 0 (0) | 10.1 | 10.1 (5 km) | 5 km | 100% |
+| `pw2-hannibal-march` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 97% |
+| `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
+| `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
+| `trasimene` | calm | 1 (0) | 0 (0) | 5.2 | 12.2 (1 km) | 1 km | 100% |
+| `pw2-italy-217-216` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 100% |
+| `cannae` | calm | 3 (0) | 0 (0) | 5.8 | 13.2 (500 m) | 500 m | 100% |
+| `pw2-the-long-war` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
+| `pw2-spain-and-italy` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
+| `metaurus` | calm | 4 (0) | 1 (0) | 4.9 | 11.5 (2 km) | 2 km > 1 km > 500 m | 100% |
+| `pw2-africa` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
+| `zama` | calm | 4 (0) | 0 (0) | 5.5 | 12.7 (1 km) | 1 km | 100% |
+| `pw3-war-declared` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.8 (100 km) | 100 km > 50 km | 100% |
+| `carthage-siege` | calm | 9 (0) | 3 (0) | 5.5 | 10.2 (5 km) | 5 km > 2 km > 1 km > 2 km > 5 km > 2 km > 1 km > 500 m ... | 95% |
+| `sc-orientation` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 6.3 (100 km) | 100 km > 50 km | 94% |
+| `cowpens` | calm | 10 (1) | 4 (0) | 7.0 | 7.0 (20 miles) | 20 miles > 10 miles > 5 miles > 2 miles > 1 mile > 1000 yards > 500 yards > 250 yards ... | 96% |
+| `greene-carolina-campaign` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 10.6 (5 km) | 5 km > 10 km > 20 km > 50 km | 98% |
+| `guilford-courthouse` | calm | 9 (0) | 3 (0) | 7.0 | 7.0 (20 miles) | 20 miles > 10 miles > 5 miles > 2 miles > 1 mile > 1000 yards > 500 yards > 250 yards ... | 100% |
+| `gettysburg` | calm | 7 (0) | 3 (0) | 11.3 | 12.0 (1 mile) | 1 mile > 1000 yards > 500 yards > 1000 yards | 99% |
+| `trenton` | calm | 9 (1) | 3 (0) | 10.7 | 11.7 (1 mile) | 1 mile > 1000 yards > 1 mile > 1000 yards > 500 yards > 250 yards | 77% |
+| `manila` | calm | 2 (0) | 0 (0) | 11.1 | 11.7 (1 mile) | 1 mile | 100% |
+| `ypres` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 9.4 (5 km) | 5 km > 2 km | 85% |
+| `luzon1899` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.6 (100 km) | 100 km > 50 km | 100% |
+
+- **Left to Morgan's eye or word:**
+  1. **Cowpens and Guilford Courthouse are framed closer than Morgan has seen them since 29 Nov 2026.** With the hand-off's wait no longer
+     taken for the reader's zoom, the fight at Cowpens plays at a 100-yard bar (every unit and line apart and readable) where it played at a
+     250-yard bar with the symbols on top of each other; Guilford's lines at a 250-yard bar. If he wants them wider: `follow.min` for each
+     battle, one row.
+  2. **1e closes in to 50 km for the crossing to Africa and is back at 100 km about 12 s later.** Those are R-9's keyframes (Morgan's A3), not
+     a fit; the check passes it by a tenth of a second. One keyframe fewer, or a later one, makes it one change.
+  3. **The Chapter 2 and 3 campaign pages and 1c have no plan**: each holds one view (a 200 km bar for 2a, 2c-2, 2e, 2f and 2h, for three to
+     fourteen minutes of play; 100 km then 50 km for 2c-1 and 3a after the opening ease). They do not pulse, and they do not close in on
+     anything. Rule 6 (both theatres for two to three seconds, then the bigger battle) needs a plan for each, with Morgan's word on which
+     battle: the queued C prompts (`claude/punic-wars-map-review-ch2-prompts.md`) set them.
+  4. **Where a battle settles against rule 5's scales:** the Trebia 2 km, Trasimene 1 km, Zama 1 km and the siege 5 km to 200 m are at or wider
+     than the general 1 km; Cannae (500 m) and the Metaurus (2 km, then 500 m as the lines form) are closer, because their whole action is
+     that small. Mylae 2 km, Ecnomus 2 km then 5 km, the Aegates 5 km are inside 2 to 5 km. A battle's own row can set a floor if he wants one.
+  5. **A plan is still for the Punic Wars only** (`camera.allowed`, Morgan, 4 Dec 2026). `camera.calm` rows work for any war. If he gives a
+     non-Punic map its own zooms by keyframe, `camera.allowed` goes on that war's preset first: his to say.
+  6. **Units under the Key or the date box** (TR-25) count as on the screen here too; not addressed.
+  7. **Not looked at on a phone or a tablet.** The camera's rules are the same there; the margins are the narrow-screen ones Follow already used.
+- **Supersedes:** SR-04's opening one zoom level wide and its glide, and SR-36's opening over the region, on every battle with Follow (the
+  regional map is still under the battle for a reader who zooms out, and the hand-off, SR-41, still opens on the last map's view); SR-54's
+  auto-fit "between keyframes it widens slowly" (now: one view for each keyframe's stretch) and its "pans before it closes in" where the
+  next view is no closer.
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

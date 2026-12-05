@@ -983,7 +983,7 @@ function calmView(){var now=performance.now(),held=FHOLD!=null&&t<FHOLD;
   if(!cv){var mid=t>T0+1e-6&&!held&&hold;cv=mid?followCam(hold):calmWhole();cvOut=mid?now:now-(CALM.dwell-CALM.open)*1000}   // from the start: the whole action; opened on a later moment (a link, Follow switched on again): that moment's own view
   if(held){cvOut=now-(CALM.dwell-CALM.open)*1000;return cv}   // follow.hold_until: the whole action until then
   if(!hold)return cv;
-  var want=followCam(hold),n=mv.size().w<520?18:28,pad={t:n+34,b:n+26,l:n,r:n},free=now-cvOut>=CALM.dwell*1000&&hEnd<T1-1e-6,was=cv.zoom;   // it does not close in within the last hold_seconds of the playback: a closer look at the field as the last units leave it tells nothing
+  var want=followCam(hold),n=mv.size().w<520?18:28,pad={t:n+34,b:n+26,l:n,r:n},free=now-cvOut>=CALM.dwell*1000&&t<T1-0.15*(T1-T0)&&playAhead(t,2*CALM.ahead)<T1-1e-6,was=cv.zoom;   // it does not close in at the end of the playback (its last 15 per cent, or its last few seconds of play): a closer look at the field as the last units leave it tells nothing
   if(must&&!camHas(cv,must,pad)){   // a unit is about to leave the screen: frame the next stretch
     if(want.zoom<cv.zoom-1e-3){cv={center:want.center,zoom:Math.max(mv.map.getMinZoom(),Math.min(want.zoom,cv.zoom-CALM.step))};cvOut=now}   // wider, and by enough that it is done once
     else cv={center:want.center,zoom:(free&&want.zoom>=cv.zoom+CALM.band)?want.zoom:cv.zoom}}   // the same scale still holds it: a pan alone
@@ -1025,7 +1025,7 @@ function camOf(k){var c=k.c,z=camZoom(camMpp(k.km),c[1]);
   return {center:c.slice(),zoom:Math.max(mv.map.getMinZoom(),Math.min(mv.map.getMaxZoom(),z))}}
 /* SR-58 (5 Dec 2026; Morgan: "Maps should not pulse in and out over short periods of time. These small zoom changes are distracting."):
    between two keyframes the plan's camera stands still. Until then the fit was worked out afresh each frame from what was happening in the
-   next few seconds, so the camera widened for each march and came back after it (1a: 42 changes of zoom in 262 s of play). Now each keyframe's
+   next few seconds, so the camera widened for each march and came back after it (1a: 38 changes of scale in 262 s of play, 30 of them a reversal within 12 s). Now each keyframe's
    view is worked out once, for its whole stretch (to the next keyframe): the keyframe's own view, widened if need be to hold every unit drawn
    in that stretch (on an orientation: every force on the move and every clash coming on), at most one bar step past the keyframe's scale, as
    before. The scale changes only at a keyframe, and the page opens on its first keyframe's view for the stretch. */
