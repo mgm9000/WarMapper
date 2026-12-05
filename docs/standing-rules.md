@@ -878,6 +878,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      a stop at a leg's end no longer repeats the clash. Retreat, origin, merge, leave and broken boxes, 3 s, the clock running on. Boxes are set
      off the units, their names and the towns, out to sea where they can be (SR-32's placer). Passed over without playing (a jump, a link), a
      box is not shown and a force that leaves is simply gone.
+  4a. **A mark** (R-11, 5 Dec 2026; Morgan's answer on the Aegates circle): a dagger and a label for 3 seconds at a stated moment and place
+     (`playback.marks`), in place of a drawn circle or area that only pointed at one thing. Optional; only the Aegates page sets one.
   5. **Every movement is named**: a move longer than a symbol's width at the opening view is named by an event, a callout or a retreat box.
 - **Check:** `lifecycle_rules` in `tools/consistency_check.py`: a bad end state always **fails**; a missing origin and an unnamed move **fail**
   where the playback sets `lifecycle.strict` (Chapter 1 once R-5 to R-11 have written their data), **warn** elsewhere, one line a playback (at

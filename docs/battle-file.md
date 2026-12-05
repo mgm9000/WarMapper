@@ -554,6 +554,14 @@ Everything below is optional; a file without it reads as before, and the format 
   opening, no glide from the region); the camera eases from keyframe to keyframe, panning before it closes in; between them it widens slowly to
   keep what is happening at the same time in view, at most one bar step past the keyframe's scale (`fit`). With a plan, the Follow button
   switches the plan on and off, and + and - make its view closer or wider, as with Follow. A playback without a plan is unchanged.
+  **`at` also takes `phase:N+minutes`** (R-11, 5 Dec 2026): `phase:3+25` is 25 minutes into phase 3's time of day (the sum stays in the same
+  day; `leg`, `event` and `clash` take it too). A BCE date cannot be written as a literal, so this is how a moment inside a phase is named.
+- **A mark on the map (SR-55 note, 5 Dec 2026, R-11 of Morgan's map review: AE3; set by `aegates` alone, read by every page).** Optional
+  `playback.marks` `[{at, center, label, seconds, at_ref, centre_ref}]`; workbook rows `marks.N.at`, `.centre`, `.label`, `.seconds`
+  (`resolve_marks`, the same `at` and `centre` forms as the camera plan). At its moment a dagger (†) and the label come on at the place for
+  `seconds` (3) plus the 0.4 s fade in and 0.5 s out, the clock running on, then go. It is a pointer, not a precision ring, and it holds no
+  data; the text that explains it goes in the pane (the phase's basis). A playback without marks is unchanged. `boxes.circle` was never used:
+  the dashed circle on the Aegates page was the edge of the `finds` layer of the reconstruction (a drawn boundary), removed in R-11.
 - **The quiet-time speed-up (SR-54, 4 Dec 2026, R-3; every war, by the preset `all`).** `playback.pace.quiet`: `factor` (4), `ramp_seconds` (1),
   `min_seconds` (2). Through a stretch where nothing moves, fights or begins, the clock runs up to `factor` times its pace, taking `ramp_seconds`
   to gather speed and to slow again before the next action; a stretch shorter than `min_seconds` of play is left alone. The page marks the
