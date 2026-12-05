@@ -31,7 +31,7 @@ pw1-fleets,T1c-RA,PW-T1c-RA,T1c-RA-01; T1c-RA-02; T1c-RA-03; T1c-RA-04; T1c-RA-0
 pw1-fleets,T1c-CA,PW-T1c-CA,T1c-CA-01; T1c-CA-02; T1c-CA-03; T1c-CA-04; T1c-CA-05,Hamilcar,army,,,,,,,,,,,,,stays,,,,,,,arrives,,,"Hamilcar, who commands the Carthaginian land forces in Sicily, lies encamped near Panormus (Polybius 1.24.3).",S196
 pw1-fleets,T1c-CF,PW-T1c-CF,T1c-CF-01; T1c-CF-02; T1c-CF-03; T1c-CF-04; T1c-CF-05; T1c-CF-06; T1c-CF-07; T1c-CF-08; T1c-CF-09,Carthaginian fleet,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-africa,T1e-RF,PW-T1e-RF,T1e-RF-01; T1e-RF-16; T1e-RF-02; T1e-RF-03; T1e-RF-04; T1e-RF-05; T1e-RF-06; T1e-RF-07; T1e-RF-08; T1e-RF-09; T1e-RF-10; T1e-RF-11; T1e-RF-12; T1e-RF-13; T1e-RF-14; T1e-RF-15,Roman fleet,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-africa,T1e-RR,PW-T1e-RR,T1e-RR-01; T1e-RR-02; T1e-RR-03; T1e-RR-04,Regulus,army,,,,,,,,,,,,,stays,,,,,,,,,,,
+pw1-africa,T1e-RR,PW-T1e-RR,T1e-RR-05; T1e-RR-06; T1e-RR-07; T1e-RR-08; T1e-RR-01; T1e-RR-02; T1e-RR-03; T1e-RR-04,Regulus,army,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-africa,T1e-CA,PW-T1e-CA,T1e-CA-01; T1e-CA-02; T1e-CA-03; T1e-CA-04; T1e-CA-05; T1e-CA-06,Carthaginians (Africa),army,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-africa,T1e-CF,PW-T1e-CF,T1e-CF-01; T1e-CF-02; T1e-CF-03; T1e-CF-04; T1e-CF-05,Carthaginian fleet,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-africa,T1e-RA,PW-T1e-RA,T1e-RA-01; T1e-RA-02; T1e-RA-03; T1e-RA-04; T1e-RA-05; T1e-RA-06,Roman army (Sicily),army,,,,,,,,,,,,,stays,,,,,,,,,,,
