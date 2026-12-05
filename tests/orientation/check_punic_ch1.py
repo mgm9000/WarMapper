@@ -44,7 +44,9 @@ def main(argv):
                     pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate('__wm.setTime(%s)' % mid); pg.wait_for_timeout(2500)
                     pg.screenshot(path=os.path.join(a.out, '%s-%s-1-middle.png' % (pb, name)))
                     if pb in NAMES and w > 700:
-                        anc, mod, (lon, lat, z) = NAMES[pb]; pg.evaluate('__wm.mv.map.jumpTo({center:[%f,%f],zoom:%f})' % (lon, lat, z)); seen = {}
+                        anc, mod, (lon, lat, z) = NAMES[pb]
+                        pg.evaluate("(()=>{var x=document.getElementById('bFollow');if(x&&x.getAttribute('aria-pressed')==='true')x.click()})()")   # R-9 (4 Dec 2026): a camera plan would carry the map off the place; the camera stays where it is put, as in check_punic_ch2
+                        pg.evaluate('__wm.mv.map.jumpTo({center:[%f,%f],zoom:%f})' % (lon, lat, z)); seen = {}
                         pg.evaluate('__wm.setUnits(false)'); pg.wait_for_timeout(1500)   # the names alone: since R-2 (4 Dec 2026) forces stay on the map and a faded one can take a name's room
                         for mode in ('ancient', 'modern', 'both'):
                             pg.evaluate("document.getElementById('pn-%s').click()" % mode); pg.wait_for_timeout(900); o = pg.inner_html('#ov')
