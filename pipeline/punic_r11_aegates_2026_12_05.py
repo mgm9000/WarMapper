@@ -16,7 +16,7 @@ What R-11 found first:
        reference. When the ships arrive there on the map show a dagger for 3 seconds, and show the text explaining the divers in the text pane."
 
 This script writes:
-  Playback settings (aegates)  camera.keyframes.1.* (AE1, AE2: opens on the fleets, 5 km throughout); marks.1.* (the dagger, 3 s, as the Roman
+  Playback settings (aegates)  camera.keyframes.1.* (AE1, AE2: opens on the fleets, 5 km throughout); groups (below 0.004, as Ecnomus: a phone at 5 km gathered each fleet into one symbol); marks.1.* (the dagger, 3 s, as the Roman
              line reaches the find ground, 25 minutes into phase 3); about.3 (the circle is no longer "shaded on the map").
   Recon layers / Labels / Reconstructions (aegates-241) and data/recon/aegates-241.geojson: the `finds` layer, its two features (AEG-FINDS,
              AEG-FINDS-EDGE) and the label are taken out; the reconstruction's about text and credit no longer name them.
@@ -93,7 +93,12 @@ def main():
             r = ws.max_row + 1; ws.cell(r, H['playback_id'], PB); ws.cell(r, H['setting'], key)
         ws.cell(r, H['value'], val)
         if what: ws.cell(r, H['what it does'], what)
-    print('Playback settings (aegates): camera plan (one keyframe: 5 km from phase 1), marks.1 (the dagger), about.3')
+    print('Playback settings (aegates): camera plan (one keyframe: 5 km from phase 1), marks.1 (the dagger), about.3, groups')
+    # R-8's fix for Ecnomus, for the same reason: at a 5 km bar a phone shows the same ground in a narrower window, so the two fleets
+    # (below 0.008) were gathered into one symbol each and check_punic_battles counted no side drawn. 0.004 keeps the ships apart.
+    r = find(ws, H, lambda g: g('playback_id') == PB and g('setting') == 'groups'); assert r
+    v = ws.cell(r, H['value']).value
+    ws.cell(r, H['value'], v.replace('"below": 0.008', '"below": 0.004'))
 
     ws = wb['Phases']; H = heads(ws)
     for pid, basis in PHASES.items():

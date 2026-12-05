@@ -117,7 +117,7 @@ aegates,views.2.preset,sea,,
 aegates,views.2.label,The whole sheet,,
 aegates,views.2.short,Sheet,,
 aegates,opening_zoom_out,7,"The page opens this many zoom levels wider than the battle's first view, on the Mediterranean map, and eases in","Morgan, 30 Nov 2026 (Session 1): option B, the regional map under each battle."
-aegates,groups,"[{""side"": ""ROM"", ""below"": 0.008, ""label"": ""Roman fleet"", ""echelon"": ""fleet"", ""branch"": ""nav""}, {""side"": ""CAR"", ""below"": 0.008, ""label"": ""Carthaginian fleet"", ""echelon"": ""fleet"", ""branch"": ""nav""}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol,"Session 6, 30 Nov 2026 (Claude; Morgan to confirm): 0.008 keeps the squadrons apart on the whole local sheet and gathers them on the regional map."
+aegates,groups,"[{""side"": ""ROM"", ""below"": 0.004, ""label"": ""Roman fleet"", ""echelon"": ""fleet"", ""branch"": ""nav""}, {""side"": ""CAR"", ""below"": 0.004, ""label"": ""Carthaginian fleet"", ""echelon"": ""fleet"", ""branch"": ""nav""}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol,"Session 6, 30 Nov 2026 (Claude; Morgan to confirm): 0.008 keeps the squadrons apart on the whole local sheet and gathers them on the regional map."
 aegates,texts.stated,Polybius names the island or harbour where this fleet lay. Which shore it lay off is not said.,,
 aegates,texts.inferred,"The order is from Polybius: who led, who was behind whom, which wing was by the land. No source gives a place on the water, a distance or a length, so the place and the size are drawn for this playback.",,
 aegates,texts.moving,No source records this stretch. The unit is drawn moving between two places.,,
