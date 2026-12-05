@@ -911,7 +911,7 @@ var ZIN_MIN=0.3,ZIN_WAIT=1500,zinSince=0;
 function calmTarget(){var tg=target(),z=mv.map.getZoom(),now=Date.now();
   if(tg.zoom>z){if(tg.zoom-z<ZIN_MIN){zinSince=0;tg.zoom=z}else{if(!zinSince)zinSince=now;if(now-zinSince<ZIN_WAIT)tg.zoom=z}}else zinSince=0;
   return tg}
-function target(){if(CAM&&!base.own)return camTarget();var n=mv.size().w<520?36:56,W=WORLDS[worldOf(base)],cam=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+function target(){if(CAM&&!base.own)return camTarget();if(calmOn())return calmTarget();var n=mv.size().w<520?36:56,W=WORLDS[worldOf(base)],cam=mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
   if(followK!==1){cam.zoom=Math.min(cam.zoom+Math.log2(followK),mv.zoomFor(W.maxScale));
     if(followK>1){var f=focusPoint();if(f)cam.center=W.toLL(f)}}
   return cam}
@@ -930,12 +930,80 @@ function toast(msg){var e=document.createElement('div');e.className='toast';e.te
 function followMax(){if(base.own)return 1.3;var mx=Z.follow_max||Z.max||2,m=base.m&&!base.current&&!base.sat?base.m:null,f=m&&m.raw&&m.raw.fit,mpp=f&&(f.m_per_px||f.metres_per_pixel);
   if(mpp&&!(m.raw.iiif))mx=Math.min(mx,2.5/mpp);return mx}
 function pauseFollow(){fpause=Date.now()+FOL.pause_ms;mv.kick()}
-function resumeFollow(){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camOf(camKf(t)):mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+function resumeFollow(){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camSpanView(camIdx(t)):(calmOn()?calmFit():mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax()));
   followK=Math.max(0.35,Math.min(Math.pow(2,mv.map.getZoom()-fit.zoom),Math.pow(2,mv.zoomFor(W.maxScale)-fit.zoom)));if(Math.abs(followK-1)<0.15)followK=1}
 function zoomStep(f){ // the + and - buttons: while Follow is on they tighten or widen the Follow camera, which stays on the action
-  if(follow&&(P.follow||CAM)){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camOf(camKf(t)):mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax());
+  if(follow&&(P.follow||CAM)){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camSpanView(camIdx(t)):(calmOn()?calmFit():mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax()));
     followK=Math.max(0.35,Math.min(followK*f,Math.pow(2,mv.zoomFor(W.maxScale)-fit.zoom)));if(Math.abs(followK-1)<0.05)followK=1;mv.kick();return}
   setPreset(null);mv.zoomBy(f)}
+/* The calm camera (SR-58, 5 Dec 2026; Morgan, for every map: "Maps should not pulse in and out over short periods of time. These small zoom
+   changes are distracting. In general, maps should start centered on where the events and actions will occur zoomed out far enough to see all
+   the units, where units might be coming from during the action, and where units might retreat to at the conclusion of the time covered ...
+   Before actions begin and before units deploy into formations to fight, the map should slowly zoom in on the area ... it's more important to
+   see other units moving or retreating as part of the battle than to zoom in too close ... The map can zoom back out from a battle to show a
+   longer line of retreat, to show reinforcements approaching"). It replaces the Follow camera's frame-by-frame fit on every battle that has
+   Follow and no camera plan (playback.camera.calm: {on: false} keeps the old one):
+   - the page opens on the whole action: every unit, wherever it stands at any time in the playback (follow.exclude and units that get away
+     left out), in place of the first view one zoom level wide (SR-04) or the region (SR-36);
+   - once play is pressed it holds that view open_seconds (2.5), then closes in slowly (in_seconds, 9) as far as holds everything that happens
+     in the next hold_seconds (25) of play, so it closes in as the forces come together and is in place as they form up;
+   - it then stands still. It moves again only when a unit would leave the screen within ahead_seconds (5) of play: it then frames the next
+     hold_seconds, wider (by at least step, 0.3 of a zoom level, so the change is made once) or, where the same scale still holds it all, by a
+     pan alone. It comes closer again only when a view at least band (0.4 of a zoom level) closer holds the next hold_seconds, and never within
+     dwell_seconds (15) of having widened. So after closing in it cannot widen for about hold less ahead seconds of play, and after widening
+     it cannot close in for dwell seconds: no pulse. follow.hold_until, follow.wait, follow.side_from, follow.min and follow.margin keep
+     their meaning. The camera eases with a smooth start and stop, panning before it closes in where its goal is off the screen. */
+var CALM=(function(c){c=c||{};if(c.on===false)return null;var n=function(k,d){return c[k]!=null?+c[k]:d};
+  return {ahead:n('ahead_seconds',5),hold:n('hold_seconds',25),dwell:n('dwell_seconds',15),band:n('band',0.4),step:n('step',0.3),open:n('open_seconds',2.5),inS:n('in_seconds',9),outS:n('out_seconds',4),panS:n('pan_seconds',3)}})(P.camera&&P.camera.calm);
+function calmOn(){return !!(CALM&&P.follow&&!CAM)}
+var envC={},cv=null,cvOut=0,cvVel=[0,0,0],cvAt=0,cvLog=[],hoWait=false;
+function envGrid(){var key=gkey();if(envC[key])return envC[key];var F=P.follow||{},ex=F.exclude||[],su=F.side_from||{},wt=F.wait||[],N=240,dt=(T1-T0)/N||1,grid=[],i,all=[],fr=[];
+  for(i=0;i<=N;i++)grid.push(T0+dt*i);for(i=0;i<N;i++){all.push(null);fr.push(null)}
+  var put=function(A,j,p){if(j<0||j>=N)return;var b=A[j];if(!b)A[j]=[p[0],p[1],p[0],p[1]];else{if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[0]>b[2])b[2]=p[0];if(p[1]>b[3])b[3]=p[1]}};
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose||ex.indexOf(tr.id)>=0)return;var ts=grid.slice(),lv=leaveAt(tr);tr.k.forEach(function(k){ts.push(k.t0,k.t1)});
+    ts.forEach(function(tt){if(tt<T0-1e-9||tt>T1+1e-9||tt>=lv)return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap')return;
+      var w=!(su[tr.side]&&tt<B.time(su[tr.side]))&&!wt.some(function(q){return (q.until==null||tt<B.time(q.until))&&(q.from==null||tt>=B.time(q.from))&&q.tracks.indexOf(tr.id)>=0});
+      var x=(tt-T0)/dt,j=Math.floor(x),js=(Math.abs(x-Math.round(x))<1e-6)?[Math.round(x)-1,Math.round(x)]:[j];   // a moment on the line between two stretches counts in both
+      s.g.forEach(function(p){js.forEach(function(q){put(all,q,p);if(w)put(fr,q,p)})})})});
+  return (envC[key]={n:N,dt:dt,all:all,fr:fr})}
+/* Everything drawn between two moments, as one box in the map's own measure. framed: only what Follow frames then (follow.wait, follow.side_from). */
+function envBox(a,b,framed){var G=envGrid(),A=framed?G.fr:G.all,i0=Math.max(0,Math.min(G.n-1,Math.floor((a-T0)/G.dt))),i1=Math.max(0,Math.min(G.n-1,Math.floor((b-T0)/G.dt))),bx=null;
+  for(var i=i0;i<=i1;i++){var q=A[i];if(!q)continue;if(!bx)bx=q.slice();else{bx[0]=Math.min(bx[0],q[0]);bx[1]=Math.min(bx[1],q[1]);bx[2]=Math.max(bx[2],q[2]);bx[3]=Math.max(bx[3],q[3])}}
+  return bx}
+function followCam(b){var F=P.follow||{},mn=base.own?[520,400]:(F.min||[1400,900]),mg=base.own?70:(F.margin||140),mx=Math.max(mg,(mn[0]-(b[2]-b[0]))/2),my=Math.max(mg,(mn[1]-(b[3]-b[1]))/2),n=mv.size().w<520?36:56;
+  return mv.cameraFor([b[0]-mx,b[1]-my,b[2]+mx,b[3]+my],{t:n+34,b:n+26,l:n,r:n},followMax())}
+function calmWhole(){var b=envBox(T0,T1,false);return b?followCam(b):mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})}   // the whole action: where every unit stands at any time
+function playAhead(v,sec){if(QP&&!QS)quietMark();var F=QP?+QP.factor:1,n=10;for(var i=0;i<n;i++){var q=1;if(QS)for(var j=0;j<QS.length;j++)if(v>=QS[j][0]&&v<QS[j][1]){q=F;break}SKIP.forEach(function(x){if(v>=x.a&&v<x.b)v=x.b});v=Math.min(T1,v+Math.max(0,quietBase(Math.min(T1,v)))*q*sec/n)}return v}   // the clock, this many seconds of play on (a quiet stretch runs faster, SR-54; a skip is jumped)
+function mercLL(p){var q=Array.isArray(p)?p:[p.lng,p.lat],s=Math.sin(q[1]*Math.PI/180);return [(q[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
+function camHas(cam,box,pad){var sz=mv.size(),W=WORLDS[worldOf(base)],ws=512*Math.pow(2,cam.zoom),c=mercLL(cam.center),ok=true;   // is the box on the screen, clear of its edges, at this camera
+  [[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]]].forEach(function(p){var q=mercLL(W.toLL(p)),x=(q[0]-c[0])*ws+sz.w/2,y=(q[1]-c[1])*ws+sz.h/2;if(x<pad.l||x>sz.w-pad.r||y<pad.t||y>sz.h-pad.b)ok=false});return ok}
+function calmFit(){return cv||calmWhole()}
+function calmView(){var now=performance.now(),held=FHOLD!=null&&t<FHOLD;
+  var hEnd=playAhead(t,CALM.hold),must=envBox(t,playAhead(t,CALM.ahead),true),hold=envBox(t,hEnd,true);
+  if(!cv){var mid=t>T0+1e-6&&!held&&hold;cv=mid?followCam(hold):calmWhole();cvOut=mid?now:now-(CALM.dwell-CALM.open)*1000}   // from the start: the whole action; opened on a later moment (a link, Follow switched on again): that moment's own view
+  if(held){cvOut=now-(CALM.dwell-CALM.open)*1000;return cv}   // follow.hold_until: the whole action until then
+  if(!hold)return cv;
+  var want=followCam(hold),n=mv.size().w<520?18:28,pad={t:n+34,b:n+26,l:n,r:n},free=now-cvOut>=CALM.dwell*1000&&hEnd<T1-1e-6,was=cv.zoom;   // it does not close in within the last hold_seconds of the playback: a closer look at the field as the last units leave it tells nothing
+  if(must&&!camHas(cv,must,pad)){   // a unit is about to leave the screen: frame the next stretch
+    if(want.zoom<cv.zoom-1e-3){cv={center:want.center,zoom:Math.max(mv.map.getMinZoom(),Math.min(want.zoom,cv.zoom-CALM.step))};cvOut=now}   // wider, and by enough that it is done once
+    else cv={center:want.center,zoom:(free&&want.zoom>=cv.zoom+CALM.band)?want.zoom:cv.zoom}}   // the same scale still holds it: a pan alone
+  else if(free&&want.zoom>=cv.zoom+CALM.band)cv=want;   // everything in the next stretch fits a closer view: ease in
+  if(cv.zoom!==was&&cvLog.length<400)cvLog.push([Math.round(now),+t.toFixed(3),+was.toFixed(3),+cv.zoom.toFixed(3)]);
+  return cv}
+function calmTarget(){var v=calmView(),cm={center:Array.isArray(v.center)?v.center.slice():[v.center.lng,v.center.lat],zoom:v.zoom};
+  if(followK!==1){var W=WORLDS[worldOf(base)];cm.zoom=Math.min(cm.zoom+Math.log2(followK),mv.zoomFor(W.maxScale));if(followK>1){var f=focusPoint();if(f)cm.center=W.toLL(f)}}   // + and -: closer, on where the action is; or wider
+  return cm}
+/* The calm camera's ease: a smooth start and stop (critically damped), slower closing in than widening; while its goal is off the screen it
+   pans first. */
+function sdamp(c,g,v,st,dt){var o=2/Math.max(0.05,st),x=o*dt,e=1/(1+x+0.48*x*x+0.235*x*x*x),ch=c-g,tmp=(v+o*ch)*dt;return [g+(ch+tmp)*e,(v-o*tmp)*e]}
+function calmStep(){var tg=calmTarget(),now=performance.now(),dt=cvAt?Math.max(0.008,Math.min(0.25,(now-cvAt)/1000)):1/60;if(!cvAt||now-cvAt>600)cvVel=[0,0,0];cvAt=now;
+  var c=mv.map.getCenter(),z=mv.map.getZoom(),A=mercLL(c),G=mercLL(tg.center),sz=mv.size(),d=Math.hypot(G[0]-A[0],G[1]-A[1])*512;
+  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=tg.zoom>z?Math.max(z,Math.min(tg.zoom,zKeep)):tg.zoom,far=zKeep<tg.zoom;   // closing in waits until the goal is within the middle of the screen; never a dip out and back
+  var k=2.37,sz_=(zt>z?CALM.inS:CALM.outS)/k,sp=(far?CALM.outS:(tg.zoom>z+0.02?CALM.inS:CALM.panS))/k;   // 95 per cent of the way in in_seconds, out_seconds or pan_seconds
+  var px=d*Math.pow(2,z);if(Math.abs(tg.zoom-z)<0.003&&px<0.5&&Math.abs(cvVel[2])<0.002){if(px>0||tg.zoom!==z)mv.map.jumpTo(tg);cvVel=[0,0,0];return false}
+  var rx=sdamp(A[0],G[0],cvVel[0],sp,dt),ry=sdamp(A[1],G[1],cvVel[1],sp,dt),rz=sdamp(z,zt,cvVel[2],sz_,dt);cvVel=[rx[1],ry[1],rz[1]];
+  var lat=Math.atan(Math.sinh(Math.PI*(1-2*ry[0])))*180/Math.PI;mv.map.jumpTo({center:[rx[0]*360-180,lat],zoom:rz[0]});return true}
+function calmReset(){cv=null;cvVel=[0,0,0];cvAt=0}
 /* The camera plan (SR-54; 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars). playback.camera.keyframes: [{at, center [lon, lat], keep?
    [[lon, lat], ...], scale_km, ease_seconds?}], laid out by the exporter from the Playback settings rows camera.keyframes.N.* (at: a phase, a leg,
    an event, a clash or a date; centre: a names-index place, a control place or "lat, lon", or two of them "A; B" to keep both in view).
@@ -955,15 +1023,31 @@ function camNext(km){for(var i=0;i<CAM_STEPS.length;i++)if(CAM_STEPS[i]>km*1.001
 function camOf(k){var c=k.c,z=camZoom(camMpp(k.km),c[1]);
   if(k.keep){var f=mv.cameraFor(k.keep,{t:80,b:60,l:60,r:60});if(f.zoom<z)z=f.zoom}   // two places to keep in view: wider if the scale cannot hold both
   return {center:c.slice(),zoom:Math.max(mv.map.getMinZoom(),Math.min(mv.map.getMaxZoom(),z))}}
-function camAction(){   // what is happening now and over the next few seconds of play: every unit drawn in a battle; on an orientation the forces on the move and the clashes coming on
-  var key=gkey(),la=Math.max(0,quietBase(t)*3),pts=[];
-  B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;[t,t+la/2,t+la].forEach(function(tt){if(tt>T1)return;var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap')return;if(ORI&&s.kind!=='moving')return;s.g.forEach(function(p){pts.push(p)})})});
-  if(ORI)OC.forEach(function(c){if(c.t>=t-1e-6&&c.t<=t+la)pts.push(c.p)});
+/* SR-58 (5 Dec 2026; Morgan: "Maps should not pulse in and out over short periods of time. These small zoom changes are distracting."):
+   between two keyframes the plan's camera stands still. Until then the fit was worked out afresh each frame from what was happening in the
+   next few seconds, so the camera widened for each march and came back after it (1a: 42 changes of zoom in 262 s of play). Now each keyframe's
+   view is worked out once, for its whole stretch (to the next keyframe): the keyframe's own view, widened if need be to hold every unit drawn
+   in that stretch (on an orientation: every force on the move and every clash coming on), at most one bar step past the keyframe's scale, as
+   before. The scale changes only at a keyframe, and the page opens on its first keyframe's view for the stretch. */
+var camSpanC={};
+function camSpanPts(a,b){var key=gkey(),pts=[],N=80,i,grid=[];b=Math.min(b,T1);if(!(b>a))return null;for(i=0;i<=N;i++)grid.push(a+(b-a)*i/N);
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;var ts=grid.slice();
+    tr.k.forEach(function(k){[k.t0,k.t1,(k.t0+k.t1)/2,k._ls,k._la,(k._ls!=null&&k._la!=null)?(k._ls+k._la)/2:null].forEach(function(v){if(v!=null&&v>a&&v<b)ts.push(v)})});
+    ts.forEach(function(tt){var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap')return;if(ORI&&s.kind!=='moving')return;s.g.forEach(function(p){pts.push(p)})})});
+  if(ORI)OC.forEach(function(c){if(c.t>=a-1e-6&&c.t<b)pts.push(c.p)});
   return pts.length?pts.map(B.toLL):null}
-function camTarget(){var k=camKf(t),cm=camOf(k),z=cm.zoom;
-  if(CAM.fitOn&&!landing){var A=camAction();if(A){var n=mv.size().w<520?30:50,f=mv.cameraFor(A.concat(camCorners(cm)),{t:n+30,b:n+20,l:n,r:n});
-      var zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]);   // at most one bar step wider than the keyframe
-      if(f.zoom<z-0.02){cm={center:f.center,zoom:Math.max(zmin,f.zoom),fit:true}}}}
+function camIdx(v){var j=0;for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)j=i;return j}
+function camSpanView(i){var sz=mv.size(),key=i+'|'+sz.w+'x'+sz.h+'|'+gkey();if(camSpanC[key])return camSpanC[key];
+  var k=CAM.k[i],cm=camOf(k),A=CAM.fitOn?camSpanPts(k.t,CAM.k[i+1]?CAM.k[i+1].t:T1+1e-3):null;
+  if(A){   // in screen pixels at the keyframe's own view: does the stretch's action stand on the screen, clear of the edges and the boxes?
+    var n=sz.w<520?30:50,pad={t:n+30,b:n+20,l:n,r:n},ws=512*Math.pow(2,cm.zoom),c=mercLL(cm.center),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    A.forEach(function(p){var q=mercLL(p),x=(q[0]-c[0])*ws,y=(q[1]-c[1])*ws;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y});
+    if(x0<-sz.w/2+pad.l||x1>sz.w/2-pad.r||y0<-sz.h/2+pad.t||y1>sz.h/2-pad.b){   // it does not: widen to hold the keyframe's view and the action together
+      var s=1,L,R,T,Bm;for(var it=0;it<3;it++){L=Math.min(-sz.w/2,x0-pad.l*s);R=Math.max(sz.w/2,x1+pad.r*s);T=Math.min(-sz.h/2,y0-pad.t*s);Bm=Math.max(sz.h/2,y1+pad.b*s);s=Math.max(1,(R-L)/sz.w,(Bm-T)/sz.h)}
+      var zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]),z=Math.max(zmin,cm.zoom-Math.log2(s)),mx=c[0]+(L+R)/2/ws,my=c[1]+(T+Bm)/2/ws;   // at most one bar step wider than the keyframe
+      cm={center:[mx*360-180,Math.atan(Math.sinh(Math.PI*(1-2*my)))*180/Math.PI],zoom:z,fit:true}}}
+  return (camSpanC[key]=cm)}
+function camTarget(){var v=camSpanView(camIdx(t)),cm={center:v.center.slice(),zoom:v.zoom,fit:v.fit};
   if(followK!==1)cm.zoom=Math.min(mv.map.getMaxZoom(),cm.zoom+Math.log2(followK));   // + and - while the plan drives the camera
   return cm}
 function camCorners(cm){var s=mv.size(),mpp=EARTH*Math.cos(cm.center[1]*Math.PI/180)/(512*Math.pow(2,cm.zoom)),dx=s.w/2*mpp/(111320*Math.cos(cm.center[1]*Math.PI/180)),dy=s.h/2*mpp/110540;
@@ -974,7 +1058,7 @@ function camCorners(cm){var s=mv.size(),mpp=EARTH*Math.cos(cm.center[1]*Math.PI/
 function camStep(){var tg=camTarget(),k=camKf(t),now=performance.now(),dt=camAt?Math.max(0.008,Math.min(0.25,(now-camAt)/1000)):1/60;camAt=now;
   var c=mv.map.getCenter(),z=mv.map.getZoom(),a=[c.lng,c.lat],sz=mv.size(),m=function(p){var s=Math.sin(p[1]*Math.PI/180);return [(p[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]},
       A=m(a),Bm=m(tg.center),d=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512;   // how far to pan, in world pixels at zoom 0
-  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=Math.min(tg.zoom,zKeep);   // pan first: the target stays within the middle of the screen
+  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=tg.zoom>z?Math.max(z,Math.min(tg.zoom,zKeep)):tg.zoom;   // pan first, while closing in: it does not close in until its goal is within the middle of the screen. It never widens on the way to a view no wider than its own (SR-58: no dip out and back between two keyframes)
   var r=1-Math.pow(0.05,dt/Math.max(0.3,k.ease)),dz=(zt-z)*r,cap=Math.log2(2.5)/CAM.fitS*dt;   // about 95 per cent of the way in ease_seconds
   if(dz<0&&tg.fit&&zKeep>=tg.zoom)dz=Math.max(dz,-cap);   // only widening to fit: slowly
   var px=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512*Math.pow(2,z);
@@ -999,9 +1083,9 @@ function hoSvg(op){if(op<=0.01)return '';var HL=HO.units.map(function(x){var c=S
   lastSpreadL=HL;oriSpread(HL);lastSpreadL=null;   // set out on a ring, each with a line to its place, clear of the town there
   return HL.map(function(u){var lf=u.x<u.c[0]-1;u.lab=lf?[u.x-16-u.w,u.y-8,u.x-16,u.y+8,'end',u.x-17,u.y+4.5]:[u.x+16,u.y-8,u.x+16+u.w,u.y+8,'start',u.x+17,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
 function wide(c){return (landing&&OPEN_OUT&&!base.own)?{center:c.center,zoom:Math.max(mv.map.getMinZoom(),c.zoom-OPEN_OUT)}:c}   // not on a picture not drawn to scale: there is no ground around it
-function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();if(CAM&&!preset&&!base.own)return (follow&&!landing)?camTarget():camOf(CAM.k[0]);return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
+function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();if(calmOn()&&!preset)return (follow&&!landing)?calmTarget():calmWhole();if(CAM&&!preset&&!base.own)return (follow&&!landing)?camTarget():camSpanView(0);return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
 function press(id,v){var e=$(id);if(e)e.setAttribute('aria-pressed',v?'true':'false')}
-function setFollow(v){if(v&&!follow)followK=1;fpause=0;follow=v;press('bFollow',v);if(v)mv.kick()}   // switched on again, Follow starts from its widest view
+function setFollow(v){if(v&&!follow){followK=1;calmReset()}fpause=0;follow=v;press('bFollow',v);if(v)mv.kick()}   // switched on again, Follow starts from its widest view
 function setPreset(p,jump){preset=p;(P.views||[]).forEach(function(v){press('v-'+v.preset,p===v.preset)});
   if(!p){goal=null;return} goal=cameraOf(p); if(jump){mv.jump(goal);goal=null} mv.kick()}
 function remember(k,v){try{localStorage.setItem('wm.'+B.id+'.'+k,v?'1':'0')}catch(_){ }}
@@ -1104,7 +1188,7 @@ var SPR={},SLOT={},sprT=0,lastSpreadL=null,LABS={};
 var AF=P.after&&P.after.routes&&P.after.routes.length?P.after:null,afT0=0,afCam=false;
 function afterSvg(L){if(!AF||landing)return '';var t0=B.time(AF.from);if(t<t0-1e-6){afT0=0;afCam=false;return ''}
   var run=clk&&clk.playing;if(run&&!afT0)afT0=Date.now();var f=afT0?Math.min(1,(Date.now()-afT0)/(1000*(AF.grow_seconds||5))):1;if(f<1)mv.kick();
-  if(run&&!afCam&&AF.view){afCam=true;fpause=Date.now()+1e9;goal=mv.cameraFor(AF.view,{t:60,b:40,l:30,r:30});goalK=0.025}
+  if(run&&!afCam&&AF.view){afCam=true;fpause=Date.now()+1e9;goal=mv.cameraFor(B.box(AF.view),{t:60,b:40,l:30,r:30});goalK=0.025}   // 5 Dec 2026 (SR-58): `view` is [west, south, east, north], as a preset is; read as a box in the frame's own metres it sent the camera to its closest zoom on the frame's corner (Guilford Courthouse: a 10-yard bar at 16:05) instead of widening to the routes
   var h='',z=mv.size();AF.routes.forEach(function(r){var V=r.path.map(function(q){return B.fromLL(q)}),pts=subPath(V,f).map(S),lk=look({side:(raw.sides.filter(function(q){return q.id===r.side||q.code===r.side})[0]||{}).code});
     if(pts.length<2)return;var d=pts.map(function(p,i){return (i?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''),e=pts[pts.length-1],e0=pts[pts.length-2],an=Math.atan2(e[1]-e0[1],e[0]-e0[0])*180/Math.PI;
     h+='<g class="after" style="pointer-events:none"><path d="'+d+'" fill="none" stroke="var(--u-halo)" stroke-width="6" stroke-linecap="round"/><path d="'+d+'" fill="none" style="stroke:'+lk.col+'" stroke-width="3.2" stroke-dasharray="9 6" stroke-linecap="round"/>'+
@@ -1997,7 +2081,7 @@ function setBase(b,first){
   var moved=first||worldOf(b)!==worldOf(base); base=b; flashCredit(); if(b.terrain&&b.rc) loadTerrain(b.rc); if(b.rg) loadTerrain(b.rg.rc);
   var tc=$('typeCur');if(tc){var tb=b.of?bases.filter(function(x){return x.id===b.of})[0]||b:b;tc.textContent=tb.label}
   bases.forEach(function(x){if(!x.of)press('b-'+x.id,x===b||b.of===x.id);(PICS[x.id]||[]).forEach(function(p){mv.show(p.id,x===b)})});
-  if(moved) mv.setWorld(worldOf(b));
+  if(moved){mv.setWorld(worldOf(b));if(!first)calmReset()}   // another frame of reference: the calm camera starts again from the whole action
   if(!b.series&&series.length){mv.show('pic-series',false);seriesShown=null}
   if(b.series) series.forEach(function(m){if(!m.pre){m.pre=new Image();m.pre.src=WM.asset(m.images[0].file)}});
   wrap.classList.toggle('paper',!b.current&&!b.sat); wrap.classList.toggle('sat',b.sat); wrap.classList.toggle('recon',!!b.rc); var go=$('gOpac'); if(go) go.hidden=!!(b.current||b.own||b.sat||b.rc); paintFade();
@@ -2183,7 +2267,7 @@ try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
   onUserMove:function(){if(follow)pauseFollow();if(preset||goal)setPreset(null)},
   onResize:function(){if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
-  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
+  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
 mv.map.on('moveend',queueTiles); mv.map.on('error',tileError);
@@ -2196,8 +2280,8 @@ var LD=(P.lead&&B.focus&&B.focus[0]>T0)?P.lead:null,TM=LD?B.focus[0]:T0,UM=LD?LD
 var LDT=(LD&&LD.until)?Math.min(TM,B.time(LD.until)):TM;   // lead.until: the faster play ends here, before the focus (the bar keeps its share)
 function u2t(u){return (LD&&u<=UM)?T0+(TM-T0)*u/UM:TM+(T1-TM)*(u-UM)/(1-UM)}
 function t2u(v){return (LD&&v<=TM)?UM*(v-T0)/(TM-T0):UM+(1-UM)*(v-TM)/(T1-TM)}
-function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();if(LC)lcCross(t,v);t=v; if(landing&&(v!==T0||(clk&&clk.playing))){landing=false;panelKey='';glide=Date.now()+FOL.glide_ms;if(!follow&&OPEN_OUT&&!base.own&&mv){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}
-    if(HO&&v===T0&&clk&&clk.playing&&!base.own){var hm=hoMs('hold_seconds',2.5)+hoMs('fade_seconds',1.5);hoT0=Date.now();holdUntil=hoT0+hm+hoMs('settle_seconds',2);goal=null;fpause=hoT0+hm;glide=hoT0+hm+FOL.glide_ms;hoGoalAt=hoT0+hm}}   // the hand-off: hold the last map's symbols, fade them, then this map's come on   // without Follow, the camera eases in from the wide opening to the battle's own first view (playback.opening_ease: how fast, a share of the way each frame)   // the battle has been started: the units come on, and Follow takes the camera
+function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();if(LC)lcCross(t,v);t=v; if(landing&&(v!==T0||(clk&&clk.playing))){landing=false;panelKey='';glide=Date.now()+FOL.glide_ms;calmReset();if(!follow&&OPEN_OUT&&!base.own&&mv){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}
+    if(HO&&v===T0&&clk&&clk.playing&&!base.own){var hm=hoMs('hold_seconds',2.5)+hoMs('fade_seconds',1.5);hoT0=Date.now();holdUntil=hoT0+hm+hoMs('settle_seconds',2);goal=null;fpause=hoT0+hm;hoWait=true;glide=hoT0+hm+FOL.glide_ms;hoGoalAt=hoT0+hm}}   // the hand-off: hold the last map's symbols, fade them, then this map's come on   // without Follow, the camera eases in from the wide opening to the battle's own first view (playback.opening_ease: how fast, a share of the way each frame)   // the battle has been started: the units come on, and Follow takes the camera
 
   if(ORI&&oHalt!=null&&Math.abs(v-oHalt)>1e-6){oHalt=null;$('cont').hidden=true;panelKey=''}   // an orientation's stop ends once time moves on
   if(ORI&&O_RV&&t<O_RV.t1-1e-6)O_RV.halted=false;   // back before the recap: it comes again
@@ -2398,7 +2482,7 @@ var pane=(function(){var st=document.querySelector('.stage'),b=$('bpane');
 (function(){var tmo=0;wrap.addEventListener('touchstart',function(){if(!document.documentElement.classList.contains('wm-playing'))return;wrap.classList.add('peek');clearTimeout(tmo);tmo=setTimeout(function(){wrap.classList.remove('peek')},4000)},{passive:true})})();
 // back and forward one step; [ and ] jump between key events
 on('restart',restart);   // start over: the first moment, the opening map and view, no unit picked
-function restart(){closeSummary();orSel=null;if(ORI){oHalt=null;$('cont').hidden=true;oRev=null;oStopKind=null;if(O_RV)O_RV.halted=false}$('ask').hidden=true;clk.setPlaying(false);select(null);setPreset(null);fpause=0;followK=1;glide=0;skipAcc=0;brk={};mrg={};lastW=null;holdUntil=0;
+function restart(){closeSummary();orSel=null;if(ORI){oHalt=null;$('cont').hidden=true;oRev=null;oStopKind=null;if(O_RV)O_RV.halted=false}$('ask').hidden=true;clk.setPlaying(false);select(null);setPreset(null);fpause=0;followK=1;glide=0;calmReset();skipAcc=0;brk={};mrg={};lastW=null;holdUntil=0;
   if(P.follow||CAM){follow=true;press('bFollow',true)} landing=true;camAt=null;panelKey='';clk.setTime(T0);setBase(startBase(),true);mv.jump(home());mv.kick()}
 on('evprev',function(){clk.setPlaying(false);clk.setTime(stepBy(-1,t))}); on('evnext',function(){clk.setPlaying(false);clk.setTime(stepBy(1,t))}); on('step',function(){setStep(stepI+1)});
 WM.panelClicks(panel,select);
@@ -2447,7 +2531,8 @@ try{if(localStorage.getItem('wm.'+B.id+'.arrow')==='0'){arwOn=false;tick('cArrow
 try{if(EVH_OK&&localStorage.getItem('wm.'+B.id+'.evh')==='0'){evhOn=false;tick('cEvh',false)}}catch(e){}
 try{if(localStorage.getItem('wm.'+B.id+'.hill')==='0'){hsOn=false;tick('cHill',false)} if(localStorage.getItem('wm.'+B.id+'.mute')==='0'){muteOn=false;tick('cMute',false);wrap.classList.add('vivid')} if(localStorage.getItem('wm.'+B.id+'.names')==='0'){names=false;tick('cNames',false)} if(localStorage.getItem('wm.'+B.id+'.narr')==='1'){narrOn=true;tick('cNarr',true);wrap.classList.add('narr-on')} var fs=localStorage.getItem('wm.'+B.id+'.form'); if(FM&&fs!=null){fmOn=fs==='1';tick('cForm',fmOn)} var ts=localStorage.getItem('wm.'+B.id+'.trail'); if(TRL&&ts!=null){trlOn=ts==='1';tick('cTrail',trlOn)}}catch(_){ }
 setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
-if(P.views&&!HO&&!CAM) preset=P.views[0].preset;   // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
+if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera opens on the whole action (SR-58)
+   // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
 mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv)});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setFold:setFold,setPreset:setPreset,mv:mv,
@@ -2455,7 +2540,8 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
-api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease}:null};
+api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
+api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
 api.trails=function(){return TRL_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
