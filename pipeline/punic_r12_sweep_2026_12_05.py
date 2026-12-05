@@ -58,7 +58,7 @@ def routes():
     import route_infer as ri
     ri.TODAY = WHEN; ri.TAG = 'R-4 (%s, run by R-12; SR-56 proposed)' % WHEN
     R, P, ctl = ri.load(); want = set(CAMPAIGNS)
-    sel = [r for r in R if r.get('campaign_id') in want and (r.get('kind') or '') in ('land', 'sea', 'strait', 'river', 'lake') and not r.get('battle_id')]
+    sel = [r for r in R if r.get('campaign_id') in want and (r.get('kind') or '') in ('land', 'sea', 'strait', 'river', 'lake') and not r.get('battle_id') and r.get('route_id') not in LEAVE]
     recon = ri.Recon(); segs = ri.itinere(); props = []
     for r in sel:
         p = ri.infer(r, P, recon, segs, ctl); p['line'] = [[round(q[0], 5), round(q[1], 5)] for q in p['line']]
@@ -70,6 +70,9 @@ def routes():
     print('Routes: %d rows written (%s)' % (n, ', '.join('%s %d' % (m, sum(1 for p in props if p['method'] == m)) for m in sorted({p['method'] for p in props}))))
     return props
 
+
+LEAVE = {'RPW-T2f-HB-02', 'RPW-T2f-HB-03', 'RPW-T2f-HB-04'}     # Hasdrubal Barca's legs of 208 to 207: C-11's (C-1 says leave them alone); HB-03 and HB-04 are stored NOT DRAWN (PWH-58)
+LEAVE_POS = {'T2f-HB-02', 'T2f-HB-03', 'T2f-HB-04'}
 
 STRAITS = {   # a leg whose line the traced coast (Natural Earth 1:10m) cuts by less than a few hundred metres: R-1's kind `strait` (SR-53)
     'RPW-T3a-FL-04': 'into the Lake of Tunis past the Goletta channel; the traced coast lies within 0.13 km of the line',
@@ -122,7 +125,7 @@ def callouts():
     wb = openpyxl.load_workbook(WB); ws = wb['Positions']; C = cols(ws); n = 0
     for i in range(2, ws.max_row + 1):
         pid = ws.cell(i, C['pos_id']).value
-        if pid in todo and not ws.cell(i, C['callout']).value:
+        if pid in todo and pid not in LEAVE_POS and not ws.cell(i, C['callout']).value:
             pb, label, act, place = todo[pid]
             ws.cell(i, C['callout'], callout_text(label, act, place))
             note = ws.cell(i, C['reviewer_notes']).value or ''
