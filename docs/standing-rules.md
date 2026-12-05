@@ -837,7 +837,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      and the clashes coming on, on an orientation), the camera widens slowly (one bar step in `camera.fit_seconds`, 4), **at most one bar step**
      past the keyframe's scale, and never closer than the keyframe. What still does not fit is for the plan's values to answer (the check names it).
      **Changed 5 Dec 2026 (SR-58):** the fit is worked out once for each keyframe's whole stretch, so between two keyframes the camera stands
-     still; and it widens only where the stretch's action does not stand on the screen at the keyframe's own view.
+     still, on the keyframe's ground with the screen's margins round it (the view it showed before whenever a force was moving).
   4. A playback with no plan plays exactly as before.
   5. **Quiet stretches speed up, smoothly (every war):** the page marks every stretch of the clock in which nothing moves, nothing fights and no
      event, stop, phase or leg begins (with a second or two of play's room either side), and leaves alone a stretch shorter than 2 s of play.
@@ -967,10 +967,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   see them all. I may provide specific instructions on certain maps to change zooms."
 - **What was wrong (measured, `tests/orientation/pulse_check.py`, the camera recorded five times a second):**
   1. **A plan's fit pulsed.** With a camera plan (SR-54) the fit between keyframes was worked out afresh every frame from what was happening in
-     the next three seconds of play, and it fitted the keyframe's own view together with the action *with the screen's margins added*, which
-     is wider than the keyframe's view even when everything is already in it. So the camera sat a third of a zoom level wide whenever any force
-     was on the move and came back to the keyframe's scale whenever none was: on 1a, **38 changes of scale in 262 s of play**, 30 of them a
-     reversal within 12 s; on 1e 26 (12); on 1f 38 (28).
+     the next three seconds of play. It fitted the keyframe's own ground together with the action, with the screen's margins round both, so
+     the camera sat a third of a zoom level wider than the keyframe whenever any force was on the move, and came back to the keyframe's exact
+     scale whenever none was: on 1a, **38 changes of scale in 262 s of play**, 30 of them a reversal within 12 s; on 1e 26 (12); on 1f 38 (28).
   2. **A plan dipped out and back between keyframes.** Going from one keyframe to another the camera first widened until its goal was within the
      middle of the screen, then closed in again, even between two keyframes of the same scale (1f, following Hamilcar: out 0.66 of a zoom level
      and back within two seconds).
@@ -1001,8 +1000,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      bigger or more important one. This is set in a page's camera plan (two keyframes: both places kept in view, then the battle); which battle
      is the bigger one is Morgan's or the page's review notes' to say.
   7. **A camera plan changes scale only at a keyframe.** Between two keyframes the camera stands still: each keyframe's view is worked out once,
-     for its whole stretch, as the keyframe's own view, widened only if the stretch's action does not stand on the screen at that view (at
-     most one bar step, as before). Going to a keyframe the camera never widens on the way to a view no wider than its own.
+     for its whole stretch. It is the keyframe's ground with the screen's margins round it, which is the view the page showed before whenever
+     a force was moving (the bar reads the plan's scale; what stands at the edge of the keyframe's ground is clear of the buttons and boxes),
+     widened further only if the stretch's action reaches beyond it (at most one bar step, as before). Going to a keyframe the camera never
+     widens on the way to a view no wider than its own.
   8. Morgan may give a map its own zooms; a plan's keyframes or `camera.calm` rows carry them, with the reason in `why`.
 - **Scope:** every map, every war. **Built in:** the shared player, so no battle file changes:
   - **the calm camera** (`calmView`, `calmStep`, `envGrid`): every battle with Follow and no camera plan (Gettysburg, Trenton, Manila, Cowpens,
@@ -1020,18 +1021,18 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   the screen. `camera_check.py` (SR-54) still checks a plan's opening, scales and empty phases.
 - **Measured, 5 Dec 2026** (1440 by 900, headless Chrome; "changes" are changes of scale of at least 0.05 of a zoom level during play, with reversals inside 12 s in brackets; "before" is `main` at
   pull request 144, where a long glide that pauses counts as more than one change. On the 17 playbacks with a plan or Follow: **170 changes
-  and 72 pulses before, 26 changes and no pulse after.** The 12 without either were measured after only (their code is unchanged): their one
+  and 72 pulses before, 25 changes and one pulse after** (1e, by its plan's own keyframes: see below). The 12 without either were measured after only (their code is unchanged): their one
   change is the opening ease.):
 
 | Playback | Camera | Changes of scale before (pulses) | After (pulses) | Opened at zoom, before | Opens at, after | Scale bar during play, after | Drawn units on screen, after |
 |---|---|---|---|---|---|---|---|
-| `pw1-sicily` | plan (2 keyframes) | 38 (30) | 1 (0) | 5.8 | 5.8 (100 km) | 100 km > 50 km | 100% |
+| `pw1-sicily` | plan (2 keyframes) | 38 (30) | 1 (0) | 5.8 | 5.4 (100 km) | 100 km > 50 km | 100% |
 | `pw1-fleets` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km > 100 km | 100% |
-| `ecnomus` | plan (2 keyframes) | 2 (0) | 1 (0) | 11.5 | 11.5 (2 km) | 2 km > 5 km | 100% |
-| `mylae` | plan (1 keyframes) | 1 (0) | 0 (0) | 11.4 | 11.4 (2 km) | 2 km | 100% |
-| `pw1-africa` | plan (4 keyframes) | 26 (12) | 3 (0) | 5.7 | 5.8 (100 km) | 100 km > 50 km > 100 km | 100% |
-| `pw1-lilybaeum` | plan (22 keyframes) | 38 (28) | 2 (0) | 8.0 | 8.1 (20 km) | 20 km > 50 km > 20 km | 80% |
-| `aegates` | plan (1 keyframes) | 1 (0) | 0 (0) | 10.1 | 10.1 (5 km) | 5 km | 100% |
+| `ecnomus` | plan (2 keyframes) | 2 (0) | 1 (0) | 11.5 | 11.1 (2 km) | 2 km > 5 km | 100% |
+| `mylae` | plan (1 keyframes) | 1 (0) | 0 (0) | 11.4 | 11.1 (2 km) | 2 km | 100% |
+| `pw1-africa` | plan (4 keyframes) | 26 (12) | 2 (1) | 5.7 | 5.5 (100 km) | 100 km > 50 km > 100 km | 100% |
+| `pw1-lilybaeum` | plan (22 keyframes) | 38 (28) | 2 (0) | 8.0 | 7.8 (20 km) | 20 km > 50 km > 20 km | 84% |
+| `aegates` | plan (1 keyframes) | 1 (0) | 0 (0) | 10.1 | 9.8 (5 km) | 5 km | 100% |
 | `pw2-hannibal-march` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 97% |
 | `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
 | `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
@@ -1060,8 +1061,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      taken for the reader's zoom, the fight at Cowpens plays at a 100-yard bar (every unit and line apart and readable) where it played at a
      250-yard bar with the symbols on top of each other; Guilford's lines at a 250-yard bar. If he wants them wider: `follow.min` for each
      battle, one row.
-  2. **1e closes in to 50 km for the crossing to Africa and is back at 100 km about 12 s later.** Those are R-9's keyframes (Morgan's A3), not
-     a fit; the check passes it by a tenth of a second. One keyframe fewer, or a later one, makes it one change.
+  2. **1e still fails the check, by its plan.** It closes in to 50 km for the crossing to Africa and is back at 100 km about 12 s later
+     (11.8 s on the last run; the check asks 12). Those are R-9's keyframes (Morgan's A3), not a fit. One keyframe fewer, or a later return
+     to 100 km, makes it one change: his to say.
   3. **The Chapter 2 and 3 campaign pages and 1c have no plan**: each holds one view (a 200 km bar for 2a, 2c-2, 2e, 2f and 2h, for three to
      fourteen minutes of play; 100 km then 50 km for 2c-1 and 3a after the opening ease). They do not pulse, and they do not close in on
      anything. Rule 6 (both theatres for two to three seconds, then the bigger battle) needs a plan for each, with Morgan's word on which
