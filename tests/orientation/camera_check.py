@@ -18,6 +18,9 @@ Checks (exit 1 on a failure):
   - with a camera plan (playback.camera, SR-54 when built), the bar reads the plan's scale_km within one step at each keyframe once its ease is
     over, and the opening is at the plan's first keyframe with no travel from elsewhere.
 Without a plan the checks are reported, not failed (--strict fails them too).
+R-10 (4 Dec 2026, `pw1-lilybaeum`): with a plan, "off the field" is measured from the keyframe's own centre once its ease is over (a campaign's
+plan moves about the region); on an orientation a year with nothing moving is a quiet year, reported, not an empty phase; --expect-off names a
+year or phase where the plan follows one force and the others may leave the view (1f: "247 BCE", Hamilcar's raid, Morgan's L3).
 
 Headless Chrome draws about 10 frames a second; the clock plays as it would for a reader. Needs playwright and a Chrome or Chromium.
 """
@@ -110,12 +113,21 @@ def report(pb, data, a):
         share = (sum(x['on'] for x in late) / max(1, sum(x['drawn'] for x in late))) if late else None
         print('%-16s %6d %-22s %s' % (k[:16], len(rs), ', '.join(bars), '-' if share is None else '%.0f%%' % (100 * share)))
         if share is not None and share < a.on_screen:
+            if k in a.expect_off:   # R-10: a stretch where the plan follows one force and others are meant to leave the view (Morgan's L3)
+                notes.append('%s, %s: only %.0f%% of the drawn units are on the screen (expected: --expect-off)' % (pb, k, 100 * share)); continue
             (bad if (plan or a.strict) else notes).append('%s, %s: only %.0f%% of the drawn units are on the screen' % (pb, k, 100 * share))
     if field:
         near = next((r for r in rows if r['drawn'] and dist_km([r['lng'], r['lat']], field) <= max(2.0, 30 * (bar_km(r['bar']) or 1))), None)
         print('first second the camera is over the field (within 30 bar-lengths of it) with units drawn: %s' % (near['s'] if near else 'never'))
         travel = [r for r in rows if r['drawn'] and dist_km([r['lng'], r['lat']], field) > 3 * max(1.0, bar_km(r['bar']) or 1)]
-        if travel: (bad if (plan or a.strict) else notes).append('%s: for %d s with units drawn the camera stands more than 3 bar-lengths off the field (first at %.0f s: %.1f km off, bar %s)'
+        if plan and any((r.get('cam') or {}).get('c') for r in rows):   # R-10: with a plan, off its own keyframe's centre (a campaign's plan moves about the region by design), once that keyframe's ease is over
+            first = {}
+            for r in rows:
+                c = r.get('cam')
+                if c: first.setdefault(c['at'], r['s'])
+            travel = [r for r in rows if r['drawn'] and r.get('cam') and r['s'] - first[r['cam']['at']] > (r['cam'].get('ease') or 3) + 2
+                      and dist_km([r['lng'], r['lat']], r['cam']['c']) > 3 * max(1.0, bar_km(r['bar']) or 1)]
+        if travel: (bad if (plan or a.strict) else notes).append('%s: for %d s with units drawn the camera stands more than 3 bar-lengths off the field (with a plan: off the centre of its keyframe) (first at %.0f s: %.1f km off, bar %s)'
                                                                 % (pb, len(travel), travel[0]['s'], dist_km([travel[0]['lng'], travel[0]['lat']], field), travel[0]['bar']))
     if plan and plan.get('keyframes'):   # SR-54: the opening is the first keyframe; each keyframe's scale within one bar step once its ease is over
         k0 = plan['keyframes'][0]
@@ -140,6 +152,8 @@ def report(pb, data, a):
             for q in b_['pos']:
                 if q[0] in A: moved = max(moved, math.hypot(q[1] - A[q[0]][1], q[2] - A[q[0]][2]))
         boxed = sum(1 for x in late if x['boxes'])
+        if moved < a.still_px and not boxed and P.get('style') == 'orientation':   # R-10: on an orientation a "phase" is a calendar year, and a quiet year is not an empty phase (the speed-up crosses it)
+            notes.append('%s, %s: a quiet year: nothing moves on the screen and no box is shown, for %d s' % (pb, k, len(late))); continue
         if moved < a.still_px and not boxed:
             (bad if (plan or a.strict) else notes).append('%s, %s: nothing moves on the screen (at most %.0f px a second) and no box is shown, for %d s' % (pb, k, moved, len(late)))
     quick = [r for r in rows if (r.get('quiet') or 1) > 1.05]
@@ -152,6 +166,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('playbacks', nargs='+'); ap.add_argument('--json', default=None); ap.add_argument('--limit', type=float, default=600)
     ap.add_argument('--settle', type=float, default=20, help='seconds after play is pressed before the frame is judged (the opening ease)')
+    ap.add_argument('--expect-off', action='append', default=[], help='a phase or year (as the clock writes it) where the plan follows one force and the others may leave the view: reported, not failed (pw1-lilybaeum: "247 BCE", Morgan\'s L3)')
     ap.add_argument('--on-screen', type=float, default=0.8); ap.add_argument('--strict', action='store_true'); ap.add_argument('--chrome', default=None)
     ap.add_argument('--size', default='1440x900'); ap.add_argument('--still-px', type=float, default=6, help='a phase where no symbol moves more than this in a second, and no box shows, is empty')
     a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []
@@ -160,7 +175,7 @@ def main(argv):
         b, n = report(pb, data, a); bad += b; notes += n
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     if a.json: json.dump(keep, open(a.json, 'w'))
-    if notes: print('\n'.join(['', 'REPORTED (no camera plan yet, so not failed):'] + ['  ' + x for x in notes]))
+    if notes: print('\n'.join(['', 'REPORTED, not failed (no camera plan yet, or a quiet year, or --expect-off):'] + ['  ' + x for x in notes]))
     print('\n'.join(['', 'NOT AS SET:'] + ['  ' + x for x in bad]) if bad else '\ncamera as set')
     return 1 if bad else 0
 

@@ -37,13 +37,14 @@ pw1-africa,T1e-CF,PW-T1e-CF,T1e-CF-01; T1e-CF-02; T1e-CF-03; T1e-CF-04; T1e-CF-0
 pw1-africa,T1e-RA,PW-T1e-RA,T1e-RA-01; T1e-RA-02; T1e-RA-03; T1e-RA-04; T1e-RA-05; T1e-RA-06,Roman army (Sicily),army,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-africa,T1e-CS,PW-T1e-CS,T1e-CS-01; T1e-CS-02; T1e-CS-05; T1e-CS-03; T1e-CS-04,Carthaginians (Sicily),army,,,,,,,,,,,,,stays,,,,,,,,,,,
 pw1-lilybaeum,T1f-RF,PW-T1f-RF,T1f-RF-01; T1f-RF-02; T1f-RF-03; T1f-RF-04,Roman fleet,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-RA,PW-T1f-RA,T1f-RA-01,Romans at Lilybaeum,army,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-RJ,PW-T1f-RJ,T1f-RJ-01; T1f-RJ-02; T1f-RJ-03; T1f-RJ-04; T1f-RJ-05; T1f-RJ-06; T1f-RJ-07,Junius,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-CF,PW-T1f-CF,T1f-CF-01; T1f-CF-02; T1f-CF-03; T1f-CF-04; T1f-CF-05; T1f-CF-06; T1f-CF-07,Carthaginian fleet,squadron,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-HB,PW-T1f-HB,T1f-HB-01; T1f-HB-02; T1f-HB-03; T1f-HB-04,Hamilcar Barca,army,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-RH,PW-T1f-RH,T1f-RH-01; T1f-RH-02; T1f-RH-03,Roman army (Eryx),army,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-RL,PW-T1f-RL,T1f-RL-01; T1f-RL-02; T1f-RL-03,Lutatius,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
-pw1-lilybaeum,T1f-CH,PW-T1f-CH,T1f-CH-01; T1f-CH-02; T1f-CH-03,Hanno,fleet,,,,,,,,,,,,,stays,,,,,,,,,,,
+pw1-lilybaeum,T1f-RA,PW-T1f-RA,T1f-RA-01,Romans at Lilybaeum,army,,,,,,,,,,,,,stays,,,,,,,arrives,,,"The army meets the consuls and their 200 ships at Lilybaeum, and the siege begins by land and sea (Polybius 1.41).",S196
+pw1-lilybaeum,T1f-RJ,PW-T1f-RJ,T1f-RJ-01; T1f-RJ-02; T1f-RJ-03; T1f-RJ-04; T1f-RJ-05; T1f-RJ-06,Junius,fleet,,,,,,,,,,,,,stays,,,,,,,arrives,,,"Sent from Rome with grain for the camp at Lilybaeum in 800 transports and 60 warships, Junius reaches Messana and gathers more ships there (Polybius 1.52.5-6).",S196
+pw1-lilybaeum,T1f-CF,PW-T1f-CF,T1f-CF-01; T1f-CF-02; T1f-CF-03; T1f-CF-04; T1f-CF-05; T1f-CF-06; T1f-CF-07,Carthaginian fleet,squadron,,,,,,,,,,,,,stays,,,,,,,raised,,,"Fitted out at Carthage: 50 ships and 10,000 soldiers under Hannibal, sent to relieve Lilybaeum (Polybius 1.44.1-2).",S196
+pw1-lilybaeum,T1f-HB,PW-T1f-HB,T1f-HB-01; T1f-HB-02; T1f-HB-03; T1f-HB-04,Hamilcar Barca,army,,,,,,,,,,,,,stays,,,,,,,arrives,,,"Carthage appoints Hamilcar Barca to command and gives him the fleet (Polybius 1.56.1-2); he arrives in Sicily (Zonaras 8.16, Lazenby p. 145). No source says where he set out from.",S196; S216; S214
+pw1-lilybaeum,T1f-RH,PW-T1f-RH,T1f-RH-01; T1f-RH-02; T1f-RH-03,Roman army (Eryx),army,,,,,,,,,,,,,stays,,,,,,,arrives,,,"The Romans, who hold Panormus, come out to camp in front of the city, about five stades from Hamilcar (Polybius 1.56.10).",S196
+pw1-lilybaeum,T1f-RL,PW-T1f-RL,T1f-RL-01; T1f-RL-02; T1f-RL-03,Lutatius,fleet,,,,,,,,,,,,,stays,,,,,,,arrives,,,Citizens pay for 200 quinqueremes; the consul Lutatius Catulus brings them to Sicily early in the summer (Polybius 1.59.6-9).,S196
+pw1-lilybaeum,T1f-CH,PW-T1f-CH,T1f-CH-01; T1f-CH-02; T1f-CH-03,Hanno,fleet,,,,,,,,,,,,,stays,,,,,,,raised,,,"Carthage fits out its ships, loads them with grain for the army at Eryx and puts Hanno in command (Polybius 1.60.1-3).",S196
+pw1-lilybaeum,T1f-RE,PW-T1f-RE,T1f-RE-01; T1f-RJ-07,Junius (Eryx),army,,,,,,,,,,,,,stays,,,,,,,continues,T1f-RA,,"Back in the camp, Junius takes a force from the army before Lilybaeum and seizes Eryx by surprise, the town and the temple on the summit (Polybius 1.55.5-6; Diodorus 24.1.10).",S196; S215
 trebia,PW-TR-RCVR,PW-TR-RCVR,PW-TR01; PW-TR19; PW-TR29; PW-TR44,,,,yes,,,,,,,,,,,broken,,,,,,,,,,,
 trebia,PW-TR-RCVL,PW-TR-RCVL,PW-TR06; PW-TR20; PW-TR30; PW-TR45,,,,yes,,,,,,,,,,,broken,,,,,,,,,,,
 trebia,PW-TR-RLT,PW-TR-RLT,PW-TR02; PW-TR21; PW-TR25; PW-TR40,,,,yes,,,,,,,,,,,broken,,,,,,,,,,,

@@ -100,7 +100,8 @@ clash its side lost), `merges` (with `into`, a track), `leaves` (with `approved`
 `text` is the box's sentence) and `origin` (where a force that comes on after the opening came from: `{kind, track?, at?, text?, sources?}`;
 `kind` one of `start`, `continues` (with `track`), `edge` (with `at`, [lon, lat]), `arrives`, `raised`). A step reached by a retreat carries
 `retreat` (true). Settings: `lifecycle` (`on`, `stay_dim` 0.7, `strict`), `boxes.<kind>` (`seconds`, `hold`; kinds `engagement`, `retreat`,
-`origin`, `merge`, `leave`, `broken`, `circle`) and, on an orientation, `trails.arrive_fade_seconds`.
+`origin`, `merge`, `leave`, `broken`, `circle`, and since 4 Dec 2026 (R-10) `callout`: on a campaign in legs, set per page, a waypoint's
+`callout` also shows as a box when its force arrives there, not only at the leg's end) and, on an orientation, `trails.arrive_fade_seconds`.
 
 A step is one row of the record: one unit, at one place, for one stretch of time.
 
