@@ -688,7 +688,7 @@ trasimene,views.2.preset,sheet,,
 trasimene,views.2.label,The whole sheet,,
 trasimene,views.2.short,Sheet,,
 trasimene,opening_zoom_out,7,"The page opens this many zoom levels wider than the battle's first view, on the Mediterranean map, and eases in","Morgan, 30 Nov 2026 (Session 1): option B, the regional map under each battle."
-trasimene,groups,"[{""side"": ""ROM"", ""below"": 0.012, ""label"": ""Roman army"", ""echelon"": ""army""}, {""side"": ""CAR"", ""below"": 0.012, ""label"": ""Hannibal's army"", ""echelon"": ""army""}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol,"P-6, 3 Dec 2026 (Claude, Fable; Morgan to confirm): as the four land battles of Chapter 2."
+trasimene,groups,"[{""side"": ""ROM"", ""below"": 0.004, ""label"": ""Roman army"", ""echelon"": ""army""}, {""side"": ""CAR"", ""below"": 0.004, ""label"": ""Hannibal's army"", ""echelon"": ""army""}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol; a body named in except keeps its own symbol,"Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026): at the plan's 5 km opening a phone shows the same ground in fewer pixels, so each side is kept as its own bodies (was 0.012 for both sides, Session 22)."
 trasimene,texts.stated,An ancient writer names the place where this body was. Where exactly by it is not said.,,
 trasimene,texts.inferred,"The order is from Polybius and Livy: which side of the valley, who closed the entrance, who was in the narrows and who in the valley. No source gives a place on the ground, a distance or a length, so the place and the size are drawn for this playback, against today's shore.",,
 trasimene,texts.moving,No source records this stretch. The body is drawn moving between two places.,,
@@ -726,6 +726,14 @@ trasimene,bases.4.map,kromayer-1922,,
 trasimene,bases.4.backdrop,current,,
 trasimene,bases.4.hidden,True,,
 trasimene,bases.4.note,"Kromayer's plan of 1922 at 1:50,000, with his own placing of the two armies in red and blue, and the lake drawn at 259 m, above today's.",,
+trasimene,camera.keyframes.1.at,phase:1,"The page opens at 5 km on Lake Trasimene with both camps in view, the armies not yet out: phase 1, the evening before (TS1; Morgan's opening for the land battles)","Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026)"
+trasimene,camera.keyframes.1.centre,"43.150, 12.125",,
+trasimene,camera.keyframes.1.scale_km,5,,
+trasimene,camera.keyframes.1.ease_seconds,3,,
+trasimene,camera.keyframes.2.at,phase:1+30,"From the middle of phase 1 the camera eases in slowly to 2 km on the ambush ground, as the night's moves (phase 2) end and the column sets out (phase 3) (TS1)","Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026)"
+trasimene,camera.keyframes.2.centre,"43.172, 12.130",,
+trasimene,camera.keyframes.2.scale_km,2,,
+trasimene,camera.keyframes.2.ease_seconds,22,,
 pw2-to-trasimene,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
 pw2-to-trasimene,page_title,"Into Etruria, spring 217 BCE: the Apennines to Lake Trasimene",,
 pw2-to-trasimene,clock_title,Second Punic War,,
