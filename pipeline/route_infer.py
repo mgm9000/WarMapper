@@ -383,8 +383,16 @@ def infer(r, P, recon, segs, ctl=None):
         corr = max(ROAD_CORRIDOR_KM, L * ROAD_CORRIDOR_SHARE)
         avoid = [t for t in (ctl(r, fa) if ctl else []) if km(t[0], a) > AVOID_KM and km(t[0], b) > AVOID_KM and seg_dist_km(t[0], a, b) <= corr]
         def clear(line):   # the towns of the other side the drawn line passes within 15 km of, and so had to keep clear of
-            near = sorted({n for t, n in avoid if min(seg_dist_km(t, p, q) for p, q in zip(line, line[1:])) < 15})
-            return ('; keeps %d km clear of %s, held by the other side then' % (AVOID_KM, ', '.join(near))) if near else ''
+            dist = {}
+            for t, n in avoid:
+                d = min(seg_dist_km(t, p, q) for p, q in zip(line, line[1:]))
+                if d < 15: dist[n] = min(d, dist.get(n, 1e9))
+            if not dist: return ''
+            if min(dist.values()) >= AVOID_KM - 0.05:
+                return '; keeps %d km clear of %s, held by the other side then' % (AVOID_KM, ', '.join(sorted(dist)))
+            # R-12's audit: the road's own points are tested but the join from a leg's end to the road is not, so say what the line really does
+            return '; passes %s, held by the other side then (the %d km limit is on the road, not on the join to the leg\'s ends)' % (
+                ', '.join('%s at %.1f km' % (n, d) for n, d in sorted(dist.items(), key=lambda x: x[1])), AVOID_KM)
         rp, why_r = road_path(a, b, prec, segs, sea, avoid)
         if rp:
             names = '; '.join('%s (%s, %s)' % (n, (t or '').replace(' Road', '').lower(), bib) for n, t, bib in rp['roads'])
