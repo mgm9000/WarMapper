@@ -118,6 +118,9 @@ def report(pb, data, a):
         bars = sorted({x['bar'] for x in rs}, key=lambda s: bar_km(s) or 0)
         late = [x for x in rs if x['s'] > settle]
         share = (sum(x['on'] for x in late) / max(1, sum(x['drawn'] for x in late))) if late else None
+        if a.theatre and late:
+            ts = [v for v in (theatre_share(x, a.theatre) for x in late) if v is not None]
+            share = sum(ts) / len(ts) if ts else None
         print('%-16s %6d %-22s %s' % (k[:16], len(rs), ', '.join(bars), '-' if share is None else '%.0f%%' % (100 * share)))
         if share is not None and share < a.on_screen:
             if k in a.expect_off:   # R-10: a stretch where the plan follows one force and others are meant to leave the view (Morgan's L3)
@@ -173,11 +176,27 @@ def report(pb, data, a):
     return bad, notes
 
 
+def theatre_share(r, groups):
+    """C-8 (6 Dec 2026, `pw2-italy-217-216`, Morgan's IT1 (a): short visits to Spain): a page with two theatres. Each --theatre names the
+    tracks of one (comma-separated); every track not named is the main theatre. A sample is judged on the theatre the camera is over (the one
+    with the largest share of its drawn units on the screen): the forces of the other theatre standing off the screen are meant to be."""
+    cam = r.get('cam') or {}
+    if cam.get('c') and dist_km([r['lng'], r['lat']], cam['c']) > 2 * (bar_km(r['bar']) or 1): return None   # mid-pan between the theatres
+    on = {p[0] for p in r.get('pos', [])}; drawn = on | set(r.get('off', []))
+    named = [set(g.split(',')) for g in groups]; rest = drawn - set().union(*named)
+    best = 0.0
+    for g in named + [rest]:
+        d = drawn & g
+        if d: best = max(best, len(d & on) / len(d))
+    return best
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('playbacks', nargs='+'); ap.add_argument('--json', default=None); ap.add_argument('--limit', type=float, default=600)
     ap.add_argument('--settle', type=float, default=20, help='seconds after play is pressed before the frame is judged (the opening ease)')
     ap.add_argument('--expect-off', action='append', default=[], help='a phase or year (as the clock writes it) where the plan follows one force and the others may leave the view: reported, not failed (pw1-lilybaeum: "247 BCE", Morgan\'s L3)')
+    ap.add_argument('--theatre', action='append', default=[], help='C-8: the track ids of a second theatre, comma-separated (repeatable); each sample is judged on the theatre the camera is over (pw2-italy-217-216: the four Spanish forces)')
     ap.add_argument('--on-screen', type=float, default=0.8); ap.add_argument('--strict', action='store_true'); ap.add_argument('--chrome', default=None)
     ap.add_argument('--hash', default='', help='open the page at a link (C-3: Morgan\'s view, e.g. "#at=-0220-01-01&map=rgn&view=7.97853,40.86317,5.26")')
     ap.add_argument('--size', default='1440x900'); ap.add_argument('--still-px', type=float, default=6, help='a phase where no symbol moves more than this in a second, and no box shows, is empty')

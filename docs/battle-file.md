@@ -101,7 +101,8 @@ clash its side lost), `merges` (with `into`, a track), `leaves` (with `approved`
 `kind` one of `start`, `continues` (with `track`), `edge` (with `at`, [lon, lat]), `arrives`, `raised`). A step reached by a retreat carries
 `retreat` (true). Settings: `lifecycle` (`on`, `stay_dim` 0.7, `strict`), `boxes.<kind>` (`seconds`, `hold`; kinds `engagement`, `retreat`,
 `origin`, `merge`, `leave`, `broken`, `circle`, and since 4 Dec 2026 (R-10) `callout`: on a campaign in legs, set per page, a waypoint's
-`callout` also shows as a box when its force arrives there, not only at the leg's end) and, on an orientation, `trails.arrive_fade_seconds`.
+`callout` also shows as a box when its force arrives there, not only at the leg's end; since 6 Dec 2026 (C-8) `boxes.callout.tracks`, a
+list of track ids, limits that to those forces) and, on an orientation, `trails.arrive_fade_seconds`.
 **Since 5 Dec 2026 (C-3, every war, SR-62; Morgan, TB6):** a step may carry `about` (true; Positions column `faced_about`, optional: add it to a
 war's Positions sheet when the first row needs it): the body faced about at this row, so a unit drawn as a line has its frame on the other side
 of its line from the row before. No row sets it yet. With `rules.frame_side` "row" (the preset `all`) it is the only thing that moves a frame to
