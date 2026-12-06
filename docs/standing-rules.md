@@ -85,6 +85,9 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-59 A box sits on the side it is about (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.side`); exporter (Events `box_side`); player (`bxHalf`); check (`c2_rules`) |
 | SR-60 The next page's battle shows as "battle ahead", not its result (every war; orientations) | N | N | N | N | N | N | N | workbook (Clashes `ahead`); player (`oWin`); check (`c2_rules`, warns); South Carolina's two orientations apply it |
 | SR-61 A march may keep its line until a set point (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`trails.keep_allowed`); exporter (Tracks `trail_keep_*`); player (`trailsSvg`); check (`c2_rules`) |
+| SR-62 A frame changes side only when its row says the body faced about (every war) | A | A | A | A | A | A | A | preset `all` (`rules.frame_side`); exporter (Positions `faced_about`, step `about`); player (`rowRear`, `rearOn`); check (`tests/orientation/side_check.py`) |
+| SR-63 A march passes through its dated rows without stopping (every war; orientations) | N | N | N | N | N | N | N | preset `orientation` (`orientation.pass_days`); player (the legs' setting out); South Carolina's two orientations apply it |
+| SR-64 The closing stop: lines finish fading, the forces at the battle ahead at full strength (Punic Wars; orientations) | N | N | N | N | N | N | N | preset `punic-wars` (`lifecycle.close_clear`); player (`oCloseF`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -857,6 +860,13 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   second (centre, zoom, the bar's reading, the clock, the units on screen, the boxes, the speed-up): with a plan it **fails** if the page does not
   open on the first keyframe, if the bar is more than one step off a keyframe's scale once its ease is over, if fewer than 80 per cent of the
   drawn units are on the screen in a phase, or if a phase shows nothing moving and no box; without a plan it reports them.
+- **Added 5 Dec 2026 (C-3 of the Chapter 2 review; Morgan's HM3, HM4: Hannibal hidden under the Key at New Carthage and at the map's edge at
+  Saguntum; TR-25):** (7) **clear of the boxes:** a plan's view keeps every force drawn in its stretch (moving or standing) and every clash
+  coming on clear of the Key, the clock, the scale and the map's menus: it pans just far enough, or widens a quarter of a zoom level at a time,
+  no further than the one bar step it already allows (`camera.clear_boxes`, preset `punic-wars`; player `camClear`). `camera_check.py` counts a
+  unit under one of those boxes as off the screen, and takes `--hash` (a reader's link) and `--size`. (8) **No burst of speed (the Punic Wars):**
+  the preset `punic-wars` sets `pace.quiet.min_seconds` 6, long enough for the clock to reach full speed and slow again, so a short gap is left
+  at its pace (in June 217 on `pw2-to-trasimene` the clock reached 1.7 times in a ten-day rest and braked at once). Morgan: "Punic Wars only".
 - **Scope:** the camera plan: the Punic Wars (preset `punic-wars`, `camera.allowed`); no playback has a plan yet. The speed-up: every battle,
   orientation and campaign of every war (preset `all`: `pace.quiet.factor` 4, `ramp_seconds` 1, `min_seconds` 2). **Built in:** player (`CAM`,
   `camOf`, `camTarget`, `camStep`; `quietMark`, `quietMul`); exporter (`resolve_camera`); check (`camera_rules`); `camera_check.py`; workbook
@@ -1130,6 +1140,51 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Data:** none yet. **C-4** sets T2a-HA: from PWE-47 (the Ebro crossed, July 218) to PWC-25 (the Ticinus, November 218). Tried on a scratch
   copy for the picture: the line from the Ebro over the Pyrenees, along the coast, up the Rhone and over the Alps to the Po stood until the
   Ticinus and was gone by 20 Dec 218.
+
+## SR-62 A frame changes side only when its row says the body faced about
+
+- **Decided:** 5 Dec 2026 (Morgan's map review of Chapter 2, TB6: "Why do the Carthaginian symbols flip sides in phase 7?"; C-3 of
+  `claude/punic-wars-map-review-ch2-prompts.md`). The cause was reported first; Morgan: **"Every war"**.
+- **Why:** a unit drawn as a line has its frame on one side of the line, its rear. The player worked the side out afresh in every frame, away
+  from the nearest enemy then on the map. So a frame jumped to the other side whenever the enemy moved, broke or left: at the Trebia at 06:00 the
+  broken Roman wings leave the map and six Carthaginian frames (both foot wings, Mago, both elephant groups, the right-hand Celts) turned to their
+  front. Counted on 5 Dec 2026 with `tests/orientation/side_check.py` (160 moments across each battle): **169 flips in 13 of 15 battles**:
+  Gettysburg 35, the Trebia 30, First Ypres 24, Zama 19, Manila 12, Ecnomus 11, the Metaurus 10, Cannae 9, the siege of Carthage 7, Trasimene
+  5, Mylae 3, Trenton 2, the Aegates 2; Cowpens and Guilford Courthouse none.
+- **Rule:** the side is set once for each row: at the unit's first row drawn as a line, away from the nearest enemy at that row's own time (else
+  the battle's rear, else the east, as before); at each later row, the side nearest the rear it had at the row before, so the frame turns with the
+  line; where a row turns the line through about a right angle (no side is nearer), the nearest enemy at that row's time decides again. A row
+  that says the body faced about (Positions column `faced_about`, step `about`) puts the frame on the other side. Between two rows whose rears
+  differ, the frame goes round from one rear to the other as the body moves, never across the line. Never because the enemy moved.
+- **Built in:** player (`rowRear`, `rearOn`, in `layout`); exporter (Positions `faced_about`, optional: added to a war's sheet when the first row
+  needs it; no row sets it yet); format check (`about` true or absent); preset `all`: `rules.frame_side` "row". **Check:**
+  `tests/orientation/side_check.py` (`--all`; `--strict` fails a flip no row explains). After the rule: 0 flips in all 15 battles.
+
+## SR-63 A march passes through its dated rows without stopping
+
+- **Decided:** 5 Dec 2026 (Morgan's review of Chapter 2, TT1 "jerky movements" and TT5 "pauses in June" on `pw2-to-trasimene`; C-3). The cause
+  was measured second by second and reported first; Morgan: **"Every war"** (every orientation and campaign page).
+- **Why:** under the march at a pace (29 Nov 2026), a force stood at each row of its march and set out again only in time to reach the next at
+  25 km a day. Where rows were two to four days apart that was a stop, a slow start and a slow arrival at each: Hannibal stood 1.3 s of play past
+  Arretium (14 June 217) and 0.6 s at Cortona (18 June), and his symbol went from full strength moving to 80 per cent standing and back.
+- **Rule:** where a force reached a row by a route and goes on by a route, and would stand there less than `orientation.pass_days` (5, the length
+  of a move's tail), it passes through without stopping: it sets out again as it arrives, so the march is one move through the row's place on
+  the row's day, slower over the next stretch rather than stopping. A row of more than a day, a row tied to a clash, and a longer stand (a rest,
+  a winter, a siege: Hannibal's fortnight near Faesulae) keep their stop. No date and no place changes. Counted on 5 Dec 2026 (the page's own count,
+  `__wm.orientation.passes()`): **117 rows on 12 pages** pass through: 2a 19, 2c-2 18, 2h 10, 2e 8, 2f 7, 3a 7, 2c-1 5, 1c 3, 1e 3, 1f 3 (1a
+  none; 83 in the Punic course), `sc-orientation` 22 and `greene-carolina-campaign` 12.
+- **Built in:** player (where each leg of an orientation's force sets out, `_ls`); preset `orientation`: `orientation.pass_days` 5.
+
+## SR-64 The closing stop of a page that leads to a battle
+
+- **Decided:** 5 Dec 2026 (Morgan's review of Chapter 2, TT6: "Symbols disappear at the end and the lines stay"; C-3). Nothing was taken off the
+  map: at the end both forces stood at 70 per cent with the dashed frame of a last recorded place, small at an orientation's scale, while the
+  lines they had just marched stayed at full strength (a line fades over 3 s of play after its force arrives, and the clock stops at the end).
+  Morgan: **"Fade lines, keep forces"** (the Punic Wars).
+- **Rule:** from the page's last stop (the first stop on its last day), every route line finishes fading over `orientation.flags.fade_seconds`
+  (2 s), and the forces whose last row is one of the battle ahead's rows (SR-60) come up to full strength, with the frame their row's confidence
+  gives. Other forces keep SR-55's 70 per cent.
+- **Built in:** player (`oCloseF`, in `trailsSvg` and the force's state after its last row); preset `punic-wars`: `lifecycle.close_clear`.
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

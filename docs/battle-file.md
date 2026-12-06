@@ -102,6 +102,10 @@ clash its side lost), `merges` (with `into`, a track), `leaves` (with `approved`
 `retreat` (true). Settings: `lifecycle` (`on`, `stay_dim` 0.7, `strict`), `boxes.<kind>` (`seconds`, `hold`; kinds `engagement`, `retreat`,
 `origin`, `merge`, `leave`, `broken`, `circle`, and since 4 Dec 2026 (R-10) `callout`: on a campaign in legs, set per page, a waypoint's
 `callout` also shows as a box when its force arrives there, not only at the leg's end) and, on an orientation, `trails.arrive_fade_seconds`.
+**Since 5 Dec 2026 (C-3, every war, SR-62; Morgan, TB6):** a step may carry `about` (true; Positions column `faced_about`, optional: add it to a
+war's Positions sheet when the first row needs it): the body faced about at this row, so a unit drawn as a line has its frame on the other side
+of its line from the row before. No row sets it yet. With `rules.frame_side` "row" (the preset `all`) it is the only thing that moves a frame to
+the other side of its line.
 **Since 5 Dec 2026 (C-2, the Punic Wars, SR-61; Morgan, HM5):** `trail_keep` (optional): `{from?, until}`, two moments (from the Tracks
 columns `trail_keep_from` and `trail_keep_until`, each a date or an event or clash id, read as that event's moment). On an orientation the
 route lines of the track's legs that set out at or after `from` and before `until` stand at full strength until `until`, then fade as every
@@ -470,7 +474,7 @@ defaults.
 | `arrival` | Optional, for the exporter (not read by the player). A unit first placed after the battle opens gets a stand-in first step `lead` days earlier (1 by default), marked as an approach not recorded: at the middle of its parent formation's line if that formation is already on the map, otherwise `km` (10) behind its own first position, towards the point `<side code>.lat, lon` or along `<side code>.bearing` (degrees from north). Tracks with `starts_from_row`, `part_of_track` or `off_map` are left alone. |
 | `groups` | Zoomed out below `below`, the units of a `side` (but for `except`) are drawn as one symbol with this `label`. |
 | `rear` | A unit's symbol sits behind its own line: on the side away from the nearest enemy within about 2.5 km (8 km for an operational battle). Where no enemy is that near, `rear` decides: a point (`at`) behind one `side`'s line, so that side's symbols sit on that side of their lines and the other side's on the far side. Failing both, symbols sit to the east. |
-| `rules` | `blend`: minutes over which a unit shifts from one step to the next when they meet. `unfold` (true; SR-57, 4 Dec 2026, every war by the preset `all`): a line whose next row has a different number of points or runs the other way unfolds instead of being paired point by point. `phase_moves` ("start"; SR-45, 4 Dec 2026, the Punic Wars): on the phase clock the move into a phase's row plays in the first `blend` minutes of that phase rather than the last of the phase before. `near`: metres within which no march is drawn. `pace`: march pace in metres a minute, one number or one per branch (`infantry`, `cavalry`, `artillery`), used for moves into a step marked `march`. For day battles, `lead` (the part of a day before nightfall in which the move happens) and `linger` (days a unit stays after the sources drop it, fading as they pass). |
+| `rules` | `blend`: minutes over which a unit shifts from one step to the next when they meet. `unfold` (true; SR-57, 4 Dec 2026, every war by the preset `all`): a line whose next row has a different number of points or runs the other way unfolds instead of being paired point by point. `phase_moves` ("start"; SR-45, 4 Dec 2026, the Punic Wars): on the phase clock the move into a phase's row plays in the first `blend` minutes of that phase rather than the last of the phase before. `frame_side` ("row"; SR-62, 5 Dec 2026, every war by the preset `all`): the side of its line a unit's frame sits on is set once for each row (away from the nearest enemy at the unit's first line row, then the side nearest the rear it had at the row before; a row with `about` the other side; between two rows whose rears differ the frame goes round from one to the other), never from where the enemy is in the frame drawn; without it, as before, away from the nearest enemy in each frame. `near`: metres within which no march is drawn. `pace`: march pace in metres a minute, one number or one per branch (`infantry`, `cavalry`, `artillery`), used for moves into a step marked `march`. For day battles, `lead` (the part of a day before nightfall in which the move happens) and `linger` (days a unit stays after the sources drop it, fading as they pass). |
 | `texts`, `found` | Wording for this battle: the sentence under each state (`stated`, `inferred`, `moving`, `after`, `unplaced`, `offthis`, `lost`), and the words for how a place was found (`map_read`, `sketch_read` and so on). |
 | `about` | The paragraphs under "About this prototype". |
 
@@ -596,6 +600,8 @@ Everything below is optional; a file without it reads as before, and the format 
   `min_seconds` (2). Through a stretch where nothing moves, fights or begins, the clock runs up to `factor` times its pace, taking `ramp_seconds`
   to gather speed and to slow again before the next action; a stretch shorter than `min_seconds` of play is left alone. The page marks the
   stretches as it loads; no workbook column.
+  **Since 5 Dec 2026 (C-3, the Punic Wars):** the preset `punic-wars` sets `min_seconds` 6, long enough for the clock to reach full speed and slow
+  again, so a short gap between two moves gets no burst of speed (in June 217 the clock reached 1.7 times in a ten-day rest and braked at once).
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not
@@ -673,4 +679,15 @@ Every sheet below is on each war's workbook, but for `Sources`, which is in `Sou
   on record only for a stand of under 3 days is on the map, placed, for at least `stand_seconds`. A force comes on over
   `force_fade_seconds` (0.8) whatever the clock is doing. The preset `orientation` sets them (35, 50, 0.6, 3); without `march_km_second` and
   `stand_seconds` an orientation plays at `move_day_seconds` a day, and its legs at `legs.day_seconds`, as before. They change no date and no place, only how long the clock takes to pass them.
+- `playback.orientation.pass_days` (SR-63, 5 Dec 2026, C-3; every war by the preset `orientation`, 5): a force that reached a row by a route and
+  goes on by a route, and would stand there less than this many days under the march at a pace, passes through the row without stopping: it sets
+  out again as it arrives, so its march is one move through the row's place on the row's day. A row of more than a day, a row tied to a clash, and
+  a longer stand keep their stop. 0 or absent: as before.
+- `playback.lifecycle.close_clear` (SR-64, 5 Dec 2026, C-3; the preset `punic-wars`): on an orientation, from the page's last stop (the first stop
+  on its last day) every route line finishes fading over `orientation.flags.fade_seconds` (2), and the forces whose last row is one of the battle
+  ahead's rows (a clash with `ahead`, SR-60) come up to full strength, with the frame their row's confidence gives.
+- `playback.camera.clear_boxes` (SR-54, 5 Dec 2026, C-3; the preset `punic-wars`, read only with a camera plan): each keyframe's view keeps every
+  force drawn in its stretch, moving or standing, and every clash coming on, clear of the Key, the clock, the scale and the map's menus (`orkey`,
+  `when`, `scale`, `ctl`): it pans just far enough (right, or up or down), or widens a quarter of a zoom level at a time, no further than the one
+  bar step the plan allows.
 - Reconstruction layer `province-lines` of `sc-1775` (SR-37): boundaries of the time where the traced map has none, method `interpolated`.

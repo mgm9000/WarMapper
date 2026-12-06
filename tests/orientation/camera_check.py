@@ -7,6 +7,7 @@ on the wrong place and then move; "scale" in his notes is what the scale bar rea
   python3 tests/orientation/camera_check.py mylae ecnomus aegates      several, one after another
   python3 tests/orientation/camera_check.py mylae --json out.json      keep every sample
   python3 tests/orientation/camera_check.py mylae --limit 120          stop after 120 s of play whatever the clock says
+  python3 tests/orientation/camera_check.py pw2-hannibal-march --size 1200x800 --hash '#at=-0219-05-01&view=...'   at a window and a link
 
 For each sample it prints: seconds since play was pressed; the clock (phase or date); the scale bar's reading; the camera's centre and its
 distance from the place the playback is about (the `field` view if it has one, else the middle of its extent); how many drawn units stand
@@ -14,6 +15,8 @@ on the screen out of how many are drawn. It then says, for each phase or leg, th
 camera stood within 2 km... of the field (scaled to the bar).
 
 Checks (exit 1 on a failure):
+  - C-3 (5 Dec 2026, TR-25; Morgan's HM3, HM4: Hannibal under the Key): a unit whose symbol stands under the Key, the clock, the scale or the
+    map's menus counts as off the screen (shown as id@box in the off column, and counted in a line of its own);
   - every unit drawn is on the screen for at least --on-screen (0.8) of the samples of each phase, after the opening ease has settled;
   - with a camera plan (playback.camera, SR-54 when built), the bar reads the plan's scale_km within one step at each keyframe once its ease is
     over, and the opening is at the plan's first keyframe with no travel from elsewhere.
@@ -33,11 +36,15 @@ STEPS_KM = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]   # 
 
 PROBE = '''()=>{var w=window.__wm,m=w.mv.map,c=m.getCenter(),cv=m.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,F=window.__F||[],f=F.length?F[F.length-1]:null;
   var sb=document.querySelector('#scale .sb span'),link=w.link(),at=(/at=([^&]*)/.exec(link)||[])[1]||'';
-  var u=f?f.units:[],on=u.filter(function(q){return q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H}).length;
+  var cr=m.getContainer().getBoundingClientRect(),BX=[];['orkey','when','scale','ctl'].forEach(function(id){var e=document.getElementById(id);if(!e||e.hidden)return;var r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+    if(r.width<2||r.height<2||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return;BX.push([r.left-cr.left,r.top-cr.top,r.right-cr.left,r.bottom-cr.top,id])});
+  var under=function(q){for(var j=0;j<BX.length;j++){var b=BX[j];if(q.x>b[0]-6&&q.x<b[2]+6&&q.y>b[1]-6&&q.y<b[3]+6)return b[4]}return ''};   // C-3 (TR-25): a unit under the Key, the clock, the scale or the map's menus is not on the screen
+  var u=f?f.units:[],inn=function(q){return q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H&&!under(q)},on=u.filter(inn).length;
   return {w:performance.now(),lng:c.lng,lat:c.lat,zoom:m.getZoom(),mpp:w.mv.mPerPx(),bar:sb?sb.textContent:'',clock:(document.getElementById('clock')||{}).textContent||'',
     title:(document.getElementById('clockdate')||{}).textContent||'',at:decodeURIComponent(at),t:f?f.t:null,drawn:u.length,on:on,
-    off:u.filter(function(q){return !(q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H)}).map(function(q){return q.id}),playing:document.documentElement.classList.contains('wm-playing'),
-    landing:!!w.landing,pos:u.filter(function(q){return q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H}).map(function(q){return [q.id,Math.round(q.x),Math.round(q.y)]}),
+    off:u.filter(function(q){return !inn(q)}).map(function(q){var b=under(q);return b?q.id+'@'+b:q.id}),hid:u.filter(function(q){return q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H&&under(q)}).map(function(q){return q.id+'@'+under(q)}),
+    playing:document.documentElement.classList.contains('wm-playing'),
+    landing:!!w.landing,pos:u.filter(inn).map(function(q){return [q.id,Math.round(q.x),Math.round(q.y)]}),
     boxes:w.boxes?w.boxes().length:0,cam:w.camera?w.camera():null,quiet:w.quiet?w.quiet().mul:1}}'''
 
 
@@ -65,7 +72,7 @@ def place_of(battle):
     return [(bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2] if bx else None
 
 
-def record(pb, limit, size, chrome):
+def record(pb, limit, size, chrome, hsh=''):
     from playwright.sync_api import sync_playwright
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); errs = []; out = {}
     with sync_playwright() as pw:
@@ -76,7 +83,7 @@ def record(pb, limit, size, chrome):
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
         pg.add_init_script('window.__F=[];window.__wmProbe=function(f){f.w=performance.now();window.__F.push(f);if(window.__F.length>40)window.__F.shift()}')
-        pg.goto(serve() + 'playbacks/%s/index.html' % pb)
+        pg.goto(serve() + 'playbacks/%s/index.html%s' % (pb, hsh))
         pg.wait_for_function('window.__wm&&window.__wm.mv', timeout=90000); pg.wait_for_timeout(6000)   # map.loaded() can stay false while far tiles are refused
         out['opening'] = pg.evaluate(PROBE)
         pg.click('#play'); t0 = time.time(); rows = []; idle = 0
@@ -156,6 +163,10 @@ def report(pb, data, a):
             notes.append('%s, %s: a quiet year: nothing moves on the screen and no box is shown, for %d s' % (pb, k, len(late))); continue
         if moved < a.still_px and not boxed:
             (bad if (plan or a.strict) else notes).append('%s, %s: nothing moves on the screen (at most %.0f px a second) and no box is shown, for %d s' % (pb, k, moved, len(late)))
+    hid = {}
+    for r in rows:
+        for x in r.get('hid') or []: hid[x] = hid.get(x, 0) + 1
+    if hid: print('under a box (Key, clock, scale or menus), samples: ' + ', '.join('%s %d' % kv for kv in sorted(hid.items(), key=lambda kv: -kv[1])))
     quick = [r for r in rows if (r.get('quiet') or 1) > 1.05]
     if quick: print('quiet-time speed-up: on for %d of %d samples (up to %.1f times)' % (len(quick), len(rows), max(r['quiet'] for r in quick)))
     print('played in %.0f s' % (rows[-1]['s'] if rows else 0))
@@ -168,10 +179,11 @@ def main(argv):
     ap.add_argument('--settle', type=float, default=20, help='seconds after play is pressed before the frame is judged (the opening ease)')
     ap.add_argument('--expect-off', action='append', default=[], help='a phase or year (as the clock writes it) where the plan follows one force and the others may leave the view: reported, not failed (pw1-lilybaeum: "247 BCE", Morgan\'s L3)')
     ap.add_argument('--on-screen', type=float, default=0.8); ap.add_argument('--strict', action='store_true'); ap.add_argument('--chrome', default=None)
+    ap.add_argument('--hash', default='', help='open the page at a link (C-3: Morgan\'s view, e.g. "#at=-0220-01-01&map=rgn&view=7.97853,40.86317,5.26")')
     ap.add_argument('--size', default='1440x900'); ap.add_argument('--still-px', type=float, default=6, help='a phase where no symbol moves more than this in a second, and no box shows, is empty')
     a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []
     for pb in a.playbacks:
-        data, errs = record(pb, a.limit, size, a.chrome); keep[pb] = data
+        data, errs = record(pb, a.limit, size, a.chrome, a.hash); keep[pb] = data
         b, n = report(pb, data, a); bad += b; notes += n
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     if a.json: json.dump(keep, open(a.json, 'w'))

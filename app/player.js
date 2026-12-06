@@ -26,6 +26,7 @@ var ROADS={tactical:{m:[5,3.6],p:[4.4,3],s:[3.8,2.5],t:[3.2,2],u:[2.8,1.7],r:[2.
 
 WM.play=function(raw){
 var B=WM.battle(raw),P=raw.playback||{},Z=P.zoom||{},RU=P.rules||{};
+if(global.__wmRules)for(var rk in global.__wmRules)RU[rk]=global.__wmRules[rk];   // for tests: try a rule on a page before its preset sets it (C-3, 5 Dec 2026)
 var $=WM.$,esc=WM.esc,chip=WM.chip,lerpG=WM.lerpG,cen=WM.cen,plen=WM.plen;
 var byDay=B.unit==='day',style=P.style||(byDay?'operational':'tactical'),compact=style==='operational',ORI=style==='orientation';   // ORI: an orientation (clashes and places, no units; since 25 Nov 2026)
 var T0=B.T0,T1=B.T1;
@@ -241,10 +242,20 @@ function legStart(a,b,V){if(b._ls!=null)return b._ls;var e=a.t1,li=RU.lead||0.35
    day (no gap to march in) the march takes the last day of the first row's time, instead of the force creeping towards its next place
    through the whole of its stay (Moultrie drifted from Black Swamp for a week, 23 to 30 Apr 1779, while his row said he stood there);
    and a row that begins the day its force reached the row before is reached later that day (at that row's end). */
+/* A march through its dated rows (SR-63, 5 Dec 2026, C-3 of Morgan's review of Chapter 2, TT1 and TT5: "jerky movements", "pauses in June"; every
+   war, Morgan: "Every war"). Under the march at a pace above, a force stood at each row of its march and set out again only in time to reach
+   the next at the pace, so rows two to four days apart (Hannibal past Arretium on 14 June 217 and Cortona on 18 June) were a stop, a slow start
+   and a slow arrival each (1.3 s and 0.6 s of play standing at Arretium and Cortona), and the symbol went from full strength moving to 80 per
+   cent standing and back. orientation.pass_days (5, the length of a move's tail): where a force reached a row by a route and goes on by a
+   route, and would stand there less than this many days, it passes through the row without stopping: it sets out again as it arrives, so
+   the march is one move through the row's place on the row's day, slower over the next stretch rather than stopping. A row of more than a
+   day, a row with a clash of its own, and a longer stand (a rest, a winter, a siege) keep their stop. */
+var O_PASS=ORI&&byDay?+(OR.pass_days||0):0,O_CROW={};if(O_PASS){var _cl={};(raw.clashes||[]).forEach(function(c){_cl[c.event||c.id]=1});(raw.events||[]).forEach(function(e){if(_cl[e.id])(e.steps||[]).forEach(function(sid){O_CROW[sid]=1})})}
 if(ORI&&byDay)B.tracks.forEach(function(tr){var ks=tr.k,li=RU.lead||0.35,A=ks[0].t0-li;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i];if(!a.g||!b.g){A=b.t0-li;continue}
     var V=(b.via&&b.via.length>1)?b.via:[cen(a.g),cen(b.g)],dur=Math.max(1,vlen(V)/(PACE_D*1000)),arr=b.t0-li,dep;
     if(arr<A+0.2)arr=Math.max(A+0.2,Math.min(a.t1,b.t1));
     if(arr-a.t1>=0.5)dep=Math.max(a.t1,arr-dur);else dep=Math.min(arr-0.1,Math.max(A+Math.min(1,(arr-A)/2),arr-1));
+    if(O_PASS&&a._la!=null&&a.via&&a.via.length>1&&b.via&&b.via.length>1&&a.t1-a.t0<1.5&&!O_CROW[a.id]&&dep>A&&dep-A<O_PASS&&arr>A+0.2){dep=A;a._pass=true}   // SR-63: through the row, not a stop at it
     b._ls=dep;b._la=arr;A=arr}});
 if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT])}
     tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-2,k.t1+3])});if(O_ST&&tr.k.length===1&&tr.k[0].t1-tr.k[0].t0<3)O_SD.push([tr.k[0].t0-(RU.lead||0.35),tr.k[0].t1]);var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
@@ -270,6 +281,16 @@ if(ORI){(function(){var y0=oYM(T0)[0],y1=O_RV?oYM(O_RV.t1)[0]:y0-1,has={},run=fa
   if(!LEGS.length){var AH=OC.filter(function(c){return c.raw.ahead&&c.t>=T1-0.5});if(AH.length)O_RA.push(mk('month',oYM(T1-0.1)[0],T1-0.1,AH,null))}   // SR-60 (C-2): a page without legs stops at its end to show the battle ahead's box
   if(O_FL&&(!O_RV||O_FL.t>O_RV.t1)&&O_FL.t<T1-1e-3)O_RA.push(mk('flags',oYM(O_FL.t)[0],O_FL.t,[]));   // after the month's or the leg's own stop
   O_RA.sort(function(p,q){return p.t-q.t||(p.kind==='flags')-(q.kind==='flags')})})()}
+/* The closing stop of a page that leads to a battle (SR-64, 5 Dec 2026, C-3, Morgan's TT6: "Symbols disappear at the end and the lines stay";
+   Morgan: "Fade lines, keep forces"; the Punic Wars). At the end the forces stood at 70 per cent with the dashed frame
+   of a last recorded place, small at an orientation's scale, while the lines they had just marched stayed at full strength (a line fades over
+   seconds of play after its force arrives, and the clock stops at the end). Now, from the page's last stop (the first stop on its last day):
+   every route line finishes fading over flags.fade_seconds, and the forces whose last row is one of the battle ahead's rows (the battle the
+   next page tells, SR-60) come up to full strength with the frame their row's confidence gives. Setting lifecycle.close_clear. */
+var O_CLOSE=ORI&&LC&&LC.close_clear?{rows:{},sec:+((OR.flags&&OR.flags.fade_seconds)||2),t:null}:null;
+if(O_CLOSE)OC.forEach(function(c){if(c.raw.ahead){var e=OEVR[c.raw.event||c.id];((e&&e.steps)||[]).forEach(function(sid){O_CLOSE.rows[sid]=1})}});
+function oCloseT(){if(O_CLOSE.t!=null)return O_CLOSE.t;var ct=T1-1e-3;O_RA.forEach(function(a){if(a.kind!=='calm'&&a.t>=T1-1&&a.t<ct)ct=a.t});return (O_CLOSE.t=ct)}
+function oCloseF(){if(!O_CLOSE||landing)return 0;var ct=oCloseT();if(t<ct-1e-6)return 0;if(oRev&&Math.abs(oRev.t-ct)<1e-6)return Math.min(1,(Date.now()-oRev.at)/1000/Math.max(0.1,O_CLOSE.sec));return 1}
 function oEmptyRate(v){var y=oYM(v)[0],yr=function(y){return O_RA.some(function(a){return a.kind==='year'&&a.y===y})||oYearMoves(y)};if(O_RV.empty==null||yr(y))return null;   // years with no clash, crossed together and steadily in empty_seconds (Morgan, 26 Nov 2026: "at the end of 1776, move steadily over 2 secs to 1779")
   var y0=y,y1=y;while(y0-1>=oYM(T0)[0]&&!yr(y0-1))y0--;while(y1+1<=oYM(O_RV.t1)[0]&&!yr(y1+1))y1++;
   return (B.time((y1+1)+'-01-01')-B.time(y0+'-01-01'))/Math.max(0.1,O_RV.empty)}
@@ -742,6 +763,7 @@ function stateDaily(tr,tt,key){
     }
   }
   var last=ks[n-1],gl=geo(last,key); if(!gl) return {k:last,g:null,kind:noPlace(last,key)};
+  if(ORI&&O_CLOSE&&O_CLOSE.rows[last.id]&&!lcExits(tr)){var cf=oCloseF();if(cf>0)return cf>=1?{k:last,g:gl,kind:placed(last)}:{k:last,g:gl,kind:'after',fade:(LC?LC_DIM:0.8)/0.8+(1/0.8-(LC?LC_DIM:0.8)/0.8)*cf}}   // SR-64: the forces at the battle ahead come up to full strength at the closing stop
   if(ORI&&LC) return {k:last,g:gl,kind:'after',fade:lcExits(tr)?1:LC_DIM/0.8};   // R-2: it stays, faded to 70 per cent ('after' is drawn at 0.8), unless its end state takes it off (lcAdjust)
   if(ORI){var ss=oStayTo(last);if(tt<=ss+1e-6)return {k:last,g:gl,kind:'after',fade:last._stop?(Math.abs(tt-ss)<1e-6?oStopFade():1):Math.max(0.05,1-(tt-last.t1)/O_FADE)};return {k:last,g:null,kind:'lost'}}   // an orientation's force stays until its month's stop, and fades with its boxes
   return tt<=last.t1+LINGER?{k:last,g:gl,kind:'after',fade:1-0.85*(tt-last.t1)/LINGER}:{k:last,g:null,kind:'lost'};   // it fades over the hold, then leaves the map
@@ -1035,7 +1057,7 @@ function calmReset(){cv=null;cvVel=[0,0,0];cvAt=0}
    the keyframe's, and never closer than the keyframe. A playback without a plan is unchanged. */
 var CAM=(P.camera&&P.camera.keyframes&&P.camera.keyframes.length)?P.camera:null,CAM_STEPS=[1,2,5,10,20,50,100,200,500,1000,2000],camAt=null;
 if(CAM){CAM.k=CAM.keyframes.map(function(k){return {t:B.time(k.at),c:k.center,keep:k.keep||null,km:+k.scale_km,ease:k.ease_seconds!=null?+k.ease_seconds:3}}).sort(function(a,b){return a.t-b.t});
-  CAM.ref=CAM.ref_px||[1068,740];CAM.bar=+(CAM.bar_px||90);CAM.fitOn=CAM.fit!==false;CAM.fitS=+(CAM.fit_seconds||4)}
+  CAM.ref=CAM.ref_px||[1068,740];CAM.clear=!!CAM.clear_boxes;CAM.bar=+(CAM.bar_px||90);CAM.fitOn=CAM.fit!==false;CAM.fitS=+(CAM.fit_seconds||4)}
 function camKf(v){var k=CAM.k[0];for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)k=CAM.k[i];return k}
 function camMpp(km){var w=mv.size().w;return km*1000/CAM.bar*Math.max(1,CAM.ref[0]/Math.max(200,w))}   // metres a screen pixel for a bar reading km at 1440 by 900; the same ground on a narrower window
 function camZoom(mpp,lat){return Math.log2(EARTH*Math.cos(lat*Math.PI/180)/(512*mpp))}
@@ -1057,13 +1079,40 @@ function camSpanPts(a,b){var key=gkey(),pts=[],N=80,i,grid=[];b=Math.min(b,T1);i
     ts.forEach(function(tt){var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap')return;if(ORI&&s.kind!=='moving')return;s.g.forEach(function(p){pts.push(p)})})});
   if(ORI)OC.forEach(function(c){if(c.t>=a-1e-6&&c.t<b)pts.push(c.p)});
   return pts.length?pts.map(B.toLL):null}
+/* Clear of the boxes (SR-54, 5 Dec 2026, C-3 of Morgan's review of Chapter 2, HM3 and HM4: Hannibal at New Carthage under the Key, at Saguntum at
+   the map's edge; the Punic Wars, as the plan itself; camera.clear_boxes). The boxes over the map (the Key, the clock, the scale, the map's
+   menus) hide what is under them. Once a keyframe's view is worked out, every force drawn in its stretch (moving or standing) and every clash
+   coming on is tried against them; where one would stand under a box, the view pans (right, or up or down, whichever is less) just far enough
+   to clear it, if every other one it showed stays on the screen; if no pan does, it widens a quarter of a zoom level at a time, no further than the
+   one bar step the plan already allows. */
+var CAM_BOX_IDS=['orkey','when','scale','ctl'];
+function camBoxes(){var c=mv.map.getContainer().getBoundingClientRect(),out=[];CAM_BOX_IDS.forEach(function(id){var e=document.getElementById(id);if(!e||e.hidden)return;var r=e.getBoundingClientRect(),cs=getComputedStyle(e);
+    if(r.width<2||r.height<2||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return;out.push([r.left-c.left,r.top-c.top,r.right-c.left,r.bottom-c.top,id])});return out}
+function camSpanAll(a,b){var key=gkey(),pts=[],N=16,i;b=Math.min(b,T1);if(!(b>a))return null;
+  B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;var ts=[];for(i=0;i<=N;i++)ts.push(a+(b-a)*i/N);tr.k.forEach(function(k){if(k.t0>a&&k.t0<b)ts.push(k.t0)});
+    ts.forEach(function(tt){var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap'||s.kind==='lost')return;pts.push(cen(s.g))})});
+  if(ORI)OC.forEach(function(c){if(c.t>=a-1e-6&&c.t<b)pts.push(c.p)});
+  return pts.length?pts.map(B.toLL):null}
+function camClear(cm,i){if(!CAM.clear)return cm;var bx=camBoxes();if(!bx.length)return cm;var k=CAM.k[i],PT=camSpanAll(k.t,CAM.k[i+1]?CAM.k[i+1].t:T1+1e-3);if(!PT)return cm;
+  var sz=mv.size(),pd=10,ns=sz.w<520?20:30,c=cm.center.slice(),z=cm.zoom,zmin=camZoom(camMpp(camNext(k.km))*0.999,c[1]),
+      scr=function(c,z){var ws=512*Math.pow(2,z),C=mercLL(c);return PT.map(function(p){var m=mercLL(p);return [(m[0]-C[0])*ws+sz.w/2,(m[1]-C[1])*ws+sz.h/2]})},
+      under=function(q){for(var j=0;j<bx.length;j++){var b=bx[j];if(q[0]>b[0]-pd-40&&q[0]<b[2]+pd+40&&q[1]>b[1]-pd-36&&q[1]<b[3]+pd+30)return b}return null},   // a symbol is about 32 by 33 px and may be set out on a ring (SR-39) up to about 30 px from its place
+      onS=function(q){return q[0]>=ns&&q[0]<=sz.w-ns&&q[1]>=ns&&q[1]<=sz.h-ns},keep=scr(c,z).map(function(q){return onS(q)}),   // the ones the keyframe shows: they must stay on the screen
+      inside=function(Q){return Q.every(function(q,j){return !keep[j]||(onS(q)&&!under(q))})};
+  for(var it=0;it<8;it++){var Q=scr(c,z),hid=Q.filter(function(q,j){return keep[j]&&under(q)});if(!hid.length)return {center:c,zoom:z,fit:cm.fit};
+    var rx=0,up=0,dn=0;hid.forEach(function(q){var b=under(q);rx=Math.max(rx,b[2]+pd+42-q[0]);if(b[1]>sz.h/2)up=Math.max(up,q[1]-(b[1]-pd-38));else dn=Math.max(dn,b[3]+pd+32-q[1])});
+    var ws=512*Math.pow(2,z),C=mercLL(c),tries=[[rx,0]];if(!(up&&dn))tries.push([0,dn-up]);tries.sort(function(p,q){return Math.hypot(p[0],p[1])-Math.hypot(q[0],q[1])});
+    var done=null;tries.forEach(function(d){if(done)return;var c2=[C[0]-d[0]/ws,C[1]-d[1]/ws],ll=[c2[0]*360-180,Math.atan(Math.sinh(Math.PI*(1-2*c2[1])))*180/Math.PI],Q2=scr(ll,z);if(inside(Q2))done=ll});
+    if(done)return {center:done,zoom:z,fit:cm.fit};
+    if(z-0.25<zmin)break;z-=0.25}
+  return cm}
 function camIdx(v){var j=0;for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)j=i;return j}
-function camSpanView(i){var sz=mv.size(),key=i+'|'+sz.w+'x'+sz.h+'|'+gkey();if(camSpanC[key])return camSpanC[key];
+function camSpanView(i){var sz=mv.size(),ok=CAM.clear&&document.getElementById('orkey'),key=i+'|'+sz.w+'x'+sz.h+'|'+gkey()+(ok?'|'+(ok.classList.contains('shut')?'s':'o'):'');if(camSpanC[key])return camSpanC[key];
   var k=CAM.k[i],cm=camOf(k);
   if(CAM.fitOn){   // the keyframe's ground with the screen's margins round it (about a third of a zoom level: the bar still reads the plan's scale), so what stands at its edge is clear of the buttons and boxes; and the stretch's action, where that reaches further
     var A=camSpanPts(k.t,CAM.k[i+1]?CAM.k[i+1].t:T1+1e-3)||[],n=sz.w<520?30:50,f=mv.cameraFor(A.concat(camCorners(cm)),{t:n+30,b:n+20,l:n,r:n}),zmin=camZoom(camMpp(camNext(k.km))*0.999,cm.center[1]);   // at most one bar step wider than the keyframe
     if(f.zoom<cm.zoom-0.02)cm={center:f.center,zoom:Math.max(zmin,f.zoom),fit:true}}
-  return (camSpanC[key]=cm)}
+  cm=camClear(cm,i);return (camSpanC[key]=cm)}
 function camTarget(){var v=camSpanView(camIdx(t)),cm={center:v.center.slice(),zoom:v.zoom,fit:v.fit};
   if(followK!==1)cm.zoom=Math.min(mv.map.getMaxZoom(),cm.zoom+Math.log2(followK));   // + and - while the plan drives the camera
   return cm}
@@ -1227,6 +1276,34 @@ function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.
     g.forEach(function(x){if(x!==own)x.noSym=true});if(own)return;   // the higher unit's own symbol is there still: they fold into it
     L.push({o:{tr:{id:'',unit:top,label:lab,side:tr0.side,nation:tr0.nation,ech:String(tu.echelon||'brigade').toLowerCase(),branch:tr0.branch,parent:''},s:{kind:g[0].o.s.kind,k:g[0].o.s.k}},
       pts:[u.c],len:0,c:u.c,x:u.x,y:u.y,low:g[0].low,txt:lab+(g[0].low?' ?':''),w:(lab.length+2)*7.1+6,pr:0,nudged:false,line:false})})}
+/* SR-62 (5 Dec 2026, C-3 of Morgan's review of Chapter 2, TB6: "Why do the Carthaginian symbols flip sides in phase 7?"): which side of its
+   line a unit's frame sits on. Until now it was worked out afresh in every frame, away from the nearest enemy then on the map, so a frame jumped
+   to the other side of its line whenever the enemy moved, broke or left (the Trebia at 06:00: the Roman wings go and six Carthaginian frames turn
+   to their front). rules.frame_side "row": the side is the line's rear, set once for each row: at the unit's first row drawn as a line, away
+   from the nearest enemy in the middle of that row's own time (when the moves into it are made) (else the battle's rear, else the east, as before); at each later row, the side nearest the
+   rear it had at the row before, so it turns with the line and never jumps; on a row that turns the line through about a right angle (no
+   side is nearer), the nearest enemy at that row's time decides again. A row that says the body faced about (Positions column faced_about,
+   step field `about`) puts it on the other side. Between two rows whose rears differ, the frame goes round from the one rear to the other as the body moves (it is not held square to the
+   line on the way), so it never crosses the line. */
+var SIDE_ROW=RU.frame_side==='row';
+function rowIdx(tr,k){if(k._i==null)tr.k.forEach(function(x,i){x._i=i});return k._i}
+function rowRear(tr,i,key){var k=tr.k[i];if(!k)return null;var R=k._rear||(k._rear={});if(R[key]!==undefined)return R[key];R[key]=null;
+  var g=geo(k,key);if(!g||g.length<2||plen(g)<1)return null;var m=WM.along(g,0.5),n=[-m.v[1],m.v[0]],pv=null;
+  for(var j=i-1;j>=0&&!pv;j--)pv=rowRear(tr,j,key);
+  var away=function(){var b=null,bd=1e18;B.tracks.forEach(function(o){if(o.side===tr.side||o.parent)return;var s=stateAt(o,(k.t0+Math.max(k.t0,k.t1))/2,key);if(!s||!s.g||s.hid)return;
+      s.g.forEach(function(p){var d=Math.hypot(p[0]-m.p[0],p[1]-m.p[1]);if(d<bd){bd=d;b=p}})});
+    if(b)return (n[0]*(b[0]-m.p[0])+n[1]*(b[1]-m.p[1])>0)?-1:1;
+    if(P.rear&&key==='g'){var r=B.fromLL(P.rear.at),dot=n[0]*(r[0]-m.p[0])+n[1]*(r[1]-m.p[1]);return ((dot<0)===(tr.side===P.rear.side))?-1:1}
+    return n[0]<0?-1:1},
+    sg;
+  if(pv){var d=n[0]*pv[0]+n[1]*pv[1];sg=Math.abs(d)<0.25?away():(d<0?-1:1);if(k.about)sg=-(d<0?-1:1)}else sg=away();
+  return (R[key]=[n[0]*sg,n[1]*sg])}
+function rearOn(tr,s){var key=gkey(),r=rowRear(tr,rowIdx(tr,s.k),key),f=s.from&&s.from!==s.k?rowRear(tr,rowIdx(tr,s.from),key):null,c=cen(s.g),a=S(c),scr=function(v){var b=S([c[0]+v[0]*50,c[1]+v[1]*50]),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return l>1e-9?[dx/l,dy/l]:null};
+  if(!r)r=f;if(!r)return null;
+  if(f&&f!==r&&r[0]*f[0]+r[1]*f[1]<0.7){   // on the way from one row to the next, and the two rears differ: the frame goes round from the one to the other as the body moves, never across the line
+    var ga=geo(s.from,key),gb=geo(s.k,key),u=0.5;if(ga&&gb){var A=cen(ga),Bq=cen(gb),dx=Bq[0]-A[0],dy=Bq[1]-A[1],d2=dx*dx+dy*dy;if(d2>1)u=Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/d2))}
+    var bx=(1-u)*f[0]+u*r[0],by=(1-u)*f[1]+u*r[1],bl=Math.hypot(bx,by);if(bl<0.25)return {v:scr(u<0.5?f:r),free:true};return {v:scr([bx/bl,by/bl]),free:true}}
+  return {v:scr(r),free:false}}
 function layout(sc){
   var L=[],Zs=mv.size(),rear=(P.rear&&!base.own)?S(B.fromLL(P.rear.at)):null,ag={},FOES=[],reach=(compact?8000:2500)*(base.own?0.5:sNow);   // how far off an enemy still decides which way a line faces (screen px)
   sc.forEach(function(o){if(o.s.g&&!o.hidden)o.s.g.forEach(function(p){FOES.push([o.tr.side,S(p)])})});
@@ -1234,14 +1311,19 @@ function layout(sc){
   sc.forEach(function(o){ if(!o.drawn) return; var tr=o.tr;
     for(var gi=0;gi<(P.groups||[]).length;gi++){var G=P.groups[gi]; // zoomed right out, a group of units is one symbol
       if(!base.own&&sNow<G.below&&tr.side===G.side&&(G.except||[]).indexOf(tr.id)<0){(ag[gi]=ag[gi]||[]).push(S(cen(o.s.g)));return}}
-    var pts=o.s.g.map(S),len=plen(pts),m=WM.along(pts,0.5),c=m.p,nx=tr.nudge?tr.nudge[0]:0,ny=tr.nudge?tr.nudge[1]:0,x=c[0]+nx,y=c[1]+ny;
-    if(len>7){var px=-m.v[1],py=m.v[0],foe=nearFoe(tr.side,c); // the symbol sits behind its line: on the side away from the nearest enemy,
-      if(foe){if(px*(foe[0]-c[0])+py*(foe[1]-c[1])>0){px=-px;py=-py}x+=px*21;y+=py*17}   // else where the battle says the rear lies, else to the east
+    var pts=o.s.g.map(S),len=plen(pts),m=WM.along(pts,0.5),c=m.p,nx=tr.nudge?tr.nudge[0]:0,ny=tr.nudge?tr.nudge[1]:0,x=c[0]+nx,y=c[1]+ny,sn=null;
+    if(len>7){var px=-m.v[1],py=m.v[0],rr=SIDE_ROW&&o.s.k?rearOn(tr,o.s):null,foe=rr?null:nearFoe(tr.side,c); // the symbol sits behind its line: on the side away from the nearest enemy,
+      if(rr&&rr.v&&rr.free){px=rr.v[0];py=rr.v[1];x+=px*21;y+=py*17}   // SR-62: between two rows with different rears, round from the one to the other
+      else if(rr&&rr.v){var dd=px*rr.v[0]+py*rr.v[1];if(dd<0){px=-px;py=-py;dd=-dd}
+        if(dd<0.6){var ww=Math.max(0,Math.min(1,(dd-0.2)/0.4)),vx=px*ww+rr.v[0]*(1-ww),vy=py*ww+rr.v[1]*(1-ww),vl=Math.hypot(vx,vy)||1;px=vx/vl;py=vy/vl}   // the line turned nearly across its rear (on its way between rows): the frame leans to the rear, so it never swaps sides
+        x+=px*21;y+=py*17}   // SR-62: on the rear its row gives it
+      else if(foe){if(px*(foe[0]-c[0])+py*(foe[1]-c[1])>0){px=-px;py=-py}x+=px*21;y+=py*17}   // else where the battle says the rear lies, else to the east
       else if(rear){var dot=px*(rear[0]-c[0])+py*(rear[1]-c[1]);if((dot<0)===(tr.side===P.rear.side)){px=-px;py=-py}x+=px*21;y+=py*17}
-      else{if(px<0){px=-px;py=-py}x+=px*20;y+=py*13}}
+      else{if(px<0){px=-px;py=-py}x+=px*20;y+=py*13}
+      sn=[px,py]}
     var conf=(P.question_mark==='location'&&o.s.k.cc)||o.s.k.oc,low=(conf==='low'&&o.s.kind!=='moving'),txt=tr.label+((low&&!compact)?' ?':'');
     var pk=o.s.k&&o.s.k.port&&o.s.kind!=='moving'?S(cen(o.s.k.port)):null;   // SR-53: a fleet at its berth, with the place it stands for
-    L.push({o:o,pts:pts,len:len,c:c,x:x,y:y,low:low,txt:txt,w:txt.length*(compact?6.7:7.1)+6,pr:rank(tr),nudged:!!(nx||ny),line:len>7,port:pk})});
+    L.push({o:o,pts:pts,len:len,c:c,x:x,y:y,low:low,txt:txt,w:txt.length*(compact?6.7:7.1)+6,pr:rank(tr),nudged:!!(nx||ny),line:len>7,port:pk,sn:sn})});
   if(FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below))){ var F={};
     L.forEach(function(u){var tr=u.o.tr;if(!tr.id||tr.parent||tr.id===sel)return;var me=B.units[tr.unit],f=isFormation(me)?me:formationOf(tr.unit);if(!f||f.side==null)return;(F[f.id]=F[f.id]||{f:f,u:[]}).u.push(u)});
     Object.keys(F).forEach(function(id){var g=F[id],n=g.u.length,x=0,y=0,cx=0,cy=0,mov=0,tr0=g.u[0].o.tr; if(n<(FM.min_units||1)) return;
@@ -1359,7 +1441,8 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
     for(var m=i+1;m<ks.length;m++){var c=ks[m],Vc=key==='g'?c.via:(c.vo&&c.vo[key]);if(Vc&&Vc.length>1)break;
       var ga=geo(ks[m-1],key),gc=geo(c,key);if(!ga||!gc)continue;var ca=cen(ga),cc=cen(gc);
       if(Math.hypot(ca[0]-cc[0],ca[1]-cc[1])>(key==='g'?30:3)){var lv=ks[m-1].t1;if(t>lv){op=Math.min(op,1-(t-lv)/(FO/3));if(op<=0)op=0}break}}
-    if(op<=0)continue;
+    if(AFS&&O_CLOSE){var cf=oCloseF();if(cf>0)op*=1-cf}   // SR-64: at the page's closing stop the lines finish fading
+    if(op<=0.01)continue;
     if(byDay&&key==='g'){end=legStart(a,b,V);if(t<=end)continue}
     var Mi=ORI?0:phaseIn(ks,i),f=Mi>0?ease((t-b.t0)/Mi):Math.min(1,(t-end)/Math.max(0.01,b.t0-end)),SM=ORI&&key==='g'?smoothOf(tr):null;   // R-6: drawn out as the force moves, at its phase's start
     if(SM){var d0=SM.at[i-1],d1=SM.at[i];f=d1>d0?Math.max(0,Math.min(1,(smoothD(SM,t)-d0)/(d1-d0))):1;if(f<=0)continue}   // the line keeps pace with its force
@@ -1628,7 +1711,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1}})});   // for tests: what was just drawn
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0}})});   // for tests: what was just drawn
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
@@ -2561,7 +2644,7 @@ Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Objec
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
 api.trails=function(){return TRL_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
-if(ORI) api.orientation={pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
+if(ORI) api.orientation={passes:function(){var o=[];B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k._pass)o.push(k.id)})});return o},pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
 global.__wm=api; return api;
 };
