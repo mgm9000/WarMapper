@@ -504,7 +504,7 @@ zama,symbols.elephants,left,"Draws this battle's elephant units as elephants, fa
 trebia,symbols.elephants,right,"Draws this battle's elephant units as elephants, facing this way (right or left). Without it an elephants unit is a plain frame.","Morgan, 1 Dec 2026: ""Just for punic wars"", asked whether the elephant shape was for all maps. So the shape is a setting of each Punic Wars playback that has elephants, not a rule of the player."
 metaurus,symbols.elephants,right,"Draws this battle's elephant units as elephants, facing this way (right or left). Without it an elephants unit is a plain frame.","Morgan, 1 Dec 2026: ""Just for punic wars"", asked whether the elephant shape was for all maps. So the shape is a setting of each Punic Wars playback that has elephants, not a rule of the player."
 pw2-hannibal-march,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
-pw2-hannibal-march,page_title,"Hannibal's march, 221 to 218 BCE",,
+pw2-hannibal-march,page_title,"Hannibal's march, 221 to 218 BCE",,"Morgan, 6 Dec 2026 (C-4, HM1): ""Keep '221 to 218'"", with the prologue from 237"
 pw2-hannibal-march,clock_title,Second Punic War,,
 pw2-hannibal-march,bases.1.id,rgn,,
 pw2-hannibal-march,bases.1.label,"The Mediterranean, 264-146 BCE",,
@@ -514,8 +514,62 @@ pw2-hannibal-march,bases.1.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoo
 pw2-hannibal-march,bases.2.use,current,,
 pw2-hannibal-march,bases.2.id,mod,,
 pw2-hannibal-march,orientation.flags.sides,"{""ROM"": ""pennant-red"", ""CAR"": ""pennant-purple"", ""IND"": ""pennant-black""}",,
-pw2-hannibal-march,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Book 3, W. R. Paton's translation), Livy (Book 21, Aubrey de Selincourt's translation), F. W. Walbank's Historical Commentary on Polybius, J. F. Lazenby's Hannibal's War (1978) and Adrian Goldsworthy's The Punic Wars (2000). Each item in the pane names its sources."", ""Dates are printed as closely as the sources give them: a year, a season or a month. Inside them the order of events is the playback's, following Lazenby's diary of the march from the Rhone on; he says himself that its days are arbitrary. Roman calendar, not converted."", ""The route over the Alps is J. F. Lazenby's (Hannibal's War, pp. 35-47): the Rhone crossed at Beaucaire-Tarascon, the Island at the Aygues, up the Rhone and the Isere, across by the Gorges de la Bourne, the ambush between Pontcharra and La Rochette, up the Arc to the Col du Clapier and down to Susa. No ancient source names the pass. A dagger (\u2020) marks each other reading; the Hypotheses sheet gives them all."", ""Each force is one symbol, labelled by its commander or by its people. Peoples who fought for themselves (the Gauls of the Rhone and the Alps, the tribes of Spain) are a black triangle. A route between two places is drawn straight unless a straight line would cross land or sea; no source gives these routes, so they are inferred and low."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
+pw2-hannibal-march,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Books 2 and 3, W. R. Paton's translation), Livy (Book 21, Aubrey de Selincourt's translation), Diodorus (Book 25, F. R. Walton's translation), Appian (Iberica), F. W. Walbank's Historical Commentary on Polybius, J. F. Lazenby's Hannibal's War (1978) and Adrian Goldsworthy's The Punic Wars (2000). Each item in the pane names its sources."", ""The page opens in 237 BCE with a short prologue: Hamilcar Barca's crossing to Spain with his son Hannibal, aged nine; his death in 229/228; and his son-in-law Hasdrubal's command, until the army chooses Hannibal in 221. The years between pass in a moment. Dates are printed as closely as the sources give them: a year, a season or a month. Inside them the order of events is the playback's, following Lazenby's diary of the march from the Rhone on; he says himself that its days are arbitrary. Roman calendar, not converted."", ""The route over the Alps is J. F. Lazenby's (Hannibal's War, pp. 35-47): the Rhone crossed at Beaucaire-Tarascon, the Island at the Aygues, up the Rhone and the Isere, across by the Gorges de la Bourne, the ambush between Pontcharra and La Rochette, up the Arc to the Col du Clapier and down to Susa. No ancient source names the pass. A dagger (†) marks each other reading; the Hypotheses sheet gives them all."", ""Each force is one symbol, labelled by its commander or by its people. Peoples who fought for themselves (the Gauls of the Rhone and the Alps, the tribes of Spain) are a black triangle. Marches follow the roads and the ground, voyages keep to the coasts; no source gives these routes, so they are inferred and low. Hannibal's line of march stays on the map from the Ebro to the Ticinus. A galley is a fleet; a small sailing ship under a force's frame means it is aboard."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
 pw2-hannibal-march,orientation.legs.day_seconds,0.02,,"About a month in about half a second while no force moves; while forces move the on-screen pace sets the clock (SR-32), so the march plays slowly."
+pw2-hannibal-march,skip.1.from,-0236-07-24,"While playing, the prologue's quiet years are shown for a moment and then skipped, with a note","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,skip.1.to,-0236-09-13,,
+pw2-hannibal-march,skip.1.after_seconds,1.5,,
+pw2-hannibal-march,skip.1.note,237 BCE: Hamilcar marches west along the African coast to the straits (no source gives the way; Walbank pp. 151-152).,,
+pw2-hannibal-march,skip.2.from,-0236-11-02,"While playing, the prologue's quiet years are shown for a moment and then skipped, with a note","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,skip.2.to,-0228-11-24,,
+pw2-hannibal-march,skip.2.after_seconds,1.5,,
+pw2-hannibal-march,skip.2.note,"237 to 229 BCE: Hamilcar wins much of southern Spain for Carthage, by war and by treaty (Polybius 2.1.7-8).",,
+pw2-hannibal-march,camera.keyframes.1.at,-0236-06-01,HM1: the prologue opens on Carthage and the African coast at 100 km,"Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.1.centre,"36.95, 6.30",,
+pw2-hannibal-march,camera.keyframes.1.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.1.ease_seconds,3,,
+pw2-hannibal-march,camera.keyframes.2.at,-0236-09-14,HM1: the straits and Gades at 50 km (at 100 km they stand under the Key at the edge of the map's ground),"Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.2.centre,"35.90, -3.60",,
+pw2-hannibal-march,camera.keyframes.2.scale_km,50,,
+pw2-hannibal-march,camera.keyframes.2.ease_seconds,4,,
+pw2-hannibal-march,camera.keyframes.3.at,-0228-10-20,"HM1: southern Spain at 100 km: Gades, Helice, Acra Leuce and New Carthage (229 to 221)","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.3.centre,"36.95, -1.20",,
+pw2-hannibal-march,camera.keyframes.3.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.3.ease_seconds,4,,
+pw2-hannibal-march,camera.keyframes.4.at,-0221-12-01,"HM6: Spain at 100 km, 221 to 218: New Carthage, the Olcades, the Tagus, the Douro and Saguntum in view, clear of the Key","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.4.centre,"39.30, -1.20",,
+pw2-hannibal-march,camera.keyframes.4.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.4.ease_seconds,5,,
+pw2-hannibal-march,camera.keyframes.5.at,event:PWE-47,"HM6: from the Ebro (July 218) the march at 100 km: the Pyrenees, Narbo and the Rhone; Hanno and the Ilergetes north of the Ebro clear of the Key (Pisa comes into view with the Rhone)","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.5.centre,"42.60, 3.80",,
+pw2-hannibal-march,camera.keyframes.5.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.5.ease_seconds,6,,
+pw2-hannibal-march,camera.keyframes.6.at,-0217-09-18,"HM6: the Rhone at 20 km (Morgan: ""Sep 218 when he starts fighting Scipio""): the crossing, Scipio's fleet at the mouth, the cavalry skirmish","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.6.centre,"43.60, 4.77",,
+pw2-hannibal-march,camera.keyframes.6.scale_km,20,,
+pw2-hannibal-march,camera.keyframes.6.ease_seconds,6,,
+pw2-hannibal-march,camera.keyframes.7.at,-0217-10-04,"HM7: early October at 100 km: Hannibal up the Rhone to the Isere and the Allobroges, Publius Scipio's voyage back to Pisa (15 Oct), Gnaeus's to Emporiae (10 Oct)","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.7.centre,"43.60, 5.60",,
+pw2-hannibal-march,camera.keyframes.7.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.7.ease_seconds,6,,
+pw2-hannibal-march,camera.fit,False,"Off: each keyframe shows its own ground (with C-3's margin clear of the boxes), not widened to the stretch's action","C-4 (6 Dec 2026): Morgan's HM8 asks for the Po at 20 to 50 km in November and December 218, while Hasdrubal and Gnaeus Scipio move and fight in Spain; with fit on, the Po's frame widened to take them in"
+pw2-hannibal-march,skip.3.from,-0227-04-08,"While playing, the prologue's quiet years are shown for a moment and then skipped, with a note","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,skip.3.to,-0221-11-20,,
+pw2-hannibal-march,skip.3.after_seconds,1.5,,
+pw2-hannibal-march,skip.3.note,"228 to 221 BCE: Hasdrubal rules Carthage's Spain, more by friendship with the chiefs than by war (Polybius 2.36.1-2).",,
+pw2-hannibal-march,camera.keyframes.8.at,-0217-10-16,"HM7 (Morgan: ""Two frames at 100 km""), frame 2: the Alps, Pisa and the Po at 100 km; centred east enough that Gnaeus at Emporiae and Cissa, under the Key otherwise, is off the screen (an edge pointer) rather than under it, and the Alpine tribes clear of the menus","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.8.centre,"43.55, 10.10",,
+pw2-hannibal-march,camera.keyframes.8.scale_km,100,,
+pw2-hannibal-march,camera.keyframes.8.ease_seconds,6,,
+pw2-hannibal-march,camera.keyframes.9.at,-0217-11-12,"HM8: the plain of the Po at 50 km: the Taurini, the Ticinus, Placentia, Sempronius at Ariminum","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.9.centre,"44.75, 10.10",,
+pw2-hannibal-march,camera.keyframes.9.scale_km,50,,
+pw2-hannibal-march,camera.keyframes.9.ease_seconds,6,,
+pw2-hannibal-march,lead.share,0.12,"The prologue (237 to 221) takes this share of the time bar; the playback's focus, 221 to 218, the rest","C-4 (6 Dec 2026): sixteen years of prologue would otherwise fill five sixths of the bar (Morgan: ""Keep '221 to 218'"")"
+pw2-hannibal-march,camera.keyframes.10.at,-0217-12-04,"HM8: the Trebia camps at 20 km: Hannibal 40 stades from the Romans, Clastidium, Sempronius joins Scipio","Morgan's map review of Chapter 2 (HM1, HM6 to HM8); C-4 (6 Dec 2026)"
+pw2-hannibal-march,camera.keyframes.10.centre,"44.98, 9.45",,
+pw2-hannibal-march,camera.keyframes.10.scale_km,20,,
+pw2-hannibal-march,camera.keyframes.10.ease_seconds,6,,
 carthage-siege,page_title,The Siege of Carthage (147-146 BCE) Playback,,
 carthage-siege,based_on,"[""tactical"", ""world-maps"", ""ancient"", ""punic-wars""]","The presets this battle is based on (Playback presets sheet in Sources and notes.xlsx), laid on in turn after ""all""; this battle's own rows win over them",
 carthage-siege,clock_title,Carthage,,
