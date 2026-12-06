@@ -249,6 +249,12 @@ def validate(b, folder=None):
             if og.get('kind') not in ORIGINS: bad.append('track %s: origin.kind must be one of %s' % (tr['id'], ', '.join(ORIGINS)))
             if og.get('track') and og['track'] not in tracks: bad.append('track %s: origin.track %r not found' % (tr['id'], og['track']))
             if og.get('at'): point_ok(og['at'], 'track %s origin.at' % tr['id'])
+        kp = tr.get('trail_keep')   # SR-61 (C-2, 5 Dec 2026): a march line kept from..until
+        if kp is not None:
+            if not kp.get('until'): bad.append('track %s: trail_keep needs until' % tr['id'])
+            for k in ('from', 'until'):
+                if kp.get(k) is not None: time_ok(kp[k], 'track %s trail_keep.%s' % (tr['id'], k))
+            if kp.get('from') and kp.get('until') and kp['from'] >= kp['until']: bad.append('track %s: trail_keep.from is not before trail_keep.until' % tr['id'])
             for sid in og.get('sources', []):
                 if sid not in sources: bad.append('track %s: origin source %r is not in sources' % (tr['id'], sid))
 
@@ -343,6 +349,7 @@ def validate(b, folder=None):
             if sid not in step_ids: bad.append(w + ': step %r is not on any track' % sid)
         for sid in e.get('sources', []):
             if sid not in sources: bad.append(w + ': source %r is not in sources' % sid)
+        if e.get('box_side') is not None and e['box_side'] not in codes: bad.append(w + ': box_side must be a side code, not %r' % e['box_side'])   # SR-59
     # optional (25 Nov 2026): an orientation's clashes, each tied to an event and drawn in the colour and shape of the side that won it
     ev_ids = {e.get('id') for e in b['events']}; won = codes | {'indecisive'}
     def located(x, w):
@@ -366,7 +373,8 @@ def validate(b, folder=None):
         for k in ('captured_by', 'ships'):
             if c.get(k) and c[k] not in codes: bad.append(w + ': %s must be a side code, not %r' % (k, c[k]))
         if 'at' in c: point_ok(c['at'], w + '.at')
-        if c.get('line_to') is not None: point_ok(c['line_to'], w + '.line_to')   # 2 Dec 2026: a thin line from the mark to this point
+        if c.get('line_to') is not None: point_ok(c['line_to'], w + '.line_to')
+        if c.get('ahead') not in (None, True): bad.append(w + ': ahead is true or absent')   # SR-60: the next page's battle, no winner drawn   # 2 Dec 2026: a thin line from the mark to this point
         if c.get('disputed'):
             o = c.get('other') or {}
             if not o.get('text'): bad.append(w + ': disputed, so it needs the other reading (other.text) and its sources')

@@ -412,6 +412,7 @@ def orientation(pb, W):
                         'ships': text(r.get('ships')), 'disputed': True if yes(r.get('disputed')) else None, 'other': other, 'hypothesis': text(r.get('hypothesis_id')),
                         'method': text(r.get('result_method')), 'confidence': text(r.get('overall_confidence')), 'location': located(r),
                         'sources': bf.ids(r.get('source_ids')), 'notes': text(r.get('notes')), 'review': text(r.get('review_status'))})
+        if yes(r.get('ahead')): clashes[-1]['ahead'] = True   # SR-60 (C-2, 5 Dec 2026; every war): the next page's battle, drawn with no winner
         if not blank(r.get('line_to_lat')) and not blank(r.get('line_to_lon')):   # 2 Dec 2026 (Punic Wars P-2, D-21): a thin line from the mark to a point
             clashes[-1]['line_to'] = bf.ll(r['line_to_lat'], r['line_to_lon'])
     changes = {}
@@ -447,6 +448,18 @@ def track_origin(tr):
     if not blank(tr.get('origin_at')):
         la, lo = [float(v) for v in str(tr['origin_at']).split(',')]; at = bf.ll(la, lo)
     return {'kind': k, 'track': text(tr.get('origin_track')), 'at': at, 'text': text(tr.get('origin_text')), 'sources': bf.ids(tr.get('origin_sources'))}
+
+def trail_keep(tr, W):
+    """SR-61 (C-2, 5 Dec 2026; Morgan, HM5; the Punic Wars): a force's march line kept at full strength from `from` until `until`, then faded as
+    every line is. Tracks columns trail_keep_from (optional) and trail_keep_until: a date, or an event or clash id (its moment on the timeline)."""
+    if blank(tr.get('trail_keep_until')): return None
+    ev = {e['event_id']: e for e in W.get('Events', [])}
+    def moment(v):
+        v = text(v)
+        if v in ev: return when(ev[v].get('playback_at')) or when(ev[v]['time_earliest'])
+        return when(v)
+    return {'from': moment(tr['trail_keep_from']) if not blank(tr.get('trail_keep_from')) else None, 'until': moment(tr['trail_keep_until'])}
+
 
 def export(pb, W):
     """One battle file, from the workbook's rows for the playback `pb` (a row of the Playbacks sheet)."""
@@ -578,7 +591,7 @@ def export(pb, W):
         tracks.append({'id': tr['track_id'], 'unit': tr['unit_id'], 'label': text(tr.get('label')), 'echelon': text(tr.get('echelon')), 'parent': text(tr.get('part_of_track')),
                        'hide_after': True if yes(tr.get('hide_after_last_row')) else None, 'hold_until': when(tr.get('hold_until')), 'loose': True if yes(tr.get('loose')) else None,
                        'off_map': text(tr.get('off_map')), 'nudge': [float(v) for v in str(tr['nudge']).split(',')] if not blank(tr.get('nudge')) else None,
-                       'end': track_end(tr), 'origin': track_origin(tr), 'steps': steps})
+                       'end': track_end(tr), 'origin': track_origin(tr), 'trail_keep': trail_keep(tr, W), 'steps': steps})
     used = {s['id'] for t in tracks for s in t['steps']}
 
     sides = [{'id': s['side_id'], 'code': s['code'], 'name': s['name'], 'short': s['short'], 'colour': s['frame']} for s in W['Sides'] if s['war_id'] == war]
@@ -613,7 +626,8 @@ def export(pb, W):
         events.append({'id': e['event_id'], 'start': when(e['time_earliest']), 'end': when(e['time_latest']), 'at': ph_at or when(e.get('playback_at')) or when(e['time_earliest']), 'name': e['name'],
                        'precision': text(e.get('date_precision')), 'season': text(e.get('season')),
                        'label': text(e.get('playback_label')), 'text': text(e.get('playback_text')) or e['summary'], 'quiet': True if str(e.get('timeline')).lower() == 'dot' else None,
-                       'steps': [s for s in bf.ids(e['pos_ids']) if s in used], 'sources': bf.ids(e['source_ids']), 'battle': text(e['battle_id'])})
+                       'steps': [s for s in bf.ids(e['pos_ids']) if s in used], 'sources': bf.ids(e['source_ids']), 'battle': text(e['battle_id']),
+                       'box_side': text(e.get('box_side'))})   # SR-59 (C-2, 5 Dec 2026; the Punic Wars): the side a phase's box is about, where its rows are of both sides
     events.sort(key=lambda e: e['at'])
     # summaries of a day or a week, shown when the playback stops at the end of one (Summaries sheet; optional)
     summaries = [{'kind': r['kind'], 'from': when(r['from']), 'to': when(r['to']), 'title': r['title'], 'text': r['text'], 'bridge': text(r.get('bridge')), 'sources': bf.ids(r.get('source_ids'))}

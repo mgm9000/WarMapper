@@ -115,7 +115,7 @@ var OR=P.orientation||{},OC=[],OPL=[],OEVR={},orSel=null,ocOn=true,octlOn=true,o
 /* R-2 (4 Dec 2026, the Punic Wars, SR-55; Morgan: "a unit must not disappear unless I approve"): playback.lifecycle.on gives every force an end
    state and an origin, and boxes that explain (playback.boxes.<kind>.seconds, .hold). Off, nothing below changes a playback. */
 var LC=(P.lifecycle&&P.lifecycle.on)?P.lifecycle:null,LC_DIM=LC&&LC.stay_dim!=null?+LC.stay_dim:0.7,BXS=P.boxes||{},LC_ENG=!!(LC&&BXS.engagement);
-function lcNoEng(a){return LC_ENG?[]:a}   // with an engagement box at each clash's own moment, a stop does not show the clash again
+function lcNoEng(a){return LC_ENG?a.filter(function(c){return c.raw.ahead}):a}   // SR-60 (C-2): a battle ahead stands at the page's very end, a moment the clock reaches only after the last stop, so its box is shown at that stop   // with an engagement box at each clash's own moment, a stop does not show the clash again
 var O_MS=OR.month_seconds||1,O_ES=OR.event_seconds!=null?OR.event_seconds:0.5,O_SP=(OR.speeds&&OR.speeds.length)?OR.speeds:[2,1,0.5];
 var O_GAPS=(OR.gaps||[]).map(function(g){return {t0:B.time(g.from),t1:B.time(g.to),text:g.text||''}});
 /* phases (Morgan, 25 Nov 2026, South Carolina): a stretch played event by event, each event a set time after the one before however far
@@ -199,7 +199,7 @@ function oSpan(a,b){if(!b||WM.dpart(a)===WM.dpart(b))return oDay(a);var A=WM.ymd
 if(ORI){
   (raw.events||[]).forEach(function(e){OEVR[e.id]=e});
   var oev={};B.events.forEach(function(e){oev[e.id]=e});
-  OC=(raw.clashes||[]).map(function(c){var e=oev[c.event];return {raw:c,id:c.id,ev:e,t:e?e.t:T0,p:B.fromLL(c.at)}}).sort(function(a,b){return a.t-b.t});
+  OC=(raw.clashes||[]).map(function(c){var e=oev[c.event],tt=e?e.t:T0;if(c.ahead&&tt>T1-0.1)tt=T1-0.1;return {raw:c,id:c.id,ev:e,t:tt,p:B.fromLL(c.at)}}).sort(function(a,b){return a.t-b.t});   // SR-60: a battle ahead at the very end comes on with the last stop, so its box shows there
   OPL=(raw.places||[]).map(function(p){return {raw:p,id:p.id,p:B.fromLL(p.at),ctl:(p.control||[]).map(function(h){return {raw:h,t:B.time(h.from),by:h.held_by}})}});
   (function(){var a=oYM(T0),y=a[0],m=a[1],v;for(var n=0;n<2400;n++){v=B.time(y+'-'+oP2(m)+'-01');O_MS_T.push(v);if(v>T1)break;m++;if(m>12){m=1;y++}}})();
 }
@@ -267,6 +267,7 @@ if(ORI){(function(){var y0=oYM(T0)[0],y1=O_RV?oYM(O_RV.t1)[0]:y0-1,has={},run=fa
   if(O_RV&&O_RV.months)for(var i=0;i+1<O_MS_T.length;i++){var a=O_MS_T[i],b=O_MS_T[i+1],at=b-0.01;if(a<O_RV.t1+1e-6||at>=T1-0.5)continue;   // month by month after the reveal: a stop at a month's end with a bubble on each of its clashes
     var cs=lcNoEng(OC.filter(function(c){return c.t>=a-1e-6&&c.t<b-1e-6}));if(cs.length||(!WPS&&oCallTracks(a,at).length))O_RA.push(mk('month',oYM(a)[0],at,cs,WPS?null:a))}
   LEGS.forEach(function(g){var at=Math.min(g.t1,T1-0.1);O_RA.push(mk('leg',oYM(at)[0],at,lcNoEng(OC.filter(function(c){return c.t>=g.t0-1e-6&&c.t<=g.t1+1e-6})),g.t0))});   // the end of each leg
+  if(!LEGS.length){var AH=OC.filter(function(c){return c.raw.ahead&&c.t>=T1-0.5});if(AH.length)O_RA.push(mk('month',oYM(T1-0.1)[0],T1-0.1,AH,null))}   // SR-60 (C-2): a page without legs stops at its end to show the battle ahead's box
   if(O_FL&&(!O_RV||O_FL.t>O_RV.t1)&&O_FL.t<T1-1e-3)O_RA.push(mk('flags',oYM(O_FL.t)[0],O_FL.t,[]));   // after the month's or the leg's own stop
   O_RA.sort(function(p,q){return p.t-q.t||(p.kind==='flags')-(q.kind==='flags')})})()}
 function oEmptyRate(v){var y=oYM(v)[0],yr=function(y){return O_RA.some(function(a){return a.kind==='year'&&a.y===y})||oYearMoves(y)};if(O_RV.empty==null||yr(y))return null;   // years with no clash, crossed together and steadily in empty_seconds (Morgan, 26 Nov 2026: "at the end of 1776, move steadily over 2 secs to 1779")
@@ -297,7 +298,8 @@ function oStep(dir,v){if(LEGS.length&&!O_RV){var M=[T0].concat(LEGS.map(function
   var i=oMonth(v),a=O_MS_T[i];if(dir>0)return Math.min(T1,O_MS_T[i+1]!=null?O_MS_T[i+1]:T1);return Math.max(T0,v>a+0.5?a:O_MS_T[Math.max(0,i-1)])}
 /* the sides as an orientation draws them: colour from the side's frame colour, shape from the colour unless the playback names one */
 var O_COL={red:'var(--m-red)',blue:'var(--m-blue)',black:'var(--m-black)',purple:'var(--m-purple)'},O_SHP={red:'square',blue:'circle',black:'triangle',purple:'circle'};
-function oSide(code){if(code==='none')return {col:'var(--m-grey)',shape:'diamond',name:'No one (razed or left)',ui:'var(--muted)'};   // a place no side holds (1 Dec 2026, the Punic Wars: Selinus razed, Hercte left)
+function oSide(code){if(code==='ahead')return {col:'#5b6470',shape:'circle',name:'Battle ahead',ui:'var(--muted)'};   // SR-60 (C-2, 5 Dec 2026): the next page's battle, no winner shown
+  if(code==='none')return {col:'var(--m-grey)',shape:'diamond',name:'No one (razed or left)',ui:'var(--muted)'};   // a place no side holds (1 Dec 2026, the Punic Wars: Selinus razed, Hercte left)
   if(!code||code==='indecisive'||code==='contested')return {col:'var(--m-grey)',shape:'diamond',name:code==='contested'?'Contested':'Indecisive',ui:'var(--muted)'};
   var s=SIDES[code]||{},f=String(s.colour||'blue').toLowerCase();return {col:O_COL[f]||O_COL.blue,shape:(OR.shapes&&OR.shapes[code])||O_SHP[f]||'circle',name:s.short||code,ui:f==='red'?'var(--ui-red)':f==='black'?'var(--fg)':f==='purple'?'var(--ui-purple)':'var(--ui-blue)'}}
 function oShapeWords(){var w='',SH={square:'Square',circle:'Circle',triangle:'Triangle'};['square','circle','triangle'].forEach(function(sh){raw.sides.forEach(function(sd){var o=oSide(sd.code);if(o.shape===sh)w+=SH[sh]+': '+o.name+'. '})});return w}   // "Square: British. Circle: American. ..." from the sides (30 Nov 2026)
@@ -318,10 +320,12 @@ function oStorm(r){var k=r/8,c=function(x,y,R){return '<circle cx="'+f1(x*k)+'" 
 function oAground(r){var k=r/8;return '<path d="M'+f1(-8*k)+' '+f1(6*k)+'Q'+f1(-4*k)+' '+f1(4*k)+' 0 '+f1(6*k)+'T'+f1(8*k)+' '+f1(6*k)+'" fill="none" stroke="var(--u-halo)" stroke-width="'+f1(4*k)+'" stroke-linecap="round"/>'+
   '<path d="M'+f1(-8*k)+' '+f1(6*k)+'Q'+f1(-4*k)+' '+f1(4*k)+' 0 '+f1(6*k)+'T'+f1(8*k)+' '+f1(6*k)+'" fill="none" stroke="#a07a3c" stroke-width="'+f1(1.8*k)+'" stroke-linecap="round"/>'+
   '<g transform="rotate(-24 0 '+f1(4*k)+')"><path d="M'+f1(-7*k)+' '+f1(1*k)+'H'+f1(7*k)+'L'+f1(4.5*k)+' '+f1(4.6*k)+'H'+f1(-4.5*k)+'ZM'+f1(-0.6*k)+' '+f1(1*k)+'V'+f1(-8*k)+'H'+f1(0.6*k)+'V'+f1(1*k)+'Z" fill="#4b5563" stroke="var(--u-halo)" stroke-width="'+f1(2.2*k)+'" paint-order="stroke" stroke-linejoin="round"/></g>'}
-function oNoWin(R){return R.kind==='storm'||R.kind==='aground'}
+function oNoWin(R){return R.kind==='storm'||R.kind==='aground'||!!R.ahead}
+function oWin(R){return oSide(R&&R.ahead?'ahead':R&&R.won_by)}   // the colour and shape a clash is drawn in: its winner's, or none for a battle ahead (SR-60)
+var O_NEXT=((raw.links||[]).filter(function(x){return x.kind==='next'})[0]||{});
 function oShip(col){return '<path d="M-7 0H7L4.5 3.6H-4.5ZM-0.6 0V-10H0.6V0ZM0.6 -9.4L6 -2.2H0.6Z" fill="'+col+'" stroke="var(--u-halo)" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round"/>'}
 function oMark(c,s){   // a clash's symbol, at the origin, scale s
-  var R=c.raw,sd=oSide(R.won_by),r=8*s,h='';
+  var R=c.raw,sd=oWin(R),r=8*s,h='';
   if(R.kind==='capture'){var fs=oSide(R.won_by),st='M0 '+f1(r*1.2)+'V'+f1(-r*1.6);
     h+='<path d="'+st+'" stroke="var(--u-halo)" stroke-width="4" fill="none"/><path d="'+st+'" stroke="var(--u-ink)" stroke-width="1.5" fill="none"/>';
     h+='<path d="M0 '+f1(-r*1.6)+'L'+f1(r*1.55)+' '+f1(-r*1.05)+'L0 '+f1(-r*0.5)+'Z" fill="'+fs.col+'" stroke="var(--u-halo)" stroke-width="1.6" stroke-linejoin="round"/>';
@@ -330,6 +334,7 @@ function oMark(c,s){   // a clash's symbol, at the origin, scale s
   else if(R.kind==='aground')h+=oAground(r);
   else{h+=oShape(sd.shape,r,'none','var(--u-halo)',4.5)+oShape(sd.shape,r,sd.col,sd.col,1.2)+oSwords(r,sd.shape==='triangle'?r*0.22:0)}
   if(R.ships)h+='<g transform="translate('+f1(r*1.45)+' '+f1(r*0.95)+')">'+oShip(oSide(R.ships).col)+'</g>';
+  if(R.ahead)h+='<circle r="'+f1(r*1.7)+'" fill="none" stroke="var(--u-halo)" stroke-width="3.6"/><circle r="'+f1(r*1.7)+'" fill="none" stroke="#5b6470" stroke-width="1.4" stroke-dasharray="3 2.4"/>';   // SR-60: a dashed ring, the battle not yet fought
   if(R.disputed)h+='<text class="odag" x="'+f1(r*1.05)+'" y="'+f1(-r*0.75)+'">†</text>';
   return h}
 function oIcon(c){var R=c&&c.raw;if(!R)return '<svg class="oic" width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="2.2" fill="var(--muted)"/></svg>';
@@ -346,7 +351,7 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       if(!rv||oYearMoves(oYM(c.t)[0])){var ph=oPhase(v);cur=ph?(c.t>=oAround(oMarks(ph),v)[0]-1e-6):(c.t>=m0-1e-6&&c.t<m1-1e-6);born=run?oEase((v-c.t)/Math.max(2.5,O_RT*0.35)):1;o=Math.min(1,0.2+born)}   // month by month: a new clash fades in at its own size, and a ring marks its month (no swelling: Morgan, 26 Nov 2026)
       if(FL>0&&c.t<=O_FL.t+1e-6)o*=1-(1-O_FL.dim)*FL;   // from the flags on, the clashes before them at event_dim
       var cx=q[0],cy=q[1],ok=null;for(var j=0;j<OFF.length&&!ok;j++){var x=cx+OFF[j][0],y=cy+OFF[j][1];if(!put.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<17}))ok=[x,y]}if(!ok)ok=[cx,cy];
-      put.push(ok); var moved=ok[0]!==cx||ok[1]!==cy,sel=orSel==='C:'+c.id,sd=oSide(c.raw.won_by);
+      put.push(ok); var moved=ok[0]!==cx||ok[1]!==cy,sel=orSel==='C:'+c.id,sd=oWin(c.raw);
       h+='<g opacity="'+o.toFixed(2)+'">';
       if(c.raw.line_to){var lq=S(B.fromLL(c.raw.line_to));h+='<line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(lq[0])+'" y2="'+f1(lq[1])+'" stroke="var(--u-halo)" stroke-width="3.2" opacity=".8"/><line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(lq[0])+'" y2="'+f1(lq[1])+'" stroke="var(--u-ink)" stroke-width="1.1" stroke-dasharray="3 2.5"/><circle cx="'+f1(lq[0])+'" cy="'+f1(lq[1])+'" r="2.4" fill="var(--u-ink)"/>'}   // a thin line to the inferred place (2 Dec 2026, D-21)
       if(moved) h+='<line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(ok[0])+'" y2="'+f1(ok[1])+'" stroke="var(--u-ink)" stroke-width="1" opacity=".7"/><circle cx="'+f1(cx)+'" cy="'+f1(cy)+'" r="2.2" fill="var(--u-ink)"/>';
@@ -354,7 +359,8 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       if(mine&&s>1.02){var ro=Math.min(1,(s-1)/Math.max(0.01,O_SC.scale-1));h+='<circle r="'+f1(8*s*1.7)+'" fill="'+sd.col+'" fill-opacity="'+(0.16*ro).toFixed(3)+'" stroke="var(--u-halo)" stroke-width="4" stroke-opacity="'+(0.8*ro).toFixed(2)+'"/><circle r="'+f1(8*s*1.7)+'" fill="none" stroke="'+sd.col+'" stroke-width="1.8" stroke-opacity="'+ro.toFixed(2)+'"/>'}
       if(cur){var ra=Math.min(born,1);h+='<g opacity="'+ra.toFixed(2)+'"><circle r="14" fill="none" stroke="var(--u-halo)" stroke-width="4" opacity=".8"/><circle r="14" fill="none" stroke="'+sd.col+'" stroke-width="1.6"/></g>'}
       if(sel) h+='<circle r="'+f1(Math.max(16,8*s*2.05))+'" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
-      h+=oMark(c,s)+'</g></g>'; var rr=8*Math.max(s,1)*1.6; L.keep([ok[0]-rr,ok[1]-rr,ok[0]+rr,ok[1]+rr]); chits.push({id:'C:'+c.id,r:[ok[0]-rr-2,ok[1]-rr-2,ok[0]+rr+2,ok[1]+rr+2]});
+      h+=oMark(c,s)+'</g></g>'; if(c.raw.ahead){var an=(OEVR[c.raw.event]||{}).name||c.raw.place||'',aw=an.length*6.6+6,ar=[ok[0]+17,ok[1]-8,ok[0]+17+aw,ok[1]+8];if(an&&!L.hit(ar)){L.keep(ar);h+='<text class="opl" style="font-weight:700" x="'+f1(ok[0]+17)+'" y="'+f1(ok[1]+4)+'" opacity="'+o.toFixed(2)+'">'+esc(an)+'</text>'}}   // SR-60: the battle ahead carries its name
+      var rr=8*Math.max(s,1)*1.6; L.keep([ok[0]-rr,ok[1]-rr,ok[0]+rr,ok[1]+rr]); chits.push({id:'C:'+c.id,r:[ok[0]-rr-2,ok[1]-rr-2,ok[0]+rr+2,ok[1]+rr+2]});
       if(mine&&K.b>0) bubs.push({c:c,at:ok,r:8*s*1.7})})}
   if(octlOn) OPL.forEach(function(p){var c=landing?null:oHeld(p,v),town=!/^(fort|post)$/.test(String(p.raw.kind||''));if(!c&&!(town||(landing&&oHeld(p,v))))return;   // a town shows from the start, a fort or post once it is on record (Morgan, 26 Nov 2026)
     var q=S(p.p);if(q[0]<-40||q[1]<-40||q[0]>z.w+40||q[1]>z.h+40)return;
@@ -397,8 +403,8 @@ function oTown(){return '<circle r="4.4" fill="var(--u-halo)"/><circle r="3" fil
    other bubbles, the symbols and the map's own buttons; a thin line runs from the symbol to its bubble. HTML, so the words wrap. */
 function oBubText(c,short){if(c.unit){var tr=c.unit.tr,k=c.unit.k,lk=look(tr);   // a force's callout: its date, its name, one sentence from its waypoint's row
     return '<div class="obd">'+esc(oDayP(B.isoOf(Math.floor(k.t0+1e-6))))+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(k.co)+'</div>')}
-  var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by);   // short, on a phone: the date, the name and who won; the pane has the rest
-  return '<div class="obd">'+esc(oWhen(e))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed?' †':'')+'.</b>'+(short?'':' '+esc(R.result||''))+'</div>'}
+  var R=c.raw,e=OEVR[R.event]||{},w=oWin(R);   // short, on a phone: the date, the name and who won; the pane has the rest
+  return '<div class="obd">'+esc(oWhen(e))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed&&!R.ahead?' †':'')+'.</b>'+(R.ahead&&O_NEXT.title?' Next: '+esc(O_NEXT.title)+'.':short?'':' '+esc(R.result||''))+'</div>'}
 function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
   if(!bubs.length||op<=0){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}
   var z=mv.size(),key=(oRev?oRev.y+'@'+oRev.at:'')+'|'+bubs.map(function(b){return b.c.id}).join(';')+'|'+z.w+'x'+z.h;   // set out once a reveal: after that each bubble keeps its place beside its symbol as the camera eases
@@ -422,7 +428,7 @@ function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
         var gap=b.r+12*k+(k>1?30*(k-1):0),x=b.at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=b.at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
         var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2;if(b.c.unit)sc+=land(R)*3000;   // a force's box: out to sea where it can be
         if(sc<bs){bs=sc;best=R}})});
-      avoid.push(best);el.style.borderColor=b.c.unit?look(b.c.unit.tr).col:oSide(b.c.raw.won_by).col;return {id:b.c.id,dx:best[0]-b.at[0],dy:best[1]-b.at[1],w:best[2]-best[0],h:best[3]-best[1]}})}
+      avoid.push(best);el.style.borderColor=b.c.unit?look(b.c.unit.tr).col:oWin(b.c.raw).col;return {id:b.c.id,dx:best[0]-b.at[0],dy:best[1]-b.at[1],w:best[2]-best[0],h:best[3]-best[1]}})}
   var now=bubs.map(function(b){var o=oBubs.filter(function(x){return x.id===b.c.id})[0]||{dx:b.r,dy:-b.r,w:0,h:0},x=b.at[0]+o.dx,y=b.at[1]+o.dy;return {at:b.at,r:b.r,R:[x,y,x+o.w,y+o.h]}});
   for(var i=0;i<now.length;i++){var el=$('obb'+i);if(el){el.style.left=f1(now[i].R[0])+'px';el.style.top=f1(now[i].R[1])+'px';el.style.opacity=op.toFixed(2)}}
   return now.map(function(b){var R=b.R,x=Math.max(R[0],Math.min(R[2],b.at[0])),y=Math.max(R[1],Math.min(R[3],b.at[1])),dx=x-b.at[0],dy=y-b.at[1],d=Math.hypot(dx,dy)||1;
@@ -432,19 +438,20 @@ function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t))
   if(g){off.hidden=false;off.textContent=g.text}else off.hidden=true}
 /* the side pane of an orientation */
 function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(WM.ymd(WM.dpart(x.from))[0]<=y&&WM.ymd(WM.dpart(x.to))[0]>=y)))hit=x});return hit}
-function oResult(R){var w=oSide(R.won_by);if(R.kind==='storm')return 'Ships lost in a storm';if(R.kind==='aground')return 'Ships ran aground and got off';if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
+function oResult(R){var w=oSide(R.won_by);if(R.ahead)return 'Battle ahead';if(R.kind==='storm')return 'Ships lost in a storm';if(R.kind==='aground')return 'Ships ran aground and got off';if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
 function oSrc(ids){var sl=WM.srcList(B.sources,(ids||[]).join('; '));return sl?'<ul class="srcs">'+sl+'</ul>':''}
 function oLoc(L){L=L||{};var g=L.precision_m?'good to about '+(L.precision_m>=1000?(L.precision_m/1000)+' km':L.precision_m+' m'):'';
   return (L.confidence?chip(L.confidence)+' ':'')+esc(L.basis||cap(found[L.source]||L.source||'Not recorded'))+(g?' ('+esc(g)+')':'')}
 function oKey(){return 'ori|'+base.id+'|'+(orSel||'')+'|'+(oHalt!=null?'H'+oHalt:'')+'|'+(landing?'L':'')+'|'+oMonth(t)+'|'+(t>=T1-1e-6?'E':'')+'|'+((curEvent()||{}).id||'')+'|'+LINKS.filter(linkNow).map(function(x){return x.id}).join(',')}
-function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oSide(R.won_by),h='<button class="back" id="back">&larr; All events</button>';
+function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oWin(R),h='<button class="back" id="back">&larr; All events</button>';
   h+='<div class="eyebrow">'+esc(oWhen(e))+'</div><h2>'+esc(e.name||R.place||R.id)+'</h2>';
   h+='<div class="ores">'+oIcon(c)+'<b style="color:'+w.ui+'">'+esc(oResult(R))+'</b>'+(R.method==='inferred'?' <span class="meta">(inferred)</span>':'')+'</div>';
+  if(R.ahead) h+='<p class="meta">This battle is the next page'+(O_NEXT.title?' ('+esc(O_NEXT.title)+')':'')+'. It is not fought here, so no winner is shown.</p>';   // SR-60
   if(R.result) h+='<p>'+esc(R.result)+'</p>';
   if(e.text&&e.text!==R.result) h+='<p class="meta">'+esc(e.text)+'</p>';
   if(R.captured) h+='<h3>Captured</h3><p>'+esc(R.captured)+(R.captured_by?' <span class="meta">(by the '+esc(oSide(R.captured_by).name)+')</span>':'')+'</p>';
   if(R.ships) h+='<p class="meta">'+(R.kind==='storm'?'Ships of the '+esc(oSide(R.ships).name)+' side were lost here, at about the place the sources name.':R.kind==='aground'?'Ships of the '+esc(oSide(R.ships).name)+' side ran aground here and got off.'+(R.line_to?' The thin line runs to where they probably grounded.':''):'Ships of the '+esc(oSide(R.ships).name)+' side fought here.')+'</p>';
-  if(R.disputed){var o=R.other||{};h+='<div class="state inferred"><b>† The sources disagree</b>This map shows the reading the sources settle on (SR-19). The other reading is kept on record.</div>';
+  if(R.disputed&&!R.ahead){var o=R.other||{};h+='<div class="state inferred"><b>† The sources disagree</b>This map shows the reading the sources settle on (SR-19). The other reading is kept on record.</div>';
     h+='<h3>The reading shown</h3><p><b>'+esc(oResult(R))+'</b></p>'+oSrc(R.sources);
     h+='<h3>The other reading</h3><p>'+(o.won_by?'<b>'+esc(oResult({kind:R.kind,won_by:o.won_by}))+'.</b> ':'')+esc(o.text||'')+'</p>'+oSrc(o.sources)}
   h+='<h3>How sure</h3><dl><dt>Place</dt><dd>'+esc(R.place||'')+(R.place?'. ':'')+oLoc(R.location)+'</dd><dt>Overall</dt><dd>'+chip(R.confidence)+'</dd>'+(R.review?'<dt>Review</dt><dd>'+esc(R.review)+'</dd>':'')+'</dl>';
@@ -505,7 +512,7 @@ function oPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];i
   if(c){orSel='C:'+c.id;sel=null;info=false;panelKey='';oFrame(c)}mv.kick()}
 /* the key to the symbols, folded away on a phone */
 function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=false,storm=false,agr=false,rows='';
-  OC.forEach(function(c){var R=c.raw;if(R.kind==='storm'){storm=true;return}if(R.kind==='aground'){agr=true;return}if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
+  var ahd=false;OC.forEach(function(c){var R=c.raw;if(R.ahead){ahd=true;return}if(R.kind==='storm'){storm=true;return}if(R.kind==='aground'){agr=true;return}if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
   OPL.forEach(function(p){p.ctl.forEach(function(h){if(h.by==='contested')cont=true;else used[h.by]=1})});
   var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'};
   raw.sides.forEach(function(sd){if(!used[sd.code])return;var o=oSide(sd.code);rows+=sv(oShape(o.shape,6.5,o.col,o.col,1)+oSwords(6.5,o.shape==='triangle'?1.4:0))+'<span>'+esc(o.name)+'</span>'});   // no "(circle)": the symbol says it (Morgan, 29 Nov 2026)
@@ -514,6 +521,7 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
   // ships and the dagger stay on the map but out of the key; the side pane explains the dagger (Morgan, 26 Nov 2026)
   // the small "who holds a place" marks and the held-town flags stay on the map but out of the key (Morgan, 29 Nov 2026)
   if(cont) rows+=sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6))+'<span>Contested place</span>';
+  if(ahd) rows+=sv(oShape('circle',5.6,'#5b6470','#5b6470',1)+oSwords(5.6)+'<circle r="8.6" fill="none" stroke="#5b6470" stroke-width="1.2" stroke-dasharray="2.6 2"/>')+'<span>Battle ahead: the next page</span>';   // SR-60
   if(storm) rows+=sv(oStorm(6.5),'-10 -8 20 22')+'<span>Ships lost in a storm</span>';
   if(agr) rows+=sv(oAground(6.5),'-10 -10 20 20')+'<span>Ships aground, got off</span>';
   if(B.tracks.some(function(tr){return tr.k.some(function(k){return k.ret})})) rows+=sv('<path d="M-9 0H4" stroke="var(--u-ink)" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M9 0L3 -4L3 4Z" fill="var(--u-ink)"/>')+'<span>A retreat</span>';   // R-2 (Morgan, M3: one style for every retreat, in the key)
@@ -775,7 +783,7 @@ function lcDur(m){return LC_BF+m.sec+LC_BO}
 function lcOp(m){if(!m.on)return 0;var e=(Date.now()-m.on)/1000;return e<LC_BF?e/LC_BF:e<LC_BF+m.sec?1:e<lcDur(m)?1-(e-LC_BF-m.sec)/LC_BO:0}
 function lcMom(kind,t,o){var m={kind:kind,t:Math.max(T0,Math.min(T1,t)),sec:bxSec(kind,kind==='engagement'?4:3),hold:!!(BXS[kind]&&BXS[kind].hold),on:null,id:kind+LC_MOM.length};for(var k in o)m[k]=o[k];LC_MOM.push(m);return m}
 if(LC){
-  if(ORI)OC.forEach(function(c){lcMom('engagement',c.t,{clash:c})});
+  if(ORI)OC.forEach(function(c){if(!c.raw.ahead)lcMom('engagement',c.t,{clash:c})});
   else if(BXS.engagement)B.events.forEach(function(e){if(e.steps&&e.steps.length)lcMom('engagement',e.t,{ev:e})});   // a battle on the phase clock: a box for each event that names its rows
   /* R-10 (4 Dec 2026, Morgan: "Show as it arrives"; the Punic Wars, a page that sets boxes.callout): on a campaign played in legs a waypoint's
      callout shows only at its leg's end, and only the latest of each force (TR-30). With boxes.callout set, each one also shows as its force
@@ -822,6 +830,18 @@ function lcText(m,short){var tr=m.tr,en=(tr&&tr.end)||{},og=(tr&&tr.origin)||{},
 function lcAnchor(m,L){var key='g',pts=[];if(m.clash)return S(m.clash.p);
   lcWho(m).forEach(function(tr){var u=null;L.forEach(function(x){if(x.o&&x.o.tr===tr)u=x});if(u&&!u.noSym)pts.push([u.x,u.y]);else{var st=stateAt0(tr,t,key);if(st&&st.g)pts.push(S(cen(st.g)))}});
   if(!pts.length)return null;return [pts.reduce(function(a,p){return a+p[0]},0)/pts.length,pts.reduce(function(a,p){return a+p[1]},0)/pts.length]}
+/* SR-59 (C-2, 5 Dec 2026; Morgan, ME5: "Hasdrubal falls" should sit on the Carthaginian side): a box about one side is set on that side's side
+   of the line between the two sides' forces near it. The side: a force's own box (retreat, leaves, broken, joins, arrives, its callout) is its
+   side's; a phase's box is the side of the rows it names when they are all one side's, else the event's box_side if set; a clash's box is about
+   both. Where no force of the other side is near (within 420 px), or none of its own, the box is placed as before. Only where boxes.side is on. */
+function bxSideOf(m){if(!BXS.side)return null;if(m.clash)return null;
+  if(m.ev){var s={};lcWho(m).forEach(function(tr){s[tr.side]=1});var k=Object.keys(s);return k.length===1?k[0]:(m.ev.side||null)}
+  return m.tr?m.tr.side:null}
+function bxHalf(m,at,L){var sd=bxSideOf(m);if(!sd||!at)return null;var z=mv.size(),A=[0,0,0],F=[0,0,0];
+  (L||[]).forEach(function(u){if(u.noSym||!u.o||!u.o.tr)return;if(u.x<0||u.y<0||u.x>z.w||u.y>z.h)return;if(Math.hypot(u.x-at[0],u.y-at[1])>420)return;
+    var q=u.o.tr.side===sd?A:F;q[0]+=u.x;q[1]+=u.y;q[2]++});
+  if(!A[2]||!F[2])return null;var a=[A[0]/A[2],A[1]/A[2]],f=[F[0]/F[2],F[1]/F[2]],v=[a[0]-f[0],a[1]-f[1]],mid=[(a[0]+f[0])/2,(a[1]+f[1])/2],n=Math.hypot(v[0],v[1])||1;
+  return function(R){var c=[(R[0]+R[2])/2,(R[1]+R[3])/2],d=((c[0]-mid[0])*v[0]+(c[1]-mid[1])*v[1])/n;return d<0?4e6+(-d)*2000:0}}   // on the wrong side: dearer the further over
 function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
   if(!box){box=document.createElement('div');box.id='lcbox';box.className='obub';box.setAttribute('aria-hidden','true');wrap.insertBefore(box,$('ov').nextSibling)}
   var act=landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}),z=mv.size(),narrow=z.w<560,h='',
@@ -843,11 +863,11 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
     var seaL=(mv.map.getStyle().layers||[]).filter(function(x){return /-sea$/.test(x.id)&&mv.map.getLayoutProperty(x.id,'visibility')!=='none'}).map(function(x){return x.id}),
         land=function(R){if(!seaL.length)return 0;var n=0;[[R[0],R[1]],[R[2],R[1]],[R[0],R[3]],[R[2],R[3]],[(R[0]+R[2])/2,(R[1]+R[3])/2]].forEach(function(p){if(!mv.map.queryRenderedFeatures(p,{layers:seaL}).length)n++});return n},
         ov=function(a,c){return Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]))};
-    lcPl={};act.forEach(function(m,i){var el=$('lcb'+i),at=A[i];if(!el||!at)return;var w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18,r=18;
+    lcPl={};act.forEach(function(m,i){var el=$('lcb'+i),at=A[i];if(!el||!at)return;var w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18,r=18,hs=bxHalf(m,at,L);
       [1,1.7,2.6,3.8,5.2].forEach(function(k){[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]].forEach(function(d){
         var gap=r+12*k+(k>1?30*(k-1):0),x=at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
-        var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2+land(R)*3000;if(sc<bs){bs=sc;best=R}})});
-      avoid.push(best);el.style.borderColor=m.clash?oSide(m.clash.raw.won_by).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best[0]-at[0],best[1]-at[1],best[2]-best[0],best[3]-best[1]]})}
+        var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2+land(R)*3000;if(hs)sc+=hs(R);if(sc<bs){bs=sc;best=R}})});
+      avoid.push(best);el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best[0]-at[0],best[1]-at[1],best[2]-best[0],best[3]-best[1]]})}
   act.forEach(function(m,i){var el=$('lcb'+i),at=A[i],o=lcPl[m.id],op=lcOp(m);if(!el)return;if(!at||!o){el.style.opacity=0;return}
     var R=[at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]];el.style.left=f1(R[0])+'px';el.style.top=f1(R[1])+'px';el.style.opacity=op.toFixed(2);
     var x=Math.max(R[0],Math.min(R[2],at[0])),y=Math.max(R[1],Math.min(R[3],at[1])),dx=x-at[0],dy=y-at[1],d=Math.hypot(dx,dy)||1;
@@ -1322,12 +1342,13 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
   /* fade_after (time units): once a unit has stopped this long, the roads it took to get there fade out over fade_over */
   var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55,AFS=ORI&&key==='g'?+(TRL.arrive_fade_seconds||0):0,RH=[];TRL_SEEN=[];
   B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
-    var end=b._ls!=null?Math.min(a.t1,b._ls):a.t1;if(t<=end)break;var op=1;
+    var end=b._ls!=null?Math.min(a.t1,b._ls):a.t1;if(t<=end)break;var op=1,kept=false;
     if(AFS){ /* an orientation (R-2, 4 Dec 2026; every orientation, Morgan: S9): a force stands from its arrival at a row until it sets out
          for the next row that has a route, however its rows are cut (Punic rows are a day each); once it stands, its line fades over about
          AFS seconds of play, whatever the page's speed. A force that only passes a waypoint on its march keeps its line until it stands. */
       var arrT=function(j){return ks[j]._la!=null?ks[j]._la:ks[j].t0},dep=function(j){for(var q=j+1;q<ks.length;q++){var Vq=ks[q].via;if(Vq&&Vq.length>1)return legStart(ks[q-1],ks[q],Vq)}return Infinity};
       var jj=i;while(jj<ks.length-1&&dep(jj)-arrT(jj)<(FA||0))jj++;var a0=arrT(jj);
+      if(tr.keep&&TRL.keep_allowed&&ks[i-1].t0>=tr.keep[0]-1e-6&&ks[i-1].t0<tr.keep[1]&&a0<tr.keep[1]){a0=tr.keep[1];kept=t<a0}   // SR-61 (C-2; Morgan, HM5): a line kept from..until stands at full strength to `until`, then fades as usual
       if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if(op<=0)continue}}
     else if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
       var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
@@ -1345,7 +1366,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
     var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
     if(b.ret&&pts.length>1){var p1=pts[pts.length-1],p0=pts[pts.length-2],ax=p1[0]-p0[0],ay=p1[1]-p0[1],al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;   // a retreat: an arrowhead at the line's head (R-2)
       RH.push({c:look(tr).col,op:op,d:'M'+f1(p1[0]+ax*3)+' '+f1(p1[1]+ay*3)+'L'+f1(p1[0]-ax*8-ay*5)+' '+f1(p1[1]-ay*8+ax*5)+'L'+f1(p1[0]-ax*8+ay*5)+' '+f1(p1[1]-ay*8-ax*5)+'Z'})}
-    TRL_SEEN.push({id:tr.id,step:b.id,op:op});   // for tests: which route lines are drawn, how strongly (R-2)
+    TRL_SEEN.push({id:tr.id,step:b.id,op:op,kept:kept});   // for tests: which route lines are drawn, how strongly (R-2)
     var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+(b.ret?'r':(b.vb==='voyage'&&P.routes&&P.routes.voyage_dots)?'v':(b.vb==='straight'||b.vb==='voyage')?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
     var dd=by[sd][k].join(''),dsh=/r$/.test(k)?' stroke-dasharray="5 4"':/d$/.test(k)?' stroke-dasharray="7 6"':/v$/.test(k)?' stroke-dasharray="0.1 '+(w+5)+'"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)
@@ -2384,7 +2405,7 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(
     for(m=Math.ceil(TM/30)*30;m<=T1;m+=st){h+='<span class="tick" style="left:'+pc(m)+'"></span>';if(m%lb===0)h+='<span class="tk'+(m%(lb*2)?' minor':'')+'" style="left:'+pc(m)+'">'+fmt(m)+'</span>'}}
   LINKS.forEach(function(x){if(x.kind!=='battle')return;var a0=Math.max(T0,x.t0),a1=Math.min(T1,x.t1+(byDay?1:0));if(a1<a0)return;
     h+='<button class="cblb" data-t="'+a0+'" style="left:'+pc(a0)+';width:'+((t2u(a1)-t2u(a0))*100)+'%" title="'+esc(x.name+', '+lspan(x))+'" aria-label="'+esc('Go to '+x.name)+'"></button>'});
-  if(ORI) B.events.forEach(function(e){var c=oClashOf(e.id),sd=c?oSide(c.raw.won_by):null,R=OEVR[e.id]||{},nm=e.full+', '+oWhen(R)+(c?': '+oResult(c.raw):'');
+  if(ORI) B.events.forEach(function(e){var c=oClashOf(e.id),sd=c?oWin(c.raw):null,R=OEVR[e.id]||{},nm=e.full+', '+oWhen(R)+(c?': '+oResult(c.raw):'');
     h+='<button class="ev mute ori" data-id="'+esc(e.id)+'" data-t="'+e.t+'" style="left:'+pc(e.t)+(sd?';--c:'+sd.col:'')+'" title="'+esc(nm)+'" aria-label="'+esc(nm)+'"><i class="'+(sd?sd.shape:'none')+(c&&c.raw.kind==='capture'?' cap':'')+'"></i></button>'});
   else B.events.forEach(function(e){h+='<button class="ev'+(e.quiet?' mute':'')+'" data-id="'+esc(e.id)+'" data-t="'+e.t+'" style="left:'+pc(e.t)+'" title="'+esc(e.name)+'" aria-label="'+esc(e.name)+'">'+esc(e.name)+'</button>'});
   tl.insertAdjacentHTML('afterbegin',h);

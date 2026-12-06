@@ -102,6 +102,15 @@ clash its side lost), `merges` (with `into`, a track), `leaves` (with `approved`
 `retreat` (true). Settings: `lifecycle` (`on`, `stay_dim` 0.7, `strict`), `boxes.<kind>` (`seconds`, `hold`; kinds `engagement`, `retreat`,
 `origin`, `merge`, `leave`, `broken`, `circle`, and since 4 Dec 2026 (R-10) `callout`: on a campaign in legs, set per page, a waypoint's
 `callout` also shows as a box when its force arrives there, not only at the leg's end) and, on an orientation, `trails.arrive_fade_seconds`.
+**Since 5 Dec 2026 (C-2, the Punic Wars, SR-61; Morgan, HM5):** `trail_keep` (optional): `{from?, until}`, two moments (from the Tracks
+columns `trail_keep_from` and `trail_keep_until`, each a date or an event or clash id, read as that event's moment). On an orientation the
+route lines of the track's legs that set out at or after `from` and before `until` stand at full strength until `until`, then fade as every
+line does (`trails.arrive_fade_seconds`). Honoured only where `playback.trails.keep_allowed` (the preset `punic-wars`). No playback sets one
+yet: C-4 sets Hannibal's march (T2a-HA), from the Ebro crossing (PWE-47) to the Ticinus (PWC-25).
+**Since 5 Dec 2026 (C-2, the Punic Wars, SR-59; Morgan, ME5):** with `playback.boxes.side` on (the preset `punic-wars`), a box about one side
+is set on that side's side of the line between the two sides' forces near it (within 420 px of what it points at): a force's own boxes
+(retreat, leave, broken, merge, origin, callout) are its side's; a phase's box is the side of the rows its event names when they are all one
+side's, else the event's `box_side`; a clash's engagement box is about both and placed as before.
 
 A step is one row of the record: one unit, at one place, for one stretch of time.
 
@@ -155,7 +164,9 @@ Steps on a track are in time order.
 ```
 
 `start` and `end` are the range the record gives; `at` is where the timeline marks it. `label` is a shorter name
-for the timeline, `quiet` marks an event shown as a dot without its name, `steps` are the rows it rests on.
+for the timeline, `quiet` marks an event shown as a dot without its name, `steps` are the rows it rests on. `box_side` (optional, since
+5 Dec 2026, C-2, SR-59: Events column `box_side`, a side code): the side a phase's box is about when the rows it names are of both sides
+(the Metaurus's "Hasdrubal falls": CAR); read only where `playback.boxes.side` is on.
 
 Since 23 Nov 2026 (BP-32) the player uses `steps` to tie an event to the map: the event's units are the tracks that carry those rows,
 with the formations above them and the parts below them. While the event is current (until the next one begins, and no longer than its
@@ -210,6 +221,11 @@ state or a theatre over years (the HIST 340 South Carolina chapter, 1775 to Cowp
 - `line_to` (optional, since 2 Dec 2026): `[lon, lat]`. A thin dashed line is drawn from the clash's true place to this point, with a dot
   at its end: where the sources name a place but the event is set elsewhere (the Punic Wars' fleet aground at Meninx: the mark on the island
   the sources name, the line to the shoal where the fleet is drawn). From the Clashes columns `line_to_lat` and `line_to_lon`.
+- `ahead` (optional, since 5 Dec 2026, C-2, SR-60; every war; Morgan, TT7): `true` on the mark of the battle the next page tells, drawn at
+  the end of an orientation. It is drawn as "battle ahead": grey crossed swords in a dashed ring, its name beside it, no winner's colour or
+  shape; "Battle ahead: the next page" in the key; left out of the wins by side and year; its box (shown at the page's last stop) and its pane
+  say "Battle ahead" and "Next: " with the Next link's title. `won_by` stays on record (the next page shows it). From the Clashes column
+  `ahead` (yes). The consistency check warns on a fight at an orientation's end, on a page whose Next is a battle, drawn with its winner.
 - `won_by` is the code of the side that won (for a capture, the side that took it), or `indecisive` (a grey diamond).
 - `ships`, a side's code: that side's ships fought there; a small ship is drawn beside the symbol (Morgan, 25 Nov 2026: orientations only).
 - `disputed` (true): the sources disagree on the date or the result. The symbol carries a dagger. `won_by` is the reading the sources
