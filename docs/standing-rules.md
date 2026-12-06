@@ -920,6 +920,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   sea in 1f among them). Where a page sets `boxes.callout` (`seconds`, 3), each callout also shows as a box as its force arrives at that
   waypoint, the clock running on; the leg's end is unchanged. Punic Wars only, page by page: on `pw1-lilybaeum` since R-10; the other campaign
   pages in legs (1c, 1e, Chapter 2) opt in with the row when their prompts look at them.
+- **6 Dec 2026 (F-1; Morgan: "(i) Add the rows"): a battle's clash rows, for `destroyed`.** `destroyed` needs a clash of the same playback that
+  the force's side lost. A battle on the phase clock may now carry Clashes rows for that alone: the player draws nothing from them on a battle
+  page (no mark, no ring, no box; a battle's boxes still come from its phase events), and SR-60's "battle ahead" warning is for orientations
+  only. Where the clash names what was `captured`, the exit box reads **Captured**, not Destroyed (Mylae's thirty ships and flagship, PWC-76).
+  Trasimene's main body and rear are destroyed on PWC-77 and PWC-78. Punic Wars only, as the lifecycle is.
 
 ## SR-56 Routes follow the ground; a straight line needs a recorded reason
 

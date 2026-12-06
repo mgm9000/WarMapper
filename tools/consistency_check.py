@@ -298,7 +298,8 @@ def c2_rules(b, fail, warn):
     """C-2 of Morgan's Chapter 2 review (5 Dec 2026). SR-59: an event's box_side is honoured only where playback.boxes.side is on (the Punic Wars).
     SR-61: a track's trail_keep only where playback.trails.keep_allowed is on (the Punic Wars), its from before its until, both inside the
     playback. SR-60 (every war): a clash marked `ahead` stands on a page with a Next link; and a clash at an orientation's very end, on a page whose
-    Next is a battle, that is drawn with its winner is warned (the reader would see the next page's result before it is fought)."""
+    Next is a battle, that is drawn with its winner is warned (the reader would see the next page's result before it is fought). Only on an
+    orientation: a battle page's clash rows (F-1, 6 Dec 2026: Mylae, Trasimene) draw nothing and exist so that a force can end as destroyed."""
     P = b.get('playback') or {}
     if any(e.get('box_side') for e in b.get('events', [])) and not (P.get('boxes') or {}).get('side'):
         fail.append('SR-59 box side: an event sets box_side, but boxes.side is off (the rule is for the Punic Wars: Morgan, 5 Dec 2026)')
@@ -314,7 +315,7 @@ def c2_rules(b, fail, warn):
     for c in b.get('clashes', []):
         e = ev.get(c.get('event')) or {}
         if c.get('ahead') and not nxt: fail.append('SR-60 battle ahead: clash %s is marked ahead, but the page has no Next' % c['id'])
-        if not c.get('ahead') and nxt and nxt[0].get('playback') and e.get('at') and e['at'][:10] >= b['time']['end'][:10] and c.get('won_by') not in (None, 'indecisive') and c.get('kind') == 'fight':
+        if not c.get('ahead') and P.get('style') == 'orientation' and nxt and nxt[0].get('playback') and e.get('at') and e['at'][:10] >= b['time']['end'][:10] and c.get('won_by') not in (None, 'indecisive') and c.get('kind') == 'fight':
             warn.append('SR-60 battle ahead: clash %s stands at the page\'s end, where %s begins, and shows its winner (mark it ahead?)' % (c['id'], nxt[0]['playback']))
 
 

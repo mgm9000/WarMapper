@@ -847,7 +847,8 @@ function lcText(m,short){var tr=m.tr,en=(tr&&tr.end)||{},og=(tr&&tr.origin)||{},
   else if(m.kind==='origin'){head=og.kind==='continues'?'Sent off':og.kind==='edge'?'Comes in':og.kind==='raised'?'Raised':'Arrives';line=og.text||'Where this force came from is not recorded.'}
   else if(m.kind==='merge'){var T=B.track(en.into);head='Joins '+(T?T.name:'another force');line=en.text||''}
   else if(m.kind==='broken'){head='Leaves the field';line=en.text||(last&&last.act)||''}
-  else{head=lcEnd(tr)==='destroyed'?'Destroyed':'Leaves the map';line=en.text||(function(){var c=OC.filter(function(x){return x.raw.event===en.event||x.id===en.event})[0];return c?(c.raw.result||''):''})()}
+  else{var xc=lcEnd(tr)==='destroyed'?(raw.clashes||[]).filter(function(x){return x.id===en.event||x.event===en.event})[0]:null;   // F-1 (6 Dec 2026, Punic Wars: the lifecycle is on there only): a force taken rather than sunk or killed, where its clash row names what was captured
+    head=lcEnd(tr)==='destroyed'?(xc&&xc.captured?'Captured':'Destroyed'):'Leaves the map';line=en.text||(function(){var c=OC.filter(function(x){return x.raw.event===en.event||x.id===en.event})[0];return c?(c.raw.result||''):''})()}
   return '<div class="obd">'+esc(head)+'</div><div class="obn"><b style="color:'+lk.ui+'">'+esc(tr.name)+'</b></div>'+(short||!line?'':'<div class="obr">'+esc(line)+'</div>')}
 function lcAnchor(m,L){var key='g',pts=[];if(m.clash)return S(m.clash.p);
   lcWho(m).forEach(function(tr){var u=null;L.forEach(function(x){if(x.o&&x.o.tr===tr)u=x});if(u&&!u.noSym)pts.push([u.x,u.y]);else{var st=stateAt0(tr,t,key);if(st&&st.g)pts.push(S(cen(st.g)))}});
