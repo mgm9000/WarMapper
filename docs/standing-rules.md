@@ -935,6 +935,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   sea in 1f among them). Where a page sets `boxes.callout` (`seconds`, 3), each callout also shows as a box as its force arrives at that
   waypoint, the clock running on; the leg's end is unchanged. Punic Wars only, page by page: on `pw1-lilybaeum` since R-10; the other campaign
   pages in legs (1c, 1e, Chapter 2) opt in with the row when their prompts look at them.
+- **6 Dec 2026 (C-8; Morgan's IT1 on `pw2-italy-217-216`: "(a) Short visit", a box each for Spain): `boxes.callout.tracks`.** An optional
+  list of track ids with `boxes.callout`: only those forces' callouts show as they arrive; every other callout shows at its leg's end as
+  before. Without it every force's does (1f). Set on 2c-2 for the two Roman forces in Spain (T2c2-GS, T2c2-SA).
 - **6 Dec 2026 (F-1; Morgan: "(i) Add the rows"): a battle's clash rows, for `destroyed`.** `destroyed` needs a clash of the same playback that
   the force's side lost. A battle on the phase clock may now carry Clashes rows for that alone: the player draws nothing from them on a battle
   page (no mark, no ring, no box; a battle's boxes still come from its phase events), and SR-60's "battle ahead" warning is for orientations
@@ -1079,7 +1082,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 | `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
 | `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
 | `trasimene` | plan (2 keyframes, C-7) | 1 (0) | 1 (0) | 12.2 | 9.7 (5 km) | 5 km > 2 km | 100% |
-| `pw2-italy-217-216` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 100% |
+| `pw2-italy-217-216` | plan (10 keyframes, C-8; `camera.fit` off) | not measured: unchanged code path | not measured (C-8 ran `camera_check.py`, not `pulse_check.py`) | same | 6.7 (50 km) | 50 km > 100 km > 50 km > 20 km, with two short visits to Spain at 100 km | 100% of the theatre in view (`--theatre`) |
 | `cannae` | calm | 3 (0) | 0 (0) | 5.8 | 13.2 (500 m) | 500 m | 100% |
 | `pw2-the-long-war` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
 | `pw2-spain-and-italy` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
@@ -1710,4 +1713,17 @@ BCE"**, the month and not a day.
   Added RPW-TS6 (van), RPW-TS7 (main body), RPW-TS8 (rear), 2.0 to 2.5 km each along the same shore track, `route_method` relief, `inferred`, `low`.
   The reconstruction `trasimene-217` draws no road (its layers are the lake and the streams), so the line is the shore, not a road, and the basis says so.
   No position row moved; no source conflicted.
-
+- **C-8 (6 Dec 2026, Morgan's review of Chapter 2, IT1 and IT2; `pipeline/punic_c8_italy_2026_12_06.py`; `pw2-italy-217-216`, section 2c-2).**
+  *IT1, Morgan: "(a) Short visit".* The Spanish moves stay on the page; the camera goes to Spain twice at 100 km (the battle of the Ebro in
+  July 217; the Scipios' advance to the camp by Saguntum in the autumn), each with its boxes (the Ebro's clash box; the Roman forces' arrival
+  boxes, `boxes.callout.tracks`), then back to Italy. *The split (TR-18, W-22 b):* T2c2-GS is now Gnaeus Scipio's fleet alone (Tarraco, the
+  Ebro, back to Tarraco, then down the coast beside the army to the camp: Polybius 3.97.6), and a new ground force PW-T2c2-SA, the Scipios'
+  army (winter quarters at Tarraco, Polybius 3.76.13; its picked men aboard as marines at the Ebro, Polybius 3.95.5, which ties it to the
+  clash under SR-33; back at Tarraco; Publius joins, Livy 22.22.2; over the Ebro and to the camp, Polybius 3.97.5-6). No galley walks inland.
+  The autumn rows are ordered in Italy's quiet month (6 Sep to 10 Oct, Hannibal at Gerunium), as Polybius tells the Scipios' advance (3.97-99)
+  before Gerunium (3.100); the days are ordering, never printed (a callout box does print its row's day: a known defect, every legs page).
+  End states: Centenius destroyed (PWC-30), Maharbal merges into Hannibal, Minucius into the Roman army (Polybius 3.86.4-5, 3.105.10);
+  origins `start` for the four Spanish forces, `continues` for Minucius. *IT2:* 50 km after the lake; 100 km for the march to the Adriatic;
+  50 km for Apulia, Samnium, the Falernian plain and Gerunium; from Gerunium 50 km on the march to Cannae, moving with the armies; 20 km on
+  the camps by the Aufidus. `camera.fit` off. `camera_check.py pw2-italy-217-216 --theatre T2c2-GS,T2c2-SA,T2c2-HF,T2c2-HD --settle 4`:
+  "camera as set" (the new `--theatre` judges each sample on the theatre the camera is over). No rating raised; only this page changes.

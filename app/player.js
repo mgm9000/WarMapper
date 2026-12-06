@@ -810,7 +810,10 @@ if(LC){
   /* R-10 (4 Dec 2026, Morgan: "Show as it arrives"; the Punic Wars, a page that sets boxes.callout): on a campaign played in legs a waypoint's
      callout shows only at its leg's end, and only the latest of each force (TR-30). With boxes.callout set, each one also shows as its force
      arrives at that waypoint, for boxes.callout.seconds (3), without stopping the clock. */
-  if(ORI&&LEGS.length&&BXS.callout)B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k.co&&k.t0>T0+1e-6)lcMom('callout',k.t0,{tr:tr,k:k})})});
+  /* C-8 (6 Dec 2026, Morgan's IT1 (a) on 2c-2: "a box each" for the short visits to Spain): boxes.callout.tracks, a list of track ids, limits
+     the arrival boxes to those forces; every other callout shows at its leg's end as before. Without it, every force's callout shows. */
+  var BCT=BXS.callout&&BXS.callout.tracks;
+  if(ORI&&LEGS.length&&BXS.callout)B.tracks.forEach(function(tr){if(BCT&&BCT.indexOf(tr.id)<0)return;tr.k.forEach(function(k){if(k.co&&k.t0>T0+1e-6)lcMom('callout',k.t0,{tr:tr,k:k})})});
   /* R-11 (5 Dec 2026, Morgan on the Aegates: "show a dagger for 3 seconds" where the ships reach the find ground; the Punic Wars, a page that sets
      playback.marks): a small dagger (†) with a short name at a place, on for `seconds` (3) of play when the clock passes `at`, fading in and out
      like a box. No box, no ring, and it never holds the clock; what it stands for is explained in the pane. */
