@@ -559,8 +559,14 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 
 - **Decided:** 29 Nov 2026 (Morgan: "At Charleston and other cities where there are a number of units in the same area, offset the unit
   symbols and point to the location with a thin line"; "Units should be shown on top of, not behind town and city locations").
-- **Rule:** on an orientation, forces whose symbols would touch, or sit on a town or a clash, are set out on a ring round the spot, from above
-  left clockwise, each with a thin line and a dot at where it is. Forces are drawn over places and clashes.
+- **Rule:** on an orientation, forces whose symbols would touch, or sit on a town or a clash, are set out on a ring round the spot, each with a
+  thin line and a dot at where it is. **Each force takes the free place on the ring nearest its own side of the spot** (amended 6 Dec 2026,
+  below); a force at the ring's own centre takes the places from above left, clockwise. Forces are drawn over places and clashes.
+- **Amended 6 Dec 2026 (C-6, Morgan: "Every war"):** at the end of `pw2-to-trasimene` Hannibal's camp lies on the battle-ahead mark (SR-60), so
+  the two forces were set out on a ring, filled from above left clockwise: Hannibal was drawn west of the lake and Flaminius east, their thin
+  lines crossing, the wrong way round. Now the places are tried nearest each force's own bearing from the ring's centre first, and a place kept
+  from before (SR-39's note below) is given up if it lies more than a right angle from that bearing. Seen on the page: Flaminius west, Hannibal
+  east, the lines not crossing. Changes where a ring forms on any orientation or hand-off, South Carolina's included; no data and no battle file.
 - **Scope:** every orientation and every hand-off (SR-41). **Built in:** player (`oriSpread`).
 
 ## SR-40 Units on one row fold into their higher unit until they move apart
@@ -948,7 +954,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Rule (the method, `pipeline/route_infer.py`, deterministic):**
   1. **A land leg** follows the roads Itiner-e draws (S198, CC BY 4.0; SR-51's roads note), within a corridor of 25 km or a third of the leg,
      ends joined within 4 to 8 km, used only if no longer than 1.45 times the straight line plus 8 km. Else the lowest-cost path over today's
-     relief (Tobler's walking time both ways; the reconstruction's rivers three times their ground; the sea a barrier). Else a straight line,
+     relief (Tobler's walking time both ways; the reconstruction's rivers three times their ground; the sea a barrier; since C-6, 6 Dec 2026,
+     the reconstruction's drawn lakes a barrier too, except within 1.5 km of either end). Else a straight line,
      with its reason. A march keeps 4 km clear of a town the other side holds on the day it sets out (the Control rows; its own two places
      excepted).
   2. **A sea leg** runs along the coast from berth to berth (SR-53's berth), the 2 km next to the traced coast four times dearer, water more than
@@ -964,6 +971,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   courses (Routes with a `battle_id`) are hand-drawn and left alone. **Built in:** workbook (`pipeline/punic_r4_routes_2026_12_04.py`).
 - **Status:** Chapter 1 done (104 routes: 27 road, 11 relief, 30 coast, 15 open-sea, 5 straight, 16 kept). Chapters 2 and 3 (274 straight
   routes warned): R-12 or a later session.
+- **C-6 (6 Dec 2026): lakes.** The march to Lake Trasimene (RPW-T2c1-HA-08, drawn by R-12's run) went 14 km over the region map's lake, which
+  is Natural Earth's 1:10m outline, its north shore about 1 to 2 km south of today's; the method did not see lakes. It now treats the
+  reconstruction's `lakes` layer as a barrier (a camp by a shore may stand inside the coarse outline, so not within 1.5 km of either end).
+  Every Punic land route was tested against the 23 drawn lakes: only RPW-T2c1-HA-08 (13.9 km) and RPW-T2c1-FL-04 (0.5 km, at its end, the
+  Roman camp by the lake, which stands 0.4 km inside the outline) crossed one; HA-08 was redrawn along the north shore, FL-04 is unchanged.
 
 ## SR-57 Lines keep their order: a line unfolds, never folds or flips, between two rows
 

@@ -21,7 +21,9 @@ A land leg (Routes kind `land`):
   2. RELIEF. Else the lowest-cost path over the ground the maps already draw: today's elevation (the Mapzen Terrain Tiles, Terrarium encoding,
      that WarMapper's relief is shaded from; cached in ~/.cache/warmapper-tiles/terrarium), walking time by Tobler's rule taken both ways
      (so a pass is cheaper than a ridge), the sea of the reconstruction `med-ancient` as a barrier, and its rivers as friction (a river cell
-     costs three times its ground, so the path crosses where it must and does not walk along the channel).
+     costs three times its ground, so the path crosses where it must and does not walk along the channel). Since C-6 (6 Dec 2026) its
+     drawn lakes (layer `lakes`) are a barrier too, except within 1.5 km of either end (a camp by a shore may stand inside a coarse lake);
+     before that the march to Lake Trasimene (RPW-T2c1-HA-08) ran 14 km over the region map's lake.
   In both, a march keeps clear of a town the other side holds on the day it sets out (the playback's Control rows; the leg's own two
   places excepted, since a force may march to a town to besiege it): road points within 4 km of such a town are left out, and on the relief
   its cells cost 25 times as much. So a road through Drepana, a Carthaginian base, is not taken by a Roman force.
@@ -115,11 +117,13 @@ def samples(pts, step_km=0.5):
 # ---- the reconstruction: sea and rivers -----------------------------------------------------------------------------------------------
 class Recon:
     def __init__(self):
-        d = json.load(open(RECON)); self.polys, self.rivers = [], []
+        d = json.load(open(RECON)); self.polys, self.rivers, self.lakes = [], [], []
         for f in d['features']:
             k, g = f['properties'].get('kind'), f['geometry']
             if k == 'sea':
                 self.polys += [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
+            elif f['properties'].get('layer') == 'lakes' and g and g['type'] in ('Polygon', 'MultiPolygon'):   # C-6 (6 Dec 2026): the drawn lakes
+                self.lakes += [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
             elif k == 'stream':
                 self.rivers += [g['coordinates']] if g['type'] == 'LineString' else g['coordinates']
         self._sea = {}
@@ -246,6 +250,13 @@ class Grid:
             dr.polygon(px(poly[0]), fill=1)
             for h in poly[1:]: dr.polygon(px(h), fill=0)
         self.sea = np.asarray(img, dtype=bool)
+        limg = Image.new('L', (W, H), 0); ld = ImageDraw.Draw(limg)
+        for poly in getattr(recon, 'lakes', []):
+            xs = [p[0] for p in poly[0]]; ys = [p[1] for p in poly[0]]
+            if max(xs) < w or min(xs) > e or max(ys) < s or min(ys) > n: continue
+            ld.polygon(px(poly[0]), fill=1)
+            for h in poly[1:]: ld.polygon(px(h), fill=0)
+        self.lake = np.asarray(limg, dtype=bool)
         rimg = Image.new('L', (W, H), 0); rd = ImageDraw.Draw(rimg)
         for line in recon.rivers:
             if all(not (w <= p[0] <= e and s <= p[1] <= n) for p in line): continue
@@ -298,6 +309,13 @@ def relief_path(a, b, recon, sea, avoid=()):
     cost[G.sea] = 1e9                                     # the sea: a barrier
     ar, br = G.cell(a), G.cell(b)
     ar = ar if not G.sea[ar] else G.nearest(ar, False); br = br if not G.sea[br] else G.nearest(br, False)
+    # C-6 (6 Dec 2026): a drawn lake is a barrier too (the march to Lake Trasimene, RPW-T2c1-HA-08, ran 14 km over the region map's lake),
+    # but not within 1.5 km of an end: a camp by the shore stands inside a coarse lake (Natural Earth 1:10m) and must be reached
+    if ar is not None and br is not None:
+        lk = G.lake.copy(); near = int(1.5 / G.res_km) + 1; H, W = G.shape
+        for r0, c0 in (ar, br):
+            lk[max(0, r0 - near):min(H, r0 + near + 1), max(0, c0 - near):min(W, c0 + near + 1)] = False
+        cost[lk] = 1e9
     if ar is None or br is None: return None, 'no land cell near an end'
     for rc in (ar, br): cost[rc] = min(cost[rc], 1.0)
     tr = least_cost(G, cost, ar, br)
@@ -402,7 +420,7 @@ def infer(r, P, recon, segs, ctl=None):
         cp, why_c = relief_path(a, b, recon, sea, avoid)
         if cp:
             return dict(base, method='relief', line=cp['line'], km=round(cp['km'], 1), detail={k: cp[k] for k in ('zoom', 'cell_km', 'rivers_crossed', 'climb_m')},
-                        basis='lowest-cost path over today\'s relief (walking time by slope, rivers as friction, the sea a barrier; %.2f km cells): no road known (%s)%s' % (cp['cell_km'], why_r, clear(cp['line'])))
+                        basis='lowest-cost path over today\'s relief (walking time by slope, rivers as friction, the sea and the drawn lakes barriers; %.2f km cells): no road known (%s)%s' % (cp['cell_km'], why_r, clear(cp['line'])))
         return dict(base, method='straight', line=[a, b], km=round(L, 1), basis='straight: no road (%s) and no path over the relief (%s)' % (why_r, why_c))
     if kind == 'sea':
         sp, why = sea_path(a, b, recon, sea)

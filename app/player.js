@@ -1229,8 +1229,13 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
     g.ring=true;g.u.sort(function(a,b){return (SLOT[b.o.tr.id]?1:0)-(SLOT[a.o.tr.id]?1:0)||a.pr-b.pr}).forEach(function(u){var id=u.o.tr.id,pick=null,sl=id?SLOT[id]:null;
       var us=u.o.s||{},wet=GALLEY&&(u.o.tr.branch==='nav'||!!(us.k&&us.k.ab&&us.kind!=='moving')),ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water; R-7: so is a force standing aboard at sea
+      /* SR-39 amended (6 Dec 2026, C-6, Morgan: "Every war"): a force takes the free place on the ring nearest its own side of the spot, so
+         the thin lines do not cross (at the end of 2c-1 Hannibal's camp lies on the battle-ahead mark, and the ring set him west of the lake
+         and Flaminius east, the wrong way round). A force at the ring's own centre takes the places from above left, clockwise, as before. */
+      var bx=u._q[0]-cx,by=(u._q[1]-cy)/0.8,brg=Math.hypot(bx,by)>3?Math.atan2(by,bx):null,off=function(k){var d=Math.abs(-Math.PI*0.75+k*Math.PI/6-brg)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d},ord=[0,1,2,3,4,5,6,7,8,9,10,11];
+      if(brg!=null){ord.sort(function(a,b){return off(a)-off(b)||a-b});if(sl&&off(sl[1])>Math.PI/2)sl=null}   // a place kept from before on the far side is given up
       if(sl){var q=at(sl[0],sl[1],cx,cy);if(ok(q[0],q[1]))pick=q}   // a force keeps its place on the ring while it can: places changing hands made the symbols jump
-      for(var R=44;R<=(wet?140:92)&&!pick;R+=16)for(var k=0;k<12&&!pick;k++){var q2=at(R,k,cx,cy);if(ok(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // from above left, round clockwise, then a wider ring
+      for(var R=44;R<=(wet?140:92)&&!pick;R+=16)for(var j=0;j<12&&!pick;j++){var k=ord[j],q2=at(R,k,cx,cy);if(ok(q2[0],q2[1])){pick=q2;if(id)SLOT[id]=[R,k]}}   // nearest its own side first (else from above left, round clockwise), then a wider ring
       if(!pick&&wet){pick=[u._x0,u._y0];if(id)delete SLOT[id]}   // no free water on the ring: the fleet stays at its berth
       if(!pick){pick=[cx,cy-44-placed.length*24];if(id)delete SLOT[id]}placed.push(pick);u.x=pick[0];u.y=pick[1];u.nudged=true})}
   G.forEach(setOut);
