@@ -1078,7 +1078,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 | `pw2-hannibal-march` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 97% |
 | `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
 | `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
-| `trasimene` | calm | 1 (0) | 0 (0) | 5.2 | 12.2 (1 km) | 1 km | 100% |
+| `trasimene` | plan (2 keyframes, C-7) | 1 (0) | 1 (0) | 12.2 | 9.7 (5 km) | 5 km > 2 km | 100% |
 | `pw2-italy-217-216` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 100% |
 | `cannae` | calm | 3 (0) | 0 (0) | 5.8 | 13.2 (500 m) | 500 m | 100% |
 | `pw2-the-long-war` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
@@ -1696,4 +1696,18 @@ BCE"**, the month and not a day.
   on today's bare ground most of them can be seen from the track, and Kromayer relies on folds and woods.
 - **Kromayer's plan as another map (register D-42, 3 Dec 2026; `pipeline/punic_trasimene_kromayer_map_2026_12_03.py`).** Map `kromayer-1922` (S239: Kromayer and Veith, Schlachten-Atlas, 1922, Röm. Abt. Blatt 4, map 2, 1:50,000) is fitted by `pipeline/georef/trasimene_kromayer_1922_2026_12_03.py`: a turn, one scale and a shift on the two islands and twelve summits with a printed spot height, matched to the elevation tiles (no gazetteer, PWG-44). RMS 50 m, worst 86 m, no point more than 97 m off when left out; 12.32 m a pixel against 12.35 by the plate's own scale bar; turned 0.8 degrees. The inset (map 4) is masked. It is base `bases.4` (`k22`), `hidden`, so the map details offer it under Other maps of this ground (SR-15). Rights read 3 Dec 2026: the work is public domain and Heidelberg's scan carries the Public Domain Mark; the picture is kept beside the battle file, credited to Universitätsbibliothek Heidelberg, and the full scan is offered as IIIF tiles.
 - **Check:** `tests/orientation/check_punic_ch2_battles.py` now opens five pages (Trasimene: "Jun 217 BCE"); the chain check counts 20 slots.
+- **C-7 (6 Dec 2026, Morgan's review of Chapter 2, TS1 and TS2; `pipeline/punic_c7_trasimene_2026_12_06.py`).** *Camera (TS1):* the page held a 1 km bar on the
+  field from the first second, so the opening showed the Roman camp at the edge of the screen. It now opens at 5 km on the lake (centre 43.150, 12.125,
+  keyframe 1 at `phase:1`) with phase 1, the evening before, as the opening state: both camps in view, no body in its ambush place (checked: the
+  Libyans and Iberians stand in their camp across the way, in sight, Polybius 3.83.2; the light troops halt on the plain at Torricella; the Celts and
+  the horse halt below the camp, 3 to 4 km from the hills they hide on). Keyframe 2 at `phase:1+30` eases over 22 s to 2 km (centre 43.172, 12.130), so the bar
+  is 2 km by the time phase 2 ends and the column sets out; each phase then shows its own deployment (phase 2 the ambush laid, phase 3 the column in the
+  narrows). `groups` 0.004 for both sides (was 0.012), as at the Trebia, so a phone at 5 km still draws both sides. `camera_check.py trasimene`: "camera as set",
+  100% of drawn units on screen after the first 20 s, none under the Key, clock or scale box. This is the convention for the land battles of Chapter 2: open at
+  the plan's scale, ease in slowly while the armies form. *Routes (TS2):* the prompt said PW-TS13 to 15 and PW-TS16 to 18 have no route and the column
+  jumps from camp to the narrows. PW-TS13 to 15 already had routes (RPW-TS1 to 3, along the shore track, played in the first 25 minutes of phase 3);
+  at the 1 km bar the 9.5 km march looked like a jump. What had no route was phase 4: PW-TS16 to 18 were reached from PW-TS13 to 15 by a straight chord.
+  Added RPW-TS6 (van), RPW-TS7 (main body), RPW-TS8 (rear), 2.0 to 2.5 km each along the same shore track, `route_method` relief, `inferred`, `low`.
+  The reconstruction `trasimene-217` draws no road (its layers are the lake and the streams), so the line is the shore, not a road, and the basis says so.
+  No position row moved; no source conflicted.
 
