@@ -50,6 +50,8 @@ def main(argv):
                 o = b['view']['origin']
                 pg.evaluate("(()=>{var x=document.getElementById('bFollow');if(x&&x.getAttribute('aria-pressed')==='true')x.click()})()")   # the camera stays where it is put
                 for alt in b.get('alternatives', []):
+                    if alt.get('from'):   # C-4 (6 Dec 2026): a reading shown only between two dates (2a's prologue, 237 to 221) is looked for then, not at the end
+                        pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % alt['from']); pg.wait_for_timeout(1500)
                     for i, r in enumerate(alt['readings']):
                         k = r.get('mark') or (r['at'][len(r['at']) >> 1] if r.get('at') else None)
                         if not k: continue

@@ -818,7 +818,8 @@ if(LC){
   B.tracks.forEach(function(tr){var ks=tr.k,n=ks.length,last=ks[n-1],og=tr.origin;
     if(lcExits(tr))tr._xm=lcMom(LC_EXIT[lcEnd(tr)]||'leave',Math.min(last.t1,T1-0.02),{tr:tr});
     for(var i=1;i<n;i++)if(ks[i].ret){var V=ks[i].via;lcMom('retreat',(ORI&&V&&V.length>1)?legStart(ks[i-1],ks[i],V):ks[i-1].t1,{tr:tr,k:ks[i],last:i===n-1})}
-    if(og&&og.kind&&og.kind!=='start'&&ks[0].t0>T0+1e-6)tr._om=lcMom('origin',ks[0].t0,{tr:tr})});
+    var hand=og&&og.kind==='continues'&&og.track&&(function(){var T=B.track(og.track);return T&&T.end&&T.end.state==='merges'&&T.end.into===tr.id})();   // C-4 (6 Dec 2026): a command handed over (the force before merges into this one, and this one continues from it) gets one box, the merge's
+    if(og&&og.kind&&og.kind!=='start'&&ks[0].t0>T0+1e-6&&!hand)tr._om=lcMom('origin',ks[0].t0,{tr:tr})});
   LC_MOM.sort(function(a,b){return a.t-b.t})}
 /* the clock passed from a to b: moments in between come on (only while playing); going back clears them */
 function lcCross(a,b){if(!LC_MOM.length)return;var now=Date.now(),pl=clk&&clk.playing;
@@ -1056,7 +1057,7 @@ function calmReset(){cv=null;cvVel=[0,0,0];cvAt=0}
    ease_seconds (3), panning before it closes in, so the place it is going to is never off the screen. camera.fit (true): between keyframes, when
    what is happening at the same time does not fit, the camera widens slowly (one bar step in camera.fit_seconds, 4), at most one bar step past
    the keyframe's, and never closer than the keyframe. A playback without a plan is unchanged. */
-var CAM=(P.camera&&P.camera.keyframes&&P.camera.keyframes.length)?P.camera:null,CAM_STEPS=[1,2,5,10,20,50,100,200,500,1000,2000],camAt=null;
+var CAM=(P.camera&&P.camera.keyframes&&P.camera.keyframes.length)?P.camera:null,CAM_STEPS=[1,2,5,10,20,50,100,200,500,1000,2000],camAt=null,camHeld=0;
 if(CAM){CAM.k=CAM.keyframes.map(function(k){return {t:B.time(k.at),c:k.center,keep:k.keep||null,km:+k.scale_km,ease:k.ease_seconds!=null?+k.ease_seconds:3}}).sort(function(a,b){return a.t-b.t});
   CAM.ref=CAM.ref_px||[1068,740];CAM.clear=!!CAM.clear_boxes;CAM.bar=+(CAM.bar_px||90);CAM.fitOn=CAM.fit!==false;CAM.fitS=+(CAM.fit_seconds||4)}
 function camKf(v){var k=CAM.k[0];for(var i=0;i<CAM.k.length;i++)if(CAM.k[i].t<=v+1e-6)k=CAM.k[i];return k}
@@ -1125,12 +1126,14 @@ function camCorners(cm){var s=mv.size(),mpp=EARTH*Math.cos(cm.center[1]*Math.PI/
 function camStep(){var tg=camTarget(),k=camKf(t),now=performance.now(),dt=camAt?Math.max(0.008,Math.min(0.25,(now-camAt)/1000)):1/60;camAt=now;
   var c=mv.map.getCenter(),z=mv.map.getZoom(),a=[c.lng,c.lat],sz=mv.size(),m=function(p){var s=Math.sin(p[1]*Math.PI/180);return [(p[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]},
       A=m(a),Bm=m(tg.center),d=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512;   // how far to pan, in world pixels at zoom 0
-  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=tg.zoom>z?Math.max(z,Math.min(tg.zoom,zKeep)):tg.zoom;   // pan first, while closing in: it does not close in until its goal is within the middle of the screen. It never widens on the way to a view no wider than its own (SR-58: no dip out and back between two keyframes)
+  var zKeep=d>1e-9?Math.log2(0.35*Math.min(sz.w,sz.h)/d):99,zt=tg.zoom>z?Math.max(z,Math.min(tg.zoom,zKeep)):tg.zoom;
+  if(camHeld>=6&&zt<tg.zoom)zt=tg.zoom;   // C-4 (6 Dec 2026): held at the edge of the map's world, the pan cannot go on, so it closes in (the world's edge loosens as it does); before, the camera waited there for good (2a: the straits, beyond the edge at 100 km)   // pan first, while closing in: it does not close in until its goal is within the middle of the screen. It never widens on the way to a view no wider than its own (SR-58: no dip out and back between two keyframes)
   var r=1-Math.pow(0.05,dt/Math.max(0.3,k.ease)),dz=(zt-z)*r,cap=Math.log2(2.5)/CAM.fitS*dt;   // about 95 per cent of the way in ease_seconds
   if(dz<0&&tg.fit&&zKeep>=tg.zoom)dz=Math.max(dz,-cap);   // only widening to fit: slowly
   var px=Math.hypot(Bm[0]-A[0],Bm[1]-A[1])*512*Math.pow(2,z);
   if(Math.abs(zt-z)<0.004&&px<0.6){if(px>0||zt!==z)mv.map.jumpTo(tg);return false}
-  mv.map.jumpTo({center:[a[0]+(tg.center[0]-a[0])*r,a[1]+(tg.center[1]-a[1])*r],zoom:z+dz});return true}
+  var want=[a[0]+(tg.center[0]-a[0])*r,a[1]+(tg.center[1]-a[1])*r];mv.map.jumpTo({center:want,zoom:z+dz});var got=mv.map.getCenter();
+  camHeld=(Math.abs(got.lng-a[0])+Math.abs(got.lat-a[1])<1e-6&&Math.abs(want[0]-a[0])+Math.abs(want[1]-a[1])>1e-6)?camHeld+1:0;return true}
 function cameraOf(p){return mv.cameraFor(B.presets[p],{t:48,b:22,l:14,r:14})}
 /* The opening view (Morgan, 24 Nov 2026: every battle opens zoomed out, so the reader sees the ground around it): before play, the
    page stands playback.opening_zoom_out zoom levels wider than the battle's first view (1 by default: twice as wide), then eases in. */
@@ -2476,7 +2479,9 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(
 /* timeline furniture: ticks, the part the data covers best, and the events */
 (function(){var tl=$('tl'),pc=function(m){return (t2u(m)*100)+'%'},h='',m,lg=!byDay&&(T1-TM)>360,fmt=function(v){return WM.fmtClock(v)};
   var win=$('win'); if(B.focus){win.style.left=pc(B.focus[0]);win.style.width=((t2u(B.focus[1])-t2u(B.focus[0]))*100)+'%';if(B.focus[1]>=T1)win.style.borderRadius='0 5px 5px 0'} else win.hidden=true;
-  if(ORI){O_MS_T.forEach(function(v,i){if(v>T1+1e-6)return;var ym=oYM(v),jan=ym[1]===1;h+='<span class="tick'+(jan?' maj':'')+'" style="left:'+pc(v)+'"></span>';if(jan||i===0)h+='<span class="tk" style="left:'+pc(Math.max(v,T0))+'">'+WM.yr(ym[0])+'</span>'});
+  if(ORI){var tkLast=-1;O_MS_T.forEach(function(v,i){if(v>T1+1e-6)return;var ym=oYM(v),jan=ym[1]===1;h+='<span class="tick'+(jan?' maj':'')+'" style="left:'+pc(v)+'"></span>';
+    if(LD&&v<TM&&i&&jan&&(t2u(v)-tkLast<0.05||t2u(TM)-t2u(v)<0.05))return;   // C-4 (6 Dec 2026): in a lead squeezed into a share of the bar (2a's prologue, 237 to 221) a year is named only where its name has room
+    if(jan||i===0){h+='<span class="tk" style="left:'+pc(Math.max(v,T0))+'">'+WM.yr(ym[0])+'</span>';tkLast=t2u(Math.max(v,T0))}});
     O_GAPS.forEach(function(g){var a=Math.max(T0,g.t0),b=Math.min(T1,g.t1);if(b>a)h+='<span class="ogap" style="left:'+pc(a)+';width:'+((t2u(b)-t2u(a))*100)+'%" title="'+esc(g.text)+'"></span>'})}
   else if(byDay&&(T1-T0)>120){for(m=T0;m<=T1;m++){var dl=B.dateOf(m);   // a campaign of months: a tick at each month's start and middle, the month named at its start
       if(dl.day===1){h+='<span class="tick maj" style="left:'+pc(m)+'"></span><span class="tk" style="left:'+pc(m)+'">'+dl.mon.slice(0,3)+'</span>'}

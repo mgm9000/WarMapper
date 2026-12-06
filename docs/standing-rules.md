@@ -867,6 +867,15 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   unit under one of those boxes as off the screen, and takes `--hash` (a reader's link) and `--size`. (8) **No burst of speed (the Punic Wars):**
   the preset `punic-wars` sets `pace.quiet.min_seconds` 6, long enough for the clock to reach full speed and slow again, so a short gap is left
   at its pace (in June 217 on `pw2-to-trasimene` the clock reached 1.7 times in a ten-day rest and braked at once). Morgan: "Punic Wars only".
+- **Added 6 Dec 2026 (C-4, `pw2-hannibal-march`; Morgan's HM6 to HM8):** (9) **the edge of the map's world.** A map's world (the
+  reconstruction's ground: for the Mediterranean 7.5 W to 23.5 E, 33 to 46.5 N) stops the camera at its edge. A keyframe whose ground lies past
+  that edge at the scale the camera stands at (2a's straits and Gades, seen from 100 km) left the camera waiting there for good, since it pans
+  before it closes in and could pan no further. Now, held at the edge for a few frames, it closes in, and the edge loosens as it does (player
+  `camStep`, `camHeld`; every plan, so the Punic Wars). (10) **A plan's own ground** (`camera.fit` false, set per page): each keyframe shows its
+  own ground with C-3's margin, not widened to the whole stretch's action; 2a sets it, so that the plain of the Po stays at 50 km and the Trebia
+  camps at 20 km while Hasdrubal and Gnaeus Scipio move and fight in Spain (Morgan's HM8). (11) **A prologue on the time bar:** where a page
+  squeezes the years before its focus into a share of the bar (`lead.share`; 2a's prologue, 237 to 221, in 12 per cent), a year is named on the
+  bar only where its name has room.
 - **Scope:** the camera plan: the Punic Wars (preset `punic-wars`, `camera.allowed`); no playback has a plan yet. The speed-up: every battle,
   orientation and campaign of every war (preset `all`: `pace.quiet.factor` 4, `ramp_seconds` 1, `min_seconds` 2). **Built in:** player (`CAM`,
   `camOf`, `camTarget`, `camStep`; `quietMark`, `quietMul`); exporter (`resolve_camera`); check (`camera_rules`); `camera_check.py`; workbook
@@ -925,6 +934,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   page (no mark, no ring, no box; a battle's boxes still come from its phase events), and SR-60's "battle ahead" warning is for orientations
   only. Where the clash names what was `captured`, the exit box reads **Captured**, not Destroyed (Mylae's thirty ships and flagship, PWC-76).
   Trasimene's main body and rear are destroyed on PWC-77 and PWC-78. Punic Wars only, as the lifecycle is.
+- **6 Dec 2026 (C-4; Morgan's HM1, "Short prologue"): a command handed over.** Where one force merges into another and that other comes on as
+  continuing from it (Hasdrubal's army becoming Hannibal's in 221 on `pw2-hannibal-march`), the reader gets one box, the merge's ("Joins ...",
+  with its text), not a second "Sent off" box at the same moment. The origin stays in the record and in the pane. Only 2a has such a pair.
 
 ## SR-56 Routes follow the ground; a straight line needs a recorded reason
 
