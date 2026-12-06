@@ -7,7 +7,8 @@
 Each page is played at its own speed, as a reader sees it, and sampled four times a second. It fails if:
   - a force drawn in one sample is gone in the next while the clock runs forward, unless a box about that force (an exit, a merge, a broken
     body) or an engagement box naming it showed in the 8 seconds before (SR-55: no force leaves the map without a reason shown);
-  - a route line is still at full strength 10 seconds after its force stopped (SR-16: the line fades once its force stands).
+  - a route line is still at full strength 10 seconds after its force stopped (SR-16: the line fades once its force stands), unless its
+    track keeps it until a set point (trail_keep, SR-61, C-2 of 5 Dec 2026).
 It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
 import argparse, json, os, sys, time
@@ -17,7 +18,7 @@ from check_page import serve, NET
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH1 = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
 SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
-  return {t:__wm.link().split('&')[0].slice(4), drawn:sc.filter(s=>s.drawn&&s.c).map(s=>[s.id,s.kind]), trails:tr.map(r=>[r.id,r.step,r.op]), boxes:bx,
+  return {t:__wm.link().split('&')[0].slice(4), drawn:sc.filter(s=>s.drawn&&s.c).map(s=>[s.id,s.kind]), trails:tr.map(r=>[r.id,r.step,r.op,!!r.kept]), boxes:bx,
           playing:document.documentElement.classList.contains('wm-playing')}})()"""
 
 
@@ -41,7 +42,8 @@ def play(br, root, pb, limit):
                 if now - seen_box.get(i, -1e9) <= 8: continue
                 bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], ends.get(i)))
         moving = {d[0] for d in s['drawn'] if d[1] == 'moving'}
-        for tid, step, op in s['trails']:
+        for tid, step, op, kept in s['trails']:
+            if kept: continue   # SR-61 (C-2): a line kept until a set point is meant to stand at full strength until then
             k = (tid, step)
             if op >= 0.99 and tid not in moving: full_since.setdefault(k, now)
             else: full_since.pop(k, None)

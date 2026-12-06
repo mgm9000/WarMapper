@@ -294,6 +294,30 @@ def lifecycle_rules(b, fail, warn):
     return n
 
 
+def c2_rules(b, fail, warn):
+    """C-2 of Morgan's Chapter 2 review (5 Dec 2026). SR-59: an event's box_side is honoured only where playback.boxes.side is on (the Punic Wars).
+    SR-61: a track's trail_keep only where playback.trails.keep_allowed is on (the Punic Wars), its from before its until, both inside the
+    playback. SR-60 (every war): a clash marked `ahead` stands on a page with a Next link; and a clash at an orientation's very end, on a page whose
+    Next is a battle, that is drawn with its winner is warned (the reader would see the next page's result before it is fought)."""
+    P = b.get('playback') or {}
+    if any(e.get('box_side') for e in b.get('events', [])) and not (P.get('boxes') or {}).get('side'):
+        fail.append('SR-59 box side: an event sets box_side, but boxes.side is off (the rule is for the Punic Wars: Morgan, 5 Dec 2026)')
+    t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end'])
+    for tr in b.get('tracks', []):
+        kp = tr.get('trail_keep')
+        if not kp: continue
+        if not (P.get('trails') or {}).get('keep_allowed'): fail.append('SR-61 trail_keep: track %s keeps its line, but the rule is for the Punic Wars only (trails.keep_allowed)' % tr['id']); continue
+        for k in ('from', 'until'):
+            if kp.get(k) and not (t0 <= bf.stamp(kp[k]) <= t1): fail.append('SR-61 trail_keep: track %s %s %s is outside the playback' % (tr['id'], k, kp[k]))
+    nxt = [l for l in b.get('links', []) if l.get('kind') == 'next']
+    ev = {e['id']: e for e in b.get('events', [])}
+    for c in b.get('clashes', []):
+        e = ev.get(c.get('event')) or {}
+        if c.get('ahead') and not nxt: fail.append('SR-60 battle ahead: clash %s is marked ahead, but the page has no Next' % c['id'])
+        if not c.get('ahead') and nxt and nxt[0].get('playback') and e.get('at') and e['at'][:10] >= b['time']['end'][:10] and c.get('won_by') not in (None, 'indecisive') and c.get('kind') == 'fight':
+            warn.append('SR-60 battle ahead: clash %s stands at the page\'s end, where %s begins, and shows its winner (mark it ahead?)' % (c['id'], nxt[0]['playback']))
+
+
 CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)
 
 
@@ -382,6 +406,7 @@ def _rules(b, W):
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
     camera_rules(b, fail, warn)     # 4 Dec 2026, SR-54: the camera plan (Punic Wars: camera.allowed) and the quiet-time speed-up (every war)
     lifecycle_rules(b, fail, warn)  # 4 Dec 2026, SR-55: units enter and leave with a reason, every move named (Punic Wars: playback.lifecycle.on)
+    c2_rules(b, fail, warn)         # 5 Dec 2026, C-2: SR-59 boxes on their side (Punic), SR-60 the battle ahead (every war), SR-61 a kept march line (Punic)
     for pid, pl in sorted(((b.get('names') or {}).get('places') or {}).items()):   # 30 Nov 2026: the place-names mode needs a name for each of its three settings
         if not pl.get('modern'): fail.append('Names: %s has no modern name (Gazetteer, modern_name): the Modern and Both settings would have nothing to show' % pid)
         if not [f for f in pl.get('forms', []) if (f[2] or 'main') in ('main', 'earlier', 'later')]: fail.append('Names: %s has no ancient form (Name forms, kind main, earlier or later): the Ancient setting would fall back to the label' % pid)

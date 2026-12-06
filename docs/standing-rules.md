@@ -82,6 +82,9 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-56 Routes follow the ground; a straight line needs its reason (Punic Wars) | N | N | N | N | N | N | N | workbook (Routes `route_method`, `route_basis`); `pipeline/route_infer.py`; check (section 6, `route_ground_rules`) |
 | SR-57 Lines keep their order: a line unfolds, never folds or flips, between two rows (every war) | A | A | A | A | A | A | A | preset `all` (`rules.unfold`); player (`blendG`) |
 | SR-58 The calm camera: no pulsing; open on the whole action; close in slowly; widen for a retreat (every war) | A | A | A (one view) | A | A (one view) | A | A | player (`calmView`, `camSpanView`); check (`tests/orientation/pulse_check.py`) |
+| SR-59 A box sits on the side it is about (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.side`); exporter (Events `box_side`); player (`bxHalf`); check (`c2_rules`) |
+| SR-60 The next page's battle shows as "battle ahead", not its result (every war; orientations) | N | N | N | N | N | N | N | workbook (Clashes `ahead`); player (`oWin`); check (`c2_rules`, warns); South Carolina's two orientations apply it |
+| SR-61 A march may keep its line until a set point (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`trails.keep_allowed`); exporter (Tracks `trail_keep_*`); player (`trailsSvg`); check (`c2_rules`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1079,6 +1082,54 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   regional map is still under the battle for a reader who zooms out, and the hand-off, SR-41, still opens on the last map's view); SR-54's
   auto-fit "between keyframes it widens slowly" (now: one view for each keyframe's stretch) and its "pans before it closes in" where the
   next view is no closer.
+
+
+## SR-59 A box sits on the side it is about
+
+- **Decided:** 5 Dec 2026 (Morgan's map review of Chapter 2, ME5: on the Metaurus "Hasdrubal falls" stood over the Romans; C-2 of
+  `claude/punic-wars-map-review-ch2-prompts.md`). Shown as a picture of the page now and as proposed; Morgan: **"Yes, Punic Wars"**.
+- **Rule:** a box about one side is set on that side's side of the line between the two sides' forces near the place it points at (within
+  420 px), and still off the units, their names, the towns and the map's own boxes (SR-55's placer). **Which side:** a force's own boxes
+  (retreats, leaves or is destroyed, breaks, joins another, arrives, its callout) are its side's; a phase's box (the phase clock) is the side of
+  the rows its event names when they are all one side's, else the event's `box_side` (Events column; a side code); an engagement box at a clash
+  is about both sides and is placed as before. Where no force of the other side is near, or none of its own, the box is placed as before.
+- **Built in:** player (`bxSideOf`, `bxHalf`, in `lcSvg`); exporter (Events `box_side`); format check (`box_side` a side code); consistency
+  check (`c2_rules`: `box_side` only where `boxes.side` is on). Preset `punic-wars`: `boxes.side` on. **Data:** PWE-ME6 (CAR). Other phases whose
+  rows are of both sides and whose words are about one (a commander falls, a wing breaks) get `box_side` in their battle's C prompt.
+
+## SR-60 The next page's battle shows as "battle ahead", not its result
+
+- **Decided:** 5 Dec 2026 (Morgan's review of Chapter 2, TT7: "Why is a Carthaginian battle shown already?"; C-2). Shown as a picture;
+  Morgan: **"Yes, every war"**.
+- **Why:** an orientation that leads into a battle drew that battle's mark at its end in the winner's colour and shape, with the winner in the
+  key, before the reader had seen it fought. Counted on 5 Dec 2026: 11 marks, 9 in the Punic course (B1 Mylae in 1a, B2 Ecnomus in 1c, B3 the
+  Aegates in 1f, B4-2a the Trebia, B9-2c1 Trasimene, B5-2c2 Cannae, B6-2f the Metaurus, B7-2h Zama, B8-3a the Siege) and 2 in South Carolina
+  (SCC39 Cowpens at the end of `sc-orientation`, CGC09 Guilford Court House at the end of `greene-carolina-campaign`). The marks of a battle
+  told on the page before (B1-1c, B2-1e, CGC01) keep their result.
+- **Rule:** such a mark is drawn as **battle ahead**: grey crossed swords in a dashed ring, the battle's name beside it, no side's colour or
+  shape; the key says "Battle ahead: the next page"; it is not counted in the wins by side and year; its box comes at the page's last stop
+  (with the forces' boxes there) and, like its pane, says "Battle ahead" and "Next:" with the Next link's title. The result stays on record
+  (`won_by`); the next page shows it.
+- **Built in:** Clashes column `ahead` (yes); battle file `ahead` on a clash (`docs/battle-file.md`); player (`oWin`, `oMark`, the key, the box
+  and the pane; a clash at the page's very end comes on with the last stop, and a page without legs makes that stop for it); consistency
+  check (`c2_rules`: warns on a fight at an orientation's end, on a page whose Next is a battle, drawn with its winner). Every war.
+- **Found while building:** before this, a clash at the very end of an orientation never showed its box at all (the clock reaches that moment
+  only after the last stop, when it is no longer playing). Now a battle ahead's box shows at that stop. Other clashes at a page's very end, if
+  any, are unchanged.
+
+## SR-61 A march may keep its line until a set point
+
+- **Decided:** 5 Dec 2026 (Morgan's review of Chapter 2, HM5: keep Hannibal's march line on the map from the Ebro until he is in Italy and
+  fighting; C-2). The new optional field shown as a picture; Morgan: **"Approve, Punic Wars"**, set on Hannibal in C-4.
+- **Rule:** R-2's fade (SR-55, TR-05: a route line fades about 3 s of play after its force stands) stays the default. A track may keep its line:
+  the legs that set out at or after `trail_keep_from` and before `trail_keep_until` stand at full strength until `trail_keep_until`, then fade
+  as usual. Each is a date, or an event or clash id read as that event's moment on the timeline.
+- **Built in:** Tracks columns `trail_keep_from`, `trail_keep_until`; battle file `trail_keep` on a track; player (`trailsSvg`, honoured only
+  where `trails.keep_allowed`, on the preset `punic-wars`); format check (until set; from before until); consistency check (`c2_rules`: only
+  where allowed; both inside the playback); `check_punic_lifecycle.py` does not count a kept line as one left at full strength.
+- **Data:** none yet. **C-4** sets T2a-HA: from PWE-47 (the Ebro crossed, July 218) to PWC-25 (the Ticinus, November 218). Tried on a scratch
+  copy for the picture: the line from the Ebro over the Pyrenees, along the coast, up the Rhone and over the Alps to the Po stood until the
+  Ticinus and was gone by 20 Dec 218.
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

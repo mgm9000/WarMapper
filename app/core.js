@@ -113,11 +113,12 @@ WM.battle=function(raw){
     return {id:tr.id,unit:tr.unit,name:u.name,label:tr.label||u.label,side:B.sides[u.side].code,nation:u.nation||'',ech:tr.echelon||u.echelon,branch:BR[u.branch]||'inf',
       cmd:a0.commander||'',str:a0.strength||'',notes:u.notes||'',
       par:as.map(function(a){return [a.from?B.time(a.from):-1e9,a.to?B.time(a.to)+((!byDay&&a.to.length===10)?1439:0):1e9,a.parent||'',a.commander||'',a.strength||'']}),   // a date alone runs to the end of that day   // who it answered to, and when
-      parent:tr.parent||'',hideAfter:!!tr.hide_after,hold:tr.hold_until?B.time(tr.hold_until):0,nudge:tr.nudge||null,loose:!!tr.loose,offmap:tr.off_map||'',end:tr.end||null,origin:tr.origin||null,
+      parent:tr.parent||'',hideAfter:!!tr.hide_after,hold:tr.hold_until?B.time(tr.hold_until):0,nudge:tr.nudge||null,loose:!!tr.loose,offmap:tr.off_map||'',end:tr.end||null,origin:tr.origin||null,keep:tr.trail_keep?[tr.trail_keep.from!=null?B.time(tr.trail_keep.from):-1e9,B.time(tr.trail_keep.until)]:null,   // SR-61 (C-2): its march line kept from..until
+      
       k:tr.steps.map(step)}});
   B.track=function(id){for(var i=0;i<B.tracks.length;i++)if(B.tracks[i].id===id)return B.tracks[i]};
   /* events: t is the moment the timeline marks the event at */
-  B.events=(raw.events||[]).map(function(e){return {id:e.id,t:B.time(e.at),t0:B.time(e.start),t1:B.time(e.end),name:e.label||e.name,full:e.name,text:e.text,quiet:!!e.quiet,steps:e.steps||[]}});   // steps: the position rows the event rests on (BP-32)
+  B.events=(raw.events||[]).map(function(e){return {id:e.id,t:B.time(e.at),t0:B.time(e.start),t1:B.time(e.end),name:e.label||e.name,full:e.name,text:e.text,quiet:!!e.quiet,steps:e.steps||[],side:e.box_side||null}});   // steps: the position rows the event rests on (BP-32)
   B.eventAt=function(t){var p=null;B.events.forEach(function(e){if(t>=e.t)p=e});return p};   // the latest event to have begun
   /* names on the map: t text, s the other name (the period's, or today's), p place, a angle, l level (0 shows first), k kind, e placed only roughly */
   B.labels=(raw.labels||[]).map(function(l){return {t:l.text,s:l.alt||'',p:B.fromLL(l.at),a:l.angle||0,l:l.level||0,k:l.kind,e:l.approximate?1:0,show:l.show||'current',rc:l.recon||null,pl:l.place||null}});
