@@ -495,7 +495,8 @@ def export(pb, W):
                 'confidence': text(p['overall_confidence']), 'time_basis': text(p['time_basis']), 'location': loc, 'sources': bf.ids(p['source_ids']), 'notes': text(p['notes']),
                 'review': text(p['review_status']), 'battle': text(p['battle_id']), 'shared': True if p['unit_id'] != tr['unit_id'] else None,
                 'precision': text(p.get('date_precision')), 'season': text(p.get('season')),   # how closely the sources date it (30 Nov 2026): day, month, season, year
-                'callout': text(p.get('callout'))}   # one sentence for a bubble on the symbol at a stop (27 Nov 2026; Positions column callout, optional)
+                'callout': text(p.get('callout')),   # one sentence for a bubble on the symbol at a stop (27 Nov 2026; Positions column callout, optional)
+                'about': True if yes(p.get('faced_about')) else None}   # SR-62 (5 Dec 2026, C-3): the body faced about at this row, so its frame goes to the other side of its line (Positions column faced_about, optional)
 
     S = resolve(mine(W['Playback settings']), W, {'time_unit': pb['time_unit'], 'extent': [float(pb[k]) for k in ('west', 'south', 'east', 'north')]})
     # the phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. Its phases are the Phases rows

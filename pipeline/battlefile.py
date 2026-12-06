@@ -231,6 +231,7 @@ def validate(b, folder=None):
             for p in st.get('via', []): point_ok(p, x + '.via')
             if st.get('via_basis') is not None and st['via_basis'] not in VIA_BASES: bad.append(x + ': via_basis must be one of %s' % ', '.join(VIA_BASES))
             if st.get('callout') is not None and not isinstance(st['callout'], str): bad.append(x + ': callout must be text')
+            if st.get('about') is not None and st['about'] is not True: bad.append(x + ': about must be true or absent (SR-62: the body faced about at this row)')
             for mid in st.get('on', {}):
                 if mid not in maps: bad.append(x + ': drawn on a map that is not in maps: %r' % mid)
             if st.get('method') not in METHODS: bad.append(x + ': unknown method %r' % st.get('method'))
