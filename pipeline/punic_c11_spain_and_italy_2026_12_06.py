@@ -271,6 +271,11 @@ def main():
 
     def heads(ws): return {c.value: i + 1 for i, c in enumerate(ws[1]) if c.value}
 
+    ws = wb['Positions']; H = heads(ws)
+    if any(ws.cell(r, H['pos_id']).value == 'T2f-HB-11' for r in range(2, ws.max_row + 1)):
+        # C-11's audit has run (pipeline/punic_c11_audit_fixes_2026_12_06.py): it changes rows this script writes, so this run stops here
+        print('C-11 audit fixes already applied: nothing to do (run punic_c11_audit_fixes_2026_12_06.py instead)'); return
+
     def find(ws, H, cond): return next((r for r in range(2, ws.max_row + 1) if cond(lambda k: ws.cell(r, H[k]).value)), None)
 
     def note(ws, H, r, col, add):
