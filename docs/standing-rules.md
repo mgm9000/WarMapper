@@ -170,7 +170,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Rule:** an arrow reaches only a short way ahead of its unit, not to the end of a long road. **Morgan, 24 Nov (his own words): "Arrows will run ahead depending on the time scale being used."** So the reach is not a fixed 6 minutes everywhere: it follows the battle's time scale (minutes at a field battle, days at a campaign).
 - **Scope:** all battles. **Built in:** shared player `arrows.reach_minutes` (Cowpens 6).
 - **Check:** `Playback settings.csv`: `arrows.reach_minutes`; watch a long move.
-- **Enforced by:** preset and exporter: `all`, `arrows.reach_seconds` 6: an arrow runs 6 seconds of play ahead of its unit, worked out at the opening speed (Gettysburg and Trenton 18 min, Manila 60 min, Cowpens 6 min, First Ypres 3 days, Luzon 6 days). Check: fails without a reach.
+- **Enforced by:** preset and exporter: `all`, `arrows.reach_seconds` 6: an arrow runs 6 seconds of play ahead of its unit, worked out at the opening speed (Gettysburg and Trenton 18 min, Manila 60 min, Cowpens 6 min, First Ypres 3 days, Luzon 6 days). Check: fails without a reach. C-12 (6 Dec 2026; Morgan, ME2): on a phase clock the reach is measured against the move's blend (25 minutes), not the gap between rows; only `metaurus` sets a shorter reach (2 s), so its arrow runs a little ahead of Nero's cohorts while their route draws in behind them.
 - **Status:** Cowpens applied (6 minutes). Every other battle: A*, once the shared player takes the reach from the time scale (F-2). **Session B (24 Nov, branch `presets-and-checks`):** done for all six (6 seconds of play).
 
 ## SR-08 Ships
