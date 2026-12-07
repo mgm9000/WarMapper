@@ -998,4 +998,53 @@ pw2-spain-and-italy,camera.keyframes.10.scale_km,50,,
 pw2-spain-and-italy,camera.keyframes.10.ease_seconds,4,,
 pw2-spain-and-italy,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Spain while the camera is over Italy, or Italy while it follows Hasdrubal","C-11 (6 Dec 2026): Morgan's SI2, Spain and Italy at 100 to 200 km, then north Italy at 50 to 100 km"
 pw2-africa,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-africa,camera.keyframes.1.at,leg:1,"AF1: the opening on Spain at 100 km: Ilipa, Gades, New Carthage and Tarraco clear of the Key and the menus; Siga across the strait and Minorca at the edge. The view stops at the map's western edge (7.5 W), so Gades is near the left side, just above the Key",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.1.centre,"37.35, -2.20",,
+pw2-africa,camera.keyframes.1.scale_km,100,,
+pw2-africa,camera.keyframes.1.ease_seconds,3,,
+pw2-africa,camera.keyframes.2.at,-0205-11-05,AF1: the whole theatre at 200 km to follow Scipio as he sails from Tarraco to Rome (T2h-SC-09); Mago goes from Gades to Minorca in the same weeks,Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.2.centre,"40.00, 6.00",,
+pw2-africa,camera.keyframes.2.scale_km,200,,
+pw2-africa,camera.keyframes.2.ease_seconds,4,,
+pw2-africa,camera.keyframes.3.at,leg:2,"AF1: following Scipio at 100 km in 205: Rome, then Sicily (Syracuse); Hannibal in Bruttium; Carthage at the foot, clear of the Key",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.3.centre,"39.40, 13.20",,
+pw2-africa,camera.keyframes.3.scale_km,100,,
+pw2-africa,camera.keyframes.3.ease_seconds,4,,
+pw2-africa,camera.keyframes.4.at,-0204-06-03,"AF3: to Liguria at 100 km while Mago crosses from Minorca, takes Genua and settles at Savo, and his reinforcements come (Livy 28.46, 29.5)",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.4.centre,"43.10, 8.20",,
+pw2-africa,camera.keyframes.4.scale_km,100,,
+pw2-africa,camera.keyframes.4.ease_seconds,5,,
+pw2-africa,camera.keyframes.5.at,-0204-08-12,"AF1: back to Sicily and the toe of Italy at 100 km: Scipio from Messana into Locri, Hannibal draws off; Carthage at the foot",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.5.centre,"38.30, 13.50",,
+pw2-africa,camera.keyframes.5.scale_km,100,,
+pw2-africa,camera.keyframes.5.ease_seconds,5,,
+pw2-africa,camera.keyframes.6.at,-0203-05-15,"AF1: Sicily and Africa at 100 km for 204: Scipio gathers at Lilybaeum and lands by Utica; Salaeca, the siege of Utica, Syphax and Hasdrubal son of Gisgo; Croton in view",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.6.centre,"37.50, 11.20",,
+pw2-africa,camera.keyframes.6.scale_km,100,,
+pw2-africa,camera.keyframes.6.ease_seconds,5,,
+pw2-africa,camera.keyframes.7.at,leg:3,"AF2: 203 closer in, at 50 km: Utica, Carthage, Tunis, the two camps and the Great Plains, with western Sicily",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.7.centre,"37.00, 10.20",,
+pw2-africa,camera.keyframes.7.scale_km,50,,
+pw2-africa,camera.keyframes.7.ease_seconds,5,,
+pw2-africa,camera.keyframes.8.at,-0202-05-09,"AF2: at 50 km a little west while Laelius and Masinissa follow Syphax into his kingdom (Cirta), Utica and Tunis still in view",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.8.centre,"36.75, 8.70",,
+pw2-africa,camera.keyframes.8.scale_km,50,,
+pw2-africa,camera.keyframes.8.ease_seconds,4,,
+pw2-africa,camera.keyframes.9.at,-0202-07-01,AF2: back on Carthage and Utica at 50 km as Scipio returns to Tunis,Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.9.centre,"37.00, 10.20",,
+pw2-africa,camera.keyframes.9.scale_km,50,,
+pw2-africa,camera.keyframes.9.ease_seconds,4,,
+pw2-africa,camera.keyframes.10.at,-0202-07-25,"AF3: a short visit to north Italy and Sardinia at 100 km: Mago beaten in the land of the Insubres (PWC-61), back to the coast, and dead at sea off Sardinia",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.10.centre,"42.40, 8.90",,
+pw2-africa,camera.keyframes.10.scale_km,100,,
+pw2-africa,camera.keyframes.10.ease_seconds,5,,
+pw2-africa,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Liguria while the camera is over Africa","C-13 (6 Dec 2026): Morgan's AF1 and AF2, Spain at 100 km, Africa at 50 km in 203"
+pw2-africa,camera.keyframes.11.at,-0202-09-12,AF2: Africa at 50 km again for Hannibal's landing at Leptis and Hadrumetum,Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.11.centre,"36.60, 10.60",,
+pw2-africa,camera.keyframes.11.scale_km,50,,
+pw2-africa,camera.keyframes.11.ease_seconds,5,,
+pw2-africa,camera.keyframes.12.at,leg:4,"AF2: 202 at 50 km: the Bagradas towns, Masinissa coming in, Hannibal from Hadrumetum to Zama and the camps by Naraggara",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.12.centre,"36.35, 9.40",,
+pw2-africa,camera.keyframes.12.scale_km,50,,
+pw2-africa,camera.keyframes.12.ease_seconds,4,,
 pw3-war-declared,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
