@@ -1425,7 +1425,8 @@ function arrowsSvg(sc){ if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) re
     if(b.ret&&!ORI) return;   // R-6 (M3): in a battle a retreat draws its own dashed line and arrowhead from where the force is; a second arrow would start from its middle
     var V=(b.via&&b.via.length>1)?b.via:[cen(ga),cen(gb)]; if(plen(V)<minU) return;
     var Vg=moving?ahead(V,cen(st.g)):V;
-    if(ARW.reach_minutes){var cap=plen(V)*ARW.reach_minutes/Math.max(1,b.t0-a.t1),lv=plen(Vg); if(lv>cap) Vg=subPath(Vg,cap/lv)}   // the arrow runs a few minutes' march ahead of the unit, not to the end of a long road
+    var Mb=moving?phaseIn(ks,ks.indexOf(b)):0;   // C-12 (6 Dec 2026; Morgan, ME2): a move made at its phase's start (R-6) takes Mb minutes, not the gap between the rows (none on a phase clock)
+    if(ARW.reach_minutes){var cap=plen(V)*ARW.reach_minutes/Math.max(1,Mb>0?Mb:b.t0-a.t1),lv=plen(Vg); if(lv>cap) Vg=subPath(Vg,cap/lv)}   // the arrow runs a few minutes' march ahead of the unit, not to the end of a long road
     var pts=Vg.map(S),n=pts.length,L=plen(pts); if(L<46) return;   // too short on screen to read as an arrow
     var e=WM.along(pts,1-9/L),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,i;   // clear of the symbol at one end, room for the head at the other
     for(i=1;i<n;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); if(acc>18&&acc<L-9) d+='L'+f1(pts[i][0])+' '+f1(pts[i][1])}
