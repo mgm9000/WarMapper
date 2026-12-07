@@ -905,6 +905,43 @@ pw2-italy-217-216,camera.fit,False,"Off: each keyframe shows its own ground, not
 pw2-italy-217-216,boxes.callout.seconds,3,"A move's box (its waypoint's callout) shows for this long as its force arrives, as well as at the leg's end","C-8 (6 Dec 2026), Morgan's IT1 (a): ""a box each"" for the visits to Spain; TR-30"
 pw2-italy-217-216,boxes.callout.tracks,"[""T2c2-GS"", ""T2c2-SA""]",Only these forces' moves show their box as they arrive (the Romans in Spain); every other callout shows at its leg's end as before,"C-8 (6 Dec 2026), Morgan's IT1 (a)"
 pw2-the-long-war,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-the-long-war,camera.keyframes.1.at,leg:1,"The opening at 100 km: Italy from Capua to Tarentum, Hannibal after Cannae (3 Aug 216 BCE). The first year stays over Italy: the two armies that stand in Spain from September (T2e-SC-01, T2e-HB-01) have no move or clash yet",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.1.centre,PN-CAPUA; PN-TARENTUM,,
+pw2-the-long-war,camera.keyframes.1.scale_km,100,,
+pw2-the-long-war,camera.keyframes.1.ease_seconds,3,,
+pw2-the-long-war,camera.keyframes.2.at,event:PWC-37,"The first widening, to the whole theatre at 200 km (Spain, Italy, Sicily and Carthage): Ibera by the Ebro (1 Apr 215 BCE), the first Spanish row with an event; action in Spain and in Italy at once",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.2.centre,"40.00, 6.00",,
+pw2-the-long-war,camera.keyframes.2.scale_km,200,,
+pw2-the-long-war,camera.keyframes.2.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.3.at,leg:3,Back in to Italy at 100 km at the start of 214 BCE: the year has no Spanish row and no Sicilian one until Marcellus crosses in August,Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.3.centre,PN-CAPUA; PN-TARENTUM,,
+pw2-the-long-war,camera.keyframes.3.scale_km,100,,
+pw2-the-long-war,camera.keyframes.3.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.4.at,-0213-08-25,"Widening for Sicily at the first Sicilian crossing of the year: Marcellus ""To Sicily"" (T2e-MA-08, 25 Aug 214 BCE), a week before ""Over the strait"" (T2e-MA-09); Sicily, Italy and Africa in view to the fall of Syracuse and Himilco's landing, to the end of 213 BCE",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.4.centre,"40.00, 6.00",,
+pw2-the-long-war,camera.keyframes.4.scale_km,200,,
+pw2-the-long-war,camera.keyframes.4.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.5.at,leg:5,"Back in to Italy at 100 km at the start of 212 BCE: eight months with every row in Italy (Tarentum betrayed, Beneventum, Herdonea, Lucania)",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.5.centre,PN-CAPUA; PN-TARENTUM,,
+pw2-the-long-war,camera.keyframes.5.scale_km,100,,
+pw2-the-long-war,camera.keyframes.5.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.6.at,event:PWP-57,"Widening again at the first Spanish row of 212 BCE: Saguntum retaken (PWP-57, 1 Sep); Syracuse falls a month later (PWP-42)",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.6.centre,"40.00, 6.00",,
+pw2-the-long-war,camera.keyframes.6.scale_km,200,,
+pw2-the-long-war,camera.keyframes.6.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.7.at,leg:6,Back in to Italy at 100 km at the start of 211 BCE: Capua's siege lines and Hannibal's attack on them (15 Apr),Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.7.centre,PN-CAPUA; PN-TARENTUM,,
+pw2-the-long-war,camera.keyframes.7.scale_km,100,,
+pw2-the-long-war,camera.keyframes.7.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.8.at,-0210-05-01,"Widening for Spain at the first Spanish rows of 211 BCE (1 May: T2e-HB-04, T2e-MG-01, T2e-PS-01, T2e-SC-05), as Hannibal marches on Rome: the two Scipios are killed (PWC-44, PWC-45)",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.8.centre,"40.00, 6.00",,
+pw2-the-long-war,camera.keyframes.8.scale_km,200,,
+pw2-the-long-war,camera.keyframes.8.ease_seconds,4,,
+pw2-the-long-war,camera.keyframes.9.at,event:PWE-83,"Back in to Italy at 100 km when Hannibal turns south to Rhegium (PWE-83, 1 Jul 211 BCE): no Spanish or Sicilian row to the end (Capua surrenders, PWP-43)",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
+pw2-the-long-war,camera.keyframes.9.centre,PN-CAPUA; PN-RHEGIUM,,
+pw2-the-long-war,camera.keyframes.9.scale_km,100,,
+pw2-the-long-war,camera.keyframes.9.ease_seconds,4,,
+pw2-the-long-war,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Spain while the camera is over Italy","C-10 (6 Dec 2026): Morgan's LW1, Italy at 100 km and the whole theatre at 200 km"
 pw2-spain-and-italy,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
 pw2-africa,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
 pw3-war-declared,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
