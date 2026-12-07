@@ -402,6 +402,18 @@ cannae,bases.3.recon,med-ancient,,
 cannae,bases.3.hidden,True,,
 cannae,bases.3.note,The reconstruction of the Mediterranean the battle's own sheet lies on.,,
 cannae,bases.3.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 6, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 6 and smoothed: not a survey of the ancient ground.""}",,
+cannae,camera.keyframes.1.at,phase:1,"CN1: the page opens centred on the field at 2 km, with the three camps and the river in view, the armies still in camp (Morgan's opening for the land battles)",Morgan's map review of Chapter 2 (CN1 to CN5); C-9 (6 Dec 2026)
+cannae,camera.keyframes.1.centre,"41.305, 16.134",,
+cannae,camera.keyframes.1.scale_km,2,,
+cannae,camera.keyframes.1.ease_seconds,3,,
+cannae,camera.keyframes.2.at,phase:2+10,"CN1: as the armies come out of the camps, cross and form (phases 2 and 3), the camera eases in slowly to 1 km and holds through the battle",Morgan's map review of Chapter 2 (CN1 to CN5); C-9 (6 Dec 2026)
+cannae,camera.keyframes.2.centre,"41.303, 16.134",,
+cannae,camera.keyframes.2.scale_km,1,,
+cannae,camera.keyframes.2.ease_seconds,28,,
+cannae,camera.keyframes.3.at,phase:8,"CN1, CN4, CN5: from the cavalry's closing of the ring the camera eases out to 2 km, so the start of the pursuit and the retreat line toward Venusia stay in view",Morgan's map review of Chapter 2 (CN1 to CN5); C-9 (6 Dec 2026)
+cannae,camera.keyframes.3.centre,"41.302, 16.138; 41.235, 16.130",,
+cannae,camera.keyframes.3.scale_km,2,,
+cannae,camera.keyframes.3.ease_seconds,6,,
 metaurus,page_title,Battle of the Metaurus (207 BCE) Playback,,
 metaurus,based_on,"[""tactical"", ""world-maps"", ""ancient"", ""punic-wars""]","The presets this battle is based on (Playback presets sheet in Sources and notes.xlsx), laid on in turn after ""all""; this battle's own rows win over them",
 metaurus,clock_title,The Metaurus,,

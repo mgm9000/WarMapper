@@ -824,8 +824,12 @@ if(LC){
     var hand=og&&og.kind==='continues'&&og.track&&(function(){var T=B.track(og.track);return T&&T.end&&T.end.state==='merges'&&T.end.into===tr.id})();   // C-4 (6 Dec 2026): a command handed over (the force before merges into this one, and this one continues from it) gets one box, the merge's
     if(og&&og.kind&&og.kind!=='start'&&ks[0].t0>T0+1e-6&&!hand)tr._om=lcMom('origin',ks[0].t0,{tr:tr})});
   LC_MOM.sort(function(a,b){return a.t-b.t})}
-/* the clock passed from a to b: moments in between come on (only while playing); going back clears them */
-function lcCross(a,b){if(!LC_MOM.length)return;var now=Date.now(),pl=clk&&clk.playing;
+/* the clock passed from a to b: moments in between come on (only while playing); going back clears them.
+   C-9 (6 Dec 2026, Cannae's camp guard, "Captured"): the clock stops itself (playing false) in the same frame that takes it to the end, so a
+   force's exit at the very end (its moment is T1-0.02) was passed while not playing and its box never showed. The frame that ends play
+   (it starts where the last playing frame stopped and reaches T1) counts as playing; a jump or a drag to the end still does not. */
+var LC_PLAYED=null;
+function lcCross(a,b){var pl=clk&&clk.playing,ended=!pl&&LC_PLAYED!=null&&Math.abs(a-LC_PLAYED)<1e-9&&b>=T1-1e-9;LC_PLAYED=pl?b:null;if(!LC_MOM.length)return;var now=Date.now();pl=pl||ended;
   LC_MOM.forEach(function(m){if(m.t>b+1e-6){m.on=null;return}   // not reached (or gone back before it): it can come on again
     if(!pl||b<a-1e-9||m.on||m.t<a-1e-9)return;   // only while playing forward, once, and only if the clock passed it now
     m.on=now;if(m.hold)holdUntil=Math.max(holdUntil,now+lcDur(m)*1000)})}
