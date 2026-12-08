@@ -1034,8 +1034,8 @@ pw2-africa,camera.keyframes.9.at,-0202-07-01,AF2: back on Carthage and Utica at 
 pw2-africa,camera.keyframes.9.centre,"37.00, 10.20",,
 pw2-africa,camera.keyframes.9.scale_km,50,,
 pw2-africa,camera.keyframes.9.ease_seconds,4,,
-pw2-africa,camera.keyframes.10.at,-0202-07-25,"AF3: a short visit to north Italy and Sardinia at 100 km: Mago beaten in the land of the Insubres (PWC-61), back to the coast, and dead at sea off Sardinia",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
-pw2-africa,camera.keyframes.10.centre,"42.40, 8.90",,
+pw2-africa,camera.keyframes.10.at,-0202-07-25,"AF3: a short visit to north Italy and Sardinia at 100 km: Mago beaten in the land of the Insubres (PWC-61), back to the coast, and dead at sea just past Sardinia (centre moved south by the audit, 7 Dec 2026)",Morgan's map review of Chapter 2 (AF1 to AF4); C-13 (6 Dec 2026)
+pw2-africa,camera.keyframes.10.centre,"42.10, 8.90",,
 pw2-africa,camera.keyframes.10.scale_km,100,,
 pw2-africa,camera.keyframes.10.ease_seconds,5,,
 pw2-africa,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Liguria while the camera is over Africa","C-13 (6 Dec 2026): Morgan's AF1 and AF2, Spain at 100 km, Africa at 50 km in 203"

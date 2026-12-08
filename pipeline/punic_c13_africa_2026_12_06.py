@@ -52,6 +52,7 @@ Built:
     side of the Spanish view.
 Found on the way (TR-29): Hanno's horse (T2h-HN) and Syphax (T2h-SY) stood to the end though their clash rows (PWC-56, PWC-60) say
 they were destroyed and taken: now `destroyed`, each with a box.
+Since the audit (7 Dec 2026) this script stops without writing: run pipeline/punic_c13_audit_fixes_2026_12_07.py.
 No rating raised. New ids: unit PW-T2h-MA, assignment A552, positions T2h-MA-01 to MA-06, T2h-MG-08, MG-09, T2h-HG-09, HG-10, routes
 RPW-T2h-MA-02, MA-03, MA-05, MA-06, RPW-T2h-MG-08, MG-09, RPW-T2h-HG-10, HG-11 (RPW-T2h-HG-04 is taken out: Hasdrubal's voyage now starts at
 Siga), hypothesis PWH-128.
@@ -324,6 +325,10 @@ KF = [  # at, centre, scale_km, ease_seconds, what
 
 def main():
     wb = openpyxl.load_workbook(W)
+    hy = wb['Hypotheses']
+    if any('just after the fleet' in str(c.value or '') for row in hy.iter_rows() for c in row):
+        print('The audit fixes of 7 Dec 2026 are in: run pipeline/punic_c13_audit_fixes_2026_12_07.py instead. Nothing written.')
+        return
 
     def heads(ws): return {c.value: i + 1 for i, c in enumerate(ws[1]) if c.value}
 
