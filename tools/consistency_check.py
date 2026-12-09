@@ -333,6 +333,7 @@ def camera_rules(b, fail, warn):
     if Q:
         if not (float(Q.get('factor') or 0) > 1): fail.append('pace.quiet: factor %r is not above 1' % Q.get('factor'))
         if float(Q.get('ramp_seconds') if Q.get('ramp_seconds') is not None else 1) < 0.25: fail.append('pace.quiet: ramp_seconds under 0.25 would be a jump, not a ramp')
+        if Q.get('most_seconds') is not None and float(Q['most_seconds']) <= float(Q.get('ramp_seconds') if Q.get('ramp_seconds') is not None else 1): fail.append('pace.quiet: most_seconds %r is not longer than the ramp' % Q.get('most_seconds'))   # D-103
     M = (P.get('pace') or {}).get('move')   # SR-65 (N-3, 8 Dec 2026): one movement rate on the screen
     if M:
         if not (float(M.get('land_px_second') or 0) > 0): fail.append('pace.move: land_px_second %r is not above 0' % M.get('land_px_second'))
