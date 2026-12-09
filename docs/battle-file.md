@@ -619,7 +619,11 @@ Everything below is optional; a file without it reads as before, and the format 
   fading, no force moving) is quiet; and the speed-up no longer drops back to its pace when the map steps the clock twice in one frame (a fault
   of SR-54's speed-up on every page: 1a's quiet year reached 1.2 times, not 4), or after a slow frame, only after a pause of a second.
   In a battle an event is marked busy for half a second of play either side (its box holds the clock while it is read), and with a camera
-  plan `follow.hold_until` is not marked (the plan, not Follow, moves the camera). No workbook column; Playback presets rows `pace.move.*`. Without the
+  plan `follow.hold_until` is not marked (the plan, not Follow, moves the camera).
+- **`pace.quiet.most_seconds` (D-103, 9 Dec 2026; the Punic Wars).** Optional. An empty gap (a quiet stretch and the empty run-in and
+  run-out of the marks beside it) that at `pace.quiet.factor` would take longer than this many seconds of play gets a factor of its own, and
+  where little time is left a shorter ramp, so the gap takes about this long; with it set, a mark keeps at most half a second of play empty
+  on either side. Shorter gaps keep `factor`. Checked by `tools/consistency_check.py` (longer than the ramp). No workbook column; Playback presets rows `pace.move.*`. Without the
   setting a page plays as before. Checked by `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/pace_report.py`.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.

@@ -1247,6 +1247,12 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
      `pace.quiet` itself is unchanged (4 times, 1 s ramps, 6 s threshold: C-3, "Punic Wars only").
   5. No date, no place, no order of moves and no box changes: only how long the clock takes to pass them.
 - **Measured after:** see `claude/punic-wars-n3-pace-outcome.md` (the before and after table).
+- **D-103 (9 Dec 2026).** Morgan: **"Empty years should take 4 seconds."** Preset `punic-wars`: `pace.quiet.most_seconds` 4. An empty gap
+  (a quiet stretch and the run-in and run-out of the marks on either side) that would take longer at `factor` gets a factor of its own, and
+  each mark keeps at most half a second of play empty on either side of its moment. Asked how to close the last second, Morgan chose
+  **"Shorter ramps"**: `pace.quiet.ramp_seconds` 0.5 for the Punic Wars (`all` keeps 1 s). Measured at 1440 by 900: 1f's 247 to 244 BCE from
+  8.2 to about 5.4 s, its 244 to 242 BCE from 6.2 to 4.8 s, 1a's Jan 261 to Mar 260 BCE from 6.3 to 5.3 s. The slow-down into the next event
+  takes about a second, more than the rule allows for, so the gaps land a second over 4 s (`claude/punic-wars-d103-outcome.md`).
 - **Not changed (other wars):** the speed-up fault of point 4 is in SR-54's speed-up on every page; fixed here only where `pace.move` is set.
   Register D-102 asks Morgan whether to fix it for every war.
 - **Built in:** player (`PM`, `pmView`, `pmMpp`, `pmUp`, `pmGrid`, `pmNeed`, `pmBattle`; `oPace`; `quietMark`, `quietMul`); preset `punic-wars`

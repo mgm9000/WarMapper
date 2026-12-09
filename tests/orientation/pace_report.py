@@ -141,16 +141,17 @@ def analyse(data):
         busy = s['boxes'] > 0 or s['stop'] or s['halted'] or s['summary'] or moved(s['w'] - 400, s['w'] + 100) or (prev is not None and ids != prev)
         act.append((s['w'], bool(busy), tt, s['playing'])); prev = ids
     # the longest quiet run while the clock plays
-    best = (0, None, None); run = None
+    best = (0, None, None); run = None; runs = []   # every quiet run of 3 s or more, as well as the longest
     for w, busy, tt, pl in act + [(act[-1][0] + 1, True, act[-1][2], True)]:
         if not busy and pl:
             if run is None: run = (w, tt)
         else:
             if run is not None and w - run[0] > best[0]: best = (w - run[0], run, (w, tt))
+            if run is not None and w - run[0] >= 3000: runs.append((round((w - run[0]) / 1000, 1), date_of(b, run[1]), date_of(b, tt)))
             run = None
     T = lambda v: date_of(b, v)
     quiet = {'seconds': round(best[0] / 1000, 1), 'at': round((best[1][0] - w0) / 1000, 1) if best[1] else None,
-             'from': T(best[1][1]) if best[1] else None, 'to': T(best[2][1]) if best[2] else None}
+             'from': T(best[1][1]) if best[1] else None, 'to': T(best[2][1]) if best[2] else None, 'runs': runs}
     # the clock in each leg: its span over its seconds of play; and the median rate while something moves in it
     legs = []
     for name, a, c, kind in data['legs']:

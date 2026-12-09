@@ -1026,7 +1026,7 @@ function envBox(a,b,framed){var G=envGrid(),A=framed?G.fr:G.all,i0=Math.max(0,Ma
 function followCam(b){var F=P.follow||{},mn=base.own?[520,400]:(F.min||[1400,900]),mg=base.own?70:(F.margin||140),mx=Math.max(mg,(mn[0]-(b[2]-b[0]))/2),my=Math.max(mg,(mn[1]-(b[3]-b[1]))/2),n=mv.size().w<520?36:56;
   return mv.cameraFor([b[0]-mx,b[1]-my,b[2]+mx,b[3]+my],{t:n+34,b:n+26,l:n,r:n},followMax())}
 function calmWhole(){var b=envBox(T0,T1,false);return b?followCam(b):mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})}   // the whole action: where every unit stands at any time
-function playAhead(v,sec){if(QP&&!QS)quietMark();var F=QP?+QP.factor:1,n=10;for(var i=0;i<n;i++){var q=1;if(QS)for(var j=0;j<QS.length;j++)if(v>=QS[j][0]&&v<QS[j][1]){q=F;break}SKIP.forEach(function(x){if(v>=x.a&&v<x.b)v=x.b});v=Math.min(T1,v+Math.max(0,quietBase(Math.min(T1,v)))*q*sec/n)}return v}   // the clock, this many seconds of play on (a quiet stretch runs faster, SR-54; a skip is jumped)
+function playAhead(v,sec){if(QP&&!QS)quietMark();var F=QP?+QP.factor:1,n=10;for(var i=0;i<n;i++){var q=1;if(QS)for(var j=0;j<QS.length;j++)if(v>=QS[j][0]&&v<QS[j][1]){q=QS[j][2]||F;break}SKIP.forEach(function(x){if(v>=x.a&&v<x.b)v=x.b});v=Math.min(T1,v+Math.max(0,quietBase(Math.min(T1,v)))*q*sec/n)}return v}   // the clock, this many seconds of play on (a quiet stretch runs faster, SR-54; a skip is jumped)
 function mercLL(p){var q=Array.isArray(p)?p:[p.lng,p.lat],s=Math.sin(q[1]*Math.PI/180);return [(q[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
 function camHas(cam,box,pad){var sz=mv.size(),W=WORLDS[worldOf(base)],ws=512*Math.pow(2,cam.zoom),c=mercLL(cam.center),ok=true;   // is the box on the screen, clear of its edges, at this camera
   [[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]]].forEach(function(p){var q=mercLL(W.toLL(p)),x=(q[0]-c[0])*ws+sz.w/2,y=(q[1]-c[1])*ws+sz.h/2;if(x<pad.l||x>sz.w-pad.r||y<pad.t||y>sz.h-pad.b)ok=false});return ok}
@@ -2438,12 +2438,17 @@ window.addEventListener('resize',fitNames);
    min_seconds of play is left alone. Playing through one, the clock gathers speed over ramp_seconds to factor times its pace and slows again so
    that it is back at its pace as the stretch ends: the change is never a jump. Never while a box, a stop, a hand-off or a summary is on, nor
    inside an orientation's year reveal or its event-by-event stretches, nor in a skip: those keep their own pace. Moving the clock by hand is not
-   affected. (The page marks the stretches rather than the exporter: it already knows when each force sets out.) */
+   affected. (The page marks the stretches rather than the exporter: it already knows when each force sets out.)
+   D-103 (9 Dec 2026; Morgan: "Empty years should take 4 seconds"; the Punic Wars): optional most_seconds. An empty gap (a stretch, with the
+   empty second or two its neighbouring marks keep before and after their moment, such as a stop's run-in) that at factor times its pace would
+   still take longer than most_seconds gets a factor of its own, and where little time is left a shorter ramp, so that the whole gap takes
+   about most_seconds; shorter gaps keep factor. The run-ins themselves keep the clock's pace, so a stop is still seen to arrive. */
 var QP=(P.pace&&P.pace.quiet&&+P.pace.quiet.factor>1)?P.pace.quiet:null,QS=null,qMul=1,qAt=0,qWhy='';
 function quietBase(v){var n=STEPS[stepI][0];if(ORI)return oRate(v);if(byDay&&stepI===0&&P.rate>0&&P.rate<1)return P.rate;   /* a day battle can play slower than a day a second (Ypres: half a day) */
   return (LD&&v<LDT)?Math.max(LD.rate,n):n}
-function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Math.max(T0,Math.min(T1,v))))},add=function(a,b){if(b>a)busy.push([a,b])},
-    mark=function(v,pre,post){add(v-r(v)*pre,v+r(v)*post)};
+function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Math.max(T0,Math.min(T1,v))))},add=function(a,b,lp,rp){if(b>a)busy.push([a,b,lp||0,rp||0])},
+    PADM=+QP.most_seconds>0?0.5:9,   // D-103 (pace.quiet.most_seconds): a mark keeps at most half a second of play empty on either side, not a second or two, so an empty gap is not mostly run-in
+    mark=function(v,pre,post){pre=Math.min(pre,PADM);post=Math.min(post,PADM);add(v-r(v)*pre,v+r(v)*post,pre,post)};   // lp, rp: the seconds of play a mark keeps empty before and after its moment (D-103 counts them as part of the gap)
   if(ORI){(PM?O_MV0:O_MV).forEach(function(w){add(w[0],w[1])});   // N-3 (pace.move): a march is busy while it moves; its tail (the line fading, no force moving) is quiet
    OC.forEach(function(c){mark(c.t,1,2)});O_RA.forEach(function(a){mark(a.t,1.5,1)});LEGS.forEach(function(g){mark(g.t0,1,1.5)});
     B.tracks.forEach(function(tr){if(tr.k.length)mark(tr.k[0].t0-1.35,1,1.5)});if(O_RV)add(T0,O_RV.t1+1)}   // forces on the move (with their tails), clashes, stops, legs, forces coming on; the year reveal keeps its own pace
@@ -2458,9 +2463,14 @@ function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Ma
     if(PZ_OK)[].concat(stopsFor('day')||[]).forEach(function(v){mark(v,1.5,1)})}
   B.events.forEach(function(e){if(!PM)mark(e.t,1,2);else if(!ORI)mark(e.t,0.5,0.5)});add(T0,T0+r(T0));   // N-3 (pace.move): on an orientation an event's clash, its forces and its stop are marked above, and the event alone draws nothing on the map; in a battle its box holds the clock while it is read, so half a second either side is enough
 add(T1-r(T1)*1.5,T1);
-  busy.sort(function(a,b){return a[0]-b[0]});var m=[];busy.forEach(function(w){var l=m[m.length-1];if(l&&w[0]<=l[1])l[1]=Math.max(l[1],w[1]);else m.push(w.slice())});
-  var out=[],from=T0,mn=+(QP.min_seconds!=null?QP.min_seconds:2),play=function(a,b){var n=12,s=0;for(var i=0;i<n;i++){var v=a+(b-a)*(i+0.5)/n;s+=(b-a)/n/r(v)}return s};
-  m.concat([[T1,T1]]).forEach(function(w){var a=Math.max(T0,from),b=Math.min(T1,w[0]);if(b>a&&play(a,b)>=mn)out.push([a,b]);from=Math.max(from,w[1])});
+  busy.sort(function(a,b){return a[0]-b[0]});var m=[];busy.forEach(function(w){var l=m[m.length-1];if(l&&w[0]<=l[1]){if(w[1]>l[1]){l[1]=w[1];l[3]=w[3]}}else m.push(w.slice())});
+  var out=[],from=T0,mn=+(QP.min_seconds!=null?QP.min_seconds:2),play=function(a,b){var n=+QP.most_seconds>0?64:12,s=0;for(var i=0;i<n;i++){var v=a+(b-a)*(i+0.5)/n;s+=(b-a)/n/r(v)}return s};
+  var F0=+QP.factor,R0=+(QP.ramp_seconds!=null?QP.ramp_seconds:1),MS=+QP.most_seconds>R0?+QP.most_seconds:0,rpad=0;
+  m.concat([[T1,T1,0,0]]).forEach(function(w){var a=Math.max(T0,from),b=Math.min(T1,w[0]),p=b>a?play(a,b):0;
+    if(p>=mn){var F=F0,Rs=R0;
+      if(MS){var T=Math.max(1,MS-rpad-(w[2]||0));Rs=Math.min(R0,T/2);F=Math.max(F0,(p-Rs)/(T-Rs))}   // D-103 (pace.quiet.most_seconds): the empty gap a reader sees is the stretch and the empty run-in and run-out of the marks on either side (a stop's 1.5 s before it, a clash's 2 s after); the stretch gets its own factor (and, where little time is left, a shorter ramp) so the whole gap takes about most_seconds. With ramps of R a stretch of p seconds at its pace takes 2R+(p-R(F+1))/F = T when F=(p-R)/(T-R)
+      out.push([a,b,F,Rs])}
+    if(w[1]>=from){from=w[1];rpad=w[3]||0}});
   QS=out}
 function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.now()<holdUntil)return 'hold';if(sumAt!=null)return 'summary';if(hoPhase())return 'hand-off';
   if(ORI&&(oHalt!=null||oRev))return 'stop';if(ORI&&(oPhase(v)||(O_RV&&v<O_RV.t1)))return 'own pace';
@@ -2468,7 +2478,7 @@ function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.
 function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt;
   if(PM){var gap=qAt?now-qAt:1e9;if(gap>=1000)qMul=1;dt=gap<1000?Math.min(0.1,gap/1000):0}   // N-3 (pace.move): the map steps the clock more than once in a frame, and a second call in the same millisecond read as a fresh start and dropped the speed-up to 1 (1a's quiet year reached 1.2 times, not 4); now only a pause of a second starts it again, and a slow frame (a phone) no longer does
   else{dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1}qAt=now;
-  var F=+QP.factor,R=+(QP.ramp_seconds!=null?QP.ramp_seconds:1),s=null,want=1;for(var i=0;i<QS.length;i++)if(v>=QS[i][0]&&v<QS[i][1]){s=QS[i];break}
+  var F=+QP.factor,R=+(QP.ramp_seconds!=null?QP.ramp_seconds:1),s=null,want=1;for(var i=0;i<QS.length;i++)if(v>=QS[i][0]&&v<QS[i][1]){s=QS[i];F=s[2]||F;R=s[3]||R;break}
   qWhy=s?quietBlocked(v):'busy';if(s&&!qWhy){var brake=r*(qMul+1)/2*R*(qMul-1)/Math.max(1e-6,F-1)+r*qMul*0.12;want=(s[1]-v)>brake?F:1;if(want===1)qWhy='slowing'}   // slow down in time to be back at the pace when the stretch ends
   var st=(F-1)/Math.max(0.05,R)*dt;qMul=want>qMul?Math.min(want,qMul+st):Math.max(want,qMul-st);return qMul}
 /* One movement rate on the screen (8 Dec 2026, N-3 of Morgan's second map review; Morgan: "Long inactivity is accelerated. Unit movement rate
