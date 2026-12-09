@@ -636,6 +636,14 @@ Everything below is optional; a file without it reads as before, and the format 
   orientation) or `phases` phases (a battle) shows its callout (a battle: else its row's activity) as a box from setting out to arriving.
   No workbook column; Playback presets rows `boxes.read.*`, `boxes.long.*`. Without them a page's boxes are as before. Checked by
   `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/box_check.py`.
+- **Info boxes: a reader's switch (SR-68, 9 Dec 2026, N-2b of Morgan's second map review; every war, by the preset `all`).** Optional
+  `playback.boxes.switch` (true). On a page with boxes (`lifecycle.on`, or an orientation), Battle options shows "Info boxes: Full / Headlines /
+  Off". Full: the boxes as the page sets them. Headlines: each box in its short form (the words a phone shows), read in `boxes.read.floor_seconds`
+  alone where `boxes.read` is set. Off: no box and no stop bubble, and the clock never waits for one; the pane, the daggers (`playback.marks`) and
+  the clash marks stay, and a force that leaves fades on `boxes.<kind>.seconds`. The page's link reads and writes `boxes=full|short|off` in the
+  address (`#at=1777-03-01&boxes=off`), written only when it is not the default (Full; Headlines on a phone, under 560 px), and the Next, Back
+  and campaign links carry it. No browser storage. No workbook column; Playback presets row `boxes.switch`. Without it no switch shows and the page
+  is as before.
 - **Lines grow and go (SR-67, 9 Dec 2026, N-4 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).** Optional
   `playback.arrows.grow`: `"wait"` (an arrow ahead grows from its force to its head over the time it is shown before the force sets off, whole
   as it goes) or `"speed"` (its head runs out at the pace the force will march); unset, an arrow is put down whole, as before. Optional

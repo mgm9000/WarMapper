@@ -91,6 +91,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-65 One movement rate on the screen; long quiet stretches crossed faster (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`pace.move`); player (`pmBattle`, `pmUp`, `oPace`, `quietMark`); check (`camera_rules`); `tests/orientation/pace_report.py` |
 | SR-66 Info boxes: up from the start to the end of what they tell and long enough to read; never over each other, a unit, a line or an objective; long moves get one (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.read`, `boxes.long`); player (`bxSpan`, `bxCap`, `bxTick`, `bxEnv`, `bxPlace`, `lcSvg`, `oBubbles`); workbook (Positions `callout` on 84 long moves); measure (`tests/orientation/box_check.py`) |
 | SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`arrows.grow`, `trails.gone_seconds`); player (`arrowsSvg`, `trailsSvg`; test API `arrows`, `trails`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5) |
+| SR-68 Info boxes: a reader's switch, Full / Headlines / Off (every war's pages that have boxes) | N | N | N | N | N | N | N | preset `all` (`boxes.switch`); player (`BXSW`, `BXM`, `bxN`, `setBoxes`; test API `setBoxes`, `boxMode`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`). The seven columns have no boxes, so none shows the switch |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1339,6 +1340,37 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** player (`ARW_GROW` in `arrowsSvg`; `GS` in `trailsSvg`; test API `arrows`, and `f` and `ret` in `trails`); preset `punic-wars`
   (`arrows.grow`, `trails.gone_seconds`; `pipeline/n4_lines_2026_12_09.py`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5); check
   (`tools/consistency_check.py`: `arrows.grow` is "wait" or "speed", `trails.gone_seconds` above 0).
+
+## SR-68 Info boxes: a reader's switch, Full / Headlines / Off
+
+- **Decided:** 9 Dec 2026 (N-2b of Morgan's second map review of the Punic Wars; D-107). Since N-2 (SR-66) every box stays up until it has been
+  read and the clock waits for it, so the twenty Punic pages play 44 per cent longer (3,468 s to 5,007 s). Morgan: **"let the reader choose"**.
+  His answers (Step 0): the switch on **every war's pages** (the preset `all`); the choice **carried to the next page** by the Next and Back
+  links; the default **Full on a desktop, Headlines on a phone**; the label **"Info boxes: Full / Headlines / Off"**.
+- **Rule:**
+  1. **Where it shows.** In Battle options, on a page that sets `playback.boxes.switch` (the preset `all`) and has boxes to switch: a lifecycle
+     (the Punic Wars; any page that sets `lifecycle.on`) or an orientation's stops. A page with neither has no switch and is unchanged.
+  2. **Full** is the page as SR-66 built it (on a page without SR-66's `boxes.read`, its boxes as before). **Headlines** shows each box in its
+     short form, the words a phone has always shown (the date, who, and the result or what happens), and a box is read in the floor alone
+     (`boxes.read.floor_seconds`, 4 s): a moment holds the clock about 4 s, as before N-2. A box with a span still stays up for its span;
+     placement, queueing and gliding are unchanged. **Off** shows no box and no stop bubble, and the clock never waits for one (no limit from a
+     box; no engagement hold; a stop is not lengthened for its bubbles). The text pane is unchanged, so every event is still told there. The
+     daggers (`playback.marks`) and the clash marks and their reveal stay. A force that leaves the map fades out on its pre-N-2 timing
+     (`boxes.<kind>.seconds`), not waiting for a box.
+  3. **Taking effect.** Read once at load from the page's link (`boxes=full|short|off`), else the default. A change while the page plays takes
+     effect at once: boxes up are drawn again in the new form or fade out; a box waiting for room is let go; a stop's extra time for its bubbles is
+     given back; from Off, what is over stays over and an event still going comes up. No browser storage.
+  4. **The link.** The page's link (`linkHash`, "Copy a link to this view") carries `boxes=` when the choice is not the default, and so do the
+     Next and Back links (and a campaign's links), so the choice goes with the reader down the chain. A phone's default is Headlines (under 560 px
+     wide at load), so a link that carries nothing opens on Headlines on a phone and Full on a desktop.
+  5. **South Carolina's orientation** (the only page with a "calm" box, `reveal.empty_text`, 1777 to 1778) has the switch for its older boxes
+     too (no `boxes.read` there: Full and Headlines keep their old timings; Off draws none). In Off the calm box is not drawn and the map's
+     own gap note for each of those years (`orientation.gaps`) is shown in its place, as it is outside the reveal.
+- **Measured:** `claude/punic-wars-map-review-n2b-outcome.md` (seconds each page plays in each mode).
+- **Not changed:** what a box says, where it goes, SR-66's reading rate in Full, the pane, other settings; every non-Punic page's play.
+- **Built in:** player (`BXSW`, `BXM`, `bxN`, `bxOff`, `bxShortOf`, `bxNeedOf`, `setBoxes`, and the guards in `bxCap`, `bxTick`, `lcCross`, `lcAdjust`,
+  `lcSvg`, `oBubbles`, `oCalm`, `oNote`, `quietBlocked`, `linkHash`, `openLink`; test API `setBoxes`, `boxMode`); preset `all` (`boxes.switch`;
+  `pipeline/n2b_box_switch_2026_12_09.py`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

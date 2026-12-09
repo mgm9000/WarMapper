@@ -5,6 +5,8 @@
                                                                       buttons, and click Next to see where it goes (pictures into DIR, outside the repo)
   python3 tests/orientation/check_punic_chain.py --time --out DIR     also play every built section from start to end and time it, chapter by chapter
   python3 tests/orientation/check_punic_chain.py --strict             a slot that is not built is a failure too (default: reported, not failed)
+  python3 tests/orientation/check_punic_chain.py --browser --boxes off   (N-2b, SR-68) open every page on &boxes=off (or short): the Next and Back links
+                                                                      must carry boxes= to the page they open (Full is the desktop default, carried by nothing)
 
 What it reads: courses/punic-wars/course.json (every slot of the three chapters, in reading order) and playbacks/<id>/battle.json.
 
@@ -92,7 +94,7 @@ def static(chapters, strict):
     return bad, gaps, notes, slots, files
 
 
-def browser(slots, files, out, do_time):
+def browser(slots, files, out, do_time, mode='full'):
     """Open every built section at its end: the closing summary, the bridge, the buttons; click Next and see where it lands. With do_time, play each from start to end."""
     import http.server, functools, threading
     from check_page import serve, NET
@@ -109,7 +111,7 @@ def browser(slots, files, out, do_time):
             pg = br.new_page(viewport={'width': 1440, 'height': 900})
             pg.on('console', lambda m, n=tag: errs.append('%s: %s' % (n, m.text)) if m.type == 'error' and not NET.search(m.text) else None)
             pg.on('pageerror', lambda e, n=tag: errs.append('%s: page error %s' % (n, e)))
-            pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
+            pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
             pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % b['time']['end']); pg.wait_for_timeout(3500)
             body = pg.inner_text('body'); end = [x for x in b.get('summaries', []) if x['kind'] == 'end']
             if not end or end[0]['title'] not in body: bad.append('%s: the closing summary is not in the pane at the end' % tag)
@@ -123,11 +125,21 @@ def browser(slots, files, out, do_time):
             if go:
                 n = nxt[s['id']]; want = ('playbacks/%s/' % n['playback']) if n and n.get('playback') else 'courses/punic-wars/'
                 try:
-                    with pg.expect_navigation(timeout=60000): go[0].click()
+                    with pg.expect_navigation(timeout=60000): pg.click('.cbl.on button[data-lnk]')   # by selector: the pane redraws a few seconds after the jump, so a held handle can go stale
                     if want not in pg.url: bad.append('%s: Next lands at %s, expected …%s' % (tag, pg.url.replace(root, ''), want))
+                    elif mode != 'full' and 'playbacks/' in want and ('boxes=' + mode) not in pg.url: bad.append('%s: Next did not carry boxes=%s (landed at %s)' % (tag, mode, pg.url.replace(root, '')))
                     else: print('  %-20s Next -> %s' % (tag, pg.url.replace(root, '')), flush=True)
                 except Exception as e: bad.append('%s: clicking Next did not navigate (%s)' % (tag, str(e)[:80]))
             pg.close()
+            if mode != 'full' and back and i and slots[i - 1][2].get('playback'):   # SR-68: Back carries the choice too
+                pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
+                pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % b['time']['end']); pg.wait_for_timeout(3500)
+                bk = pg.query_selector_all('.cbl:not(.on) button[data-lnk]')
+                try:
+                    with pg.expect_navigation(timeout=60000): pg.click('.cbl:not(.on) button[data-lnk]')
+                    if ('boxes=' + mode) not in pg.url: bad.append('%s: Back did not carry boxes=%s (landed at %s)' % (tag, mode, pg.url.replace(root, '')))
+                except Exception as e: bad.append('%s: clicking Back did not navigate (%s)' % (tag, str(e)[:80]))
+                pg.close()
             if do_time:
                 for tries in (1, 2):
                     pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(root + 'playbacks/%s/index.html' % pb)
@@ -152,7 +164,7 @@ def browser(slots, files, out, do_time):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--browser', action='store_true'); ap.add_argument('--time', action='store_true'); ap.add_argument('--strict', action='store_true')
+    ap = argparse.ArgumentParser(); ap.add_argument('--browser', action='store_true'); ap.add_argument('--time', action='store_true'); ap.add_argument('--strict', action='store_true'); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
     ap.add_argument('--out', default=os.path.expanduser('~/punic-chain-shots')); a = ap.parse_args(argv)
     c, chapters = load(); bad, gaps, notes, slots, files = static(chapters, a.strict)
     print('The chain: %d slots in %d chapters, %d built.' % (len(slots), len(chapters), len(files)))
@@ -162,7 +174,7 @@ def main(argv):
     for n in notes: print('  note ', n)
     errs = []; times = {}
     if a.browser or a.time:
-        b2, errs, times = browser(slots, files, a.out, a.time); bad += b2
+        b2, errs, times = browser(slots, files, a.out, a.time, a.boxes); bad += b2
     for e in errs: print('  page error', e)
     for x in bad: print('  FAIL', x)
     if times:

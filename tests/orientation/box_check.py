@@ -23,6 +23,9 @@ name). Then, per page:
   python3 tests/orientation/box_check.py --report DIR [--md OUT]   the counts, from samples already kept
   options: --wps 3 --floor 3 --km 100 --clock-boxes (box lifetimes follow the clock: count their seconds as the page counts them)
            --strict (exit 1 if any page has an overlap or a covered unit)
+           --boxes full|short|off (N-2b, SR-68: open the page on &boxes=...; Full is the default). With --report it reads the samples as that mode:
+           Headlines reads a box in the floor alone (--floor, 4 s), so no words-a-second test; Off must show no box at any sample, and the
+           report says how many it found (0 is the rule)
 
 Headless Chrome draws 6 to 16 frames a second and the page's clock moves at most 0.1 s a frame, so durations are counted as the page counts
 them (each frame's step at most 100 ms), as in pace_report.py. A full run of the twenty pages takes about an hour; run it in the background.
@@ -58,14 +61,16 @@ def launch(pw):
     return pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
 
 
-def record_page(br, root, pb, limit, shots=None):
+def record_page(br, root, pb, limit, shots=None, mode='full'):
     errs = []
     pg = br.new_page(viewport={'width': 1440, 'height': 900})
     pg.on('pageerror', lambda e: errs.append('page error %s' % e))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
     pg.add_init_script(PROBE)
-    pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm&&window.__wm.mv&&window.__wm.boxInfo', timeout=90000); pg.wait_for_timeout(5000)
+    pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm&&window.__wm.mv&&window.__wm.boxInfo', timeout=90000); pg.wait_for_timeout(5000)
     moves = pg.evaluate('__wm.moves()')
+    got = pg.evaluate('__wm.boxMode&&__wm.boxMode()')
+    if got != mode: errs.append('the page is on boxes=%s, not %s' % (got, mode))
     pg.evaluate('()=>{window.__S=[]}')
     pg.click('#play'); t0 = time.time(); S = []; idle = 0; shot_n = 0
     while time.time() - t0 < limit:
@@ -82,7 +87,7 @@ def record_page(br, root, pb, limit, shots=None):
         idle = idle + 1 if not s['playing'] and not up else 0   # the end: stopped, and no box left up to be read
         if idle >= 12: break
     took = time.time() - t0; pg.close()
-    return {'page': pb, 'samples': S, 'moves': moves, 'took': took, 'errors': errs}
+    return {'page': pb, 'mode': mode, 'samples': S, 'moves': moves, 'took': took, 'errors': errs}
 
 
 def _ov(a, c):
@@ -97,7 +102,9 @@ def _inter(a, c):
     return w * h if w > 0 and h > 0 else 0.0
 
 
-def analyse(data, wps=3.0, floor=3.0, km=100.0, clock_boxes=False):
+def analyse(data, wps=3.0, floor=3.0, km=100.0, clock_boxes=False, mode=None):
+    mode = mode or data.get('mode') or 'full'
+    if mode == 'short': wps = 1e9   # Headlines: a box is read in the floor alone
     pb = data['page']; b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))
     S = data['samples']; ORI = b['time'].get('unit') == 'day'
     ph = b['time'].get('phases') or []
@@ -162,14 +169,14 @@ def analyse(data, wps=3.0, floor=3.0, km=100.0, clock_boxes=False):
             'pairs': pairs, 'covers': {k: sorted((b, round(secs.get((b, k), 0), 1)) for b in v) for k, v in covers.items()},
             'cover_n': {k: sum(1 for b in v if secs.get((b, k), 0) >= 1.0) for k, v in covers.items()},
             'late': late, 'short': short, 'long': len(longm), 'bare': bare, 'errors': data['errors'],
-            'kinds': sorted(set(B['kind'] for B in boxes.values()))}
+            'kinds': sorted(set(B['kind'] for B in boxes.values())), 'mode': mode, 'drawn': sum(1 for r in S if r.get('b'))}
 
 
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('pages', nargs='*'); ap.add_argument('--record'); ap.add_argument('--report'); ap.add_argument('--md')
     ap.add_argument('--limit', type=float, default=1500); ap.add_argument('--shots'); ap.add_argument('--wps', type=float, default=3.0)
     ap.add_argument('--floor', type=float, default=3.0); ap.add_argument('--km', type=float, default=100.0); ap.add_argument('--clock-boxes', action='store_true')
-    ap.add_argument('--strict', action='store_true'); ap.add_argument('--detail', action='store_true')
+    ap.add_argument('--strict', action='store_true'); ap.add_argument('--detail', action='store_true'); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
     a = ap.parse_args(argv); pages = a.pages or PUNIC
     if a.record:
         os.makedirs(a.record, exist_ok=True)
@@ -179,7 +186,7 @@ def main(argv):
         with sync_playwright() as pw:
             br = launch(pw)
             for pb in pages:
-                d = record_page(br, root, pb, a.limit, a.shots)
+                d = record_page(br, root, pb, a.limit, a.shots, a.boxes)
                 json.dump(d, open(os.path.join(a.record, pb + '.json'), 'w'))
                 print('%-22s recorded in %4.0f s, %d samples, %d page error(s)' % (pb, d['took'], len(d['samples']), len(d['errors'])), flush=True)
             br.close()
@@ -189,7 +196,8 @@ def main(argv):
         for pb in pages:
             f = os.path.join(a.report, pb + '.json')
             if not os.path.exists(f): continue
-            r = analyse(json.load(open(f)), a.wps, a.floor, a.km, a.clock_boxes); rows.append(r)
+            r = analyse(json.load(open(f)), a.wps, a.floor, a.km, a.clock_boxes, a.boxes if '--boxes' in argv else None); rows.append(r)
+            if r['mode'] == 'off': print('%-22s Off: %d sample(s) with a box drawn (the rule: 0)' % (pb, r['drawn']))
             worst += sum(1 for p in r['pairs'].values() if p[1] >= 0.5) + r['cover_n']['unit']
         out = ['| Page | Seconds | Boxes | Overlapping pairs (0.5 s or more) | Over a unit (1 s or more) | Over a line (1 s or more) | Over an objective (1 s or more) | Not up for their event | Too short to read | Long moves | Long moves with no box |',
                '|---|---|---|---|---|---|---|---|---|---|---|']
