@@ -90,6 +90,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-64 The closing stop: lines finish fading, the forces at the battle ahead at full strength (Punic Wars; orientations) | N | N | N | N | N | N | N | preset `punic-wars` (`lifecycle.close_clear`); player (`oCloseF`) |
 | SR-65 One movement rate on the screen; long quiet stretches crossed faster (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`pace.move`); player (`pmBattle`, `pmUp`, `oPace`, `quietMark`); check (`camera_rules`); `tests/orientation/pace_report.py` |
 | SR-66 Info boxes: up from the start to the end of what they tell and long enough to read; never over each other, a unit, a line or an objective; long moves get one (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.read`, `boxes.long`); player (`bxSpan`, `bxCap`, `bxTick`, `bxEnv`, `bxPlace`, `lcSvg`, `oBubbles`); workbook (Positions `callout` on 84 long moves); measure (`tests/orientation/box_check.py`) |
+| SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`arrows.grow`, `trails.gone_seconds`); player (`arrowsSvg`, `trailsSvg`; test API `arrows`, `trails`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1303,6 +1304,41 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   `lcSvg`, `oBubbles`; test API `boxInfo`, `boxMoments`, `moves`, `objectives`); preset `punic-wars` (`boxes.read.*`, `boxes.long.*`); mylae's
   stop-gap rows of N-10 (`boxes.engagement.seconds` 11, `.hold` false) removed; check (`camera_rules`: values above 0); measure
   (`tests/orientation/box_check.py`).
+
+## SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished
+
+- **Decided:** 9 Dec 2026 (N-4 of Morgan's second map review of the Punic Wars). Morgan: on `pw1-lilybaeum` **"the dashed arrow at the start
+  should be drawn into position (grow from its tail to its head), not appear whole"**; at the Trebia, phase 6, **"draw the retreating Roman
+  arrow smoothly, then make it vanish completely once the units have fully retreated"**; in general, **every movement or retreat line grows into
+  place as its unit moves, and is removed when the unit has finished (unless the page keeps it on purpose)**. Measured first
+  (`claude/punic-wars-n4-lines-part-a.md`), then asked. His answers: **"Keep it"** (Hannibal's march, SR-61), **"Fade over 1.5 s"**,
+  **"Over the wait"**, and, for the Trebia, **"Yes, mark as retreat"**. Scope: the Punic Wars (preset `punic-wars`), as every new rule unless
+  he says every war.
+- **What was wrong:** an arrow ahead (SR-06) was put down whole, dashed, `arrows.lead` before its force was due to go (151 on 17 Punic pages,
+  among them Lilybaeum's opening and the Trebia horse's ride to Placentia, put down at 05:15 in phase 6). A route line already grew with its
+  force; but on a battle it stood `trails.fade_after` (20 clock minutes) after its force stopped and faded over `fade_over` (20 more), into the
+  next phase (28 lines), and a line of the last phase never went: the clock stops at the page's end with it at 25 per cent (Mylae, the Aegates,
+  the Trebia). On an orientation a line already went about 3 s of play after its force stood (R-2).
+- **Rule:**
+  1. **An arrow ahead grows** from its force to its head (`arrows.grow` "wait"): over the time it is shown before the force sets off (from
+     `arrows.lead` before its row ends; on an orientation to the march's setting out), whole as the force goes. Its reach (SR-07) and its dashes
+     are as before; once the force moves it is solid and shrinks ahead of it, as before. (`"speed"`, not chosen: its head runs out at the pace
+     the force will march.) A growing arrow is drawn from 24 px if it will be long enough to draw (46 px).
+  2. **A route line is gone once its force has finished** (`trails.gone_seconds` 1.5): when the force reaches the end of the line, or of the lines
+     it goes straight on along, the line fades over 1.5 s of play and is gone, on a battle and on an orientation (there it replaces
+     `arrive_fade_seconds`). It is counted on the clock at the opening pace and on the wall clock while the page plays, whichever is first, so a
+     line does not stand while a box holds the clock (SR-66) or after the page's last moment. It still grows as its force moves (unchanged).
+  3. **A line kept on purpose stays** (SR-61: Hannibal's march, T2a-HA, to 25 Nov 218 BCE), then goes as in 2.
+  4. **The Trebia:** the Roman horse's ride to Placentia (RPW-TR4, RPW-TR5) is a retreat, as the ten thousand's (RPW-TR1): dashed, with an
+     arrowhead, drawn in behind the force, and no arrow ahead (in a battle a retreat has none, R-6); each wing's box is its track's end text.
+- **Measured after** (`claude/punic-wars-map-review-n4-outcome.md`): arrows put down whole 151 to 0; route lines up 20 clock minutes after their
+  force finished 28 to 0; lines left at the page's end 5 to 0. Nothing removed is the only mark of where a force went: the force stands at the
+  line's end.
+- **Not changed:** no position, waypoint, date, rating or box text (but the Trebia's two routes marked as retreats); the arrows' reach and the
+  phase clock's moves; other wars' lines.
+- **Built in:** player (`ARW_GROW` in `arrowsSvg`; `GS` in `trailsSvg`; test API `arrows`, and `f` and `ret` in `trails`); preset `punic-wars`
+  (`arrows.grow`, `trails.gone_seconds`; `pipeline/n4_lines_2026_12_09.py`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5); check
+  (`tools/consistency_check.py`: `arrows.grow` is "wait" or "speed", `trails.gone_seconds` above 0).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

@@ -636,6 +636,14 @@ Everything below is optional; a file without it reads as before, and the format 
   orientation) or `phases` phases (a battle) shows its callout (a battle: else its row's activity) as a box from setting out to arriving.
   No workbook column; Playback presets rows `boxes.read.*`, `boxes.long.*`. Without them a page's boxes are as before. Checked by
   `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/box_check.py`.
+- **Lines grow and go (SR-67, 9 Dec 2026, N-4 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).** Optional
+  `playback.arrows.grow`: `"wait"` (an arrow ahead grows from its force to its head over the time it is shown before the force sets off, whole
+  as it goes) or `"speed"` (its head runs out at the pace the force will march); unset, an arrow is put down whole, as before. Optional
+  `playback.trails.gone_seconds` (seconds of play): once a force has reached the end of its line, or of the lines it goes straight on along, the
+  line fades over that long and is gone, on a battle (in place of `fade_after` and `fade_over`) and on an orientation (in place of
+  `arrive_fade_seconds`); counted on the clock at the opening pace and on the wall clock while the page plays, whichever is first. A track's
+  `trail_keep` still holds. No workbook column; Playback presets rows `arrows.grow`, `trails.gone_seconds`. Checked by
+  `tools/consistency_check.py` (`camera_rules`).
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not

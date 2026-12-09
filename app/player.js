@@ -1514,7 +1514,7 @@ function evOp(id){   // a unit's opacity under the event focus, easing towards i
   var want=(evf&&!evf[id])?EVDIM:1,now=Date.now(),c=evCur[id];if(!c){evCur[id]={v:want,ts:now};return want}
   var dt=Math.min(200,now-c.ts),k=Math.min(1,dt/EVEASE)*(1-EVDIM+0.0001);c.ts=now;
   if(Math.abs(want-c.v)<=k)c.v=want;else{c.v+=want>c.v?k:-k;mv.kick()}return c.v}
-var ARW=P.arrows||{},arwOn=ARW.on!==false,ARW_MIN=(ARW.min_km!=null?ARW.min_km:20)*1000,ARW_ANY=null;
+var ARW=P.arrows||{},ARW_GROW=ARW.grow==='speed'||ARW.grow==='wait'?ARW.grow:null,arwOn=ARW.on!==false,ARW_MIN=(ARW.min_km!=null?ARW.min_km:20)*1000,ARW_ANY=null;
 function arrowsAny(){ // does any unit of this battle make a move long enough for an arrow? If none, the menu does not offer them
   if(ARW_ANY==null){ARW_ANY=false;B.tracks.forEach(function(tr){var ks=tr.k,i;for(i=1;i<ks.length&&!ARW_ANY;i++){var a=ks[i-1].g,b=ks[i].g;if(ks[i].ret&&!ORI)continue;if(a&&b&&plen((ks[i].via&&ks[i].via.length>1)?ks[i].via:[cen(a),cen(b)])>=ARW_MIN)ARW_ANY=true}})}
   return ARW_ANY}
@@ -1523,17 +1523,28 @@ function ahead(V,c){ // the route from the point on it nearest c to its end
   var best=1e18,bi=0,bq=V[0],i; for(i=1;i<V.length;i++){var ax=V[i-1][0],ay=V[i-1][1],dx=V[i][0]-ax,dy=V[i][1]-ay,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,((c[0]-ax)*dx+(c[1]-ay)*dy)/L2)):0,
       q=[ax+dx*u,ay+dy*u],d=Math.hypot(q[0]-c[0],q[1]-c[1]); if(d<best){best=d;bi=i;bq=q}}
   return [bq].concat(V.slice(bi))}
-function arrowsSvg(sc){ if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) return '';
+var ARW_SEEN=[],ARW_T0={};   // N-4: the clock time each arrow ahead was first shown
+function arwDep(ks,a,b){var Mi0=phaseIn(ks,ks.indexOf(b));return Mi0>0?b.t0:(ORI&&b.via&&b.via.length>1?legStart(a,b,b.via):a.t1)}   // N-4: when the force sets off from a for b (a phase-clock move: at its phase's start)
+function arrowsSvg(sc){ ARW_SEEN=[]; if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) return '';
   var minU=ARW_MIN,lead=ARW.lead!=null?ARW.lead:(byDay?3:45),h='';
   sc.forEach(function(o){ if(!o.drawn||o.hidden||o.folded||!o.s.g) return; var tr=o.tr,ks=tr.k,st=o.s,a,b,moving=st.kind==='moving'&&st.from;
-    if(moving){a=st.from;b=st.k} else {a=st.k;b=ks[ks.indexOf(a)+1]; if(!b||st.kind==='lost'||t<a.t1-lead) return}
+    if(moving){a=st.from;b=st.k} else {a=st.k;b=ks[ks.indexOf(a)+1]; if(!b||st.kind==='lost'||t<(ARW_GROW?Math.min(a.t1,arwDep(ks,a,b)):a.t1)-lead) return}   // N-4: a march that passes through its row (SR-63) leaves before the row ends
     var ga=geo(a,'g'),gb=geo(b,'g'); if(!ga||!gb) return;
     if(b.ret&&!ORI) return;   // R-6 (M3): in a battle a retreat draws its own dashed line and arrowhead from where the force is; a second arrow would start from its middle
     var V=(b.via&&b.via.length>1)?b.via:[cen(ga),cen(gb)]; if(plen(V)<minU) return;
     var Vg=moving?ahead(V,cen(st.g)):V;
-    var Mb=moving?phaseIn(ks,ks.indexOf(b)):0;   // C-12 (6 Dec 2026; Morgan, ME2): a move made at its phase's start (R-6) takes Mb minutes, not the gap between the rows (none on a phase clock)
+    var Mb=moving?phaseIn(ks,ks.indexOf(b)):0,LV=plen(V),gF=1;   // C-12 (6 Dec 2026; Morgan, ME2): a move made at its phase's start (R-6) takes Mb minutes, not the gap between the rows (none on a phase clock)
     if(ARW.reach_minutes){var cap=plen(V)*ARW.reach_minutes/Math.max(1,Mb>0?Mb:b.t0-a.t1),lv=plen(Vg); if(lv>cap) Vg=subPath(Vg,cap/lv)}   // the arrow runs a few minutes' march ahead of the unit, not to the end of a long road
-    var pts=Vg.map(S),n=pts.length,L=plen(pts); if(L<46) return;   // too short on screen to read as an arrow
+    if(ARW_GROW){   /* N-4 (SR-67): an arrow ahead is drawn into place, growing from the force to its head, not put down whole.
+         "wait": it grows from the moment it is first shown to the moment the force sets off, and is whole as it goes; where that is under
+         half of arrows.lead (the page's first moment, a march that reaches its row early or passes through it), it grows over half of lead
+         all the same, carrying on as the force moves. "speed": its head runs out at the pace the force will march */
+      var dep=arwDep(ks,a,b),ak=tr.id+'|'+b.id,s0=ARW_T0[ak];if(s0==null||t<s0-1e-9)s0=ARW_T0[ak]=t;
+      var Mi0=phaseIn(ks,ks.indexOf(b)),dur=Mi0>0?Mi0:Math.max(1e-3,b.t0-dep),lg=plen(Vg);
+      if(ARW_GROW==='speed')gF=lg>0?(t-s0)*LV/dur/lg:1;else gF=(t-s0)/Math.max(dep-s0,lead*0.5);
+      gF=Math.max(0,gF); if(gF<1) Vg=subPath(Vg,gF)}
+    var pts=Vg.map(S),n=pts.length,L=plen(pts),LF=plen(V.map(S)); ARW_SEEN.push({id:tr.id,step:b.id,moving:!!moving,px:Math.round(L),full:Math.round(LF),grow:gF<1?+gF.toFixed(3):1,dep:ARW_GROW?arwDep(ks,a,b):null,a0:a.t0,a1:a.t1});
+    if(gF<1){if(L/Math.max(gF,1e-3)<46||L<24) return} else if(L<46) return;   // too short on screen to read as an arrow (N-4: a growing arrow is drawn from 24 px, if it will be long enough)
     var e=WM.along(pts,1-9/L),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,i;   // clear of the symbol at one end, room for the head at the other
     for(i=1;i<n;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); if(acc>18&&acc<L-9) d+='L'+f1(pts[i][0])+' '+f1(pts[i][1])}
     d+='L'+f1(e.p[0])+' '+f1(e.p[1]);
@@ -1546,7 +1557,7 @@ var TRL_SEEN=[];
 var TRL_AW={};
 function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=base.own?base.map:'g',by={};
   /* fade_after (time units): once a unit has stopped this long, the roads it took to get there fade out over fade_over */
-  var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55,AFS=ORI&&key==='g'?+(TRL.arrive_fade_seconds||0):0,RH=[];TRL_SEEN=[];
+  var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55,GS=+(TRL.gone_seconds||0),AFS=ORI&&key==='g'?+(GS||TRL.arrive_fade_seconds||0):0,RH=[];TRL_SEEN=[];
   B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
     var end=b._ls!=null?Math.min(a.t1,b._ls):a.t1;if(t<=end)break;var op=1,kept=false;
     if(AFS){ /* an orientation (R-2, 4 Dec 2026; every orientation, Morgan: S9): a force stands from its arrival at a row until it sets out
@@ -1555,8 +1566,17 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       var arrT=function(j){return ks[j]._la!=null?ks[j]._la:ks[j].t0},dep=function(j){for(var q=j+1;q<ks.length;q++){var Vq=ks[q].via;if(Vq&&Vq.length>1)return legStart(ks[q-1],ks[q],Vq)}return Infinity};
       var jj=i;while(jj<ks.length-1&&dep(jj)-arrT(jj)<(FA||0))jj++;var a0=arrT(jj);
       if(tr.keep&&TRL.keep_allowed&&ks[i-1].t0>=tr.keep[0]-1e-6&&ks[i-1].t0<tr.keep[1]&&a0<tr.keep[1]){a0=tr.keep[1];kept=t<a0}   // SR-61 (C-2; Morgan, HM5): a line kept from..until stands at full strength to `until`, then fades as usual
-      if(BXR){var ak=tr.id+'|'+i;if(t>a0){if(!TRL_AW[ak]&&clk&&clk.playing)TRL_AW[ak]=Date.now()}else delete TRL_AW[ak]}   // N-2 (SR-66): while a box holds or slows the clock, a line still fades on the wall clock
-      if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if(BXR&&TRL_AW[tr.id+'|'+i])op=Math.min(op,1-(Date.now()-TRL_AW[tr.id+'|'+i])/1000/AFS);if(op<=0)continue}}
+      if(BXR||GS){var ak=tr.id+'|'+i;if(t>a0){if(!TRL_AW[ak]&&clk&&clk.playing)TRL_AW[ak]=Date.now()}else delete TRL_AW[ak]}   // N-2 (SR-66): while a box holds or slows the clock, a line still fades on the wall clock
+      if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if((BXR||GS)&&TRL_AW[tr.id+'|'+i])op=Math.min(op,1-(Date.now()-TRL_AW[tr.id+'|'+i])/1000/AFS);if(op<=0)continue;if(GS&&TRL_AW[tr.id+'|'+i])mv.kick()}}
+    else if(GS){   /* N-4 (SR-67), a battle: once the force has finished its move (it has reached the end of this line, or of the lines it goes
+         straight on along) the line fades over GS seconds of play and is gone. Counted on the clock at the opening pace and on the wall clock while
+         the page plays, whichever is first, so a line does not stand while a box holds the clock or after the page's last moment */
+      var arr=function(j){return ks[j].t0+phaseIn(ks,j)},jn=i;
+      while(jn<ks.length-1){var nb=ks[jn+1],Vn=key==='g'?nb.via:(nb.vo&&nb.vo[key]);if(!(Vn&&Vn.length>1)||ks[jn].t1-arr(jn)>=1)break;jn++}
+      var g0=arr(jn);
+      if(tr.keep&&TRL.keep_allowed&&ks[i-1].t0>=tr.keep[0]-1e-6&&ks[i-1].t0<tr.keep[1]&&g0<tr.keep[1]){g0=tr.keep[1];kept=t<g0}   // SR-61
+      var gk=tr.id+'|'+i+'|g';if(t>g0){if(!TRL_AW[gk]&&clk&&clk.playing)TRL_AW[gk]=Date.now()}else delete TRL_AW[gk];
+      if(t>g0){op=1-(t-g0)/(GS*Math.max(1e-4,quietBase(g0)));if(TRL_AW[gk])op=Math.min(op,1-(Date.now()-TRL_AW[gk])/1000/GS);if(op<=0)continue;if(TRL_AW[gk])mv.kick()}}
     else if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
       var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
       var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+phaseIn(ks,j)+FA;   // R-6: a move made at a phase's start arrives Mi minutes into it
@@ -1574,7 +1594,7 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
     var pts=subPath(V,SM?f:Math.min(f/0.92,1)).map(S);
     if(b.ret&&pts.length>1){var p1=pts[pts.length-1],p0=pts[pts.length-2],ax=p1[0]-p0[0],ay=p1[1]-p0[1],al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;   // a retreat: an arrowhead at the line's head (R-2)
       RH.push({c:look(tr).col,op:op,d:'M'+f1(p1[0]+ax*3)+' '+f1(p1[1]+ay*3)+'L'+f1(p1[0]-ax*8-ay*5)+' '+f1(p1[1]-ay*8+ax*5)+'L'+f1(p1[0]-ax*8+ay*5)+' '+f1(p1[1]-ay*8-ax*5)+'Z'})}
-    TRL_SEEN.push({id:tr.id,step:b.id,op:op,kept:kept});   // for tests: which route lines are drawn, how strongly (R-2)
+    TRL_SEEN.push({id:tr.id,step:b.id,op:op,kept:kept,f:SM?f:Math.min(f/0.92,1),ret:!!b.ret});   // for tests: which route lines are drawn, how strongly (R-2)
     var g=(by[tr.side]=by[tr.side]||{}),k=op.toFixed(2)+(b.ret?'r':(b.vb==='voyage'&&P.routes&&P.routes.voyage_dots)?'v':(b.vb==='straight'||b.vb==='voyage')?'d':'');(g[k]=g[k]||[]).push(pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''))}});
   var h='',w=compact?3:4;Object.keys(by).forEach(function(sd){var c=look({side:sd}).col;Object.keys(by[sd]).forEach(function(k){
     var dd=by[sd][k].join(''),dsh=/r$/.test(k)?' stroke-dasharray="5 4"':/d$/.test(k)?' stroke-dasharray="7 6"':/v$/.test(k)?' stroke-dasharray="0.1 '+(w+5)+'"':'';h+='<g class="trail" opacity="'+(base0*parseFloat(k)).toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+dd+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"'+dsh+'/><path d="'+dd+'" style="stroke:'+c+'" stroke-width="'+w+'"'+dsh+'/></g>'})});   // a straight route, with no road on record, is dashed (27 Nov 2026)
@@ -2830,7 +2850,7 @@ api.moves=function(){var o=[];B.tracks.forEach(function(tr){var ks=tr.k;for(var 
     o.push({track:tr.id,name:tr.name,side:tr.side,step:b.id,dep:(ORI&&V&&V.length>1)?legStart(a,b,V):a.t1,arr:b.t0,m:d,ret:!!b.ret,co:!!b.co})}});return o};
 api.objectives=function(){var z=mv.size(),o=[];if(ORI&&ocOn&&!landing)OC.forEach(function(c){if(t<c.t-1e-6)return;var q=S(c.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:c.id,kind:'clash',x:q[0],y:q[1],r:10})});   // N-2, for tests: the marks a box must not cover (clash marks; camps and fields by name)
   B.labels.forEach(function(l){if(l.k!=='place')return;var q=S(l.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:'L:'+l.t,kind:'place',x:q[0],y:q[1],r:6})});return o};
-api.trails=function(){return TRL_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
+api.trails=function(){return TRL_SEEN};api.arrows=function(){return ARW_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={passes:function(){var o=[];B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k._pass)o.push(k.id)})});return o},pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
 global.__wm=api; return api;
