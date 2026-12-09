@@ -346,6 +346,9 @@ def camera_rules(b, fail, warn):
     if BL:
         for k in ('km', 'phases'):
             if BL.get(k) is not None and not (float(BL[k]) > 0): fail.append('boxes.long: %s %r is not above 0' % (k, BL.get(k)))
+    AG = (P.get('arrows') or {}).get('grow'); GS = (P.get('trails') or {}).get('gone_seconds')   # SR-67 (N-4, 9 Dec 2026): lines grow and go
+    if AG is not None and AG not in ('wait', 'speed'): fail.append('arrows.grow: %r is neither "wait" nor "speed"' % AG)
+    if GS is not None and not (float(GS) > 0): fail.append('trails.gone_seconds: %r is not above 0' % GS)
     if not K: return
     if not C.get('allowed'): fail.append('SR-54 camera plan: playback.camera.keyframes is set, but the camera plan is for the Punic Wars only (Morgan, 4 Dec 2026; the preset punic-wars sets camera.allowed)'); return
     t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end']); z0 = bf.stamp(b['time']['zero'])

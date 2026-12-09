@@ -10,6 +10,9 @@ Each page is played at its own speed, as a reader sees it, and sampled four time
   - a route line is still at full strength 10 seconds of play after its force stopped (SR-16: the line fades once its force stands; time
     the clock stands still while a box is read, N-2, SR-66, is not counted), unless its
     track keeps it until a set point (trail_keep, SR-61, C-2 of 5 Dec 2026).
+  - where the page sets trails.gone_seconds (SR-67, N-4 of 9 Dec 2026: the Punic Wars), a route line is still drawn more than that and 3 s
+    more seconds of play after its force stopped, unless its track keeps it (held time is not counted, as above: a force that stands at a
+    waypoint while a box is read has not finished its march).
 It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
 import argparse, json, os, sys, time
@@ -26,6 +29,7 @@ SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
 def play(br, root, pb, limit):
     b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))
     t1 = b['time']['end']; ends = {tr['id']: (tr.get('end') or {}).get('state', 'stays') for tr in b['tracks']}
+    GS = float(((b.get('playback') or {}).get('trails') or {}).get('gone_seconds') or 0); drawn_since = {}; was_moving = set()   # SR-67 (N-4)
     pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []
     pg.on('pageerror', lambda e: errs.append('page error %s' % e))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
@@ -46,7 +50,17 @@ def play(br, root, pb, limit):
         if s['t'] == prev_t and lastw is not None:   # N-2 (SR-66): the clock held while a box is read is not play; the 10 s count waits too
             for k in full_since:
                 if full_since[k] < 1e17: full_since[k] += now - lastw
+            for k in drawn_since:
+                if drawn_since[k] < 1e17: drawn_since[k] += now - lastw
         lastw = now
+        was_moving |= moving
+        if GS:   # SR-67 (N-4): once its force has stopped, a line is gone within gone_seconds (and 3 s for the sampling and the last frames)
+            for tid, step, op, kept in s['trails']:
+                k = (tid, step)
+                if kept or op <= 0.05 or tid in moving or tid not in was_moving: drawn_since.pop(k, None); continue
+                drawn_since.setdefault(k, now)
+                if now - drawn_since[k] > GS + 3:
+                    bad.append('%s: the route line of %s to %s is still drawn %.1f s after its force stopped (at %s; trails.gone_seconds %s)' % (pb, tid, step, now - drawn_since[k], s['t'], GS)); drawn_since[k] = 1e18
         for tid, step, op, kept in s['trails']:
             if kept: continue   # SR-61 (C-2): a line kept until a set point is meant to stand at full strength until then
             k = (tid, step)
