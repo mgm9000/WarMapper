@@ -116,6 +116,9 @@ var OR=P.orientation||{},OC=[],OPL=[],OEVR={},orSel=null,ocOn=true,octlOn=true,o
 /* R-2 (4 Dec 2026, the Punic Wars, SR-55; Morgan: "a unit must not disappear unless I approve"): playback.lifecycle.on gives every force an end
    state and an origin, and boxes that explain (playback.boxes.<kind>.seconds, .hold). Off, nothing below changes a playback. */
 var LC=(P.lifecycle&&P.lifecycle.on)?P.lifecycle:null,LC_DIM=LC&&LC.stay_dim!=null?+LC.stay_dim:0.7,BXS=P.boxes||{},LC_ENG=!!(LC&&BXS.engagement);
+/* N-2 (9 Dec 2026; Morgan's rules for info boxes; the Punic Wars, preset punic-wars): boxes.read {words_second, floor_seconds} ties a box's
+   life to what it tells and to the time it takes to read; boxes.long {km, phases} gives every long move a box. See SR-66. */
+var BXR=(LC&&BXS.read)?{wps:+(BXS.read.words_second||3),floor:+(BXS.read.floor_seconds||4),wait:+(BXS.read.wait_seconds||20)}:null,BXL=(LC&&BXS.long)?{km:+(BXS.long.km||100),ph:+(BXS.long.phases||1)}:null;
 function lcNoEng(a){return LC_ENG?a.filter(function(c){return c.raw.ahead}):a}   // SR-60 (C-2): a battle ahead stands at the page's very end, a moment the clock reaches only after the last stop, so its box is shown at that stop   // with an engagement box at each clash's own moment, a stop does not show the clash again
 var O_MS=OR.month_seconds||1,O_ES=OR.event_seconds!=null?OR.event_seconds:0.5,O_SP=(OR.speeds&&OR.speeds.length)?OR.speeds:[2,1,0.5];
 var O_GAPS=(OR.gaps||[]).map(function(g){return {t0:B.time(g.from),t1:B.time(g.to),text:g.text||''}});
@@ -399,7 +402,7 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       for(var ti=0;ti<tries.length;ti++){var T=tries[ti],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);
         hp+='<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(nm)+'</text>';mv.hits.push({id:'P:'+p.id,r:rr});
         if(npp[1]&&sNow>=(Z.full_names||0)){var x2=T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2,r2=[T[0],T[1]+15,T[0]+w,T[1]+27];if(!L.hit(r2)){L.keep(r2);hp+='<text class="lm nmsub" text-anchor="'+T[2]+'" x="'+f1(x2)+'" y="'+f1(T[1]+25)+'">'+esc(npp[1])+'</text>'}}break}}});
-  if(K&&oRev&&K.b>0&&oRev.trk&&oRev.trk.length)L.forEach(function(u){var tid=u.o&&u.o.tr&&u.o.tr.id,m=oRev.trk.filter(function(x){return x.id===tid})[0];if(!m)return;   // a force's callout at a stop (27 Nov 2026)
+  if(K&&oRev&&K.b>0&&oRev.trk&&oRev.trk.length)L.forEach(function(u){var tid=u.o&&u.o.tr&&u.o.tr.id,m=oRev.trk.filter(function(x){return x.id===tid})[0];if(!m||(BXR&&m.k&&m.k._bxShown))return;   // N-2: not again, where the move had its own box   // a force's callout at a stop (27 Nov 2026)
     if(u.x<0||u.y<0||u.x>z.w||u.y>z.h)return;bubs.push({c:{id:'U:'+tid,unit:{tr:u.o.tr,k:m.k}},at:[u.x,u.y],r:16})});
   if(!landing&&unitsOn)hf+=oEdges(L,z);
   chits.forEach(function(x){mv.hits.push(x)});   // a clash is picked before the place under it: the last hit listed wins (26 Nov 2026)
@@ -446,7 +449,11 @@ function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
     var seaL=(mv.map.getStyle().layers||[]).filter(function(x){return /-sea$/.test(x.id)&&mv.map.getLayoutProperty(x.id,'visibility')!=='none'}).map(function(x){return x.id}),
         land=function(R){if(!seaL.length)return 0;var n=0;[[R[0],R[1]],[R[2],R[1]],[R[0],R[3]],[R[2],R[3]],[(R[0]+R[2])/2,(R[1]+R[3])/2]].forEach(function(p){if(!mv.map.queryRenderedFeatures(p,{layers:seaL}).length)n++});return n};
     var ov=function(a,c){return Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]))};
-    oBubs=bubs.map(function(b,i){var el=$('obb'+i),w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18;
+    if(BXR){var E=bxEnv(L,z,'ob'),sl=bxSeaL(),tw=0;bubs.forEach(function(b){E.sym.push([b.at[0]-b.r,b.at[1]-b.r,b.at[0]+b.r,b.at[1]+b.r])});   // N-2 (SR-66): a stop's bubbles are placed by the same rules as the boxes, and the stop lasts until they can be read
+      oBubs=bubs.map(function(b,i){var el=$('obb'+i),bb=bxPlace(el.offsetWidth,el.offsetHeight,b.at,b.r,E,z,null,b.c.unit?1:0,sl);E.box.push(bb.R);tw+=bxWords(el.textContent);
+        el.style.borderColor=b.c.unit?look(b.c.unit.tr).col:oWin(b.c.raw).col;return {id:b.c.id,dx:bb.R[0]-b.at[0],dy:bb.R[1]-b.at[1],w:bb.R[2]-bb.R[0],h:bb.R[3]-bb.R[1]}});
+      if(oRev&&oRev.kind!=='flags'&&oRev.kind!=='calm'){var ex=Math.max(BXR.floor,tw/BXR.wps)-oRev.H;if(ex>0){oRev.H+=ex;holdUntil=Math.max(holdUntil,oRev.at+((oRev.kind==='year'?O_SC.grow+O_SC.shrink:0)+2*O_SC.fade+oRev.H)*1000)}}}
+    else oBubs=bubs.map(function(b,i){var el=$('obb'+i),w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18;
       [1,1.7,2.6,3.8,5.2].forEach(function(k){[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]].forEach(function(d){
         var gap=b.r+12*k+(k>1?30*(k-1):0),x=b.at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=b.at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
         var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2;if(b.c.unit)sc+=land(R)*3000;   // a force's box: out to sea where it can be
@@ -799,13 +806,31 @@ var stateAt0=byDay?stateDailyS:stateClock,stateAt=function(tr,tt,key){var s=stat
    clock passes it while playing, shows a box beside its symbol for boxes.<kind>.seconds (fading in and out), and holds the clock if
    boxes.<kind>.hold; a force that leaves fades out with its box. Passed over without playing (a jump, a link), the box is not shown and a force
    that leaves is simply gone. */
-var LC_BF=0.4,LC_BO=0.5,LC_MOM=[],lcKey='',lcPl={},LC_EXIT={destroyed:'leave',leaves:'leave',merges:'merge',broken:'broken'};
+var LC_ACT=[],LC_A=[],LC_BF=0.4,LC_BO=0.5,LC_MOM=[],lcKey='',lcPl={},LC_EXIT={destroyed:'leave',leaves:'leave',merges:'merge',broken:'broken'};
 function bxSec(k,d){return BXS[k]&&BXS[k].seconds!=null?+BXS[k].seconds:d}
 function lcEnd(tr){return (tr.end&&tr.end.state)||'stays'}
 function lcExits(tr){var s=lcEnd(tr);return !!LC_EXIT[s]||(s==='retreats'&&!!(tr.end&&tr.end.edge))}
 function lcDur(m){return LC_BF+m.sec+LC_BO}
-function lcOp(m){if(!m.on)return 0;var e=(Date.now()-m.on)/1000;return e<LC_BF?e/LC_BF:e<LC_BF+m.sec?1:e<lcDur(m)?1-(e-LC_BF-m.sec)/LC_BO:0}
+function lcOp(m){if(!m.on)return 0;var now=Date.now(),e=(now-m.on)/1000;
+  if(BXR&&m.kind!=='mark'){var fi=e<LC_BF?e/LC_BF:1;if(!m.off)return fi;var f=(now-m.off)/1000;return f<LC_BO?fi*(1-f/LC_BO):0}   // N-2: up until what it tells is over and it has been read
+  return e<LC_BF?e/LC_BF:e<LC_BF+m.sec?1:e<lcDur(m)?1-(e-LC_BF-m.sec)/LC_BO:0}
+/* N-2 (SR-66): a box's reading time (words at boxes.read.words_second, never under floor_seconds), whether it has had it, and the cap it puts
+   on the clock: while a box is up and not yet read, the clock runs no faster than lets what it tells end as the reader finishes (Morgan:
+   "Slow the clock"); a moment with no span (a clash on an orientation, an arrival, a merge, an exit) holds the clock until it is read; a
+   box waiting for room holds the clock at its own start ("queue if no room"), so no box comes up after its event has begun. */
+function bxWords(h){return String(h||'').replace(/<[^>]+>/g,' ').trim().split(/\s+/).filter(Boolean).length}
+function bxNeed(m){if(m.need==null){var el=null;for(var i=0;i<LC_ACT.length;i++)if(LC_ACT[i]===m)el=$('lcb'+i);m.need=Math.max(BXR.floor,bxWords(el?el.textContent:lcText(m,mv.size().w<560))/BXR.wps)}return m.need}
+function bxRead(m){return !!m.on&&(Date.now()-m.on)/1000-LC_BF>=bxNeed(m)}
+function bxCap(v){if(!BXR||landing||!LC_MOM.length)return Infinity;var c=Infinity,now=Date.now();
+  LC_MOM.forEach(function(m){if(!m.due||m.off||m.kind==='mark')return;if(!m.on){c=0;return}var rem=bxNeed(m)-((now-m.on)/1000-LC_BF);if(rem<=0)return;
+    var left=m.b-v;c=Math.min(c,left>1e-9?left/rem:0)});return c}
+function bxTick(){if(!BXR)return;var now=Date.now(),wait=LC_MOM.some(function(m){return m.due&&!m.on&&!m.off&&now-m.due>1200});   // a box fading out frees its room first
+  LC_MOM.forEach(function(m){if(m.kind==='mark'||!m.due||m.off)return;
+    if(!m.on){if((now-m.due)/1000>BXR.wait){m.on=now;m.forced=true}return}   // never wait for ever: after wait_seconds it comes up where it can
+    if(!bxRead(m))return;if(t>=m.b-1e-6||(wait&&!m.forced))m.off=now})}   // what it tells is over (or another box waits for its room), and it has been read
 function lcMom(kind,t,o){var m={kind:kind,t:Math.max(T0,Math.min(T1,t)),sec:bxSec(kind,kind==='engagement'?4:3),hold:!!(BXS[kind]&&BXS[kind].hold),on:null,id:kind+LC_MOM.length};for(var k in o)m[k]=o[k];LC_MOM.push(m);return m}
+function bxLong(tr,i){var a=tr.k[i-1],b=tr.k[i],ga=geo(a,'g'),gb=geo(b,'g');if(!ga||!gb)return false;var V=b.via,ca=cen(ga),cb=cen(gb),d=(V&&V.length>1)?vlen(V):Math.hypot(ca[0]-cb[0],ca[1]-cb[1]);   // N-2: a long move (Morgan: "Over 1 phase or 100 km")
+  if(d<1)return false;if(ORI)return d>=BXL.km*1000;var ph=(raw.time.phases||[]),pl=Infinity;ph.forEach(function(p){pl=Math.min(pl,B.time(p.to)-B.time(p.from))});return b.t0-a.t1>BXL.ph*pl+1e-6}
 if(LC){
   if(ORI)OC.forEach(function(c){if(!c.raw.ahead)lcMom('engagement',c.t,{clash:c})});
   else if(BXS.engagement)B.events.forEach(function(e){if(e.steps&&e.steps.length)lcMom('engagement',e.t,{ev:e})});   // a battle on the phase clock: a box for each event that names its rows
@@ -816,6 +841,9 @@ if(LC){
      the arrival boxes to those forces; every other callout shows at its leg's end as before. Without it, every force's callout shows. */
   var BCT=BXS.callout&&BXS.callout.tracks;
   if(ORI&&LEGS.length&&BXS.callout)B.tracks.forEach(function(tr){if(BCT&&BCT.indexOf(tr.id)<0)return;tr.k.forEach(function(k){if(k.co&&k.t0>T0+1e-6)lcMom('callout',k.t0,{tr:tr,k:k})})});
+  /* N-2 (SR-66; Morgan: "Any long movement, in distance or in time, gets a box"): a move over boxes.long.km on the ground (an orientation) or
+     longer than boxes.long.phases phases (a battle) shows its own words (its callout, else its row's activity) from setting out to arriving */
+  if(BXL)B.tracks.forEach(function(tr){tr.k.forEach(function(k,i){if(!i||k.ret||!bxLong(tr,i)||!(k.co||(!ORI&&k.act)))return;if(LC_MOM.some(function(m){return m.k===k&&m.kind==='callout'}))return;lcMom('callout',k.t0,{tr:tr,k:k,long:true})})});
   /* R-11 (5 Dec 2026, Morgan on the Aegates: "show a dagger for 3 seconds" where the ships reach the find ground; the Punic Wars, a page that sets
      playback.marks): a small dagger (†) with a short name at a place, on for `seconds` (3) of play when the clock passes `at`, fading in and out
      like a box. No box, no ring, and it never holds the clock; what it stands for is explained in the pane. */
@@ -825,6 +853,7 @@ if(LC){
     for(var i=1;i<n;i++)if(ks[i].ret){var V=ks[i].via;lcMom('retreat',(ORI&&V&&V.length>1)?legStart(ks[i-1],ks[i],V):ks[i-1].t1,{tr:tr,k:ks[i],last:i===n-1})}
     var hand=og&&og.kind==='continues'&&og.track&&(function(){var T=B.track(og.track);return T&&T.end&&T.end.state==='merges'&&T.end.into===tr.id})();   // C-4 (6 Dec 2026): a command handed over (the force before merges into this one, and this one continues from it) gets one box, the merge's
     if(og&&og.kind&&og.kind!=='start'&&ks[0].t0>T0+1e-6&&!hand)tr._om=lcMom('origin',ks[0].t0,{tr:tr})});
+  if(BXR)LC_MOM.forEach(function(m){var sp=bxSpan(m);m.a=sp[0];m.b=sp[1];if(m.kind!=='mark')m.t=Math.max(T0,Math.min(T1,m.a))});   // a box comes up when what it tells begins
   LC_MOM.sort(function(a,b){return a.t-b.t})}
 /* the clock passed from a to b: moments in between come on (only while playing); going back clears them.
    C-9 (6 Dec 2026, Cannae's camp guard, "Captured"): the clock stops itself (playing false) in the same frame that takes it to the end, so a
@@ -832,15 +861,16 @@ if(LC){
    (it starts where the last playing frame stopped and reaches T1) counts as playing; a jump or a drag to the end still does not. */
 var LC_PLAYED=null;
 function lcCross(a,b){var pl=clk&&clk.playing,ended=!pl&&LC_PLAYED!=null&&Math.abs(a-LC_PLAYED)<1e-9&&b>=T1-1e-9;LC_PLAYED=pl?b:null;if(!LC_MOM.length)return;var now=Date.now();pl=pl||ended;
-  LC_MOM.forEach(function(m){if(m.t>b+1e-6){m.on=null;return}   // not reached (or gone back before it): it can come on again
-    if(!pl||b<a-1e-9||m.on||m.t<a-1e-9)return;   // only while playing forward, once, and only if the clock passed it now
+  LC_MOM.forEach(function(m){if(m.t>b+1e-6){m.on=null;m.due=null;m.off=null;m.forced=false;delete lcPl[m.id];if(m.k)m.k._bxShown=false;return}   // not reached (or gone back before it): it can come on again
+    if(!pl||b<a-1e-9||m.on||m.due||m.t<a-1e-9)return;   // only while playing forward, once, and only if the clock passed it now
+    if(BXR&&m.kind!=='mark'){m.due=now;return}   // N-2: due; it comes up once it has room (lcSvg)
     m.on=now;if(m.hold)holdUntil=Math.max(holdUntil,now+lcDur(m)*1000)})}
 /* a force that leaves fades with its box; one that merges slides into the other force first; one that comes out of another, or in from the
    edge, slides from there to its first place while its box shows */
 function lcAdjust(tr,tt,key,s){if(!s||!s.g)return s;var ks=tr.k,last=ks[ks.length-1],m=tr._xm;
-  if(m&&tt>last.t1+1e-6){if(!m.on)return tt<=m.t+1e-6?s:null;var e=(Date.now()-m.on)/1000;if(e>=lcDur(m))return null;
-    var op=e<LC_BF+m.sec?1:1-(e-LC_BF-m.sec)/LC_BO,g=s.g;
-    if(key==='g'&&lcEnd(tr)==='merges'&&tr.end.into){var T=B.track(tr.end.into),st=T&&stateAt0(T,tt,key);if(st&&st.g)g=lerpG(g,[cen(st.g)],ease(Math.min(1,e/Math.min(2.5,LC_BF+m.sec))))}
+  if(m&&tt>last.t1+1e-6){if(!m.on)return (tt<=m.t+1e-6||(BXR&&m.due&&!m.off))?s:null;var e=(Date.now()-m.on)/1000,op,g=s.g;
+    if(BXR){op=m.off?lcOp(m):1;if(m.off&&op<=0)return null}else{if(e>=lcDur(m))return null;op=e<LC_BF+m.sec?1:1-(e-LC_BF-m.sec)/LC_BO}
+    if(key==='g'&&lcEnd(tr)==='merges'&&tr.end.into){var T=B.track(tr.end.into),st=T&&stateAt0(T,tt,key);if(st&&st.g)g=lerpG(g,[cen(st.g)],ease(Math.min(1,e/Math.min(2.5,LC_BF+(BXR?bxNeed(m):m.sec)))))}
     return {k:s.k,from:s.from,g:g,kind:s.kind,fade:(s.fade==null?1:s.fade)*op}}
   m=tr._om;if(key==='g'&&m&&m.on&&tr.origin&&(tr.origin.kind==='continues'||tr.origin.kind==='edge')&&tt<=ks[0].t1+1e-6){var e2=(Date.now()-m.on)/1000,f=Math.min(1,e2/2.5);
     if(f<1){var src=null;if(tr.origin.kind==='edge'&&tr.origin.at)src=B.fromLL(tr.origin.at);else{var T2=B.track(tr.origin.track),s2=T2&&stateAt0(T2,tt,key);if(s2&&s2.g)src=cen(s2.g)}
@@ -852,6 +882,8 @@ function lcText(m,short){var tr=m.tr,en=(tr&&tr.end)||{},og=(tr&&tr.origin)||{},
   if(m.kind==='engagement'){if(m.clash)return oBubText(m.clash,short);var e=m.ev,ph=(raw.time.phases||[]),pi=0;ph.forEach(function(p,i){if(B.time(p.from)<=e.t+1e-6)pi=i});
     var who=lcWho(m).map(function(x){return x.name});
     return '<div class="obd">'+(ph.length?'Phase '+(ph[pi].n||pi+1):'')+'</div><div class="obn"><b>'+esc(e.full||e.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(e.text||who.join(', '))+'</div>')}
+  if(m.kind==='callout'&&!ORI){var ph2=(raw.time.phases||[]),pj=0;ph2.forEach(function(p,i){if(B.time(p.from)<=m.a+1e-6)pj=i});   // N-2: a long move in a battle, in its row's own words
+    return '<div class="obd">'+(ph2.length?'Phase '+(ph2[pj].n||pj+1):'')+'</div><div class="obn"><b style="color:'+look(m.tr).ui+'">'+esc(m.tr.name)+'</b></div>'+(short?'':'<div class="obr">'+esc(m.k.co||m.k.act)+'</div>')}
   if(m.kind==='callout')return oBubText({unit:{tr:m.tr,k:m.k}},short);   // R-10: a move's own sentence, as at a leg's end
   if(m.kind==='retreat'){head='Retreats';line=(m.last&&en.text)||m.k.co||'Falls back.'}
   else if(m.kind==='origin'){head=og.kind==='continues'?'Sent off':og.kind==='edge'?'Comes in':og.kind==='raised'?'Raised':'Arrives';line=og.text||'Where this force came from is not recorded.'}
@@ -875,16 +907,80 @@ function bxHalf(m,at,L){var sd=bxSideOf(m);if(!sd||!at)return null;var z=mv.size
     var q=u.o.tr.side===sd?A:F;q[0]+=u.x;q[1]+=u.y;q[2]++});
   if(!A[2]||!F[2])return null;var a=[A[0]/A[2],A[1]/A[2]],f=[F[0]/F[2],F[1]/F[2]],v=[a[0]-f[0],a[1]-f[1]],mid=[(a[0]+f[0])/2,(a[1]+f[1])/2],n=Math.hypot(v[0],v[1])||1;
   return function(R){var c=[(R[0]+R[2])/2,(R[1]+R[3])/2],d=((c[0]-mid[0])*v[0]+(c[1]-mid[1])*v[1])/n;return d<0?4e6+(-d)*2000:0}}   // on the wrong side: dearer the further over
+/* N-2 (9 Dec 2026): the clock span of what a box tells. A phase's event in a battle: from its moment to the next event's moment in the same
+   phase, else the phase's end. A clash on an orientation: from its moment to the end of its event's last day. A move's callout: from the
+   moment its force sets out on the leg to that waypoint until it arrives. A retreat: from setting out until the force arrives. Anything else
+   (an arrival, a merge, an exit) happens at one moment. */
+function bxSpan(m){var a=m.t,b=m.t,i,ph=(raw.time&&raw.time.phases)||[];
+  if(m.ev&&!ORI){b=T1;ph.forEach(function(p){var p0=B.time(p.from),p1=B.time(p.to);if(a>=p0-1e-6&&a<p1-1e-6)b=p1});
+    B.events.forEach(function(x){if(x!==m.ev&&x.steps&&x.steps.length&&x.t>a+1e-6&&x.t<b)b=x.t});return [a,b]}
+  if(m.clash)return [a,a];   // an orientation's clash: its event's dates give the sources' precision (often the whole year), not how long it lasted
+  if((m.kind==='callout'||m.kind==='retreat')&&m.tr&&m.k){var ks=m.tr.k;i=ks.indexOf(m.k);if(i>0){var V=m.k.via,pv=ks[i-1];
+      a=(ORI&&V&&V.length>1)?legStart(pv,m.k,V):pv.t1;b=m.k.t0}return [Math.min(a,m.t),Math.max(b,m.t)]}
+  return [a,b]}
+/* N-2 (9 Dec 2026, SR-66): where a box may go. It keeps clear, most of all, of the other boxes (a stop's bubbles and the boxes that explain), then
+   of the map's own buttons and panels, the units' symbols, the objectives (a clash's mark; a camp or field by name), the side it is not
+   about (SR-59), and the movement lines (routes taken, arrows ahead, a battle's formation lines); then of names and towns; then, where no
+   fleet is fighting, it goes over water (Morgan: "over water where nothing is happening on that water"); then as near its subject as it can. */
+function bxOv(a,c){return Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Math.max(0,Math.min(a[3],c[3])-Math.max(a[1],c[1]))}
+function bxFrac(a,c){var o=bxOv(a,c);if(!o)return 0;return o/Math.max(1,Math.min((a[2]-a[0])*(a[3]-a[1]),(c[2]-c[0])*(c[3]-c[1])))}
+function bxEnv(L,z,me){var wr=wrap.getBoundingClientRect(),E={ui:[],box:[],sym:[],soft:[],pts:[],obj:[],name:[]},rc=function(el,m){var r=el.getBoundingClientRect();return [r.left-wr.left-m,r.top-wr.top-m,r.right-wr.left+m,r.bottom-wr.top+m]};
+  ['ctl','orkey','when','scale','hint','offnote','cont','narr'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width&&r.height)E.ui.push(rc(el,6))});
+  Array.prototype.forEach.call(wrap.querySelectorAll('.c-r,.bl'),function(el){var r=el.getBoundingClientRect();if(r.width&&r.height)E.ui.push(rc(el,6))});
+  [['obub','ob'],['lcbox','lc']].forEach(function(x){var el=$(x[0]);if(!el||x[1]===me)return;Array.prototype.forEach.call(el.children,function(c){if(+c.style.opacity>0.02)E.box.push(rc(c,4))})});
+  (L||[]).forEach(function(u){if(u.noSym)return;E.sym.push([u.x-15,u.y-12,u.x+15,u.y+12]);if(u.lab)E.soft.push([u.lab[0]-2,u.lab[1]-2,u.lab[0]+u.w+2,u.lab[1]+18]);
+    if(u.line&&u.pts&&(u.op==null||u.op>0.3))for(var i=1;i<u.pts.length;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);for(var q=0;q<=d;q+=8){var f=d?q/d:0;E.pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}}});
+  var town=function(q,name){if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40){E.obj.push([q[0],q[1],5]);var tw=String(name).length*6.4+10;E.name.push([q[0]-tw,q[1]-16,q[0]+tw,q[1]+12])}};   // a town's mark is an objective (where a force is bound); its name a lesser cost
+  B.labels.forEach(function(l){var q=S(l.p);if(l.k==='town')town(q,l.t);else if(l.k==='place'&&q[0]>0&&q[1]>0&&q[0]<z.w&&q[1]<z.h)E.obj.push([q[0],q[1],8])});
+  if(ORI&&octlOn)OPL.forEach(function(p){town(S(p.p),p.raw.name)});
+  if(ORI&&ocOn&&!landing)OC.forEach(function(c){if(t<c.t-1e-6)return;var q=S(c.p);if(q[0]>-20&&q[1]>-20&&q[0]<z.w+20&&q[1]<z.h+20)E.obj.push([q[0],q[1],12])});
+  var orr=ov.getBoundingClientRect(),dx=orr.left-wr.left,dy=orr.top-wr.top;
+  Array.prototype.forEach.call(ov.querySelectorAll('g.trail path, g.ahead path'),function(pa){var st=(pa.getAttribute('style')||'')+(pa.getAttribute('stroke')||'');if(/halo/.test(st))return;
+    var g=pa.parentNode,op=+((g&&g.getAttribute&&g.getAttribute('opacity'))||1)*+(pa.getAttribute('opacity')||1);if(op<0.15)return;var n=0;try{n=pa.getTotalLength()}catch(e){return}
+    for(var q=0;q<=n;q+=8){var pt=pa.getPointAtLength(q);E.pts.push([pt.x+dx,pt.y+dy])}});
+  return E}
+function bxScore(R,E,z){var s=0;if(R[0]<4||R[1]<4||R[2]>z.w-4||R[3]>z.h-4)s+=1e10;
+  E.box.forEach(function(a){var o=bxOv(R,a);if(o>0)s+=1e8+o*1e3});
+  E.ui.forEach(function(a){var o=bxOv(R,a);if(o>0)s+=5e7+o*1e3});
+  E.sym.forEach(function(a){var o=bxOv(R,a);if(o>0)s+=2e7+o*2e3});
+  E.obj.forEach(function(o){if(o[0]>R[0]-o[2]&&o[0]<R[2]+o[2]&&o[1]>R[1]-o[2]&&o[1]<R[3]+o[2])s+=5e6});
+  var n=0;E.pts.forEach(function(p){if(p[0]>R[0]&&p[0]<R[2]&&p[1]>R[1]&&p[1]<R[3])n++});s+=n*1.5e5;
+  E.soft.forEach(function(a){s+=bxOv(R,a)*4});(E.name||[]).forEach(function(a){s+=bxOv(R,a)*40});return s}
+function bxSeaL(){return (mv.map.getStyle().layers||[]).filter(function(x){return /-sea$/.test(x.id)&&mv.map.getLayoutProperty(x.id,'visibility')!=='none'}).map(function(x){return x.id})}
+function bxLand(R,seaL){if(!seaL.length)return 0;var n=0;[0.08,0.5,0.92].forEach(function(fx){[0.1,0.5,0.9].forEach(function(fy){var p=[R[0]+(R[2]-R[0])*fx,R[1]+(R[3]-R[1])*fy];if(!mv.map.queryRenderedFeatures(p,{layers:seaL}).length)n++})});return n}
+function bxWet(m){return lcWho(m).some(function(tr){return tr.branch==='nav'})&&(m.kind==='engagement')?0:1}   // a fight at sea: the water is busy, so no pull to it
+var BX_DIRS=[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]];
+function bxPlace(w,hh,at,r,E,z,hs,wet,seaL){var C=[];
+  [1,1.7,2.6,3.8,5.2,7,9].forEach(function(k){BX_DIRS.forEach(function(d){var gap=r+12*k+(k>1?30*(k-1):0),x=at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2);C.push([x,y,x+w,y+hh])})});
+  for(var y=10;y+hh<z.h-8;y+=48)for(var x=10;x+w<z.w-8;x+=56)C.push([x,y,x+w,y+hh]);
+  var own=[at[0]-r-2,at[1]-r-2,at[0]+r+2,at[1]+r+2];
+  var sc=C.map(function(R){var gx=Math.max(R[0]-at[0],0,at[0]-R[2]),gy=Math.max(R[1]-at[1],0,at[1]-R[3]),g=Math.hypot(gx,gy);
+    return {R:R,s:bxScore(R,E,z)+(bxOv(R,own)>0?2e7:0)+g*2+Math.max(0,g-220)*25+(hs?hs(R):0)}});
+  sc.sort(function(a,b){return a.s-b.s});
+  if(wet&&seaL.length){sc.slice(0,30).forEach(function(c){c.s+=bxLand(c.R,seaL)*900});sc.sort(function(a,b){return a.s-b.s})}
+  var best=sc[0];best.hit=E.box.some(function(a){return bxFrac(best.R,a)>0.05});return best}
 function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
   if(!box){box=document.createElement('div');box.id='lcbox';box.className='obub';box.setAttribute('aria-hidden','true');wrap.insertBefore(box,$('ov').nextSibling)}
-  var act=landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}),z=mv.size(),narrow=z.w<560,h='',
+  bxTick();
+  var act=landing?[]:LC_MOM.filter(function(m){return m.kind!=='mark'&&(BXR?(m.due&&(!m.off||lcOp(m)>0)):(m.on&&lcOp(m)>0))}),z=mv.size(),narrow=z.w<560,h='',
       dg=(landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind==='mark'})).map(function(m){var q=S(B.fromLL(m.mk.center)),op=lcOp(m).toFixed(2);   // R-11: the daggers on now
         return '<text class="altx" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+5)+'" opacity="'+op+'" style="font:700 15px Georgia,serif;fill:var(--u-ink);paint-order:stroke;stroke:var(--u-halo);stroke-width:3px">†</text>'+
           (m.mk.label?'<text class="lm" x="'+f1(q[0]+9)+'" y="'+f1(q[1]-14)+'" opacity="'+op+'">'+esc(m.mk.label)+'</text>':'')}).join('');
   if(dg)mv.kick();
-  if(!act.length){if(box.innerHTML){box.innerHTML='';lcKey=''}return dg?'<g class="lcb" style="pointer-events:none">'+dg+'</g>':''}
-  var A=act.map(function(m){return lcAnchor(m,L)}),key=act.map(function(m){return m.id}).join(';')+'|'+z.w+'x'+z.h;
-  if(key!==lcKey){lcKey=key;var W=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+lcText(m,narrow)+'</div>'}).join('');
+  if(!act.length){LC_ACT=[];LC_A=[];if(box.innerHTML){box.innerHTML='';lcKey=''}return dg?'<g class="lcb" style="pointer-events:none">'+dg+'</g>':''}
+  var A=act.map(function(m){return lcAnchor(m,L)});LC_ACT=act;LC_A=A;var key=act.map(function(m){return m.id+(m.on?'+':'-')}).join(';')+'|'+z.w+'x'+z.h+(BXR&&act.some(function(m){return !m.on})?'|'+Math.floor(Date.now()/500):'');   // N-2: one waiting looks again for room twice a second
+  if(key!==lcKey&&BXR){lcKey=key;var W2=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W2+'px;left:-9999px;top:0;opacity:0">'+lcText(m,narrow)+'</div>'}).join('');
+    /* N-2 (SR-66): a box already up keeps its place beside its subject; a new one takes the best place left; one that would overlap a box
+       already up waits (the clock holds at its start) until that box has been read and goes (Morgan: "Side by side; queue if no room") */
+    var E=bxEnv(L,z,'lc'),seaL=bxSeaL(),now=Date.now();act.forEach(function(m,i){var o=lcPl[m.id],at=A[i];if(o&&at&&m.on)E.box.push([at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]])});
+    act.forEach(function(m,i){if(lcPl[m.id]&&m.on)return;var el=$('lcb'+i),at=A[i];if(!el)return;
+      if(!at){if(!m.on){m.on=now;m.need=0}return}   // nothing on the screen to point at: not shown, and it holds nothing
+      var best=bxPlace(el.offsetWidth,el.offsetHeight,at,18,E,z,bxHalf(m,at,L),bxWet(m),seaL);
+      if(best.hit&&!m.on&&(now-m.due)/1000<BXR.wait)return;   // no room yet: it waits
+      E.box.push(best.R);el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best.R[0]-at[0],best.R[1]-at[1],best.R[2]-best.R[0],best.R[3]-best.R[1]];
+      if(!m.on)m.on=now;m.need=Math.max(BXR.floor,bxWords(el.textContent)/BXR.wps);if(m.kind==='callout'&&m.k)m.k._bxShown=true});
+    act.forEach(function(m,i){var el=$('lcb'+i);if(el&&lcPl[m.id])el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)'})}
+  else if(key!==lcKey){lcKey=key;var W=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+lcText(m,narrow)+'</div>'}).join('');
     /* placed as the orientation's bubbles are: off the units and their names, off the towns, off the map's own buttons, out to sea where it can be */
     var wr=wrap.getBoundingClientRect(),avoid=[];
     ['ctl','orkey','when','scale','hint','offnote','cont','narr','obub'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent||id==='obub')return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
@@ -901,7 +997,15 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
         var gap=r+12*k+(k>1?30*(k-1):0),x=at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
         var sc=0;avoid.forEach(function(a){sc+=ov(R,a)*4});if(x<4||y<4||x+w>z.w-4||y+hh>z.h-4)sc+=1e7;sc+=gap*2+land(R)*3000;if(hs)sc+=hs(R);if(sc<bs){bs=sc;best=R}})});
       avoid.push(best);el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best[0]-at[0],best[1]-at[1],best[2]-best[0],best[3]-best[1]]})}
-  act.forEach(function(m,i){var el=$('lcb'+i),at=A[i],o=lcPl[m.id],op=lcOp(m);if(!el)return;if(!at||!o){el.style.opacity=0;return}
+  /* N-2 (SR-66): a box keeps its place beside its subject as the subject moves; every 0.35 s each box up is looked at again, and one that has
+     come to lie over a unit, an objective, a button or another box glides (0.5 s) to a better place beside it */
+  if(BXR&&Date.now()-(lcSvg._chk||0)>350){lcSvg._chk=Date.now();var up=act.filter(function(m,i){return m.on&&!m.off&&A[i]&&lcPl[m.id]&&!lcPl[m.id].glide&&Date.now()-(m.moved||m.on)>900});
+    if(up.length){var E2=bxEnv(L,z,'lc'),sl2=bxSeaL(),rr={};act.forEach(function(m,i){var o=lcPl[m.id],at=A[i];if(o&&at&&m.on)rr[m.id]=[at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]]});
+      up.forEach(function(m){var i=act.indexOf(m),at=A[i],o=lcPl[m.id],mine=rr[m.id],E3={ui:E2.ui,sym:E2.sym,soft:E2.soft,name:E2.name,pts:E2.pts,obj:E2.obj,box:E2.box.concat(Object.keys(rr).filter(function(k){return k!==m.id}).map(function(k){return rr[k]}))};
+        var cur=bxScore(mine,E3,z);if(cur<6e5)return;var best=bxPlace(o[2],o[3],at,18,E3,z,bxHalf(m,at,L),bxWet(m),sl2);if(best.s*4>cur)return;
+        lcPl[m.id]=[best.R[0]-at[0],best.R[1]-at[1],o[2],o[3]];lcPl[m.id].glide={from:[o[0],o[1]],t0:Date.now()};m.moved=Date.now();rr[m.id]=best.R})}}
+  act.forEach(function(m,i){var el=$('lcb'+i),at=A[i],o=lcPl[m.id],op=lcOp(m);if(!el)return;if(!at||!o||!m.on){el.style.opacity=0;return}
+    if(o.glide){var gf=(Date.now()-o.glide.t0)/500;if(gf>=1)delete o.glide;else{var ge=ease(gf);o=[o.glide.from[0]+(o[0]-o.glide.from[0])*ge,o.glide.from[1]+(o[1]-o.glide.from[1])*ge,o[2],o[3]];mv.kick()}}
     var R=[at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]];el.style.left=f1(R[0])+'px';el.style.top=f1(R[1])+'px';el.style.opacity=op.toFixed(2);
     var x=Math.max(R[0],Math.min(R[2],at[0])),y=Math.max(R[1],Math.min(R[3],at[1])),dx=x-at[0],dy=y-at[1],d=Math.hypot(dx,dy)||1;
     h+='<line x1="'+f1(at[0]+dx/d*18)+'" y1="'+f1(at[1]+dy/d*18)+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1.3" opacity="'+(0.75*op).toFixed(2)+'"/>';
@@ -1439,6 +1543,7 @@ function arrowsSvg(sc){ if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) re
       +'<path d="'+d+'" style="stroke:'+col+'" stroke-width="'+w+'" stroke-dasharray="'+(moving?'':'7 6')+'"/><path d="'+hd+'" style="fill:'+col+';stroke:'+col+'" stroke-width="1"/></g>'});
   return h}
 var TRL_SEEN=[];
+var TRL_AW={};
 function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=base.own?base.map:'g',by={};
   /* fade_after (time units): once a unit has stopped this long, the roads it took to get there fade out over fade_over */
   var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55,AFS=ORI&&key==='g'?+(TRL.arrive_fade_seconds||0):0,RH=[];TRL_SEEN=[];
@@ -1450,7 +1555,8 @@ function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=bas
       var arrT=function(j){return ks[j]._la!=null?ks[j]._la:ks[j].t0},dep=function(j){for(var q=j+1;q<ks.length;q++){var Vq=ks[q].via;if(Vq&&Vq.length>1)return legStart(ks[q-1],ks[q],Vq)}return Infinity};
       var jj=i;while(jj<ks.length-1&&dep(jj)-arrT(jj)<(FA||0))jj++;var a0=arrT(jj);
       if(tr.keep&&TRL.keep_allowed&&ks[i-1].t0>=tr.keep[0]-1e-6&&ks[i-1].t0<tr.keep[1]&&a0<tr.keep[1]){a0=tr.keep[1];kept=t<a0}   // SR-61 (C-2; Morgan, HM5): a line kept from..until stands at full strength to `until`, then fades as usual
-      if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if(op<=0)continue}}
+      if(BXR){var ak=tr.id+'|'+i;if(t>a0){if(!TRL_AW[ak]&&clk&&clk.playing)TRL_AW[ak]=Date.now()}else delete TRL_AW[ak]}   // N-2 (SR-66): while a box holds or slows the clock, a line still fades on the wall clock
+      if(t>a0){op=1-(t-a0)/(AFS*Math.max(1e-4,oRate(a0+1e-3)));if(BXR&&TRL_AW[tr.id+'|'+i])op=Math.min(op,1-(Date.now()-TRL_AW[tr.id+'|'+i])/1000/AFS);if(op<=0)continue}}
     else if(FA!=null){ // when does the unit next stand still for FA or more after this leg?
       var stand=function(j){var nb=ks[j+1],Vn=nb&&(key==='g'?nb.via:(nb.vo&&nb.vo[key]));return (nb&&Vn&&Vn.length>1&&byDay&&key==='g'?legStart(ks[j],nb,Vn):ks[j].t1)-ks[j].t0};   // a wait before the next march counts as standing still
       var j=i;while(j<ks.length-1&&stand(j)<FA)j++;var gone=ks[j].t0+phaseIn(ks,j)+FA;   // R-6: a move made at a phase's start arrives Mi minutes into it
@@ -1730,7 +1836,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0}})});   // for tests: what was just drawn
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}})});   // for tests: what was just drawn
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
@@ -2474,7 +2580,7 @@ add(T1-r(T1)*1.5,T1);
   QS=out}
 function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.now()<holdUntil)return 'hold';if(sumAt!=null)return 'summary';if(hoPhase())return 'hand-off';
   if(ORI&&(oHalt!=null||oRev))return 'stop';if(ORI&&(oPhase(v)||(O_RV&&v<O_RV.t1)))return 'own pace';
-  return LC_MOM.some(function(x){return x.on&&lcOp(x)>0})?'box':''}   // a box on the map: read at the clock's own pace
+  return LC_MOM.some(function(x){return (x.on&&lcOp(x)>0)||(BXR&&x.due&&!x.on)})?'box':''}   // a box on the map: read at the clock's own pace
 function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt;
   if(PM){var gap=qAt?now-qAt:1e9;if(gap>=1000)qMul=1;dt=gap<1000?Math.min(0.1,gap/1000):0}   // N-3 (pace.move): the map steps the clock more than once in a frame, and a second call in the same millisecond read as a fresh start and dropped the speed-up to 1 (1a's quiet year reached 1.2 times, not 4); now only a pause of a second starts it again, and a slow frame (a phone) no longer does
   else{dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1}qAt=now;
@@ -2529,7 +2635,7 @@ function stepBy(dir,v){var n=STEPS[stepI][0];
 var rng=$('time'); rng.min=0; rng.max=RNG; rng.step=1; rng.value=0; rng.setAttribute('aria-label',byDay?'Day of the battle':'Time of day');
 clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)},
   beforePlay:function(){if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
-  rate:function(v){var r=quietBase(v);return r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1)},onTime:paintTime,   // the clock's pace, faster through a quiet stretch (pace.quiet)
+  rate:function(v){var r=quietBase(v);return Math.min(r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1),bxCap(v))},onTime:paintTime,   // N-2 (SR-66): never faster than a box up can be read   // the clock's pace, faster through a quiet stretch (pace.quiet)
   snap:byDay?function(v){return Math.round(v)}:null,   // the sources give one position a day, so time settles on nightfall
   arrow:stepBy,
   wheel:function(dd,v){if(stepI===0&&!ORI)return u2t(Math.max(0,Math.min(1,t2u(v)+dd*0.0002)));   // at the finest step scrolling is smooth; at a coarser one each notch is one step
@@ -2712,6 +2818,18 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
+api.boxInfo=function(){var wr=wrap.getBoundingClientRect(),out=[];   // N-2 (9 Dec 2026), for tests: every box on the map now, with its place, words and the span of what it tells
+  var rc=function(el){var r=el.getBoundingClientRect();return [r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]},words=function(el){return (el.textContent||'').trim().split(/\s+/).filter(Boolean).length};
+  LC_ACT.forEach(function(m,i){var el=$('lcb'+i);if(!el)return;var op=+el.style.opacity||0;if(op<=0.05)return;var sp=bxSpan(m);
+    out.push({id:m.id,kind:m.kind,sys:'lc',who:lcWho(m).map(function(x){return x.id}),r:rc(el),op:op,words:words(el),at:LC_A[i]||null,span:sp,t:m.t,track:m.tr?m.tr.id:null,clash:m.clash?m.clash.id:null,ev:m.ev?m.ev.id:null,side:bxSideOf(m),text:(el.textContent||'').slice(0,90)})});
+  var ob=$('obub');if(ob)Array.prototype.forEach.call(ob.children,function(el){var op=+el.style.opacity||0;if(op<=0.05)return;var bi=+String(el.id).replace(/\D/g,''),bb=(typeof oBubs!=='undefined'&&oBubs&&oBubs[bi])||{};out.push({id:'stop:'+(bb.id||el.id)+':'+(el.textContent||'').slice(0,40),track:/^U:/.test(bb.id||'')?bb.id.slice(2):null,clash:/^U:/.test(bb.id||'')?null:(bb.id||null),kind:'stop',sys:'ob',r:rc(el),op:op,words:words(el),at:null,span:null,t:t,text:(el.textContent||'').slice(0,90)})});
+  return out};
+api.boxMoments=function(){var now=Date.now();return LC_MOM.map(function(m){return {id:m.id,kind:m.kind,t:m.t,a:m.a,b:m.b,due:m.due?(now-m.due)/1000:null,on:m.on?(now-m.on)/1000:null,off:m.off?(now-m.off)/1000:null,need:m.need,forced:!!m.forced,placed:!!lcPl[m.id],track:m.tr?m.tr.id:null}})};   // N-2, for tests
+api.moves=function(){var o=[];B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],ga=geo(a,'g'),gb=geo(b,'g');if(!ga||!gb)continue;   // N-2, for tests: every move, its clock span and its length on the ground (m)
+    var V=b.via,ca=cen(ga),cb=cen(gb),d=(V&&V.length>1)?vlen(V):Math.hypot(ca[0]-cb[0],ca[1]-cb[1]);if(d<1)continue;
+    o.push({track:tr.id,name:tr.name,side:tr.side,step:b.id,dep:(ORI&&V&&V.length>1)?legStart(a,b,V):a.t1,arr:b.t0,m:d,ret:!!b.ret,co:!!b.co})}});return o};
+api.objectives=function(){var z=mv.size(),o=[];if(ORI&&ocOn&&!landing)OC.forEach(function(c){if(t<c.t-1e-6)return;var q=S(c.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:c.id,kind:'clash',x:q[0],y:q[1],r:10})});   // N-2, for tests: the marks a box must not cover (clash marks; camps and fields by name)
+  B.labels.forEach(function(l){if(l.k!=='place')return;var q=S(l.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:'L:'+l.t,kind:'place',x:q[0],y:q[1],r:6})});return o};
 api.trails=function(){return TRL_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={passes:function(){var o=[];B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k._pass)o.push(k.id)})});return o},pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});

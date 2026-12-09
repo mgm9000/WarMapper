@@ -339,6 +339,13 @@ def camera_rules(b, fail, warn):
         if not (float(M.get('land_px_second') or 0) > 0): fail.append('pace.move: land_px_second %r is not above 0' % M.get('land_px_second'))
         if M.get('ship_px_second') is not None and not (float(M['ship_px_second']) > 0): fail.append('pace.move: ship_px_second %r is not above 0' % M.get('ship_px_second'))
         if M.get('most') is not None and float(M['most']) < 1: fail.append('pace.move: most %r is under 1 (it would slow every slow move further)' % M.get('most'))
+    BR = (P.get('boxes') or {}).get('read'); BL = (P.get('boxes') or {}).get('long')   # SR-66 (N-2, 9 Dec 2026): info boxes read and placed
+    if BR:
+        for k in ('words_second', 'floor_seconds', 'wait_seconds'):
+            if BR.get(k) is not None and not (float(BR[k]) > 0): fail.append('boxes.read: %s %r is not above 0' % (k, BR.get(k)))
+    if BL:
+        for k in ('km', 'phases'):
+            if BL.get(k) is not None and not (float(BL[k]) > 0): fail.append('boxes.long: %s %r is not above 0' % (k, BL.get(k)))
     if not K: return
     if not C.get('allowed'): fail.append('SR-54 camera plan: playback.camera.keyframes is set, but the camera plan is for the Punic Wars only (Morgan, 4 Dec 2026; the preset punic-wars sets camera.allowed)'); return
     t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end']); z0 = bf.stamp(b['time']['zero'])
