@@ -850,6 +850,8 @@ mylae,camera.keyframes.1.at,phase:1,"The page opens here, on the fight (M1: no g
 mylae,camera.keyframes.1.centre,"38.269, 15.304","The middle of the whole fight: the Romans coming from the east, the Carthaginians from the land of Mylae, the ring and the flight",
 mylae,camera.keyframes.1.scale_km,2,"The bar reads 2 km at 1440 by 900, throughout (M5)",
 mylae,camera.keyframes.1.ease_seconds,3,,
+mylae,boxes.engagement.seconds,11,"An engagement box stays up for this long as its phase plays (the phase is about 12 s of play on this page once the box does not hold the clock), so it lasts from the start of its event to the end with the fight playing under it. The preset's 4 s held the clock and came down where the moves began","Morgan's map review (N-10, 8 Dec 2026): the Mylae 'ravens' box"
+mylae,boxes.engagement.hold,False,"Whether the clock waits while the engagement box is up; off here, so the fight plays under the box","Morgan's map review (N-10, 8 Dec 2026): the Mylae 'ravens' box"
 ecnomus,camera.keyframes.1.at,phase:1,"The page opens here, on the fleets in their formations (E1: no glide from the Mediterranean)",
 ecnomus,camera.keyframes.1.centre,"37.035, 13.868","The middle of the whole fight: the wedge, the long line, the pursuit to the west and Hanno's wing out to sea",
 ecnomus,camera.keyframes.1.scale_km,2,"The bar reads 2 km at 1440 by 900, through phases 1 to 4 (E3)",
