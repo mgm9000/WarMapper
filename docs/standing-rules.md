@@ -89,6 +89,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-63 A march passes through its dated rows without stopping (every war; orientations) | N | N | N | N | N | N | N | preset `orientation` (`orientation.pass_days`); player (the legs' setting out); South Carolina's two orientations apply it |
 | SR-64 The closing stop: lines finish fading, the forces at the battle ahead at full strength (Punic Wars; orientations) | N | N | N | N | N | N | N | preset `punic-wars` (`lifecycle.close_clear`); player (`oCloseF`) |
 | SR-65 One movement rate on the screen; long quiet stretches crossed faster (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`pace.move`); player (`pmBattle`, `pmUp`, `oPace`, `quietMark`); check (`camera_rules`); `tests/orientation/pace_report.py` |
+| SR-66 Info boxes: up from the start to the end of what they tell and long enough to read; never over each other, a unit, a line or an objective; long moves get one (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.read`, `boxes.long`); player (`bxSpan`, `bxCap`, `bxTick`, `bxEnv`, `bxPlace`, `lcSvg`, `oBubbles`); workbook (Positions `callout` on 84 long moves); measure (`tests/orientation/box_check.py`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1258,6 +1259,50 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Built in:** player (`PM`, `pmView`, `pmMpp`, `pmUp`, `pmGrid`, `pmNeed`, `pmBattle`; `oPace`; `quietMark`, `quietMul`); preset `punic-wars`
   (`pace.move.*`, `pipeline/n3_pace_move_2026_12_08.py`); check (`camera_rules`: values above 0, `most` at least 1); measure
   (`tests/orientation/pace_report.py`, which counts time as the page counts it: its clock moves at most 0.1 s a frame).
+
+## SR-66 Info boxes: up for what they tell and long enough to read; clear of each other and of what they point at
+
+- **Decided:** 9 Dec 2026 (N-2 of Morgan's second map review of the Punic Wars). His rules: **"A box shows from the beginning to the end of its
+  event or movement. Boxes never overlap each other so that text is blocked. A box never covers a unit symbol, a movement line or an objective.
+  A box sits on the side of the unit or movement it describes. When there is no naval engagement, put the box over water where nothing is
+  happening on that water. Any long movement, in distance or in time, gets a box. A box stays up long enough to read."** Measured first
+  (`tests/orientation/box_check.py`; `claude/punic-wars-map-review-n2-outcome.md`), then his answers (Step 0): **"3 words/s, 4 s floor"**,
+  **"Side by side; queue if no room"**, **"Slow the clock"**, **"Over 1 phase or 100 km"**. Scope: the Punic Wars (preset `punic-wars`), as
+  every new rule unless he says every war.
+- **What was wrong (measured on `main` at 1440 by 900):** every box was up a fixed 3 or 4 s of the wall clock (`boxes.<kind>.seconds`), whatever
+  its words (most hold 15 to 50) and whatever it told, so almost every box came down before it could be read, and a phase's box came down as its
+  moves began (Mylae's "ravens", N-10); the boxes that explain (`#lcbox`) and a stop's bubbles (`#obub`) were placed by two placers that did not
+  see each other, so they overlapped; the placer kept off symbols and names but not off movement lines, objectives or other boxes (a soft cost);
+  and 84 moves over 100 km on the orientations had no words of their own, so no box.
+- **Rule:**
+  1. **Life.** A box comes up when what it tells begins and stays until it is over: a phase's event in a battle, to the next event in the phase
+     or the phase's end; a move's callout, from the moment the force sets out to its arrival; a retreat, the same; a clash on an orientation, an
+     arrival, a merge or an exit, at its moment (an orientation event's dates are the sources' precision, often the whole year, not how long it
+     lasted). It also stays until it has been read: its words at `boxes.read.words_second` (3), never under `floor_seconds` (4). Then it fades.
+  2. **The clock waits for the reader.** While a box is up and not yet read, the clock runs no faster than lets what it tells end as the reader
+     finishes ("Slow the clock"); a moment with no span holds the clock until it is read (the old engagement hold, now as long as the words need).
+     This replaces `boxes.<kind>.seconds` and `.hold` on these pages (the settings stay for other wars). A stop's bubbles hold the stop until
+     all of them can be read.
+  3. **Room.** A box goes where it covers, in this order of cost: another box (never, unless nothing on the screen is free), the map's own
+     buttons and panels, a unit's symbol, an objective (a clash's mark; a camp or field by name; a town's mark), the side it is not about (SR-59), a
+     movement line (routes taken, arrows ahead, a battle's formation lines), names (a town's name above a unit's); then, unless a fleet is fighting, over the drawn sea
+     (`-sea` layers, nine points); then as near its subject as it can (a leader line runs to it). It looks round its subject and over the whole
+     map. Both placers (the boxes and a stop's bubbles) use these rules and see each other.
+  4. **Two at once.** A box with no free room beside a box already up waits: the clock holds at its start, so it never comes up after its event
+     began; a box that has been read gives way to one waiting ("Side by side; queue if no room"). After `boxes.read.wait_seconds` (20) a waiting
+     box comes up where it can.
+  5. **A box that moves with its subject** (a march's callout) is looked at again every 0.35 s; if it has come to lie over a unit, an objective,
+     a line, a button or a box, it glides (0.5 s) to a better place, at most once every 0.9 s.
+  6. **Long moves.** A move over `boxes.long.km` (100) on the ground on an orientation, or longer than `boxes.long.phases` (1) in a battle, shows
+     its callout as a box from setting out to arriving; the leg's-end bubble does not repeat it. The 84 long moves with no callout were given one
+     that restates the row's own activity and place, no claim added (`pipeline/n2_boxes_2026_12_09.py`; each row's `reviewer_notes` says so).
+     No battle move spans more than one phase.
+- **Measured after:** `claude/punic-wars-map-review-n2-outcome.md` (the before and after table). Pages play longer: the boxes are read.
+- **Not changed:** what a box says (but the 84 new callouts); its side rule (SR-59); the marks (`playback.marks`); other wars' boxes.
+- **Built in:** player (`BXR`, `BXL`, `bxSpan`, `bxNeed`, `bxCap` in the clock's rate, `bxTick`, `bxEnv`, `bxScore`, `bxPlace`, `bxLong`,
+  `lcSvg`, `oBubbles`; test API `boxInfo`, `boxMoments`, `moves`, `objectives`); preset `punic-wars` (`boxes.read.*`, `boxes.long.*`); mylae's
+  stop-gap rows of N-10 (`boxes.engagement.seconds` 11, `.hold` false) removed; check (`camera_rules`: values above 0); measure
+  (`tests/orientation/box_check.py`).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

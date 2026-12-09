@@ -7,7 +7,8 @@
 Each page is played at its own speed, as a reader sees it, and sampled four times a second. It fails if:
   - a force drawn in one sample is gone in the next while the clock runs forward, unless a box about that force (an exit, a merge, a broken
     body) or an engagement box naming it showed in the 8 seconds before (SR-55: no force leaves the map without a reason shown);
-  - a route line is still at full strength 10 seconds after its force stopped (SR-16: the line fades once its force stands), unless its
+  - a route line is still at full strength 10 seconds of play after its force stopped (SR-16: the line fades once its force stands; time
+    the clock stands still while a box is read, N-2, SR-66, is not counted), unless its
     track keeps it until a set point (trail_keep, SR-61, C-2 of 5 Dec 2026).
 It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
@@ -29,7 +30,7 @@ def play(br, root, pb, limit):
     pg.on('pageerror', lambda e: errs.append('page error %s' % e))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
     pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
-    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''
+    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''; lastw = None
     while time.time() - t0 < limit:
         s = pg.evaluate(SAMPLE); now = time.time()
         for m in s['boxes']:
@@ -42,6 +43,10 @@ def play(br, root, pb, limit):
                 if now - seen_box.get(i, -1e9) <= 8: continue
                 bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], ends.get(i)))
         moving = {d[0] for d in s['drawn'] if d[1] == 'moving'}
+        if s['t'] == prev_t and lastw is not None:   # N-2 (SR-66): the clock held while a box is read is not play; the 10 s count waits too
+            for k in full_since:
+                if full_since[k] < 1e17: full_since[k] += now - lastw
+        lastw = now
         for tid, step, op, kept in s['trails']:
             if kept: continue   # SR-61 (C-2): a line kept until a set point is meant to stand at full strength until then
             k = (tid, step)

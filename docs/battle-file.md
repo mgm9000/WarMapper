@@ -625,6 +625,17 @@ Everything below is optional; a file without it reads as before, and the format 
   where little time is left a shorter ramp, so the gap takes about this long; with it set, a mark keeps at most half a second of play empty
   on either side. Shorter gaps keep `factor`. Checked by `tools/consistency_check.py` (longer than the ramp). No workbook column; Playback presets rows `pace.move.*`. Without the
   setting a page plays as before. Checked by `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/pace_report.py`.
+- **Info boxes read and placed (SR-66, 9 Dec 2026, N-2 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).** Optional
+  `playback.boxes.read`: `words_second` (3), `floor_seconds` (4), `wait_seconds` (20); and `playback.boxes.long`: `km` (100), `phases` (1). With
+  `read` set (and the lifecycle on), a box comes up when what it tells begins (a phase's event in a battle, to the next event or the phase's
+  end; a move's callout or a retreat, from setting out to arriving; a clash on an orientation, an arrival, a merge or an exit, at its moment),
+  stays to its end and until its words are read, and while it is unread the clock runs no faster than lets its span end as the reader finishes
+  (a moment holds the clock); `boxes.<kind>.seconds` and `.hold` are then not used. Boxes and a stop's bubbles are placed by one set of costs
+  (another box, the buttons, a symbol, an objective, the other side, a line, a name, land unless a fleet fights, distance) and see each other;
+  one with no room waits with the clock held at its start, a read box giving way. With `long` set, a move longer than `km` on the ground (an
+  orientation) or `phases` phases (a battle) shows its callout (a battle: else its row's activity) as a box from setting out to arriving.
+  No workbook column; Playback presets rows `boxes.read.*`, `boxes.long.*`. Without them a page's boxes are as before. Checked by
+  `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/box_check.py`.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not
