@@ -229,9 +229,10 @@ var O_PXD=0;function oPxFix(){if(!OR.march_px_second||O_PXD||!mv||!mv.map)return
   O_MK=+OR.march_px_second/ppm/1000;O_VK=(+OR.voyage_px_second||2*OR.march_px_second)/ppm/1000}
 var O_MK=+(OR.march_km_second||0),O_VK=+(OR.voyage_km_second||0)||O_MK*2,O_RAMP=Math.max(0.05,+(OR.march_ramp_seconds||0.6)),O_ST=+(OR.stand_seconds||0),O_FS=OR.force_fade_seconds!=null?+OR.force_fade_seconds:0.8,O_SD=[];
 function oPace(v){oPxFix();var best=1e9;if(!O_MK)return best;   // the fastest the clock may run at v, in days a second
+  var pmL=0,pmS=0;if(PM){var mp=pmMpp(v)/1000;pmL=PM_L*mp;pmS=PM_S*mp}   // N-3 (pace.move): the pace at the scale the camera shows at v, not the page's own view
   B.tracks.forEach(function(tr){var S=smoothOf(tr);if(!S)return;var kn=S.kn,n=kn.length;if(v<=kn[0][0]||v>=kn[n-1][0])return;var i=0;while(i+2<n&&v>kn[i+1][0])i++;
     var h=kn[i+1][0]-kn[i][0],u=(v-kn[i][0])/h,p0=kn[i][1],p1=kn[i+1][1],m0=S.m[i]*h,m1=S.m[i+1]*h;if(p1-p0<1)return;
-    var sp=Math.abs((6*u*u-6*u)*(p0-p1)+(3*u*u-4*u+1)*m0+(3*u*u-2*u)*m1)/h/1000,ac=Math.abs((12*u-6)*(p0-p1)+(6*u-4)*m0+(6*u-2)*m1)/(h*h)/1000,cap=S.vy[i]?O_VK:O_MK;   // km a day, km a day a day
+    var sp=Math.abs((6*u*u-6*u)*(p0-p1)+(3*u*u-4*u+1)*m0+(3*u*u-2*u)*m1)/h/1000,ac=Math.abs((12*u-6)*(p0-p1)+(6*u-4)*m0+(6*u-2)*m1)/(h*h)/1000,cap=PM?(S.vy[i]?pmS:pmL):(S.vy[i]?O_VK:O_MK);   // km a day, km a day a day
     if(sp>1e-6)best=Math.min(best,cap/sp);if(ac>1e-6)best=Math.min(best,Math.sqrt(cap/O_RAMP/ac))});
   return best}
 function oStand(v){for(var i=0;i<O_SD.length;i++)if(v>=O_SD[i][0]-1e-6&&v<O_SD[i][1])return O_SD[i][1]-O_SD[i][0];return 0}
@@ -257,8 +258,8 @@ if(ORI&&byDay)B.tracks.forEach(function(tr){var ks=tr.k,li=RU.lead||0.35,A=ks[0]
     if(arr-a.t1>=0.5)dep=Math.max(a.t1,arr-dur);else dep=Math.min(arr-0.1,Math.max(A+Math.min(1,(arr-A)/2),arr-1));
     if(O_PASS&&a._la!=null&&a.via&&a.via.length>1&&b.via&&b.via.length>1&&a.t1-a.t0<1.5&&!O_CROW[a.id]&&dep>A&&dep-A<O_PASS&&arr>A+0.2){dep=A;a._pass=true}   // SR-63: through the row, not a stop at it
     b._ls=dep;b._la=arr;A=arr}});
-if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6)O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT])}
-    tr.k.forEach(function(k){if(k.t1-k.t0<3)O_MV.push([k.t0-2,k.t1+3])});if(O_ST&&tr.k.length===1&&tr.k[0].t1-tr.k[0].t0<3)O_SD.push([tr.k[0].t0-(RU.lead||0.35),tr.k[0].t1]);var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
+var O_MV0=[];if(ORI){B.tracks.forEach(function(tr){for(var i=1;i<tr.k.length;i++){var a=tr.k[i-1],b=tr.k[i];if(b.via&&b.t0>a.t1-1e-6){O_MV.push([legStart(a,b,b.via)-0.5,b.t0+O_MT]);O_MV0.push([legStart(a,b,b.via)-0.5,b.t0+1])}}
+    tr.k.forEach(function(k){if(k.t1-k.t0<3){O_MV.push([k.t0-2,k.t1+3]);O_MV0.push([k.t0-2,k.t1+3])}});if(O_ST&&tr.k.length===1&&tr.k[0].t1-tr.k[0].t0<3)O_SD.push([tr.k[0].t0-(RU.lead||0.35),tr.k[0].t1]);var lk=tr.k[tr.k.length-1];O_MV.push([lk.t1-0.5,lk.t1+6]);O_MV0.push([lk.t1-0.5,lk.t1+6])});   // and its fading off, a day at a time   // a force on the map for a day or two plays a day at a time too, so it does not flash past (Morgan, 29 Nov 2026: "units flash very quickly")
   O_MV.sort(function(p,q){return p[0]-q[0]});O_MV=O_MV.reduce(function(m,w){var l=m[m.length-1];if(l&&w[0]<=l[1]+1e-6)l[1]=Math.max(l[1],w[1]);else m.push(w.slice());return m},[])}
 function oInMove(v){for(var i=0;i<O_MV.length;i++)if(v>=O_MV[i][0]-1e-6&&v<O_MV[i][1]-1e-6)return true;return false}
 function oYearMoves(y){var a=B.time(y+'-01-01'),b=B.time((y+1)+'-01-01');return O_MV.some(function(w){return w[1]>a&&w[0]<b})}   // a reveal year with a force on the move plays its months (Morgan, 27 Nov 2026)
@@ -304,7 +305,8 @@ function oRate0(v){var k0=O_SP[stepI]/O_MS;
   if(inMv||(LEGS.length&&oLeg(v))){var r=1/Math.max(0.02,(inMv?O_MD:O_LD)*k0),sd=O_ST?oStand(v):0;   // both keep to the pace on the screen (30 Nov 2026)
     if(sd)r=Math.min(r,sd/(O_ST*k0));   // a short stand: long enough to be seen
     else if(O_ST)O_SD.forEach(function(w){if(w[0]>v)r=Math.min(r,Math.max((w[1]-w[0])/(O_ST*k0),(w[0]-v)/0.08))});   // slowing into the next one, so its start is not stepped over
-    if(O_MK){var pc=oPace(v);pc=Math.min(pc,oPace(v+Math.min(r,pc/k0)*0.03),oPace(v+Math.min(r,pc/k0)*0.08));r=Math.min(r,pc/k0)}   // no faster across the map than the pace (looking a frame or two ahead, so a start is not overshot)
+    if(O_MK){var pc=oPace(v);pc=Math.min(pc,oPace(v+Math.min(r,pc/k0)*0.03),oPace(v+Math.min(r,pc/k0)*0.08));r=Math.min(r,pc/k0);
+      if(PM&&!sd&&pc<1e8)r*=pmUp(v,(pc/k0)/r)}   // N-3: a march slower than the pace is brought up to it, at most pace.move.most times (ramped; never while a box is up)   // no faster across the map than the pace (looking a frame or two ahead, so a start is not overshot)
     return Math.max(0.01,r)}
   if(oInRev(v)&&v<O_RV.t1-1e-6&&!oYearMoves(oYM(v)[0])){var er=oEmptyRate(v);return er!=null?er:365/0.3}   // the year reveal: the clock passes through a year in a moment (not a year with a force on the move: that one plays its months)
   var ph=oPhase(v);if(ph){var ab=oAround(oMarks(ph),v);return (ab[1]-ab[0])/Math.max(0.05,(O_SP[stepI]/O_MS)*ph.sec)}   // event by event: each step takes the same time
@@ -2442,7 +2444,8 @@ function quietBase(v){var n=STEPS[stepI][0];if(ORI)return oRate(v);if(byDay&&ste
   return (LD&&v<LDT)?Math.max(LD.rate,n):n}
 function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Math.max(T0,Math.min(T1,v))))},add=function(a,b){if(b>a)busy.push([a,b])},
     mark=function(v,pre,post){add(v-r(v)*pre,v+r(v)*post)};
-  if(ORI){O_MV.forEach(function(w){add(w[0],w[1])});OC.forEach(function(c){mark(c.t,1,2)});O_RA.forEach(function(a){mark(a.t,1.5,1)});LEGS.forEach(function(g){mark(g.t0,1,1.5)});
+  if(ORI){(PM?O_MV0:O_MV).forEach(function(w){add(w[0],w[1])});   // N-3 (pace.move): a march is busy while it moves; its tail (the line fading, no force moving) is quiet
+   OC.forEach(function(c){mark(c.t,1,2)});O_RA.forEach(function(a){mark(a.t,1.5,1)});LEGS.forEach(function(g){mark(g.t0,1,1.5)});
     B.tracks.forEach(function(tr){if(tr.k.length)mark(tr.k[0].t0-1.35,1,1.5)});if(O_RV)add(T0,O_RV.t1+1)}   // forces on the move (with their tails), clashes, stops, legs, forces coming on; the year reveal keeps its own pace
   else{B.tracks.forEach(function(tr){var ks=tr.k;for(var i=0;i<ks.length;i++){var k=ks[i],nx=ks[i+1];
       if(i===0)mark(k.t0,1,1);
@@ -2451,9 +2454,10 @@ function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Ma
         if(far&&Mi>0)add(nx.t0-r(nx.t0),nx.t0+Mi+r(nx.t0+Mi));   // R-6: the move is made at the next phase's start
         else if(far)add(k.t1-(byDay?0:BLEND)-r(k.t1),nx.t0+r(nx.t0))}   // a move between two steps (or its last minutes' shift)
       else{mark(k.t1,1,1);if(tr.hideAfter)add(k.t1,k.t1+LINGER)}}});
-    if(PHS)PHS.forEach(function(p){mark(p.t0,1,1)});SKIP.forEach(function(x){add(x.a,x.b)});if(FHOLD!=null)mark(FHOLD,1,1);
+    if(PHS)PHS.forEach(function(p){mark(p.t0,1,1)});SKIP.forEach(function(x){add(x.a,x.b)});if(FHOLD!=null&&!(PM&&CAM))mark(FHOLD,1,1);   /* N-3: with a camera plan the Follow camera's hold (follow.hold_until) moves nothing */
     if(PZ_OK)[].concat(stopsFor('day')||[]).forEach(function(v){mark(v,1.5,1)})}
-  B.events.forEach(function(e){mark(e.t,1,2)});add(T0,T0+r(T0));add(T1-r(T1)*1.5,T1);
+  B.events.forEach(function(e){if(!PM)mark(e.t,1,2);else if(!ORI)mark(e.t,0.5,0.5)});add(T0,T0+r(T0));   // N-3 (pace.move): on an orientation an event's clash, its forces and its stop are marked above, and the event alone draws nothing on the map; in a battle its box holds the clock while it is read, so half a second either side is enough
+add(T1-r(T1)*1.5,T1);
   busy.sort(function(a,b){return a[0]-b[0]});var m=[];busy.forEach(function(w){var l=m[m.length-1];if(l&&w[0]<=l[1])l[1]=Math.max(l[1],w[1]);else m.push(w.slice())});
   var out=[],from=T0,mn=+(QP.min_seconds!=null?QP.min_seconds:2),play=function(a,b){var n=12,s=0;for(var i=0;i<n;i++){var v=a+(b-a)*(i+0.5)/n;s+=(b-a)/n/r(v)}return s};
   m.concat([[T1,T1]]).forEach(function(w){var a=Math.max(T0,from),b=Math.min(T1,w[0]);if(b>a&&play(a,b)>=mn)out.push([a,b]);from=Math.max(from,w[1])});
@@ -2461,10 +2465,46 @@ function quietMark(){var busy=[],r=function(v){return Math.max(1e-9,quietBase(Ma
 function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.now()<holdUntil)return 'hold';if(sumAt!=null)return 'summary';if(hoPhase())return 'hand-off';
   if(ORI&&(oHalt!=null||oRev))return 'stop';if(ORI&&(oPhase(v)||(O_RV&&v<O_RV.t1)))return 'own pace';
   return LC_MOM.some(function(x){return x.on&&lcOp(x)>0})?'box':''}   // a box on the map: read at the clock's own pace
-function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1;qAt=now;
+function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt;
+  if(PM){var gap=qAt?now-qAt:1e9;if(gap>=1000)qMul=1;dt=gap<1000?Math.min(0.1,gap/1000):0}   // N-3 (pace.move): the map steps the clock more than once in a frame, and a second call in the same millisecond read as a fresh start and dropped the speed-up to 1 (1a's quiet year reached 1.2 times, not 4); now only a pause of a second starts it again, and a slow frame (a phone) no longer does
+  else{dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1}qAt=now;
   var F=+QP.factor,R=+(QP.ramp_seconds!=null?QP.ramp_seconds:1),s=null,want=1;for(var i=0;i<QS.length;i++)if(v>=QS[i][0]&&v<QS[i][1]){s=QS[i];break}
   qWhy=s?quietBlocked(v):'busy';if(s&&!qWhy){var brake=r*(qMul+1)/2*R*(qMul-1)/Math.max(1e-6,F-1)+r*qMul*0.12;want=(s[1]-v)>brake?F:1;if(want===1)qWhy='slowing'}   // slow down in time to be back at the pace when the stretch ends
   var st=(F-1)/Math.max(0.05,R)*dt;qMul=want>qMul?Math.min(want,qMul+st):Math.max(want,qMul-st);return qMul}
+/* One movement rate on the screen (8 Dec 2026, N-3 of Morgan's second map review; Morgan: "Long inactivity is accelerated. Unit movement rate
+   at a given playback speed is the same across all events"; his pick, (a): the same on the screen). playback.pace.move: {land_px_second
+   (60), ship_px_second (85), most (2.5)}, from the preset punic-wars. While bodies move, the clock runs so that the fastest of them crosses
+   land_px_second screen pixels a second (ship_px_second at sea), measured at the scale the camera shows at that moment (the camera plan's
+   view for the stretch, else the calm camera's, else the page's own view: never the reader's own zoom, so zooming by hand does not change the
+   clock), on a 1068-pixel-wide map as at 1440 by 900 (a narrower window keeps the same share of the screen). A move faster than that slows the
+   clock; one slower is brought up to it, at most `most` times the clock's pace, gathering speed over about half a second, and never while a
+   box, a stop, a hand-off or a summary is up (only slowing then). The playback speed the reader picks scales it. On a phase clock this is the
+   whole rule (before, every move took the 25 minutes of rules.blend, about 5 s, whatever its length: 6 to 150 px/s); an orientation keeps its
+   own pace on the screen (march_px_second, SR-51), now measured at the camera plan's scale and brought up as well as capped. Nothing on
+   record changes: no date, no place, no order of moves, only how long the clock takes to pass them. Without the setting nothing changes. */
+var PM=(P.pace&&P.pace.move&&+P.pace.move.land_px_second>0)?P.pace.move:null,PM_L=PM?+PM.land_px_second:0,PM_S=PM?+(PM.ship_px_second||PM_L*85/60):0,PM_MOST=PM?Math.max(1,+(PM.most!=null?PM.most:2.5)):1,pmK=1,pmAt=0,pmG=null,pmN0=0;
+function pmView(v){if(CAM&&!base.own)return camSpanView(camIdx(v));if(calmOn()&&cv)return cv;return preset?cameraOf(preset):mv.cameraFor(EXT,{t:48,b:22,l:14,r:14})}
+function pmMpp(v){var c=pmView(v),lat=Array.isArray(c.center)?c.center[1]:c.center.lat;return 40075016.686*Math.cos(lat*Math.PI/180)/(512*Math.pow(2,c.zoom))/Math.min(1,mv.size().w/1068)}   // metres a pixel of the 1440-by-900 map
+function pmUp(v,want){var now=performance.now(),gap=pmAt?now-pmAt:1e9,dt=gap<1000?Math.min(0.1,gap/1000):0;pmAt=now;   // how far above its pace the clock may run now: towards want, at most PM_MOST, ramped up over half a second
+  want=Math.max(1,Math.min(PM_MOST,want||1));if(quietBlocked(v))want=1;if(gap>=1000){pmK=1;return 1}
+  pmK=want>pmK?Math.min(want,pmK+(PM_MOST-1)/0.5*dt):want;return pmK}
+/* a phase-clock battle: the fastest body's speed in metres a minute of the clock, land and sea, every half minute, worked out once */
+function pmGrid(){var key=gkey();if(pmG&&pmG.key===key)return pmG;var N=Math.max(60,Math.min(2000,Math.ceil((T1-T0)/0.5))),dt=(T1-T0)/N,h=dt/3,L=[],S=[],prev={};
+  var at=function(tr,v){var s=stateAt(tr,v,key),g=(s&&s.g&&!s.hid&&s.kind!=='offmap')?s.g:null;return g?[cen(g),g[0],g[g.length-1]]:null},   // the middle and the two ends of a line: a wing that swings counts
+      dist=function(p,q){var d=0;for(var j=0;j<3;j++)d=Math.max(d,Math.hypot(q[j][0]-p[j][0],q[j][1]-p[j][1]));return d};
+  for(var i=0;i<=N;i++){var v=T0+dt*i,ml=0,ms=0;
+    B.tracks.forEach(function(tr){var q=at(tr,v),p=prev[tr.id];prev[tr.id]=q;if(!p||!q)return;var a=at(tr,v-2*h),b=at(tr,v-h);if(!a||!b)return;
+      var d=[dist(p,a),dist(a,b),dist(b,q)].sort(function(x,y){return x-y})[1]/h;   // the middle of three: a snap in one frame (a row that jumps) is not a march, and slowing the clock would not smooth it
+      if(tr.branch==='nav')ms=Math.max(ms,d);else ml=Math.max(ml,d)});L.push(ml);S.push(ms)}
+  return (pmG={key:key,N:N,dt:dt,L:L,S:S})}
+function pmNeed(v){var G=pmGrid(),i=Math.max(1,Math.min(G.N,Math.ceil((v-T0)/G.dt))),mpp=pmMpp(v),f=1e9;   // how many times its opening pace the clock may run at v for the fastest body to cross the rate
+  if(!pmN0)pmN0=STEPS[stepNear(P.rate||(byDay?1:5))][0];
+  [[G.L,PM_L],[G.S,PM_S]].forEach(function(x){var sp=Math.max(x[0][i],x[0][Math.min(G.N,i+1)])/mpp*pmN0;if(sp>0.5&&sp<PM_L*60)f=Math.min(f,x[1]/sp)});   // px a second at the opening pace (a jump of a whole screen in a frame is not a march)
+  return f}
+function pmBattle(v){var n=STEPS[stepI][0],look=Math.max(0.5,n*pmK*0.6),f=Math.min(pmNeed(v),pmNeed(Math.min(T1,v+look/2)),pmNeed(Math.min(T1,v+look)));   // looking 0.6 s of play ahead, so a fast move is met slowed, not overshot
+  if(f>=1e8){pmK=1;pmAt=performance.now();return 1}   // nothing moves: the quiet-time speed-up's to decide
+  if(f<=1){pmK=f;pmAt=performance.now();return f}   // a fast move: the clock slows at once (it was seen coming)
+  return pmUp(v,f)}
 var STEPS=ORI?O_SP.map(function(x){return [x,(x===0.5?'\u00bd':String(x))+' s a month']}):(byDay?[[1,'1 day'],[7,'1 week'],[30,'1 month']]:[[1,'1 min'],[5,'5 min'],[15,'15 min'],[60,'1 hour'],[1440,'1 day']]).filter(function(x,i){return i===0||x[0]*3<=T1-T0});   // an orientation: the speeds, as seconds of play for a month
 function setStep(i){stepI=(i+STEPS.length)%STEPS.length;wheelAcc=0;var e=$('step'),w=STEPS[stepI][1];e.textContent=w;e.hidden=STEPS.length<2;
   e.title='Step: '+w+'. The back and forward buttons and the arrow keys move '+w+'; playing runs '+w+' a second. Click to change.';
@@ -2479,7 +2519,7 @@ function stepBy(dir,v){var n=STEPS[stepI][0];
 var rng=$('time'); rng.min=0; rng.max=RNG; rng.step=1; rng.value=0; rng.setAttribute('aria-label',byDay?'Day of the battle':'Time of day');
 clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)},
   beforePlay:function(){if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
-  rate:function(v){var r=quietBase(v);return r*quietMul(v,r)},onTime:paintTime,   // the clock's pace, faster through a quiet stretch (pace.quiet)
+  rate:function(v){var r=quietBase(v);return r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1)},onTime:paintTime,   // the clock's pace, faster through a quiet stretch (pace.quiet)
   snap:byDay?function(v){return Math.round(v)}:null,   // the sources give one position a day, so time settles on nightfall
   arrow:stepBy,
   wheel:function(dd,v){if(stepI===0&&!ORI)return u2t(Math.max(0,Math.min(1,t2u(v)+dd*0.0002)));   // at the finest step scrolling is smooth; at a coarser one each notch is one step

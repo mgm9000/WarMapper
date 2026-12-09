@@ -333,6 +333,11 @@ def camera_rules(b, fail, warn):
     if Q:
         if not (float(Q.get('factor') or 0) > 1): fail.append('pace.quiet: factor %r is not above 1' % Q.get('factor'))
         if float(Q.get('ramp_seconds') if Q.get('ramp_seconds') is not None else 1) < 0.25: fail.append('pace.quiet: ramp_seconds under 0.25 would be a jump, not a ramp')
+    M = (P.get('pace') or {}).get('move')   # SR-65 (N-3, 8 Dec 2026): one movement rate on the screen
+    if M:
+        if not (float(M.get('land_px_second') or 0) > 0): fail.append('pace.move: land_px_second %r is not above 0' % M.get('land_px_second'))
+        if M.get('ship_px_second') is not None and not (float(M['ship_px_second']) > 0): fail.append('pace.move: ship_px_second %r is not above 0' % M.get('ship_px_second'))
+        if M.get('most') is not None and float(M['most']) < 1: fail.append('pace.move: most %r is under 1 (it would slow every slow move further)' % M.get('most'))
     if not K: return
     if not C.get('allowed'): fail.append('SR-54 camera plan: playback.camera.keyframes is set, but the camera plan is for the Punic Wars only (Morgan, 4 Dec 2026; the preset punic-wars sets camera.allowed)'); return
     t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end']); z0 = bf.stamp(b['time']['zero'])
