@@ -1523,7 +1523,7 @@ function ahead(V,c){ // the route from the point on it nearest c to its end
   var best=1e18,bi=0,bq=V[0],i; for(i=1;i<V.length;i++){var ax=V[i-1][0],ay=V[i-1][1],dx=V[i][0]-ax,dy=V[i][1]-ay,L2=dx*dx+dy*dy,u=L2?Math.max(0,Math.min(1,((c[0]-ax)*dx+(c[1]-ay)*dy)/L2)):0,
       q=[ax+dx*u,ay+dy*u],d=Math.hypot(q[0]-c[0],q[1]-c[1]); if(d<best){best=d;bi=i;bq=q}}
   return [bq].concat(V.slice(bi))}
-var ARW_SEEN=[];
+var ARW_SEEN=[],ARW_T0={};   // N-4: the clock time each arrow ahead was first shown
 function arwDep(ks,a,b){var Mi0=phaseIn(ks,ks.indexOf(b));return Mi0>0?b.t0:(ORI&&b.via&&b.via.length>1?legStart(a,b,b.via):a.t1)}   // N-4: when the force sets off from a for b (a phase-clock move: at its phase's start)
 function arrowsSvg(sc){ ARW_SEEN=[]; if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) return '';
   var minU=ARW_MIN,lead=ARW.lead!=null?ARW.lead:(byDay?3:45),h='';
@@ -1536,14 +1536,14 @@ function arrowsSvg(sc){ ARW_SEEN=[]; if(!arwOn||landing||!unitsOn||base.own||!ar
     var Mb=moving?phaseIn(ks,ks.indexOf(b)):0,LV=plen(V),gF=1;   // C-12 (6 Dec 2026; Morgan, ME2): a move made at its phase's start (R-6) takes Mb minutes, not the gap between the rows (none on a phase clock)
     if(ARW.reach_minutes){var cap=plen(V)*ARW.reach_minutes/Math.max(1,Mb>0?Mb:b.t0-a.t1),lv=plen(Vg); if(lv>cap) Vg=subPath(Vg,cap/lv)}   // the arrow runs a few minutes' march ahead of the unit, not to the end of a long road
     if(ARW_GROW){   /* N-4 (SR-67): an arrow ahead is drawn into place, growing from the force to its head, not put down whole.
-         "wait": it grows over the time it is shown before the force sets off (from arrows.lead before it is due to go) and is whole as it goes;
-         "speed": its head runs out at the pace the force will march, so the force then follows it at the same speed. A force that sets off
-         with no wait (the page's first moment, a march passing through its row) has its arrow run out ahead of it at twice its pace */
-      var dep=arwDep(ks,a,b),w0=Math.max(a.t0,Math.min(a.t1,dep)-lead),Mi0=phaseIn(ks,ks.indexOf(b)),dur=Mi0>0?Mi0:Math.max(1e-3,b.t0-dep),lg=plen(Vg);
-      if(!moving){if(ARW_GROW==='speed')gF=lg>0?(t-w0)*LV/dur/lg:1;else gF=dep>w0+1e-6?(t-w0)/(dep-w0):1}
-      else if(dep-w0<lead*0.25)gF=lg>0?2*(t-dep)*LV/dur/lg:1;
+         "wait": it grows from the moment it is first shown to the moment the force sets off, and is whole as it goes; where that is under
+         half of arrows.lead (the page's first moment, a march that reaches its row early or passes through it), it grows over half of lead
+         all the same, carrying on as the force moves. "speed": its head runs out at the pace the force will march */
+      var dep=arwDep(ks,a,b),ak=tr.id+'|'+b.id,s0=ARW_T0[ak];if(s0==null||t<s0-1e-9)s0=ARW_T0[ak]=t;
+      var Mi0=phaseIn(ks,ks.indexOf(b)),dur=Mi0>0?Mi0:Math.max(1e-3,b.t0-dep),lg=plen(Vg);
+      if(ARW_GROW==='speed')gF=lg>0?(t-s0)*LV/dur/lg:1;else gF=(t-s0)/Math.max(dep-s0,lead*0.5);
       gF=Math.max(0,gF); if(gF<1) Vg=subPath(Vg,gF)}
-    var pts=Vg.map(S),n=pts.length,L=plen(pts),LF=plen(V.map(S)); ARW_SEEN.push({id:tr.id,step:b.id,moving:!!moving,px:Math.round(L),full:Math.round(LF),grow:gF<1?+gF.toFixed(3):1});
+    var pts=Vg.map(S),n=pts.length,L=plen(pts),LF=plen(V.map(S)); ARW_SEEN.push({id:tr.id,step:b.id,moving:!!moving,px:Math.round(L),full:Math.round(LF),grow:gF<1?+gF.toFixed(3):1,dep:ARW_GROW?arwDep(ks,a,b):null,a0:a.t0,a1:a.t1});
     if(gF<1){if(L/Math.max(gF,1e-3)<46||L<24) return} else if(L<46) return;   // too short on screen to read as an arrow (N-4: a growing arrow is drawn from 24 px, if it will be long enough)
     var e=WM.along(pts,1-9/L),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,i;   // clear of the symbol at one end, room for the head at the other
     for(i=1;i<n;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); if(acc>18&&acc<L-9) d+='L'+f1(pts[i][0])+' '+f1(pts[i][1])}
