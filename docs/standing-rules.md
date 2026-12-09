@@ -88,6 +88,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-62 A frame changes side only when its row says the body faced about (every war) | A | A | A | A | A | A | A | preset `all` (`rules.frame_side`); exporter (Positions `faced_about`, step `about`); player (`rowRear`, `rearOn`); check (`tests/orientation/side_check.py`) |
 | SR-63 A march passes through its dated rows without stopping (every war; orientations) | N | N | N | N | N | N | N | preset `orientation` (`orientation.pass_days`); player (the legs' setting out); South Carolina's two orientations apply it |
 | SR-64 The closing stop: lines finish fading, the forces at the battle ahead at full strength (Punic Wars; orientations) | N | N | N | N | N | N | N | preset `punic-wars` (`lifecycle.close_clear`); player (`oCloseF`) |
+| SR-65 One movement rate on the screen; long quiet stretches crossed faster (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`pace.move`); player (`pmBattle`, `pmUp`, `oPace`, `quietMark`); check (`camera_rules`); `tests/orientation/pace_report.py` |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1217,6 +1218,40 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   (2 s), and the forces whose last row is one of the battle ahead's rows (SR-60) come up to full strength, with the frame their row's confidence
   gives. Other forces keep SR-55's 70 per cent.
 - **Built in:** player (`oCloseF`, in `trailsSvg` and the force's state after its last row); preset `punic-wars`: `lifecycle.close_clear`.
+
+## SR-65 One movement rate on the screen; long quiet stretches crossed faster
+
+- **Decided:** 8 Dec 2026 (N-3 of Morgan's second map review of the Punic Wars). Morgan: **"Long inactivity is accelerated. Unit movement rate
+  at a given playback speed is the same across all events."** Measured first (`claude/punic-wars-n3-pace-part-a.md`), then asked which "same"
+  he meant: **(a), the same on the screen** (not the same km of ground a second, nor the same days a second), **as an optional setting**.
+  Scope: the Punic Wars (preset `punic-wars`), as every new rule unless he says every war.
+- **What was wrong (measured at 1440 by 900, `tests/orientation/pace_report.py`):** on the phase-clock battles every move took `rules.blend`
+  (25 clock minutes, about 5 s of play) whatever its length, so the fastest body crossed the screen at 12 to 78 px/s (median) and up to 199 px/s; on
+  the orientations the 60 px/s of SR-51 was set once at the page's own extent while the camera plan showed other scales, so marches ran 28 to
+  72 px/s; and quiet stretches of 8 to 15 s remained on 1a, 1e and 1f, the speed-up reaching 1.2 times instead of 4 (below).
+- **Rule:**
+  1. While bodies move, the clock runs so the fastest of them crosses **60 px a second on land and 85 at sea** (`pace.move.land_px_second`,
+     `ship_px_second`; SR-51's own numbers), at the opening speed, measured at the scale the camera shows: the camera plan's view for the
+     stretch (SR-54), else the calm camera's (SR-58), else the page's own view. Never the reader's own zoom, so zooming by hand does not change
+     the clock. A narrower window keeps the same share of the screen. The speed the reader picks scales it.
+  2. A faster move slows the clock; a slower one is brought up to the rate, the clock running at most **2.5 times** its pace (`pace.move.most`)
+     so a short shift still takes a moment to see, gathering speed over half a second, and never while a box, a stop, a hand-off or a summary
+     is up (it may only slow then). A row that jumps in one frame is not a march and does not slow the clock.
+  3. On a phase clock this replaces the fixed pace of a move; the order and the phase of every move are unchanged. On an orientation the pace on
+     the screen (SR-51) is now measured at the camera plan's scale and brings a slow march up as well as capping a fast one.
+  4. **Quiet stretches:** an orientation's events no longer count as action (what they put on the map is marked on its own: a clash, a force
+     on the move, a stop); a march's tail (its line fading, no force moving) is quiet, not busy; and the speed-up keeps its speed when the map
+     steps the clock twice in a frame (the fault that held it at 1.2 times) or after a slow frame. In a battle an event keeps half a second
+     of play either side (its box holds the clock while it is read), not 1 s before and 2 s after, and with a camera plan the Follow camera's
+     hold (`follow.hold_until`, which moves nothing there) is not marked: phase 1 of Cannae stood 7 s with nothing moving, now 5 s.
+     `pace.quiet` itself is unchanged (4 times, 1 s ramps, 6 s threshold: C-3, "Punic Wars only").
+  5. No date, no place, no order of moves and no box changes: only how long the clock takes to pass them.
+- **Measured after:** see `claude/punic-wars-n3-pace-outcome.md` (the before and after table).
+- **Not changed (other wars):** the speed-up fault of point 4 is in SR-54's speed-up on every page; fixed here only where `pace.move` is set.
+  Register D-102 asks Morgan whether to fix it for every war.
+- **Built in:** player (`PM`, `pmView`, `pmMpp`, `pmUp`, `pmGrid`, `pmNeed`, `pmBattle`; `oPace`; `quietMark`, `quietMul`); preset `punic-wars`
+  (`pace.move.*`, `pipeline/n3_pace_move_2026_12_08.py`); check (`camera_rules`: values above 0, `most` at least 1); measure
+  (`tests/orientation/pace_report.py`, which counts time as the page counts it: its clock moves at most 0.1 s a frame).
 
 ## Answers from Morgan (30 Nov 2026): the Punic Wars, Session 1
 

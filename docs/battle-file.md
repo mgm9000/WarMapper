@@ -605,6 +605,22 @@ Everything below is optional; a file without it reads as before, and the format 
   stretches as it loads; no workbook column.
   **Since 5 Dec 2026 (C-3, the Punic Wars):** the preset `punic-wars` sets `min_seconds` 6, long enough for the clock to reach full speed and slow
   again, so a short gap between two moves gets no burst of speed (in June 217 the clock reached 1.7 times in a ten-day rest and braked at once).
+- **One movement rate on the screen (SR-65, 8 Dec 2026, N-3 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).**
+  Optional `playback.pace.move`: `land_px_second` (60), `ship_px_second` (85), `most` (2.5). While bodies move, the clock runs so the fastest
+  of them crosses `land_px_second` screen pixels a second (`ship_px_second` for a naval unit, and on an orientation for a force on a sea route)
+  at the opening speed, measured at the scale the camera shows at that moment (the camera plan's view for the stretch, else the calm camera's,
+  else the page's own view; never the reader's own zoom), on a map 1068 pixels wide as at 1440 by 900. A faster move slows the clock; a slower
+  one is brought up to the rate by running the clock at most `most` times its pace, gathering speed over half a second and never while a box,
+  a stop, a hand-off or a summary is up. The speed the reader picks scales it. On a phase clock this replaces the fixed pace of a move
+  (`rules.blend`, 25 minutes, about 5 s whatever its length); on an orientation it measures `orientation.march_px_second` and `voyage_px_second`
+  at the camera plan's scale instead of the page's own view, with `pace.move`'s values, and brings a slow march up as well as capping a fast
+  one. With it set, the quiet-time speed-up (`pace.quiet`) also changes in three ways: an orientation's events no longer count as action (what
+  they put on the map, a clash, a force on the move, a stop, is marked busy on its own); a march is busy while it moves, and its tail (the line
+  fading, no force moving) is quiet; and the speed-up no longer drops back to its pace when the map steps the clock twice in one frame (a fault
+  of SR-54's speed-up on every page: 1a's quiet year reached 1.2 times, not 4), or after a slow frame, only after a pause of a second.
+  In a battle an event is marked busy for half a second of play either side (its box holds the clock while it is read), and with a camera
+  plan `follow.hold_until` is not marked (the plan, not Follow, moves the camera). No workbook column; Playback presets rows `pace.move.*`. Without the
+  setting a page plays as before. Checked by `tools/consistency_check.py` (`camera_rules`) and measured by `tests/orientation/pace_report.py`.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not
