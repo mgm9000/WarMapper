@@ -94,6 +94,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-68 Info boxes: a reader's switch, Full / Headlines / Off (every war's pages that have boxes) | N | N | N | N | N | N | N | preset `all` (`boxes.switch`); player (`BXSW`, `BXM`, `bxN`, `setBoxes`; test API `setBoxes`, `boxMode`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`). The seven columns have no boxes, so none shows the switch |
 | SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles) | N | N | N | N | N | N | N | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
 | SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
+| SR-71 A page that opens on a sea battle opens wide on where the fleets set out, brings them up in column and deploys them into the drawn lines as the camera eases in (Punic Wars: Ecnomus, Mylae, the Aegates) | N | N | N | N | N | N | N | data only: a first phase (or the day before), its rows `inferred`, `low`, `phase_from_share` and `phase_to_share` (SR-69), camera keyframes (SR-54); exporter, player and format unchanged |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1901,7 +1902,7 @@ BCE"**, the month and not a day.
      that share of a mark (0.33; the mark's footprint is the spread test's, 28 by 21 px) are drawn as the highest unit above them both by their
      assignments, the army: one mark at the middle of theirs, its frame of the army's echelon, and the army's name when all its parts on the
      map are in it; a group of only some of them is named by its parts, in the battle file's order, each name once, the first two and "and n
-     more" past three ("Libyans, Iberians (right), Elephants"; Morgan, 9 Dec 2026, D-110: "Name each group by its parts"). Their lines stay drawn, as the army's front; their own marks and names go. Grouping goes on until no two
+     more" past three ("Libyans, Iberians (right), Elephants"; Morgan, 9 Dec 2026, D-110: "Name each group by its parts"). Their lines stay drawn, as the army's front; their own marks and names go. (N-6, 9 Dec 2026: the player had faded a folded part's line with its mark, so a line vanished once folded; at Ecnomus the Roman wedge's base, transports and rear were hidden at 2 km after the wider opening had folded them. The line now stays, as this rule says; only the mark and the name go.) Grouping goes on until no two
      marks of one army overlap by the share; a folded mark also takes in any mark of its own army it touches, and two folded marks of one army
      within about a mark of each other become one (two marks of one army side by side read as two armies).
   2. **Unfolding.** Zooming in, or the parts moving apart (a deployment, a breakout), brings them out. A pair that was folded comes apart only
@@ -1955,3 +1956,31 @@ BCE"**, the month and not a day.
   `oKeyHtml` or `bKeyHtml`.
 - **Built in:** player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; `api.flot()` for tests), style (`.orkey.std`), preset rows by
   `pipeline/n1_key_2026_12_09.py`. Outcome: `claude/punic-wars-map-review-n1-outcome.md`.
+
+## SR-71 Sea battles open wide, the fleets come up in column, then deploy into their lines
+
+- **Decided:** 9 Dec 2026 (N-6 of Morgan's second map review of the Punic Wars). His words: "Zoom in slowly to the current scale. Show naval
+  units arriving at approximate starting positions in column. Then deploy them into the drawn battle lines." The pages that open on a sea
+  battle are `ecnomus`, `mylae` and `aegates` (no orientation page opens on one). Measured first: Ecnomus and Mylae opened at a 2 km bar and
+  the Aegates at 5 km, each with the fleets already in their battle order. **His answers (Step 0):** at Ecnomus the Carthaginians come in
+  columns, Lazenby's reading (p. 90), with Goldsworthy's line abreast (p. 112) as the dagger (PWH-129); the fleets start from the anchorages
+  the sources name; "10 km to 2 km, ~15 s"; all three pages in one session. At Mylae the Carthaginians come out in no order, as Polybius
+  says (1.23.4), not in column, with Lazenby's line abreast (p. 71) as the dagger (PWH-130); the Romans from Messana, round Cape Pelorus
+  (Lazenby p. 70: "presumably"). At the Aegates the fleets come up in column the day before, Lutatius from Drepana (Lazenby p. 152); the
+  zoom as at Ecnomus.
+- **Rule:**
+  1. **The opening.** The page opens wide enough to show where each fleet sets out (a 10 km bar at 1440 by 900) and eases in, over about 15
+     seconds, to the scale the fight was drawn at (Ecnomus and Mylae 2 km, the Aegates 5 km), by the time the lines have formed: a keyframe
+     at the first phase, one part way through it at 5 km where the fight is drawn closer, one at the phase where the lines form (SR-54).
+  2. **In column.** A fleet whose order of sailing no source gives is drawn as a column line ahead (about 3 to 4 km of line, chosen for
+     drawing), coming from the place a source names or presumes, on water all the way (SR-53), its rows `inferred`, `low`. A fleet a source
+     says came in its battle order keeps it (the Roman wedge at Ecnomus, Polybius 1.26.10-16); a fleet a source says came in no order keeps
+     that (the Carthaginians at Mylae); where the books disagree the other reading is a dagger and a row in the pane (SR-48), shown only while
+     the approach plays.
+  3. **Then the lines.** The rows of the drawn battle lines are kept as they were; they are reached part way through their phase
+     (`phase_from_share`, SR-69), so each column swings into its line over the phase.
+  4. **The phases.** A new first phase (Ecnomus, Mylae) takes the next number before the old ones; its id ends in 0 (`PH-PW-EC0`,
+     `PH-PW-MY0`) so no id changes, and camera keyframes name phases by id from now on. The Aegates already began the day before.
+- **Scope:** the Punic Wars' three sea battles. No exporter, player or format change; the battle-file `alternatives` take `kind`
+  `formation` for a disputed order of sailing (the player does not read `kind`).
+- **Built in:** `pipeline/n6_naval_openings_2026_12_09.py`. Outcome: `claude/punic-wars-map-review-n6-outcome.md`.
