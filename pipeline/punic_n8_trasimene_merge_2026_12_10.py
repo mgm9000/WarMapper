@@ -3,7 +3,9 @@ Trasimene and the battle. Safe to run any number of times: rows are found by id;
 each time; rows that go are deleted only if they are still there.
 
   python3 pipeline/punic_n8_trasimene_merge_2026_12_10.py
+  python3 tools/export_battles.py                                                                     # the route tool reads the workbook's points
   ITINERE=<itinere_roads.geojson> python3 pipeline/route_infer.py --routes RPW-T2c1-FL-01 --write      # Flaminius, Rome to Ariminum
+  ITINERE=<itinere_roads.geojson> python3 pipeline/route_infer.py --routes RPW-T2c1-HA-07,RPW-T2c1-HA-08 --write   # the audit's moved point
   python3 tools/export_battles.py && python3 tools/build.py
 
 Morgan's words (N-8): "Start at 100 km with Hannibal's army visible." "Where is Flaminius coming from?" "Start with info boxes explaining the
@@ -19,7 +21,7 @@ forces (T2c1-HA, T2c1-FL) end by merging into the bodies the battle draws at the
 
 Flaminius from Rome (Morgan: "Where is Flaminius coming from?"): a new row T2c1-FL-00 at Rome and a route to Ariminum. Read for it:
 Livy 21.63.1-15 (Penguin pp. 90-91): he slips out of Rome before taking office, takes office at Ariminum, takes over the legions and marches
-over the Apennines into Etruria; Polybius 3.75.7, 3.77.1 (depots at Ariminum and in Etruria; Flaminius advances through Etruria to Arretium,
+over the Apennines into Etruria; Polybius 3.75.6, 3.77.1 (depots at Ariminum and in Etruria; Flaminius advances through Etruria to Arretium,
 Servilius to Ariminum: Polybius does not put Flaminius at Ariminum); Lazenby, Hannibal's War, p. 61 and Goldsworthy pp. 182-183 both follow
 Livy (D-08). The route is the route method's (the Via Flaminia's line where Itiner-e draws it); no source gives it.
 """
@@ -38,7 +40,7 @@ MARCH = [  # id, label, start, end, precision, season, text, basis, sources
      "Hannibal has wintered among the Celts of the Po valley. Rome's new consuls are to bar the two roads south. Flaminius, fearing that the "
      "Senate will keep him in the city, slips out of Rome before taking office and takes up his consulship at Ariminum (Rimini), where the "
      "legions are to gather by the Ides of March.",
-     "Polybius 3.75.7, 3.77.1-3; Livy 21.63.1-15 (Penguin pp. 90-91); Lazenby p. 61; Goldsworthy pp. 182-183. Polybius has Flaminius advance "
+     "Polybius 3.75.6, 3.77.1-3; Livy 21.63.1-15 (Penguin pp. 90-91); Lazenby p. 61; Goldsworthy pp. 182-183. Polybius has Flaminius advance "
      "through Etruria to Arretium and names Ariminum only for Servilius; Livy has him take office at Ariminum and cross the Apennines from "
      "there. Both books follow Livy, and so does the map. Flaminius's place in Rome is the city itself; his date there is the playback's "
      "ordering, never printed.", 'S196; S227; S202; S226; S199'),
@@ -48,12 +50,13 @@ MARCH = [  # id, label, start, end, precision, season, text, basis, sources
      "Livy 21.63.15, 22.1.4; Polybius 3.77.1-2, 3.80.1; Lazenby p. 61; Goldsworthy p. 182. No source gives Flaminius's way over the "
      "Apennines: the line is the route method's (inferred, low). Servilius stands at one place only and is not drawn (register D-55).",
      'S196; S227; S202; S226; S199'),
-    ('PH-PW-TSM3', 'May: over the Apennines and through the marshes', '-0216-05-11', '-0216-05-31', 'month', None,
+    ('PH-PW-TSM3', 'Late spring: over the Apennines and through the marshes', '-0216-05-11', '-0216-05-31', 'season', 'spring',
      "As the weather turns Hannibal leaves the Po valley, crosses the Apennines and takes the short way into Etruria, through the flooded "
      "marshes of the Arno: four days and three nights in water. He loses most of his pack animals and the sight of one eye, and rests his "
      "army near Faesulae (Fiesole).",
      "Polybius 3.78.6-79.12; Livy 22.2 (Penguin p. 96); Lazenby pp. 60-61; Goldsworthy p. 184. Which pass is not known: probably the "
-     "Porretta (PWH-51). How long in the marshes: PWH-121.", 'S196; S227; S202; S226; S199'),
+     "Porretta (PWH-51). How long in the marshes: PWH-121. No source gives the month: Livy 22.1.1 has spring coming on, so the phase is "
+     "printed as spring (the audit, 10 Dec 2026).", 'S196; S227; S202; S226; S199'),
     ('PH-PW-TSM4', 'June: past Arretium to the lake', '-0216-06-01', '-0216-06-20', 'month', None,
      "From near Faesulae Hannibal marches past the consul's camp at Arretium and burns the country to draw him on. Flaminius follows without "
      "waiting for Servilius, about a day behind. The road runs below Cortona and along the north shore of Lake Trasimene (Lago Trasimeno), "
@@ -105,7 +108,7 @@ FL00 = dict(
     phase_from='PH-PW-TSM1', phase_to='PH-PW-TSM1')
 FL01_ROUTE = dict(
     route_id='RPW-T2c1-FL-01', campaign_id=CAMP, unit_id='PW-T2c1-FL', kind='land', from_pos_id='T2c1-FL-00', to_pos_id='T2c1-FL-01',
-    confidence='low', playback='yes',
+    confidence='low', playback='yes', source_ids='S227; S199',
     notes=("N-8 (10 Dec 2026): Flaminius from Rome to Ariminum, to take office there (Livy 21.63.5-6). No source gives his road. The route "
            "method's line (SR-56); the Via Flaminia, which Flaminius had built as censor, ran from Rome to Ariminum (Goldsworthy p. 183)."))
 
@@ -174,7 +177,39 @@ TEXTS_INFERRED = ("Worked out, not read in a source. On the march: a place betwe
                   "source gives a place on the ground, a distance or a length, so the place and the size are drawn for this playback, against "
                   "today's shore.")
 FOUND_ESTIMATE = 'drawn for this playback from the order Polybius and Livy give, or between two places they name; no source gives the place'
-TERRAIN_7 = None   # filled from the old page's region terrain (tile zoom 7), so the march keeps its relief
+TERRAIN_7 = None
+
+# ---------------------------------------------------------------- the Opus audit of 10 Dec 2026 (Morgan: "add the fixes to 182 now")
+AUDIT = 'The audit (Opus, 10 Dec 2026), applied on Morgan\'s word ("add the fixes to 182 now"). Claude (Opus 5.5).'
+POS_FIX = {
+    'T2c1-HA-07': dict(lat=43.235, lon=12.005, coord_precision_m=5000,
+                       place_description='Between Cortona and the lake, with the town and its hills on his left and the lake on his right '
+                                         '(Polybius 3.82.9; Livy 22.4.1)',
+                       coordinate_basis='Between Cortona and the lake, by Ossaia and Terontola: Polybius 3.82.9 has Cortona on his left and '
+                                        'the lake on his right; Livy 22.4.1 has him lay waste the land between Cortona and the lake',
+                       _note='Moved from 43.25, 11.95 (west of Cortona) to the gap between Cortona and the lake.'),
+    'T2c1-FL-01': dict(activity='Takes over the army at Ariminum (Livy 21.63.15; Lazenby p. 61)',
+                       source_pages='Livy 21.63.2, 21.63.13-15; Lazenby p. 61',
+                       _note='Citation: Livy 21.63.15 and Lazenby p. 61, as the other rows (was 21.63.1 and p. 62).'),
+    'T2c1-FL-02': dict(coord_precision_m=3000,
+                       _note='Precision 3 km, not 1 km: Polybius 3.77.1 puts the camp before Arretium, not in the town.'),
+}
+PWH = dict(
+    hypothesis_id='PWH-131', battle_id=BATTLE,
+    question='By which way did Flaminius reach Arretium in the spring of 217?',
+    reading_a='a) From Rome to Ariminum, where he took office and took over the legions, then over the Apennines into Etruria: Livy 21.63.2, '
+              '21.63.5-6, 21.63.15, 22.2.1; Lazenby p. 61; Goldsworthy pp. 182-183.',
+    reading_b='b) Polybius 3.77.1 says only that he advanced through Etruria and camped before Arretium; he names no starting place, and puts '
+              'Servilius at Ariminum (3.77.2).',
+    reading_c=None,
+    evidence_for='Livy alone gives the starting place and the way; Polybius gives no other. The Senate\'s complaint that Flaminius took office '
+                 'away from Rome (Livy 22.1.5-7) fits Livy\'s story. Polybius 3.75.6 names Ariminum as one of the two supply bases.',
+    evidence_against='Polybius, the older writer, does not put Flaminius at Ariminum.',
+    adopted_reading='a', adopted_because='D-08: Lazenby (p. 61) and Goldsworthy (pp. 182-183) follow Livy. No dagger: Polybius gives no other '
+                                         'place to point at, so the reading is in this table and in the first phase\'s text only.',
+    confidence='low', status='Decided', decided_by='Morgan', decided_on='2026-12-10', reviewed_on='2026-12-10',
+    rows='T2c1-FL-00; T2c1-FL-01; T2c1-FL-02; RPW-T2c1-FL-01; RPW-T2c1-FL-02', source_ids='S196; S227; S202; S226; S199',
+    history='New in N-8 (Opus 5.5, 10 Dec 2026), from the Opus audit; Morgan took the audit\'s fixes the same day (register D-123 (3)).')   # filled from the old page's region terrain (tile zoom 7), so the march keeps its relief
 
 COURSE_SLOT = dict(title='Battle of Lake Trasimene: the march and the ambush', dates='spring to June 217 BCE (Roman calendar)',
                    amh='Polybius, Histories, Book 3, chapters 77 to 85; Livy, Book 21, chapter 63, and Book 22, chapters 1 to 7')
@@ -241,7 +276,12 @@ def main():
         ws.cell(r, H['phase_from']).value = pf; ws.cell(r, H['phase_to']).value = pt
         ws.cell(r, H['phase_from_share']).value = sf; ws.cell(r, H['phase_to_share']).value = st
         if pid != 'T2c1-FL-00': note(ws, H, r, 'reviewer_notes', BY)
-    print('Positions: T2c1-FL-00 (new); %d march rows to %s with their phases' % (len(ROWS) - 1, CAMP))
+    for pid, fx in POS_FIX.items():
+        r = find(ws, H, lambda g: g('pos_id') == pid); assert r, pid
+        for k, v in fx.items():
+            if k != '_note': ws.cell(r, H[k]).value = v
+        note(ws, H, r, 'reviewer_notes', fx['_note'] + ' ' + AUDIT)
+    print('Positions: T2c1-FL-00 (new); %d march rows to %s with their phases; the audit\'s fixes to %s' % (len(ROWS) - 1, CAMP, ', '.join(POS_FIX)))
 
     # Routes: to campaign PUN2; the new Rome to Ariminum leg (its line is drawn by route_infer.py)
     ws = wb['Routes']; H = heads(ws)
@@ -257,6 +297,15 @@ def main():
         ws.cell(r, H['route_method']).value = 'straight'
         ws.cell(r, H['route_basis']).value = 'straight until the route method is run (N-8)'
     for k, v in FL01_ROUTE.items(): ws.cell(r, H[k]).value = v
+    # the audit moved T2c1-HA-07: the two legs that meet it start again from straight lines to its new point, for route_infer.py to redraw
+    hp = POS_FIX['T2c1-HA-07']; mid = '%.5f, %.5f' % (hp['lat'], hp['lon'])
+    for rid, ends in (('RPW-T2c1-HA-07', ('43.40000, 11.80000', mid)), ('RPW-T2c1-HA-08', (mid, '43.15550, 12.19900'))):
+        r = find(ws, H, lambda g: g('route_id') == rid); assert r, rid
+        w = [x.strip() for x in str(ws.cell(r, H['waypoints (lat, lon; ...)']).value).split(';')]
+        if mid not in (w[0], w[-1]):
+            ws.cell(r, H['waypoints (lat, lon; ...)']).value = '; '.join(ends)
+            ws.cell(r, H['route_method']).value = 'straight'; ws.cell(r, H['route_basis']).value = 'straight until the route method is run (the audit, N-8)'
+            note(ws, H, r, 'notes', 'The audit (10 Dec 2026): redrawn to the moved point T2c1-HA-07.')
     print('Routes: %d to %s; RPW-T2c1-FL-01 (new)' % (len(ROUTES), CAMP))
 
     # Events: the march's to the battle (campaign, battle, phase, rows); two new opening boxes; the battle-ahead mark goes
@@ -288,7 +337,9 @@ def main():
     r = find(ws, H, lambda g: g('hypothesis_id') == 'PWH-05'); assert r
     ws.cell(r, H['alt_from']).value = '-0216-06-01 04:00'
     note(ws, H, r, 'history', 'N-8 (10 Dec 2026): the dagger shows from the battle\'s first phase (phase 5 of the merged page), not over the march.')
-    print('Hypotheses: PWH-05 alt_from the battle\'s first phase')
+    r = find(ws, H, lambda g: g('hypothesis_id') == PWH['hypothesis_id']) or append_copy(ws, find(ws, H, lambda g: g('hypothesis_id') == 'PWH-05'))
+    for k in H: ws.cell(r, H[k]).value = PWH.get(k)
+    print('Hypotheses: PWH-05 alt_from the battle\'s first phase; PWH-131 (new, Flaminius\'s way: no dagger)')
 
     # Tracks: the march forces on the merged page, ending in the battle's bodies
     ws = wb['Tracks']; H = heads(ws)
