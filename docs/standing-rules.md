@@ -889,6 +889,13 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   camps at 20 km while Hasdrubal and Gnaeus Scipio move and fight in Spain (Morgan's HM8). (11) **A prologue on the time bar:** where a page
   squeezes the years before its focus into a share of the bar (`lead.share`; 2a's prologue, 237 to 221, in 12 per cent), a year is named on the
   bar only where its name has room.
+- **Added 9 Dec 2026 (N-7, Morgan's camera values for seven pages):** (12) **`scale_km` may be 1.5** (the Trebia's high ground, Morgan's choice: "1.5 km"). It is not one of the bar's
+  own steps, so the bar still reads "2 km" at that view, drawn a little longer than 90 px; the player reads any number. `CAM_STEPS_KM` in
+  `tools/export_battles.py` and `tools/consistency_check.py` gained 1.5 (the plan is for the Punic Wars only, so no other page is touched);
+  `camera_check.py` still counts the bar's own steps, so 1.5 passes as a bar of 2 km (one step either way). (13) **`camera.fit` must be a
+  real false** in the workbook cell: typed as the text "False" it exports as the string "False", which the player reads as on. On a page whose
+  rows come in from far away and then stay (3a's Gulussa from Cirta and Scipio from Lilybaeum; the siege's picked men and Gulussa left at
+  Nepheris), the fit widened the view to cover them and the plan never held: `pw3-war-declared` and `carthage-siege` set it false.
 - **Scope:** the camera plan: the Punic Wars (preset `punic-wars`, `camera.allowed`); no playback has a plan yet. The speed-up: every battle,
   orientation and campaign of every war (preset `all`: `pace.quiet.factor` 4, `ramp_seconds` 1, `min_seconds` 2). **Built in:** player (`CAM`,
   `camOf`, `camTarget`, `camStep`; `quietMark`, `quietMul`); exporter (`resolve_camera`); check (`camera_rules`); `camera_check.py`; workbook

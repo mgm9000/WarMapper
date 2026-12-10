@@ -961,7 +961,7 @@ def main(argv):
     return 0
 
 
-CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)   # what the scale bar can read (WM.scaleBar)
+CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 1.5, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)   # what the scale bar can read (WM.scaleBar), and 1.5 (N-7, 9 Dec 2026: Morgan chose a 1.5 km view for the Trebia; the player reads any number)
 
 
 def moment_and_place(battle, W, what):
