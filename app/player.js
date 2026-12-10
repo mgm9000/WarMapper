@@ -1423,7 +1423,7 @@ function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.
    the higher unit when zoomed out and as deployed constituents when zoomed in"; Step 0: "Overlap over a third"; all Punic battle pages). On a
    battle page with playback.levels.overlap set (preset punic-wars), units of one side whose marks overlap by more than that share of a mark
    (the footprint the spread test below uses, 28 by 21 px) are drawn as the highest unit they share, the army: one mark where theirs would
-   sit, with its name, and "(n bodies)" when only some of its parts are in the group. Their lines stay as its front; their own marks and
+   sit, with its name when all its parts on the map are in the group, else named by its parts (D-110). Their lines stay as its front; their own marks and
    names go. As the reader zooms in, or the parts move apart (a deployment), they come out of it again. The swap slides over
    levels.swap_seconds (0.7) of the wall clock and never holds the clock. A pair once folded parts again only when it overlaps by less than
    half the share, so a mark at the edge does not flicker. A part that a box is about (its own box: a retreat, a merge, an exit, a callout),
@@ -1433,6 +1433,10 @@ var LVL=(!ORI&&P.levels&&+P.levels.overlap>0)?P.levels:null,LV_SW=LVL?(+LVL.swap
 function lvShare(a,b){var ox=Math.max(0,28-Math.abs(a.x-b.x)),oy=Math.max(0,21-Math.abs(a.y-b.y));return ox*oy/(28*21)}
 function lvBoxed(){var o={};LC_MOM.forEach(function(m){if(!m.on||m.ev||m.clash||!m.tr||m.kind==='mark'||lcOp(m)<=0)return;o[m.tr.id]=1});return o}
 function lvEvOp(u){var v=0;(u.lvKids||[]).forEach(function(id){v=Math.max(v,evOp(id))});return v||1}
+function lvParts(g){   // D-110 (Morgan, 9 Dec 2026: "Name each group by its parts"): a group that is part of an army is named by its parts, in the battle
+  // file's order, each name once ("Hastati, Principes"); past three names, the first two and how many more
+  var ord={};B.tracks.forEach(function(tr,i){ord[tr.id]=i});var nm=[];g.slice().sort(function(a,b){return ord[a.o.tr.id]-ord[b.o.tr.id]}).forEach(function(u){var l=u.o.tr.label;if(nm.indexOf(l)<0)nm.push(l)});
+  return nm.length<=3?nm.join(', '):nm.slice(0,2).join(', ')+' and '+(nm.length-2)+' more'}
 function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.min(250,now-LV_TS):0;LV_TS=now;
   var bx=lvBoxed(),C=L.filter(function(u){var tr=u.o.tr;return tr.id&&tr.unit&&!u.noSym&&!u.ghost&&!tr.formation&&!tr.loose&&!tr.lv&&tr.id!==sel&&!bx[tr.id]&&!u.port}),top={};
   C.forEach(function(u){var ps=parentsOf(u.o.tr.unit);top[u.o.tr.id]=ps.length?ps[ps.length-1]:null});
@@ -1450,7 +1454,7 @@ function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.
   Object.keys(G).forEach(function(r){var g=G[r];if(g.length<2)return;var tp=top[g[0].o.tr.id],ids=g.map(function(u){return u.o.tr.id}).sort(),key='LV:'+tp+':'+ids[0],x=0,y=0;
     g.forEach(function(u){x+=u.x;y+=u.y;want[u.o.tr.id]=key});x/=g.length;y/=g.length;var ll=mv.map.unproject([x,y]),tu=B.units[tp]||{},all=0;
     B.tracks.forEach(function(tr){if(tr.side===g[0].o.tr.side&&!tr.loose){var p=parentsOf(tr.unit);if(p.length&&p[p.length-1]===tp&&stateAt(tr,t,gkey()))all++}});   // the army's parts on the map now
-    var nm=tu.label||tu.name||tp,lab=g.length>=all?nm:nm+' ('+g.length+' bodies)',mov=g.filter(function(u){return u.o.s.kind==='moving'}).length,br={};g.forEach(function(u){br[u.o.tr.branch]=1});
+    var nm=tu.label||tu.name||tp,lab=g.length>=all?nm:lvParts(g),mov=g.filter(function(u){return u.o.s.kind==='moving'}).length,br={};g.forEach(function(u){br[u.o.tr.branch]=1});
     LV_M[key]={ll:[ll.lng,ll.lat],top:tp,lab:lab,low:g.every(function(u){return u.low}),kind:mov===g.length?'moving':'stated',side:g[0].o.tr.side,nation:g[0].o.tr.nation,
       ech:String(tu.echelon||'army').toLowerCase(),branch:Object.keys(br).length===1?Object.keys(br)[0]:'inf',kids:ids}});
   L.forEach(function(u){var id=u.o.tr.id;if(!id||u.o.tr.lv)return;inL[id]=1;if(want[id])LV_K[id]=want[id];if(!want[id]&&!LV_F[id])return;

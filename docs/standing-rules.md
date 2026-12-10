@@ -1898,8 +1898,9 @@ BCE"**, the month and not a day.
 - **Rule:**
   1. **The fold.** On a battle page (not an orientation) with `playback.levels.overlap` set, units of one side whose marks overlap by more than
      that share of a mark (0.33; the mark's footprint is the spread test's, 28 by 21 px) are drawn as the highest unit above them both by their
-     assignments, the army: one mark at the middle of theirs, its frame of the army's echelon, its name, and "(n bodies)" when only some of the
-     army's parts on the map are in it. Their lines stay drawn, as the army's front; their own marks and names go. Grouping goes on until no two
+     assignments, the army: one mark at the middle of theirs, its frame of the army's echelon, and the army's name when all its parts on the
+     map are in it; a group of only some of them is named by its parts, in the battle file's order, each name once, the first two and "and n
+     more" past three ("Libyans, Iberians (right), Elephants"; Morgan, 9 Dec 2026, D-110: "Name each group by its parts"). Their lines stay drawn, as the army's front; their own marks and names go. Grouping goes on until no two
      marks of one army overlap by the share; a folded mark also takes in any mark of its own army it touches, and two folded marks of one army
      within about a mark of each other become one (two marks of one army side by side read as two armies).
   2. **Unfolding.** Zooming in, or the parts moving apart (a deployment, a breakout), brings them out. A pair that was folded comes apart only
@@ -1908,7 +1909,10 @@ BCE"**, the month and not a day.
   3. **Exceptions.** The part picked, and a part a box is about while that box shows (its own box: a retreat, a merge, an exit, a callout), stay
      out. A phase's box, about several rows, points at their places, folded or not. A fleet at its berth (SR-53) is not folded.
   4. **Tapping** the army's mark zooms in on it, a step and a half, until its parts come out.
-  5. **A camp is an assembly area** (the Trebia's data, N-5): the bodies of an army in camp stand on a ring round the camp's drawn point, so
+  5. **A camp is an assembly area** (the Trebia's data, N-5; then, at Morgan's D-110, "They should get camp rings if they started in a camp":
+     Cannae's larger Roman camp and Hannibal's, both camps at Zama, the Roman camps by Sena at the Metaurus and the Roman camp at Trasimene,
+     by `pipeline/n5_camps_2026_12_09.py`, each ring kept off water and on the camp's side of the river, shrunk to 250 m where the ground is
+     tight): the bodies of an army in camp stand on a ring round the camp's drawn point, so
      zoomed out they are the army's mark and zoomed in they are seen round the camp. An army marching out stands in file along its way (a
      column), so it too is one mark until the scale lets each body be seen. A row may begin or end part of the way through its phase
      (Positions `phase_from_share`, `phase_to_share`, 0 to 1), so an army can march out in column and deploy within one phase.
