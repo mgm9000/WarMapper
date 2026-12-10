@@ -93,6 +93,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`arrows.grow`, `trails.gone_seconds`); player (`arrowsSvg`, `trailsSvg`; test API `arrows`, `trails`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5) |
 | SR-68 Info boxes: a reader's switch, Full / Headlines / Off (every war's pages that have boxes) | N | N | N | N | N | N | N | preset `all` (`boxes.switch`); player (`BXSW`, `BXM`, `bxN`, `setBoxes`; test API `setBoxes`, `boxMode`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`). The seven columns have no boxes, so none shows the switch |
 | SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles) | N | N | N | N | N | N | N | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
+| SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1921,3 +1922,36 @@ BCE"**, the month and not a day.
 - **Built in:** player (`levelFold`, `lvShare`, `lvBoxed`, `lvEvOp`; `select` for a mark's tap; the test probe gives a mark's parts as `lv`);
   exporter (`phase_from_share`, `phase_to_share`); `tests/orientation/check_punic_battles.py` (a side folded into its army's mark counts as
   drawn). Outcome: `claude/punic-wars-map-review-n5-outcome.md`.
+
+## SR-70 One key in the shared player; the front line worked out
+
+- **Decided:** 9 Dec 2026 (N-1 of Morgan's second map review of the Punic Wars). His list ("WarMapper Wide" and pw1-sicily): a standard
+  legend, expandable and collapsible; NATO-standard unit symbols; battle icons by side; icons for occupied cities; advance and retreat lines; a
+  forward line of troops (FLOT); the exceptions that are not NATO symbols (galleys, elephants, ships lost in a storm); "A fleet" renamed,
+  "Aboard ship, at sea" to "Armies aboard ship", "A retreat" to "Retreat"; "Don't worry about Battle Ahead". Measured first
+  (`claude/punic-wars-n1-key-part-a.md`, on `main` a9fca87): a collapsible key already stood on all 20 Punic pages, but it named few of the
+  things drawn (not the unit frames, the size marks, the dashed frame, the folded mark, the elephants, the three route lines or the "Comes in"
+  line); the battle icons, the third side and the town holders were drawn already. **His answers (Step 0):** Punic pages first; the simpler
+  NATO set (side frame, type glyph, size mark); "War galleys"; keep the black triangle for the third side; town holders back in the key
+  (reversing the SR-28 change of 29 Nov 2026); the FLOT worked out, not drawn by hand; the "Comes in" line kept and named; unit marks, route
+  lines, the exceptions, the dagger and the boxes all keyed.
+- **Rule:**
+  1. **One key** (`playback.key.standard`): the chapter maps and the phase-clock battles take the same key, in five groups, each row a small
+     picture and a few words, only the rows the page uses: **Battles** (Roman victory, Carthaginian victory, a people acting for itself; indecisive;
+     a post taken; a fleet fought there; ships lost in a storm; aground), **Towns** (held by each side; contested; razed or left; the pennant
+     at the end), **Forces** (each side's frame; foot, light troops too; horse; the size marks, read as rank in the order of battle, not
+     headcount; the dashed frame, a place inferred or uncertain; several bodies drawn as one, SR-69; war elephants; war galleys; armies aboard
+     ship), **Lines** (a body in its place, on the move, strung out; a route by the ground or a road, straight with no road on record, a voyage
+     by sea; where it goes next; retreat; came from, not the route; the front line) and **Other** (the dagger; a box). "Battle ahead" is not
+     keyed. The key is closed on a phone and open on a desktop; each group folds, with one open at first (Battles on a chapter map,
+     Lines on a battle), so the open key is about as tall as the old one and does not stand over the action in its corner (the whole key open
+     at once hid Masinissa, Hasdrubal and Syphax by Utica on pw2-africa); open or shut, key and groups, is remembered for the visit only (no
+     browser storage). It scrolls where it is long (at most a third of the window's height, 290 px).
+  2. **The front line** (`flot.on`, `flot.gap_m` 1200, `flot.strips` 14): on a battle on the phase clock, where two sides' lines face each other
+     within `gap_m`, a line is drawn midway between the edges that face, cut into `strips` across the way from one army to the other; runs
+     of three strips or more are drawn, smoothed, a little past each flank, in the two sides' colours alternating, over the bodies' lines and
+     under their frames. It is worked out from the drawn positions (most inferred), not from a source; the key says so.
+- **Scope:** the Punic Wars, by the preset `punic-wars` (Morgan: "Punic pages first"). Every other war's battle file is unchanged and keeps
+  `oKeyHtml` or `bKeyHtml`.
+- **Built in:** player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; `api.flot()` for tests), style (`.orkey.std`), preset rows by
+  `pipeline/n1_key_2026_12_09.py`. Outcome: `claude/punic-wars-map-review-n1-outcome.md`.

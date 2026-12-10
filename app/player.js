@@ -552,7 +552,7 @@ function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[
 function oPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
   if(c){orSel='C:'+c.id;sel=null;info=false;panelKey='';oFrame(c)}mv.kick()}
 /* the key to the symbols, folded away on a phone */
-function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=false,storm=false,agr=false,rows='';
+function oKeyHtml(){if(KEYS)return stdKeyHtml();var used={},caps=false,ship=false,dag=false,ind=false,cont=false,storm=false,agr=false,rows='';
   var ahd=false;OC.forEach(function(c){var R=c.raw;if(R.ahead){ahd=true;return}if(R.kind==='storm'){storm=true;return}if(R.kind==='aground'){agr=true;return}if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ship=true;if(R.disputed)dag=true});
   OPL.forEach(function(p){p.ctl.forEach(function(h){if(h.by==='contested')cont=true;else used[h.by]=1})});
   var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'};
@@ -576,7 +576,7 @@ function oKeyHtml(){var used={},caps=false,ship=false,dag=false,ind=false,cont=f
    its place for the phase, dashed while it moves or after its last record, dotted where it is strung out in no order (a loose track); a
    retreat (R-2) is dashed with an arrowhead; the arrow ahead (SR-06) is dashed until the body sets off. Only the rows a page uses. */
 var BKEY=!ORI&&!!PHS;
-function bKeyHtml(){var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},rows='',ln=function(da,cap){return '<path d="M-9 0H9" stroke="var(--u-ink)" stroke-width="3"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'};
+function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},rows='',ln=function(da,cap){return '<path d="M-9 0H9" stroke="var(--u-ink)" stroke-width="3"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'};
   var lines=B.tracks.some(function(tr){return tr.k.some(function(k){return k.g&&k.g.length>1})}),loose=B.tracks.some(function(tr){return tr.loose}),ret=B.tracks.some(function(tr){return tr.k.some(function(k){return k.ret})});
   if(lines){rows+=sv(ln(''))+'<span>A line in its place this phase</span>';rows+=sv(ln('4 3'))+'<span>On the move, or after its last record</span>'}
   if(loose) rows+=sv(ln('0.5 4.5',1))+'<span>Strung out, in no order</span>';
@@ -584,6 +584,99 @@ function bKeyHtml(){var sv=function(inner,vb){return '<svg width="18" height="18
   if(ret) rows+=sv('<path d="M-9 0H4" stroke="var(--u-ink)" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M9 0L3 -4L3 4Z" fill="var(--u-ink)"/>')+'<span>A retreat</span>';
   if((P.symbols||{}).ship==='galley'&&B.tracks.some(function(tr){return tr.branch==='nav'})) rows+=sv('<path d="'+galleyPath(5.5,5)+'" fill="var(--u-ink)" stroke="var(--u-halo)" stroke-width="1"/>','-10 -8 20 16')+'<span>A fleet (galleys)</span>';
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+rows+'</div>'}
+/* One key in the shared player (N-1, 9 Dec 2026; Morgan's second map review, "WarMapper Wide": a standard legend, expandable and collapsible,
+   that names every symbol and line the page draws; SR-70). Where playback.key.standard is set (preset punic-wars) both the chapter maps and
+   the phase-clock battles take this key instead of oKeyHtml and bKeyHtml: a small picture and a word for each thing the page draws, in five
+   groups (battles, towns, forces, lines, other), only the rows the page uses. Morgan's answers (Step 0, 9 Dec 2026): Punic pages first; the
+   simpler NATO set (side frame, type glyph, size mark); "War galleys"; the third side stays the black triangle; town holders back in the key
+   (reversing 29 Nov); the front line worked out (flot); the "Comes in" line kept and named; unit marks, route lines, the exceptions, the dagger
+   and the boxes all keyed. "Battle ahead" is not keyed (Morgan: "Don't worry about Battle Ahead"). Open or shut is remembered for the visit
+   only (no browser storage). */
+var KEYS=!!(P.key&&P.key.standard);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
+function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];return n&&n.short?n.short:null}   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
+function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},
+    row=function(pic,word){grp+=pic+'<span>'+word+'</span>'},head=function(h){if(grp)G.push(grp);grp='';G.push('<b class="okh">'+h+'</b>')},
+    ink='var(--u-ink)',ln=function(da,w,cap,col){return '<path d="M-9 0H9" stroke="'+(col||ink)+'" stroke-width="'+(w||3)+'"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'},
+    frame=function(col,fill,inner,da,top){return (top?'<text x="0" y="-6.6" text-anchor="middle" font-size="5.2" font-weight="700" fill="'+ink+'">'+top+'</text>':'')+'<rect x="-8" y="-5" width="16" height="10" fill="'+(fill||'var(--surface)')+'" stroke="'+col+'" stroke-width="1.4"'+(da?' stroke-dasharray="'+da+'"':'')+'/>'+(inner||'')},
+    X='<path d="M-8 -5L8 5M-8 5L8 -5" stroke="'+ink+'" stroke-width="1.1"/>',DG='<path d="M-8 5L8 -5" stroke="'+ink+'" stroke-width="1.1"/>';
+  var land=B.tracks.filter(function(tr){return tr.branch!=='nav'&&!(TUSKS&&tr.branch==='ele')}),sides={},br={},ech=false,low=false;
+  land.forEach(function(tr){sides[tr.side]=1;br[tr.branch]=1;if(ECH[tr.ech])ech=true;if(tr.k.some(function(k){return k.method==='inferred'||k.oc==='low'}))low=true});
+  /* battles: the chapter maps' clashes, by who won (SR-28) */
+  if(ORI){var used={},ind=false,caps=false,storm=false,agr=false,ships=false,cont=false,none=false,held={};
+    OC.forEach(function(c){var R=c.raw;if(R.ahead)return;if(R.kind==='storm'){storm=true;return}if(R.kind==='aground'){agr=true;return}if(R.won_by&&R.won_by!=='indecisive')used[R.won_by]=1;if(R.won_by==='indecisive')ind=true;if(R.kind==='capture')caps=true;if(R.ships)ships=true});
+    OPL.forEach(function(p){p.ctl.forEach(function(h){if(h.by==='contested')cont=true;else if(h.by==='none')none=true;else held[h.by]=1})});
+    if(Object.keys(used).length||ind||caps||storm||agr){head('Battles');
+      raw.sides.forEach(function(sd){if(!used[sd.code])return;var o=oSide(sd.code),a=sideAdj(sd.code);row(sv(oShape(o.shape,6.5,o.col,o.col,1)+oSwords(6.5,o.shape==='triangle'?1.4:0)),a?esc(a)+' victory':'Won by a people acting for itself')});
+      if(ind) row(sv(oShape('diamond',6,'var(--m-grey)','var(--m-grey)',1)),'Indecisive');
+      if(caps) row(sv('<path d="M-2 8V-9" stroke="'+ink+'" stroke-width="1.4"/><path d="M-2 -9L8 -5L-2 -1Z" fill="var(--muted)"/>'),'A post taken, no fight');
+      if(ships) row(sv('<g transform="translate(0 2) scale(1.15)">'+oShip(ink)+'</g>'),'Beside a battle: a fleet fought there');
+      if(storm) row(sv(oStorm(6.5),'-10 -8 20 22'),'Ships lost in a storm');
+      if(agr) row(sv(oAground(6.5),'-10 -10 20 20'),'Ships aground, got off')}
+    if(Object.keys(held).length||cont||none){head('Towns');
+      raw.sides.forEach(function(sd){if(!held[sd.code])return;var o=oSide(sd.code);row(sv(oShape(o.shape,4.4,o.col,'var(--u-halo)',1.2)),'Town held by '+esc(sd.short))});
+      if(cont) row(sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6)),'Contested');
+      if(none) row(sv(oShape('diamond',4.6,'var(--m-grey)','var(--m-grey)',1)),'Razed or left');
+      if(O_FL) row(sv('<g transform="translate(-3 8)">'+oFlag('pennant-red',0.85,1)+'</g>','-10 -12 20 22'),'Pennant: who holds it at the end')}}
+  /* forces: the simpler NATO set (Morgan, 9 Dec: side frame, type glyph, size mark) and the pictures that are not NATO symbols */
+  if(B.tracks.length){head('Forces');
+    raw.sides.forEach(function(sd){if(!sides[sd.code])return;var o=oSide(sd.code),a=sideAdj(sd.code);row(sv(frame(o.col,'var(--m-'+String((SIDES[sd.code]||{}).colour||'blue').toLowerCase()+'-fill)')),(a?esc(a):'Independent')+' force')});
+    if(br.inf||br.drg) row(sv(frame(ink,null,X)),'Foot (light troops too)');
+    if(br.cav) row(sv(frame(ink,null,DG)),'Horse');
+    if(ech) row(sv(frame(ink,null,'','','XX'),'-10 -13 20 20'),'Size by rank: XXXX the army, XX a main body, X a wing, • a detachment');
+    if(low) row(sv(frame(ink,null,'','2.4 2')),'Dashed: place inferred or uncertain (? after the name)');
+    if(P.levels&&!ORI&&PHS) row(sv(frame(ink,null,X,'','XXXX'),'-10 -13 20 20'),'Several bodies drawn as one: zoom in to part them');
+    if(TUSKS&&B.tracks.some(function(tr){return tr.branch==='ele'})) row(sv('<g transform="scale(0.62)"><path d="'+TUSKER+'" fill="'+ink+'"/></g>'),'War elephants');
+    if(GALLEY&&B.tracks.some(function(tr){return tr.branch==='nav'})) row(sv('<path d="'+galleyPath(5.5,5)+'" fill="'+ink+'" stroke="var(--u-halo)" stroke-width="1"/>','-10 -8 20 16'),'War galleys');
+    if(ORI&&GALLEY&&B.tracks.some(function(tr){return tr.branch!=='nav'&&tr.k.some(function(k){return k.vb==='voyage'})})) row(sv('<g transform="translate(0 3) scale(1.1)">'+oShip(ink)+'</g>','-10 -10 20 18'),'Armies aboard ship')}
+  /* lines */
+  var vb={},ret=false,from=false;B.tracks.forEach(function(tr){if(tr.origin&&tr.origin.kind==='edge'&&tr.origin.at)from=true;tr.k.forEach(function(k,i){if(k.ret)ret=true;if(i&&k.via&&k.via.length>1)vb[k.vb==='voyage'?(P.routes&&P.routes.voyage_dots?'v':'d'):k.vb==='straight'?'d':'r']=1})});
+  var lines=!ORI&&B.tracks.some(function(tr){return tr.k.some(function(k){return k.g&&k.g.length>1})}),loose=!ORI&&B.tracks.some(function(tr){return tr.loose});
+  head('Lines');
+  if(lines){row(sv(ln('')),'A body in its place this phase');row(sv(ln('4 3')),'A body on the move, or after its last record')}
+  if(loose) row(sv(ln('0.5 4.5',3,1)),'Strung out, in no order');
+  if(TRL&&vb.r) row(sv(ln('',2.6)),'Route taken, by the ground or a road');
+  if(TRL&&vb.d) row(sv(ln('4.5 3.5',2.6)),'Route taken, straight: no road on record');
+  if(TRL&&vb.v) row(sv(ln('0.1 4.6',2.6,1)),'Voyage by sea');
+  if(arrowsAny()) row(sv('<path d="M-9 0H3" stroke="'+ink+'" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M9 0L2 -4.5L2 4.5Z" fill="'+ink+'"/>'),'Where it goes next: dashed until it sets off');
+  if(ret) row(sv('<path d="M-9 0H4" stroke="'+ink+'" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M9 0L3 -4L3 4Z" fill="'+ink+'"/>'),'Retreat');
+  if(ORI&&LC&&from) row(sv(ln('3.5 3',1.6)),'Came from (not the route)');
+  if(FLOT) row(sv(flotPic()),'Front line (FLOT), worked out midway between the lines');
+  /* other */
+  var dag=OC.some(function(c){return c.raw.disputed})||(raw.alternatives||[]).length>0;
+  if(dag||LC){head('Other');
+    if(dag) row('<span class="okd">†</span>','Sources disagree: the pane gives each reading');
+    if(LC) row(sv('<rect x="-8" y="-7" width="13" height="10" rx="1.5" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.1"/><path d="M-6 -4H2M-6 -1.5H3M-6 1H0" stroke="'+ink+'" stroke-width=".9"/><path d="M5 3L9 8" stroke="'+ink+'" stroke-width="1"/>'),'Box: what happens there, and its sources')}
+  if(grp)G.push(grp);
+  /* each group folds (N-1: the whole key open at once stood over the action in the corner, as at Utica on pw2-africa): one group open at
+     first, the battles on a chapter map and the lines on a battle; the others open with a tap, remembered for the visit only */
+  var out='',open=false,first=null,want=ORI?'Battles':'Lines';G.forEach(function(x){var m=/^<b class="okh">([^<]*)<\/b>$/.exec(x);if(m&&first==null)first=m[1];});
+  if(!G.some(function(x){return x==='<b class="okh">'+want+'</b>'}))want=first;
+  G.forEach(function(x){var m=/^<b class="okh">([^<]*)<\/b>$/.exec(x);if(m){if(open)out+='</div></details>';var on=KEY_OPEN[m[1]]!=null?KEY_OPEN[m[1]]:m[1]===want;out+='<details class="okx" data-g="'+esc(m[1])+'"'+(on?' open':'')+'><summary class="okh">'+m[1]+'</summary><div class="okg">';open=true}else out+=x});if(open)out+='</div></details>';
+  return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+out+'</div>'}
+/* The front line (FLOT; N-1, 9 Dec 2026, Morgan: "A forward line of troops (FLOT)"; his answer: worked out, not drawn by hand). On a battle
+   on the phase clock, where two sides' lines face each other within flot.gap_m metres, a line is drawn midway between the edges that face:
+   the two sides' lines are cut into strips across the way from one army to the other; in each strip the nearer edge of each side is taken
+   and the middle point kept; runs of three strips or more are drawn, smoothed. It comes from the drawn positions (most of them inferred),
+   not from a source, and the key says so. Drawn in the two sides' colours, alternating. */
+var FLOT=(!ORI&&PHS&&P.flot&&P.flot.on)?{gap:+(P.flot.gap_m||1200),strips:+(P.flot.strips||14)}:null,FLOT_SEEN=[];
+function flotPic(){return '<path d="M-9 0H9" stroke="var(--u-halo)" stroke-width="5"/><path d="M-9 0H9" stroke="var(--m-red)" stroke-width="2.6" stroke-dasharray="4 4"/><path d="M-5 0H9" stroke="var(--m-purple)" stroke-width="2.6" stroke-dasharray="4 4"/>'}
+function flotLines(sc){var by={};sc.forEach(function(o){var s=o.s,g=s&&s.g;if(!g||g.length<2||o.hidden||o.tr.loose||/^(lost|offmap|unplaced|early)$/.test(s.kind||''))return;(by[o.tr.side]=by[o.tr.side]||[]).push(g)});
+  var sd=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length});if(sd.length<2)return [];var A=by[sd[0]],Bq=by[sd[1]];
+  var dens=function(L){var o=[];L.forEach(function(g){for(var i=1;i<g.length;i++){var a=g[i-1],b=g[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(FLOT.gap/8)));for(var j=0;j<=n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}});return o};
+  var pa=dens(A),pb=dens(Bq),ca=cen(pa),cb=cen(pb),ax=[cb[0]-ca[0],cb[1]-ca[1]],al=Math.hypot(ax[0],ax[1]);if(al<1)return [];ax=[ax[0]/al,ax[1]/al];var px=[-ax[1],ax[0]];
+  var uv=function(p){var d=[p[0]-ca[0],p[1]-ca[1]];return [d[0]*px[0]+d[1]*px[1],d[0]*ax[0]+d[1]*ax[1]]},UA=pa.map(uv),UB=pb.map(uv);
+  var lo=Math.max(Math.min.apply(null,UA.map(function(q){return q[0]})),Math.min.apply(null,UB.map(function(q){return q[0]}))),hi=Math.min(Math.max.apply(null,UA.map(function(q){return q[0]})),Math.max.apply(null,UB.map(function(q){return q[0]})));
+  if(!(hi>lo))return [];var N=FLOT.strips,w=(hi-lo)/N,run=[],runs=[];
+  for(var i=0;i<N;i++){var u0=lo+i*w,u1=u0+w,fa=-1e18,fb=1e18;UA.forEach(function(q){if(q[0]>=u0-w*0.25&&q[0]<=u1+w*0.25&&q[1]>fa)fa=q[1]});UB.forEach(function(q){if(q[0]>=u0-w*0.25&&q[0]<=u1+w*0.25&&q[1]<fb)fb=q[1]});
+    if(fa>-1e17&&fb<1e17&&fb-fa<=FLOT.gap&&fb-fa>=-FLOT.gap/2){var u=(u0+u1)/2,v=(fa+fb)/2;run.push([ca[0]+px[0]*u+ax[0]*v,ca[1]+px[1]*u+ax[1]*v])}else{if(run.length>=3)runs.push(run);run=[]}}
+  if(run.length>=3)runs.push(run);
+  var ext=function(r){var n=r.length,a=r[0],b=r[1],c=r[n-1],d=r[n-2],k=0.12*(n-1);return [[a[0]+(a[0]-b[0])*k,a[1]+(a[1]-b[1])*k]].concat(r,[[c[0]+(c[0]-d[0])*k,c[1]+(c[1]-d[1])*k]])};   // a little past each flank, so its ends show beyond the lines
+  return runs.map(ext).map(function(r){return r.map(function(p,i){if(!i||i===r.length-1)return p;var a=r[i-1],b=r[i+1];return [(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4]})}).map(function(r){return {sides:[sd[0],sd[1]],pts:r}})}
+function flotSvg(sc){FLOT_SEEN=[];if(!FLOT||landing||!unitsOn)return '';var h='';flotLines(sc).forEach(function(f){var pts=f.pts.map(S),d=pts.map(function(p,i){return (i?'L':'M')+f1(p[0])+' '+f1(p[1])}).join('');
+    var len=plen(pts);if(len<30)return;FLOT_SEEN.push({sides:f.sides,px:Math.round(len),n:pts.length,a:pts[0].map(Math.round),b:pts[pts.length-1].map(Math.round)});
+    var ca=look({side:f.sides[0]}).col,cb=look({side:f.sides[1]}).col;
+    h+='<g class="flot" style="pointer-events:none" fill="none" stroke-linecap="butt" stroke-linejoin="round" opacity=".9"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="5" opacity=".7"/><path d="'+d+'" style="stroke:'+ca+'" stroke-width="2.6" stroke-dasharray="8 8"/><path d="'+d+'" style="stroke:'+cb+'" stroke-width="2.6" stroke-dasharray="8 8" stroke-dashoffset="8"/></g>'});
+  return h}
 function setOKey(v){okeyOn=v;tick('cKey',v);var k=$('orkey');if(k){k.classList.toggle('shut',!v);var b=$('okb');if(b)b.setAttribute('aria-expanded',v?'true':'false')}}
 var BLEND=RU.blend||4,NEAR=RU.near||15,LEAD_IN=RU.lead||0.35,LINGER=RU.linger||2,PACE=RU.pace||null;
 /* R-6 (4 Dec 2026, Morgan's review of Mylae, M4; Ecnomus E2): on the phase clock a unit moves into a phase's row in the first `blend` minutes
@@ -1922,7 +2015,7 @@ function draw(){ if(base.rg) rgFade();
   var hp=hoPhase(); if(hoGoalAt&&Date.now()>=hoGoalAt){hoGoalAt=0;if(!follow){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}}
   var sc=scene(),L=layout(unitsOn&&!landing&&!(hp&&hp.own<=0)?sc:[]),oh=ORI?oriSvg(L):'',h=mapNames(L,cover);   // an orientation's places and clashes claim their room before the names   // on landing the map is shown alone; the units come on when the battle is started
   L.sort(function(a,b){return (a.o.tr.id===sel)-(b.o.tr.id===sel)});   // the selected unit last, so it sits on top
-  var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
+  var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); if(FLOT)us+=flotSvg(sc); L.forEach(function(u){us+=unitSvg(u,'sym')});   // N-1: the front line over the bodies' lines, under their frames
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
   if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}})});   // for tests: what was just drawn
@@ -2563,19 +2656,19 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   L+='<div class="grp"><button class="lnk" id="bLink">Copy a link to this view</button><span class="ok" id="linkok" hidden>Copied</span></div>';
   $('layers').innerHTML=L;
   // Battle options
-  if(ORI) G+='<div class="grp"><div class="gh">Show</div>'+ck('cClash','Clashes and captures',true)+(OPL.length?ck('cCtl','Who held each place',true):'')+ck('cKey','Key to the symbols',true)+ck('cNarr','The current event, in words, on the map',false)+'<p class="gn">'+oShapeWords()+'Diamond: no side won, or a place contested. The colours say the same.</p></div>';
+  if(ORI) G+='<div class="grp"><div class="gh">Show</div>'+ck('cClash','Clashes and captures',true)+(OPL.length?ck('cCtl','Who held each place',true):'')+ck('cKey',KEYS?'Key':'Key to the symbols',true)+ck('cNarr','The current event, in words, on the map',false)+'<p class="gn">'+oShapeWords()+'Diamond: no side won, or a place contested. The colours say the same.</p></div>';
   else{
-  G+='<div class="grp"><div class="gh">Show</div>'+ck('cUnits','Units',true,'U')+ck('cNames','Unit names',true,'N')+((P.fold&&P.fold.label)?ck('cFold',esc(P.fold.label)+' when zoomed in',true):'')+(FM?ck('cForm',esc(FM.label||'Divisions')+' when zoomed out',fmOn):'')+(TRL?ck('cTrail','Routes taken',trlOn):'')+(arrowsAny()?ck('cArrow','Arrows to where units go next',arwOn):'')+(BKEY?ck('cKey','Key to the lines',true):'')
+  G+='<div class="grp"><div class="gh">Show</div>'+ck('cUnits','Units',true,'U')+ck('cNames','Unit names',true,'N')+((P.fold&&P.fold.label)?ck('cFold',esc(P.fold.label)+' when zoomed in',true):'')+(FM?ck('cForm',esc(FM.label||'Divisions')+' when zoomed out',fmOn):'')+(TRL?ck('cTrail','Routes taken',trlOn):'')+(arrowsAny()?ck('cArrow','Arrows to where units go next',arwOn):'')+(BKEY?ck('cKey',KEYS?'Key':'Key to the lines',true):'')
     +(DE_OK?ck('cDayEnds','Where units began and ended each day',deOn):'')+ck('cNarr','The current event, in words, on the map',false)+(EVH_OK?ck('cEvh','Highlight the units in the current event',evhOn):'')+(DE_OK?'<p class="gn">Dashed: where a unit began the day. Thin solid: where it ended it.</p>':'')+'</div>';
   G+='<div class="grp"><div class="gh">Unit symbols</div>'+seg('Unit symbols',[sb('fr-none','Neutral',true)].concat(raw.sides.map(function(sd){return sb('fr-'+sd.code,sd.short,false)})))+'<p class="gn">Choose a side to see the battle from its point of view: the other side&rsquo;s units take the diamond frame of the standard military symbols.</p></div>';}
   if(PZ_OK) G+='<div class="grp"><div class="gh">Pause and summary</div>'+seg('Pause and summary',[sb('pz-off','Off',pzMode==='off'),sb('pz-day','Each day',pzMode==='day'),sb('pz-week','Each week',pzMode==='week')])+'<p class="gn">While it plays, the battle stops at the end of each day or week and shows a summary. Press Continue to go on.</p></div>';
   if(BXSW) G+='<div class="grp"><div class="gh">Info boxes: Full / Headlines / Off</div>'+seg('Info boxes',[sb('bx-full','Full',BXM==='full'),sb('bx-short','Headlines',BXM==='short'),sb('bx-off','Off',BXM==='off')])+'<p class="gn">Full: each box stays up until it has been read. Headlines: the date, who, and what happened, about 4 seconds. Off: no boxes on the map; the pane still tells every event.</p></div>';
   $('pBattle').innerHTML=G;
-  if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey';kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
-    var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
+  if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey'+(KEYS?' std':'');kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
+    var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;if(!KEYS)try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
   if(ORI){var ob=document.createElement('div');ob.id='obub';ob.className='obub';ob.setAttribute('aria-hidden','true');wrap.insertBefore(ob,$('ov').nextSibling);   // the year reveal's bubbles
-    var bl=wrap.querySelector('.bl'),k=document.createElement('div');k.className='orkey';k.id='orkey';k.innerHTML=oKeyHtml();bl.insertBefore(k,bl.firstChild);wrap.classList.add('ori');
-    var narrow=window.matchMedia&&matchMedia('(max-width:860px)').matches,ks=null;try{ks=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=ks!=null?ks==='1':!narrow}
+    var bl=wrap.querySelector('.bl'),k=document.createElement('div');k.className='orkey'+(KEYS?' std':'');k.id='orkey';k.innerHTML=oKeyHtml();bl.insertBefore(k,bl.firstChild);wrap.classList.add('ori');
+    var narrow=window.matchMedia&&matchMedia('(max-width:860px)').matches,ks=null;if(!KEYS)try{ks=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=ks!=null?ks==='1':!narrow}
   var cb=$('clockbattle'); if(cb){cb.textContent=P.clock_title||B.title;cb.hidden=P.clock_title===''}   // the battle's name in the date box
   wrap.classList.toggle('compact',compact); $('when').classList.toggle('date',byDay); $('tl').classList.toggle('days',byDay);
   if(byDay){$('hint').innerHTML=$('hint').innerHTML.replace('to move time','to move through the days')}
@@ -2783,8 +2876,9 @@ bases.forEach(function(b){var e=$('b-'+b.id);if(e)e.addEventListener('click',fun
 (P.views||[]).forEach(function(v){var e=$('v-'+v.preset);if(e)e.addEventListener('click',function(){openPop('pType',false)})});
 function onCheck(id,fn){var e=$(id);if(e)e.addEventListener('change',function(){fn(e.checked)})}
 onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
-onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);remember('key',v)});
-if(ORI||BKEY){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
+onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);if(!KEYS)remember('key',v)});   // N-1: a standard key is remembered for the visit only
+if(KEYS&&$('orkey'))$('orkey').addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g){KEY_OPEN[d.dataset.g]=d.open;camSpanC={};mv.kick()}},true);   // N-1: a group opened or shut; the camera's clear-of-boxes views are worked out again
+if(ORI||BKEY){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);if(!KEYS)remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
 if(NMS)['ancient','modern','both'].forEach(function(k){on('pn-'+k,function(){nmMode=k;['ancient','modern','both'].forEach(function(j){press('pn-'+j,j===k)});try{localStorage.setItem('wm.'+B.id+'.pnames',k)}catch(_){ }mv.kick()})}); onCheck('cLines',function(v){lineNames=v;mv.kick()});
 on('sy-standard',function(){setSymbols('standard')}); on('sy-period',function(){setSymbols('period')});
 on('fr-none',function(){setSeenFrom('')}); raw.sides.forEach(function(sd){on('fr-'+sd.code,function(){setSeenFrom(sd.code)})});
@@ -2924,7 +3018,8 @@ api.moves=function(){var o=[];B.tracks.forEach(function(tr){var ks=tr.k;for(var 
     o.push({track:tr.id,name:tr.name,side:tr.side,step:b.id,dep:(ORI&&V&&V.length>1)?legStart(a,b,V):a.t1,arr:b.t0,m:d,ret:!!b.ret,co:!!b.co})}});return o};
 api.objectives=function(){var z=mv.size(),o=[];if(ORI&&ocOn&&!landing)OC.forEach(function(c){if(t<c.t-1e-6)return;var q=S(c.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:c.id,kind:'clash',x:q[0],y:q[1],r:10})});   // N-2, for tests: the marks a box must not cover (clash marks; camps and fields by name)
   B.labels.forEach(function(l){if(l.k!=='place')return;var q=S(l.p);if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h)return;o.push({id:'L:'+l.t,kind:'place',x:q[0],y:q[1],r:6})});return o};
-api.trails=function(){return TRL_SEEN};api.arrows=function(){return ARW_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
+api.trails=function(){return TRL_SEEN};api.flot=function(){return FLOT_SEEN};   // N-1, for tests: the front lines drawn now
+api.arrows=function(){return ARW_SEEN};api.marks=function(){return LC_MOM.filter(function(m){return m.kind==='mark'&&m.on&&lcOp(m)>0}).map(function(m){return {label:m.mk.label||'',center:m.mk.center,op:lcOp(m)}})};api.boxes=function(){return LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind!=='mark'}).map(function(m){return {kind:m.kind,track:m.tr?m.tr.id:null,who:lcWho(m).map(function(x){return x.id})}})};   // for tests (R-2)
 if(ORI) api.orientation={passes:function(){var o=[];B.tracks.forEach(function(tr){tr.k.forEach(function(k){if(k._pass)o.push(k.id)})});return o},pace:function(){oPxFix();return {march:O_MK,voyage:O_VK}},stop:function(){return oRev?oRev.kind:null},legs:function(){return LEGS.length},moving:function(){return oInMove(t)},halted:function(){return oHalt!=null},month:function(){var ym=oYM(t);return ym[0]+'-'+oP2(ym[1])},rate:function(){return oRate(t)},shown:function(){return OC.filter(function(c){return !landing&&t>=c.t-1e-6}).map(function(c){return c.id})},held:function(id){var p=OPL.filter(function(x){return x.id===id})[0],c=p&&oHeld(p,t);return c?c.by:null}};api.merging=function(){return Object.keys(mrg)};api.stopAt=stopAt;
 Object.defineProperty(api,'modern',{get:function(){return {on:!!modOn,off:modOff,hill:!!hsVis}}});
 global.__wm=api; return api;

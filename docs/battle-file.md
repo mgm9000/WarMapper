@@ -659,6 +659,11 @@ Everything below is optional; a file without it reads as before, and the format 
   and SR-40, as before. A part a box is about, and the part picked, stay out. No battle-file field: Playback presets rows `levels.overlap`,
   `levels.swap_seconds`. **Workbook:** two optional Positions columns, `phase_from_share` and `phase_to_share` (0 to 1), for a row on the phase
   clock that begins or ends part of the way through its phase; the exporter writes the row's `show` from them (the Trebia's columns, N-5).
+- **One key, and the front line (SR-70, 9 Dec 2026, N-1 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).**
+  Optional `playback.key.standard` (true: the standard key, in groups, for the chapter maps and the phase-clock battles alike; remembered for
+  the visit only) and `playback.flot` (`on`; `gap_m`, the most metres between two sides' facing edges for a front line to be drawn, 1200;
+  `strips`, 14): on a battle on the phase clock, a front line worked out midway between the lines that face each other. No battle-file field
+  beyond these settings; no workbook column (Playback presets rows).
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not
