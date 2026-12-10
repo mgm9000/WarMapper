@@ -139,20 +139,11 @@
      "parent": null
     },
     {
-     "id": "pw2-to-trasimene",
-     "kind": "campaign",
-     "title": "Into Etruria, spring 217 BCE: the Apennines to Lake Trasimene",
-     "dates": "spring to June 217 BCE",
-     "amh": "Polybius, Histories, Book 3, chapters 77 to 82; Livy, Book 22, chapters 1 to 3",
-     "playback": "pw2-to-trasimene",
-     "parent": null
-    },
-    {
      "id": "trasimene",
      "kind": "battle",
-     "title": "Battle of Lake Trasimene",
-     "dates": "June 217 BCE (Roman calendar)",
-     "amh": "Polybius, Histories, Book 3, chapters 83 to 85; Livy, Book 22, chapters 4 to 7",
+     "title": "Battle of Lake Trasimene: the march and the ambush",
+     "dates": "spring to June 217 BCE (Roman calendar)",
+     "amh": "Polybius, Histories, Book 3, chapters 77 to 85; Livy, Book 21, chapter 63, and Book 22, chapters 1 to 7",
      "playback": "trasimene",
      "parent": null
     },
@@ -266,11 +257,10 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Twelve sections, read in order: Hannibal's march, five land battles and the campaigns between them. All twelve are built: the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) and the seven campaigns, each ending with a summary and a Next button. Spain in 217 has its own section, read before Italy 217-216 (10 Dec 2026).",
+     "about": "Eleven sections, read in order: Hannibal's march, five land battles and the campaigns between them. All eleven are built: the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) and the six campaigns, each ending with a summary and a Next button. Spain in 217 has its own section, read before Italy 217-216 (10 Dec 2026). The march to Lake Trasimene and the battle are one section, one map and one timeline (10 Dec 2026).",
      "order": [
       "pw2-hannibal-march",
       "trebia",
-      "pw2-to-trasimene",
       "trasimene",
       "pw2-spain-217",
       "pw2-italy-217-216",

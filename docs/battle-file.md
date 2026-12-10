@@ -682,6 +682,8 @@ Everything below is optional; a file without it reads as before, and the format 
   season or year that runs over the turn of the year prints both ("winter 147/146 BCE"). The dates are a record, not a clock: the playback still
   counts an hour a phase from `time.zero`. Workbook: Phases `start`, `end`, `date_precision`, `season` (the last two are new columns, on
   `Punic Wars.xlsx` only). A phase without them shows the playback's date, as before.
+  Since 10 Dec 2026 (N-8) a battle may open with dated phases of the march that led to it and go on to its own undated phases: Lake
+  Trasimene's four march phases (March to June 217) and its seven battle phases are one playback. No new field.
 - **A work that comes on in its phase** (2 Dec 2026, Session 14; SR-31 on a phase clock). A reconstruction feature may carry `show`: `[from, to]`
   on the playback's own clock, and `phase`, the id of the phase it comes on in. The page draws it only between those moments, so siege lines, a
   mole in lengths and a new channel come onto the map as the phases play; its `from` and `to` stay the record (the span the sources give). In

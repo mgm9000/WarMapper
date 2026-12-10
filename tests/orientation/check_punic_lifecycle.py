@@ -84,7 +84,7 @@ def main(argv):
     a = ap.parse_args(argv)
     if a.only: pages = a.only.split(',')
     elif a.all:
-        pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_'))
+        pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_') and os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))   # N-8: a folder kept only to forward an old address has no battle file
     else: pages = CH1
     from playwright.sync_api import sync_playwright
     root = serve(); proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); bad = []; errs = []
