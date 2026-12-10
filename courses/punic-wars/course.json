@@ -2,7 +2,7 @@
  "format": "warmapper-course/2",
  "id": "punic-wars",
  "code": "The Punic Wars",
- "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12), Lake Trasimene on 3 Dec 2026 (P-6), and its other five campaigns (2c-1, 2c-2, 2e, 2f and 2h) on 3 Dec 2026 (P-7). Chapter 3's Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it, the consuls' war of 149 to 147, was built on 2 Dec 2026 (Session 13). Chapters 1 to 3 are all built and are gate chapters. Edit this file, then run python3 tools/build.py courses.",
+ "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12), Lake Trasimene on 3 Dec 2026 (P-6), and its other five campaigns (2c-1, 2c-2, 2e, 2f and 2h) on 3 Dec 2026 (P-7). Chapter 3's Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it, the consuls' war of 149 to 147, was built on 2 Dec 2026 (Session 13). On 10 Dec 2026 (N-9) Spain in 217 was given its own section, read before Italy 217-216. Chapters 1 to 3 are all built and are gate chapters. Edit this file, then run python3 tools/build.py courses.",
  "names_index": {
   "title": "The Punic Wars: places, ancient and modern",
   "link_text": "Places on these maps, by their ancient and modern names (searchable; CSV)"
@@ -157,11 +157,20 @@
      "parent": null
     },
     {
+     "id": "pw2-spain-217",
+     "kind": "campaign",
+     "title": "Spain, 217 BCE: the Ebro and the road to Saguntum",
+     "dates": "summer to autumn 217 BCE",
+     "amh": "Polybius, Histories, Book 3, chapters 95 to 99; Livy, Book 22, chapters 19 to 22",
+     "playback": "pw2-spain-217",
+     "parent": null
+    },
+    {
      "id": "pw2-italy-217-216",
      "kind": "campaign",
      "title": "Italy, 217 to 216 BCE: Fabius, the Falernian plain and the road to Cannae",
      "dates": "June 217 to summer 216 BCE",
-     "amh": "Polybius, Histories, Book 3, chapters 86 to 110; Livy, Book 22, chapters 8 to 44",
+     "amh": "Polybius, Histories, Book 3, chapters 86 to 94 and 100 to 110; Livy, Book 22, chapters 8 to 18 and 23 to 44",
      "playback": "pw2-italy-217-216",
      "parent": null
     },
@@ -257,12 +266,13 @@
     {
      "id": "punic-2",
      "title": "Chapter 2: the Second Punic War, 218 to 201 BCE",
-     "about": "Eleven sections, read in order: Hannibal's march, five land battles and the campaigns between them. All eleven are built: the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) and the six campaigns, each ending with a summary and a Next button.",
+     "about": "Twelve sections, read in order: Hannibal's march, five land battles and the campaigns between them. All twelve are built: the five battles (the Trebia, Lake Trasimene, Cannae, the Metaurus and Zama) and the seven campaigns, each ending with a summary and a Next button. Spain in 217 has its own section, read before Italy 217-216 (10 Dec 2026).",
      "order": [
       "pw2-hannibal-march",
       "trebia",
       "pw2-to-trasimene",
       "trasimene",
+      "pw2-spain-217",
       "pw2-italy-217-216",
       "cannae",
       "pw2-the-long-war",

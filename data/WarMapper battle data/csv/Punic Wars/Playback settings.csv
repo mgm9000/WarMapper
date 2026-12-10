@@ -916,49 +916,39 @@ pw2-to-trasimene,camera.keyframes.3.centre,"43.27, 12.03",,
 pw2-to-trasimene,camera.keyframes.3.scale_km,20,,
 pw2-to-trasimene,camera.keyframes.3.ease_seconds,4,,
 pw2-italy-217-216,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
-pw2-italy-217-216,camera.keyframes.1.at,-0216-06-22,"The opening: after the lake. Trasimene, Ariminum and the Plestine marsh in view at 50 km (Centenius, then Hannibal into Umbria)","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
+pw2-italy-217-216,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Italy while the camera is in Spain, or Spain while in Italy","C-8 (6 Dec 2026): Morgan's IT1 (a), a short visit to Spain, and the Fabian months at 50 to 100 km"
+pw2-italy-217-216,camera.keyframes.1.at,-0216-06-22,"The opening: after the lake. Trasimene, Ariminum and the Plestine marsh in view at 50 km (Centenius, then Hannibal into Umbria)","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
 pw2-italy-217-216,camera.keyframes.1.centre,"43.05, 12.75",,
 pw2-italy-217-216,camera.keyframes.1.scale_km,50,,
 pw2-italy-217-216,camera.keyframes.1.ease_seconds,3,,
-pw2-italy-217-216,camera.keyframes.2.at,-0216-06-28,"The Fabian months at 100 km: Hannibal through Umbria and Picenum to the Adriatic, Fabius taking over at Narnia, Rome in view","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
+pw2-italy-217-216,camera.keyframes.2.at,-0216-06-28,"The Fabian months at 100 km: Hannibal through Umbria and Picenum to the Adriatic, Fabius taking over at Narnia, Rome in view","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
 pw2-italy-217-216,camera.keyframes.2.centre,"42.40, 13.70",,
 pw2-italy-217-216,camera.keyframes.2.scale_km,100,,
 pw2-italy-217-216,camera.keyframes.2.ease_seconds,6,,
-pw2-italy-217-216,camera.keyframes.3.at,-0216-07-02,"IT1 (a): to Spain for the battle of the Ebro (PWC-34): Hasdrubal and the fleet up the coast from New Carthage, Scipio from Tarraco","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.3.centre,"39.45, 0.40",,
+pw2-italy-217-216,camera.keyframes.3.at,-0216-07-15,"Italy at 100 km: Hannibal down the Adriatic into Apulia, Fabius from Tibur","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.3.centre,"42.00, 14.20",,
 pw2-italy-217-216,camera.keyframes.3.scale_km,100,,
-pw2-italy-217-216,camera.keyframes.3.ease_seconds,4,,
-pw2-italy-217-216,camera.keyframes.4.at,-0216-07-15,"Back to Italy at 100 km after the fleet is home with its prizes: Hannibal down the Adriatic into Apulia, Fabius from Tibur","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.4.centre,"42.00, 14.20",,
-pw2-italy-217-216,camera.keyframes.4.scale_km,100,,
-pw2-italy-217-216,camera.keyframes.4.ease_seconds,5,,
-pw2-italy-217-216,camera.keyframes.5.at,-0216-08-02,"At 50 km: Apulia, Samnium and the Falernian plain (Aecae, the oxen at the pass, back over the Matese to Gerunium)","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.5.centre,"41.35, 14.75",,
+pw2-italy-217-216,camera.keyframes.3.ease_seconds,5,,
+pw2-italy-217-216,camera.keyframes.4.at,-0216-08-02,"At 50 km: Apulia, Samnium and the Falernian plain (Aecae, the oxen at the pass, back over the Matese to Gerunium)","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.4.centre,"41.35, 14.75",,
+pw2-italy-217-216,camera.keyframes.4.scale_km,50,,
+pw2-italy-217-216,camera.keyframes.4.ease_seconds,6,,
+pw2-italy-217-216,camera.keyframes.5.at,-0216-09-23,To Gerunium at 50 km before Minucius takes the hill (PWC-32) and is ambushed (PWC-33); then the winter,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.5.centre,"41.68, 15.10",,
 pw2-italy-217-216,camera.keyframes.5.scale_km,50,,
-pw2-italy-217-216,camera.keyframes.5.ease_seconds,6,,
-pw2-italy-217-216,camera.keyframes.6.at,-0216-09-06,"IT1 (a): to Spain, while Hannibal is at Gerunium: Publius joins at Tarraco, the brothers cross the Ebro and camp by Saguntum","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.6.centre,"39.25, 0.50",,
-pw2-italy-217-216,camera.keyframes.6.scale_km,100,,
-pw2-italy-217-216,camera.keyframes.6.ease_seconds,4,,
-pw2-italy-217-216,camera.keyframes.7.at,-0216-09-23,Back to Gerunium at 50 km before Minucius takes the hill (PWC-32) and is ambushed (PWC-33); then the winter,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.7.centre,"41.68, 15.10",,
+pw2-italy-217-216,camera.keyframes.5.ease_seconds,5,,
+pw2-italy-217-216,camera.keyframes.6.at,-0215-05-20,IT2: from Gerunium the camera centres on the march to Cannae at 50 km: Hannibal to the citadel of Cannae,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.6.centre,"41.50, 15.65",,
+pw2-italy-217-216,camera.keyframes.6.scale_km,50,,
+pw2-italy-217-216,camera.keyframes.6.ease_seconds,5,,
+pw2-italy-217-216,camera.keyframes.7.at,-0215-07-24,IT2: the consuls come up from the north-west with the new legions and follow Hannibal toward the Aufidus,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.7.centre,"41.40, 15.90",,
 pw2-italy-217-216,camera.keyframes.7.scale_km,50,,
-pw2-italy-217-216,camera.keyframes.7.ease_seconds,5,,
-pw2-italy-217-216,camera.keyframes.8.at,-0215-05-20,IT2: from Gerunium the camera centres on the march to Cannae at 50 km: Hannibal to the citadel of Cannae,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.8.centre,"41.50, 15.65",,
-pw2-italy-217-216,camera.keyframes.8.scale_km,50,,
-pw2-italy-217-216,camera.keyframes.8.ease_seconds,5,,
-pw2-italy-217-216,camera.keyframes.9.at,-0215-07-24,IT2: the consuls come up from the north-west with the new legions and follow Hannibal toward the Aufidus,"Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.9.centre,"41.40, 15.90",,
-pw2-italy-217-216,camera.keyframes.9.scale_km,50,,
-pw2-italy-217-216,camera.keyframes.9.ease_seconds,4,,
-pw2-italy-217-216,camera.keyframes.10.at,-0215-07-29,"IT2: the camps on the Aufidus at 20 km (Varro's day, the two Roman camps), to hand over to cannae","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026)"
-pw2-italy-217-216,camera.keyframes.10.centre,"41.32, 16.12",,
-pw2-italy-217-216,camera.keyframes.10.scale_km,20,,
-pw2-italy-217-216,camera.keyframes.10.ease_seconds,6,,
-pw2-italy-217-216,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Italy while the camera is in Spain, or Spain while in Italy","C-8 (6 Dec 2026): Morgan's IT1 (a), a short visit to Spain, and the Fabian months at 50 to 100 km"
-pw2-italy-217-216,boxes.callout.seconds,3,"A move's box (its waypoint's callout) shows for this long as its force arrives, as well as at the leg's end","C-8 (6 Dec 2026), Morgan's IT1 (a): ""a box each"" for the visits to Spain; TR-30"
-pw2-italy-217-216,boxes.callout.tracks,"[""T2c2-GS"", ""T2c2-SA""]",Only these forces' moves show their box as they arrive (the Romans in Spain); every other callout shows at its leg's end as before,"C-8 (6 Dec 2026), Morgan's IT1 (a)"
+pw2-italy-217-216,camera.keyframes.7.ease_seconds,4,,
+pw2-italy-217-216,camera.keyframes.8.at,-0215-07-29,"IT2: the camps on the Aufidus at 20 km (Varro's day, the two Roman camps), to hand over to cannae","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"
+pw2-italy-217-216,camera.keyframes.8.centre,"41.32, 16.12",,
+pw2-italy-217-216,camera.keyframes.8.scale_km,20,,
+pw2-italy-217-216,camera.keyframes.8.ease_seconds,6,,
 pw2-the-long-war,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
 pw2-the-long-war,camera.keyframes.1.at,leg:1,"The opening at 100 km: Italy from Capua to Tarentum, Hannibal after Cannae (3 Aug 216 BCE). The first year stays over Italy: the two armies that stand in Spain from September (T2e-SC-01, T2e-HB-01) have no move or clash yet",Morgan's map review of Chapter 2 (LW1); C-10 (6 Dec 2026)
 pw2-the-long-war,camera.keyframes.1.centre,PN-CAPUA; PN-TARENTUM,,
@@ -1144,3 +1134,32 @@ carthage-siege,camera.keyframes.7.centre,"36.847, 10.323",,
 carthage-siege,camera.keyframes.7.scale_km,2,,
 carthage-siege,camera.keyframes.7.ease_seconds,6,,
 carthage-siege,camera.fit,False,"Off: each keyframe shows its own ground. With it on, the view of phases 7 to 13 widened to 5 km and stood 10 km south of the action, to take in the men at Nepheris","N-7 (9 Dec 2026), measured by camera_check.py"
+pw2-spain-217,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
+pw2-spain-217,clock_title,Second Punic War,,
+pw2-spain-217,bases.1.id,rgn,,
+pw2-spain-217,bases.1.label,"The Mediterranean, 264-146 BCE",,
+pw2-spain-217,bases.1.short,Region,,
+pw2-spain-217,bases.1.recon,med-ancient,,
+pw2-spain-217,bases.1.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 7, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 7 and smoothed: not a survey of the ancient ground.""}",,"Relief at tile zoom 7 under orientations and campaigns (Morgan, 30 Nov 2026, Session 2)."
+pw2-spain-217,bases.2.use,current,,
+pw2-spain-217,bases.2.id,mod,,
+pw2-spain-217,orientation.flags.sides,"{""ROM"": ""pennant-red"", ""CAR"": ""pennant-purple""}",,
+pw2-spain-217,orientation.legs.day_seconds,0.02,,About a month in about half a second while no force moves; while forces move the on-screen pace sets the clock (SR-32).
+pw2-spain-217,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw2-spain-217,page_title,"Spain, 217 BCE: the Ebro and the road to Saguntum",,
+pw2-spain-217,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Book 3, W. R. Paton's translation), Livy (Book 22, the Loeb text, with the Penguin translation's pages), J. F. Lazenby's Hannibal's War (1978) and Adrian Goldsworthy's The Punic Wars (2000). Each item in the pane names its sources."", ""Dates are printed as closely as the sources give them: a year, a season or a month. Inside them the order of events is the playback's, never printed as a day. Roman calendar, not converted."", ""Each force is one symbol, labelled by its commander. A fleet is the galley; the Scipios' army sailing with the fleet as marines is its frame with the small ship. Routes follow the coast and the roads of the time where they can; no source gives them, so they are inferred and low. A force stays on the map, faded, after its last record."", ""Where the sources or the modern books disagree, a small cross (†) marks the item and the Hypotheses sheet gives each reading. Where no source places a force, it is drawn inferred and low, with a wide circle."", ""This page was part of 'Italy, 217 to 216 BCE' until 10 Dec 2026, when Spain was given its own page (N-9)."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
+pw2-spain-217,camera.keyframes.1.at,-0216-06-22,The opening: the Spanish coast from New Carthage to Tarraco at 100 km (Hasdrubal and Hamilcar's fleet set out up the coast; the Scipios at Tarraco). C-8's Spain view,"N-9 (10 Dec 2026): Morgan, ""Separate into two maps: Spain and Italy""; Step 0 answers"
+pw2-spain-217,camera.keyframes.1.centre,"39.45, 0.40",,
+pw2-spain-217,camera.keyframes.1.scale_km,100,,
+pw2-spain-217,camera.keyframes.1.ease_seconds,3,,
+pw2-spain-217,camera.keyframes.2.at,-0216-07-06,"The fleets meet off the mouth of the Ebro (PWC-34), Hasdrubal's army on the shore, at 50 km","N-9 (10 Dec 2026): Morgan, ""Separate into two maps: Spain and Italy""; Step 0 answers"
+pw2-spain-217,camera.keyframes.2.centre,"40.70, 0.75",,
+pw2-spain-217,camera.keyframes.2.scale_km,50,,
+pw2-spain-217,camera.keyframes.2.ease_seconds,4,,
+pw2-spain-217,camera.keyframes.3.at,-0216-07-14,"Back to 100 km: the fleet home with its prizes, Hasdrubal back to New Carthage, Publius at Tarraco, the crossing of the Ebro and the camp by Saguntum (C-8's second Spain view)","N-9 (10 Dec 2026): Morgan, ""Separate into two maps: Spain and Italy""; Step 0 answers"
+pw2-spain-217,camera.keyframes.3.centre,"39.25, 0.50",,
+pw2-spain-217,camera.keyframes.3.scale_km,100,,
+pw2-spain-217,camera.keyframes.3.ease_seconds,5,,
+pw2-spain-217,camera.fit,False,Off: each keyframe shows its own ground,"N-9 (10 Dec 2026): Morgan, ""Separate into two maps: Spain and Italy""; Step 0 answers"
+pw2-spain-217,boxes.callout.seconds,3,"A move's box (its waypoint's callout) shows for this long as its force arrives, as well as at the leg's end","C-8 (6 Dec 2026), Morgan's IT1 (a): ""a box each"" for the Spanish moves; kept on the Spain page by N-9 (10 Dec 2026)"
+pw2-spain-217,boxes.callout.tracks,"[""T2c2-GS"", ""T2c2-SA""]",Only these forces' moves show their box as they arrive (the Romans),C-8 (6 Dec 2026); kept on the Spain page by N-9 (10 Dec 2026)
