@@ -72,7 +72,7 @@ function linkAt(x){   // where the other playback opens: the battle at its start
 function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
   if(x.course){clk.setPlaying(false);var cu=/^https?:/.test(home)?home+x.url.replace(/^(\.\.\/)+/,''):x.url;if(/^https?:/.test(home))window.open(cu,'_blank','noopener');else location.href=cu;return}   // back to the course page
   var
-  a=linkAt(x),url=home+'playbacks/'+encodeURIComponent(x.id)+'/'+(a?'#at='+encodeURIComponent(a):'');clk.setPlaying(false);
+  a=linkAt(x),hq=(a?['at='+encodeURIComponent(a)]:[]).concat(BXSW&&BXM!==BXM_DEF?['boxes='+BXM]:[]),url=home+'playbacks/'+encodeURIComponent(x.id)+'/'+(hq.length?'#'+hq.join('&'):'');clk.setPlaying(false);   // N-2b: the reader's choice of boxes goes with the link
   if(/^https?:/.test(home))window.open(url,'_blank','noopener');else location.href=url}   // from an offline copy the site opens in a new tab
 function linksHtml(){if(!LINKS.length)return '';var h='',now=LINKS.filter(function(x){return x.kind==='battle'&&linkNow(x)}),bt=LINKS.filter(function(x){return x.kind==='battle'});
   LINKS.forEach(function(x){if(x.kind==='previous')h+='<div class="cbl"><span class="eyebrow">Before this, in the chapter</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">&larr; Open it '+(linkAt(x)===x.to?'where it ends':'at '+esc(lday(linkAt(x).slice(0,10))))+'</span></button></div>'});
@@ -119,6 +119,15 @@ var LC=(P.lifecycle&&P.lifecycle.on)?P.lifecycle:null,LC_DIM=LC&&LC.stay_dim!=nu
 /* N-2 (9 Dec 2026; Morgan's rules for info boxes; the Punic Wars, preset punic-wars): boxes.read {words_second, floor_seconds} ties a box's
    life to what it tells and to the time it takes to read; boxes.long {km, phases} gives every long move a box. See SR-66. */
 var BXR=(LC&&BXS.read)?{wps:+(BXS.read.words_second||3),floor:+(BXS.read.floor_seconds||4),wait:+(BXS.read.wait_seconds||20)}:null,BXL=(LC&&BXS.long)?{km:+(BXS.long.km||100),ph:+(BXS.long.phases||1)}:null;
+/* N-2b (SR-68, 9 Dec 2026; Morgan: "Info boxes: Full / Headlines / Off"): a reader's switch (playback.boxes.switch, the preset all) on a page that has
+   boxes (a lifecycle, or an orientation's stops). full: as built. short: each box in its short form (the date, who, what happens or the result), read in
+   the floor alone. off: no box and no stop bubble on the map and the clock never waits for one; the daggers and the clash marks stay. Read once from the
+   page's link (boxes=full|short|off), else Headlines on a phone (under 560 px) and Full anywhere else. No browser storage. */
+var BXSW=!!(BXS.switch&&(LC||ORI)),BXM_DEF=(BXSW&&window.innerWidth<560)?'short':'full',BXM=BXM_DEF;
+(function(){if(!BXSW)return;var m=/[#&]boxes=(full|short|off)(?:&|$)/.exec(String(location.hash||''));if(m)BXM=m[1]})();
+function bxN(){return !!BXR&&BXM!=='off'}   // the N-2 boxes are in force: read, placed, and the clock waits for them
+function bxOff(){return BXM==='off'}
+function bxShortOf(narrow){return !!narrow||BXM==='short'}   // a phone has always shown the short form; Headlines asks for it everywhere
 function lcNoEng(a){return LC_ENG?a.filter(function(c){return c.raw.ahead}):a}   // SR-60 (C-2): a battle ahead stands at the page's very end, a moment the clock reaches only after the last stop, so its box is shown at that stop   // with an engagement box at each clash's own moment, a stop does not show the clash again
 var O_MS=OR.month_seconds||1,O_ES=OR.event_seconds!=null?OR.event_seconds:0.5,O_SP=(OR.speeds&&OR.speeds.length)?OR.speeds:[2,1,0.5];
 var O_GAPS=(OR.gaps||[]).map(function(g){return {t0:B.time(g.from),t1:B.time(g.to),text:g.text||''}});
@@ -408,7 +417,8 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
   chits.forEach(function(x){mv.hits.push(x)});   // a clash is picked before the place under it: the last hit listed wins (26 Nov 2026)
   var lead=(K&&oRev&&oRev.kind==='calm')?oCalm(K.b):oBubbles(bubs,K?K.b:0,L);
   return (hp+h+hf+lead).replace(/<circle /g,'<circle class="os" ')}   // .os: the orientation's own circles keep their colours on a reconstructed map
-function oCalm(op){var box=$('obub');if(!box)return '';var z=mv.size(),key='calm|'+oRev.y+'|'+z.w+'x'+z.h;   // one box in the middle of the map for a run of years with no clash (reveal.empty_text)
+function oCalm(op){var box=$('obub');if(!box)return '';if(bxOff()){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}   // N-2b: Off: the gap note on the map speaks for those years instead
+  var z=mv.size(),key='calm|'+oRev.y+'|'+z.w+'x'+z.h+'|'+BXM;   // one box in the middle of the map for a run of years with no clash (reveal.empty_text)
   if(key!==oBubKey){oBubKey=key;var W=Math.min(z.w-40,z.w<560?260:380);box.innerHTML='<div class="obb calm" id="obb0" style="width:'+W+'px;left:'+f1((z.w-W)/2)+'px;top:'+f1(z.h*0.34)+'px">'+esc(O_RV.etext)+'</div>'}
   var el=$('obb0');if(el)el.style.opacity=op.toFixed(2);return ''}
 /* a force beyond the screen (27 Nov 2026, Morgan: "from the edge, with a far-place label"): a small symbol at the edge of the map on the line
@@ -432,10 +442,11 @@ function oBubText(c,short){if(c.unit){var tr=c.unit.tr,k=c.unit.k,lk=look(tr);  
   var R=c.raw,e=OEVR[R.event]||{},w=oWin(R);   // short, on a phone: the date, the name and who won; the pane has the rest
   return '<div class="obd">'+esc(oWhen(e))+'</div><div class="obn">'+(short?'':oIcon(c))+'<b>'+esc(e.name||R.place||R.id)+'</b></div><div class="obr"><b style="color:'+w.ui+'">'+esc(oResult(R))+(R.disputed&&!R.ahead?' †':'')+'.</b>'+(R.ahead&&O_NEXT.title?' Next: '+esc(O_NEXT.title)+'.':short?'':' '+esc(R.result||''))+'</div>'}
 function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
+  if(bxOff()){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}   // N-2b: Off: no bubble, and the stop is not lengthened for one
   if(!bubs.length||op<=0){if(box.innerHTML){box.innerHTML='';oBubKey=''}return ''}
-  var z=mv.size(),key=(oRev?oRev.y+'@'+oRev.at:'')+'|'+bubs.map(function(b){return b.c.id}).join(';')+'|'+z.w+'x'+z.h;   // set out once a reveal: after that each bubble keeps its place beside its symbol as the camera eases
+  var z=mv.size(),key=(oRev?oRev.y+'@'+oRev.at:'')+'|'+bubs.map(function(b){return b.c.id}).join(';')+'|'+z.w+'x'+z.h+'|'+BXM;   // set out once a reveal: after that each bubble keeps its place beside its symbol as the camera eases
   if(key!==oBubKey){oBubKey=key;var narrow=z.w<560,W=narrow?128:220;
-    box.innerHTML=bubs.map(function(b,i){return '<div class="obb'+(narrow?' sm':'')+'" id="obb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+oBubText(b.c,narrow)+'</div>'}).join('');
+    box.innerHTML=bubs.map(function(b,i){return '<div class="obb'+(narrow?' sm':'')+'" id="obb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+oBubText(b.c,bxShortOf(narrow))+'</div>'}).join('');
     var wr=wrap.getBoundingClientRect(),avoid=[];
     ['ctl','orkey','when','scale','hint','offnote','cont','narr'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
     var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}
@@ -452,7 +463,7 @@ function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
     if(BXR){var E=bxEnv(L,z,'ob'),sl=bxSeaL(),tw=0;bubs.forEach(function(b){E.sym.push([b.at[0]-b.r,b.at[1]-b.r,b.at[0]+b.r,b.at[1]+b.r])});   // N-2 (SR-66): a stop's bubbles are placed by the same rules as the boxes, and the stop lasts until they can be read
       oBubs=bubs.map(function(b,i){var el=$('obb'+i),bb=bxPlace(el.offsetWidth,el.offsetHeight,b.at,b.r,E,z,null,b.c.unit?1:0,sl);E.box.push(bb.R);tw+=bxWords(el.textContent);
         el.style.borderColor=b.c.unit?look(b.c.unit.tr).col:oWin(b.c.raw).col;return {id:b.c.id,dx:bb.R[0]-b.at[0],dy:bb.R[1]-b.at[1],w:bb.R[2]-bb.R[0],h:bb.R[3]-bb.R[1]}});
-      if(oRev&&oRev.kind!=='flags'&&oRev.kind!=='calm'){var ex=Math.max(BXR.floor,tw/BXR.wps)-oRev.H;if(ex>0){oRev.H+=ex;holdUntil=Math.max(holdUntil,oRev.at+((oRev.kind==='year'?O_SC.grow+O_SC.shrink:0)+2*O_SC.fade+oRev.H)*1000)}}}
+      if(oRev&&oRev.kind!=='flags'&&oRev.kind!=='calm'){var ex=Math.max(BXR.floor,BXM==='short'?0:tw/BXR.wps)-oRev.H;if(ex>0){oRev.H+=ex;oRev.bxEx=(oRev.bxEx||0)+ex;holdUntil=Math.max(holdUntil,oRev.at+((oRev.kind==='year'?O_SC.grow+O_SC.shrink:0)+2*O_SC.fade+oRev.H)*1000)}}}
     else oBubs=bubs.map(function(b,i){var el=$('obb'+i),w=el.offsetWidth,hh=el.offsetHeight,best=null,bs=1e18;
       [1,1.7,2.6,3.8,5.2].forEach(function(k){[[1,-1],[1,1],[-1,-1],[-1,1],[1,0],[-1,0],[0,-1],[0,1]].forEach(function(d){
         var gap=b.r+12*k+(k>1?30*(k-1):0),x=b.at[0]+d[0]*gap+(d[0]>0?0:d[0]<0?-w:-w/2),y=b.at[1]+d[1]*gap+(d[1]>0?0:d[1]<0?-hh:-hh/2),R=[x,y,x+w,y+hh];
@@ -464,7 +475,7 @@ function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
   return now.map(function(b){var R=b.R,x=Math.max(R[0],Math.min(R[2],b.at[0])),y=Math.max(R[1],Math.min(R[3],b.at[1])),dx=x-b.at[0],dy=y-b.at[1],d=Math.hypot(dx,dy)||1;
     return '<line x1="'+f1(b.at[0]+dx/d*b.r)+'" y1="'+f1(b.at[1]+dy/d*b.r)+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1.3" opacity="'+(0.75*op).toFixed(2)+'"/>'}).join('')}
 function oGapAt(v){for(var i=0;i<O_GAPS.length;i++)if(v>=O_GAPS[i].t0-1e-6&&v<=O_GAPS[i].t1+1e-6)return O_GAPS[i];return null}
-function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t))g=null;   // the calm box speaks for those years; the pane keeps the gap note
+function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t)&&!bxOff())g=null;   // the calm box speaks for those years; the pane keeps the gap note
   if(g){off.hidden=false;off.textContent=g.text}else off.hidden=true}
 /* the side pane of an orientation */
 function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(WM.ymd(WM.dpart(x.from))[0]<=y&&WM.ymd(WM.dpart(x.to))[0]>=y)))hit=x});return hit}
@@ -812,19 +823,20 @@ function lcEnd(tr){return (tr.end&&tr.end.state)||'stays'}
 function lcExits(tr){var s=lcEnd(tr);return !!LC_EXIT[s]||(s==='retreats'&&!!(tr.end&&tr.end.edge))}
 function lcDur(m){return LC_BF+m.sec+LC_BO}
 function lcOp(m){if(!m.on)return 0;var now=Date.now(),e=(now-m.on)/1000;
-  if(BXR&&m.kind!=='mark'){var fi=e<LC_BF?e/LC_BF:1;if(!m.off)return fi;var f=(now-m.off)/1000;return f<LC_BO?fi*(1-f/LC_BO):0}   // N-2: up until what it tells is over and it has been read
+  if(bxN()&&m.kind!=='mark'){var fi=e<LC_BF?e/LC_BF:1;if(!m.off)return fi;var f=(now-m.off)/1000;return f<LC_BO?fi*(1-f/LC_BO):0}   // N-2: up until what it tells is over and it has been read
   return e<LC_BF?e/LC_BF:e<LC_BF+m.sec?1:e<lcDur(m)?1-(e-LC_BF-m.sec)/LC_BO:0}
 /* N-2 (SR-66): a box's reading time (words at boxes.read.words_second, never under floor_seconds), whether it has had it, and the cap it puts
    on the clock: while a box is up and not yet read, the clock runs no faster than lets what it tells end as the reader finishes (Morgan:
    "Slow the clock"); a moment with no span (a clash on an orientation, an arrival, a merge, an exit) holds the clock until it is read; a
    box waiting for room holds the clock at its own start ("queue if no room"), so no box comes up after its event has begun. */
 function bxWords(h){return String(h||'').replace(/<[^>]+>/g,' ').trim().split(/\s+/).filter(Boolean).length}
-function bxNeed(m){if(m.need==null){var el=null;for(var i=0;i<LC_ACT.length;i++)if(LC_ACT[i]===m)el=$('lcb'+i);m.need=Math.max(BXR.floor,bxWords(el?el.textContent:lcText(m,mv.size().w<560))/BXR.wps)}return m.need}
+function bxNeed(m){if(m.need==null){var el=null;for(var i=0;i<LC_ACT.length;i++)if(LC_ACT[i]===m)el=$('lcb'+i);m.need=bxNeedOf(el?el.textContent:lcText(m,bxShortOf(mv.size().w<560)))}return m.need}
+function bxNeedOf(txt){return Math.max(BXR.floor,BXM==='short'?0:bxWords(txt)/BXR.wps)}   // N-2b: Headlines: the floor alone
 function bxRead(m){return !!m.on&&(Date.now()-m.on)/1000-LC_BF>=bxNeed(m)}
-function bxCap(v){if(!BXR||landing||!LC_MOM.length)return Infinity;var c=Infinity,now=Date.now();
+function bxCap(v){if(!bxN()||landing||!LC_MOM.length)return Infinity;var c=Infinity,now=Date.now();
   LC_MOM.forEach(function(m){if(!m.due||m.off||m.kind==='mark')return;if(!m.on){c=0;return}var rem=bxNeed(m)-((now-m.on)/1000-LC_BF);if(rem<=0)return;
     var left=m.b-v;c=Math.min(c,left>1e-9?left/rem:0)});return c}
-function bxTick(){if(!BXR)return;var now=Date.now(),wait=LC_MOM.some(function(m){return m.due&&!m.on&&!m.off&&now-m.due>1200});   // a box fading out frees its room first
+function bxTick(){if(!bxN())return;var now=Date.now(),wait=LC_MOM.some(function(m){return m.due&&!m.on&&!m.off&&now-m.due>1200});   // a box fading out frees its room first
   LC_MOM.forEach(function(m){if(m.kind==='mark'||!m.due||m.off)return;
     if(!m.on){if((now-m.due)/1000>BXR.wait){m.on=now;m.forced=true}return}   // never wait for ever: after wait_seconds it comes up where it can
     if(!bxRead(m))return;if(t>=m.b-1e-6||(wait&&!m.forced))m.off=now})}   // what it tells is over (or another box waits for its room), and it has been read
@@ -863,14 +875,14 @@ var LC_PLAYED=null;
 function lcCross(a,b){var pl=clk&&clk.playing,ended=!pl&&LC_PLAYED!=null&&Math.abs(a-LC_PLAYED)<1e-9&&b>=T1-1e-9;LC_PLAYED=pl?b:null;if(!LC_MOM.length)return;var now=Date.now();pl=pl||ended;
   LC_MOM.forEach(function(m){if(m.t>b+1e-6){m.on=null;m.due=null;m.off=null;m.forced=false;delete lcPl[m.id];if(m.k)m.k._bxShown=false;return}   // not reached (or gone back before it): it can come on again
     if(!pl||b<a-1e-9||m.on||m.due||m.t<a-1e-9)return;   // only while playing forward, once, and only if the clock passed it now
-    if(BXR&&m.kind!=='mark'){m.due=now;return}   // N-2: due; it comes up once it has room (lcSvg)
-    m.on=now;if(m.hold)holdUntil=Math.max(holdUntil,now+lcDur(m)*1000)})}
+    if(bxN()&&m.kind!=='mark'){m.due=now;return}   // N-2: due; it comes up once it has room (lcSvg)
+    m.on=now;if(m.hold&&!bxOff())holdUntil=Math.max(holdUntil,now+lcDur(m)*1000)})}
 /* a force that leaves fades with its box; one that merges slides into the other force first; one that comes out of another, or in from the
    edge, slides from there to its first place while its box shows */
 function lcAdjust(tr,tt,key,s){if(!s||!s.g)return s;var ks=tr.k,last=ks[ks.length-1],m=tr._xm;
-  if(m&&tt>last.t1+1e-6){if(!m.on)return (tt<=m.t+1e-6||(BXR&&m.due&&!m.off))?s:null;var e=(Date.now()-m.on)/1000,op,g=s.g;
-    if(BXR){op=m.off?lcOp(m):1;if(m.off&&op<=0)return null}else{if(e>=lcDur(m))return null;op=e<LC_BF+m.sec?1:1-(e-LC_BF-m.sec)/LC_BO}
-    if(key==='g'&&lcEnd(tr)==='merges'&&tr.end.into){var T=B.track(tr.end.into),st=T&&stateAt0(T,tt,key);if(st&&st.g)g=lerpG(g,[cen(st.g)],ease(Math.min(1,e/Math.min(2.5,LC_BF+(BXR?bxNeed(m):m.sec)))))}
+  if(m&&tt>last.t1+1e-6){if(!m.on)return (tt<=m.t+1e-6||(bxN()&&m.due&&!m.off))?s:null;var e=(Date.now()-m.on)/1000,op,g=s.g;
+    if(bxN()){op=m.off?lcOp(m):1;if(m.off&&op<=0)return null}else{if(e>=lcDur(m))return null;op=e<LC_BF+m.sec?1:1-(e-LC_BF-m.sec)/LC_BO}
+    if(key==='g'&&lcEnd(tr)==='merges'&&tr.end.into){var T=B.track(tr.end.into),st=T&&stateAt0(T,tt,key);if(st&&st.g)g=lerpG(g,[cen(st.g)],ease(Math.min(1,e/Math.min(2.5,LC_BF+(bxN()?bxNeed(m):m.sec)))))}
     return {k:s.k,from:s.from,g:g,kind:s.kind,fade:(s.fade==null?1:s.fade)*op}}
   m=tr._om;if(key==='g'&&m&&m.on&&tr.origin&&(tr.origin.kind==='continues'||tr.origin.kind==='edge')&&tt<=ks[0].t1+1e-6){var e2=(Date.now()-m.on)/1000,f=Math.min(1,e2/2.5);
     if(f<1){var src=null;if(tr.origin.kind==='edge'&&tr.origin.at)src=B.fromLL(tr.origin.at);else{var T2=B.track(tr.origin.track),s2=T2&&stateAt0(T2,tt,key);if(s2&&s2.g)src=cen(s2.g)}
@@ -962,14 +974,14 @@ function bxPlace(w,hh,at,r,E,z,hs,wet,seaL){var C=[];
 function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
   if(!box){box=document.createElement('div');box.id='lcbox';box.className='obub';box.setAttribute('aria-hidden','true');wrap.insertBefore(box,$('ov').nextSibling)}
   bxTick();
-  var act=landing?[]:LC_MOM.filter(function(m){return m.kind!=='mark'&&(BXR?(m.due&&(!m.off||lcOp(m)>0)):(m.on&&lcOp(m)>0))}),z=mv.size(),narrow=z.w<560,h='',
+  var act=landing?[]:LC_MOM.filter(function(m){return m.kind!=='mark'&&(bxOff()?false:bxN()?(m.due&&(!m.off||lcOp(m)>0)):(m.on&&lcOp(m)>0))}),z=mv.size(),narrow=z.w<560,h='',
       dg=(landing?[]:LC_MOM.filter(function(m){return m.on&&lcOp(m)>0&&m.kind==='mark'})).map(function(m){var q=S(B.fromLL(m.mk.center)),op=lcOp(m).toFixed(2);   // R-11: the daggers on now
         return '<text class="altx" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+5)+'" opacity="'+op+'" style="font:700 15px Georgia,serif;fill:var(--u-ink);paint-order:stroke;stroke:var(--u-halo);stroke-width:3px">†</text>'+
           (m.mk.label?'<text class="lm" x="'+f1(q[0]+9)+'" y="'+f1(q[1]-14)+'" opacity="'+op+'">'+esc(m.mk.label)+'</text>':'')}).join('');
   if(dg)mv.kick();
   if(!act.length){LC_ACT=[];LC_A=[];if(box.innerHTML){box.innerHTML='';lcKey=''}return dg?'<g class="lcb" style="pointer-events:none">'+dg+'</g>':''}
-  var A=act.map(function(m){return lcAnchor(m,L)});LC_ACT=act;LC_A=A;var key=act.map(function(m){return m.id+(m.on?'+':'-')}).join(';')+'|'+z.w+'x'+z.h+(BXR&&act.some(function(m){return !m.on})?'|'+Math.floor(Date.now()/500):'');   // N-2: one waiting looks again for room twice a second
-  if(key!==lcKey&&BXR){lcKey=key;var W2=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W2+'px;left:-9999px;top:0;opacity:0">'+lcText(m,narrow)+'</div>'}).join('');
+  var A=act.map(function(m){return lcAnchor(m,L)});LC_ACT=act;LC_A=A;var key=act.map(function(m){return m.id+(m.on?'+':'-')}).join(';')+'|'+z.w+'x'+z.h+'|'+BXM+(bxN()&&act.some(function(m){return !m.on})?'|'+Math.floor(Date.now()/500):'');   // N-2: one waiting looks again for room twice a second
+  if(key!==lcKey&&bxN()){lcKey=key;var W2=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W2+'px;left:-9999px;top:0;opacity:0">'+lcText(m,bxShortOf(narrow))+'</div>'}).join('');
     /* N-2 (SR-66): a box already up keeps its place beside its subject; a new one takes the best place left; one that would overlap a box
        already up waits (the clock holds at its start) until that box has been read and goes (Morgan: "Side by side; queue if no room") */
     var E=bxEnv(L,z,'lc'),seaL=bxSeaL(),now=Date.now();act.forEach(function(m,i){var o=lcPl[m.id],at=A[i];if(o&&at&&m.on)E.box.push([at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]])});
@@ -978,9 +990,9 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
       var best=bxPlace(el.offsetWidth,el.offsetHeight,at,18,E,z,bxHalf(m,at,L),bxWet(m),seaL);
       if(best.hit&&!m.on&&(now-m.due)/1000<BXR.wait)return;   // no room yet: it waits
       E.box.push(best.R);el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best.R[0]-at[0],best.R[1]-at[1],best.R[2]-best.R[0],best.R[3]-best.R[1]];
-      if(!m.on)m.on=now;m.need=Math.max(BXR.floor,bxWords(el.textContent)/BXR.wps);if(m.kind==='callout'&&m.k)m.k._bxShown=true});
+      if(!m.on)m.on=now;m.need=bxNeedOf(el.textContent);if(m.kind==='callout'&&m.k)m.k._bxShown=true});
     act.forEach(function(m,i){var el=$('lcb'+i);if(el&&lcPl[m.id])el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)'})}
-  else if(key!==lcKey){lcKey=key;var W=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+lcText(m,narrow)+'</div>'}).join('');
+  else if(key!==lcKey){lcKey=key;var W=narrow?140:230;box.innerHTML=act.map(function(m,i){return '<div class="obb'+(narrow?' sm':'')+'" id="lcb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+lcText(m,bxShortOf(narrow))+'</div>'}).join('');
     /* placed as the orientation's bubbles are: off the units and their names, off the towns, off the map's own buttons, out to sea where it can be */
     var wr=wrap.getBoundingClientRect(),avoid=[];
     ['ctl','orkey','when','scale','hint','offnote','cont','narr','obub'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent||id==='obub')return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
@@ -999,7 +1011,7 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
       avoid.push(best);el.style.borderColor=m.clash?oWin(m.clash.raw).col:m.tr?look(m.tr).col:'var(--u-ink)';lcPl[m.id]=[best[0]-at[0],best[1]-at[1],best[2]-best[0],best[3]-best[1]]})}
   /* N-2 (SR-66): a box keeps its place beside its subject as the subject moves; every 0.35 s each box up is looked at again, and one that has
      come to lie over a unit, an objective, a button or another box glides (0.5 s) to a better place beside it */
-  if(BXR&&Date.now()-(lcSvg._chk||0)>350){lcSvg._chk=Date.now();var up=act.filter(function(m,i){return m.on&&!m.off&&A[i]&&lcPl[m.id]&&!lcPl[m.id].glide&&Date.now()-(m.moved||m.on)>900});
+  if(bxN()&&Date.now()-(lcSvg._chk||0)>350){lcSvg._chk=Date.now();var up=act.filter(function(m,i){return m.on&&!m.off&&A[i]&&lcPl[m.id]&&!lcPl[m.id].glide&&Date.now()-(m.moved||m.on)>900});
     if(up.length){var E2=bxEnv(L,z,'lc'),sl2=bxSeaL(),rr={};act.forEach(function(m,i){var o=lcPl[m.id],at=A[i];if(o&&at&&m.on)rr[m.id]=[at[0]+o[0],at[1]+o[1],at[0]+o[0]+o[2],at[1]+o[1]+o[3]]});
       up.forEach(function(m){var i=act.indexOf(m),at=A[i],o=lcPl[m.id],mine=rr[m.id],E3={ui:E2.ui,sym:E2.sym,soft:E2.soft,name:E2.name,pts:E2.pts,obj:E2.obj,box:E2.box.concat(Object.keys(rr).filter(function(k){return k!==m.id}).map(function(k){return rr[k]}))};
         var cur=bxScore(mine,E3,z);if(cur<6e5)return;var best=bxPlace(o[2],o[3],at,18,E3,z,bxHalf(m,at,L),bxWet(m),sl2);if(best.s*4>cur)return;
@@ -1275,6 +1287,15 @@ function remember(k,v){try{localStorage.setItem('wm.'+B.id+'.'+k,v?'1':'0')}catc
 function tick(id,v){var e=$(id);if(e)e.checked=v}
 function setNames(v){names=v;tick('cNames',v);remember('names',v);mv.kick()}
 function setUnits(v){unitsOn=v;tick('cUnits',v);mv.kick()}
+/* N-2b (SR-68): the reader's switch for the info boxes. It takes effect at once: the boxes up are drawn again in the new form; for Off they fade out, a box waiting
+   for room is let go, a force that leaves fades on its pre-N-2 timing, and a stop's extra time for its bubbles is given back; from Off, what is over stays over. */
+function setBoxes(v){if(!BXSW||(v!=='full'&&v!=='short'&&v!=='off'))return;['full','short','off'].forEach(function(k){press('bx-'+k,v===k)});if(v===BXM)return;
+  var was=BXM,wasN=!!BXR&&was!=='off',now=Date.now();BXM=v;
+  LC_MOM.forEach(function(m){m.need=null;if(m.kind==='mark')return;
+    if(v==='off'){if(wasN&&m.due){if(m.off){m.on=now-(LC_BF+m.sec+(now-m.off)/1000)*1000}else m.on=now-(LC_BF+m.sec)*1000}}
+    else if(was==='off'&&BXR){if(m.on&&!m.due)m.due=m.on;if(m.due&&!m.off&&t>=m.b-1e-6)m.off=now-(LC_BO+1)*1000}});   // fired while Off: over if what it tells is over; one still going comes up now
+  if(v==='off'&&oRev&&oRev.bxEx){oRev.H-=oRev.bxEx;holdUntil=Math.max(now,holdUntil-oRev.bxEx*1000);oRev.bxEx=0}
+  lcKey='';lcPl={};oBubKey='';noteView();mv.kick()}
 function setFold(v){foldOn=v;tick('cFold',v);mv.kick()}
 function setNarr(v){narrOn=v;tick('cNarr',v);remember('narr',v);wrap.classList.toggle('narr-on',v);paintNarr()}
 function setSymbols(v){symbols=v;press('sy-standard',v==='standard');press('sy-period',v==='period');mv.kick()}
@@ -2497,6 +2518,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
     +(DE_OK?ck('cDayEnds','Where units began and ended each day',deOn):'')+ck('cNarr','The current event, in words, on the map',false)+(EVH_OK?ck('cEvh','Highlight the units in the current event',evhOn):'')+(DE_OK?'<p class="gn">Dashed: where a unit began the day. Thin solid: where it ended it.</p>':'')+'</div>';
   G+='<div class="grp"><div class="gh">Unit symbols</div>'+seg('Unit symbols',[sb('fr-none','Neutral',true)].concat(raw.sides.map(function(sd){return sb('fr-'+sd.code,sd.short,false)})))+'<p class="gn">Choose a side to see the battle from its point of view: the other side&rsquo;s units take the diamond frame of the standard military symbols.</p></div>';}
   if(PZ_OK) G+='<div class="grp"><div class="gh">Pause and summary</div>'+seg('Pause and summary',[sb('pz-off','Off',pzMode==='off'),sb('pz-day','Each day',pzMode==='day'),sb('pz-week','Each week',pzMode==='week')])+'<p class="gn">While it plays, the battle stops at the end of each day or week and shows a summary. Press Continue to go on.</p></div>';
+  if(BXSW) G+='<div class="grp"><div class="gh">Info boxes: Full / Headlines / Off</div>'+seg('Info boxes',[sb('bx-full','Full',BXM==='full'),sb('bx-short','Headlines',BXM==='short'),sb('bx-off','Off',BXM==='off')])+'<p class="gn">Full: each box stays up until it has been read. Headlines: the date, who, and what happened, about 4 seconds. Off: no boxes on the map; the pane still tells every event.</p></div>';
   $('pBattle').innerHTML=G;
   if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey';kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
     var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
@@ -2600,7 +2622,7 @@ add(T1-r(T1)*1.5,T1);
   QS=out}
 function quietBlocked(v){if(landing||!clk||!clk.playing)return 'paused';if(Date.now()<holdUntil)return 'hold';if(sumAt!=null)return 'summary';if(hoPhase())return 'hand-off';
   if(ORI&&(oHalt!=null||oRev))return 'stop';if(ORI&&(oPhase(v)||(O_RV&&v<O_RV.t1)))return 'own pace';
-  return LC_MOM.some(function(x){return (x.on&&lcOp(x)>0)||(BXR&&x.due&&!x.on)})?'box':''}   // a box on the map: read at the clock's own pace
+  return LC_MOM.some(function(x){return (x.on&&lcOp(x)>0&&!(bxOff()&&x.kind!=='mark'))||(bxN()&&x.due&&!x.on)})?'box':''}   // a box on the map: read at the clock's own pace
 function quietMul(v,r){if(!QP)return 1;if(!QS)quietMark();var now=performance.now(),dt;
   if(PM){var gap=qAt?now-qAt:1e9;if(gap>=1000)qMul=1;dt=gap<1000?Math.min(0.1,gap/1000):0}   // N-3 (pace.move): the map steps the clock more than once in a frame, and a second call in the same millisecond read as a fresh start and dropped the speed-up to 1 (1a's quiet year reached 1.2 times, not 4); now only a pause of a second starts it again, and a slow frame (a phone) no longer does
   else{dt=(qAt&&now-qAt<300)?(now-qAt)/1000:0;if(!dt)qMul=1}qAt=now;
@@ -2799,6 +2821,7 @@ panel.addEventListener('click',function(e){var b=e.target.closest('[data-day]');
 function goOn(){closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true;panelKey=''}glide=Date.now()+FOL.glide_ms;clk.setPlaying(true)}
 on('cont',goOn);
 ['off','day','week'].forEach(function(k){on('pz-'+k,function(){setPause(k)})});
+if(BXSW)['full','short','off'].forEach(function(k){on('bx-'+k,function(){setBoxes(k)})});
 onCheck('cDayEnds',setDayEnds);
 /* a long battle asks, the first time it is played, whether to stop at the end of each day */
 function ask(){var a=$('ask'),n=Math.round(NDAYS+(byDay?1:0)),long=n>60;   // a campaign of months is not offered a stop every day: there would be hundreds
@@ -2808,7 +2831,7 @@ function ask(){var a=$('ask'),n=Math.round(NDAYS+(byDay?1:0)),long=n>60;   // a 
 
 /* ---------- a link to this view ---------- */
 /* The page address carries the moment, the map, the place and zoom, and the unit picked, so a copied link opens the same view. */
-function linkHash(){var c=mv.map.getCenter(),p=['at='+B.isoOf(byDay?Math.round(t):Math.round(t)),'map='+base.id,'view='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+','+mv.map.getZoom().toFixed(2)];if(sel)p.push('unit='+encodeURIComponent(sel));return '#'+p.join('&')}
+function linkHash(){var c=mv.map.getCenter(),p=['at='+B.isoOf(byDay?Math.round(t):Math.round(t)),'map='+base.id,'view='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+','+mv.map.getZoom().toFixed(2)];if(sel)p.push('unit='+encodeURIComponent(sel));if(BXSW&&BXM!==BXM_DEF)p.push('boxes='+BXM);return '#'+p.join('&')}   // N-2b: the setting, when it is not the default
 var hashT=0; function noteView(){clearTimeout(hashT);hashT=setTimeout(function(){try{history.replaceState(null,'',linkHash())}catch(_){ }},500)}
 function readLink(){var q={};String(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
   if(q.at||q.unit||q.view) landing=false;   // a link to a moment opens on that moment, units and all
@@ -2831,7 +2854,7 @@ if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera
    // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
 mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv)});
-var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setFold:setFold,setPreset:setPreset,mv:mv,
+var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setBoxes:setBoxes,boxMode:function(){return BXM},setFold:setFold,setPreset:setPreset,mv:mv,
   focus:function(){var f=focusPoint();return f?WORLDS[worldOf(base)].toLL(f):null},setNarrative:setNarr,setSymbols:setSymbols,setSeenFrom:setSeenFrom,setOpacity:setOpacity,setStep:setStep,link:linkHash,
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)

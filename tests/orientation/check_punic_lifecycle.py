@@ -3,6 +3,7 @@
   python3 tests/orientation/check_punic_lifecycle.py                      the seven sections of Chapter 1, played from start to end
   python3 tests/orientation/check_punic_lifecycle.py --only pw1-sicily    one or more (comma-separated)
   python3 tests/orientation/check_punic_lifecycle.py --all                every built Punic playback (about an hour)
+  python3 tests/orientation/check_punic_lifecycle.py --boxes off          (N-2b, SR-68) open the page on &boxes=off (full, short or off)
 
 Each page is played at its own speed, as a reader sees it, and sampled four times a second. It fails if:
   - a force drawn in one sample is gone in the next while the clock runs forward, unless a box about that force (an exit, a merge, a broken
@@ -13,6 +14,9 @@ Each page is played at its own speed, as a reader sees it, and sampled four time
   - where the page sets trails.gone_seconds (SR-67, N-4 of 9 Dec 2026: the Punic Wars), a route line is still drawn more than that and 3 s
     more seconds of play after its force stopped, unless its track keeps it (held time is not counted, as above: a force that stands at a
     waypoint while a box is read has not finished its march).
+In Off (--boxes off) the first rule, that no force leaves the map without a box about it shown in the 8 seconds before, does not apply: Off shows
+no box at all (a force that leaves fades out on its pre-N-2 timing, SR-68), and every other rule and every page error is still checked. In Full
+and in Headlines the first rule holds as before.
 It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
 import argparse, json, os, sys, time
@@ -26,14 +30,14 @@ SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
           playing:document.documentElement.classList.contains('wm-playing')}})()"""
 
 
-def play(br, root, pb, limit):
+def play(br, root, pb, limit, mode='full'):
     b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))
     t1 = b['time']['end']; ends = {tr['id']: (tr.get('end') or {}).get('state', 'stays') for tr in b['tracks']}
     GS = float(((b.get('playback') or {}).get('trails') or {}).get('gone_seconds') or 0); drawn_since = {}; was_moving = set()   # SR-67 (N-4)
     pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []
     pg.on('pageerror', lambda e: errs.append('page error %s' % e))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
-    pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
+    pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
     pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''; lastw = None
     while time.time() - t0 < limit:
         s = pg.evaluate(SAMPLE); now = time.time()
@@ -44,7 +48,7 @@ def play(br, root, pb, limit):
         forward = s['t'] >= prev_t if not s['t'].startswith('-') else True   # BCE dates do not sort as text: the clock only runs forward here
         if last is not None and forward:
             for i in last - ids:
-                if now - seen_box.get(i, -1e9) <= 8: continue
+                if mode == 'off' or now - seen_box.get(i, -1e9) <= 8: continue   # Off: no box is ever shown (SR-68)
                 bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], ends.get(i)))
         moving = {d[0] for d in s['drawn'] if d[1] == 'moving'}
         if s['t'] == prev_t and lastw is not None:   # N-2 (SR-66): the clock held while a box is read is not play; the 10 s count waits too
@@ -76,7 +80,7 @@ def play(br, root, pb, limit):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--limit', type=float, default=900)
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--limit', type=float, default=900); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
     a = ap.parse_args(argv)
     if a.only: pages = a.only.split(',')
     elif a.all:
@@ -89,7 +93,7 @@ def main(argv):
         exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if os.path.exists(p)), None)
         br = pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
         for pb in pages:
-            b, e, took, crowd = play(br, root, pb, a.limit)
+            b, e, took, crowd = play(br, root, pb, a.limit, a.boxes)
             print('%-22s played in %4.0f s; at most %2d faded forces on screen at once; %d problem(s)' % (pb, took, crowd, len(b)), flush=True)
             bad += b; errs += ['%s: %s' % (pb, x) for x in e]
         br.close()
