@@ -63,7 +63,7 @@ def main(argv):
                     if ph['title'].lower() not in panel: bad.append('%s, phase %d: the phase title is not in the pane' % (tag, i + 1))
                 tip = pg.get_attribute('#clock', 'title') or ''
                 if tip != date: bad.append('%s, phase %d: the clock\'s tooltip reads %r (want %r)' % (tag, i + 1, tip, date))
-                drawn = {sides.get(t['unit']) for t in b['tracks'] for u in (seen[-1]['units'] if seen else []) if u['id'] == t['id']}
+                drawn = {sides.get(t['unit']) for t in b['tracks'] for u in (seen[-1]['units'] if seen else []) if u['id'] == t['id'] or t['id'] in (u.get('lv') or [])}   # SR-69: a side folded into its army's mark is drawn
                 if len(drawn) < 2: bad.append('%s, phase %d: only %d side(s) drawn (SR-10)' % (tag, i + 1, len(drawn)))
                 if i + 1 in WORKS:
                     up = set(pg.evaluate(SHOWN)); yes, no = WORKS[i + 1]

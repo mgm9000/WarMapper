@@ -507,6 +507,7 @@ def export(pb, W):
         rows = sorted([r for r in W.get('Phases', []) if text(r.get('battle_id')) in bf.ids(pb.get('record_battles'))], key=lambda r: (num(r.get('n')) or 0, r['phase_id']))
         z0 = bf.stamp(when(pb['time_zero']))
         nominal = lambda i: (z0 + dt.timedelta(minutes=60 * i)).isoformat()[:16]
+        nominal_f = lambda x: (z0 + dt.timedelta(minutes=round(60 * x))).isoformat()[:16]   # part of the way through a phase (SR-69)
         for i, r in enumerate(rows):
             phases.append({'n': i + 1, 'id': r['phase_id'], 'title': r['label'], 'text': text(r.get('text')), 'basis': text(r.get('basis')), 'sources': bf.ids(r.get('source_ids')),
                            'from': nominal(i), 'to': nominal(i + 1)})
@@ -518,6 +519,11 @@ def export(pb, W):
             if text(p.get('phase_from')) in at:   # a row of another battle of the same campaign names that battle's phases: not this playback's (30 Nov 2026, three battles in one campaign)
                 a = at[text(p['phase_from'])]; b = at[text(p.get('phase_to')) or a['id']]
                 p['show_from'], p['show_to'] = a['from'], b['to']
+                # SR-69 (N-5, 9 Dec 2026, the Trebia's opening): a row may begin or end part of the way through its phase (optional Positions
+                # columns phase_from_share, phase_to_share: 0 to 1 of the phase), so an army can march out in column and then deploy within one phase
+                sf, sx = num(p.get('phase_from_share')), num(p.get('phase_to_share'))
+                if not blank(sf) and 0 < float(sf) < 1: p['show_from'] = nominal_f(a['n'] - 1 + float(sf))
+                if not blank(sx) and 0 < float(sx) < 1: p['show_to'] = nominal_f(b['n'] - 1 + float(sx))
         S.pop('clock')
     own_rc = {r['recon_id'] for r in W.get('Reconstructions', []) if r.get('playback_id') == name}
     shared_rc = [x['recon'] for x in S.get('bases') or [] if x and x.get('recon') and x['recon'] not in own_rc]   # a regional map another playback owns

@@ -652,6 +652,13 @@ Everything below is optional; a file without it reads as before, and the format 
   `arrive_fade_seconds`); counted on the clock at the opening pace and on the wall clock while the page plays, whichever is first. A track's
   `trail_keep` still holds. No workbook column; Playback presets rows `arrows.grow`, `trails.gone_seconds`. Checked by
   `tools/consistency_check.py` (`camera_rules`).
+- **Levels follow the zoom (SR-69, 9 Dec 2026, N-5 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).** Optional
+  `playback.levels`: `overlap` (a share of a mark, 0 to 1: on a battle page, units of one side whose marks overlap by more than this are drawn
+  as the highest unit above them by their assignments, one mark with its name, or named by its parts when only some of them are in it
+  (D-110), their lines kept) and `swap_seconds` (0.7: the slide in and out, on the wall clock; the clock is never held). Unset, nothing folds but by `groups`
+  and SR-40, as before. A part a box is about, and the part picked, stay out. No battle-file field: Playback presets rows `levels.overlap`,
+  `levels.swap_seconds`. **Workbook:** two optional Positions columns, `phase_from_share` and `phase_to_share` (0 to 1), for a row on the phase
+  clock that begins or ends part of the way through its phase; the exporter writes the row's `show` from them (the Trebia's columns, N-5).
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not
