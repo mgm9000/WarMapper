@@ -592,7 +592,7 @@ function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return
    (reversing 29 Nov); the front line worked out (flot); the "Comes in" line kept and named; unit marks, route lines, the exceptions, the dagger
    and the boxes all keyed. "Battle ahead" is not keyed (Morgan: "Don't worry about Battle Ahead"). Open or shut is remembered for the visit
    only (no browser storage). */
-var KEYS=!!(P.key&&P.key.standard);
+var KEYS=!!(P.key&&P.key.standard);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
 function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];return n&&n.short?n.short:null}   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
 function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},
     row=function(pic,word){grp+=pic+'<span>'+word+'</span>'},head=function(h){if(grp)G.push(grp);grp='';G.push('<b class="okh">'+h+'</b>')},
@@ -647,7 +647,11 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
     if(dag) row('<span class="okd">†</span>','Sources disagree: the pane gives each reading');
     if(LC) row(sv('<rect x="-8" y="-7" width="13" height="10" rx="1.5" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.1"/><path d="M-6 -4H2M-6 -1.5H3M-6 1H0" stroke="'+ink+'" stroke-width=".9"/><path d="M5 3L9 8" stroke="'+ink+'" stroke-width="1"/>'),'Box: what happens there, and its sources')}
   if(grp)G.push(grp);
-  var out='',open=false;G.forEach(function(x){if(/^<b class="okh">/.test(x)){if(open)out+='</div>';out+=x.replace('<b class="okh">','<b class="okh">')+'<div class="okg">';open=true}else out+=x});if(open)out+='</div>';
+  /* each group folds (N-1: the whole key open at once stood over the action in the corner, as at Utica on pw2-africa): one group open at
+     first, the battles on a chapter map and the lines on a battle; the others open with a tap, remembered for the visit only */
+  var out='',open=false,first=null,want=ORI?'Battles':'Lines';G.forEach(function(x){var m=/^<b class="okh">([^<]*)<\/b>$/.exec(x);if(m&&first==null)first=m[1];});
+  if(!G.some(function(x){return x==='<b class="okh">'+want+'</b>'}))want=first;
+  G.forEach(function(x){var m=/^<b class="okh">([^<]*)<\/b>$/.exec(x);if(m){if(open)out+='</div></details>';var on=KEY_OPEN[m[1]]!=null?KEY_OPEN[m[1]]:m[1]===want;out+='<details class="okx" data-g="'+esc(m[1])+'"'+(on?' open':'')+'><summary class="okh">'+m[1]+'</summary><div class="okg">';open=true}else out+=x});if(open)out+='</div></details>';
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+out+'</div>'}
 /* The front line (FLOT; N-1, 9 Dec 2026, Morgan: "A forward line of troops (FLOT)"; his answer: worked out, not drawn by hand). On a battle
    on the phase clock, where two sides' lines face each other within flot.gap_m metres, a line is drawn midway between the edges that face:
@@ -2873,6 +2877,7 @@ bases.forEach(function(b){var e=$('b-'+b.id);if(e)e.addEventListener('click',fun
 function onCheck(id,fn){var e=$(id);if(e)e.addEventListener('change',function(){fn(e.checked)})}
 onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
 onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);if(!KEYS)remember('key',v)});   // N-1: a standard key is remembered for the visit only
+if(KEYS&&$('orkey'))$('orkey').addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g){KEY_OPEN[d.dataset.g]=d.open;camSpanC={};mv.kick()}},true);   // N-1: a group opened or shut; the camera's clear-of-boxes views are worked out again
 if(ORI||BKEY){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);if(!KEYS)remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
 if(NMS)['ancient','modern','both'].forEach(function(k){on('pn-'+k,function(){nmMode=k;['ancient','modern','both'].forEach(function(j){press('pn-'+j,j===k)});try{localStorage.setItem('wm.'+B.id+'.pnames',k)}catch(_){ }mv.kick()})}); onCheck('cLines',function(v){lineNames=v;mv.kick()});
 on('sy-standard',function(){setSymbols('standard')}); on('sy-period',function(){setSymbols('period')});

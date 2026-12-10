@@ -1943,8 +1943,10 @@ BCE"**, the month and not a day.
      headcount; the dashed frame, a place inferred or uncertain; several bodies drawn as one, SR-69; war elephants; war galleys; armies aboard
      ship), **Lines** (a body in its place, on the move, strung out; a route by the ground or a road, straight with no road on record, a voyage
      by sea; where it goes next; retreat; came from, not the route; the front line) and **Other** (the dagger; a box). "Battle ahead" is not
-     keyed. The key is closed on a phone and open on a desktop; open or shut is remembered for the visit only (no browser storage). It scrolls
-     where it is long (at most half the window's height).
+     keyed. The key is closed on a phone and open on a desktop; each group folds, with one open at first (Battles on a chapter map,
+     Lines on a battle), so the open key is about as tall as the old one and does not stand over the action in its corner (the whole key open
+     at once hid Masinissa, Hasdrubal and Syphax by Utica on pw2-africa); open or shut, key and groups, is remembered for the visit only (no
+     browser storage). It scrolls where it is long (at most a third of the window's height, 290 px).
   2. **The front line** (`flot.on`, `flot.gap_m` 1200, `flot.strips` 14): on a battle on the phase clock, where two sides' lines face each other
      within `gap_m`, a line is drawn midway between the edges that face, cut into `strips` across the way from one army to the other; runs
      of three strips or more are drawn, smoothed, a little past each flank, in the two sides' colours alternating, over the bodies' lines and
