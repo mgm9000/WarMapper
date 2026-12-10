@@ -319,7 +319,7 @@ def c2_rules(b, fail, warn):
             warn.append('SR-60 battle ahead: clash %s stands at the page\'s end, where %s begins, and shows its winner (mark it ahead?)' % (c['id'], nxt[0]['playback']))
 
 
-CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)
+CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 1.5, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)
 
 
 def camera_rules(b, fail, warn):

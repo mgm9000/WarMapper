@@ -410,10 +410,10 @@ cannae,camera.keyframes.2.at,phase:2+10,"CN1: as the armies come out of the camp
 cannae,camera.keyframes.2.centre,"41.303, 16.134",,
 cannae,camera.keyframes.2.scale_km,1,,
 cannae,camera.keyframes.2.ease_seconds,28,,
-cannae,camera.keyframes.3.at,phase:8,"CN1, CN4, CN5: from the cavalry's closing of the ring the camera eases out to 2 km, so the start of the pursuit and the retreat line toward Venusia stay in view",Morgan's map review of Chapter 2 (CN1 to CN5); C-9 (6 Dec 2026)
-cannae,camera.keyframes.3.centre,"41.302, 16.138; 41.235, 16.130",,
-cannae,camera.keyframes.3.scale_km,2,,
-cannae,camera.keyframes.3.ease_seconds,6,,
+cannae,camera.keyframes.3.at,phase:4,N-7: as the crescent forms and the fight is joined (phase 4) the camera eases in from 1 km to 500 m and holds for the fight,"Morgan, N-7 (9 Dec 2026): 'zoom to 1 km, then 500 m during the battle'"
+cannae,camera.keyframes.3.centre,"41.303, 16.130",The ground of the fight: the windows of phases 4 to 7 (about 4 km across) all fit,"Morgan, N-7 (9 Dec 2026)"
+cannae,camera.keyframes.3.scale_km,0.5,The bar reads 500 m at 1440 by 900,"Morgan, N-7 (9 Dec 2026)"
+cannae,camera.keyframes.3.ease_seconds,10,Slowly,"Morgan, N-7 (9 Dec 2026)"
 metaurus,page_title,Battle of the Metaurus (207 BCE) Playback,,
 metaurus,based_on,"[""tactical"", ""world-maps"", ""ancient"", ""punic-wars""]","The presets this battle is based on (Playback presets sheet in Sources and notes.xlsx), laid on in turn after ""all""; this battle's own rows win over them",
 metaurus,clock_title,The Metaurus,,
@@ -542,7 +542,7 @@ trebia,camera.keyframes.1.scale_km,5,,
 trebia,camera.keyframes.1.ease_seconds,3,,
 trebia,camera.keyframes.2.at,phase:1+20,"As the Numidians cross, the camera eases in slowly, over phases 1 to 3, while the Romans come out, cross and form (TB1)",Morgan's map review of Chapter 2 (TB1 to TB5); C-5 (6 Dec 2026)
 trebia,camera.keyframes.2.centre,"44.962, 9.582",,
-trebia,camera.keyframes.2.scale_km,2,,
+trebia,camera.keyframes.2.scale_km,1.5,,"Morgan's map review of Chapter 2 (TB1 to TB5); C-5 (6 Dec 2026); N-7 (9 Dec 2026): 1.5 km, Morgan's choice"
 trebia,camera.keyframes.2.ease_seconds,34,,
 trebia,camera.keyframes.3.at,phase:6+45,"From the end of phase 6 the camera eases out with Placentia in view, so the ten thousand and the horse are seen going there (TB2, TB3)",Morgan's map review of Chapter 2 (TB1 to TB5); C-5 (6 Dec 2026)
 trebia,camera.keyframes.3.centre,"44.975, 9.575; 45.0526, 9.6977",,
@@ -1090,3 +1090,57 @@ pw2-africa,camera.keyframes.12.centre,"36.35, 9.40",,
 pw2-africa,camera.keyframes.12.scale_km,50,,
 pw2-africa,camera.keyframes.12.ease_seconds,4,,
 pw3-war-declared,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
+pw1-sicily,camera.keyframes.3.at,-0261-09-01,Hanno's army sets out from Carthage: the camera goes to Africa and Lilybaeum,"Morgan, N-7 (9 Dec 2026): 'Carthage when Hanno sets out'"
+pw1-sicily,camera.keyframes.3.centre,"37.30, 11.40","Carthage, the Gulf of Tunis, Cape Bon and Lilybaeum all in the picture","Morgan, N-7 (9 Dec 2026)"
+pw1-sicily,camera.keyframes.3.scale_km,50,"The bar reads 50 km at 1440 by 900: the same scale as keyframe 2, so only the centre moves","Morgan, N-7 (9 Dec 2026)"
+pw1-sicily,camera.keyframes.3.ease_seconds,6,A steady pan west,"Morgan, N-7 (9 Dec 2026)"
+pw1-sicily,camera.keyframes.4.at,-0261-09-15,"The army lands at Lilybaeum (M1a-HA-01): the camera goes back to Sicily, where it stays to the end","Morgan, N-7 (9 Dec 2026): 'then recentre on Sicily after Hanno lands'"
+pw1-sicily,camera.keyframes.4.centre,"37.60, 14.20","Sicily, as keyframe 2 holds it","Morgan, N-7 (9 Dec 2026)"
+pw1-sicily,camera.keyframes.4.scale_km,50,The bar reads 50 km at 1440 by 900,"Morgan, N-7 (9 Dec 2026)"
+pw1-sicily,camera.keyframes.4.ease_seconds,6,A steady pan back east,"Morgan, N-7 (9 Dec 2026)"
+cannae,camera.keyframes.4.at,phase:8,"CN1, CN4, CN5: from the cavalry's closing of the ring the camera eases out to 2 km, so the start of the pursuit and the retreat line toward Venusia stay in view (now keyframe 4: N-7 put the 500 m view before it)",Morgan's map review of Chapter 2 (CN1 to CN5); C-9 (6 Dec 2026)
+cannae,camera.keyframes.4.centre,"41.302, 16.138; 41.235, 16.130",,
+cannae,camera.keyframes.4.scale_km,2,,
+cannae,camera.keyframes.4.ease_seconds,6,,
+pw2-africa,camera.keyframes.13.at,-0205-07-04,"N-7: the camera goes out to 200 km as the first unit to go east leaves the Spanish view: Scipio's march to Tarraco ends here (T2h-SC-04); Hasdrubal, Mago and Scipio follow east in the same year","Morgan, N-7 (9 Dec 2026): 'zoom out to 200 km earlier in 206 BCE as the units move east'"
+pw2-africa,camera.keyframes.13.centre,"40.00, 6.00",The centre keyframe 2 uses (C-13); at 200 km the camera cannot move (TR-33),"Morgan, N-7 (9 Dec 2026)"
+pw2-africa,camera.keyframes.13.scale_km,200,The bar reads 200 km at 1440 by 900,"Morgan, N-7 (9 Dec 2026)"
+pw2-africa,camera.keyframes.13.ease_seconds,8,"Slowly, out from 100 km","Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.1.at,-0148-01-01,"The page opens on Lilybaeum, Utica and Carthage: the consuls sail from Sicily and land","Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.1.centre,"37.30, 11.30","Lilybaeum, Utica and Carthage in view","Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.1.scale_km,50,The bar reads 50 km at 1440 by 900,"Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.1.ease_seconds,3,,
+pw3-war-declared,camera.keyframes.2.at,clash:PWC-62,"The first assaults on Carthage's walls (20 May 148 BCE): from here the fighting is at Carthage, and the camera closes in","Morgan, N-7 (9 Dec 2026): 'zoom to 20 km when the fighting is localized at Carthage'"
+pw3-war-declared,camera.keyframes.2.centre,"36.90, 10.40","Carthage, the isthmus, Utica, Nepheris and Aspis all inside the 20 km window","Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.2.scale_km,20,The bar reads 20 km at 1440 by 900,"Morgan, N-7 (9 Dec 2026)"
+pw3-war-declared,camera.keyframes.2.ease_seconds,8,"Slowly, in from 50 km","Morgan, N-7 (9 Dec 2026)"
+carthage-siege,camera.keyframes.1.at,phase:1,"N-7: the page opens on the action. The isthmus west of the city and Megara: the camp, the wall across the isthmus, the night attack","Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.1.centre,"36.864, 10.290",,
+carthage-siege,camera.keyframes.1.scale_km,2,,
+carthage-siege,camera.keyframes.1.ease_seconds,3,,
+carthage-siege,camera.keyframes.2.at,phase:3,N-7: The lines across the isthmus and the mole,"Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.2.centre,"36.846, 10.310",,
+carthage-siege,camera.keyframes.2.scale_km,2,,
+carthage-siege,camera.keyframes.2.ease_seconds,8,,
+carthage-siege,camera.keyframes.3.at,phase:5,N-7: The new channel and the sea battle off the harbour,"Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.3.centre,"36.841, 10.331",,
+carthage-siege,camera.keyframes.3.scale_km,2,,
+carthage-siege,camera.keyframes.3.ease_seconds,8,,
+carthage-siege,camera.keyframes.4.at,phase:7,"N-7: The fight for the quay, with the picked men in the lines","Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.4.centre,"36.855, 10.305",,
+carthage-siege,camera.keyframes.4.scale_km,2,,
+carthage-siege,camera.keyframes.4.ease_seconds,8,,
+carthage-siege,camera.keyframes.5.at,phase:8,"N-7: Nepheris, 24 km south of the city: the camp and the fords","Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.5.centre,"36.727, 10.360",,
+carthage-siege,camera.keyframes.5.scale_km,5,,
+carthage-siege,camera.keyframes.5.ease_seconds,6,,
+carthage-siege,camera.keyframes.6.at,phase:9,"N-7: The Cothon, while Laelius's picked men come back from Nepheris (5 km keeps both in view until they are in the city)","Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.6.centre,"36.770, 10.330",,
+carthage-siege,camera.keyframes.6.scale_km,5,,
+carthage-siege,camera.keyframes.6.ease_seconds,6,,
+pw3-war-declared,camera.fit,False,"Off: the 20 km view is held as set, not widened to take in Gulussa at Cirta (Jan 147) or Scipio at Lilybaeum (Mar 146), who come in from far away and are off the screen only until they reach Carthage","N-7 (9 Dec 2026): with it on, the 20 km view widened to 50 km and drifted 146 km southwest of Carthage (measured by camera_check.py)"
+carthage-siege,camera.keyframes.7.at,phase:10,"N-7: The forum, the three streets and Byrsa (phases 10 to 13): every drawn unit is within 7.5 by 4.7 km","Morgan, N-7 (9 Dec 2026): 'centre the map on the action'"
+carthage-siege,camera.keyframes.7.centre,"36.847, 10.323",,
+carthage-siege,camera.keyframes.7.scale_km,2,,
+carthage-siege,camera.keyframes.7.ease_seconds,6,,
+carthage-siege,camera.fit,False,"Off: each keyframe shows its own ground. With it on, the view of phases 7 to 13 widened to 5 km and stood 10 km south of the action, to take in the men at Nepheris","N-7 (9 Dec 2026), measured by camera_check.py"
