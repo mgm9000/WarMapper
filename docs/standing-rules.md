@@ -1095,8 +1095,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 | `aegates` | plan (1 keyframes) | 1 (0) | 0 (0) | 10.1 | 9.8 (5 km) | 5 km | 100% |
 | `pw2-hannibal-march` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 4.9 (200 km) | 200 km | 97% |
 | `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
-| `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
-| `trasimene` | plan (2 keyframes, C-7) | 1 (0) | 1 (0) | 12.2 | 9.7 (5 km) | 5 km > 2 km | 100% |
+| `trasimene` | plan (5 keyframes: N-8, the march and the battle on one page; C-7's two kept) | not measured | not measured (N-8 ran `camera_check.py`: camera as set) | same | 5.3 (100 km) | 100 km > 50 km > 20 km > 5 km > 2 km | 100% |
 | `pw2-spain-217` | plan (3 keyframes, N-9; `camera.fit` off) | not measured | not measured (N-9 ran `camera_check.py`) | same | 5.5 (100 km) | 100 km > 50 km (the Ebro) > 100 km | 100% |
 | `pw2-italy-217-216` | plan (8 keyframes, C-8, the two Spain visits moved to `pw2-spain-217` by N-9; `camera.fit` off) | not measured: unchanged code path | not measured | same | 6.7 (50 km) | 50 km > 100 km > 50 km > 20 km | 100% |
 | `cannae` | calm | 3 (0) | 0 (0) | 5.8 | 13.2 (500 m) | 500 m | 100% |
@@ -1904,6 +1903,20 @@ BCE"**, the month and not a day.
 
 ## SR-69 Levels follow the zoom: same-side marks that overlap fold into their army's mark
 
+- **N-8 (10 Dec 2026, Morgan: "Combine pw2-to-trasimene and trasimene into one map and timeline"; `pipeline/punic_n8_trasimene_merge_2026_12_10.py`):
+  the march to the lake and the battle are one page, `trasimene`, on one phase clock.** Morgan's Step 0: "One page, one timeline"; "Keep
+  'trasimene'; old page redirects"; "Boxes on the map". No change to `warmapper-battle/1` or to a column: the march is the first four phases,
+  each dated as the siege of Carthage's phases are (Phases `start`, `end`, `date_precision`, `season`): winter (Hannibal in the Po valley,
+  Flaminius from Rome to Ariminum), spring (Flaminius to Arretium), May (the Apennines and the marshes), June (past Arretium to the lake);
+  the battle's seven phases follow as 5 to 11. The march rows (campaign PUN2-C1) moved to PUN2 and name their phases, with N-5's shares
+  where several share one. The two march forces merge into the bodies the battle draws at the camps (T2c1-HA into PW-TS-LIB, T2c1-FL into
+  PW-TS-RMAIN). Flaminius now starts at Rome (new row T2c1-FL-00, `stated`, `low`; Livy 21.63.5-6; Lazenby p. 61; Goldsworthy p. 183;
+  Polybius 3.77.1 does not put him at Ariminum), with a route to Ariminum by the route method (the Via Flaminia's line in Itiner-e). Two
+  boxes open the page (PWE-158 Hannibal, PWE-159 Flaminius); the lake's box is phase 4's (an event's box points at its forces, and no
+  force stands at the lake at the opening). Camera: 100 km, 50 km at Faesulae, 20 km past Arretium, then C-7's 5 km and 2 km. `arrows.min_km`
+  is set to the battle's 1.8 (the preset's share of the wider extent would be 25 km). `groups` leaves the two march forces out, so they keep
+  their names zoomed out. PWH-05's dagger shows from phase 5. The old address `playbacks/pw2-to-trasimene/` forwards to `trasimene`; the
+  chapter has eleven sections. Only `trasimene`, `trebia` (its Next) and `pw2-spain-217` (its Back label) change.
 - **Decided:** 9 Dec 2026 (N-5 of Morgan's second map review of the Punic Wars). His words: "Start with high-level armies in column, then
   deploy slowly into small units. For all Punic Wars, echelon level-of-detail by zoom: overlapping same-side units show as the higher unit when
   zoomed out and as deployed constituents when zoomed in." Measured first (on `main` bed0d8e, at each page's opening bar): nothing folded at any

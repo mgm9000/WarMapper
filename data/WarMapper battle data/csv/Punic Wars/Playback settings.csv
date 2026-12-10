@@ -717,7 +717,7 @@ carthage-siege,bases.5.map,falbe-1833,,
 carthage-siege,bases.5.backdrop,current,,
 carthage-siege,bases.5.hidden,True,,
 carthage-siege,bases.5.note,"Falbe's survey of the site in 1831 (published 1833, 1:16,000): the peninsula, the isthmus and the harbour lagoons as they were then, not the city of 146 BCE.",,
-trasimene,page_title,Battle of Lake Trasimene (217 BCE) Playback,,
+trasimene,page_title,Battle of Lake Trasimene (217 BCE): the march and the ambush,,
 trasimene,based_on,"[""tactical"", ""world-maps"", ""ancient"", ""punic-wars""]","The presets this battle is based on (Playback presets sheet in Sources and notes.xlsx), laid on in turn after ""all""; this battle's own rows win over them",
 trasimene,clock_title,Lake Trasimene,,
 trasimene,clock,phase,"The clock counts phases, not hours: the sources give the order of events and no times (SR-45)","Morgan, 30 Nov 2026 (Session 1): a phase clock for the Punic Wars."
@@ -735,16 +735,16 @@ trasimene,views.2.preset,sheet,,
 trasimene,views.2.label,The whole sheet,,
 trasimene,views.2.short,Sheet,,
 trasimene,opening_zoom_out,7,"The page opens this many zoom levels wider than the battle's first view, on the Mediterranean map, and eases in","Morgan, 30 Nov 2026 (Session 1): option B, the regional map under each battle."
-trasimene,groups,"[{""side"": ""ROM"", ""below"": 0.004, ""label"": ""Roman army"", ""echelon"": ""army""}, {""side"": ""CAR"", ""below"": 0.004, ""label"": ""Hannibal's army"", ""echelon"": ""army""}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol; a body named in except keeps its own symbol,"Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026): at the plan's 5 km opening a phone shows the same ground in fewer pixels, so each side is kept as its own bodies (was 0.012 for both sides, Session 22)."
+trasimene,groups,"[{""side"": ""ROM"", ""below"": 0.004, ""label"": ""Roman army"", ""echelon"": ""army"", ""except"": [""T2c1-FL""]}, {""side"": ""CAR"", ""below"": 0.004, ""label"": ""Hannibal's army"", ""echelon"": ""army"", ""except"": [""T2c1-HA""]}]",Zoomed right out (below this many screen pixels to a metre) each side is one symbol; a body named in except keeps its own symbol,"Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026): at the plan's 5 km opening a phone shows the same ground in fewer pixels, so each side is kept as its own bodies (was 0.012 for both sides, Session 22).; N-8 (10 Dec 2026): the two march forces keep their own names (Hannibal, Flaminius) when zoomed out"
 trasimene,texts.stated,An ancient writer names the place where this body was. Where exactly by it is not said.,,
-trasimene,texts.inferred,"The order is from Polybius and Livy: which side of the valley, who closed the entrance, who was in the narrows and who in the valley. No source gives a place on the ground, a distance or a length, so the place and the size are drawn for this playback, against today's shore.",,
+trasimene,texts.inferred,"Worked out, not read in a source. On the march: a place between two that the sources name. At the lake: the order is from Polybius and Livy (which side of the valley, who closed the entrance, who was in the narrows and who in the valley); no source gives a place on the ground, a distance or a length, so the place and the size are drawn for this playback, against today's shore.",,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"": the march rows share the page"
 trasimene,texts.moving,No source records this stretch. The body is drawn moving between two places.,,
 trasimene,texts.after,The last record for this body.,,
 trasimene,texts.lost,"Not shown any more: it has broken, left the field or joined another body. Its last record is below.",,
-trasimene,found.estimate,drawn for this playback from the order Polybius and Livy give; no source gives the place,,
+trasimene,found.estimate,"drawn for this playback from the order Polybius and Livy give, or between two places they name; no source gives the place",,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"": the march rows share the page"
 trasimene,found.named_place,"the place an ancient writer names, from the names index",,
 trasimene,about.1,"The positions come from the Punic Wars workbook, built from Polybius (in W. R. Paton's and E. S. Shuckburgh's translations, the sections checked in the Greek), Livy (the Loeb text, with the Penguin translation's pages), J. F. Lazenby's Hannibal's War (1978), Adrian Goldsworthy's The Punic Wars (2000), F. W. Walbank's commentary on Polybius (1957) and the plan in Kromayer and Veith's Schlachten-Atlas (1922). Nothing here has been checked by a historian.",,
-trasimene,about.2,"The ancient writers give first light, about three hours of fighting and the mist lifting, and no other hour, so the clock counts phases: each phase is one stretch of the battle in the order Polybius and Livy tell it, and the pane says what each rests on. Roman calendar: June. Goldsworthy (p. 181) and Lazenby (p. 60, from Ovid) put the battle about the 21st of the month; the day is not shown.",,
+trasimene,about.2,"The clock counts phases. The first four follow the march from March to June 217, each printed with the month or season the sources give; the moves inside a phase are in the order the sources tell them, and their days are never printed. The ancient writers give the battle first light, about three hours of fighting and the mist lifting, and no other hour, so its seven phases are stretches of the battle in the order Polybius and Livy tell it; the pane says what each rests on. Roman calendar: June. Goldsworthy (p. 181) and Lazenby (p. 60, from Ovid) put the battle about the 21st of the month; the day is not shown.",,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
 trasimene,about.3,"The ambush is drawn on the north-east shore, between Passignano and Torricella: the narrows east of Passignano, the little plain at Torricella and the valley that climbs from it toward Magione. J. F. Lazenby and Adrian Goldsworthy both put it there. It is the site Johannes Kromayer argued for in 1912, which F. W. Walbank adopts; Goldsworthy adds that the place cannot now be known for certain. A small cross marks the other main reading, the basin of Tuoro and Sanguineto further west, which the local tradition and several scholars prefer.",,
 trasimene,about.4,"Every body of troops is drawn where the story needs it, not where a source puts it: the ancient writers give the order of the ambush, not places, distances or lengths. So every position is rated low and carries a question mark, and the lines are drawn long enough to read. The Roman army was about 25,000 by the figures of Fabius Pictor that Livy gives: 15,000 killed and 10,000 scattered. Polybius has about 15,000 killed and more than 15,000 taken. Hannibal's army is given here as 50,000+: the ancient writers give no figure, Kromayer reckons about 50,000 and Lazenby well over 60,000. He lost about 1,500, most of them Celts (Polybius), or 2,500 (Livy).",,
 trasimene,about.5,"Rome is red and Carthage purple. A crossed box is foot and a box with one stroke is horse. A line is a body drawn up, lying in wait or strung out on the march. The marks above the boxes only rank the bodies by size: ancient armies had no divisions or brigades. Bodies that break or leave the field are removed from the map. The Roman column is drawn as three bodies end to end and the Celts as two, so that the whole shore can be seen; the sources divide neither.",,
@@ -765,7 +765,7 @@ trasimene,bases.3.short,Region,,
 trasimene,bases.3.recon,med-ancient,,
 trasimene,bases.3.hidden,True,,
 trasimene,bases.3.note,The reconstruction of the Mediterranean the battle's own sheet lies on.,,
-trasimene,bases.3.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 6, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 6 and smoothed: not a survey of the ancient ground.""}",,
+trasimene,bases.3.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 7, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 7 and smoothed: not a survey of the ancient ground.""}",The regional map under the field,"N-8 (10 Dec 2026): tile zoom 7, as the march page had (Morgan, 30 Nov 2026: relief at zoom 7 under orientations and campaigns), now that the page opens on the region at 100 km"
 trasimene,bases.4.id,k22,,"Opus, 3 Dec 2026 (register D-42): kept off the Type of map menu (SR-15); the map details offer it."
 trasimene,bases.4.label,"Kromayer's plan, 1922",,
 trasimene,bases.4.short,1922,,
@@ -773,27 +773,32 @@ trasimene,bases.4.map,kromayer-1922,,
 trasimene,bases.4.backdrop,current,,
 trasimene,bases.4.hidden,True,,
 trasimene,bases.4.note,"Kromayer's plan of 1922 at 1:50,000, with his own placing of the two armies in red and blue, and the lake drawn at 259 m, above today's.",,
-trasimene,camera.keyframes.1.at,phase:1,"The page opens at 5 km on Lake Trasimene with both camps in view, the armies not yet out: phase 1, the evening before (TS1; Morgan's opening for the land battles)","Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026)"
-trasimene,camera.keyframes.1.centre,"43.150, 12.125",,
-trasimene,camera.keyframes.1.scale_km,5,,
+trasimene,about.8,"This page joined the march page, 'Into Etruria, spring 217 BCE' (2c-1), on 10 Dec 2026 (N-8), so that the march and the battle are one map and one timeline. On the march each force is one symbol, labelled by its commander; its route follows the roads of the time or the lie of the ground, and no source gives it, so it is inferred and low. At the lake each army is drawn as its bodies.",,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,preset.march,"[8.3, 41.5, 13.0, 45.4]","The march: the Po valley, the Apennines, Etruria and Rome","N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,views.3.preset,march,,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,views.3.label,The march,,
+trasimene,views.3.short,March,,
+trasimene,arrows.min_km,1.8,The shortest move that earns an arrow ahead,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"": the battle's own value (the preset works it out as a share of the extent, and the extent now takes in the march, which would have made it 25 km and left the battle's moves of 1 to 10 km without arrows)"
+trasimene,camera.keyframes.1.at,phase:PH-PW-TSM1,"The opening at 100 km: Hannibal in the Po valley, Flaminius at Rome, Ariminum and Arretium (Morgan: ""Start at 100 km with Hannibal's army visible""). The map's north edge holds the camera south of this centre (TR-33)","N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,camera.keyframes.1.centre,"43.95, 11.10",,
+trasimene,camera.keyframes.1.scale_km,100,,
 trasimene,camera.keyframes.1.ease_seconds,3,,
-trasimene,camera.keyframes.2.at,phase:1+30,"From the middle of phase 1 the camera eases in slowly to 2 km on the ambush ground, as the night's moves (phase 2) end and the column sets out (phase 3) (TS1)","Morgan's map review of Chapter 2 (TS1, TS2); C-7 (6 Dec 2026)"
-trasimene,camera.keyframes.2.centre,"43.172, 12.130",,
-trasimene,camera.keyframes.2.scale_km,2,,
-trasimene,camera.keyframes.2.ease_seconds,22,,
-pw2-to-trasimene,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
-pw2-to-trasimene,page_title,"Into Etruria, spring 217 BCE: the Apennines to Lake Trasimene",,
-pw2-to-trasimene,clock_title,Second Punic War,,
-pw2-to-trasimene,bases.1.id,rgn,,
-pw2-to-trasimene,bases.1.label,"The Mediterranean, 264-146 BCE",,
-pw2-to-trasimene,bases.1.short,Region,,
-pw2-to-trasimene,bases.1.recon,med-ancient,,
-pw2-to-trasimene,bases.1.terrain,"{""extent"": [-7.5, 33.0, 23.5, 46.5], ""zoom"": 7, ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 250, 1000], [6.5, 100, 500], [8.6, 50, 250], [10.2, 20, 100]], ""about"": ""Today's ground, from the Mapzen Terrain Tiles, read at tile zoom 7 and smoothed: not a survey of the ancient ground.""}",,"Relief at tile zoom 7 under orientations and campaigns (Morgan, 30 Nov 2026, Session 2)."
-pw2-to-trasimene,bases.2.use,current,,
-pw2-to-trasimene,bases.2.id,mod,,
-pw2-to-trasimene,orientation.flags.sides,"{""ROM"": ""pennant-red"", ""CAR"": ""pennant-purple""}",,
-pw2-to-trasimene,about,"[""The events, the forces and who held what come from the Punic Wars workbook: Polybius (Book 3, W. R. Paton's translation), Livy (Book 22, the Loeb text, with the Penguin translation's pages); F. W. Walbank's commentary on Polybius, J. F. Lazenby's Hannibal's War (1978), Adrian Goldsworthy's The Punic Wars (2000) and the Hoyos Companion to the Punic Wars (2011). Each item in the pane names its sources."", ""Dates are printed as closely as the sources give them: a year, a season or a month. Inside them the order of events is the playback's, never printed as a day. Roman calendar, not converted. Two of the books and the ancient writers sometimes differ by a year; the pane says which year the playback follows."", ""Each force is one symbol, labelled by its commander or by its people. A route between two places is drawn straight unless a straight line would cross land or sea; no source gives these routes, so they are inferred and low. A force that is destroyed or handed on to another symbol leaves the map after its last record."", ""Where the sources or the modern books disagree, a small cross (\u2020) marks the item and the Hypotheses sheet gives each reading and says which one the playback follows. Where no source places a force, it is drawn inferred and low, with a wide circle."", ""The map is a WarMapper reconstruction of the Mediterranean, not a period map. Names are the ancient ones, with today's beneath when zoomed in (Map options > Place names).""]",,
-pw2-to-trasimene,orientation.legs.day_seconds,0.02,,About a month in about half a second while no force moves; while forces move the on-screen pace sets the clock (SR-32).
+trasimene,camera.keyframes.2.at,phase:PH-PW-TSM3+12,"50 km as Hannibal crosses the Apennines toward Flaminius at Arretium, the old page's first leg (Morgan: ""Scale to 50 km, then 20 km, as Hannibal and Flaminius approach each other at the end of leg 1"")","N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,camera.keyframes.2.centre,"43.55, 11.60",,
+trasimene,camera.keyframes.2.scale_km,50,,
+trasimene,camera.keyframes.2.ease_seconds,6,,
+trasimene,camera.keyframes.3.at,phase:PH-PW-TSM4+12,20 km as Hannibal sets out past Arretium and the two armies close on the lake,"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,camera.keyframes.3.centre,"43.27, 12.03",,
+trasimene,camera.keyframes.3.scale_km,20,,
+trasimene,camera.keyframes.3.ease_seconds,4,,
+trasimene,camera.keyframes.4.at,phase:PH-PW-TS1,5 km on the lake as the battle's phases begin (C-7's opening view),"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,camera.keyframes.4.centre,"43.150, 12.125",,
+trasimene,camera.keyframes.4.scale_km,5,,
+trasimene,camera.keyframes.4.ease_seconds,5,,
+trasimene,camera.keyframes.5.at,phase:PH-PW-TS1+30,2 km for the ambush (C-7),"N-8 (10 Dec 2026): Morgan, ""Combine pw2-to-trasimene and trasimene into one map and timeline""; Step 0: ""One page, one timeline"""
+trasimene,camera.keyframes.5.centre,"43.172, 12.130",,
+trasimene,camera.keyframes.5.scale_km,2,,
+trasimene,camera.keyframes.5.ease_seconds,22,,
 pw2-italy-217-216,based_on,"[""orientation"", ""world-maps"", ""ancient"", ""punic-wars""]",,
 pw2-italy-217-216,page_title,"Italy, 217 to 216 BCE: Fabius, the Falernian plain and the road to Cannae",,
 pw2-italy-217-216,clock_title,Second Punic War,,
@@ -902,19 +907,6 @@ aegates,camera.keyframes.2.at,phase:PH-PW-AE1+20,"The camera eases in to 5 km (A
 aegates,camera.keyframes.2.centre,"37.944, 12.249",,
 aegates,camera.keyframes.2.scale_km,5,The bar reads 5 km at 1440 by 900,
 aegates,camera.keyframes.2.ease_seconds,13,,
-pw2-to-trasimene,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
-pw2-to-trasimene,camera.keyframes.1.at,-0216-03-01,"TT3: the page opens over the Apennines and Etruria at 100 km: Hannibal in the Po valley, Flaminius at Ariminum and Arretium, the lake",Morgan's map review of Chapter 2 (TT1 to TT7); C-6 (6 Dec 2026)
-pw2-to-trasimene,camera.keyframes.1.centre,"43.95, 11.10",,
-pw2-to-trasimene,camera.keyframes.1.scale_km,100,,
-pw2-to-trasimene,camera.keyframes.1.ease_seconds,3,,
-pw2-to-trasimene,camera.keyframes.2.at,-0216-05-30,"TT3: from Faesulae (Hannibal's rest, T2c1-HA-05) the camera follows him at 50 km: Faesulae, Arretium and the lake in view",Morgan's map review of Chapter 2 (TT1 to TT7); C-6 (6 Dec 2026)
-pw2-to-trasimene,camera.keyframes.2.centre,"43.55, 11.60",,
-pw2-to-trasimene,camera.keyframes.2.scale_km,50,,
-pw2-to-trasimene,camera.keyframes.2.ease_seconds,6,,
-pw2-to-trasimene,camera.keyframes.3.at,-0216-06-14,"TT3: from 14 June (Hannibal past the Roman camp at Arretium, T2c1-HA-06; Flaminius sets out) at 20 km as the two armies close on the lake, both in view (Morgan: ""from about 18 June""; tied to the row, not the month)",Morgan's map review of Chapter 2 (TT1 to TT7); C-6 (6 Dec 2026)
-pw2-to-trasimene,camera.keyframes.3.centre,"43.27, 12.03",,
-pw2-to-trasimene,camera.keyframes.3.scale_km,20,,
-pw2-to-trasimene,camera.keyframes.3.ease_seconds,4,,
 pw2-italy-217-216,naval.strict,True,"The naval check (SR-53) fails, rather than warns, when a fleet is drawn on land in this playback",R-12 sweep of the map review of 4 Dec 2026 (5 Dec 2026): the playback's fleets stand and move over water
 pw2-italy-217-216,camera.fit,False,"Off: each keyframe shows its own ground, not widened to take in Italy while the camera is in Spain, or Spain while in Italy","C-8 (6 Dec 2026): Morgan's IT1 (a), a short visit to Spain, and the Fabian months at 50 to 100 km"
 pw2-italy-217-216,camera.keyframes.1.at,-0216-06-22,"The opening: after the lake. Trasimene, Ariminum and the Plestine marsh in view at 50 km (Centenius, then Hannibal into Umbria)","Morgan's map review of Chapter 2 (IT1, IT2); C-8 (6 Dec 2026); N-9 (10 Dec 2026): the two visits to Spain moved to pw2-spain-217"

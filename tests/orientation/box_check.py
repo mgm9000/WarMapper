@@ -36,7 +36,7 @@ from check_page import serve, NET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PUNIC = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates',
-         'pw2-hannibal-march', 'trebia', 'pw2-to-trasimene', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-spain-and-italy', 'metaurus',
+         'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-spain-and-italy', 'metaurus',
          'pw2-the-long-war', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege']
 
 PROBE = r'''window.__S=[];window.__PT=0;window.__LW=null;window.__LS=0;window.__wmProbe=function(f){var w=window.__wm;if(!w||!w.boxInfo)return;

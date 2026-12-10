@@ -11,6 +11,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET, SIZES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+def phase_date(ph):
+    """The date a phase with a date of its own prints (time.phases[].date: first, precision, season), as the player prints it; None for a phase
+    that shows the playback's one date."""
+    d = ph.get('date')
+    if not d or not d.get('first'): return None
+    f = d['first']; y = int(f[:5]); yr = '%d BCE' % (1 - y) if y <= 0 else str(y); pr = d.get('precision') or 'day'
+    if pr == 'year': return yr
+    if pr == 'season': return '%s %s' % (d.get('season'), yr)
+    if pr == 'month': return '%s %s' % (MON[int(f[6:8]) - 1], yr)
+    return '%d %s %s' % (int(f[9:11]), MON[int(f[6:8]) - 1], yr)
+
+
 WANT = {'mylae': ('260 BCE', None), 'ecnomus': ('summer 256 BCE', None), 'aegates': ('10 Mar 241 BCE', 'Roman calendar')}
 HOUR = re.compile(r'\b\d{1,2}:\d\d\b')
 
@@ -25,7 +38,7 @@ def main(argv):
         exe = a.chrome or next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if os.path.exists(p)), None)
         args = ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] + (['--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1;localhost'] if proxy else [])
         br = pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
-        for pb, (date, note) in WANT.items():
+        for pb, (date0, note) in WANT.items():
             b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')); phases = b['time']['phases']; sides = {u['id']: u['side'] for u in b['units']}
             for name, w, h in SIZES:
                 pg = br.new_page(viewport={'width': w, 'height': h}); tag = '%s %s' % (pb, name)
@@ -36,6 +49,7 @@ def main(argv):
                 pg.screenshot(path=os.path.join(a.out, '%s-%s-0-opening.png' % (pb, name)))
                 pg.evaluate('__wm.begin()')   # leave the opening: the units come onto the map when the battle starts
                 for i, ph in enumerate(phases):
+                    date = phase_date(ph) or date0   # N-8 (10 Dec 2026): a phase with a date of its own (Trasimene's march, as the siege's phases) prints that date
                     pg.evaluate("__wm.setTime(__wm.battle.time('%s')+%d)" % (ph['from'], 20)); pg.wait_for_timeout(17000 if i == 0 else 6000)   # the camera eases in from the regional map, then glides from phase to phase
                     clock = pg.inner_text('#clock'); want = 'Phase %d of %d' % (i + 1, len(phases))
                     if clock.strip() != want: bad.append('%s: the clock reads %r in phase %d (want %r)' % (tag, clock, i + 1, want))
