@@ -50,6 +50,8 @@ def main(argv):
                     tip = pg.get_attribute('#clock', 'title') or ''
                     if tip != date: bad.append('%s, phase %d: the clock\'s tooltip reads %r (want %r)' % (tag, i + 1, tip, date))
                     drawn = {sides.get(t['unit']) for t in b['tracks'] for u in (seen[-1]['units'] if seen else []) if u['id'] == t['id'] or t['id'] in (u.get('lv') or [])}   # SR-69: a side folded into its army's mark is drawn
+                    drawn |= set(seen[-1].get('groups') or []) if seen else set()   # N-6 (9 Dec 2026): a side drawn as its one group mark, zoomed right out (playback.groups), is drawn; its side is the group's code
+                    drawn = {('PUN-' + d if d in ('ROM', 'CAR') else d) for d in drawn if d}
                     if len(drawn) < 2: bad.append('%s, phase %d: only %d side(s) drawn (SR-10)' % (tag, i + 1, len(drawn)))
                     pg.screenshot(path=os.path.join(a.out, '%s-%s-%d.png' % (pb, name, i + 1)))
                 for bad_date in ('1 January', '1 June', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'):

@@ -1553,7 +1553,7 @@ function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.
   L.forEach(function(u){var id=u.o.tr.id;if(!id||u.o.tr.lv)return;inL[id]=1;if(want[id])LV_K[id]=want[id];if(!want[id]&&!LV_F[id])return;
     var f=LV_F[id]||0,goal=want[id]?1:0,st=dt/LV_SW;f=goal>f?Math.min(goal,f+st):Math.max(goal,f-st);if(dt===0&&goal===1&&!f)f=1;   // the first frame drawn (a link, a jump) opens on the fold, not on a slide
     LV_F[id]=f;if(f>0&&f<1)mv.kick();if(f<=0){delete LV_F[id];return}
-    var m=LV_M[LV_K[id]];if(!m)return;var q=mv.map.project(m.ll),e=ease(f);u.x+=(q.x-u.x)*e;u.y+=(q.y-u.y)*e;u.fade=(u.fade==null?1:u.fade)*(1-e);u.lvF=f;if(f>=1)u.noSym=true});
+    var m=LV_M[LV_K[id]];if(!m)return;var q=mv.map.project(m.ll),e=ease(f);u.x+=(q.x-u.x)*e;u.y+=(q.y-u.y)*e;u.lvFade=1-e;u.lvF=f;if(f>=1)u.noSym=true});   // N-6 (9 Dec 2026): the mark fades into the army's, its line stays (SR-69 rule 1: "Their lines stay drawn, as the army's front"); before, the line faded with the mark, so at Ecnomus the wedge's base and rear vanished once folded
   Object.keys(LV_F).forEach(function(id){if(!inL[id])delete LV_F[id]});
   var op={};Object.keys(LV_F).forEach(function(id){var k=LV_K[id];if(k)op[k]=Math.max(op[k]||0,ease(LV_F[id]))});
   Object.keys(op).forEach(function(key){var m=LV_M[key];if(!m||op[key]<=0.01)return;var q=mv.map.project(m.ll),tx=m.lab+(m.low&&!compact?' ?':'');
@@ -1840,7 +1840,7 @@ function galleyPath(W,H){var a=W+2,k=H/9;return 'M'+(-a)+' '+f1(-1*k)+'H'+f1(a-5
 function portLine(u,x,y,col){var p=u.port;return '<line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-halo)" stroke-width="3" opacity=".8"/><line x1="'+f1(p[0])+'" y1="'+f1(p[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="2.5" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1"/>'}   // SR-53: a fleet at its berth, the line and dot to the port it stands for
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
-  var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
+  var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(part==='line'||u.lvFade==null?1:u.lvFade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
   op*=tr.lv?lvEvOp(u):tr.id?evOp(tr.id):1;   // BP-32: not one of the current event's units (SR-69: a level mark, its parts')
   if(ORI&&tr.id&&tr.k&&!landing)op=oOp(tr.id,op);
   u.op=op;
@@ -2018,7 +2018,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); if(FLOT)us+=flotSvg(sc); L.forEach(function(u){us+=unitSvg(u,'sym')});   // N-1: the front line over the bodies' lines, under their frames
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}})});   // for tests: what was just drawn
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);

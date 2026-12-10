@@ -533,7 +533,7 @@ Everything below is optional; a file without it reads as before, and the format 
   [[lon, lat], ...], mark?: [lon, lat]}], sources}]`. The adopted reading is the track or clash itself. No line is drawn for another reading: the
   map puts a small dagger (†) at its `mark` (else the middle of `at`), and the side pane lists every reading in a table with the sources (Morgan,
   30 Nov 2026). From Hypotheses rows with `alt_playback`, `alt_kind`, `alt_side`, `alt_readings` ("label: lat, lon; lat, lon @ lat, lon |
-  label: ..."; after `@` the dagger's point), `alt_from`, `alt_to`; `adopted` from `adopted_reading` (a letter names the `reading_` column).
+  label: ..."; after `@` the dagger's point), `alt_from`, `alt_to`; `adopted` from `adopted_reading` (a letter names the `reading_` column). `alt_kind` is `route`, `site` or (N-6, 9 Dec 2026) `formation`, a fleet's order of sailing (PWH-129, PWH-130); the player draws each the same way.
 - **Reconstruction feature kind `region`**: an approximate area, with `side_colour` and `approximate`, shaded softly with a blurred edge and no
   line, dated like every feature.
 - **Reconstruction feature kind `depth`** (30 Nov 2026, Session 6: the sea sheets of Mylae, Ecnomus and the Aegates): a depth line of today's sea
