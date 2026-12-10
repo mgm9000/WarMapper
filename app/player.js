@@ -1322,12 +1322,12 @@ function hiddenAt(uid){var tr=null;B.tracks.forEach(function(x){if(x.unit===uid&
   var x=0,y=0;st.g.forEach(function(p){var q=S(p);x+=q[0];y+=q[1]});var ll=mv.map.unproject([x/st.g.length,y/st.g.length]);return [ll.lng,ll.lat]}
 function zoomSig(){return [FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below)),sNow<(Z.fold||0)].concat((P.groups||[]).map(function(G){return sNow<G.below})).join()}
 function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unproject(q)},sig=zoomSig(),ok=clk&&clk.playing&&lastW&&lastT!=null&&t>=lastT&&t-lastT<(byDay?2:30)&&lastW.sig===sig,born={};
-  L.forEach(function(u){var tr=u.o.tr;if(!tr.id||u.noSym)return;var ll=inv([u.c[0],u.c[1]]);W[tr.unit]=W[tr.unit]||[ll.lng,ll.lat];
+  L.forEach(function(u){var tr=u.o.tr;if(!tr.id||u.noSym||tr.lv)return;var ll=inv([u.c[0],u.c[1]]);W[tr.unit]=W[tr.unit]||[ll.lng,ll.lat];
     if(ok&&!lastW.ids[tr.id]&&!brk[tr.id]){var ps=parentsOf(tr.unit);for(var i=0;i<ps.length;i++){if(lastW.pos[ps[i]]){(born[ps[i]]=born[ps[i]]||[]).push(tr.id);break}}}});
   Object.keys(born).forEach(function(p){if(born[p].length<2)return;born[p].forEach(function(id){brk[id]={from:lastW.pos[p],t0:now}});holdUntil=now+BRK_MS});
   L.forEach(function(u){var tr=u.o.tr,b=tr.id&&brk[tr.id];if(!b)return;var f=(now-b.t0)/BRK_MS;if(f>=1){delete brk[tr.id];return}
     var e=1-Math.pow(1-f,3),q=mv.map.project(b.from),dx=(q.x-u.c[0])*(1-e),dy=(q.y-u.c[1])*(1-e);u.x+=dx;u.y+=dy;u.pts=u.pts.map(function(p){return [p[0]+dx,p[1]+dy]});mv.kick()});
-  var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&!u.noSym&&!u.ghost){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
+  var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&!u.noSym&&!u.ghost&&!u.o.tr.lv){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
   if(ok)Object.keys(lastW.ids).forEach(function(id){if(ids[id]||mrg[id]||!lastW.items[id])return;var it=lastW.items[id],ps=parentsOf(it.u.o.tr.unit);
     for(var i=0;i<ps.length;i++){var at=W[ps[i]]||hiddenAt(ps[i]);if(at){mrg[id]={it:it,to:ps[i],at:at,t0:now};holdUntil=now+BRK_MS;break}}});
   Object.keys(mrg).forEach(function(id){var m=mrg[id],f=(now-m.t0)/BRK_MS;if(f>=1||ids[id]){delete mrg[id];return}
@@ -1419,6 +1419,49 @@ function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.
     g.forEach(function(x){if(x!==own)x.noSym=true});if(own)return;   // the higher unit's own symbol is there still: they fold into it
     L.push({o:{tr:{id:'',unit:top,label:lab,side:tr0.side,nation:tr0.nation,ech:String(tu.echelon||'brigade').toLowerCase(),branch:tr0.branch,parent:''},s:{kind:g[0].o.s.kind,k:g[0].o.s.k}},
       pts:[u.c],len:0,c:u.c,x:u.x,y:u.y,low:g[0].low,txt:lab+(g[0].low?' ?':''),w:(lab.length+2)*7.1+6,pr:0,nudged:false,line:false})})}
+/* SR-69 (N-5, 9 Dec 2026; Morgan, second map review: "For all Punic Wars, echelon level-of-detail by zoom: overlapping same-side units show as
+   the higher unit when zoomed out and as deployed constituents when zoomed in"; Step 0: "Overlap over a third"; all Punic battle pages). On a
+   battle page with playback.levels.overlap set (preset punic-wars), units of one side whose marks overlap by more than that share of a mark
+   (the footprint the spread test below uses, 28 by 21 px) are drawn as the highest unit they share, the army: one mark where theirs would
+   sit, with its name, and "(n bodies)" when only some of its parts are in the group. Their lines stay as its front; their own marks and
+   names go. As the reader zooms in, or the parts move apart (a deployment), they come out of it again. The swap slides over
+   levels.swap_seconds (0.7) of the wall clock and never holds the clock. A pair once folded parts again only when it overlaps by less than
+   half the share, so a mark at the edge does not flicker. A part that a box is about (its own box: a retreat, a merge, an exit, a callout),
+   and the part picked, stay out while that box shows (a phase's box points at its rows' places, folded or not). Tapping the mark zooms in
+   on it until it opens. Before this a battle folded only by groups (a whole side, below a fixed zoom) and SR-40 (parts on one row). */
+var LVL=(!ORI&&P.levels&&+P.levels.overlap>0)?P.levels:null,LV_SW=LVL?(+LVL.swap_seconds||0.7)*1000:700,LV_F={},LV_K={},LV_M={},LV_TS=0;
+function lvShare(a,b){var ox=Math.max(0,28-Math.abs(a.x-b.x)),oy=Math.max(0,21-Math.abs(a.y-b.y));return ox*oy/(28*21)}
+function lvBoxed(){var o={};LC_MOM.forEach(function(m){if(!m.on||m.ev||m.clash||!m.tr||m.kind==='mark'||lcOp(m)<=0)return;o[m.tr.id]=1});return o}
+function lvEvOp(u){var v=0;(u.lvKids||[]).forEach(function(id){v=Math.max(v,evOp(id))});return v||1}
+function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.min(250,now-LV_TS):0;LV_TS=now;
+  var bx=lvBoxed(),C=L.filter(function(u){var tr=u.o.tr;return tr.id&&tr.unit&&!u.noSym&&!u.ghost&&!tr.formation&&!tr.loose&&!tr.lv&&tr.id!==sel&&!bx[tr.id]&&!u.port}),top={};
+  C.forEach(function(u){var ps=parentsOf(u.o.tr.unit);top[u.o.tr.id]=ps.length?ps[ps.length-1]:null});
+  // the marks as nodes: a part, or a group already folded; two nodes of one army whose marks overlap by more than the share become one,
+  // at the middle of their parts, until no two do (so a folded group also takes in a part its own mark now covers). Nodes holding parts that
+  // were folded together in the frame before join at half the share (no flicker at the edge). A folded group's mark takes in any mark of its
+  // own army it touches at all, and two folded marks of one army within half a mark (about two marks' height) of touching become one: two marks of one army side by
+  // side read as two armies (seen at the Trebia's camps at 2 km).
+  var S0=+LVL.overlap,was={},N=C.map(function(u){var id=u.o.tr.id;if(LV_F[id]&&LV_K[id])was[id]=LV_K[id];return {g:[u],x:u.x,y:u.y,tp:top[id],sd:u.o.tr.side}});
+  var tied=function(a,b){for(var i=0;i<a.g.length;i++){var ka=was[a.g[i].o.tr.id];if(!ka)continue;for(var j=0;j<b.g.length;j++)if(was[b.g[j].o.tr.id]===ka)return true}return false};
+  for(var go=true;go;){go=false;var bi=-1,bj=-1,bs=0;
+    for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i],b=N[j];if(a.sd!==b.sd||!a.tp||a.tp!==b.tp)continue;var both=a.g.length>1&&b.g.length>1,sh=both?(Math.abs(a.x-b.x)<42&&Math.abs(a.y-b.y)<40?1:0):lvShare(a,b),need=both?0.5:(a.g.length>1||b.g.length>1)?0.02:tied(a,b)?S0*0.5:S0;if(sh>need&&sh-need>bs){bs=sh-need;bi=i;bj=j}}
+    if(bi>=0){var A=N[bi],Bn=N[bj],g=A.g.concat(Bn.g),x=0,y=0;g.forEach(function(u){x+=u.x;y+=u.y});N[bi]={g:g,x:x/g.length,y:y/g.length,tp:A.tp,sd:A.sd};N.splice(bj,1);go=true}}
+  var G={},want={},inL={};N.forEach(function(n,i){G[i]=n.g});
+  Object.keys(G).forEach(function(r){var g=G[r];if(g.length<2)return;var tp=top[g[0].o.tr.id],ids=g.map(function(u){return u.o.tr.id}).sort(),key='LV:'+tp+':'+ids[0],x=0,y=0;
+    g.forEach(function(u){x+=u.x;y+=u.y;want[u.o.tr.id]=key});x/=g.length;y/=g.length;var ll=mv.map.unproject([x,y]),tu=B.units[tp]||{},all=0;
+    B.tracks.forEach(function(tr){if(tr.side===g[0].o.tr.side&&!tr.loose){var p=parentsOf(tr.unit);if(p.length&&p[p.length-1]===tp&&stateAt(tr,t,gkey()))all++}});   // the army's parts on the map now
+    var nm=tu.label||tu.name||tp,lab=g.length>=all?nm:nm+' ('+g.length+' bodies)',mov=g.filter(function(u){return u.o.s.kind==='moving'}).length,br={};g.forEach(function(u){br[u.o.tr.branch]=1});
+    LV_M[key]={ll:[ll.lng,ll.lat],top:tp,lab:lab,low:g.every(function(u){return u.low}),kind:mov===g.length?'moving':'stated',side:g[0].o.tr.side,nation:g[0].o.tr.nation,
+      ech:String(tu.echelon||'army').toLowerCase(),branch:Object.keys(br).length===1?Object.keys(br)[0]:'inf',kids:ids}});
+  L.forEach(function(u){var id=u.o.tr.id;if(!id||u.o.tr.lv)return;inL[id]=1;if(want[id])LV_K[id]=want[id];if(!want[id]&&!LV_F[id])return;
+    var f=LV_F[id]||0,goal=want[id]?1:0,st=dt/LV_SW;f=goal>f?Math.min(goal,f+st):Math.max(goal,f-st);if(dt===0&&goal===1&&!f)f=1;   // the first frame drawn (a link, a jump) opens on the fold, not on a slide
+    LV_F[id]=f;if(f>0&&f<1)mv.kick();if(f<=0){delete LV_F[id];return}
+    var m=LV_M[LV_K[id]];if(!m)return;var q=mv.map.project(m.ll),e=ease(f);u.x+=(q.x-u.x)*e;u.y+=(q.y-u.y)*e;u.fade=(u.fade==null?1:u.fade)*(1-e);u.lvF=f;if(f>=1)u.noSym=true});
+  Object.keys(LV_F).forEach(function(id){if(!inL[id])delete LV_F[id]});
+  var op={};Object.keys(LV_F).forEach(function(id){var k=LV_K[id];if(k)op[k]=Math.max(op[k]||0,ease(LV_F[id]))});
+  Object.keys(op).forEach(function(key){var m=LV_M[key];if(!m||op[key]<=0.01)return;var q=mv.map.project(m.ll),tx=m.lab+(m.low&&!compact?' ?':'');
+    L.push({o:{tr:{id:key,unit:m.top,label:m.lab,side:m.side,nation:m.nation,ech:m.ech,branch:m.branch,parent:'',lv:true},s:{kind:m.kind,k:{oc:m.low?'low':'high'}}},
+      pts:[[q.x,q.y]],len:0,c:[q.x,q.y],x:q.x,y:q.y,low:m.low,txt:tx,w:tx.length*(compact?6.7:7.1)+6,pr:2,nudged:false,line:false,fade:op[key],lvKids:m.kids})})}
 /* SR-62 (5 Dec 2026, C-3 of Morgan's review of Chapter 2, TB6: "Why do the Carthaginian symbols flip sides in phase 7?"): which side of its
    line a unit's frame sits on. Until now it was worked out afresh in every frame, away from the nearest enemy then on the map, so a frame jumped
    to the other side of its line whenever the enemy moved, broke or left (the Trebia at 06:00: the Roman wings go and six Carthaginian frames turn
@@ -1475,6 +1518,7 @@ function layout(sc){
       var lab=g.f.label||g.f.name,tr={id:'F:'+id,unit:id,label:lab,side:tr0.side,nation:tr0.nation,ech:String(g.f.echelon||FM.echelon||'division').toLowerCase(),branch:tr0.branch,parent:'',formation:true};
       L.push({o:{tr:tr,s:{kind:mov===n?'moving':'stated',k:{oc:'high'}}},pts:[[cx/n,cy/n]],len:0,c:[cx/n,cy/n],x:x/n,y:y/n,low:false,txt:lab,w:lab.length*7.1+6,pr:0,nudged:false,line:false,kids:g.u.map(function(u){return u.o.tr.id})})});
     L=L.filter(function(u){return !u.noSym||u.line}); }   // a gathered unit keeps only its line
+  levelFold(L);   // SR-69: same-side marks that overlap fold into their army's mark
   stackFold(L);
   breakouts(L);
   Object.keys(ag).forEach(function(gi){var G=P.groups[gi],gc=cen(ag[gi]);
@@ -1491,7 +1535,7 @@ function layout(sc){
   var phoneW=wrap.clientWidth<=560,force=!phoneW&&!compact&&sNow>=(Z.force_names_from||0);
   var fewer=phoneW&&sNow<(Z.phone_names||(compact?(Z.full_names||1e9):0.6));   // phones, zoomed out: no names for small parts (artillery, detachments, sub-units) until zoomed in
   L.forEach(function(u){
-    u.lab=null; if(u.ghost||u.noSym||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
+    u.lab=null; if(u.ghost||u.noSym||u.lvF>0||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
     var x=u.x,y=u.y,w=u.w,C=[[x+16,y-8,x+16+w,y+8,'start',x+17,y+4.5],[x-16-w,y-8,x-16,y+8,'end',x-17,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
     var id=u.o.tr.id,pv=id?LABS[id]:null,ord=[0,1,2,3];if(pv!=null){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
     for(var oi=0;oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
@@ -1700,7 +1744,7 @@ function portLine(u,x,y,col){var p=u.port;return '<line x1="'+f1(p[0])+'" y1="'+
 function unitSvg(u,part){   // the last position on record stays plain to see: dashed, barely faded
   var o=u.o,tr=o.tr,s=o.s,pts=u.pts,lk=look(tr),col=lk.col,k=s.kind;
   var soft=(k==='moving'||k==='early'||k==='after'||k==='unplaced'),low=u.low,op=(k==='unplaced'?0.5:k==='after'?0.8:1)*(u.fade==null?1:u.fade)*(u.o.s.fade==null?1:u.o.s.fade),isSel=!!tr.id&&sel===tr.id,h='',x=u.x,y=u.y,c=u.c;
-  op*=tr.id?evOp(tr.id):1;   // BP-32: not one of the current event's units
+  op*=tr.lv?lvEvOp(u):tr.id?evOp(tr.id):1;   // BP-32: not one of the current event's units (SR-69: a level mark, its parts')
   if(ORI&&tr.id&&tr.k&&!landing)op=oOp(tr.id,op);
   u.op=op;
   if(part==='line'){ if(!u.line) return '';
@@ -1877,7 +1921,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); L.forEach(function(u){us+=unitSvg(u,'sym')});
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}})});   // for tests: what was just drawn
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}})});   // for tests: what was just drawn
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
@@ -2447,6 +2491,9 @@ function renderPanel(sc){
 }
 function select(id){
   if(ORI){orSel=(id&&/^[CP]:/.test(String(id)))?String(id):null;if(orSel){closeSummary();sel=null;info=false;rcSel=null;panelKey='';if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}}   // an orientation: a clash or a place
+  if(id&&String(id).indexOf('LV:')===0){ // SR-69: a level mark: zoom in on it until its parts come out
+    var hv=null;mv.hits.forEach(function(h){if(h.id===id&&h.r)hv=h}); if(hv){setFollow(false);setPreset(null);var cv=mv.map.unproject([(hv.r[0]+hv.r[2])/2,(hv.r[1]+hv.r[3])/2]);
+      mv.map.easeTo({center:cv,zoom:mv.map.getZoom()+1.5,duration:700})} return }
   if(id&&String(id).indexOf('F:')===0){ // a formation drawn zoomed out: zoom in on it until it breaks out into its units
     var hit=null;mv.hits.forEach(function(h){if(h.id===id&&h.r)hit=h}); if(hit){setFollow(false);setPreset(null);var W=WORLDS[worldOf(base)],c=mv.map.unproject([(hit.r[0]+hit.r[2])/2,(hit.r[1]+hit.r[3])/2]);
       mv.map.easeTo({center:c,zoom:mv.zoomFor(FM.below*1.15),duration:700})} return }

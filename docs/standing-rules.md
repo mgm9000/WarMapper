@@ -92,6 +92,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-66 Info boxes: up from the start to the end of what they tell and long enough to read; never over each other, a unit, a line or an objective; long moves get one (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.read`, `boxes.long`); player (`bxSpan`, `bxCap`, `bxTick`, `bxEnv`, `bxPlace`, `lcSvg`, `oBubbles`); workbook (Positions `callout` on 84 long moves); measure (`tests/orientation/box_check.py`) |
 | SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`arrows.grow`, `trails.gone_seconds`); player (`arrowsSvg`, `trailsSvg`; test API `arrows`, `trails`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5) |
 | SR-68 Info boxes: a reader's switch, Full / Headlines / Off (every war's pages that have boxes) | N | N | N | N | N | N | N | preset `all` (`boxes.switch`); player (`BXSW`, `BXM`, `bxN`, `setBoxes`; test API `setBoxes`, `boxMode`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`). The seven columns have no boxes, so none shows the switch |
+| SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles) | N | N | N | N | N | N | N | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -1881,3 +1882,38 @@ BCE"**, the month and not a day.
   50 km for Apulia, Samnium, the Falernian plain and Gerunium; from Gerunium 50 km on the march to Cannae, moving with the armies; 20 km on
   the camps by the Aufidus. `camera.fit` off. `camera_check.py pw2-italy-217-216 --theatre T2c2-GS,T2c2-SA,T2c2-HF,T2c2-HD --settle 4`:
   "camera as set" (the new `--theatre` judges each sample on the theatre the camera is over). No rating raised; only this page changes.
+
+## SR-69 Levels follow the zoom: same-side marks that overlap fold into their army's mark
+
+- **Decided:** 9 Dec 2026 (N-5 of Morgan's second map review of the Punic Wars). His words: "Start with high-level armies in column, then
+  deploy slowly into small units. For all Punic Wars, echelon level-of-detail by zoom: overlapping same-side units show as the higher unit when
+  zoomed out and as deployed constituents when zoomed in." Measured first (on `main` bed0d8e, at each page's opening bar): nothing folded at any
+  page's own scales (a battle folded only by `groups`, a whole side below a fixed zoom of about a 20 km bar, 6 km at Cannae, and by SR-40, parts
+  on one row, which no Punic battle has); 15 of 17 marks at the Trebia, 16 of 16 at Zama, 10 of 11 at Cannae overlapped a mark of their own
+  side and were pushed apart into stacks. **His answers (Step 0):** "Overlap over a third"; **all Punic battle pages** (the other wars are a
+  decision still to make, D-111); for the Trebia, a force that starts in a camp or a defensive position stands round the camp ("in a circular
+  position around and centered on the location of the camp ... This is also called an 'assembly area'"), the overlap rule still applying;
+  "From camp, use one column mark and its units deploy over phase 3"; and where the scale lets the units in the column be seen one by one,
+  show them.
+- **Rule:**
+  1. **The fold.** On a battle page (not an orientation) with `playback.levels.overlap` set, units of one side whose marks overlap by more than
+     that share of a mark (0.33; the mark's footprint is the spread test's, 28 by 21 px) are drawn as the highest unit above them both by their
+     assignments, the army: one mark at the middle of theirs, its frame of the army's echelon, its name, and "(n bodies)" when only some of the
+     army's parts on the map are in it. Their lines stay drawn, as the army's front; their own marks and names go. Grouping goes on until no two
+     marks of one army overlap by the share; a folded mark also takes in any mark of its own army it touches, and two folded marks of one army
+     within about a mark of each other become one (two marks of one army side by side read as two armies).
+  2. **Unfolding.** Zooming in, or the parts moving apart (a deployment, a breakout), brings them out. A pair that was folded comes apart only
+     below half the share, so a mark at the edge does not flicker. The swap slides the parts into the mark, or out of it, over
+     `levels.swap_seconds` (0.7) of the wall clock; it never holds the clock, and SR-40's breakouts and merges ignore it.
+  3. **Exceptions.** The part picked, and a part a box is about while that box shows (its own box: a retreat, a merge, an exit, a callout), stay
+     out. A phase's box, about several rows, points at their places, folded or not. A fleet at its berth (SR-53) is not folded.
+  4. **Tapping** the army's mark zooms in on it, a step and a half, until its parts come out.
+  5. **A camp is an assembly area** (the Trebia's data, N-5): the bodies of an army in camp stand on a ring round the camp's drawn point, so
+     zoomed out they are the army's mark and zoomed in they are seen round the camp. An army marching out stands in file along its way (a
+     column), so it too is one mark until the scale lets each body be seen. A row may begin or end part of the way through its phase
+     (Positions `phase_from_share`, `phase_to_share`, 0 to 1), so an army can march out in column and deploy within one phase.
+- **Scope:** the Punic Wars' battle pages, by the preset `punic-wars` (an orientation is untouched; SR-39 sets its crowded forces on a ring).
+  Every other war's battle file is unchanged (D-111). `groups` still folds a whole side below its own zoom.
+- **Built in:** player (`levelFold`, `lvShare`, `lvBoxed`, `lvEvOp`; `select` for a mark's tap; the test probe gives a mark's parts as `lv`);
+  exporter (`phase_from_share`, `phase_to_share`); `tests/orientation/check_punic_battles.py` (a side folded into its army's mark counts as
+  drawn). Outcome: `claude/punic-wars-map-review-n5-outcome.md`.
