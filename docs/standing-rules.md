@@ -951,7 +951,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   pages in legs (1c, 1e, Chapter 2) opt in with the row when their prompts look at them.
 - **6 Dec 2026 (C-8; Morgan's IT1 on `pw2-italy-217-216`: "(a) Short visit", a box each for Spain): `boxes.callout.tracks`.** An optional
   list of track ids with `boxes.callout`: only those forces' callouts show as they arrive; every other callout shows at its leg's end as
-  before. Without it every force's does (1f). Set on 2c-2 for the two Roman forces in Spain (T2c2-GS, T2c2-SA).
+  before. Without it every force's does (1f). Set on 2c-2 for the two Roman forces in Spain (T2c2-GS, T2c2-SA); since N-9 (10 Dec 2026)
+  on `pw2-spain-217`, which those forces moved to.
 - **6 Dec 2026 (F-1; Morgan: "(i) Add the rows"): a battle's clash rows, for `destroyed`.** `destroyed` needs a clash of the same playback that
   the force's side lost. A battle on the phase clock may now carry Clashes rows for that alone: the player draws nothing from them on a battle
   page (no mark, no ring, no box; a battle's boxes still come from its phase events), and SR-60's "battle ahead" warning is for orientations
@@ -1096,7 +1097,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 | `trebia` | calm | 6 (0) | 2 (0) | 4.9 | 11.0 (2 km) | 2 km | 100% |
 | `pw2-to-trasimene` | one view (no Follow, no plan) | not measured: unchanged code path | 1 (0) | same | 5.3 (100 km) | 100 km > 50 km | 100% |
 | `trasimene` | plan (2 keyframes, C-7) | 1 (0) | 1 (0) | 12.2 | 9.7 (5 km) | 5 km > 2 km | 100% |
-| `pw2-italy-217-216` | plan (10 keyframes, C-8; `camera.fit` off) | not measured: unchanged code path | not measured (C-8 ran `camera_check.py`, not `pulse_check.py`) | same | 6.7 (50 km) | 50 km > 100 km > 50 km > 20 km, with two short visits to Spain at 100 km | 100% of the theatre in view (`--theatre`) |
+| `pw2-spain-217` | plan (3 keyframes, N-9; `camera.fit` off) | not measured | not measured (N-9 ran `camera_check.py`) | same | 5.5 (100 km) | 100 km > 50 km (the Ebro) > 100 km | 100% |
+| `pw2-italy-217-216` | plan (8 keyframes, C-8, the two Spain visits moved to `pw2-spain-217` by N-9; `camera.fit` off) | not measured: unchanged code path | not measured | same | 6.7 (50 km) | 50 km > 100 km > 50 km > 20 km | 100% |
 | `cannae` | calm | 3 (0) | 0 (0) | 5.8 | 13.2 (500 m) | 500 m | 100% |
 | `pw2-the-long-war` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
 | `pw2-spain-and-italy` | one view (no Follow, no plan) | not measured: unchanged code path | 0 (0) | same | 4.9 (200 km) | 200 km | 100% |
@@ -1891,6 +1893,14 @@ BCE"**, the month and not a day.
   50 km for Apulia, Samnium, the Falernian plain and Gerunium; from Gerunium 50 km on the march to Cannae, moving with the armies; 20 km on
   the camps by the Aufidus. `camera.fit` off. `camera_check.py pw2-italy-217-216 --theatre T2c2-GS,T2c2-SA,T2c2-HF,T2c2-HD --settle 4`:
   "camera as set" (the new `--theatre` judges each sample on the theatre the camera is over). No rating raised; only this page changes.
+- **N-9 (10 Dec 2026, Morgan: "Separate into two maps: Spain and Italy"; `pipeline/punic_n9_spain_217_2026_12_10.py`): Spain in 217 has
+  its own page, `pw2-spain-217` (2c-3, campaign PUN2-C3), read between Trasimene and Italy 217-216.** This reverses C-8's "(a) Short visit";
+  everything C-8 built is kept (the fleet and the army apart, the callouts, the origins, the September ordering dates), only the page changes.
+  Morgan's Step 0: before Italy; summer to autumn 217 (Spain's 218 stays on 2a, one line of the opening); one line and a pointer on the Italy
+  page; the name "Spain, 217 BCE: the Ebro and the road to Saguntum". Moved by id: 15 positions, 10 routes, four events (PWC-34, PWE-71,
+  73, 74), the clash PWC-34, the four tracks, `boxes.callout` and its track list. The Italy page keeps eight of C-8's ten keyframes. Camera
+  on the Spain page: 100 km on the coast from New Carthage to Tarraco, 50 km on the Ebro from 6 Jul, 100 km from 14 Jul (camera as set,
+  every unit on screen). No position, route line, date or rating changed; no format or column change.
 
 ## SR-69 Levels follow the zoom: same-side marks that overlap fold into their army's mark
 
