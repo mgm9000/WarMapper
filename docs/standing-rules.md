@@ -2083,3 +2083,9 @@ Built on branch `hist-340-greene-seaboard`; Morgan looks before Session 3. Choic
 - **The brief page** (`greene-operational-brief`) exists for now with its maps only, a camera plan from the theater (200 km bar, Savannah and Newport
   in view) to the regional window (100 km, Savannah to Petersburg; a placeholder moment, 22 Nov 1780, for Session 3 to set), `noindex` always
   (`tools/build.py PREVIEW_ONLY`), and no link from any existing page.
+
+Morgan's answers to Session 2 (10 Dec 2026, evening):
+- **Host the fitted Sayer & Bennett scan** ("Yes. comfortable hosting"), with the credit to Mount Vernon's Richard H. Brown collection (S241
+  `may_host` updated). Scope: this map.
+- **A names index for the brief** ("Yes. names index"), so the Period / Modern / Both place-names switch shows there; the switch reads
+  "Period" for this war, not "Ancient". To be built in Session 3 with the journey's places. Scope: this chapter's new pages.
