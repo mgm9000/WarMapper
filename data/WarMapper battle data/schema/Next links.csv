@@ -1,0 +1,10 @@
+column,type,required,allowed values,points to,notes
+link_id,text,yes,,,
+from_playback,text,,,Playbacks.playback_id,
+to_playback,text,,,Playbacks.playback_id,
+label,text,,,,
+back_label,text,,,,
+opens_at,text,,,,
+back_opens_at,text,,,,
+chapter,text,,,,
+notes,text,,,,

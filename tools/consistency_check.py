@@ -5,15 +5,15 @@
   python3 tools/consistency_check.py --against main --expect trenton,cowpens
                                                         and fail if any other battle's file changed (a change you did not mean to make)
 
-(1) Rebuild. Every battle file is written again from the workbooks, in a temporary folder, and compared with the one in the repo, and
-    every page with its battle file. A difference means the workbooks or the exporter changed and the export (or build) was not run.
+(1) Rebuild. Every battle file is written again from the CSV files, in a temporary folder, and compared with the one in the repo, and
+    every page with its battle file. A difference means the data or the exporter changed and the export (or build) was not run.
 (2) Changes since another version (--against): for each battle, the playback settings that changed (before -> after) and the other parts
     of the battle file that changed. Battles with no change are listed as such.
 (3) Presets: for each battle, the presets it is based on and every row of its own that differs from them, with its reason (the why
     column) or "no reason recorded". Rows that only repeat a preset are listed too: they can go.
 (4) Rules a program can check, each named by its number in the register. A broken rule fails the check; a warning (units of the two
     sides drawn on top of each other, a difference with no reason) is listed but does not.
-(5) The names index (Sources and notes.xlsx, Gazetteer and Name forms) checked whole, used by a playback or not: a place with no source, a
+(5) The names index (Sources and notes, Gazetteer and Name forms) checked whole, used by a playback or not: a place with no source, a
     certain identification or a battle site placed with no source that makes it so, and the other rules of export_battles.names_index_rules.
 
 Exit code 0 when nothing failed. It changes no file.
@@ -598,17 +598,16 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('--against'); ap.add_argument('--expect', default=None)
     a = ap.parse_args(argv)
     W = E.load(); R = rebuild(W); failed = 0
-    print('(1) Rebuild from the workbooks')
+    print('(1) Rebuild from the CSV files')
     for name, (text, b) in R.items():
         path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
         have = open(path, encoding='utf-8').read() if os.path.exists(path) else None
         if have != text:
-            failed += 1; print('  %s: FAIL, the battle file in the repo is not what the workbooks give (run tools/export_battles.py)' % name)
+            failed += 1; print('  %s: FAIL, the battle file in the repo is not what the CSV files give (run tools/export_battles.py)' % name)
             if have: print('\n'.join(changes(json.loads(have), b)))
         elif not page_current(name): failed += 1; print('  %s: FAIL, the page is out of date (run tools/build.py)' % name)
         else: print('  %s: battle file and page current' % name)
-    stale = E.check_csv()
-    if stale: failed += 1; print('  FAIL, CSV copies out of date: %s' % ', '.join(stale))
+    if E.data_io.report(lambda line: print('  ' + line)): failed += 1   # the CSV files against their schema (D-124)
     if a.against:
         print('\n(2) Changes since %s' % a.against); expect = set((a.expect or '').split(',')) - {''}
         for name, (text, b) in R.items():

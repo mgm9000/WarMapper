@@ -1,0 +1,8 @@
+column,type,required,allowed values,points to,notes
+link_id,text,yes,,,
+campaign_playback,text,,,Playbacks.playback_id,
+battle_playback,text,,,Playbacks.playback_id,
+label,text,,,,
+campaign_label,text,,,,
+opens_at,text,,,,
+notes,text,,,,

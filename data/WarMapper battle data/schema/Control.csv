@@ -1,0 +1,12 @@
+column,type,required,allowed values,points to,notes
+control_id,text,yes,,,
+cplace_id,text,,,Control places.cplace_id,
+from,date,,,,
+held_by,text,,,,
+basis,text,,,,
+event_id,text,,,Events.event_id,
+method,text,,inferred; stated,,
+confidence,text,,high; low; medium,,
+source_ids,text,,,Sources.source_id (in text),
+notes,text,,,,
+review_status,text,,,,

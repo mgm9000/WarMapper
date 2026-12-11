@@ -5,7 +5,7 @@ says only where it differs, and why.
 
 ## How it works, in plain words
 
-- The sheet **Playback presets** in `Sources and notes.xlsx` holds named sets of playback settings (columns: preset, setting, value, what it
+- The sheet **Playback presets** of `Sources and notes` (`data/WarMapper battle data/csv/Sources and notes/Playback presets.csv`) holds named sets of playback settings (columns: preset, setting, value, what it
   does, why). The settings are the same ones a battle's **Playback settings** sheet uses (`claude/battle-file-format.md`, section playback).
 - Each battle has one row `based_on` in its war's **Playback settings**: the presets it takes, e.g. `["tactical", "us-maps"]`.
   The preset **all** comes first for every battle without being named. Then each named preset is laid on in turn (a later one wins), then
@@ -47,7 +47,7 @@ battle before it.
 | Cowpens | arrow limit 0.25 km; Follow's deepest 2.4; routes 6 and 6 minutes, opacity 0.5; the modern map's and the aerial photograph's About text | A field half a mile long; a small field; kept as set while reviewing Cowpens (Morgan, 24 Nov); the text says what is particular to this ground |
 | Luzon 1899 | the modern map's About text | Says "campaign" for "battle" |
 
-`python3 tools/consistency_check.py` prints this list from the workbooks as they stand.
+`python3 tools/consistency_check.py` prints this list from the data as it stands. A new setting, in a preset or on a battle, also needs a line in `data/WarMapper battle data/schema/settings.csv` giving its type (number, true/false or text): the check fails on a setting name it does not know, so a misspelt one is caught.
 
 The full list of values is the sheet itself (and its CSV copy, `data/WarMapper battle data/csv/Sources and notes/Playback presets.csv`).
 

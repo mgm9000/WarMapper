@@ -1,0 +1,13 @@
+column,type,required,allowed values,points to,notes
+phase_id,text,yes,,,
+battle_id,text,,,Battles.battle_id,
+label,text,,,,
+start,date,,,,
+end,date,,,,
+source_ids,text,,,Sources.source_id (in text),
+notes,text,,,,
+n,number,,,,
+text,text,,,,
+basis,text,,,,
+date_precision,text,,day; month; season; year,,
+season,text,,autumn; spring; summer; winter,,

@@ -1,0 +1,10 @@
+column,type,required,allowed values,points to,notes
+assign_id,text,yes,,,
+unit_id,text,,,Units.unit_id,
+parent_unit_id,text,,,Units.unit_id,
+commander,text,,,,
+strength / equipment,text,,,,
+valid_from,date,,,,
+valid_to,date,,,,
+source_ids,text,,,Sources.source_id (in text),
+notes,text,,,,

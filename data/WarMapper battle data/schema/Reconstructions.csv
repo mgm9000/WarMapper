@@ -1,0 +1,12 @@
+column,type,required,allowed values,points to,notes
+playback_id,text,,,Playbacks.playback_id,
+recon_id,text,yes,,,
+title,text,,,,
+label,text,,,,
+about,text,,,,
+file,text,,,,
+style,text,,,,
+made,date,,,,
+review_status,text,,,,
+notes,text,,,,
+credit,text,,,,

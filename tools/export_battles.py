@@ -1,33 +1,34 @@
-"""Write every battle's battle file from the master workbook, or check the ones already written.
+"""Write every battle's battle file from the battle data, or check the ones already written.
 
-The workbooks in data/WarMapper battle data/ are the master copy of the battle data: one per war (the same sheets in each, holding only
-that war's rows) and "Sources and notes.xlsx" (the change log, Sources and Source candidates, which every war shares). This script reads
-them all as one set of tables and writes one battle file per row of the Playbacks sheets (playbacks/<playback>/battle.json, in the format
-docs/battle-file.md describes). No battle has a script of its own: a new battle is new rows in its war's workbook. It also writes every
-sheet as a CSV file (data/WarMapper battle data/csv/<workbook>/<sheet>.csv), so a change to a workbook can be read line by line in git.
+The CSV files in data/WarMapper battle data/csv/ are the master copy of the battle data (SR-23; D-124, 10 Dec 2026): one folder per war (the
+same sheets in each, holding only that war's rows) and "Sources and notes" (the change log, Sources, Source candidates, the presets and the
+names index, which every war shares). This script reads them all as one set of tables, through tools/data_io.py and the column types in
+data/WarMapper battle data/schema/, and writes one battle file per row of the Playbacks sheets (playbacks/<playback>/battle.json, in the
+format docs/battle-file.md describes). No battle has a script of its own: a new battle is new rows in its war's CSV files.
 
   python3 tools/export_battles.py              write all battle files, then check them
   python3 tools/export_battles.py ypres        one battle only
-  python3 tools/export_battles.py --check      check the files as they stand, without rewriting them (and that the CSV copies are current)
+  python3 tools/export_battles.py --check      check the files as they stand, without rewriting them, and the CSV files against their schema
 
 A battle file that breaks the format is not written. Positions that would have a unit move implausibly fast are listed as warnings, and so
 are places where one side's symbol is drawn on top of the other's (a unit overrun on the map without the data saying what became of it).
-After exporting, run tools/build.py to put the new data into the pages.
+After exporting, run tools/build.py to put the new data into the pages. For a workbook to read, run tools/make_workbook.py.
 """
 import csv, datetime as dt, io, json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 import battlefile as bf
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import data_io
 
-WORKBOOK = os.path.join(ROOT, 'data', 'WarMapper battle data')   # the folder of workbooks; its name is the record's "workbook"
-SHARED = 'Sources and notes'                                       # the workbook every war shares
-CSV_DIR = os.path.join(WORKBOOK, 'csv')
+WORKBOOK = os.path.join(ROOT, 'data', 'WarMapper battle data')   # the folder of the battle data; its name is the record's "workbook"
+SHARED = data_io.SHARED                                            # the book every war shares
 BRANCH = {'horse artillery': 'artillery'}
 ECHELON = {'regiment (part)': 'regiment'}
 ARRIVAL_NOTE = "The approach is not recorded in the sources read. The unit is drawn coming up from %s the day before it is first placed."
 VIRTUAL_NOTE = "Shown leaving its division's last recorded position. Where the unit itself was at this moment is not in the sources read."
-# a row's own id, on the sheets whose ids must not repeat across the workbooks (a war's rows sit in one workbook only)
+# a row's own id, on the sheets whose ids must not repeat across the books (a war's rows sit in one book only)
 IDS = {'Wars': 'war_id', 'Campaigns': 'campaign_id', 'Battles': 'battle_id', 'Phases': 'phase_id', 'Sides': 'side_id', 'Units': 'unit_id',
        'Assignments': 'assign_id', 'Positions': 'pos_id', 'Routes': 'route_id', 'Events': 'event_id', 'Hypotheses': 'hypothesis_id',
        'Gaps': 'gap_id', 'Places': 'place_id', 'Sources': 'source_id', 'Source candidates': 'candidate_id', 'Playbacks': 'playback_id',
@@ -35,40 +36,36 @@ IDS = {'Wars': 'war_id', 'Campaigns': 'campaign_id', 'Battles': 'battle_id', 'Ph
 
 
 def workbooks():
-    """The workbooks of the folder, the war workbooks first (by name), then the shared one."""
-    names = sorted(f[:-5] for f in os.listdir(WORKBOOK) if f.endswith('.xlsx') and not f.startswith('~$'))
-    assert SHARED in names, 'no "%s.xlsx" in %s' % (SHARED, WORKBOOK)
-    return [n for n in names if n != SHARED] + [SHARED]
+    """The books of the battle data (a folder of CSV files each; before D-124, a workbook each): the wars by name, then the shared one."""
+    return data_io.books()
 
 
 def load():
-    """Every sheet as a list of rows, each a dict by column heading: a sheet that more than one workbook has is read as one, the rows of
-    each workbook in turn. Each war workbook holds one war: a row naming another war's campaign, side or playback stops the export, and so
-    does an id used twice, or a war workbook whose sheets differ from the others'."""
-    import openpyxl
+    """Every sheet as a list of rows, each a dict by column heading: a sheet that more than one book has is read as one, the rows of
+    each book in turn. Each war's book holds one war: a row naming another war's campaign, side or playback stops the export, and so
+    does an id used twice, or a war whose sheets differ from the others'."""
     out = {}; layout = {}; whose = {}
     for name in workbooks():
-        wb = openpyxl.load_workbook(os.path.join(WORKBOOK, name + '.xlsx'), read_only=True, data_only=True)
-        if name != SHARED: layout[name] = [ws.title for ws in wb.worksheets]
-        for ws in wb.worksheets:
-            it = ws.iter_rows(values_only=True); head = next(it, None)
+        book = data_io.read(name)
+        if name != SHARED: layout[name] = [sheet for sheet, head, rows in book]
+        for sheet, head, rows_ in book:
             if not head: continue
-            rows = [bf.shift_tree(dict(zip(head, r))) for r in it if r and r[0] not in (None, '')]   # BCE dates carried shifted (pipeline/battlefile.py, BCE_SHIFT)   # BCE dates carried shifted (pipeline/battlefile.py, BCE_SHIFT)
+            rows = [bf.shift_tree(dict(zip(head, r))) for r in rows_ if r and r[0] not in (None, '')]   # BCE dates carried shifted (pipeline/battlefile.py, BCE_SHIFT)
             for r in rows: whose[id(r)] = name
-            out.setdefault(ws.title, []).extend(rows)
+            out.setdefault(sheet, []).extend(rows)
     first = next(iter(layout.values()), [])
     for name, sheets in layout.items():
-        assert sheets == first, '%s.xlsx: its sheets (%s) differ from the other war workbooks\' (%s)' % (name, ', '.join(sheets), ', '.join(first))
+        assert sheets == first, '%s: its sheets (%s) differ from the other wars\' (%s)' % (name, ', '.join(sheets), ', '.join(first))
     for sheet, key in IDS.items():
         seen = {}
         for r in out.get(sheet, []):
             k = r.get(key)
             if k in (None, ''): continue
-            assert k not in seen, '%s: id %s is in both %s.xlsx and %s.xlsx (or twice in one)' % (sheet, k, seen[k], whose[id(r)])
+            assert k not in seen, '%s: id %s is in both %s and %s (or twice in one)' % (sheet, k, seen[k], whose[id(r)])
             seen[k] = whose[id(r)]
     war_of = {}                                       # each war workbook's war, from its Wars sheet
     for r in out.get('Wars', []): war_of.setdefault(whose[id(r)], set()).add(r['war_id'])
-    for name, w in war_of.items(): assert len(w) == 1, '%s.xlsx: its Wars sheet must name one war, not %s' % (name, ', '.join(sorted(w)))
+    for name, w in war_of.items(): assert len(w) == 1, '%s: its Wars sheet must name one war, not %s' % (name, ', '.join(sorted(w)))
     war_of = {n: next(iter(w)) for n, w in war_of.items()}
     camp = {r['campaign_id']: r['war_id'] for r in out.get('Campaigns', [])}
     side = {r['side_id']: r['war_id'] for r in out.get('Sides', [])}
@@ -84,57 +81,12 @@ def load():
         for r in out.get(sheet, []):
             name = whose[id(r)]
             if name == SHARED: continue
-            assert f(r) == war_of.get(name), '%s.xlsx, %s: the row %s belongs to %s, not to this workbook\'s war (%s)' % (
+            assert f(r) == war_of.get(name), '%s, %s: the row %s belongs to %s, not to this workbook\'s war (%s)' % (
                 name, sheet, next(iter(r.values())), f(r), war_of.get(name))
     title = {r['source_id']: r['title'] for r in out.get('Sources', [])}
     for r in out.get('Source uses', []):
-        assert r['source_id'] in title, '%s.xlsx, Source uses: %s is not on the Sources sheet' % (whose[id(r)], r['source_id'])
+        assert r['source_id'] in title, '%s, Source uses: %s is not on the Sources sheet' % (whose[id(r)], r['source_id'])
     return out
-
-
-def cell_text(v):
-    """A cell as the CSV copy writes it: formulas as written, dates and times as the workbook's own form, numbers without a needless .0."""
-    if v is None: return ''
-    if isinstance(v, dt.datetime): return v.strftime('%Y-%m-%d %H:%M:%S' if v.second else '%Y-%m-%d %H:%M') if (v.hour or v.minute or v.second) else v.strftime('%Y-%m-%d')
-    if isinstance(v, dt.date): return v.isoformat()
-    if isinstance(v, float) and v.is_integer(): return str(int(v))
-    return str(v)
-
-
-def csv_copies():
-    """{path: text}: every sheet of every workbook as CSV, formulas as written, trailing empty rows and columns left off."""
-    import openpyxl
-    files = {}
-    for name in workbooks():
-        wb = openpyxl.load_workbook(os.path.join(WORKBOOK, name + '.xlsx'), read_only=True)
-        for ws in wb.worksheets:
-            rows = [[cell_text(v) for v in r] for r in ws.iter_rows(values_only=True)]
-            while rows and not any(rows[-1]): rows.pop()
-            width = max((max((i + 1 for i, v in enumerate(r) if v), default=0) for r in rows), default=0)
-            buf = io.StringIO(); w = csv.writer(buf, lineterminator='\n')
-            for r in rows: w.writerow((r + [''] * width)[:width])
-            files[os.path.join(CSV_DIR, name, ws.title + '.csv')] = buf.getvalue()
-    return files
-
-
-def write_csv():
-    files = csv_copies()
-    for path, text in files.items():
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        if not os.path.exists(path) or open(path, encoding='utf-8').read() != text: open(path, 'w', encoding='utf-8').write(text)
-    stale = [os.path.join(d, f) for d, _, fs in os.walk(CSV_DIR) for f in fs if os.path.join(d, f) not in files]
-    for p in stale: os.remove(p)                       # a sheet that is gone
-    return len(files)
-
-
-def check_csv():
-    """The CSV copies that do not match their workbook: they are written by the export, never edited by hand."""
-    files = csv_copies(); bad = []
-    for path, text in files.items():
-        if not os.path.exists(path) or open(path, encoding='utf-8').read() != text: bad.append(os.path.relpath(path, ROOT))
-    have = {os.path.join(d, f) for d, _, fs in os.walk(CSV_DIR) for f in fs} if os.path.isdir(CSV_DIR) else set()
-    bad += [os.path.relpath(p, ROOT) + ' (no such sheet)' for p in sorted(have - set(files))]
-    return bad
 
 
 def yes(v): return v is True or str(v or '').strip().lower() in ('yes', 'y', 'true', '1')
@@ -142,7 +94,7 @@ def blank(v): return v is None or str(v).strip() == ''
 def text(v): return None if blank(v) else (v.strip() if isinstance(v, str) else v)
 def num(v): return int(v) if isinstance(v, float) and v.is_integer() else v
 def when(v):
-    """A time as the workbook writes it ('1863-07-01 08:00', a date, 'unknown') -> the battle file's form."""
+    """A time as the data writes it ('1863-07-01 08:00', a date, 'unknown') -> the battle file's form."""
     if isinstance(v, dt.datetime): v = v.strftime('%Y-%m-%d %H:%M:%S' if v.second else '%Y-%m-%d %H:%M') if (v.hour or v.minute or v.second) else v.strftime('%Y-%m-%d')
     elif isinstance(v, dt.date): v = v.isoformat()
     return bf.iso(v)
@@ -462,7 +414,7 @@ def trail_keep(tr, W):
 
 
 def export(pb, W):
-    """One battle file, from the workbook's rows for the playback `pb` (a row of the Playbacks sheet)."""
+    """One battle file, from the data's rows for the playback `pb` (a row of the Playbacks sheet)."""
     name, camp = pb['playback_id'], pb['campaign_id']
     mine = lambda rows: [r for r in rows if r.get('playback_id') == name]
     war = [c for c in W['Campaigns'] if c['campaign_id'] == camp][0]['war_id']
@@ -742,7 +694,7 @@ def offshore(battle):
 
 
 def place_names(battle, W, S):
-    """The place-names index for this playback (30 Nov 2026, the Punic Wars): the Gazetteer and Name forms rows (Sources and notes.xlsx) of the
+    """The place-names index for this playback (30 Nov 2026, the Punic Wars): the Gazetteer and Name forms rows (Sources and notes) of the
     places its labels and control places name (column place_id). Each place: its modern name, country and how sure its identification is, and
     its ancient forms [name, language, kind, valid from, valid to]. The player shows Ancient, Modern or Both (playback.names.default)."""
     want = {l['place'] for l in battle.get('labels', []) if l.get('place')} | {p['place'] for p in battle.get('places', []) if p.get('place')}
@@ -766,7 +718,7 @@ IDENT = {'certain', 'probable', 'disputed', 'unknown', 'area'}
 
 
 def names_index_rules(W):
-    """The names index itself (30 Nov 2026, Session 3 of the Punic Wars): the Gazetteer and Name forms sheets of Sources and notes.xlsx,
+    """The names index itself (30 Nov 2026, Session 3 of the Punic Wars): the Gazetteer and Name forms sheets of Sources and notes,
     checked whole, whether or not a playback uses the place yet. Fails: a place with no source, or a source not on the Sources sheet; a
     certain identification with no identifying source (ident_source_ids); a battle site whose ident_status is neither disputed nor
     unknown with no source that places it (ident_source_ids); a place id twice; a kind or ident_status outside the lists; no point for a
@@ -932,15 +884,13 @@ def main(argv):
             folder = os.path.join(ROOT, 'playbacks', b); bad = bf.validate(bf.shift_tree(json.load(open(os.path.join(folder, 'battle.json'), encoding='utf-8'))), folder)
             print('%s: %s' % (b, 'meets the format' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad[:40])))); failed += bool(bad)
         if not args:
-            W = load()                                   # the workbooks themselves: one war each, no id twice
+            W = load()                                   # the data itself: one war a book, no id twice
             nfail, nwarn = names_index_rules(W)          # 30 Nov 2026: the names index, whole
             print('names index: %d places, %s' % (len(W.get('Gazetteer', [])), 'all checked rules kept' if not nfail else '%d rule(s) broken' % len(nfail)))
             for f in nfail: print('  FAIL ' + f)
             for w in nwarn: print('  warn ' + w)
             failed += bool(nfail)
-            stale = check_csv()
-            print('workbooks: %s' % ('CSV copies current' if not stale else 'CSV copies out of date (run the export):\n  ' + '\n  '.join(stale)))
-            failed += bool(stale)
+            failed += bool(data_io.report())           # the CSV files against their schema; every key once; every id a row names found (D-124)
         return 1 if failed else 0
     W = load()
     for pb in W['Playbacks']:
@@ -957,7 +907,6 @@ def main(argv):
         if os.path.exists(f) and (json.load(open(f, encoding='utf-8')).get('playback') or {}).get('handoff'):
             import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()): bf.write(export(pb, W), f)
-    print('CSV copies: %d sheets' % write_csv())
     return 0
 
 
@@ -1015,7 +964,7 @@ def resolve_camera(battle, W):
     """The camera plan (SR-54; 4 Dec 2026, R-3 of Morgan's map review; the Punic Wars). Playback settings rows camera.keyframes.N.at,
     .centre, .scale_km and .ease_seconds become playback.camera.keyframes [{at, center, keep?, scale_km, ease_seconds, at_ref, centre_ref}]:
     - at: `phase:N` or `phase:<phase id>` (the phase's start), `leg:N` (the start of the Nth leg summary), `event:<id>` or `clash:<id>` (its
-      moment on this playback's clock), or a date or time as the workbook writes them;
+      moment on this playback's clock), or a date or time as the data writes them;
     - centre: a names-index place (Gazetteer), a control place of this playback, or "lat, lon"; two or more joined by ";" are all kept in view,
       centred between them;
     - scale_km: what the scale bar reads at a 1440 by 900 window (Morgan, 4 Dec 2026); one of the bar's own steps.

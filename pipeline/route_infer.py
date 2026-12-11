@@ -56,7 +56,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import seamask
 
-WB = os.path.join(ROOT, 'data', 'WarMapper battle data', 'Punic Wars.xlsx')
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import data_io
+BOOK = 'Punic Wars'                                        # the book whose Routes this works on
 RECON = os.path.join(ROOT, 'data', 'recon', 'med-ancient.geojson')
 ITINERE = os.environ.get('ITINERE', os.path.expanduser('~/dl/itinere/itinere_roads.geojson'))
 CACHE = os.path.expanduser('~/.cache/warmapper-itinere'); TILES_CACHE = os.path.expanduser('~/.cache/warmapper-tiles/terrarium')
@@ -437,13 +439,10 @@ def infer(r, P, recon, segs, ctl=None):
     return dict(base, method='keep', basis='kind %r is not one the method handles' % kind, line=old)
 
 
-# ---- the workbook ----------------------------------------------------------------------------------------------------------------------
+# ---- the battle data (the CSV files, through tools/data_io.py: SR-23, D-124) --------------------------------------------------------------
 def load():
-    import openpyxl
-    wb = openpyxl.load_workbook(WB, read_only=True)
-    def rows(name):
-        it = wb[name].iter_rows(values_only=True); H = next(it)
-        return [dict(zip(H, r)) for r in it if r and r[0]]
+    book = {sheet: [dict(zip(head, r)) for r in rows if r and r[0]] for sheet, head, rows in data_io.read(BOOK)}
+    def rows(name): return book.get(name, [])
     return rows('Routes'), {p['pos_id']: p for p in rows('Positions')}, control(rows)
 
 
@@ -477,21 +476,18 @@ def control(rows):
 def write(props):
     """Writes each proposal's waypoints, route_method and route_basis on its Routes row (the two columns are added at the end if missing),
     and one line in notes (an earlier R-4 line is replaced, so a second run changes nothing)."""
-    import openpyxl
-    wb = openpyxl.load_workbook(WB); ws = wb['Routes']; C = {c.value: i + 1 for i, c in enumerate(ws[1])}
+    T = data_io.table(BOOK, 'Routes'); n = 0
     for col in ('route_method', 'route_basis'):
-        if col not in C: C[col] = ws.max_column + 1; ws.cell(1, C[col], col)
-    at = {ws.cell(i, 1).value: i for i in range(2, ws.max_row + 1)}; n = 0
+        if col not in T.head: T.add_column(col)
     for p in props:
-        i = at[p['route_id']]
-        if p['method'] != 'keep': ws.cell(i, C['waypoints (lat, lon; ...)'], fmt(p['line']))
-        ws.cell(i, C['route_method'], 'source' if p['method'] == 'keep' and 'source' in p['basis'] else p['method'])
-        ws.cell(i, C['route_basis'], p['basis'])
-        note = re.sub(r'\s*R-4 \([^)]*\): .*$', '', ws.cell(i, C['notes']).value or '')
-        ws.cell(i, C['notes'], (note + ' ' if note else '') + '%s: %s (%s).' % (TAG, p['method'], p['basis']))
-        ws.cell(i, C['confidence'], 'low') if p['method'] != 'keep' else None
-        n += 1
-    wb.save(WB); return n
+        i = p['route_id']; cells = {}
+        if p['method'] != 'keep': cells['waypoints (lat, lon; ...)'] = fmt(p['line']); cells['confidence'] = 'low'
+        cells['route_method'] = 'source' if p['method'] == 'keep' and 'source' in p['basis'] else p['method']
+        cells['route_basis'] = p['basis']
+        note = re.sub(r'\s*R-4 \([^)]*\): .*$', '', T.get(i, 'notes'))
+        cells['notes'] = (note + ' ' if note else '') + '%s: %s (%s).' % (TAG, p['method'], p['basis'])
+        T.set(i, cells); n += 1
+    data_io.save(); return n
 
 
 def main():
