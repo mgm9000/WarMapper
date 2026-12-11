@@ -1,0 +1,14 @@
+column,type,required,allowed values,points to,notes
+gate_id,text,yes,,,
+chapter_id,text,yes,,Chapters.chapter_id,
+playback_id,text,yes,,Playbacks.playback_id,the page the gate stands on
+at,date,yes,,,"the moment it stands at: the page's end, or within it"
+eyebrow,text,,,,
+title,text,,,,
+text,text,,,,
+verdict,text,,,,"e.g. ""Favors Greene"""
+verdict_why,text,,,,one line
+verdict_source_ids,text,,,Sources.source_id (in text),
+plans_title,text,,,,
+bridge,text,,,,what came next: leads to the next page
+how written,text,,,,

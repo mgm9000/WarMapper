@@ -10,6 +10,7 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
                                              and the template courses/page.html (format: courses/README.md)
   python3 tools/build.py --bundle OUT        also write OUT/<battle>/ : the page with its own copy of app/ and its images, to host on its own
   python3 tools/build.py --single OUT        also write OUT/<battle>.html : one file with everything inside it, which opens from a folder with no web server
+  python3 tools/build.py --preview ID OUT    a copy of the chapter preview ID (chapters/ID.json) to host elsewhere: app/, its pages and its start page
 """
 import os, re, sys, json, html, base64, shutil
 
@@ -261,8 +262,61 @@ def build_courses():
                 print('courses/%s' % name, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
 
 
+CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>%(title)s</title><link rel="stylesheet" href="../../app/core.css">
+<style>body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}main{max-width:760px;margin:0 auto;padding:32px 20px}
+h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var(--mono);color:var(--muted);letter-spacing:.05em}
+ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}
+li a:before{content:counter(s) ". ";color:var(--accent);font-weight:700}li a span{display:block;font-size:13px;color:var(--muted)}.note{font-size:13px;color:var(--muted)}</style></head>
+<body><main><div class="eyebrow">PREVIEW &middot; NOT LISTED ON THE COURSE PAGE</div><h1>%(title)s</h1>
+<p>Read the pages in order. Each ends with a scorecard and the next phase&rsquo;s plans, then Next. Presenter mode is in Battle options (key P).</p>
+<ol>%(items)s</ol><p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p></main></body></html>
+'''
+
+
+def build_chapters():
+    """The start page of each chapter preview: chapters/<id>/index.html, from chapters/<id>.json (tools/export_battles.py writes it). It is
+    linked from nowhere and asks search engines to leave it alone; each entry opens the page with ?chapter=<id> (10 Dec 2026, Greene preview)."""
+    d = os.path.join(ROOT, 'chapters')
+    if not os.path.isdir(d): return
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.json'): continue
+        ch = json.load(open(os.path.join(d, f), encoding='utf-8')); cid = ch['id']
+        items = ''
+        for p in ch['order']:
+            b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
+            items += '<li><a href="../../playbacks/%s/?chapter=%s">%s<span>%s</span></a></li>' % (p, cid, html.escape(b['title']), html.escape(b.get('subtitle', '')))
+        out = CHAPTER_PAGE % {'title': html.escape(ch['title']), 'items': items}
+        os.makedirs(os.path.join(d, cid), exist_ok=True)
+        open(os.path.join(d, cid, 'index.html'), 'w', encoding='utf-8').write(out)
+        print('chapters/%s' % cid, 'index.html', len(out.encode('utf-8')))
+
+
+def preview_copy(cid, out):
+    """A copy of one chapter preview to host on another site (Morgan, 10 Dec 2026: on his WarMapperWebPage site, in a folder of its own): the
+    shared app/, the chapter file and start page, and each page it opens (its own pages and the full battles it links to), in the same folders,
+    so every link inside works. Nothing else of the site is copied."""
+    ch = json.load(open(os.path.join(ROOT, 'chapters', cid + '.json'), encoding='utf-8'))
+    pages = list(ch['order'])
+    for e in ch['playbacks']:
+        for x in e.get('links', []):
+            if x.get('full') and x['playback'] not in pages: pages.append(x['playback'])
+    for f in APP_FILES:
+        os.makedirs(os.path.dirname(os.path.join(out, 'app', f)), exist_ok=True); shutil.copyfile(os.path.join(ROOT, 'app', f), os.path.join(out, 'app', f))
+    os.makedirs(os.path.join(out, 'chapters', cid), exist_ok=True)
+    shutil.copyfile(os.path.join(ROOT, 'chapters', cid + '.json'), os.path.join(out, 'chapters', cid + '.json'))
+    shutil.copyfile(os.path.join(ROOT, 'chapters', cid, 'index.html'), os.path.join(out, 'chapters', cid, 'index.html'))
+    for p in pages:
+        od = os.path.join(out, 'playbacks', p); os.makedirs(od, exist_ok=True)
+        shutil.copyfile(os.path.join(ROOT, 'playbacks', p, 'index.html'), os.path.join(od, 'index.html'))
+        for f in images(p): shutil.copyfile(os.path.join(ROOT, 'playbacks', p, f), os.path.join(od, f))
+    open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=chapters/%s/"><a href="chapters/%s/">%s</a>\n' % (cid, cid, html.escape(ch['title'])))
+    print('preview copy of %s in %s: %d pages' % (cid, out, len(pages)))
+
+
 def main(argv):
     args = list(argv); bundle = single_dir = None
+    if '--preview' in args: i = args.index('--preview'); preview_copy(args[i + 1], args[i + 2]); return
     if '--bundle' in args: i = args.index('--bundle'); bundle = args[i + 1]; del args[i:i + 2]
     if '--single' in args: i = args.index('--single'); single_dir = args[i + 1]; del args[i:i + 2]
     only_courses = 'courses' in args
@@ -287,6 +341,7 @@ def main(argv):
             print(b, 'single file', len(html.encode('utf-8')))
     if only_courses or not argv:
         build_courses()
+        build_chapters()
 
 
 if __name__ == '__main__':

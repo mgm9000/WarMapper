@@ -434,3 +434,27 @@ details.umd>summary{font-size:13.5px;font-weight:600;color:var(--fg)}
 @media (max-width:860px){ .nextb{bottom:96px} }   /* clear of the date box on a phone */
 .wm-playing .nextb{display:none}
 .oedge text{pointer-events:none}
+
+/* ---------- a chapter preview: opening boxes, gates, presenter mode (10 Dec 2026, the HIST 340 Greene preview) ---------- */
+.opb{position:absolute;inset:0;z-index:30;transition:opacity 1s;pointer-events:none}
+.opb .opbx{position:absolute;box-sizing:border-box;overflow:auto;pointer-events:auto;background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid #c9b88f;border-radius:10px;padding:18px 22px;box-shadow:0 6px 24px rgba(20,26,36,.22);color:var(--fg);font:15px/1.45 var(--body)}
+.opb .opbx h2{margin:0 0 10px;font:700 clamp(19px,1.7vw,30px)/1.2 var(--display);color:var(--accent)}
+.opb .opbx p{margin:0 0 8px}.opb .opbx ul{margin:0 0 8px;padding-left:20px}.opb .opbx li{margin:0 0 6px}
+@media (min-width:1600px){.opb .opbx{font-size:19px;padding:24px 30px}}
+.opb .opbs,.chsrc{font:500 12px var(--mono);color:var(--warn)}
+.opb .opbn{position:absolute;right:18px;bottom:18px;pointer-events:auto;border:0;border-radius:22px;padding:11px 18px;background:var(--accent);color:var(--accent-fg);font:600 15px var(--body);cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.opb.phone{background:color-mix(in srgb,var(--bg) 55%,transparent);pointer-events:auto}
+.opb.phone .opbx{left:12px!important;right:12px;top:56px;bottom:84px;width:auto!important;max-height:none!important}
+.opb.phone .opbc{font:500 11px var(--mono);color:var(--muted);margin-bottom:8px}
+.opb .opbd{position:absolute;left:24px;bottom:30px;display:flex;gap:7px}.opb .opbd span{width:8px;height:8px;border-radius:4px;background:var(--line)}.opb .opbd span.on{width:22px;background:var(--accent)}
+.opbp .opbpx{margin:8px 0 12px}.opbp .opbpx h2{font:600 15px var(--display);margin:0 0 4px}
+table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10px}
+.chsc th{text-align:left;font:600 10.5px var(--mono);color:var(--muted);padding:4px 5px;border-bottom:1px solid var(--line)}
+.chsc td{padding:6px 5px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}.chsc td.chsd{font-weight:600}
+.chst{display:inline-block;font:600 10.5px var(--mono);padding:2px 6px;border-radius:3px;white-space:nowrap;background:var(--bg);color:var(--muted)}
+.chst.ok,.chst.met{background:var(--good-soft);color:var(--good)}.chst.risk{background:var(--warn-soft);color:var(--warn)}.chst.fail{background:var(--bad-soft);color:var(--bad)}
+.chv{padding:9px 11px;border-radius:6px;background:var(--accent-soft);margin:6px 0 10px;font-size:14px}
+.prpill{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:31;display:flex;align-items:center;gap:10px;padding:6px 8px;background:#17202f;color:#fff;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);font:14px var(--body);max-width:92%}
+.prpill .prdot{width:10px;height:10px;border-radius:50%;background:#f2a900;flex:none}
+.prpill .prb{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:13px;cursor:pointer;flex:none}
+.opb.phone .opbx{background:var(--surface)}

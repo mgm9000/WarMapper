@@ -1,0 +1,9 @@
+column,type,required,allowed values,points to,notes
+plan_id,text,yes,,,
+gate_id,text,yes,,Chapter gates.gate_id,"the gate whose ""what each side intends next"" it is"
+side_id,text,yes,,Sides.side_id,
+kind,text,yes,plan; hope; intent,,"a plan or a hope is worded as one, with the letter or order that says so (never drawn as if it happened)"
+text,text,yes,,,two or three lines
+basis,text,,,,"the letter or order, or the historian whose reading it is"
+source_ids,text,yes,,Sources.source_id (in text),
+how written,text,,,,

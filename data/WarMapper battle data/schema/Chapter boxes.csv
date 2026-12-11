@@ -1,0 +1,9 @@
+column,type,required,allowed values,points to,notes
+box_id,text,yes,,,
+chapter_id,text,yes,,Chapters.chapter_id,
+playback_id,text,yes,,Playbacks.playback_id,
+order,text,yes,,,"A, B, C: the order they are read in"
+title,text,yes,,,
+text,text,yes,,,"lines starting ""- "" become a list; a quotation keeps its letter in source_ids"
+source_ids,text,,,Sources.source_id (in text),
+how written,text,,,,

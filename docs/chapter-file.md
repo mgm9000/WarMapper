@@ -1,0 +1,72 @@
+# The chapter file (`warmapper-chapter/1`): a chapter preview
+
+Since 10 Dec 2026 (the HIST 340 Greene preview; Session 1 of `claude/hist-340-greene-brief-prompt.md` in the Project). A chapter preview is a
+reading order of pages that shows some of them differently from how they stand, **only when they are opened from the chapter**. Nothing in
+any battle file, built page or course page changes, and nothing links to the preview: it is reached from its own start page,
+`chapters/<id>/`, which asks search engines to leave it alone. Unlisted is not private: anyone with the address can open it.
+
+## How a page knows
+
+A page opened as `playbacks/<page>/?chapter=<id>` reads `chapters/<id>.json` before it starts (`WM.chapterId`, `WM.loadChapter`,
+`WM.applyChapter` in `app/player.js`), finds its own entry (by `file`, its battle file's `id`) and applies it. It must be `?chapter=`
+(the query), not `#chapter=`: the page rewrites the `#` part as it plays. Next and Back carry `?chapter=` on. Opened any other way, the
+page never reads the file.
+
+## Where it comes from
+
+`tools/export_battles.py` writes `chapters/<id>.json` from seven sheets of `Sources and notes` (schema files in
+`data/WarMapper battle data/schema/`):
+
+| Sheet | What it holds |
+|---|---|
+| `Chapters` | the chapter: id, course, title, `order` (its pages, `;` between them; a page not yet built is skipped), `noindex` |
+| `Chapter display` | how a page is shown from the chapter: `opens_at`, `clashes.from`, `clashes.result`, `battle_links`, and `playback.*` settings merged into the page's own (`playback.key.standard`, `playback.key.side_words`, `playback.presenter.offer`, `playback.boxes.read`, `playback.boxes.read_alone`) |
+| `Chapter gates` | a gate (BP-47): the page and moment it stands at, its words, the verdict and its sources, the bridge |
+| `Objectives` | each side's objectives (BP-48), with where they are stated |
+| `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
+| `Chapter plans` | what each side intends after a gate: a plan, a hope or an intent, with the letter or order it rests on (BP-50) |
+| `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
+
+`python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an
+id it cannot find. `python3 tools/build.py` writes each start page. `python3 tools/build.py --preview <id> <folder>` writes a copy to host
+elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start page, and each page it opens, in the same folders.
+
+## The file
+
+```json
+{"format": "warmapper-chapter/1", "id": "hist-340-greene", "title": "...", "course": "hist-340", "noindex": true,
+ "order": ["sc-orientation", "greene-carolina-campaign"],
+ "sources": {"S1": {"author": "...", "title": "..."}},
+ "playbacks": [{"page": "sc-orientation", "file": "sc-orientation-1775-1781",
+   "opens_at": "1780-12-20", "clashes": {"from": "1780-01-01", "result": ["SCC39"]},
+   "playback": {"key": {"standard": true, "side_words": true}, "presenter": {"offer": true}, "boxes": {"read": {}, "read_alone": true}},
+   "links": [{"kind": "next", "playback": "...", "title": "...", "label": "...", "from": "...", "to": "...", "unit": "day"},
+             {"kind": "battle", "full": true, "playback": "cowpens", "...": "..."}],
+   "gates": [{"id": "G1", "at": "1781-01-17", "eyebrow": "...", "title": "...", "scorecard": [{"side": "US", "side_name": "...",
+              "objective": "...", "status": "at risk", "why": "...", "sources": ["S1"]}], "verdict": "...", "verdict_sources": ["S1"],
+              "plans": [{"side": "CR", "kind": "plan", "text": "...", "basis": "...", "sources": ["S1"]}], "bridge": "..."}],
+   "opening_boxes": [{"order": "A", "title": "...", "text": "- a line\n- a line", "sources": ["S1"]}]}]}
+```
+
+## What the page does with it
+
+- `opens_at`: it opens at that moment (unless the reader's link gives one). `clashes.from`: clashes and events before it are left off.
+  `clashes.result`: those clashes are drawn with their result, not as "battle ahead" (SR-60), because Next does not go to that battle.
+- `links` replace the page's own Next and Back; a `full` battle link offers "Open the full battle", which opens that page as it stands, in a
+  new tab (Morgan, 10 Dec 2026), so the chapter keeps its place.
+- A gate stops the clock at its moment and takes the pane: the scorecard, the verdict, the plans, the bridge, then Continue (a gate within the
+  page) or Next and the full battle (a gate at its end).
+- Opening boxes: big boxes over most of the map when the page opens, each placed where it covers the fewest forces, then the map's own
+  buttons and key, then clashes and places; they wait for Next (or Play), fade over about a second, and play begins. On a phone they are
+  one card at a time, swiped. They stay in the pane, folded. In presenter mode they come up one at a time.
+- `boxes.read` with `boxes.read_alone`: SR-66's reading and placing for a page's stop bubbles, without the Punic lifecycle.
+- Presenter mode (`presenter.offer`, off until the reader turns it on in Battle options or with P): the clock holds at every event, phase,
+  leg, day's end, gate and the end; timed stops wait too. Space, Right and Page Down go on; Left and Page Up go back to the hold before.
+- The key (`key.standard` with `key.side_words`): SR-70's key in this war's words: the sides by name, militia, the two flags.
+
+## Checks
+
+`python3 tests/preview/check_preview.py` (add `--browser` for the browser part, about three minutes): every battle file and page the same as
+`main`; no existing page names a chapter; the chapter files' rules; and, on a made-up chapter laid on four real pages (an orientation, a
+campaign in legs, a battle and a phase-clock battle), the opening boxes clear of every force at 1440 by 900 and 1920 by 1080, one card on
+a phone, Next, the clash filter, both kinds of gate, presenter mode, and each page unchanged without `?chapter=`.
