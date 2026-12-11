@@ -44,6 +44,8 @@ bases.N.of,text,
 bases.N.recon,text,
 bases.N.region,text,
 bases.N.region_fade,text,
+bases.N.region_lines,text,"keep: the field's lines are drawn at every zoom, only its terrain fades in (10 Dec 2026, the Greene brief)"
+bases.N.region_zooms,text,"[from, to] in zooms from where the field's terrain just covers the window; [-2, 0] unless set"
 bases.N.series,true/false,
 bases.N.short,text,
 bases.N.terrain,text,
@@ -249,3 +251,5 @@ zoom.min_factor,number,
 zoom.minor_roads_from,number,
 zoom.towns_until,number,
 zoom.woods_from,number,
+regional_labels_skip,text,"A list of a regional map's names this page leaves out because it draws those towns itself, as places (10 Dec 2026, the Greene brief)"
+other_maps,text,"A list of maps of this ground that are linked, not hosted: [{label, note, link, link_label}], listed in the map details (10 Dec 2026, the Greene brief)"

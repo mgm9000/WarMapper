@@ -224,13 +224,14 @@ def in_order(o):
     return o
 
 
-def reconstructions(name, W, shared=(), phases=()):
+def reconstructions(name, W, shared=(), phases=(), under=()):
     """Reconstructed base maps of a playback (Reconstructions and Recon layers sheets, and the GeoJSON each names): maps WarMapper draws
     itself from traced lines. Every feature keeps its own source, method, confidence and dates; a layer row gives the layer its title and
     the link to the original map. `shared` (since 27 Nov 2026): ids of reconstructions another playback of the war owns that this one's
     bases name (a regional map under a battlefield): they come first, so the page draws them under the playback's own."""
     out = []
     rows = [r for r in W.get('Reconstructions', []) if r['recon_id'] in shared and r.get('playback_id') != name] + [r for r in W.get('Reconstructions', []) if r.get('playback_id') == name]
+    if under: rows.sort(key=lambda r: 0 if r['recon_id'] in under else 1)   # 10 Dec 2026 (the Greene brief): a map that lies under another (a base's `region`) is drawn first, whoever owns it
     for r in rows:
         rid = r['recon_id']; G = json.load(open(os.path.join(ROOT, r['file']), encoding='utf-8'))
         rows = sorted([l for l in W.get('Recon layers', []) if l['recon_id'] == rid], key=lambda l: l.get('order') or 0)
@@ -595,7 +596,7 @@ def export(pb, W):
     labels = [{'text': l['text'], 'alt': text(l.get('other_name')), 'at': bf.ll(l['lat'], l['lon']), 'angle': num(l['angle']) if not blank(l.get('angle')) else None,
                'level': num(l['level']) if not blank(l.get('level')) else None, 'kind': l['kind'], 'show': text(l.get('show')), 'approximate': True if yes(l.get('approximate')) else None,
                'recon': text(l.get('recon')), 'place': text(l.get('place_id'))}
-              for l in [l for l in W['Labels'] if l.get('playback_id') != name and text(l.get('recon')) in shared_rc] + mine(W['Labels'])]   # a regional map's names come with it (27 Nov 2026)
+              for l in [l for l in W['Labels'] if l.get('playback_id') != name and text(l.get('recon')) in shared_rc and l['text'] not in (S.get('regional_labels_skip') or [])] + mine(W['Labels'])]   # a regional map's names come with it (27 Nov 2026); regional_labels_skip (10 Dec 2026, the Greene brief): names this page draws itself, as places
     maps = {}
     for m in mine(W['Maps']):
         mp = maps.setdefault(m['map_id'], {'id': m['map_id'], 'title': m['title'], 'short': text(m.get('short')), 'label': text(m.get('label')), 'credit': m['credit'], 'source': text(m.get('source_id')),
@@ -635,7 +636,9 @@ def export(pb, W):
     if pl: battle['places'] = pl
     lk = links(pb, W)
     if lk: battle['links'] = lk
-    rc = reconstructions(name, W, shared_rc, phases)
+    _bb = {x.get('id'): x for x in S.get('bases') or [] if x}
+    under_rc = {_bb[x['region']].get('recon') for x in _bb.values() if x.get('region') in _bb and _bb[x['region']].get('recon')} - set(shared_rc)   # a region this playback owns, under a field another owns
+    rc = reconstructions(name, W, shared_rc, phases, under_rc)
     if rc: battle['reconstructions'] = rc
     if rc and (S.get('naval') or {}).get('offshore'): offshore(battle)
     nm = place_names(battle, W, S)

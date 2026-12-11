@@ -15,7 +15,10 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
 import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege']
+BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-operational-brief']
+# Pages that belong only to a chapter preview (10 Dec 2026, the HIST 340 Greene preview): built like the rest, but each asks search engines to
+# leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list.
+PREVIEW_ONLY = {'greene-operational-brief'}
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css']
 HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
@@ -41,7 +44,8 @@ def page(battle, app, home='../../', folder=None):
         src = src.replace(mark, html.escape(text, quote=False))
     out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app).replace('__HOME__', home)
     title = re.search(r'<title>.*?</title>', out).group(0)
-    return HEAD % title + out.replace(title, '', 1) + '\n</body></html>\n'
+    head = HEAD.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1) if battle in PREVIEW_ONLY and not folder else HEAD
+    return head % title + out.replace(title, '', 1) + '\n</body></html>\n'
 
 
 def images(battle):

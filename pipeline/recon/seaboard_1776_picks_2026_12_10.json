@@ -1,0 +1,21 @@
+{"note": "Sayer & Bennett 1776 (S241): roads picked by hand on 3x to 4x views of the full scan (7339 x 9779, Mount Vernon IIIF p16829coll42:2), 10 Dec 2026. Pixels x right, y down. Each road is a single engraved line; the picks sit on it at every bend and every 30-50 px (17-29 km). Towns where a road starts or ends are the map's own town marks.",
+ "roads": {
+  "road-ny-philadelphia": {"name": "Road from New York by Brunswick and Bristol to Philadelphia", "towns": ["New York", "Philadelphia"],
+     "line": [[3851,2987],[3800,3005],[3767,3044],[3740,3066],[3715,3096],[3690,3112],[3668,3127]]},
+  "road-philadelphia-baltimore": {"name": "Road from Philadelphia by New Castle and the head of the bay to Baltimore", "towns": ["Philadelphia", "Baltimore"],
+     "line": [[3668,3127],[3645,3150],[3628,3180],[3610,3210],[3596,3227],[3570,3214],[3540,3216],[3515,3235],[3504,3245]]},
+  "road-philadelphia-york": {"name": "Road from Philadelphia by Lancaster to York", "towns": ["Philadelphia", "York"],
+     "line": [[3668,3127],[3640,3122],[3600,3122],[3560,3128],[3522,3136],[3495,3141],[3467,3144]]},
+  "road-baltimore-annapolis": {"name": "Road from Baltimore by Joppa to Annapolis", "towns": ["Baltimore", "Annapolis"],
+     "line": [[3504,3245],[3484,3254],[3456,3260],[3442,3270],[3438,3290],[3445,3315],[3466,3333]]},
+  "road-york-alexandria": {"name": "Road from York south to Alexandria", "towns": ["York", "Alexandria"],
+     "line": [[3467,3144],[3445,3175],[3425,3200],[3411,3217],[3410,3250],[3402,3278],[3388,3315],[3370,3328],[3356,3335]]},
+  "road-annapolis-cross": {"name": "Road from the Annapolis road west to the Alexandria road", "towns": [],
+     "line": [[3440,3273],[3420,3276],[3402,3278]]},
+  "road-alexandria-falmouth": {"name": "Road from Alexandria to Falmouth and Fredericksburg", "towns": ["Alexandria", "Fredericksburg"],
+     "line": [[3356,3335],[3345,3360],[3330,3400],[3315,3435],[3302,3463]]},
+  "road-falmouth-petersburg": {"name": "Road from Falmouth by Newcastle and Westham to Petersburg", "towns": ["Fredericksburg", "Petersburg"],
+     "line": [[3302,3463],[3320,3503],[3333,3550],[3345,3584],[3315,3605],[3286,3612],[3287,3645],[3290,3675]]},
+  "road-petersburg-occaneechee": {"name": "Road from Petersburg south-west to Occaneechee (Hillsborough)", "towns": ["Petersburg"],
+     "line": [[3290,3675],[3255,3704],[3246,3753],[3233,3790],[3218,3816],[3196,3853],[3173,3875],[3133,3897],[3079,3919]]}
+ }}

@@ -386,7 +386,8 @@ def validate(b, folder=None):
     # optional (25 Nov 2026): places whose holder changes over time (an orientation's control markers)
     seen = set()
     for p in b.get('places', []):
-        w = 'place %s' % p.get('id'); need(p, ['id', 'name', 'kind', 'at', 'control'], w)
+        w = 'place %s' % p.get('id'); need(p, ['id', 'name', 'kind', 'at'], w)
+        if 'control' in p and not isinstance(p['control'], list): bad.append(w + ': control must be a list (left out or empty for a town with no holder on record yet: a plain town mark; 10 Dec 2026)')
         if p.get('id') in seen: bad.append(w + ': listed twice')
         seen.add(p.get('id'))
         if p.get('kind') not in PLACE_KINDS: bad.append(w + ': kind must be one of %s' % ', '.join(PLACE_KINDS))
