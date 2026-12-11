@@ -67,6 +67,7 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
 ## Checks
 
 `python3 tests/preview/check_preview.py` (add `--browser` for the browser part, about three minutes): every battle file and page the same as
-`main`; no existing page names a chapter; the chapter files' rules; and, on a made-up chapter laid on four real pages (an orientation, a
+`main`, but for a preview's own pages (`tools/build.py`, `PREVIEW_ONLY`: reached only from the preview's start page, each with `noindex`), which
+are the preview's work and which no existing page may link to; no existing page names a chapter; the chapter files' rules; and, on a made-up chapter laid on four real pages (an orientation, a
 campaign in legs, a battle and a phase-clock battle), the opening boxes clear of every force at 1440 by 900 and 1920 by 1080, one card on
 a phone, Next, the clash filter, both kinds of gate, presenter mode, and each page unchanged without `?chapter=`.

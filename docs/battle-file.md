@@ -109,6 +109,18 @@ of its line from the row before. No row sets it yet. With `rules.frame_side` "ro
 the other side of its line.
 **Since 5 Dec 2026 (C-2, the Punic Wars, SR-61; Morgan, HM5):** `trail_keep` (optional): `{from?, until}`, two moments (from the Tracks
 columns `trail_keep_from` and `trail_keep_until`, each a date or an event or clash id, read as that event's moment). On an orientation the
+
+**Since 11 Dec 2026 (BP-50, the HIST 340 Greene preview, Session 5b; Morgan, 10 Dec: plans and hopes in the standard symbols, never drawn
+as if they happened):** `intents` (optional, on a track): the plans and hopes of the force's commander, from the Positions rows whose
+`intent` is `plan` or `hope`. Each: `{id, kind (plan or hope), basis (the letter or order that says so, with its date), show [from, to],
+to [lon, lat] (the place it points at), via? (points its arrow passes, from the force toward `to`), label, place, callout, method,
+confidence, location, sources, notes, review}`. **An intent is never a step:** no force moves along it, no route line is left, and the
+checks of marches, pace and the connection rule do not see it. While the clock is within `show`, the page draws the standard arrow
+ahead (dashed, in the side's colour) from the force's symbol to `to`, with a short word at its head ("Morgan: plan"), and, on a page
+with the boxes of SR-55, a box headed "A plan, not a move" or "A hope, not a move" with the `callout` and the `basis`. The format check
+fails an intent with no `basis` or no source, one rated `stated` or `high`, and one whose id is also a step. A file without the key is
+unchanged: the format name stays `warmapper-battle/1`. Sheet: Positions columns `intent` and `intent_basis`; `tools/data_io.py`
+(`intent_rules`) fails the same faults in the CSV files.
 route lines of the track's legs that set out at or after `from` and before `until` stand at full strength until `until`, then fade as every
 line does (`trails.arrive_fade_seconds`). Honoured only where `playback.trails.keep_allowed` (the preset `punic-wars`). No playback sets one
 yet: C-4 sets Hannibal's march (T2a-HA), from the Ebro crossing (PWE-47) to the Ticinus (PWC-25). **Set by C-4 (6 Dec 2026)** on T2a-HA,
