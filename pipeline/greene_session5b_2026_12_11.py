@@ -450,13 +450,12 @@ su = [
      basis='Greene left Sumter on the Congaree on 17 May (GSE14). Where, and until when, is not in the sources read: drawn at Fort Granby to 20 Jun'),
  pos('GS-SU-03', C1, 'GS-SU', 'biggin', '1781-07-16', '1781-07-16', "Sumter's brigade, with Marion and Lee", 'S118; S132 pp. 325-331', '', where='Biggin Church', callout="Sumter's raid toward Charleston, with Marion and Lee, 13 to 17 Jul."),
  pos('GS-SU-04', C1, 'GS-SU', 'quinby', '1781-07-17', '1781-07-17', "Sumter's brigade, with Marion and Lee", 'S148 p. 130; S118; S132 pp. 333-343', '', where='Quinby Bridge'),
- pos('GS-SU-05', C1, 'GS-SU', 'nelson', '1781-07-22', '1781-07-22', "Sumter's brigade", 'S182 p. 177', '', method='inferred', conf='low', where='Across the Santee (the place is not given)', coord_precision_m=30000,
-     basis='Johnson: after the raid Sumter retired across the Santee. Neither the day nor the crossing is given: drawn at Nelson\'s Ferry on 22 Jul'),
+ # D-130 (Morgan, 11 Dec 2026, "Agreed Go with B"): no row after Quinby Bridge. Johnson (p. 177) says only that Sumter retired across the Santee,
+ # with no place or day, and a symbol drawn at Nelson's Ferry stood beside Greene at Eutaw Springs. He leaves the map with a box instead.
 ]
-track(PAGE, 'GS-SU', su, 'Sumter (militia)', 'detachment', end_state='retreats', end_text='After the raid Sumter retires across the Santee.', end_sources='S182',
+track(PAGE, 'GS-SU', su, 'Sumter (militia)', 'detachment', end_state='leaves', end_approved='Morgan, 11 Dec 2026 (D-130): "Agreed Go with B"',
+      end_text='After the raid Sumter retires across the Santee. Where he went is not in the sources read, so he leaves the map here.', end_sources='S182',
       origin='arrives', origin_text="Sumter's brigade, from the Broad and the Congaree, where his men had hemmed in Fort Granby since early May.", origin_sources='S182; S132')
-RTE.add({'route_id': 'RT-GS-SU-01', 'campaign_id': C1, 'unit_id': 'GS-SU', 'kind': 'retreat', 'from_pos_id': 'GS-SU-04', 'to_pos_id': 'GS-SU-05', 'waypoints (lat, lon; ...)': '%s, %s; %s, %s' % (P['quinby'][0], P['quinby'][1], P['nelson'][0], P['nelson'][1]),
-         'source_ids': 'S182', 'confidence': 'low', 'playback': 'yes', 'retreat': 'yes', 'notes': 'A straight line: his road is not named in the sources read'})
 
 # the posts and who held them. Each fall or evacuation is an event Morgan approved (D-128).
 POSTS = [('GSP01', 'Camden', 'town', 'camden', 'S122; S148'), ('GSP02', 'Fort Watson', 'fort', 'watson', 'S121; S148'), ('GSP03', 'Fort Motte', 'fort', 'motte', 'S121; S148'), ('GSP04', 'Orangeburg', 'village', 'orangeburg', 'S121; S148'),
@@ -538,9 +537,10 @@ def load(sheet, rows, key, fix=None):
 def fix_gate(r):
     if r['gate_id'] == 'GRG4':
         # "completely prostrated" is not in Johnson. His words, of Greene at Eutaw (vol. II, p. 424): "But although obliged to retire from the field, he, in this affair, prostrated the power of the enemy in the south"
-        r['verdict_why'] = 'The British are left only the country near Charleston. Johnson\'s reading: though he left the field, Greene at Eutaw "prostrated the power of the enemy in the south".'
+        # D-132 (Morgan, 11 Dec 2026: "Use the paraphrase"): Johnson's judgment in our words, so that the gates quote only Greene
+        r['verdict_why'] = 'The British are left only the country near Charleston. Johnson (1822) judged that Eutaw, though Greene left the field, broke British power in the South.'
         r['verdict_source_ids'] = 'S148 p. 132; S182 p. 424'
-        r['_note'] = 'Session 5b: the quotation "completely prostrated" was not in Johnson; replaced with his words on p. 424 (read in Morgan\'s copy; the PDF page is the printed page plus 20 there).'
+        r['_note'] = 'Session 5b: the quotation "completely prostrated" was not in Johnson; it is replaced by a paraphrase of his judgment on p. 424 (read in Morgan\'s copy; the PDF page is the printed page plus 20 there), as Morgan chose (D-132).'
 load('Chapter gates', [r for r in held_rows('s3-chapter-gates.csv') if r['gate_id'] in ('GRG3', 'GRG4')], 'gate_id', fix_gate)
 load('Chapter plans', [r for r in held_rows('s3-chapter-plans.csv') if r['gate_id'] in ('GRG3', 'GRG4')], 'plan_id')
 def fix_status(r):

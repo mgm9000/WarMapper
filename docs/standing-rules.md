@@ -2112,3 +2112,8 @@ review (none is a standing rule until he says so):
   Watson's column, Cruger's garrison, Pickens and Clarke are told in boxes and clashes, not drawn as symbols (one symbol a force, SR-32).
 - **Three opening boxes of real length** did not fit side by side at 1440 by 900: the placer now tries narrower, taller boxes before it lets
   one lie on another. They still cover most of the forces until Next (in presenter mode they come up one at a time).
+- **Morgan's answers, 11 Dec 2026 (after the first look):** Sumter leaves the map after Quinby Bridge with a box, since no source read places him
+  afterwards (D-130: "Agreed Go with B"); Gate IV's verdict paraphrases Johnson and quotes no one, so the gates quote only Greene (D-132: "Use the
+  paraphrase"); Orangeburg's flag stays British at the page's end, as the record has it (D-131); the three opening boxes are kept as they are for
+  now (D-133); "Stewart", Johnson's spelling (D-134). On the roads ("there are no historical roads that can be used?"): eight of the 1781 marches
+  follow roads traced from Mouzon 1775, each inferred and low; the rest stay straight lines until more of Mouzon's roads are traced.
