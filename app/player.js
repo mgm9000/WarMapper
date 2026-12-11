@@ -2375,7 +2375,7 @@ function terrainCore(post){
   return function(m){ if(m.t==='init') init(m); else if(m.t==='view'&&G) view(m) }
 }
 /* the heights written along the contour lines, and the spot heights: drawn with the names, where there is room */
-function contourNames(L){ var X=trnOf(); if(!X||!X.cur) return ''; var z=mv.size(),h='',n=0,C=X.cur;
+function contourNames(L){ var X=trnOf(); if(!X||!X.cur) return ''; if(base.rg&&base.region_lines==='keep'&&RGZ&&mv.map.getZoom()<RGZ[1]) return ''; var z=mv.size(),h='',n=0,C=X.cur;   // "keep" (10 Dec 2026): the field's heights are named only once its relief has faded in
   C.spots.forEach(function(sp){ var p=S(B.fromLL(sp)); if(p[0]<8||p[1]<8||p[0]>z.w-8||p[1]>z.h-8) return; var tw=String(sp[2]).length*6+4,r=[p[0]-3,p[1]-12,p[0]+5+tw,p[1]+3]; if(L.hit(r)) return; L.keep(r);
     h+='<circle class="sh" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="1.6"/><text class="st" x="'+f1(p[0]+4.5)+'" y="'+f1(p[1]-2.5)+'">'+sp[2]+'</text>' });
   C.labs.forEach(function(a){ if(n>=44||(a[5]<2&&!C.minor)) return; var p=S(B.fromLL(a)); if(p[0]<22||p[1]<22||p[0]>z.w-22||p[1]>z.h-22) return;
@@ -2421,7 +2421,7 @@ function featureHtml(){var x=RCF[rcSel],R=base.rc,L=R.layers.filter(function(l){
   if(L.link) h+='<p style="margin-top:10px"><a href="'+esc(L.link)+'" target="_blank" rel="noopener">Open the original map: '+esc(L.link_label||s.title||'the scan')+'</a></p>';
   return h+'<p class="meta" style="margin-top:12px">Record '+esc(x.id)+' of '+esc(R.file||R.id)+'.</p>'}
 function spanText(a,b){var d=function(s,short){if(!s)return '';var p=WM.ymd(WM.dpart(s));return p[2]+(short?'':' '+WM.MONTHS[p[1]-1]+' '+WM.yr(p[0]))};if(!(a&&b&&a!==b))return d(a||b);var A=WM.ymd(WM.dpart(a)),Bq=WM.ymd(WM.dpart(b));return d(a,A[0]===Bq[0]&&A[1]===Bq[1])+' to '+d(b)}
-function terrainText(){var X=base.rc&&TRN[base.rc.id],T=base.terrain,st=(X&&X.steps)||[];
+function terrainText(b){b=b||base;var X=b.rc&&TRN[b.rc.id],T=b.terrain,st=(X&&X.steps)||[];
   if(!X||X.state==='failed') return 'The elevation service could not be reached, so this version shows no relief or contours.';
   if(X.state!=='ready') return 'Loading the heights.';
   var iv=[],half=false; st.forEach(function(q){if(q[1]<1)half=true;else if(iv.indexOf(q[1])<0)iv.push(q[1])});
@@ -2429,11 +2429,11 @@ function terrainText(){var X=base.rc&&TRN[base.rc.id],T=base.terrain,st=(X&&X.st
      ', a radar survey of 2000 that measured the tops of buildings as well as the ground. Bumps narrower than about '+(T.open_m||230)+' m (blocks, towers, the Tondo dump) are taken off and the rest smoothed over about '+(T.smooth_m||60)+' m, which leaves the broad lie of the land: today\'s ground, little changed since 1899 away from the shore. '
     +'Heights are in metres, good to a few metres at best. Where buildings stand thick the ground may read some metres too high. Dotted contours mark low ground where the radar most likely saw a mass of buildings, not a rise: old Manila stands on low, nearly flat ground, so do not read those as hills. No height is written there. ')
     +'The closer you look, the more is drawn: contours every '+iv.join(', then ')+' m'+(half?', and closest in dashed form lines every half metre':'')+'; every fifth line is heavier and carries its height; summits are marked with theirs. Read the ridges where the contours bend downhill, the valleys where they bend uphill.'
-    +(trnWide()?' '+(T.beyond?esc(T.beyond):'Beyond the dotted line the traced maps of 1899 stop. Only relief, contours and today\'s shore are drawn there, so the map fills the window; the reclaimed land south and north of the sheet is today\'s, not 1899\'s.'):'')}
-function reconDetails(){var R=base.rc,row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+v+'</dd>':''},used=[],h='<h2>'+esc(R.title)+'</h2>';
+    +(trnWide(b)?' '+(T.beyond?esc(T.beyond):'Beyond the dotted line the traced maps of 1899 stop. Only relief, contours and today\'s shore are drawn there, so the map fills the window; the reclaimed land south and north of the sheet is today\'s, not 1899\'s.'):'')}
+function reconDetails(b){b=b||base;var R=b.rc,row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+v+'</dd>':''},used=[],h='<h2>'+esc(R.title)+'</h2>';
   h+='<div class="state inferred"><b>A reconstruction, not a period map</b>'+esc(R.about||'Drawn by WarMapper from traced lines.')+'</div>';
   if(R.note) h+='<p>'+esc(R.note)+'</p>';
-  h+='<dl>'+row('Battle',esc(B.title))+row('Made',esc(spanText(R.made,R.made)))+row('Review',esc(R.review||''))+row('Relief',base.terrain?terrainText():hsRc?'Shaded from today\'s elevation data ('+esc(HS.credit)+'), which also picks up today\'s buildings. The ground itself has changed little.':(HS?'Off, or the elevation service could not be reached.':'None.'))+'</dl>';
+  h+='<dl>'+row('Battle',esc(B.title))+row('Made',esc(spanText(R.made,R.made)))+row('Review',esc(R.review||''))+row('Relief',b.terrain?terrainText(b):(b!==base&&!b.terrain)?'':hsRc?'Shaded from today\'s elevation data ('+esc(HS.credit)+'), which also picks up today\'s buildings. The ground itself has changed little.':(HS?'Off, or the elevation service could not be reached.':'None.'))+'</dl>';
   h+='<h3>What is drawn, and where each layer came from</h3><ul class="rcl">';
   R.layers.forEach(function(l){var s=B.sources[l.source]||{};if(used.indexOf(l.source)<0)used.push(l.source);
     h+='<li><b>'+esc(l.title)+'</b><span class="meta">'+esc(l.method)+' &middot; '+chip(l.confidence)+(l.features?' &middot; '+l.features+(l.features===1?' feature':' features'):'')+'</span><span>'+esc(l.how||'')+'</span>'
@@ -2447,8 +2447,10 @@ function reconDetails(){var R=base.rc,row=function(k,v){return v?'<dt>'+k+'</dt>
 var RGZ=null,RGK='',RGO={};
 function rgMerc(ll){var s=Math.sin(ll[1]*Math.PI/180);return [(ll[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
 function rgZooms(b){var e=(b.terrain&&b.terrain.extent)||b.rc.sheet,z=mv.size(),p=rgMerc([e[0],e[3]]),q=rgMerc([e[2],e[1]]),w=q[0]-p[0],h=q[1]-p[1];
-  var z1=Math.log2(Math.max(z.w/w,z.h/h)/512);return [z1-2,z1]}   // 512: the map library's tile size, as in core.js
-function rgFade(){ var b=base; if(!b.rg) return; var zs=rgZooms(b),X=TRN[b.rc.id],ids=(RCL[b.rc.id]||[]).concat(X?X.layers.concat(X.top):[]),key=zs.map(function(v){return v.toFixed(2)}).join()+'|'+ids.length; RGZ=zs; if(key===RGK) return; RGK=key;
+  var z1=Math.log2(Math.max(z.w/w,z.h/h)/512),o=b.region_zooms||[-2,0];return [z1+o[0],z1+o[1]]}   // 512: the map library's tile size, as in core.js. bases[].region_zooms (10 Dec 2026, the HIST 340 Greene brief): where the fade runs, in zooms from where the field's terrain just covers the window; [-2, 0] unless set
+/* bases[].region_lines "keep" (10 Dec 2026, the HIST 340 Greene brief): the field's lines are drawn at full strength at every zoom and only its
+   terrain fades in, because the region leaves the field's ground empty and the two maps meet along a seam (seaboard-1776 round sc-1775). */
+function rgFade(){ var b=base; if(!b.rg) return; var zs=rgZooms(b),X=TRN[b.rc.id],ids=(b.region_lines==='keep'?[]:(RCL[b.rc.id]||[])).concat(X?X.layers.concat(X.top):[]),key=zs.map(function(v){return v.toFixed(2)}).join()+'|'+ids.length; RGZ=zs; if(key===RGK) return; RGK=key;
   var PROP={line:'line-opacity',fill:'fill-opacity',raster:'raster-opacity',symbol:'icon-opacity',background:'background-opacity'},has=function(x){return JSON.stringify(x).indexOf('"zoom"')>=0};
   ids.forEach(function(id){var L=mv.map.getLayer(id);if(!L)return;var pr=PROP[L.type];if(!pr)return;if(!(id in RGO)){var o=mv.map.getPaintProperty(id,pr);RGO[id]=o==null?1:o}var o=RGO[id];
     if(has(o)){mv.map.setLayerZoomRange(id,zs[1]-0.3,24);return}   // a line that already changes with the zoom (fine detail) simply comes in at the end of the fade
@@ -2461,7 +2463,9 @@ function rgGive(b,zs,PROP){ var kinds=b.region_fade; if(!kinds||!kinds.length) r
     var L=mv.map.getLayer(id); if(!L) return; var pr=PROP[L.type]; if(!pr) return; if(!(id in RGO)){var o=mv.map.getPaintProperty(id,pr);RGO[id]=o==null?1:o} var o=RGO[id];
     if(typeof o!=='number') return;   // an opacity that already changes with the zoom is left alone
     mv.map.setPaintProperty(id,pr,['interpolate',['linear'],['zoom'],zs[0],o,zs[1],0])})}
-function rgNameOff(l){ if(!base.rg||!RGZ) return false; var zz=mv.map.getZoom(),mid=(RGZ[0]+RGZ[1])/2; if(l.show==='far') return zz<mid&&B.labels.some(function(x){return x.rc===base.rg.rc.id}); if(!l.rc) return false; return l.rc===base.rg.rc.id?zz>mid:(l.rc===base.rc.id?zz<mid:false)}   // zoomed out over a region that names its own towns, the far names give way to them
+function rgNameOff(l){ if(!base.rg||!RGZ) return false; var zz=mv.map.getZoom(),mid=(RGZ[0]+RGZ[1])/2;
+  if(base.region_lines==='keep'&&l.rc&&l.rc===base.rg.rc.id){var sh=base.rc.sheet,a=l.p;if(!sh||!a)return false;var q0=B.fromLL([sh[0],sh[1]]),q1=B.fromLL([sh[2],sh[3]]);return zz>mid&&a[0]>=Math.min(q0[0],q1[0])&&a[0]<=Math.max(q0[0],q1[0])&&a[1]>=Math.min(q0[1],q1[1])&&a[1]<=Math.max(q0[1],q1[1])}
+  if(l.show==='far') return zz<mid&&B.labels.some(function(x){return x.rc===base.rg.rc.id}); if(!l.rc) return false; return l.rc===base.rg.rc.id?zz>mid:(l.rc===base.rc.id?zz<mid:false)}   // zoomed out over a region that names its own towns, the far names give way to them   // "keep" (10 Dec 2026): the region's names give way to the field's only over the field's own sheet
 function through(){return opac<1&&!base.current&&!base.own&&!base.sat&&!base.rc}
 function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opac>=1?1:p.detail?0:opac)});if(series.length)mv.opacity('pic-series',opac);
   bases.forEach(function(b){if(b.sat)mv.map.setLayoutProperty('sat-'+b.id,'visibility',b===base?'visible':'none')});
@@ -2469,7 +2473,7 @@ function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opa
   var RB=base.rg?[base.rg,base]:[base];   // the reconstructions on screen: the base's own, and the region under it
   for(var rk in RCL) RCL[rk].forEach(function(id){mv.show(id,RB.some(function(b){return !!b.rc&&b.rc.id===rk}))});
   for(var tk in TRN){ var tb=RB.filter(function(b){return b.terrain&&b.rc&&b.rc.id===tk})[0],tx=TRN[tk],ton=!!tb,wide=ton&&tx.state==='ready'&&trnWide(tb);   // the terrain version's relief and contours
-    tx.layers.forEach(function(id){mv.show(id,ton)}); tx.top.forEach(function(id){mv.show(id,wide)});
+    tx.layers.forEach(function(id){mv.show(id,ton)}); tx.top.forEach(function(id){mv.show(id,wide&&!(base.rg&&base.region_lines==='keep'&&tk===base.rc.id))});   // "keep": the region carries on past the field's sheet, so no line marks where the field's traced lines stop
     if(wide)['-off','-frame','-frame2'].forEach(function(x){mv.show('rc-'+tk+x,false)}) }   // past the sheet's edge the terrain runs on: no frame, and nothing blanked
   if(base.rg){['-paper','-off','-frame','-frame2'].forEach(function(x){mv.show('rc-'+base.rc.id+x,false)});rgFade()}   // the field lies on the region's paper, with no frame of its own
   CUR.forEach(function(id){mv.show(id,own)});mv.show('b-mask',!topo()&&(cur||base.sat)&&!!(base.clip||(base.m&&P.bounds===base.map)));
@@ -2642,10 +2646,12 @@ function otherMaps(){ var hid=bases.filter(function(b){return b.hidden&&!b.of});
     return '<li><button class="linkish" data-base="'+esc(b.id)+'">'+esc(b.label)+'</button>'+(b.note?'<span>'+esc(b.note)+'</span>':'')+(url?' <a href="'+esc(url)+'" target="_blank" rel="noopener">The original</a>':'')+'</li>'};
   if(base.hidden){ h+='<div class="othermaps"><p>This map is not on the Type of map menu.'+(main?' <button class="linkish" data-base="'+esc(main.id)+'">Back to '+esc(main.label)+'</button>':'')+'</p>';
     var rest=hid.filter(function(b){return b!==base}); if(rest.length) h+='<p class="meta">Also: </p><ul class="rcl">'+rest.map(item).join('')+'</ul>'; return h+'</div>' }
-  return '<div class="othermaps"><h3>Other maps of this ground</h3><ul class="rcl">'+hid.map(item).join('')+'</ul></div>'}
+  var ext=(P.other_maps||[]).map(function(o){return '<li><b>'+esc(o.label)+'</b>'+(o.note?'<span>'+esc(o.note)+'</span>':'')+(o.link?' <a href="'+esc(o.link)+'" target="_blank" rel="noopener">'+esc(o.link_label||'The original')+'</a>':'')+'</li>'}).join('');   // playback.other_maps (10 Dec 2026, the Greene brief): maps linked, not hosted
+  return '<div class="othermaps"><h3>Other maps of this ground</h3><ul class="rcl">'+hid.map(item).join('')+ext+'</ul></div>'}
 function mapDetails(){var h='<button class="back" id="back">&larr; All units</button><div class="eyebrow">The map on screen</div>',row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>':''};
   var cr='<p class="meta credits">Credits for what is on screen: '+lastCredit+'</p>';
   h+=otherMaps();
+  if(base.rc&&base.rg&&base.region_lines==='keep') return h+reconDetails(base.rg)+reconDetails()+cr;   // "keep" (10 Dec 2026): two maps on screen as one, so both say what they are, the one round the other first
   if(base.rc) return h+reconDetails()+cr;   // a reconstruction says first that it is one (it carries no banner on the map: Morgan, 22 Nov 2026)
   h+=cr;
   if(base.sat){var im=base.imagery;h+='<h2>'+esc(im.name||base.label)+'</h2><p>'+esc(im.about||'Aerial or satellite imagery of the ground today, streamed from the provider\'s tile service. The names on it come from OpenStreetMap.')+'</p><dl>'+row('Source',im.credit)+row('Rights',im.rights||'')+row('Taken',im.date||'')+'</dl>'+(im.link?'<p style="margin-top:10px"><a href="'+esc(im.link)+'" target="_blank" rel="noopener">About this imagery</a></p>':'')+'<p class="meta" style="margin-top:12px">If the tile service cannot be reached, the map shows plain ground under the units.</p>';return h}

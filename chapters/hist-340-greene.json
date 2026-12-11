@@ -5,10 +5,26 @@
  "course": "hist-340",
  "noindex": true,
  "order": [
+  "greene-operational-brief",
   "sc-orientation",
   "greene-carolina-campaign"
  ],
  "playbacks": [
+  {
+   "page": "greene-operational-brief",
+   "file": "greene-operational-brief-1780",
+   "links": [
+    {
+     "kind": "next",
+     "playback": "sc-orientation",
+     "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
+     "label": "South Carolina, 1775 to the Battle of Cowpens January 1781",
+     "from": "1775-01-01",
+     "to": "1781-01-17",
+     "unit": "day"
+    }
+   ]
+  },
   {
    "page": "sc-orientation",
    "file": "sc-orientation-1775-1781",
@@ -37,6 +53,16 @@
     }
    },
    "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-operational-brief",
+     "title": "Greene takes command, 22 October to 19 December 1780",
+     "label": "Greene takes command, 22 October to 19 December 1780",
+     "from": "1780-10-22",
+     "to": "1780-12-19",
+     "unit": "day",
+     "at": "1780-12-19"
+    },
     {
      "kind": "next",
      "playback": "greene-carolina-campaign",

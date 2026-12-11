@@ -154,3 +154,19 @@ sc-orientation,Nottoway River,,36.85381,-77.49207,-13,1,water,recon,,sc-1775
 sc-orientation,Appomattox River,,37.38379,-77.66549,50,1,water,recon,,sc-1775
 sc-orientation,Great Wagon Road,,37.16706,-79.66256,-33,1,road,recon,,sc-1775
 sc-orientation,Cowpens,Hannah's Cowpens,35.1345,-81.8135,,0,town,recon,,sc-1775
+greene-operational-brief,Hudson River,,41.55,-73.98675,-88,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Connecticut River,,42.25,-72.62539,89,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Delaware River,,40.75,-75.18451,-76,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Susquehanna River,,40.55,-76.9672,-87,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Potomac River,,38.97812,-77.2,39,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Rappahannock River,,38.2477,-77.35,20,1,water,recon,yes,seaboard-1776
+greene-operational-brief,James River,,37.70976,-78.3,18,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Ohio River,,39.38119,-81.3,-31,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Roanoke River,,35.90341,-76.95,19,1,water,recon,yes,seaboard-1776
+greene-operational-brief,ATLANTIC OCEAN,,35.6,-72.6,,0,area,recon,yes,seaboard-1776
+greene-operational-brief,Chesapeake Bay,,37.75,-76.12,-80,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Delaware Bay,,39.05,-75.17,-55,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Long Island Sound,,41.13,-72.95,-8,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Albemarle Sound,,36.05,-76.25,0,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Pamlico Sound,,35.3,-75.85,-35,1,water,recon,yes,seaboard-1776
+greene-operational-brief,Lake Erie,,42.15,-81.3,-22,1,water,recon,yes,seaboard-1776
