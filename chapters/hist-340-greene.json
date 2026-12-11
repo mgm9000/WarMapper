@@ -23,6 +23,178 @@
      "to": "1781-01-17",
      "unit": "day"
     }
+   ],
+   "gates": [
+    {
+     "id": "GRG0",
+     "at": "1780-12-19",
+     "eyebrow": "Gate 0 · 19 Dec 1780",
+     "title": "Taking command",
+     "text": "Greene holds Charlotte with about 1,500 fit men; Cornwallis waits at Winnsboro for Leslie. Britain holds every port and post.",
+     "verdict": "Favors the British",
+     "verdict_why": "They hold every post and have the larger, better-supplied army; Greene's is unfed and only half Continental.",
+     "plans_title": "Phase I: what each side intends",
+     "bridge": "On 20 Dec Greene's main army marches for the Pee Dee; Morgan crosses the Catawba.",
+     "verdict_sources": [
+      "S148",
+      "S244"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "No battle offered; the army is intact but has about 1,500 fit men.",
+       "sources": [
+        "S148",
+        "S92"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Feed, clothe and supply the army: move to the provisions, carry stores by river",
+       "status": "at risk",
+       "why": "Troops \"starving with Cold and Hunger\" (Greene to Jefferson, 6 Dec); the country round Charlotte is stripped.",
+       "sources": [
+        "S244"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "on track",
+       "why": "Washington's cavalry took Rugeley's (4 Dec); Morgan detached west of the Catawba (16 Dec).",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "not yet tested",
+       "why": "The division of the army has only just been ordered.",
+       "sources": [
+        "S244"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "not yet tested",
+       "why": "Every British post is held.",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "at risk",
+       "why": "The first invasion stopped after Kings Mountain and Cornwallis's illness; it waits on Leslie.",
+       "sources": [
+        "S148",
+        "S248",
+        "S249"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "not yet tested",
+       "why": "No American field force has been engaged since Camden, apart from the partisans.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "on track",
+       "why": "Every port and interior post is held; Camden and Ninety Six are fortified.",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "at risk",
+       "why": "Kings Mountain cowed the North Carolina Loyalists.",
+       "sources": [
+        "S148",
+        "S87"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, 16 and 28 Dec: the main army to a camp of repose on the Pee Dee, to eat, rest and cover Cross Creek. Morgan, west of the Catawba, to act \"either offensively or defensively\", protect the country and gather magazines.",
+       "basis": "Greene to Morgan, 16 Dec 1780; Greene to Washington, 28 Dec 1780",
+       "sources": [
+        "S244",
+        "S137"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "kind": "plan",
+       "text": "Cornwallis's plan, as he told it 17 Mar 1781: with Leslie's troops, march into North Carolina by the upper roads, leave Rawdon to hold South Carolina, destroy or drive off Morgan, and get between Greene and Virginia.",
+       "basis": "Cornwallis to Germain, 17 Mar 1781 (written after the event)",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      }
+     ]
+    }
+   ],
+   "opening_boxes": [
+    {
+     "order": "A",
+     "title": "The situation, November 1780",
+     "text": "In the North the war has stalled. Clinton holds New York; Washington's army watches him from New Jersey and the Hudson Highlands. Rochambeau's French army has sat at Newport since July, its squadron blockaded by the British fleet.\nIn the South the Americans have lost two armies: Lincoln's at Charleston (12 May) and Gates's at Camden (16 Aug). Britain holds the ports from Savannah to Georgetown and posts inland at Augusta, Ninety Six and Camden. Militia destroyed Ferguson's Loyalists at Kings Mountain (7 Oct), and Cornwallis fell back to Winnsboro to wait for Leslie's 2,500 from New York. Between the posts, Marion and Sumter keep the fight alive.",
+     "sources": [
+      "S148",
+      "S87",
+      "S244",
+      "S247"
+     ]
+    },
+    {
+     "order": "B",
+     "title": "Why Greene was sent south",
+     "text": "Congress had chosen the last two southern commanders, and both lost their armies. On 5 Oct 1780 it ordered an inquiry into Gates and, for the first time, left the choice of his successor to Washington. The delegates of North Carolina, South Carolina and Georgia had asked for Greene by name.\nWashington wrote to him at West Point on 14 Oct: \"it is my wish to appoint you.\" His orders of 22 Oct sent Greene \"without delay to the southern Army, now in North Carolina,\" to act by \"your own prudence and judgment.\" Congress approved on 30 Oct. Greene had been the army's quartermaster general until July 1780. Supplies and logistics were the limiting factor.",
+     "sources": [
+      "S244",
+      "S148",
+      "S92"
+     ]
+    },
+    {
+     "order": "C",
+     "title": "Greene's estimate, October to December 1780",
+     "text": "Before he left Philadelphia Greene judged the southern army unfit for service, short of clothing, arms and wagons. He could not meet the British on equal terms, so he planned a flying army of about 800 horse and 1,000 foot and \"a kind of partizan war untill we can levy and equip a larger force\" (31 Oct).\nAt Charlotte on 2 Dec he found the troops \"starving with Cold and Hunger,\" he told Jefferson on 6 Dec. The militia had stripped the country: \"it must be by moving to the provisions\" (7 Dec). Coakley and Conn read his decision as: no battle with Cornwallis until he had built up his strength.",
+     "sources": [
+      "S244",
+      "S148"
+     ]
+    }
    ]
   },
   {
@@ -82,6 +254,142 @@
      "unit": "minute",
      "full": true
     }
+   ],
+   "gates": [
+    {
+     "id": "GRG1",
+     "at": "1781-01-17",
+     "eyebrow": "Gate I · 17 Jan 1781",
+     "title": "Divide and draw out",
+     "text": "Morgan has destroyed Tarleton's force at Cowpens. Cornwallis, joined by Leslie, is already marching into North Carolina.",
+     "verdict": "Favors Greene",
+     "verdict_why": "Cornwallis has lost his light troops and must chase with his main army, away from his base.",
+     "plans_title": "Phase II: what each side intends",
+     "bridge": "Morgan marches hard for the Catawba with his prisoners; Greene rides to join him.",
+     "verdict_sources": [
+      "S148",
+      "S166"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Greene rests the main army at the Cheraws; Morgan wins at Cowpens.",
+       "sources": [
+        "S137",
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Feed, clothe and supply the army: move to the provisions, carry stores by river",
+       "status": "at risk",
+       "why": "No money in the pay chest: \"making bricks without straw\".",
+       "sources": [
+        "S137"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "on track",
+       "why": "Cowpens destroyed Tarleton's force; Hammond's Store discouraged Loyalist support.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "on track",
+       "why": "Cornwallis must now chase with his main army, away from his base.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "not yet tested",
+       "why": "The interior posts are untouched.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "on track",
+       "why": "Cornwallis, joined by Leslie, has begun the march into North Carolina.",
+       "sources": [
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "at risk",
+       "why": "Cowpens cost him about 600 men and his light troops; Morgan escaped.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "on track",
+       "why": "Rawdon holds South Carolina on the defensive.",
+       "sources": [
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "at risk",
+       "why": "Loyalist support discouraged by Hammond's Store and Cowpens.",
+       "sources": [
+        "S148"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, Feb 1781: reunite with Morgan, fall back across the rivers with the boats ahead of Cornwallis, get behind the Dan, gather Virginia men, then return to fight on ground of his choosing.",
+       "basis": "Greene to Washington, 9 and 15 Feb 1781",
+       "sources": [
+        "S162",
+        "S163",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "kind": "plan",
+       "text": "Cornwallis's plan: burn the baggage at Ramsour's Mill so the whole army can move light, then catch Greene and force him to fight south of the Dan, before Virginia can reinforce him.",
+       "basis": "Cornwallis to Germain, 17 Mar 1781",
+       "sources": [
+        "S166"
+       ]
+      }
+     ]
+    }
    ]
   },
   {
@@ -137,8 +445,182 @@
      "unit": "minute",
      "full": true
     }
+   ],
+   "gates": [
+    {
+     "id": "GRG2",
+     "at": "1781-03-15",
+     "eyebrow": "Gate II · 15 Mar 1781",
+     "title": "The race to the Dan",
+     "text": "Cornwallis holds the field at Guilford Court House, but has lost 532 killed and wounded, more than a quarter of those engaged.",
+     "verdict": "Favors Greene",
+     "verdict_why": "The British won the field and are weaker for it; Cornwallis must go to the coast to refit.",
+     "plans_title": "Phase III: what each side intends",
+     "bridge": "Cornwallis marches for Wilmington; Greene turns south into South Carolina.",
+     "verdict_sources": [
+      "S148"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Greene escaped across the Dan and left Guilford with his army intact.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "on track",
+       "why": "Lee's defeat of Pyle discouraged Loyalist support for Cornwallis.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis is in central North Carolina, far from his supply bases.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "not yet tested",
+       "why": "The posts are still held; Greene has not yet turned south.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "at risk",
+       "why": "He reached the Dan but Greene escaped; Guilford cost more than a quarter of his force.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Greene was not caught south of the Dan and was not destroyed at Guilford.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "at risk",
+       "why": "The field army is far from South Carolina; Rawdon holds it alone.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "at risk",
+       "why": "The promised rising has not come.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, 29 Mar: \"carry the war immediately into South Carolina\". The enemy must follow him or give up its posts; partisans to take the small posts before the army arrives.",
+       "basis": "Greene to Washington, 29 Mar 1781; to Sumter, 30 Mar 1781",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "kind": "plan",
+       "text": "Cornwallis's plan: refit at Wilmington, then march north to join the British forces in Virginia, hoping that would draw Greene back. Rawdon is left to hold South Carolina's posts.",
+       "basis": "Coakley and Conn's account; Johnson on Cornwallis's own avowal",
+       "sources": [
+        "S148",
+        "S182"
+       ]
+      }
+     ]
+    }
    ]
   }
  ],
- "sources": {}
+ "sources": {
+  "S137": {
+   "author": "Nathanael Greene",
+   "title": "Nathanael Greene to George Washington, 28 December 1780"
+  },
+  "S148": {
+   "author": "Robert W. Coakley and Stetson Conn",
+   "title": "The War of the American Revolution: Narrative, Chronology, and Bibliography"
+  },
+  "S162": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, Camp Guilford Court House, 9 February 1781"
+  },
+  "S163": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, Irwin's Ferry, 15 February 1781; with Greene to Jefferson, Boyd's Ferry, 15 February 1781"
+  },
+  "S166": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (the winter campaign)"
+  },
+  "S182": {
+   "author": "William Johnson",
+   "title": "Sketches of the Life and Correspondence of Nathanael Greene, vol. II"
+  },
+  "S244": {
+   "author": "Richard K. Showman (ed.) and others",
+   "title": "The Papers of General Nathanael Greene, vol. VI: 1 June 1780 - 25 December 1780"
+  },
+  "S247": {
+   "author": "George Washington",
+   "title": "Washington to Samuel Huntington, Morristown, 28 November 1780"
+  },
+  "S248": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Clinton, 3 December 1780 (extract)"
+  },
+  "S249": {
+   "author": "Lord Rawdon (for Cornwallis)",
+   "title": "Rawdon to Clinton, camp between Broad River and the Catawba, 31 October 1780"
+  },
+  "S87": {
+   "author": "U.S. Army Center of Military History",
+   "title": "The Winning of Independence, 1777-1783 (chapter 4, pp. 75-106)"
+  },
+  "S92": {
+   "author": "Christopher Ward",
+   "title": "\"Before Cowpens\" to \"Guilford Court House,\" chapters 68-73, in The War of the Revolution, volume 2"
+  }
+ }
 }
