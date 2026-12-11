@@ -24,7 +24,31 @@ var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battal
 /* base-map line widths in screen pixels, [casing, fill], by road class: for a battlefield (tactical) and for a front (operational) */
 var ROADS={tactical:{m:[5,3.6],p:[4.4,3],s:[3.8,2.5],t:[3.2,2],u:[2.8,1.7],r:[2.3,1.3],v:[1.5,0.8],_:'r'},operational:{m:[3.4,2.2],r:[2.9,1.7],s:[2.2,1.1],_:'s'}};
 
+/* A chapter preview (10 Dec 2026, HIST 340 "Greene's southern campaign" preview; Session 1 of claude/hist-340-greene-brief-prompt.md).
+   A page opened with ?chapter=<id> in its address reads chapters/<id>.json from the site and shows itself that chapter's way: the clashes it
+   names left off or drawn with their result, its own Next and Back, links to the full battles, its gates (a scorecard and the next phase's
+   plans), opening boxes that wait for Next, the standard key, and presenter mode. The page's own battle file is not changed, and a page opened
+   without ?chapter= never reads the file: it plays exactly as before. The chapter file is written by tools/export_battles.py (docs/chapter-file.md). */
+WM.chapterId=function(){var m=/[?&]chapter=([a-z0-9][a-z0-9-]{0,63})(?:&|$)/.exec(String(location.search||''));return m?m[1]:null};
+WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){return x.file===raw.id})[0]||null;raw.__ch={id:id,title:ch.title||'',chapter:ch,entry:e};if(!e)return raw;
+  var mergeIn=function(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))mergeIn(a[k],b[k]);else a[k]=b[k]}};
+  raw.playback=raw.playback||{};if(e.playback)mergeIn(raw.playback,e.playback);
+  var C=e.clashes||{},evAt={};(raw.events||[]).forEach(function(x){evAt[x.id]=x.start||x.at||''});
+  if(C.from){var keep=function(d){return !d||String(d)>=C.from};raw.clashes=(raw.clashes||[]).filter(function(c){return keep(evAt[c.event])});raw.events=(raw.events||[]).filter(function(x){return keep(x.start)});
+    raw.summaries=(raw.summaries||[]).filter(function(x){return x.kind!=='year'||String(x.to||'')>=C.from})}
+  (C.result||[]).forEach(function(cid){(raw.clashes||[]).forEach(function(c){if(c.id===cid)delete c.ahead})});
+  if(e.links)raw.links=e.links;
+  if(e.gates)raw.gates=e.gates;
+  if(e.opening_boxes)raw.summaries=(raw.summaries||[]).concat(e.opening_boxes.map(function(x){var y={};for(var k in x)y[k]=x[k];y.kind='opening-box';return y}));
+  if(e.opens_at&&!/[#&]at=/.test(String(location.hash||'')))try{raw.__ch.atSet=true;history.replaceState(null,'',location.pathname+location.search+'#at='+encodeURIComponent(e.opens_at))}catch(_){ }
+  if(e.noindex!==false&&document.head){var mt=document.createElement('meta');mt.name='robots';mt.content='noindex';document.head.appendChild(mt)}
+  return raw};
+WM.loadChapter=function(id,raw,done){var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
+  fetch(home+'chapters/'+id+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+    .then(function(ch){WM.applyChapter(raw,ch,id);done()},function(){raw.__ch='none';done()})};
+
 WM.play=function(raw){
+if(raw.__ch==null){var chq=WM.chapterId();if(chq){raw.__ch='loading';WM.loadChapter(chq,raw,function(){WM.play(raw)});return null}}   // a chapter preview: read its file first
 var B=WM.battle(raw),P=raw.playback||{},Z=P.zoom||{},RU=P.rules||{};
 if(global.__wmRules)for(var rk in global.__wmRules)RU[rk]=global.__wmRules[rk];   // for tests: try a rule on a page before its preset sets it (C-3, 5 Dec 2026)
 var $=WM.$,esc=WM.esc,chip=WM.chip,lerpG=WM.lerpG,cen=WM.cen,plen=WM.plen;
@@ -38,7 +62,13 @@ var T0=B.T0,T1=B.T1;
    The next one opens on its own opening view, wide and with nothing drawn until play (SR-02, SR-04), unless the link gives an `at`; the
    one before opens at its `at`, its end by default (the exporter fills it in). */
 var LINKS=(raw.links||[]).map(function(x){if(x.course)return {kind:x.kind,id:'course:'+x.course,name:x.label||x.title,url:x.url,course:true,from:'',to:'',t0:0,t1:0};   // the last of a chapter leads back to its course page (27 Nov 2026)
-  return {kind:x.kind,id:x.playback,name:x.label||x.title,from:x.from,to:x.to,at:x.at||x.from,at0:x.at||null,t0:B.time(x.from),t1:B.time(x.to)}});
+  return {kind:x.kind,id:x.playback,name:x.label||x.title,from:x.from,to:x.to,at:x.at||x.from,at0:x.at||null,t0:B.time(x.from),t1:B.time(x.to),full:!!x.full}});
+/* The chapter preview's state (see WM.applyChapter): none of it exists on a page opened without ?chapter=, or on a battle file with no gates,
+   opening boxes or presenter setting, so every existing page plays as before. */
+var CH=(raw.__ch&&typeof raw.__ch==='object')?raw.__ch:null;
+var GATES=(raw.gates||[]).map(function(g,i){var v=B.time(g.at);return {i:i,id:g.id||('G'+i),g:g,t:isFinite(v)?Math.min(v,T1):T1}}).sort(function(a,b){return a.t-b.t}),gateHeld=null,chStopKind=null;
+var PRS=!!(P.presenter&&P.presenter.offer),prOn=false,prHeld=false,prTick=0,PRP=null;   // presenter mode (BP-51): offered where the playback (or its chapter) says so, off until the reader turns it on
+var OPB=(raw.summaries||[]).filter(function(x){return x.kind==='opening-box'}).sort(function(a,b){return String(a.order||'').localeCompare(String(b.order||''))}),opbOn=false,opbDone=false,opbI=0;   // opening boxes (BP-49)
 var LMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* The phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. The file's time.phases lists the
    phases in order, each an equal stretch of the playback's clock (time.phases[].from, .to); the clock shows "Phase 3 of 7" and the phase's
@@ -63,7 +93,7 @@ function lspan(x){if(x.course)return 'The course page';var a=WM.dpart(x.from),b=
   if(Bq[0]<=0)return A[0]===Bq[0]?WM.yr(A[0]):WM.yr(A[0]).replace(/ BCE$/,'')+' to '+WM.yr(Bq[0]);   // before 1 CE: years only, as the sources give them (1 Dec 2026, the Punic Wars; SR-44)
   if(a===b)return lday(a)+y;if(A[0]!==Bq[0])return WM.yr(A[0])+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
   return (A[1]===Bq[1]?A[2]:lday(a))+' to '+lday(b)+y}
-function linkNow(x){return (x.kind==='battle'&&t>=x.t0-1e-6&&t<=x.t1+(byDay?0.999:0))||(x.kind==='next'&&!landing&&t>=T1-1e-6)}   // a next link: once the clock is at the end
+function linkNow(x){if(x.full)return !landing&&t>=Math.floor(x.t0+1e-6)-(byDay?0:1)-1e-6;return (x.kind==='battle'&&t>=x.t0-1e-6&&t<=x.t1+(byDay?0.999:0))||(x.kind==='next'&&!landing&&t>=T1-1e-6)}   // a next link: once the clock is at the end
 function linkAt(x){   // where the other playback opens: the battle at its start, or at the campaign's day if later; the campaign at the battle's day
   if(x.kind==='next')return x.at0;   // null: on its own opening view
   if(x.kind==='previous')return x.at0||x.to;
@@ -71,14 +101,15 @@ function linkAt(x){   // where the other playback opens: the battle at its start
   var e=WM.dpart(B.isoOf(t)),f=WM.dpart(x.from),g=WM.dpart(x.to);return WM.cmp(e,f)<0?f:WM.cmp(e,g)>0?g:e}
 function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
   if(x.course){clk.setPlaying(false);var cu=/^https?:/.test(home)?home+x.url.replace(/^(\.\.\/)+/,''):x.url;if(/^https?:/.test(home))window.open(cu,'_blank','noopener');else location.href=cu;return}   // back to the course page
+  if(x.full){var fu=home+'playbacks/'+encodeURIComponent(x.id)+'/';window.open(fu,'_blank','noopener');return}   // the full battle, on its own page as it stands, in a new tab: the chapter keeps its place (Greene preview)
   var
-  a=linkAt(x),hq=(a?['at='+encodeURIComponent(a)]:[]).concat(BXSW&&BXM!==BXM_DEF?['boxes='+BXM]:[]),url=home+'playbacks/'+encodeURIComponent(x.id)+'/'+(hq.length?'#'+hq.join('&'):'');clk.setPlaying(false);   // N-2b: the reader's choice of boxes goes with the link
+  a=linkAt(x),hq=(a?['at='+encodeURIComponent(a)]:[]).concat(BXSW&&BXM!==BXM_DEF?['boxes='+BXM]:[]),url=home+'playbacks/'+encodeURIComponent(x.id)+'/'+(CH?'?chapter='+CH.id:'')+(hq.length?'#'+hq.join('&'):'');clk.setPlaying(false);   // N-2b: the reader's choice of boxes goes with the link
   if(/^https?:/.test(home))window.open(url,'_blank','noopener');else location.href=url}   // from an offline copy the site opens in a new tab
-function linksHtml(){if(!LINKS.length)return '';var h='',now=LINKS.filter(function(x){return x.kind==='battle'&&linkNow(x)}),bt=LINKS.filter(function(x){return x.kind==='battle'});
+function linksHtml(){var pre=opbPaneHtml();if(!LINKS.length)return pre;var h=pre,now=LINKS.filter(function(x){return x.kind==='battle'&&linkNow(x)}),bt=LINKS.filter(function(x){return x.kind==='battle'&&!x.full});
   LINKS.forEach(function(x){if(x.kind==='previous')h+='<div class="cbl"><span class="eyebrow">Before this, in the chapter</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">&larr; Open it '+(linkAt(x)===x.to?'where it ends':'at '+esc(lday(linkAt(x).slice(0,10))))+'</span></button></div>'});
   LINKS.forEach(function(x){if(x.kind==='next'&&linkNow(x))h+='<div class="cbl on"><span class="eyebrow">Next in this chapter</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">Open it &rarr;</span></button></div>'});
   LINKS.forEach(function(x){if(x.kind==='campaign')h+='<div class="cbl"><span class="eyebrow">Part of a campaign</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">Open the campaign at this date &rarr;</span></button></div>'});
-  now.forEach(function(x){h+='<div class="cbl on"><span class="eyebrow">A battle on this date</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">Open the battle &rarr;</span></button></div>'});
+  now.forEach(function(x){if(x.full){h+='<div class="cbl on"><span class="eyebrow">The full battle</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">Open the full battle &#8599;</span></button></div>';return}h+='<div class="cbl on"><span class="eyebrow">A battle on this date</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbs">'+esc(lspan(x))+'</span><span class="cbg">Open the battle &rarr;</span></button></div>'});
   if(bt.length){h+='<details class="evs cbls"'+(lnkOpen?' open':'')+'><summary>Battles in this campaign ('+bt.length+')</summary><ul class="evl">';
     bt.forEach(function(x){h+='<li><button data-lnk="'+esc(x.id)+'"><span class="tm">'+esc(lspan(x))+'</span><span>'+esc(x.name)+'</span></button></li>'});h+='</ul></details>'}
   return h}
@@ -118,7 +149,7 @@ var OR=P.orientation||{},OC=[],OPL=[],OEVR={},orSel=null,ocOn=true,octlOn=true,o
 var LC=(P.lifecycle&&P.lifecycle.on)?P.lifecycle:null,LC_DIM=LC&&LC.stay_dim!=null?+LC.stay_dim:0.7,BXS=P.boxes||{},LC_ENG=!!(LC&&BXS.engagement);
 /* N-2 (9 Dec 2026; Morgan's rules for info boxes; the Punic Wars, preset punic-wars): boxes.read {words_second, floor_seconds} ties a box's
    life to what it tells and to the time it takes to read; boxes.long {km, phases} gives every long move a box. See SR-66. */
-var BXR=(LC&&BXS.read)?{wps:+(BXS.read.words_second||3),floor:+(BXS.read.floor_seconds||4),wait:+(BXS.read.wait_seconds||20)}:null,BXL=(LC&&BXS.long)?{km:+(BXS.long.km||100),ph:+(BXS.long.phases||1)}:null;
+var BXR=((LC||BXS.read_alone)&&BXS.read)?{wps:+(BXS.read.words_second||3),floor:+(BXS.read.floor_seconds||4),wait:+(BXS.read.wait_seconds||20)}:null,BXL=(LC&&BXS.long)?{km:+(BXS.long.km||100),ph:+(BXS.long.phases||1)}:null;
 /* N-2b (SR-68, 9 Dec 2026; Morgan: "Info boxes: Full / Headlines / Off"): a reader's switch (playback.boxes.switch, the preset all) on a page that has
    boxes (a lifecycle, or an orientation's stops). full: as built. short: each box in its short form (the date, who, what happens or the result), read in
    the floor alone. off: no box and no stop bubble on the map and the clock never waits for one; the daggers and the clash marks stay. Read once from the
@@ -592,8 +623,8 @@ function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return
    (reversing 29 Nov); the front line worked out (flot); the "Comes in" line kept and named; unit marks, route lines, the exceptions, the dagger
    and the boxes all keyed. "Battle ahead" is not keyed (Morgan: "Don't worry about Battle Ahead"). Open or shut is remembered for the visit
    only (no browser storage). */
-var KEYS=!!(P.key&&P.key.standard);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
-function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];return n&&n.short?n.short:null}   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
+var KEYS=!!(P.key&&P.key.standard),KEYW=!!(KEYS&&P.key.side_words);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
+function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];if(n&&n.short)return n.short;return KEYW?(s.short||null):null}   // key.side_words (the Greene preview, 10 Dec 2026): a war with no nation adjectives names the side itself   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
 function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},
     row=function(pic,word){grp+=pic+'<span>'+word+'</span>'},head=function(h){if(grp)G.push(grp);grp='';G.push('<b class="okh">'+h+'</b>')},
     ink='var(--u-ink)',ln=function(da,w,cap,col){return '<path d="M-9 0H9" stroke="'+(col||ink)+'" stroke-width="'+(w||3)+'"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'},
@@ -616,11 +647,13 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
       raw.sides.forEach(function(sd){if(!held[sd.code])return;var o=oSide(sd.code);row(sv(oShape(o.shape,4.4,o.col,'var(--u-halo)',1.2)),'Town held by '+esc(sd.short))});
       if(cont) row(sv(oShape('diamond',4.6,'var(--surface)','var(--m-grey)',1.6)),'Contested');
       if(none) row(sv(oShape('diamond',4.6,'var(--m-grey)','var(--m-grey)',1)),'Razed or left');
-      if(O_FL) row(sv('<g transform="translate(-3 8)">'+oFlag('pennant-red',0.85,1)+'</g>','-10 -12 20 22'),'Pennant: who holds it at the end')}}
+      if(KEYW&&O_FL&&O_FL.sides&&Object.keys(O_FL.sides).length)raw.sides.forEach(function(sd){var fk=O_FL.sides[sd.code];if(fk)row(sv('<g transform="translate(-3 8)">'+oFlag(fk,0.85,1)+'</g>','-10 -12 20 22'),'Flag: held by '+esc(sd.short)+' at the end')});
+      else if(O_FL) row(sv('<g transform="translate(-3 8)">'+oFlag('pennant-red',0.85,1)+'</g>','-10 -12 20 22'),'Pennant: who holds it at the end')}}
   /* forces: the simpler NATO set (Morgan, 9 Dec: side frame, type glyph, size mark) and the pictures that are not NATO symbols */
   if(B.tracks.length){head('Forces');
     raw.sides.forEach(function(sd){if(!sides[sd.code])return;var o=oSide(sd.code),a=sideAdj(sd.code);row(sv(frame(o.col,'var(--m-'+String((SIDES[sd.code]||{}).colour||'blue').toLowerCase()+'-fill)')),(a?esc(a):'Independent')+' force')});
-    if(br.inf||br.drg) row(sv(frame(ink,null,X)),'Foot (light troops too)');
+    if(br.inf||(br.drg&&!KEYW)) row(sv(frame(ink,null,X)),'Foot (light troops too)');
+    if(br.drg&&KEYW) row(sv(frame(ink,null,X+'<path d="M-3.2 3.6A3.2 3.2 0 1 1 3.2 3.6" fill="none" stroke="'+ink+'" stroke-width="1.3"/>')),'Militia: the horseshoe; named militia');
     if(br.cav) row(sv(frame(ink,null,DG)),'Horse');
     if(ech) row(sv(frame(ink,null,'','','XX'),'-10 -13 20 20'),'Size by rank: XXXX the army, XX a main body, X a wing, • a detachment');
     if(low) row(sv(frame(ink,null,'','2.4 2')),'Dashed: place inferred or uncertain (? after the name)');
@@ -2540,6 +2573,7 @@ function item(o,text){return '<li><button data-pick="'+o.tr.id+'"><span class="s
 var panelKey='';
 function renderPanel(sc){
   var me=sel?sc.filter(function(o){return o.tr.id===sel})[0]:null,ev=curEvent();
+  var gG=gateShown();if(gG){var gk='gate|'+gG.id;if(gk!==panelKey){panelKey=gk;panel.innerHTML=gateHtml(gG);panel.scrollTop=0}return}   // a chapter's gate (BP-47)
   if(sumAt!=null){var sk='sum|'+sumAt+'|'+sumMode;if(sk!==panelKey){panelKey=sk;panel.innerHTML=summaryHtml();panel.scrollTop=0}return}
   if(rcSel&&!sel&&base.rc&&RCF[rcSel]){var rk2='rc|'+rcSel;if(rk2!==panelKey){panelKey=rk2;panel.innerHTML=featureHtml();panel.scrollTop=0}return}
   if(info&&!sel){var ik='info|'+base.id+'|'+(seriesShown?seriesShown.id:'')+(hsRc?'r':'');if(ik!==panelKey){panelKey=ik;panel.innerHTML=mapDetails()+aroundNote();panel.scrollTop=0}return}
@@ -2663,6 +2697,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   G+='<div class="grp"><div class="gh">Unit symbols</div>'+seg('Unit symbols',[sb('fr-none','Neutral',true)].concat(raw.sides.map(function(sd){return sb('fr-'+sd.code,sd.short,false)})))+'<p class="gn">Choose a side to see the battle from its point of view: the other side&rsquo;s units take the diamond frame of the standard military symbols.</p></div>';}
   if(PZ_OK) G+='<div class="grp"><div class="gh">Pause and summary</div>'+seg('Pause and summary',[sb('pz-off','Off',pzMode==='off'),sb('pz-day','Each day',pzMode==='day'),sb('pz-week','Each week',pzMode==='week')])+'<p class="gn">While it plays, the battle stops at the end of each day or week and shows a summary. Press Continue to go on.</p></div>';
   if(BXSW) G+='<div class="grp"><div class="gh">Info boxes: Full / Headlines / Off</div>'+seg('Info boxes',[sb('bx-full','Full',BXM==='full'),sb('bx-short','Headlines',BXM==='short'),sb('bx-off','Off',BXM==='off')])+'<p class="gn">Full: each box stays up until it has been read. Headlines: the date, who, and what happened, about 4 seconds. Off: no boxes on the map; the pane still tells every event.</p></div>';
+  if(PRS) G+='<div class="grp"><div class="gh">Presenter mode</div>'+ck('cPres','Presenter mode: a clicker moves it on',false)+'<p class="gn">The map holds at every box, stop, gate and Next until you go on: Space, &rarr; or Page Down. &larr; or Page Up goes back to the hold before. Key P turns it on or off.</p></div>';
   $('pBattle').innerHTML=G;
   if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey'+(KEYS?' std':'');kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
     var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;if(!KEYS)try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
@@ -2679,7 +2714,7 @@ try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
   onUserMove:function(){if(follow)pauseFollow();if(preset||goal)setPreset(null)},
   onResize:function(){if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
-  onStep:function(ts){var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
+  onStep:function(ts){if(prOn)prFreeze();var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
 mv.map.on('moveend',queueTiles); mv.map.on('error',tileError);
@@ -2819,8 +2854,8 @@ function stepBy(dir,v){var n=STEPS[stepI][0];
   if(stepI===0) return v+dir*((LD&&(dir>0?v<TM:v<=TM))?(LD.step||5):1);
   return Math.round(v)+dir*n}   // always exactly one step, so every press moves time the same amount
 var rng=$('time'); rng.min=0; rng.max=RNG; rng.step=1; rng.value=0; rng.setAttribute('aria-label',byDay?'Day of the battle':'Time of day');
-clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)},
-  beforePlay:function(){if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
+clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:chStopAt(ORI?oStopAt:stopAt),onStop:chOnStop(function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)}),
+  beforePlay:function(){if(opbOn){opbNext();return false}if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
   rate:function(v){var r=quietBase(v);return Math.min(r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1),bxCap(v))},onTime:paintTime,   // N-2 (SR-66): never faster than a box up can be read   // the clock's pace, faster through a quiet stretch (pace.quiet)
   snap:byDay?function(v){return Math.round(v)}:null,   // the sources give one position a day, so time settles on nightfall
   arrow:stepBy,
@@ -2828,7 +2863,7 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:ORI?oStopAt:stopAt,onStop:function(b){if(
     wheelAcc+=dd;if(Math.abs(wheelAcc)<50)return v;var dir=wheelAcc>0?1:-1;wheelAcc=0;return stepBy(dir,v)},
   onKey:function(e){var k=e.key.toLowerCase();
     if(e.key==='['||e.key==='PageUp'){toEvent(-1);e.preventDefault()}else if(e.key===']'||e.key==='PageDown'){toEvent(1);e.preventDefault()}
-    else if(e.key==='Escape')select(null);else if(k==='n')setNames(!names);else if(k==='u')setUnits(!unitsOn);else if(k==='f'&&(P.follow||CAM))setFollow(!follow);
+    else if(e.key==='Escape')select(null);else if(k==='p'&&PRS)setPres(!prOn);else if(k==='n')setNames(!names);else if(k==='u')setUnits(!unitsOn);else if(k==='f'&&(P.follow||CAM))setFollow(!follow);
     else if(k==='m'&&bases.length>1){var vis=bases.filter(function(x){return !x.of}),cb=base.of?bases.filter(function(x){return x.id===base.of})[0]:base;setBase(vis[(vis.indexOf(cb)+1)%vis.length])}}});
 
 /* timeline furniture: ticks, the part the data covers best, and the events */
@@ -2875,7 +2910,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;POPS.
 bases.forEach(function(b){var e=$('b-'+b.id);if(e)e.addEventListener('click',function(){openPop('pType',false)})});
 (P.views||[]).forEach(function(v){var e=$('v-'+v.preset);if(e)e.addEventListener('click',function(){openPop('pType',false)})});
 function onCheck(id,fn){var e=$(id);if(e)e.addEventListener('change',function(){fn(e.checked)})}
-onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
+onCheck('cPres',setPres); onCheck('cUnits',setUnits); onCheck('cNames',setNames); onCheck('cFold',setFold); onCheck('cNarr',setNarr); onCheck('cForm',setFormations); onCheck('cTrail',setTrails); onCheck('cArrow',setArrows); onCheck('cMute',setMute); onCheck('cHill',setHill);
 onCheck('cEvh',setEvh); onCheck('cClash',function(v){ocOn=v;mv.kick()}); onCheck('cCtl',function(v){octlOn=v;mv.kick()}); onCheck('cKey',function(v){setOKey(v);if(!KEYS)remember('key',v)});   // N-1: a standard key is remembered for the visit only
 if(KEYS&&$('orkey'))$('orkey').addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.g){KEY_OPEN[d.dataset.g]=d.open;camSpanC={};mv.kick()}},true);   // N-1: a group opened or shut; the camera's clear-of-boxes views are worked out again
 if(ORI||BKEY){setOKey(okeyOn);on('okb',function(){setOKey(!okeyOn);if(!KEYS)remember('key',okeyOn)})} onCheck('cPlaces',function(v){placeNames=v;mv.kick()}); onCheck('cAlt',function(v){altOn=v;remember('alt',v);mv.kick()});
@@ -2974,6 +3009,117 @@ function ask(){var a=$('ask'),n=Math.round(NDAYS+(byDay?1:0)),long=n>60;   // a 
   $('ask-day').hidden=long;a.hidden=false;$(long?'ask-week':'ask-day').focus()}
 ['day','week','off'].forEach(function(k){on('ask-'+k,function(){$('ask').hidden=true;setPause(k);glide=Date.now()+FOL.glide_ms;clk.setPlaying(true)})});
 
+/* ---------- a chapter's gates, opening boxes and presenter mode (10 Dec 2026, the HIST 340 Greene preview) ----------
+   Gates (BP-47): a stop at a moment (the page's end, or within it: Gate III on the 1781 page) where the pane shows the posture's scorecard
+   (each side's objectives, their status, one line of why, its source), the verdict, the next phase's plans and the bridge, then Continue or
+   Next. Opening boxes (BP-49; Morgan, 10 Dec: "the boxes should stay on the screen until 'next' is clicked"): large text boxes over most of
+   the map when a page opens, set where they cover the fewest forces, places and clashes; Next (or Play) fades them over about a second and
+   play begins; on a phone they are a stack of cards, one at a time. Presenter mode (BP-51; off by default): the clock holds at every event,
+   phase, leg, stop, gate and the end until the presenter goes on (Space, Right, Page Down: what a classroom clicker sends); Left and Page Up
+   go back to the hold before. Timed stops (a leg's bubbles, a box held for reading) wait too. Nothing here runs on a page without gates,
+   opening boxes or a presenter setting. */
+function chStopAt(orig){if(!GATES.length&&!PRS)return orig;return function(a,b){var s=orig?orig(a,b):null,best=s;
+  GATES.forEach(function(G){if(G.t<T1-1e-6&&G.t>a+1e-6&&G.t<=b+1e-9&&(best==null||G.t<best))best=G.t});
+  if(prOn){var p=prNext(a);if(p!=null&&p<=b+1e-9&&(best==null||p<best-1e-9))best=p}
+  if(best!==s){chStopKind=best;if(ORI)oStopKind=null}else chStopKind=null;return best}}
+function chOnStop(orig){if(!GATES.length&&!PRS)return orig;return function(b){if(chStopKind!=null&&Math.abs(b-chStopKind)<1e-9){chStopKind=null;var G=gateAt(b);
+    if(G){gateHeld=G;if(sheet)sheet.open();if(pane)pane.show()}panelKey='';mv.kick();return}orig(b)}}
+function gateAt(v){for(var i=0;i<GATES.length;i++)if(Math.abs(GATES[i].t-v)<1e-6)return GATES[i];return null}
+function gateEnd(){return GATES.filter(function(G){return G.t>=T1-1e-6})[0]||null}
+function gateShown(){if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
+  var e=gateEnd();if(e&&t>=T1-1e-6&&!pl&&(!ORI||oHalt==null))return e;return null}
+function chSrc(ids){ids=ids||[];if(!ids.length)return '';var S=(CH&&CH.chapter&&CH.chapter.sources)||{};
+  return '<span class="chsrc">'+ids.map(function(id){var s=S[id]||B.sources[id];return esc(s?((s.author?String(s.author).split(',')[0]+', ':'')+(s.short||s.title||id)+(s.page?' '+s.page:'')):id)}).join('; ')+'</span>'}
+var GSTAT={'not yet tested':'nyt','on track':'ok','at risk':'risk','met':'met','failed':'fail'};
+function gateHtml(G){var g=G.g,end=G.t>=T1-1e-6,h='<div class="eyebrow">'+esc(g.eyebrow||'Gate')+'</div><h2 class="sumh">'+esc(g.title||'Is the plan working?')+'</h2>';
+  if(g.text)h+='<p class="sumtx">'+esc(g.text)+'</p>';
+  var rows=g.scorecard||[];if(rows.length){h+='<table class="chsc"><thead><tr><th>Side</th><th>Objective</th><th>Status</th><th>Why</th></tr></thead><tbody>';
+    rows.forEach(function(r){var sd=SIDES[r.side]||{},col=sd.colour?'var(--m-'+String(sd.colour).toLowerCase()+')':'inherit';
+      h+='<tr><td class="chsd" style="color:'+col+'">'+esc(r.side_name||sd.short||r.side||'')+'</td><td>'+esc(r.objective||'')+'</td><td><span class="chst '+(GSTAT[r.status]||'nyt')+'">'+esc(r.status||'')+'</span></td><td>'+esc(r.why||'')+' '+chSrc(r.sources)+'</td></tr>'});h+='</tbody></table>'}
+  if(g.verdict)h+='<div class="chv"><b>'+esc(g.verdict)+'</b>'+(g.verdict_why?' '+esc(g.verdict_why):'')+' '+chSrc(g.verdict_sources)+'</div>';
+  if((g.plans||[]).length){h+='<h3>'+esc(g.plans_title||'What each side intends next')+'</h3>';g.plans.forEach(function(p){var sd=SIDES[p.side]||{};
+    h+='<p class="sumtx"><b>'+esc(p.side_name||sd.short||p.side||'')+':</b> '+esc(p.text||'')+' '+chSrc(p.sources)+'</p>'})}
+  if(g.bridge)h+='<p class="sumtx bridge"><b>What came next:</b> '+esc(g.bridge)+'</p>';
+  LINKS.forEach(function(x){if(x.full&&linkNow(x))h+='<div class="cbl"><span class="eyebrow">The full battle</span><button data-lnk="'+esc(x.id)+'">'+esc(x.name)+' <span class="cbg">Open the full battle &#8599;</span></button></div>'});
+  if(!end)h+='<p style="margin-top:14px"><button class="lnk" id="gatego">&#9654; Continue</button></p>';
+  else if(NXT)h+='<div class="cbl on"><span class="eyebrow">Next in this chapter</span><button data-lnk="'+esc(NXT.id)+'">'+esc(NXT.name)+' <span class="cbg">Open it &rarr;</span></button></div>';
+  return h}
+function gateGo(){if(!gateHeld)return;gateHeld=null;panelKey='';clk.setPlaying(true)}
+panel.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#gatego'))gateGo();var ob=e.target.closest&&e.target.closest('[data-opb]');if(ob){opbI=+ob.getAttribute('data-opb')||0;opbShow(true)}});
+/* presenter mode: where it holds, going on and going back */
+function prPts(){if(PRP)return PRP;var s={},add=function(v){if(isFinite(v)&&v>T0+1e-6&&v<T1-1e-6)s[v.toFixed(6)]=v};
+  B.events.forEach(function(e){add(e.t)});if(PHS)PHS.forEach(function(p){add(p.t0)});LEGS.forEach(function(l){add(Math.min(l.t1,T1))});GATES.forEach(function(G){add(G.t)});
+  if(PZ_OK)dayEnds().forEach(add);
+  PRP=Object.keys(s).map(function(k){return s[k]}).sort(function(a,b){return a-b});return PRP}
+function prNext(a){var p=prPts();for(var i=0;i<p.length;i++)if(p[i]>a+1e-6)return p[i];return null}
+function prPrev(a){var p=prPts(),r=T0;for(var i=0;i<p.length;i++)if(p[i]<a-1e-3)r=p[i];return r}
+function prFreeze(){if(!clk)return;var nw=Date.now(),boxHold=LC&&LC_MOM.some(function(m){return m.on&&m.hold&&!m.off});
+  if(!prHeld&&clk.playing&&nw<holdUntil&&((ORI&&oRev)||boxHold)){prHeld=true;prTick=nw}
+  if(prHeld){var dt=nw-prTick;prTick=nw;if(!clk.playing){prHeld=false;return}holdUntil=Math.max(holdUntil,nw+400);if(oRev)oRev.at+=dt;if(LC)LC_MOM.forEach(function(m){if(m.on&&!m.off)m.on+=dt})}}
+function prAdvance(){if(opbOn){opbNext();return}
+  var G=gateShown();if(G){if(G.t>=T1-1e-6){if(NXT)openLink(NXT.id);return}gateGo();return}
+  if(prHeld){prHeld=false;holdUntil=Date.now();mv.kick();return}
+  if(t>=T1-1e-6&&!(clk&&clk.playing)){if(NXT)openLink(NXT.id);return}
+  if(ORI&&oHalt!=null){goOn();return}if(sumAt!=null){goOn();return}
+  if(clk.playing){var n=prNext(t);if(n!=null){clk.setPlaying(false);clk.setTime(n)}else{clk.setPlaying(false);clk.setTime(T1)}return}
+  landing=false;clk.setPlaying(true)}
+function prBack(){if(opbOn){if(opbI>0){opbI--;opbRender()}return}gateHeld=null;prHeld=false;closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true}
+  clk.setPlaying(false);clk.setTime(prPrev(t));panelKey='';mv.kick()}
+function setPres(v){if(!PRS)return;prOn=!!v;tick('cPres',prOn);prHeld=false;wrap.classList.toggle('pres',prOn);if(opbOn)opbRender();prPaint()}
+function prWhat(){if(opbOn)return 'the opening boxes';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
+  var ev=B.events.filter(function(e){return Math.abs(e.t-t)<1e-6})[0];return ev?esc(ev.name||ev.text||'an event'):(clk&&clk.playing?'playing':'paused')}
+function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
+  if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
+    $('prback').addEventListener('click',prBack);$('prgo').addEventListener('click',prAdvance)}
+  p.hidden=false;var tx='Presenter &middot; '+(clk&&clk.playing&&!prHeld?'playing':'holding at <b>'+prWhat()+'</b>');if($('prtx').innerHTML!==tx)$('prtx').innerHTML=tx}
+if(PRS){window.addEventListener('keydown',function(e){if(!prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
+    if(k===' '||k==='ArrowRight'||k==='PageDown'){prAdvance();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){prBack();e.preventDefault();e.stopPropagation()}},true);
+  setInterval(prPaint,250)}
+/* opening boxes */
+function opbPhone(){return wrap.clientWidth<560}
+function opbBoxHtml(x,i){var lines=String(x.text||'').split(/\n+/),h='<h2>'+esc(x.title||'')+'</h2>',inL=false;
+  lines.forEach(function(l){l=l.trim();if(!l)return;if(/^[-•] /.test(l)){if(!inL){h+='<ul>';inL=true}h+='<li>'+esc(l.replace(/^[-•] /,''))+'</li>'}else{if(inL){h+='</ul>';inL=false}h+='<p>'+esc(l)+'</p>'}});if(inL)h+='</ul>';
+  var src=x.sources||x.source_ids||[];if(src.length)h+='<div class="opbs">'+chSrc(src)+'</div>';return h}
+function opbRender(){var L=$('opb');if(!L)return;var ph=opbPhone(),n=OPB.length,one=ph||prOn,h='';
+  OPB.forEach(function(x,i){if(one&&(ph?i!==opbI:i>opbI))return;h+='<section class="opbx" data-i="'+i+'">'+(ph?'<div class="opbc">'+(i+1)+' of '+n+(i<n-1?' &middot; swipe for the next':'')+'</div>':'')+opbBoxHtml(x,i)+'</section>'});
+  var last=!one||opbI>=n-1;h+='<button class="opbn" id="opbn">'+(last?'Next: to the map &rarr;':'Next box &rarr;')+'</button>';
+  if(ph){h+='<div class="opbd">'+OPB.map(function(x,i){return '<span class="'+(i===opbI?'on':'')+'"></span>'}).join('')+'</div>'}
+  L.className='opb'+(ph?' phone':'');L.innerHTML=h;$('opbn').addEventListener('click',opbNext);if(!ph)opbPlace()}
+var OPB_LAY={1:[[[.04,.05,.5,.8]],[[.46,.05,.5,.8]]],
+  2:[[[.03,.04,.46,.85],[.52,.04,.45,.85]],[[.03,.04,.94,.42],[.03,.52,.94,.42]]],
+  3:[[[.03,.04,.44,.58],[.56,.14,.41,.38],[.56,.56,.41,.38]],[[.53,.04,.44,.58],[.03,.14,.41,.38],[.03,.56,.41,.38]],
+     [[.03,.04,.94,.32],[.03,.42,.45,.5],[.52,.42,.45,.5]],[[.03,.04,.45,.5],[.52,.04,.45,.5],[.03,.62,.94,.32]],
+     [[.03,.42,.44,.54],[.56,.04,.41,.38],[.56,.46,.41,.38]],[[.53,.42,.44,.54],[.03,.04,.41,.38],[.03,.46,.41,.38]]]};
+function opbObstacles(){var o=[],wr=wrap.getBoundingClientRect(),pd=4;(mv.hits||[]).forEach(function(q){if(q.r){var u=!/^[CP]:/.test(q.id);o.push({r:[q.r[0]-pd,q.r[1]-pd,q.r[2]+pd,q.r[3]+pd],w:u?8:2,unit:u,id:q.id})}
+    else if(q.pts)for(var i=0;i<q.pts.length;i+=3){var p=q.pts[i];o.push({r:[p[0]-2,p[1]-2,p[0]+2,p[1]+2],w:0.3,id:q.id})}});
+  [].slice.call(document.querySelectorAll('button,select,.orkey,#when,.scale,#prpill')).filter(function(el){return !el.closest('#opb')&&!el.closest('#panel')&&!el.closest('.tlbar')&&el.offsetParent!==null}).forEach(function(el){var r=el.getBoundingClientRect();
+    if(r.width&&r.height&&r.right>wr.left&&r.left<wr.right&&r.bottom>wr.top&&r.top<wr.bottom)o.push({r:[r.left-wr.left-pd,r.top-wr.top-pd,r.right-wr.left+pd,r.bottom-wr.top+pd],w:5,id:'ui'})});return o}
+function opbRects(){var wr=wrap.getBoundingClientRect();return [].slice.call(document.querySelectorAll('#opb .opbx')).map(function(el){var r=el.getBoundingClientRect();return [r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]})}
+function rOver(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
+/* where the boxes go: each in turn, its width a share of the map's (three boxes: 42 per cent each, fewer: 46), at the place on a grid of
+   candidates that covers the least: a unit counts most, then the map's own buttons and key, then a clash or a place, a line least; never
+   another box. Ties go to the place nearer the top left, so the boxes read in order. */
+function opbPlace(){var L=$('opb');if(!L||!opbOn||opbPhone())return;var W=wrap.clientWidth,H=wrap.clientHeight,bx=[].slice.call(L.querySelectorAll('.opbx')),n=bx.length,obs=opbObstacles(),done=[],tot=0,m=12,
+    bw=Math.round(Math.max(260,Math.min(680,W*(n>=3?0.42:0.46))));
+  bx.forEach(function(el){el.style.width=bw+'px';el.style.maxHeight=Math.round(H*0.62)+'px';el.style.left='0px';el.style.top='0px'});
+  bx.forEach(function(el){var bh=el.offsetHeight,best=null;
+    for(var gy=0;gy<=24;gy++)for(var gx=0;gx<=24;gx++){var x=Math.round(m+(W-bw-2*m)*gx/24),y=Math.round(m+(H-bh-2*m)*gy/24),q=[x,y,x+bw,y+bh],sc=0;
+      obs.forEach(function(o){if(rOver(q,o.r))sc+=o.w});done.forEach(function(d){if(rOver([q[0]-10,q[1]-10,q[2]+10,q[3]+10],d))sc+=1000});sc+=0.002*(y+x*0.6);
+      if(best==null||sc<best.sc)best={sc:sc,x:x,y:y,q:q}}
+    el.style.left=best.x+'px';el.style.top=best.y+'px';done.push(best.q);tot+=best.sc});
+  L.setAttribute('data-score',tot.toFixed(1))}
+function opbShow(again){if(!OPB.length)return;opbOn=true;if(!again)opbI=0;landing=false;if(clk){clk.setPlaying(false)}panelKey='';var L=$('opb');if(!L){L=document.createElement('div');L.id='opb';wrap.appendChild(L)}
+  L.hidden=false;L.style.opacity=1;opbRender();mv.kick();[450,1500,3000].forEach(function(ms){setTimeout(opbPlace,ms)})}
+function opbNext(){if(!opbOn)return;var one=opbPhone()||prOn;if(one&&opbI<OPB.length-1){opbI++;opbRender();return}opbDismiss()}
+function opbDismiss(){if(!opbOn)return;opbOn=false;opbDone=true;var L=$('opb');if(L){L.style.opacity=0;setTimeout(function(){if(!opbOn)L.hidden=true},1000)}panelKey='';mv.kick();
+  setTimeout(function(){if(!opbOn&&clk&&!clk.playing){landing=false;clk.setPlaying(true)}},1000)}
+function opbPaneHtml(){if(!OPB.length||opbOn)return '';var h='<details class="evs opbp"><summary>The opening boxes ('+OPB.length+')</summary>';
+  OPB.forEach(function(x,i){h+='<div class="opbpx">'+opbBoxHtml(x,i)+'</div>'});return h+'<p><button class="lnk" data-opb="0">Show them on the map again</button></p></details>'}
+(function(){var x0=null;wrap.addEventListener('touchstart',function(e){if(opbOn&&opbPhone()&&e.touches.length===1)x0=e.touches[0].clientX},{passive:true});
+  wrap.addEventListener('touchend',function(e){if(x0==null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(!opbOn)return;if(dx<-40)opbNext();else if(dx>40&&opbI>0){opbI--;opbRender()}},{passive:true});
+  if(OPB.length)window.addEventListener('resize',function(){if(opbOn){opbRender()}})})();
+function chStart(){if(OPB.length&&(!/[#&]at=/.test(String(location.hash||''))||(CH&&CH.atSet)))opbShow();if(PRS&&P.presenter.on)setPres(true)}
+
 /* ---------- a link to this view ---------- */
 /* The page address carries the moment, the map, the place and zoom, and the unit picked, so a copied link opens the same view. */
 function linkHash(){var c=mv.map.getCenter(),p=['at='+B.isoOf(byDay?Math.round(t):Math.round(t)),'map='+base.id,'view='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+','+mv.map.getZoom().toFixed(2)];if(sel)p.push('unit='+encodeURIComponent(sel));if(BXSW&&BXM!==BXM_DEF)p.push('boxes='+BXM);return '#'+p.join('&')}   // N-2b: the setting, when it is not the default
@@ -2998,13 +3144,17 @@ setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
 if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera opens on the whole action (SR-58)
    // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
-mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv)});
+mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv);chStart()});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setBoxes:setBoxes,boxMode:function(){return BXM},setFold:setFold,setPreset:setPreset,mv:mv,
   focus:function(){var f=focusPoint();return f?WORLDS[worldOf(base)].toLL(f):null},setNarrative:setNarr,setSymbols:setSymbols,setSeenFrom:setSeenFrom,setOpacity:setOpacity,setStep:setStep,link:linkHash,
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
+api.chapter=function(){var u=0,obs=opbOn?opbObstacles():[],rs=opbOn?opbRects():[];obs.forEach(function(o){if(o.unit&&rs.some(function(q){return rOver(q,o.r)}))u++});   // the chapter preview, for tests (10 Dec 2026)
+  var G=gateShown();return {id:CH?CH.id:null,gates:GATES.map(function(x){return {id:x.id,t:x.t}}),gate:G?G.id:null,opb:opbOn,opbI:opbI,opbN:OPB.length,opbScore:opbOn&&$('opb')?+$('opb').getAttribute('data-score'):null,unitsUnder:u,units:obs.filter(function(o){return o.unit}).length,
+    presenter:{offer:PRS,on:prOn,held:prHeld,points:prPts().length},links:LINKS.map(function(x){return {kind:x.kind,id:x.id,full:x.full}}),clashes:OC?OC.length:null,events:B.events.length}};
+api.presenter={set:setPres,advance:prAdvance,back:prBack};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
 api.boxInfo=function(){var wr=wrap.getBoundingClientRect(),out=[];   // N-2 (9 Dec 2026), for tests: every box on the map now, with its place, words and the span of what it tells
   var rc=function(el){var r=el.getBoundingClientRect();return [r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]},words=function(el){return (el.textContent||'').trim().split(/\s+/).filter(Boolean).length};

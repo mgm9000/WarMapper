@@ -875,6 +875,117 @@ def contacts(battle, near=50):
     return out
 
 
+CHAPTER_STATUS = ('not yet tested', 'on track', 'at risk', 'met', 'failed')
+
+
+def chapters(W, write=True):
+    """The chapter previews (10 Dec 2026, the HIST 340 Greene preview; docs/chapter-file.md): for each row of Chapters, chapters/<id>.json,
+    which a page reads only when it is opened with ?chapter=<id> (app/player.js, WM.applyChapter). Its pages in order (those built), and for
+    each: its Next and Back within the chapter (the last back to the chapter's start page), how it is shown (Chapter display), its gates
+    (Chapter gates with Objective status and Chapter plans), its opening boxes (Chapter boxes) and the sources they cite. No battle file
+    changes. Returns [(chapter id, problems)]: a status, a plan or a box line with no source; an id it names that is not there."""
+    out = []
+    pbs = {r['playback_id']: r for r in W.get('Playbacks', [])}
+    sides = {r['side_id']: r for r in W.get('Sides', [])}
+    srcs = {r['source_id']: r for r in W.get('Sources', [])}
+    objs = {r['objective_id']: r for r in W.get('Objectives', [])}
+    def ids(v): return [x.strip() for x in str(v or '').replace(',', ';').split(';') if x.strip()]
+    def val(v):
+        t = str(v).strip()
+        if t[:1] in '[{':
+            return json.loads(t)
+        if t.lower() in ('true', 'yes'): return True
+        if t.lower() in ('false', 'no'): return False
+        return t
+    for ch in W.get('Chapters', []):
+        cid = ch['chapter_id']; bad = []; used = set()
+        built = [p for p in ids(ch['order']) if p in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', p, 'battle.json'))]
+        def battle_of(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
+        def link(kind, p, at=None):
+            b = battle_of(p); x = {'kind': kind, 'playback': p, 'title': b['title'], 'label': pbs[p].get('title') or b['title'],
+                                   'from': b['time']['start'], 'to': b['time']['end'], 'unit': b['time']['unit']}
+            if at: x['at'] = at
+            return x
+        def sd(side_id):
+            s = sides.get(side_id)
+            if not s: bad.append('side %s is not on Sides' % side_id); return side_id, side_id
+            return s.get('code') or side_id, s.get('short') or s.get('name')
+        entries = []
+        for i, p in enumerate(built):
+            b = battle_of(p); e = {'page': p, 'file': b['id']}
+            L = []
+            if i: L.append(link('previous', built[i - 1], at=battle_of(built[i - 1])['time']['end']))
+            if i + 1 < len(built): L.append(link('next', built[i + 1]))
+            else: L.append({'kind': 'next', 'course': cid, 'url': '../../chapters/%s/' % cid, 'label': 'Back to the start of the chapter', 'title': ch['title']})
+            for r in W.get('Chapter display', []):
+                if r['chapter_id'] != cid or r['playback_id'] != p: continue
+                s, v = r['setting'], val(r['value'])
+                if s == 'opens_at': e['opens_at'] = when(v)
+                elif s == 'clashes.from': e.setdefault('clashes', {})['from'] = str(v)
+                elif s == 'clashes.result':
+                    have = {c['id'] for c in b.get('clashes', [])}
+                    for c in v:
+                        if c not in have: bad.append('%s: clashes.result names %s, not a clash of the page' % (p, c))
+                    e.setdefault('clashes', {})['result'] = v
+                elif s == 'battle_links':
+                    for q in v:
+                        if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
+                        else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
+                elif s.startswith('playback.'):
+                    d = e.setdefault('playback', {}); ks = s.split('.')[1:]
+                    for k in ks[:-1]: d = d.setdefault(k, {})
+                    d[ks[-1]] = v
+            e['links'] = L
+            G = []
+            for g in W.get('Chapter gates', []):
+                if g['chapter_id'] != cid or g['playback_id'] != p: continue
+                x = {'id': g['gate_id'], 'at': when(g['at'])}
+                for k in ('eyebrow', 'title', 'text', 'verdict', 'verdict_why', 'plans_title', 'bridge'):
+                    if not blank(g.get(k)): x[k] = g[k]
+                if not blank(g.get('verdict')):
+                    x['verdict_sources'] = ids(g.get('verdict_source_ids')); used.update(x['verdict_sources'])
+                    if not x['verdict_sources']: bad.append('gate %s: the verdict has no source' % g['gate_id'])
+                sc = []
+                for st in W.get('Objective status', []):
+                    if st['gate_id'] != g['gate_id']: continue
+                    o = objs.get(st['objective_id'])
+                    if not o: bad.append('%s: objective %s is not on Objectives' % (st['status_id'], st['objective_id'])); continue
+                    code, name = sd(o['side_id']); S = ids(st.get('source_ids')); used.update(S)
+                    if not S: bad.append('%s: a status with no source' % st['status_id'])
+                    if st['status'] not in CHAPTER_STATUS: bad.append('%s: status %r' % (st['status_id'], st['status']))
+                    sc.append({'side': code, 'side_name': name, 'objective': o['text'], 'status': st['status'], 'why': st['why'], 'sources': S})
+                if sc: x['scorecard'] = sc
+                pl = []
+                for r in W.get('Chapter plans', []):
+                    if r['gate_id'] != g['gate_id']: continue
+                    code, name = sd(r['side_id']); S = ids(r.get('source_ids')); used.update(S)
+                    if not S: bad.append('%s: a plan with no source' % r['plan_id'])
+                    if r['kind'] in ('plan', 'hope') and blank(r.get('basis')): bad.append('%s: a %s names no letter or order (basis)' % (r['plan_id'], r['kind']))
+                    pl.append({'side': code, 'side_name': name, 'kind': r['kind'], 'text': r['text'], 'basis': r.get('basis') or '', 'sources': S})
+                if pl: x['plans'] = pl
+                G.append(x)
+            if G: e['gates'] = G
+            OB = []
+            for r in W.get('Chapter boxes', []):
+                if r['chapter_id'] != cid or r['playback_id'] != p: continue
+                S = ids(r.get('source_ids')); used.update(S)
+                OB.append({'order': r['order'], 'title': r['title'], 'text': r['text'], 'sources': S})
+            if OB: e['opening_boxes'] = OB
+            if ch.get('noindex') is not None and not yes(ch.get('noindex')): e['noindex'] = False
+            entries.append(e)
+        for s in sorted(used):
+            if s not in srcs: bad.append('source %s is not on Sources' % s)
+        doc = {'format': 'warmapper-chapter/1', 'id': cid, 'title': ch['title'], 'course': ch.get('course_id') or '', 'noindex': yes(ch.get('noindex')),
+               'order': built, 'playbacks': entries,
+               'sources': {s: {k: srcs[s][k] for k in ('author', 'title') if srcs[s].get(k)} for s in sorted(used) if s in srcs}}
+        if write:
+            os.makedirs(os.path.join(ROOT, 'chapters'), exist_ok=True)
+            p = os.path.join(ROOT, 'chapters', cid + '.json'); txt = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
+            if not os.path.exists(p) or open(p, encoding='utf-8').read() != txt: open(p, 'w', encoding='utf-8').write(txt)
+        out.append((cid, bad, doc))
+    return out
+
+
 def main(argv):
     args = list(argv); check_only = '--check' in args
     if check_only: args.remove('--check')
@@ -891,6 +1002,9 @@ def main(argv):
             for w in nwarn: print('  warn ' + w)
             failed += bool(nfail)
             failed += bool(data_io.report())           # the CSV files against their schema; every key once; every id a row names found (D-124)
+            for cid, bad, doc in chapters(W, write=False):   # the chapter previews (10 Dec 2026): every line sourced, every id found
+                print('chapter %s: %s' % (cid, 'its pages, gates and boxes check' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad))))
+                failed += bool(bad)
         return 1 if failed else 0
     W = load()
     for pb in W['Playbacks']:
@@ -907,6 +1021,9 @@ def main(argv):
         if os.path.exists(f) and (json.load(open(f, encoding='utf-8')).get('playback') or {}).get('handoff'):
             import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()): bf.write(export(pb, W), f)
+    if not args:
+        for cid, bad, doc in chapters(W):   # the chapter previews, from the battle files just written (10 Dec 2026)
+            print('chapter %s: %d page(s)%s' % (cid, len(doc['order']), '' if not bad else '; problems: ' + '; '.join(bad)))
     return 0
 
 

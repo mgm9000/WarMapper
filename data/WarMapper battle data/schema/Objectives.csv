@@ -1,0 +1,7 @@
+column,type,required,allowed values,points to,notes
+objective_id,text,yes,,,
+war_id,text,yes,,Wars.war_id,
+side_id,text,yes,,Sides.side_id,
+text,text,yes,,,"the objective, in a few words"
+source_ids,text,yes,,Sources.source_id (in text),"where it is stated: a letter, an order, or a historian (named)"
+notes,text,,,,

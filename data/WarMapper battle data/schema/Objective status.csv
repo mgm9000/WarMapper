@@ -1,0 +1,8 @@
+column,type,required,allowed values,points to,notes
+status_id,text,yes,,,
+gate_id,text,yes,,Chapter gates.gate_id,
+objective_id,text,yes,,Objectives.objective_id,
+status,text,yes,not yet tested; on track; at risk; met; failed,,
+why,text,yes,,,one line
+source_ids,text,yes,,Sources.source_id (in text),
+how written,text,,,,

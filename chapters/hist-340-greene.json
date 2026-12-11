@@ -1,0 +1,118 @@
+{
+ "format": "warmapper-chapter/1",
+ "id": "hist-340-greene",
+ "title": "Greene's southern campaign, 1780 to 1781 (preview)",
+ "course": "hist-340",
+ "noindex": true,
+ "order": [
+  "sc-orientation",
+  "greene-carolina-campaign"
+ ],
+ "playbacks": [
+  {
+   "page": "sc-orientation",
+   "file": "sc-orientation-1775-1781",
+   "opens_at": "1780-12-20",
+   "clashes": {
+    "from": "1780-01-01",
+    "result": [
+     "SCC39"
+    ]
+   },
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    },
+    "boxes": {
+     "read": {
+      "words_second": 3,
+      "floor_seconds": 4,
+      "wait_seconds": 20
+     },
+     "read_alone": true
+    }
+   },
+   "links": [
+    {
+     "kind": "next",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day"
+    },
+    {
+     "kind": "battle",
+     "playback": "cowpens",
+     "title": "Battle of Cowpens, 17 January 1781",
+     "label": "Battle of Cowpens, 17 January 1781",
+     "from": "1781-01-17T06:00",
+     "to": "1781-01-17T08:30",
+     "unit": "minute",
+     "full": true
+    }
+   ]
+  },
+  {
+   "page": "greene-carolina-campaign",
+   "file": "greene-carolina-campaign-1781",
+   "clashes": {
+    "result": [
+     "CGC09"
+    ]
+   },
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    },
+    "boxes": {
+     "read": {
+      "words_second": 3,
+      "floor_seconds": 4,
+      "wait_seconds": 20
+     },
+     "read_alone": true
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "sc-orientation",
+     "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
+     "label": "South Carolina, 1775 to the Battle of Cowpens January 1781",
+     "from": "1775-01-01",
+     "to": "1781-01-17",
+     "unit": "day",
+     "at": "1781-01-17"
+    },
+    {
+     "kind": "next",
+     "course": "hist-340-greene",
+     "url": "../../chapters/hist-340-greene/",
+     "label": "Back to the start of the chapter",
+     "title": "Greene's southern campaign, 1780 to 1781 (preview)"
+    },
+    {
+     "kind": "battle",
+     "playback": "guilford-courthouse",
+     "title": "Battle of Guilford Courthouse, 15 March 1781",
+     "label": "Battle of Guilford Courthouse, 15 March 1781",
+     "from": "1781-03-15T08:00",
+     "to": "1781-03-15T16:15",
+     "unit": "minute",
+     "full": true
+    }
+   ]
+  }
+ ],
+ "sources": {}
+}

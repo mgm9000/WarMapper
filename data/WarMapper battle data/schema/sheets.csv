@@ -35,3 +35,10 @@ Sources,table,source_id,Sources and notes,3,
 Source candidates,table,candidate_id,Sources and notes,4,
 Gazetteer,table,place_id,Sources and notes,6,
 Name forms,table,place_id + name + language + kind,Sources and notes,7,
+Chapters,table,chapter_id,Sources and notes,8,"a chapter preview (10 Dec 2026, the HIST 340 Greene preview): its pages in order"
+Chapter display,table,chapter_id + playback_id + setting,Sources and notes,9,how a page is shown when opened from the chapter (?chapter=)
+Chapter gates,table,gate_id,Sources and notes,10,"a gate: the posture, the scorecard, the verdict, the next phase's plans, the bridge (BP-47)"
+Objectives,table,objective_id,Sources and notes,11,each side's objectives (BP-48)
+Objective status,table,status_id,Sources and notes,12,"an objective's status at a gate, with why and its source (BP-48)"
+Chapter plans,table,plan_id,Sources and notes,13,"what each side intends after a gate (BP-47, BP-50)"
+Chapter boxes,table,box_id,Sources and notes,14,opening boxes that wait for Next (BP-49)

@@ -1,0 +1,7 @@
+column,type,required,allowed values,points to,notes
+chapter_id,text,yes,,,"a short id: lower case, digits and hyphens; the page address carries it (?chapter=)"
+course_id,text,,,,the course the chapter belongs to (courses/<course>/course.json); the chapter is not listed on its page
+title,text,yes,,,
+order,text,yes,,Playbacks.playback_id (list) (warn),"the chapter's pages in reading order, separated by "";""; a page not yet built is skipped"
+noindex,true/false,,,,True: search engines are asked to leave the pages alone (an unlisted preview)
+notes,text,,,,

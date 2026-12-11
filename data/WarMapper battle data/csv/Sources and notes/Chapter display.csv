@@ -1,0 +1,17 @@
+chapter_id,playback_id,setting,value,why
+hist-340-greene,sc-orientation,opens_at,1780-12-20,Settled 10 Dec 2026 (item 8): the overview opens at 20 Dec 1780
+hist-340-greene,sc-orientation,clashes.from,1780-01-01,"Settled 10 Dec 2026 (item 8): only the 1780 clashes in the Carolinas, nothing earlier"
+hist-340-greene,sc-orientation,clashes.result,"[""SCC39""]","Morgan, 10 Dec 2026 (A2): Cowpens with its result, not ""battle ahead""; Next goes to the campaign"
+hist-340-greene,sc-orientation,battle_links,"[""cowpens""]","Settled 10 Dec 2026 (item 10): ""Open the full battle"" (BP-34)"
+hist-340-greene,greene-carolina-campaign,clashes.result,"[""CGC09""]","Morgan, 10 Dec 2026 (A2): Guilford with its result"
+hist-340-greene,greene-carolina-campaign,battle_links,"[""guilford-courthouse""]",Settled 10 Dec 2026 (item 10)
+hist-340-greene,sc-orientation,playback.key.standard,True,"Settled 10 Dec 2026 (item 4): the Punic key adapted, this war's symbols, no ancient marks"
+hist-340-greene,sc-orientation,playback.key.side_words,True,"Settled 10 Dec 2026 (item 4): the Punic key adapted, this war's symbols, no ancient marks"
+hist-340-greene,sc-orientation,playback.presenter.offer,True,"Settled 10 Dec 2026 (item 7): presenter mode, off by default, on the preview's pages only until promotion"
+hist-340-greene,greene-carolina-campaign,playback.key.standard,True,"Settled 10 Dec 2026 (item 4): the Punic key adapted, this war's symbols, no ancient marks"
+hist-340-greene,greene-carolina-campaign,playback.key.side_words,True,"Settled 10 Dec 2026 (item 4): the Punic key adapted, this war's symbols, no ancient marks"
+hist-340-greene,greene-carolina-campaign,playback.presenter.offer,True,"Settled 10 Dec 2026 (item 7): presenter mode, off by default, on the preview's pages only until promotion"
+hist-340-greene,sc-orientation,playback.boxes.read,"{""words_second"": 3, ""floor_seconds"": 4, ""wait_seconds"": 20}","Morgan, 10 Dec 2026: the opening boxes wait for Next; every other box follows SR-66 (read at 3 words a second, 4 s at least)"
+hist-340-greene,sc-orientation,playback.boxes.read_alone,True,SR-66 without the Punic lifecycle (SR-55 is not taken onto the built pages: A3)
+hist-340-greene,greene-carolina-campaign,playback.boxes.read,"{""words_second"": 3, ""floor_seconds"": 4, ""wait_seconds"": 20}","Morgan, 10 Dec 2026: the opening boxes wait for Next; every other box follows SR-66 (read at 3 words a second, 4 s at least)"
+hist-340-greene,greene-carolina-campaign,playback.boxes.read_alone,True,SR-66 without the Punic lifecycle (SR-55 is not taken onto the built pages: A3)

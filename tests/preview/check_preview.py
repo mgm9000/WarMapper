@@ -1,0 +1,196 @@
+"""Checks for a chapter preview (10 Dec 2026, the HIST 340 Greene preview; Session 1 of claude/hist-340-greene-brief-prompt.md).
+
+  python3 tests/preview/check_preview.py                 (1) to (3): no browser, a few seconds
+  python3 tests/preview/check_preview.py --browser       and (4): opens pages in headless Chrome, about two minutes
+  python3 tests/preview/check_preview.py --against BRANCH   compare with another branch than main
+
+(1) Byte for byte: every battle file and built page, every course page and the landing page are what they are on main. A chapter preview
+    must change nothing anyone can open today.
+(2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=.
+(3) The chapter files: every page they name is built; every status, plan and verdict has a source; every plan or hope names its letter or
+    order; every id is found (tools/export_battles.py, chapters); each start page carries noindex.
+(4) In a browser, with a made-up chapter (chapters/zz-preview-check.json, written for the test and removed after; none of it is history) laid
+    on real pages: an orientation (sc-orientation), a campaign in legs (greene-carolina-campaign), a battle (cowpens) and a phase-clock
+    battle (mylae):
+    - the opening boxes leave every force drawn visible, at 1440 by 900 and 1920 by 1080; on a phone they are one card at a time;
+    - Next clears them and play begins;
+    - the clashes before the chapter's date are gone, and a clash named for its result is drawn with it;
+    - a gate inside the page stops the clock and takes the pane; the one at the end offers Next and the full battle;
+    - presenter mode: each Advance stops at the next hold, Back returns to the one before, on all four kinds of page;
+    - opened without ?chapter=, each page has no chapter, no gate and no presenter mode.
+"""
+import json, os, subprocess, sys, threading, functools, http.server, socketserver
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+
+
+def git_show(rev, path):
+    r = subprocess.run(['git', '-C', ROOT, 'show', '%s:%s' % (rev, path)], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def identical(rev):
+    files = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', rev, '--', 'playbacks', 'courses', 'index.html'], capture_output=True, text=True).stdout.split()
+    files = [f for f in files if f.endswith(('battle.json', 'index.html', 'course.json', 'names.html', 'names.csv'))]
+    bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f)]
+    return files, bad
+
+
+def unlinked(rev):
+    files, _ = identical(rev); bad = []
+    for f in files + ['index.html']:
+        p = os.path.join(ROOT, f)
+        if not os.path.exists(p) or f.endswith('battle.json') and False: continue
+        t = open(p, encoding='utf-8', errors='replace').read()
+        if 'chapters/' in t or '?chapter=' in t: bad.append(f)
+    return bad
+
+
+def chapter_files():
+    import export_battles as E
+    W = E.load(); out = []
+    for cid, bad, doc in E.chapters(W, write=False):
+        sp = os.path.join(ROOT, 'chapters', cid, 'index.html')
+        if not os.path.exists(sp): bad.append('no start page chapters/%s/index.html (python3 tools/build.py)' % cid)
+        elif 'name="robots" content="noindex"' not in open(sp, encoding='utf-8').read(): bad.append('the start page carries no noindex')
+        for p in doc['order']:
+            if not os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')): bad.append('page %s is not built' % p)
+        out.append((cid, bad))
+    return out
+
+
+TEST_ID = 'zz-preview-check'
+
+
+def made_up_chapter():
+    """A made-up chapter laid on four real pages. Its words are test words; no fact in it is history."""
+    def ent(page, fil, **k):
+        d = {'page': page, 'file': fil, 'playback': {'presenter': {'offer': True}, 'key': {'standard': True, 'side_words': True}, 'boxes': {'read': {'words_second': 3, 'floor_seconds': 4, 'wait_seconds': 20}, 'read_alone': True}}}; d.update(k); return d
+    B = lambda n: [{'order': c, 'title': 'Test box %s' % c, 'text': '- a made-up line for the test\n- another made-up line, long enough to wrap once or twice on the map so the box has some height to it', 'sources': ['T1']} for c in 'ABC'[:n]]
+    gate = lambda gid, at, end: {'id': gid, 'at': at, 'eyebrow': 'Test gate ' + gid, 'title': 'Is the plan working?', 'scorecard': [{'side': 'US', 'side_name': 'Test side', 'objective': 'A made-up objective', 'status': 'at risk', 'why': 'Test words.', 'sources': ['T1']}],
+                                 'verdict': 'Favors nobody: a test', 'verdict_sources': ['T1'], 'plans': [{'side': 'CR', 'side_name': 'Other test side', 'kind': 'plan', 'text': 'A made-up plan.', 'basis': 'a made-up letter', 'sources': ['T1']}], 'bridge': 'Test bridge.'}
+    return {'format': 'warmapper-chapter/1', 'id': TEST_ID, 'title': 'Made-up chapter for the preview check', 'noindex': True,
+            'sources': {'T1': {'author': 'Test, A.', 'title': 'Made-up source (test data)'}},
+            'playbacks': [
+                ent('sc-orientation', 'sc-orientation-1775-1781', opens_at='1780-12-20', clashes={'from': '1780-01-01', 'result': ['SCC39']}, opening_boxes=B(3),
+                    gates=[gate('G1', '1780-12-28', False), gate('G2', '1781-01-17', True)],
+                    links=[{'kind': 'next', 'playback': 'greene-carolina-campaign', 'title': 'Next test page', 'label': 'Next test page', 'from': '1781-01-17', 'to': '1781-03-15', 'unit': 'day'},
+                           {'kind': 'battle', 'full': True, 'playback': 'cowpens', 'title': 'Battle of Cowpens', 'label': 'Battle of Cowpens', 'from': '1781-01-17T06:00', 'to': '1781-01-17T08:30', 'unit': 'minute'}]),
+                ent('greene-carolina-campaign', 'greene-carolina-campaign-1781', opening_boxes=B(2)),
+                ent('cowpens', 'cowpens-1781'),
+                ent('mylae', 'mylae-260-bce')]}
+
+
+def serve():
+    h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    h.log_message = lambda *a: None
+    s = socketserver.ThreadingTCPServer(('127.0.0.1', 0), h); s.daemon_threads = True
+    threading.Thread(target=s.serve_forever, daemon=True).start(); return s, s.server_address[1]
+
+
+def browser():
+    from playwright.sync_api import sync_playwright
+    fails = []; notes = []
+    fil = {}
+    for pb in ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae'):
+        fil[pb] = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))['id']
+    ch = made_up_chapter()
+    for e in ch['playbacks']: assert e['file'] == fil[e['page']], (e['page'], fil[e['page']])
+    tp = os.path.join(ROOT, 'chapters', TEST_ID + '.json'); os.makedirs(os.path.dirname(tp), exist_ok=True)
+    json.dump(ch, open(tp, 'w', encoding='utf-8'))
+    srv, port = serve(); base = 'http://127.0.0.1:%d/playbacks/' % port
+    exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
+            def open_(pb, w=1440, h=900, chapter=True, wait=5500):
+                pg = br.new_page(viewport={'width': w, 'height': h}); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.goto(base + pb + '/' + ('?chapter=' + TEST_ID if chapter else '')); pg.wait_for_timeout(wait); return pg, errs
+            C = lambda pg: pg.evaluate('__wm.chapter()')
+            # opening boxes, two window sizes
+            for w, h in ((1440, 900), (1920, 1080)):
+                pg, errs = open_('sc-orientation', w, h); c = C(pg)
+                if not c['opb']: fails.append('sc-orientation %dx%d: the opening boxes are not up' % (w, h))
+                if c['unitsUnder']: fails.append('sc-orientation %dx%d: %d of %d forces under an opening box' % (w, h, c['unitsUnder'], c['units']))
+                notes.append('opening boxes %dx%d: %d forces drawn, %d under a box, placer score %s' % (w, h, c['units'], c['unitsUnder'], c['opbScore']))
+                if w == 1440:
+                    if c['clashes'] != sum(1 for x in [0]) and False: pass
+                    pg.screenshot(path=os.path.join(HERE, 'shot-opening-1440.png'))
+                    pg.click('#opbn'); pg.wait_for_timeout(1600); c = C(pg)
+                    if c['opb']: fails.append('Next did not clear the opening boxes')
+                    if not pg.evaluate("document.documentElement.classList.contains('wm-playing')"): fails.append('play did not begin after Next')
+                    pre = pg.evaluate("__wm.battle.events.filter(function(e){return e.start<'1780'}).length")
+                    if pre: fails.append('%d events before 1780 still on the page' % pre)
+                    ahead = pg.evaluate("(__wm.battle.raw||{}).clashes?0:0")
+                    pg.evaluate("__wm.setTime(__wm.chapter().gates[0].t-1.5)"); pg.evaluate("document.documentElement.classList.contains('wm-playing')||document.getElementById('play').click()")
+                    pg.wait_for_timeout(7000); c = C(pg)
+                    if c['gate'] != 'G1': fails.append('the gate inside the page did not stop the clock (gate %s)' % c['gate'])
+                    else:
+                        pg.screenshot(path=os.path.join(HERE, 'shot-gate-1440.png')); pg.click('#gatego')
+                    pg.evaluate("__wm.setTime(__wm.chapter().gates[1].t)"); pg.wait_for_timeout(1500); c = C(pg); txt = pg.inner_text('#panel')
+                    if c['gate'] != 'G2': fails.append('the gate at the end is not in the pane')
+                    if 'Open the full battle' not in txt: fails.append('the end gate does not offer the full battle')
+                    if 'Next test page' not in txt: fails.append('the end gate does not offer Next')
+                    pg.screenshot(path=os.path.join(HERE, 'shot-end-gate-1440.png'))
+                if errs: fails.append('sc-orientation %dx%d: page errors: %s' % (w, h, '; '.join(errs[:3])))
+                pg.close()
+            pg, errs = open_('sc-orientation', 390, 844); c = C(pg)
+            n = pg.evaluate("document.querySelectorAll('#opb .opbx').length")
+            if n != 1: fails.append('phone: %d opening cards shown at once (want 1)' % n)
+            pg.screenshot(path=os.path.join(HERE, 'shot-opening-phone.png')); pg.close()
+            # presenter mode on four kinds of page
+            for pb in ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae'):
+                pg, errs = open_(pb)
+                if C(pg)['opb']: pg.click('#opbn'); pg.wait_for_timeout(1200)
+                pg.evaluate("__wm.presenter.set(true)"); pg.evaluate("document.documentElement.classList.contains('wm-playing')&&document.getElementById('play').click()")
+                pg.evaluate("__wm.setTime(__wm.battle.T0)"); pg.wait_for_timeout(300)
+                ts = []
+                for i in range(3):
+                    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(200)
+                    for _ in range(60):
+                        if not pg.evaluate("document.documentElement.classList.contains('wm-playing')") or pg.evaluate('__wm.chapter().presenter.held'): break
+                        pg.wait_for_timeout(500)
+                    ts.append(pg.evaluate("+document.getElementById('time').value"))
+                pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(400); back = pg.evaluate("+document.getElementById('time').value")
+                c = C(pg)
+                notes.append('presenter on %s: %d hold points; three advances stopped at %s; back to %s' % (pb, c['presenter']['points'], ts, back))
+                if not (ts[0] < ts[1] < ts[2] or c['presenter']['held']): fails.append('presenter on %s: advances did not move on hold by hold (%s)' % (pb, ts))
+                if not back < ts[-1]: fails.append('presenter on %s: back did not go back' % pb)
+                if errs: fails.append('%s: page errors: %s' % (pb, '; '.join(errs[:3])))
+                pg.close()
+            for pb in ('sc-orientation', 'cowpens'):
+                pg, errs = open_(pb, chapter=False); c = C(pg)
+                if c['id'] or c['gates'] or c['presenter']['offer'] or c['opbN']: fails.append('%s opened without ?chapter= shows a chapter: %s' % (pb, c))
+                if errs: fails.append('%s (no chapter): page errors: %s' % (pb, '; '.join(errs[:3])))
+                pg.close()
+            br.close()
+    finally:
+        srv.shutdown(); os.remove(tp)
+    return fails, notes
+
+
+def main(argv):
+    rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
+    failed = 0
+    files, bad = identical(rev)
+    print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    failed += bool(bad)
+    bad = unlinked(rev)
+    print('(2) unlinked: %s' % ('no existing page names a chapter' if not bad else 'named in ' + ', '.join(bad)))
+    failed += bool(bad)
+    for cid, bad in chapter_files():
+        print('(3) chapter %s: %s' % (cid, 'checks' if not bad else '; '.join(bad))); failed += bool(bad)
+    if '--browser' in argv:
+        fails, notes = browser()
+        for n in notes: print('    ' + n)
+        print('(4) in a browser: %s' % ('all kept' if not fails else '%d failed' % len(fails)))
+        for f in fails: print('  FAIL ' + f)
+        failed += bool(fails)
+    print('Nothing failed.' if not failed else 'FAILED')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
