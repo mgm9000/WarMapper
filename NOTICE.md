@@ -41,4 +41,4 @@ WarMapper's own code, data and documentation are covered by [LICENSE](LICENSE) (
 
 ## Written sources
 
-The battle data cites published histories, reports and markers. These are listed, with their terms where known, on the `Sources` sheet of `data/WarMapper battle data.xlsx`. No text is copied from works in copyright beyond short quotations.
+The battle data cites published histories, reports and markers. These are listed, with their terms where known, in `data/WarMapper battle data/csv/Sources and notes/Sources.csv`. No text is copied from works in copyright beyond short quotations.

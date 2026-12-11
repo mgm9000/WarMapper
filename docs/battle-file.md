@@ -5,7 +5,7 @@ The playback pages read nothing else: units, where the sources put them and when
 and the current map all come from it.
 
 - Format name: `warmapper-battle/1` (the file says so in its first field; a page refuses a file with another name).
-- Written by: `python3 tools/export_battles.py`, from the master workbooks (`data/WarMapper battle data/`: one per war, read as one set of tables, and `Sources and notes.xlsx`, which holds the sources every war shares). The last section says which sheet each part comes from.
+- Written by: `python3 tools/export_battles.py`, from the battle data: the CSV files in `data/WarMapper battle data/csv/` (a folder per war, read as one set of tables, and `Sources and notes`, which holds the sources every war shares), the master copy since 10 Dec 2026 (SR-23; before that, workbooks with the same sheets). Where this document says "the workbook", a "sheet" or a "workbook column", read the war's CSV files: a sheet is a file, a column is a column. Each column's type is in `data/WarMapper battle data/schema/`. The last section says which sheet each part comes from.
 - Checked by: `pipeline/battlefile.py`. A file that breaks a rule below is not written, and
   `python3 tools/export_battles.py --check` checks the files as they stand.
 - Read by: `WM.battle()` in `app/core.js`, and played by `WM.play()` in `app/player.js`. No battle has code of its own.
@@ -25,7 +25,7 @@ give is `null`.
 |---|---|
 | `format` | `warmapper-battle/1` |
 | `id`, `title`, `subtitle` | The battle's short id and its name as shown |
-| `record` | Where the data came from: the set of workbooks (`WarMapper battle data`), and the campaign and battle ids |
+| `record` | Where the data came from: the folder of the battle data (`WarMapper battle data`; the field is still named `workbook`), and the campaign and battle ids |
 | `time` | The stretch of time the playback covers and how time is counted |
 | `view` | Where on the earth the battle is |
 | `playback` | How this battle is played back: the settings the shared player reads |
@@ -503,8 +503,8 @@ Everything below is optional; a file without it reads as before, and the format 
   `-0215-08-02T09:00`. The player prints a year of 0 or less as BCE ("2 Aug 216 BCE") and never with a weekday (the Roman calendar had no
   seven-day week). Day counts are a counting device: a conventional Roman-calendar date is never converted, and no elapsed time is stated from
   two such dates. Inside the Python tools such dates are carried shifted 10,000 years forward (`pipeline/battlefile.py`, `BCE_SHIFT`), so
-  Python's `datetime` and text comparison work; the file is checked shifted and written unshifted. Years -9999 to -1 only. In the workbook the
-  dates are text (Excel holds no date before 1900).
+  Python's `datetime` and text comparison work; the file is checked shifted and written unshifted. Years -9999 to -1 only. In the data every
+  date is text (in a generated workbook too: Excel holds no date before 1900).
 - **`precision` and `season`** on events and steps: `day` (or absent), `month`, `season` (with `season`: spring, summer, autumn, winter) or
   `year`. The date range still covers the whole span (`start`, `end`); the precision says how to print it ("summer 256 BCE", "Oct 218 BCE",
   "256 BCE"). Workbook columns `date_precision`, `season` (Events, Positions).
@@ -703,9 +703,9 @@ Everything below is optional; a file without it reads as before, and the format 
 Code. The page (`app/page.html`) and the player are the same for every battle; `tools/build.py` writes the
 battle file into the page.
 
-## Where each part comes from in the workbooks
+## Where each part comes from in the battle data
 
-Every sheet below is on each war's workbook, but for `Sources`, which is in `Sources and notes.xlsx`.
+Every sheet below is a CSV file in each war's folder (`data/WarMapper battle data/csv/<war>/<sheet>.csv`), but for `Sources`, the presets and the names index, which are in `Sources and notes`. Its columns and their types are in `data/WarMapper battle data/schema/<sheet>.csv`. A playback setting's `value` is a number, true/false or text as `schema/settings.csv` says for that setting: `bases.N.short` is text even when it reads "1899".
 
 | Part of the battle file | Sheet |
 |---|---|

@@ -1,0 +1,4 @@
+*.csv text eol=lf
+*.xlsx binary
+# the battle data merges row by row where tools/merge_rows.py is set up (python3 tools/merge_rows.py --setup); elsewhere git merges it line by line
+"data/WarMapper battle data/**/*.csv" merge=wmrows

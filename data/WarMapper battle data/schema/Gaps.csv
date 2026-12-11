@@ -1,0 +1,13 @@
+column,type,required,allowed values,points to,notes
+gap_id,text,yes,,,
+battle_id,text,,,Battles.battle_id (list) (warn),
+gap,text,,,,
+effect on the data,text,,,,
+how to close it,text,,,,
+status in v2,text,,,,
+v3 update,text,,,,
+v4 update,text,,,,
+v5 update,text,,,,
+v6 update,text,,,,
+v7 update,text,,,,
+v9 update,text,,,,

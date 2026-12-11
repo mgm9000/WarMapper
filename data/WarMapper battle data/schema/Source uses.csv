@@ -1,0 +1,12 @@
+column,type,required,allowed values,points to,notes
+source_id,text,yes,,Sources.source_id (in text),
+title,text,,,,
+campaign_id,text,yes,,Campaigns.campaign_id,
+playback_id,text,yes,,Playbacks.playback_id,
+positions,generated,,,,Not in the CSV. In the generated workbook: how many Positions rows of the campaign cite the source
+events,generated,,,,Not in the CSV. In the generated workbook: how many Events rows of the campaign cite the source
+routes,generated,,,,Not in the CSV. In the generated workbook: how many Routes rows of the campaign cite the source
+units,generated,,,,Not in the CSV. In the generated workbook: how many Units rows of the war cite the source
+period_maps,generated,,,,Not in the CSV. In the generated workbook: how many Maps rows of the playback are this source's
+total,generated,,,,Not in the CSV. In the generated workbook: the five counts added up
+notes,text,,,,

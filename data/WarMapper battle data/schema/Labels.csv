@@ -1,0 +1,13 @@
+column,type,required,allowed values,points to,notes
+playback_id,text,,,Playbacks.playback_id,
+text,text,,,,
+other_name,text,,,,
+lat,number,,,,
+lon,number,,,,
+angle,number,,,,
+level,number,,,,
+kind,text,,,,
+show,text,,,,
+approximate,text,,,,
+recon,text,,,Reconstructions.recon_id,
+place_id,text,,,Gazetteer.place_id,

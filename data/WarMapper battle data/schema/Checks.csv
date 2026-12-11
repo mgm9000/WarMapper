@@ -1,0 +1,7 @@
+column,type,required,allowed values,points to,notes
+rule,text,,,,
+what the rule tests,text,,,,
+result,text,,,,
+battle,text,,,,
+record,text,,,,
+finding,text,,,,

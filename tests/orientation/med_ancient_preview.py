@@ -1,7 +1,7 @@
 """A preview of the Mediterranean reconstruction (med-ancient) for Morgan to look at before Session 3 (Session 2 of
 claude/punic-wars-prompt.md, 30 Nov 2026). Not a playback of the war: no forces, no events, only the base map over the whole period, so its
-dated lines can be seen coming and going with the clock. Built in memory on the real workbooks by the same exporter every playback uses;
-nothing is written to the workbooks. The load sessions put the same Reconstructions and Recon layers rows (pipeline/recon/med_ancient.py,
+dated lines can be seen coming and going with the clock. Built in memory on the real battle data by the same exporter every playback uses;
+nothing is written to the data. The load sessions put the same Reconstructions and Recon layers rows (pipeline/recon/med_ancient.py,
 RECON_ROW and RECON_LAYERS) and the names (Session 3) into Punic Wars.xlsx.
 
   python3 tests/orientation/med_ancient_preview.py [--zoom 7]     write tests/orientation/med-ancient-preview/ (battle.json, index.html)

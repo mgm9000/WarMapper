@@ -1,0 +1,11 @@
+column,type,required,allowed values,points to,notes
+place_id,text,yes,,,
+name in the 1914 sources,text,,,,
+name today,text,,,,
+lat,number,,,,
+lon,number,,,,
+coord_source,text,,,,
+coord_precision_m,number,,,,
+how placed,text,,,,
+position rows using it,number,,,,
+map_link,generated,,,,Not in the CSV. In the generated workbook: a link that opens the place on OpenStreetMap

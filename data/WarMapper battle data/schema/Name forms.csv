@@ -1,0 +1,9 @@
+column,type,required,allowed values,points to,notes
+place_id,text,yes,,Gazetteer.place_id,
+name,text,yes,,,
+language,text,yes,,,
+kind,text,yes,,,
+valid_from,date,,,,
+valid_to,date,,,,
+source_ids,text,,,Sources.source_id (in text),
+notes,text,,,,

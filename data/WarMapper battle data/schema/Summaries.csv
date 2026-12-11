@@ -1,0 +1,10 @@
+column,type,required,allowed values,points to,notes
+playback_id,text,yes,,Playbacks.playback_id,
+kind,text,yes,,,
+from,date,yes,,,
+to,date,yes,,,
+title,text,,,,
+text,text,,,,
+source_ids,text,,,Sources.source_id (in text),
+how written,text,,,,
+bridge,text,,,,

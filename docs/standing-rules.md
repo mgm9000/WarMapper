@@ -4,12 +4,12 @@ Started 24 Nov 2026 by session A of `claude/consistency-rules-prompt.md`. Master
 Read-only mirror for chats outside the repo: `claude/standing-rules.md` in the WarMapper Project (refreshed at the end of every session).
 
 **What this is for.** Morgan makes decisions while reviewing one map. Some reach every battle by themselves (they live in the shared player,
-`app/player.js`, or the exporter, `tools/export_battles.py`). Others are set battle by battle in the workbook's `Playback settings` sheet
+`app/player.js`, or the exporter, `tools/export_battles.py`). Others are set battle by battle in the `Playback settings` sheet of the war's battle data (CSV files since 10 Dec 2026, SR-23)
 (`claude/battle-file-format.md`) or were decided on one map and never carried to the next. This file lists every rule, where Morgan decided it,
 where it is built in, how to check it, and whether each of the six playbacks follows it.
 
 **How a rule is kept (since 24 Nov 2026, session B).** Each entry says what enforces it:
-- **preset**: the value is in the Playback presets sheet (`Sources and notes.xlsx`, `docs/presets.md`), so every battle based on that preset
+- **preset**: the value is in the Playback presets sheet (`Sources and notes`, `docs/presets.md`), so every battle based on that preset
   gets it and a battle that differs must give a reason in the `why` column;
 - **exporter**: `tools/export_battles.py` works it out for every battle (start map, arrow limits, reach and fade times);
 - **player**: the shared player (`app/player.js`) does it the same way for every battle;
@@ -51,7 +51,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-20 Every time and position cross-checked | A | A | A | A | A | A | A | document only (audit) |
 | SR-21 Never `stated` or `high` without a cited source | A | A | A | A | A | A | A | check (a source is cited); audit |
 | SR-22 Rights: host only public-domain or open material | A | A | A | A | A | A | A | check (warning); document |
-| SR-23 The workbook is master; CSV copies current | A | A | A | A | A | A | A | exporter; check |
+| SR-23 The CSV files are master; a workbook is generated (since 10 Dec 2026) | A | A | A | A | A | A | A | exporter; check |
 | SR-24 Controls and layout on phones, tablets and desktops | A | A | A | A | A | A | A | player; check (labels); screenshots |
 | SR-25 No "Times are estimates" note under the clock | A | A | A | A | A | A | A | check |
 | SR-26 Current-map button reads "Modern" | A | A | A | A | A | A | A | preset (all); check |
@@ -316,14 +316,21 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** check: warns on a cited source with no rights recorded; document.
 - **Status:** all applied.
 
-## SR-23 The workbook is master; the battle files and CSV copies come from it
+## SR-23 The CSV files are master; the battle files and a generated workbook come from them
 
-- **Decided:** 15 Nov 2026 (memory; PRD "Workbook as master"). Split by war 23 Nov (PR 59).
-- **Rule:** edit the workbook; the exporter writes every `battle.json`; each sheet has a CSV copy that reads line by line in git.
-- **Scope:** all battles. **Built in:** `tools/export_battles.py`.
-- **Check:** `python3 tools/export_battles.py --check`. On `main` today: all six meet the format; `csv/Philippine War/Positions.csv` is out of date against its workbook.
-- **Enforced by:** exporter; check: rebuilds every battle and fails if a battle file, page or CSV copy is not what the workbooks give.
-- **Status:** applied. The out-of-date Philippine War CSV (Manila and Luzon) was exported on branch `presets-and-checks` (24 Nov, session B).
+- **Decided:** 10 Dec 2026 (Morgan, D-124: "Yes", then the design approved the same day). Replaces the rule of 15 Nov 2026 (the workbook is master; split by war 23 Nov, PR 59).
+- **Rule:** the battle data is the CSV files in `data/WarMapper battle data/csv/<war>/<sheet>.csv`, one file per sheet, with each column's type in `data/WarMapper battle data/schema/`. Change them through `tools/data_io.py`; never open a CSV in Excel and save it. The exporter writes every `battle.json` from them. A workbook for reading is made on demand by `tools/make_workbook.py`, marked "GENERATED: do not edit", and is not kept in the repo. An edit Morgan makes in Excel comes back through `tools/import_workbook.py`, which lists each changed row and writes only after his yes.
+- **Why:** Claude makes almost all the edits; workbooks cannot be merged in git (TR-17); rows of text can. Not a database yet: the layout still changes every few days, and a new column is one line in a schema file.
+- **Scope:** all wars. **Built in:** `tools/data_io.py`, `tools/export_battles.py`.
+- **Check:** `python3 tools/export_battles.py --check`: every battle file meets the format, and every CSV file its schema (each cell's type, required cells, allowed values, no key twice, every id a row names found in its sheet, every setting name listed in `schema/settings.csv`). `python3 tools/consistency_check.py`: every battle file and page is what the CSV files give. `python3 tests/data/check_data.py`: the data tools themselves (the round trip through a generated workbook, the row merge).
+- **Enforced by:** exporter; check.
+- **Rows keep their order; new rows go at the end.** In 13 sheets the order of the rows reaches a battle file (Sides, Units, Assignments, Events, Hypotheses, Playback settings, Tracks, Nations, Labels, Maps, Clashes, Control places, Name forms: tested 10 Dec 2026 by reversing each sheet).
+- **A playback setting's `value`** is a number, true/false or text as `schema/settings.csv` says for its setting, never as it looks: `bases.N.short` is text ("1899"), and "False" in a true/false setting is false (TR-45). A new setting needs a line there; the check fails on a name it does not know.
+- **Two branches, one sheet:** git merges changes to different rows. Where both branches added rows at the end, or changed rows next to each other, plain git reports a conflict: `python3 tools/merge_rows.py --merge origin/main` merges the CSV files row by row and stops only where both changed the same cell. Then the export, the build and the checks; `--check` catches an id two branches both took.
+- **The helper columns** a reader wants in Excel (a unit's name and side beside its id on Positions, the map links, the counts on Source uses) are `generated` in the schema: not in the CSV files, filled in by `tools/make_workbook.py`.
+- **Not a database (D-124 (1)):** revisit after the Atlanta campaign is built, or sooner if someone other than Morgan and Claude edits battle data, Morgan wants a web screen for editing, two sessions on the same war keep needing to run at once, or a broken reference reaches the site past `--check`.
+- **Status:** applied to every war (10 Dec 2026). All 29 battle files and pages are byte-identical to those the workbooks gave. The six workbooks as they stood are kept, frozen, in `data/legacy/workbooks-2026-12/` (Morgan: keep them in the legacy directory); nothing reads them. The dated session scripts in `pipeline/` written before this date edit those workbooks and are kept as the record of what each session did; they are not to be run again. A session's script written since uses `tools/data_io.py`.
+- **Before 10 Dec 2026** the rule read: "edit the workbook; the exporter writes every `battle.json`; each sheet has a CSV copy that reads line by line in git" (decided 15 Nov 2026; the out-of-date Philippine War CSV of 24 Nov was the one time the copies fell behind). Where an older entry of this register says "the workbook" or names an `.xlsx` file, read the war's CSV files.
 
 ## SR-24 Controls and layout on phones, tablets and desktops
 
@@ -1460,7 +1467,7 @@ Checked at the start of Session 1 of `claude/sc-orientation-prompt.md`, and show
 - Licence: all rights reserved, copyright holder Starfishient LLC; public to read, not to reuse. Memory, 17 Nov 2026.
 - Work on a branch, open a pull request, don't merge. Ask Morgan before stacking on an unmerged branch. Prompt of 24 Nov.
 - Model rule: Sonnet default; Opus or Fable before changing the format, the workbook schema or shared playback rules, or setting a position from conflicting sources; after two failed fixes, move up a tier. Project instructions.
-- Morgan's folder on the Mac is `Documents/Starfishient/WarMapper`; the workbooks are in the repo under `data/WarMapper battle data/`.
+- Morgan's folder on the Mac is `Documents/Starfishient/WarMapper`; the battle data is in the repo under `data/WarMapper battle data/csv/` (CSV files, the master copy since 10 Dec 2026, SR-23); a workbook to read is made by `tools/make_workbook.py` and put in that folder on request.
 
 ## Answers from Morgan (27 Nov 2026): the South Carolina storyline
 

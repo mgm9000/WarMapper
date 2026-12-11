@@ -1,0 +1,6 @@
+column,type,required,allowed values,points to,notes
+preset,text,yes,,,
+setting,text,yes,,,
+value,setting,,,,"A number, true/false or text, as settings.csv says for the row's setting"
+what it does,text,,,,
+why,text,,,,

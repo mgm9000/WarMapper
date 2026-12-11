@@ -1,0 +1,13 @@
+column,type,required,allowed values,points to,notes
+unit_id,text,yes,,,
+unit_name,text,,,,
+map_label,text,,,,
+side_id,text,,,Sides.side_id,
+nation,text,,,,
+branch,text,,Artillery; Cavalry; Dragoons; Elephants; Horse artillery; Infantry; Naval,,
+echelon,text,,Army; Battalion; Battery; Brigade; Company; Corps; Detachment; Division; Fleet; Headquarters; Regiment; Regiment (part); Section; Squadron; Squadrons,,
+symbol_code,text,,,,
+wikidata_qid,text,,,,
+source_ids,text,,,Sources.source_id (in text),
+sourced?,text,,,,
+notes,text,,,,

@@ -18,9 +18,9 @@ The playbacks are served with GitHub Pages at https://mgm9000.github.io/WarMappe
 | `playbacks/` | One folder per battle: its battle file (`battle.json`), the script that writes it (`prep.py`), its period-map images, and the built page (`index.html`). |
 | `app/` | The playback, the same for every battle: `page.html` (the page), `player.js` (the rules of a playback), `core.js` (reading a battle file, the map, the clock), `core.css`, and the map library in `app/vendor/`. |
 | `courses/` | Course pages: `page.html` (the template), and one folder per course with `course.json` (its class days, readings and playback slots) and the built `index.html`. See `courses/README.md`. |
-| `tools/` | `export_battles.py`, which writes every battle file from the workbooks and checks it; `build.py`, which builds the battle pages and the course pages; `consistency_check.py`, which checks every battle against the shared rules; and `screenshots.py`, which takes pictures of every playback to compare. |
+| `tools/` | `export_battles.py`, which writes every battle file from the battle data and checks it; `data_io.py`, the one way to read, change and check the data; `make_workbook.py` and `import_workbook.py`, for reading and editing it in Excel; `merge_rows.py`, which merges two branches' changes row by row; `build.py`, which builds the battle pages and the course pages; `consistency_check.py`, which checks every battle against the shared rules; and `screenshots.py`, which takes pictures of every playback to compare. |
 | `docs/` | `battle-file.md`: the layout of a battle file. |
-| `data/` | **`WarMapper battle data/`, the master copy of the battle data**: one workbook per war and `Sources and notes.xlsx` (see Changing the data), with a CSV copy of every sheet under `csv/`; `base/`, the current map under each battle; `recon/`, the lines of each reconstructed base map as GeoJSON (Manila 1899, Cowpens 1781); `osm/`, the OpenStreetMap extracts those were cut from (Natural Earth for Luzon 1899); `legacy/`, the two older workbooks. |
+| `data/` | **`WarMapper battle data/`, the master copy of the battle data**: a folder of CSV files per war and `Sources and notes` under `csv/`, and what each column holds under `schema/` (see Changing the data); `legacy/`, the workbooks that were the master copy until 10 Dec 2026; `base/`, the current map under each battle; `recon/`, the lines of each reconstructed base map as GeoJSON (Manila 1899, Cowpens 1781); `osm/`, the OpenStreetMap extracts those were cut from (Natural Earth for Luzon 1899); `legacy/`, the two older workbooks. |
 | `pipeline/` | `battlefile.py` (checks a battle file against the format), `basemaps.py` (cuts the current maps from the extracts), `pictures.py` (cuts the period-map pictures from the full scans), `georef/` (how the period maps were fitted to the ground), `recon/` (how a reconstructed base map's lines were read from period maps), and `legacy/` (retired scripts). |
 
 The six pilots:
@@ -37,7 +37,7 @@ The six pilots:
 
 ## A reconstructed base map (proof of concept, Manila)
 
-The Manila playback has a third base, **1899 (reconstructed)**: the shore of 1899 (most of today's bay front was reclaimed later), the Pasig, the walls of Intramuros, the main roads, the railway and the blockhouses, read from two Army maps of February 1899 and drawn by the page in the manner of a map of the time. It is a reconstruction and says so first in the map details (the i button; since 22 Nov 2026 there is no banner on the map); every line records its source, how it was read and how sure it is, and can be tapped. Since the second pass of 21 November 2026 it also carries the engineer map's own street, block, dyke and field lines and its esteros, taken from the scan by program (`pipeline/recon/manila_1899_linework.py`, which needs `opencv-python` and `scikit-image` and the scan itself); those are marked AI-extracted and low confidence, and nobody has checked them line by line. `pipeline/recon/manila_1899_check_1898.md` records a check of the traced lines against a second map. From Malate south to Pasay, where the engineer map stops, the shore, Calle Real, blockhouses 13 and 14 and the ground's own lines come from the War Department's 1898 *Manila y sus arrabales* (Yale): `pipeline/georef/manila_arrabales_fit.py` fits that sheet and says how its hand-drawn southern strip is slid to today's streets, and `pipeline/recon/manila_1898_linework.py` takes its lines. The lines are in `data/recon/manila-1899.geojson`, the layers on the workbook's `Reconstructions` and `Recon layers` sheets, and `pipeline/recon/manila_1899.py` says how they were read. To rebuild the GeoJSON: `python3 pipeline/recon/manila_1899.py` (needs `numpy` and `scipy`).
+The Manila playback has a third base, **1899 (reconstructed)**: the shore of 1899 (most of today's bay front was reclaimed later), the Pasig, the walls of Intramuros, the main roads, the railway and the blockhouses, read from two Army maps of February 1899 and drawn by the page in the manner of a map of the time. It is a reconstruction and says so first in the map details (the i button; since 22 Nov 2026 there is no banner on the map); every line records its source, how it was read and how sure it is, and can be tapped. Since the second pass of 21 November 2026 it also carries the engineer map's own street, block, dyke and field lines and its esteros, taken from the scan by program (`pipeline/recon/manila_1899_linework.py`, which needs `opencv-python` and `scikit-image` and the scan itself); those are marked AI-extracted and low confidence, and nobody has checked them line by line. `pipeline/recon/manila_1899_check_1898.md` records a check of the traced lines against a second map. From Malate south to Pasay, where the engineer map stops, the shore, Calle Real, blockhouses 13 and 14 and the ground's own lines come from the War Department's 1898 *Manila y sus arrabales* (Yale): `pipeline/georef/manila_arrabales_fit.py` fits that sheet and says how its hand-drawn southern strip is slid to today's streets, and `pipeline/recon/manila_1898_linework.py` takes its lines. The lines are in `data/recon/manila-1899.geojson`, the layers on the war's `Reconstructions` and `Recon layers` sheets, and `pipeline/recon/manila_1899.py` says how they were read. To rebuild the GeoJSON: `python3 pipeline/recon/manila_1899.py` (needs `numpy` and `scipy`).
 
 Since 22 Nov 2026 Manila opens on its fourth base, **1899 with terrain**, and the Type of map menu offers only it and today's map: the Signal Corps map and the plain reconstruction are marked `hidden` and are offered, with a link to each original, in the map details (the i button). The terrain base is the same reconstruction made to show more the closer one looks, and to fill the window on a desktop, a tablet or a phone. The ground: the page reads elevation tiles once (zoom 12, over 40 km by 31 km, wider than the reconstruction's sheet), a worker cleans them (the tiles are a radar survey of 2000 that measured buildings as well as the ground: every bump narrower than about 230 m is taken off, the rest smoothed) and from that surface draws relief, contour lines for what is on screen (every 20 m zoomed right out, closing in to 10, 5, 2, 1 and half a metre, always sampled a few screen pixels apart so the lines stay smooth) and spot heights. Beyond the sheet's edge, marked by a dotted line, only that terrain and today's shore are drawn. It is today's ground and the map details say so. The city: from zoom 13.6 the ink of the War Department's 1898 plan of the city (Yale; 1.36 m a pixel, fitted to the engineer map to about 6 m) is laid over the reconstruction, with its blocks, public buildings, bridges and, closest in, street names; `pipeline/recon/manila_1898_ink.py` lifts the ink off the scan and writes the three pictures `playbacks/manila/manila-1898-ink*.webp`, and the engineer-map lines the plan also draws give way to it. The settings are `terrain` on the base and the `ink` feature of the reconstruction (see `docs/battle-file.md`); the code is in `app/player.js`, under "the terrain version of a reconstructed map" and "a period map's own ink".
 
@@ -61,49 +61,51 @@ The rows were written by `pipeline/guilford_2026_11_26.py`, which holds every ro
 
 ## Changing the data
 
-The battle data is kept in workbooks, in the folder `data/WarMapper battle data/`. They are the master copy. Since 23 Nov 2026 there is one per war, and one that every war shares:
+The battle data is kept as CSV files, in the folder `data/WarMapper battle data/csv/`. They are the master copy (since 10 Dec 2026; before that, Excel workbooks were). There is one folder per war and one that every war shares, and in each folder one file per sheet (`Positions.csv`, `Units.csv`, `Playback settings.csv` and so on):
 
-| Workbook | What it holds |
+| Folder | What it holds |
 | --- | --- |
-| `Revolutionary War.xlsx` | Trenton; Cowpens; Guilford Courthouse; the South Carolina orientation |
-| `U.S. Civil War.xlsx` | Gettysburg |
-| `Philippine War.xlsx` | Manila and Luzon 1899 |
-| `World War I.xlsx` | First Ypres |
-| `Sources and notes.xlsx` | The change log (`Read me`), `Sources` and `Source candidates`: one register of sources for every war, so a source id (S01, S02 ...) is never used twice. Also the two gaps that belong to no one war. |
+| `Revolutionary War` | Trenton; Cowpens; Guilford Courthouse; the South Carolina orientation and campaign |
+| `U.S. Civil War` | Gettysburg |
+| `Philippine War` | Manila and Luzon 1899 |
+| `World War I` | First Ypres |
+| `Punic Wars` | The Punic Wars course |
+| `Sources and notes` | The change log (`Read me`), `Sources` and `Source candidates`: one register of sources for every war, so a source id (S01, S02 ...) is never used twice. Also the playback presets, the names index and the two gaps that belong to no one war. |
 
-Every war's workbook has the same sheets in the same order (a sheet with nothing for that war keeps its headings), and holds only that war's rows: the export stops if a row names another war's campaign, side or playback, or if an id is used in two workbooks. A new war is a new workbook with the same sheets. Edit a workbook, then:
+Every war has the same sheets (a sheet with nothing for that war keeps its headings), and holds only that war's rows: the export stops if a row names another war's campaign, side or playback, or if an id is used in two wars. A new war is a new folder with the same sheets.
+
+What each column holds is written down beside the data, in `data/WarMapper battle data/schema/`: one file per sheet (each column's type, its allowed values, and which sheet's ids it points to), `sheets.csv` (each sheet's key) and `settings.csv` (the type of every playback setting). The tools never guess a type from how a cell looks.
+
+Change the data through `tools/data_io.py` (find a row by its id, set cells, add rows at the end; its first lines show how), then:
 
 ```
-# write the battle files from the workbooks (playbacks/<battle>/battle.json), checked against the format,
-# and a CSV copy of every sheet (data/WarMapper battle data/csv/<workbook>/<sheet>.csv)
+# write the battle files from the CSV files (playbacks/<battle>/battle.json), checked against the format
 python3 tools/export_battles.py
 
 # build the pages, plus a single-file copy of each that opens from a folder with no web server
 python3 tools/build.py --single out/
 ```
 
-Python 3 with `openpyxl` (and `Pillow` and `numpy` for the two map scripts).
+Python 3 (with `openpyxl` only for the workbook tools below, and `Pillow` and `numpy` for the two map scripts).
 
 - A battle file that breaks the format is not written, and the script says which row is at fault: a track naming a row that does not exist, a source that is cited but not listed, a point far off the map.
 - A coordinate that is wrong but still on the map cannot be caught that way. The script lists places where a unit would have to move implausibly fast between two rows; read those.
 - It also lists every place where one side's symbol is drawn within 50 m of the other's, minute by minute ("contact"). Close fights show up there, and so does a unit overrun on the map without the data saying what became of it: that one needs a row that has it fall back, or `show_to` so it leaves the map.
-- A new battle is new rows in its war's workbook: a row on `Playbacks`, its units, positions and sources, its symbols on `Tracks`, and a current map in `data/base/`. No code. Its sources go on `Sources` in `Sources and notes.xlsx`, with the next free id.
-- `python3 tools/export_battles.py --check` checks the battle files as they stand, that each workbook holds one war and no id twice, and that the CSV copies match the workbooks.
-- Playback settings that battles share live in **presets** (`Playback presets` in `Sources and notes.xlsx`); a battle's `based_on` row names its presets and it keeps a row only where it differs, with the reason in `why`. See `docs/presets.md`.
+- A new battle is new rows in its war's files: a row on `Playbacks`, its units, positions and sources, its symbols on `Tracks`, and a current map in `data/base/`. No code. Its sources go on `Sources` in `Sources and notes`, with the next free id.
+- `python3 tools/export_battles.py --check` checks the battle files as they stand, and the CSV files against their schema: every cell's type, every key used once, every id a row names (a unit, a source, a position, a place) found in its sheet, every setting name known.
+- Playback settings that battles share live in **presets** (`Playback presets` in `Sources and notes`); a battle's `based_on` row names its presets and it keeps a row only where it differs, with the reason in `why`. See `docs/presets.md`.
 - `python3 tools/consistency_check.py --against main` rebuilds every battle, lists what each one changed since `main`, lists every difference from its presets and whether it has a reason, and checks the standing rules a program can check (`docs/standing-rules.md`). Run it before every pull request.
+- `python3 tests/data/check_data.py` checks the data tools themselves.
 - `python3 tools/screenshots.py` takes every playback at the same views on a phone and a desktop and makes a contact sheet, outside the repo, to compare maps after a change (needs Playwright; see the script).
 
-### Editing the workbooks
+### Reading the data in Excel, and editing it there
 
-A workbook is a binary file, so GitHub cannot merge two edited copies of it. If two people start from different copies of the same workbook, one set of edits overwrites the other. So work from a fresh download, and do not edit the files on GitHub's web page, which has no spreadsheet editor.
+**Do not open one of the CSV files in Excel and save it.** Excel turns a date such as `-0215-08-02` into a sum and a label such as `1899` into a number, and saves the damage.
 
-1. **Download the current workbook** for the war you are working on from `data/WarMapper battle data/` on the `main` branch before each editing session. Do not start from an older copy on your computer.
-2. **Edit that copy** in Excel and save it. A new source goes in `Sources and notes.xlsx`, so download that one too.
-3. **Send it back**, either by uploading it to the repository as a replacement for the file in `data/WarMapper battle data/`, or by handing it to whoever is running the export. They run the two scripts above, which regenerate every `battle.json` and page from it and refresh the CSV copies, and open a pull request.
-4. **Read the change.** On the pull request, the CSV copies show each changed row of each sheet line by line, so you can see exactly what an edit did.
-5. **Merge the pull request.** The site updates a minute or two later.
-
-Tell the other person which workbook you are editing, and have them hold off on that one until your file comes back. Two people can now work on two different wars at once; `Sources and notes.xlsx` is shared by every war, so only one person at a time should add sources. The CSV copies are written by the export: do not edit them by hand (the check fails if they no longer match their workbook).
+- **To read:** `python3 tools/make_workbook.py` writes one workbook per war (and `Sources and notes`) into `out/workbooks/`, each marked "GENERATED: do not edit" with the date and the commit it came from. They are not kept in the repo. The files have the unit's name beside each position, map links, filters and dropdown lists.
+- **To edit in Excel:** edit a generated workbook, save it, and hand it back. `python3 tools/import_workbook.py "<file>.xlsx"` lists every change row by row and writes nothing; with `--apply` it writes them to the CSV files. If the data has moved on since the workbook was made, the edits are laid on the data as it is now, and a cell changed in both places is reported, not overwritten.
+- **Two branches at once:** a CSV file is text, so git can merge two branches that changed the same sheet. Plain git still reports a conflict when both added rows at the end or changed rows next to each other; `python3 tools/merge_rows.py --merge origin/main` merges those row by row and stops only where both changed the same cell. Run the export, the build and the checks after it.
+- The workbooks as they stood on 10 Dec 2026 are kept, frozen, in `data/legacy/workbooks-2026-12/`. Nothing reads them.
 
 The Gettysburg playback covers the first day, 7:15 a.m. to 5:30 p.m. After 10:15 a.m. it rests on Bachelder's 1876 map alone: brigade positions and the times printed beside them. The reports for the afternoon have not been read, and the Union brigades' places on Cemetery Hill at the end of the day are estimates.
 
@@ -122,7 +124,7 @@ A browser will not let a page opened straight from a folder hand its images to t
 
 ## How the data is organised
 
-Positions are rows in linked tables: wars, campaigns, battles, units, assignments, positions, places, routes, events, sources, plus a table of hypotheses (one row per point where the sources disagree: the competing readings, the evidence for and against each with its source and page, the reading the playback follows, how sure it is, and who decided) and one of gaps in the sources. The tables of one war are in that war's workbook; sources are in the shared one. Times are ranges (earliest and latest), and every coordinate records how it was obtained and how precise it is. Six more sheets say how each battle is played back: `Playbacks`, `Playback settings`, `Tracks` (which position rows each symbol on the map follows), `Nations`, `Labels` and `Maps`. The `Read me` sheet of `Sources and notes.xlsx` explains each table and what changed in each version; each war's own `Read me` says what is in it and counts its rows. Its `Checks` sheet dates from when the workbook was generated by script and is no longer updated; the export script now does the checking.
+Positions are rows in linked tables: wars, campaigns, battles, units, assignments, positions, places, routes, events, sources, plus a table of hypotheses (one row per point where the sources disagree: the competing readings, the evidence for and against each with its source and page, the reading the playback follows, how sure it is, and who decided) and one of gaps in the sources. The tables of one war are in that war's folder of CSV files; sources are in the shared one. Times are ranges (earliest and latest), and every coordinate records how it was obtained and how precise it is. Six more sheets say how each battle is played back: `Playbacks`, `Playback settings`, `Tracks` (which position rows each symbol on the map follows), `Nations`, `Labels` and `Maps`. The `Read me` sheet of `Sources and notes.xlsx` explains each table and what changed in each version; each war's own `Read me` says what is in it and counts its rows. Its `Checks` sheet dates from when the data was generated by script and is no longer updated; the export script now does the checking.
 
 ## Credits and licence
 
