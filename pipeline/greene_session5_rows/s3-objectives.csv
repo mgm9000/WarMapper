@@ -1,0 +1,10 @@
+objective_id,war_id,side_id,text,source_ids,notes
+GOB-US1,ARW,ARW-US,Keep the Southern Army in being: no general battle until it is stronger,"S244 p. 448 (Greene, 31 Oct); S148 p. 74 (Coakley and Conn's reading)","Stated by Greene as a partisan war ""untill we can levy and equip a larger force""."
+GOB-US2,ARW,ARW-US,"Feed, clothe and supply the army: move to the provisions, carry stores by river","S244 pp. 486, 512-513, 543-544",
+GOB-US3,ARW,ARW-US,"Confine the British to their limits and hearten the Whigs, with a flying army and the militia","S244 p. 448 (31 Oct), pp. 589-590 (orders to Morgan, 16 Dec)",
+GOB-US4,ARW,ARW-US,Draw the main British army away from its posts in South Carolina,"S148 p. 74 (Greene: ""He cannot leave Morgan behind him""); S182 p. 37 (Greene, 29 Mar 1781)","Greene's letter quoted by C&C is to an unidentified correspondent, late Dec 1780 to Jan 1781 (S244 pp. 588-589)."
+GOB-US5,ARW,ARW-US,Make the British give up their interior posts,"S244 p. 546 n. 13 (Greene to Huntington, 7 Dec: ""march into the heart of S. Carolina""); S182 p. 37",Greene's words are in the editors' note; the letter is public domain.
+GOB-CR1,ARW,ARW-CR,Carry the war into North Carolina and on toward Virginia,S166 p. 996; S148 p. 74,
+GOB-CR2,ARW,ARW-CR,"Destroy the American forces in the South, or force them to fight",S166 p. 996,"Morgan's corps first; then Greene ""without receiving any reinforcements""."
+GOB-CR3,ARW,ARW-CR,Hold South Carolina and Georgia: the ports and the chain of interior posts,"S166 p. 996 (""leaving South Carolina in security""); S148 p. 70",
+GOB-CR4,ARW,ARW-CR,Raise the Loyalists to restore royal government,"S166 p. 996 (""a general rising""); S248",
