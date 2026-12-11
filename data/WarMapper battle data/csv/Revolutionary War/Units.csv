@@ -156,3 +156,19 @@ SC-M7-SCE38-CR,Loyalists from Georgia,Loyalists from Georgia,ARW-CR,Great Britai
 GC-GR,Greene's army (Morgan's detachment until 30 Jan),Greene,ARW-US,United States,Infantry,Army,,,S96; S100; S148; S173; S92; S161; S150; S176; S162; S144; S158; S122; S167; S163; S164; S149; S165; S140,yes,Morgan's detachment from the Cowpens; Greene takes command at Sherrill's Ford on 30 Jan 1781 (the step's note)
 GC-CW,Cornwallis's army,Cornwallis,ARW-CR,Great Britain,Infantry,Army,,,S173; S174; S122; S178; S166; S97; S92; S144; S181; S170; S149; S167; S148; S179; S180; S162; S158; S172; S171; S164; S161; S165; S139,yes,"Cornwallis, joined by Leslie on 18 Jan 1781"
 GC-WL,Williams's light corps,Williams,ARW-US,United States,Infantry,Detachment,,,S161; S100; S162; S172; S170; S181; S163,yes,"Williams's light troops, between the armies, 8 to 14 Feb 1781"
+GB-GR,"Greene and his staff, riding south to his command",Greene,ARW-US,United States,Infantry,Headquarters,,,S244; S148,yes,"Not an army: the general and his aides on the road, 21 Oct to 2 Dec 1780. He takes command of the Southern Army at Charlotte on 3 Dec"
+GB-SA,"The Southern Army (Gates, then Greene from 3 Dec 1780)",Southern Army,ARW-US,United States,Infantry,Army,,,S148; S87; S92; S244,yes,"About 1,500 fit for duty, 949 of them Continentals (S148 pp. 73-74; S87 p. 96)"
+GB-WA,Washington's main army,Washington,ARW-US,United States,Infantry,Army,,,S244; S247,yes,No strength found in the sources read
+GB-FR,"The French army at Newport (Rochambeau), with Ternay's squadron",French,ARW-US,France,Infantry,Army,,,S148; S244; S250,yes,"An ally, drawn in the American frame and labelled French (Morgan, 10 Dec 2026, A6). Strength: 4,000 or about 5,500 (GRH01)"
+GB-CL,Clinton's army at New York,Clinton,ARW-CR,Great Britain,Infantry,Army,,,S148; S244; S246,yes,"No number is shown until a British return is read (Morgan, 10 Dec 2026; GRH14)"
+GB-AR,"Arbuthnot's squadron, blockading Newport",Arbuthnot,ARW-CR,Great Britain,Naval,Squadron,,,S244,yes,Strength not stated in the sources read
+GB-LE,Leslie's expedition,Leslie,ARW-CR,Great Britain,Infantry,Detachment,,,S148; S244; S137; S92,yes,"2,500 (S148 p. 73; S92 p. 753)"
+GB-CW,Cornwallis's field army,Cornwallis,ARW-CR,Great Britain,Infantry,Army,,,S244; S148; S87,yes,"No number is shown until a British return is read (Morgan, 10 Dec 2026; GRH08)"
+GB-SU,Sumter's brigade (militia),Sumter (militia),ARW-US,United States,Dragoons,Detachment,,,S148,yes,"About 300 at Fish Dam Ford, upward of 1,000 at Blackstock's (S148 pp. 124-125)"
+GB-MA,Marion's men (militia),Marion (militia),ARW-US,United States,Dragoons,Detachment,,,S148; S244,yes,About 50 at Black Mingo in September (S148 p. 124)
+GS-GR,Greene's army,Greene,ARW-US,United States,Infantry,Army,,,S148; S182; S132,yes,"About 1,550 at Hobkirk's Hill; about 1,000 Continentals before Ninety Six; 2,200 at Eutaw Springs (S148 pp. 128-129, 132)"
+GS-LE,Lee's Legion,Lee,ARW-US,United States,Cavalry,Detachment,,,S182; S167; S148; S132,yes,Horse and foot. Detached to Marion on 6 Apr; back with the army before Ninety Six
+GS-MA,Marion's brigade (militia),Marion (militia),ARW-US,United States,Dragoons,Detachment,,,S182; S148; S132,yes,
+GS-SU,Sumter's brigade (militia and state troops),Sumter (militia),ARW-US,United States,Dragoons,Detachment,,,S148; S132; S182,yes,
+GS-RW,Rawdon's field force,Rawdon,ARW-CR,Great Britain,Infantry,Army,,,S148; S182; S132,yes,"About 900 at Hobkirk's Hill; about 1,700 foot and 150 horse on the march to Ninety Six (S132 p. 292)"
+GS-ST,Stewart's field force,Stewart,ARW-CR,Great Britain,Infantry,Army,,,S148; S182; S132,yes,"Lt. Col. Alexander Stewart (Johnson's spelling; McCrady writes Stuart). About 2,000 at Eutaw Springs (S148 p. 132)"

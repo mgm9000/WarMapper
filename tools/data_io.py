@@ -21,7 +21,8 @@ A file is written with the same quoting and line ends as before, so a pull reque
 CSV files in Excel and save it: Excel turns "-0215-08-02" into a sum and "1899" into a number. For a workbook to read, run tools/make_workbook.py.
 
 Checking:
-    python3 tools/data_io.py            every file against its schema, every key once, every id a row names found
+    python3 tools/data_io.py            every file against its schema, every key once, every id a row names found; a plan or a hope
+                                        (Positions `intent`, BP-50) names its letter or order and is never rated stated or high
 `python3 tools/export_battles.py --check` runs the same check.
 """
 import csv, io, os, re, sys
@@ -243,6 +244,31 @@ def save():
     _tables.clear(); return done
 
 
+# ---- plans and hopes (BP-50)
+
+INTENTS = ('plan', 'hope')
+
+
+def intent_rules(p):
+    """BP-50 (11 Dec 2026, the HIST 340 Greene preview): a Positions row whose `intent` is plan or hope is something a commander meant or
+    hoped for, not something that happened. It is drawn only as an arrow ahead, never as a move. Problems with such a row, as text: no
+    letter or order (intent_basis); no source; rated `stated` or `high` (nothing states where a force was that never went there). `p` is
+    the row as {column: text}. A row with no intent has none."""
+    g = lambda k: str(p.get(k) or '').strip()
+    k = g('intent'); out = []
+    if not k:
+        if g('intent_basis'): out.append('intent_basis is filled but intent is empty (plan or hope)')
+        return out
+    if k not in INTENTS: out.append('intent is %r; it must be plan or hope' % k); return out
+    if not g('intent_basis'): out.append('a %s names no letter or order (intent_basis)' % k)
+    if not g('source_ids'): out.append('a %s has no source (source_ids)' % k)
+    if g('position_method') == 'stated': out.append('a %s is rated position_method "stated": it did not happen, so no source states the force was there (use inferred)' % k)
+    for c in ('overall_confidence', 'coordinate_confidence'):
+        if g(c) == 'high': out.append('a %s is rated %s "high" (medium or low: it is where a letter points, not where a force stood)' % (k, c))
+    if not g('lat') or not g('lon'): out.append('a %s has no place to point at (lat, lon)' % k)
+    return out
+
+
 # ---- checking
 
 def check():
@@ -285,6 +311,8 @@ def check():
                         elif st == 'number' and not NUM.match(t): fails.append('%s line %d: %s should be a number, not %r' % (what, i, name, t[:40]))
                         elif st == 'true/false' and t.strip().lower() not in TRUE + FALSE: fails.append('%s line %d: %s should be True or False, not %r' % (what, i, name, t[:40]))
                     if c['allowed'] and t.strip() not in c['allowed']: fails.append('%s line %d (%s): %s is %r; schema/%s.csv allows %s' % (what, i, rid, h, t[:40], sheet, '; '.join(c['allowed'])))
+                if sheet == 'Positions' and 'intent' in head:   # BP-50: a plan or a hope names its letter or order, and is never stated or high
+                    for m in intent_rules(dict(zip(head, r))): fails.append('%s line %d (%s): %s' % (what, i, rid, m))
                 data.setdefault(sheet, []).append((book, head, r, i))
     for sheet, rows in data.items():                    # every key once, across the books (the exporter reads a sheet of all the wars as one)
         key = S[sheet]['key']; seen = {}

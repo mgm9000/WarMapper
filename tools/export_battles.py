@@ -451,6 +451,22 @@ def export(pb, W):
                 'callout': text(p.get('callout')),   # one sentence for a bubble on the symbol at a stop (27 Nov 2026; Positions column callout, optional)
                 'about': True if yes(p.get('faced_about')) else None}   # SR-62 (5 Dec 2026, C-3): the body faced about at this row, so its frame goes to the other side of its line (Positions column faced_about, optional)
 
+    def intent(pid, tr):
+        """BP-50 (11 Dec 2026, the HIST 340 Greene preview): a Positions row with `intent` (plan or hope) is not a step. It goes to the
+        track's `intents`: the place the plan or hope points at (`to`), the points its arrow passes on the way from its force (`via`),
+        the days it is shown, the letter or order that says so (`basis`) and its words for the box (`callout`). Nothing moves along it."""
+        p = P[pid]; bad = data_io.intent_rules({k: ('' if v is None else str(v)) for k, v in p.items()})
+        assert not bad, 'Positions %s: %s' % (pid, '; '.join(bad))
+        se, sl, ee, el = [when(p[k]) for k in ('start_earliest', 'start_latest', 'end_earliest', 'end_latest')]
+        frm = when(p.get('show_from')) or sl or se; to = when(p.get('show_to')) or ee or el or frm
+        src = text(p['coord_source'])
+        return {'id': pid, 'kind': text(p['intent']), 'basis': text(p['intent_basis']), 'show': [frm, to], 'to': bf.ll(p['lat'], p['lon']),
+                'via': points(p['via']) if not blank(p.get('via')) else None, 'label': text(p['activity']), 'place': text(p['place_description']),
+                'callout': text(p.get('callout')), 'quote': text(p['source_wording']), 'method': text(p['position_method']), 'confidence': text(p['overall_confidence']),
+                'location': {'source': None if src == 'none' else src, 'basis': text(p['coordinate_basis']), 'confidence': text(p['coordinate_confidence']),
+                             'precision_m': int(p['coord_precision_m']) if not blank(p['coord_precision_m']) else None},
+                'sources': bf.ids(p['source_ids']), 'notes': text(p['notes']), 'review': text(p['review_status'])}
+
     S = resolve(mine(W['Playback settings']), W, {'time_unit': pb['time_unit'], 'extent': [float(pb[k]) for k in ('west', 'south', 'east', 'north')]})
     # the phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. Its phases are the Phases rows
     # of its battles, in the order of column n; each is an hour of the playback's own clock from time_zero, which is only how the player counts
@@ -515,7 +531,9 @@ def export(pb, W):
     tracks = []
     for tr in mine(W['Tracks']):
         ids = bf.ids(tr.get('rows')) or [k for k, p in P.items() if p['unit_id'] == tr['unit_id']]
-        steps = [step(i, tr) for i in ids]
+        for i in ids: assert i in P, 'Tracks: track %s names row %s, which is not a Positions row of campaign %s' % (tr['track_id'], i, camp)
+        meant = [i for i in ids if not blank(P[i].get('intent'))]   # BP-50: plans and hopes are not steps (never drawn as if they happened)
+        steps = [step(i, tr) for i in ids if i not in meant]
         if not blank(tr.get('starts_from_row')):   # the symbol sets off from a row of its division's: a stand-in first step
             v = step(tr['starts_from_row'], tr); at = when(tr['starts_at']); who = units[P[v['id']]['unit_id']]['map_label']
             v.update(show=[at, at], virtual=True, shared=None, activity="With %s's column" % who, method='interpolated', confidence='low', notes=VIRTUAL_NOTE)
@@ -551,7 +569,8 @@ def export(pb, W):
         tracks.append({'id': tr['track_id'], 'unit': tr['unit_id'], 'label': text(tr.get('label')), 'echelon': text(tr.get('echelon')), 'parent': text(tr.get('part_of_track')),
                        'hide_after': True if yes(tr.get('hide_after_last_row')) else None, 'hold_until': when(tr.get('hold_until')), 'loose': True if yes(tr.get('loose')) else None,
                        'off_map': text(tr.get('off_map')), 'nudge': [float(v) for v in str(tr['nudge']).split(',')] if not blank(tr.get('nudge')) else None,
-                       'end': track_end(tr), 'origin': track_origin(tr), 'trail_keep': trail_keep(tr, W), 'steps': steps})
+                       'end': track_end(tr), 'origin': track_origin(tr), 'trail_keep': trail_keep(tr, W), 'steps': steps,
+                       'intents': [intent(i, tr) for i in meant] or None})
     used = {s['id'] for t in tracks for s in t['steps']}
 
     sides = [{'id': s['side_id'], 'code': s['code'], 'name': s['name'], 'short': s['short'], 'colour': s['frame']} for s in W['Sides'] if s['war_id'] == war]

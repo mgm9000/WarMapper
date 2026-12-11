@@ -54,5 +54,7 @@ phase_to,text,,,Phases.phase_id,
 date_precision,text,,day; month; season; year,,
 season,text,,autumn; spring; summer; winter; winter 229/228,,
 callout,text,,,,
+intent,text,,plan; hope,,"BP-50 (11 Dec 2026): empty for something that happened. plan or hope: what a commander meant or hoped for. Such a row is never a step: it is drawn only as an arrow ahead from its force to lat, lon (by the points in via), for the days show_from to show_to, with its callout in a box"
+intent_basis,text,,,,"BP-50: the letter or order that states the plan or hope, with its date. Required when intent is filled; the check fails without it"
 phase_from_share,number,,,,
 phase_to_share,number,,,,
