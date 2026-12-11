@@ -578,6 +578,23 @@ setting(PAGE, 'regional_labels_skip', ['Augusta'], "This page draws Augusta itse
 CLA.set('GSC12', result="Greene attacks at dawn and drives the British through their camp; his men break ranks among the tents and are stopped at the brick house. The British hold the field: a British tactical victory. Greene, too, claimed the victory.")
 
 
+# ================================================================ 9. the period roads under the 1781 marches (Morgan, 11 Dec 2026: "there are no historical roads that can be used?")
+# Where a road traced from Mouzon 1775 (sc-1775) runs the way a force went, its march follows that road instead of a straight line. The
+# sources name where each force went, not every mile of its road, so each is inferred and low (SR-21), as on greene-carolina-campaign.
+ROADS = [   # Hobkirk's Hill to Saunders' Creek (four miles) stays a straight line: the traced road's points are too far apart there to follow
+ ('GS-GR', 'GS-GR-04', 'GS-GR-05', 'SC75-ROAD-NINETYSIX-CONGAREES', 'From the Congaree to Ninety Six; Mouzon draws one road between them'),
+ ('GS-GR', 'GS-GR-08', 'GS-GR-09', 'SC75-ROAD-CAMDEN-NELSONS', 'Johnson: up the Wateree to cross at Camden; the road from the Santee to Camden runs up the east side of the Wateree through the High Hills'),
+ ('GS-RW', 'GS-RW-03', 'GS-RW-04', 'SC75-ROAD-CAMDEN-NELSONS', "Rawdon marched from Camden for Nelson's Ferry: Mouzon's road from Camden to Nelson's Ferry and Charleston"),
+ ('GS-RW', 'GS-RW-04', 'GS-RW-05', 'SC75-ROAD-CAMDEN-NELSONS', "McCrady: fell back by the Eutaws to Monck's Corner; the same road, on toward Charleston"),
+ ('GS-RW', 'GS-RW-05', 'GS-RW-06', 'SC75-ROAD-CAMDEN-NELSONS', "From Monck's Corner to Charleston by the same road"),
+ ('GS-RW', 'GS-RW-09', 'GS-RW-10', 'SC75-ROAD-NINETYSIX-CONGAREES', 'McCrady: marched from Ninety Six for the Congarees'),
+ ('GS-RW', 'GS-RW-10', 'GS-RW-11', 'SC75-ROAD-CONGAREES-ORANGEBURG', 'From the Congarees to Orangeburg'),
+ ('GS-SU', 'GS-SU-01', 'GS-SU-02', 'SC75-ROAD-CONGAREES-ORANGEBURG', 'From Orangeburg to the Congaree')]
+for u, a, b, road, why in ROADS:
+    RTE.add({'route_id': 'RT-%s-%s' % (a, b[-2:]), 'campaign_id': C1, 'unit_id': u, 'from_pos_id': a, 'to_pos_id': b, 'confidence': 'low', 'playback': 'yes', 'along_recon': road,
+             'notes': 'Along the traced road %s (Mouzon 1775). %s. The sources name where the force went, not its road mile by mile: inferred, low (SR-21)' % (road, why)})
+
+
 # ================================================================ 6. source ids as the battle file reads them
 def bare_sources():
     """The battle file takes a row's source_ids as bare ids ("S148; S182"). Session 5's events (GSE01 to GSE40) and this session's rows
