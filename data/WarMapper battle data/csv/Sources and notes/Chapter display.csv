@@ -15,3 +15,7 @@ hist-340-greene,sc-orientation,playback.boxes.read,"{""words_second"": 3, ""floo
 hist-340-greene,sc-orientation,playback.boxes.read_alone,True,SR-66 without the Punic lifecycle (SR-55 is not taken onto the built pages: A3)
 hist-340-greene,greene-carolina-campaign,playback.boxes.read,"{""words_second"": 3, ""floor_seconds"": 4, ""wait_seconds"": 20}","Morgan, 10 Dec 2026: the opening boxes wait for Next; every other box follows SR-66 (read at 3 words a second, 4 s at least)"
 hist-340-greene,greene-carolina-campaign,playback.boxes.read_alone,True,SR-66 without the Punic lifecycle (SR-55 is not taken onto the built pages: A3)
+hist-340-greene,greene-operational-brief,playback.presenter.offer,True,"Settled 10 Dec 2026 (item 7): presenter mode, off by default, on the preview's pages only until promotion"
+hist-340-greene,greene-sc-1781,playback.presenter.offer,True,"Settled 10 Dec 2026 (item 7): presenter mode, off by default, on the preview's pages only until promotion"
+hist-340-greene,greene-operational-brief,playback.key.side_words,True,Settled 10 Dec 2026 (item 4): the key names the sides in this war's words
+hist-340-greene,greene-sc-1781,playback.key.side_words,True,Settled 10 Dec 2026 (item 4): the key names the sides in this war's words

@@ -7,12 +7,21 @@
  "order": [
   "greene-operational-brief",
   "sc-orientation",
-  "greene-carolina-campaign"
+  "greene-carolina-campaign",
+  "greene-sc-1781"
  ],
  "playbacks": [
   {
    "page": "greene-operational-brief",
    "file": "greene-operational-brief-1780",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "side_words": true
+    }
+   },
    "links": [
     {
      "kind": "next",
@@ -230,7 +239,7 @@
      "playback": "greene-operational-brief",
      "title": "Greene takes command, 22 October to 19 December 1780",
      "label": "Greene takes command, 22 October to 19 December 1780",
-     "from": "1780-10-22",
+     "from": "1780-10-20",
      "to": "1780-12-19",
      "unit": "day",
      "at": "1780-12-19"
@@ -430,10 +439,12 @@
     },
     {
      "kind": "next",
-     "course": "hist-340-greene",
-     "url": "../../chapters/hist-340-greene/",
-     "label": "Back to the start of the chapter",
-     "title": "Greene's southern campaign, 1780 to 1781 (preview)"
+     "playback": "greene-sc-1781",
+     "title": "Greene in South Carolina, 29 March to 9 September 1781",
+     "label": "Greene in South Carolina, 29 March to 9 September 1781",
+     "from": "1781-03-29",
+     "to": "1781-09-09",
+     "unit": "day"
     },
     {
      "kind": "battle",
@@ -571,9 +582,277 @@
      ]
     }
    ]
+  },
+  {
+   "page": "greene-sc-1781",
+   "file": "greene-sc-1781",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "side_words": true
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day",
+     "at": "1781-03-15"
+    },
+    {
+     "kind": "next",
+     "course": "hist-340-greene",
+     "url": "../../chapters/hist-340-greene/",
+     "label": "Back to the start of the chapter",
+     "title": "Greene's southern campaign, 1780 to 1781 (preview)"
+    }
+   ],
+   "gates": [
+    {
+     "id": "GRG3",
+     "at": "1781-06-19",
+     "eyebrow": "Gate III · 19 Jun 1781",
+     "title": "Break the posts",
+     "text": "Greene lost at Hobkirk's Hill and at Ninety Six, yet in eight weeks the British lost every interior post but Ninety Six.",
+     "verdict": "Favors Greene",
+     "verdict_why": "Beaten twice in the field, he still took the posts: Camden, Orangeburg, Motte, Granby, Galphin and Augusta.",
+     "plans_title": "Phase IV: what each side intends",
+     "bridge": "Rawdon relieves Ninety Six; Greene falls back toward the High Hills of Santee.",
+     "verdict_sources": [
+      "S148",
+      "S245"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Beaten at Hobkirk's Hill and Ninety Six, the army is still intact: \"We fight get beat and fight again\".",
+       "sources": [
+        "S148",
+        "S245"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "met",
+       "why": "Partisans took Fort Watson, Orangeburg, Fort Motte and Fort Granby.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis has gone to Virginia (Petersburg, 20 May), leaving Rawdon alone.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "on track",
+       "why": "Camden, Orangeburg, Motte, Granby, Galphin and Augusta are lost to Britain; Ninety Six still holds.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "met",
+       "why": "Cornwallis marched into Virginia and took command of a force of about 7,200.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Rawdon won at Hobkirk's Hill and relieved Ninety Six, but Greene's army survives.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "failed",
+       "why": "Every interior post but Ninety Six has fallen or been abandoned.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "failed",
+       "why": "At Augusta alone 334 Loyalists were captured.",
+       "sources": [
+        "S148"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, after the siege: \"oblige Lord Rawdon to move down into the lower country, and evacuate Ninety-Six\". Then, after a rest in the High Hills: \"seek the enemy wherever we can find them\" (14 Jul).",
+       "basis": "Greene to the president of Congress, June 1781; Greene's letters of 14 Jul 1781, as printed by Johnson. The 14 Jul words come after the gate's date: shown with their date (Morgan, 10 Dec 2026)",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "kind": "plan",
+       "text": "Rawdon's plan: draw the garrisons together. Ninety Six is to be evacuated, and the field army concentrated at Orangeburg with Stewart's detachment from Charleston.",
+       "basis": "Johnson's account of Rawdon's orders",
+       "sources": [
+        "S182"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GRG4",
+     "at": "1781-09-09",
+     "eyebrow": "Gate IV · 9 Sep 1781",
+     "title": "High Hills to Eutaw",
+     "text": "Stewart held the field at Eutaw Springs but lost 700 to 850 men, and fell back toward Charleston.",
+     "verdict": "Favors Greene",
+     "verdict_why": "The British are left only the country near Charleston. Johnson (1822) judged that Eutaw, though Greene left the field, broke British power in the South.",
+     "plans_title": "What came next (Phase V)",
+     "bridge": "Cornwallis surrenders at Yorktown on 19 Oct 1781. The British evacuate Charleston on 14 Dec 1782.",
+     "verdict_sources": [
+      "S148",
+      "S182"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "After Eutaw Springs the army is still in the field; it returns to the High Hills.",
+       "sources": [
+        "S148",
+        "S132"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "met",
+       "why": "The British field force has fallen back toward Charleston.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis is at Yorktown; no British field army in the Carolinas but Stewart's.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "met",
+       "why": "Ninety Six evacuated in July; after Eutaw most of South Carolina is under American control.",
+       "sources": [
+        "S148",
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "met",
+       "why": "Cornwallis holds Yorktown and Gloucester as his base in Virginia.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Stewart held the field at Eutaw but lost 700 to 850 men.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "failed",
+       "why": "The British are left only the country near Charleston.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "Hessian and British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "failed",
+       "why": "The Loyalists of Ninety Six left with Cruger.",
+       "sources": [
+        "S182"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "intent",
+       "text": "Phase V, in one line: Greene pens the British in Charleston while the state restores its government; Yorktown follows on 19 Oct 1781.",
+       "basis": "",
+       "sources": [
+        "S148"
+       ]
+      }
+     ]
+    }
+   ]
   }
  ],
  "sources": {
+  "S132": {
+   "author": "Edward McCrady",
+   "title": "The History of South Carolina in the Revolution, 1780-1783"
+  },
   "S137": {
    "author": "Nathanael Greene",
    "title": "Nathanael Greene to George Washington, 28 December 1780"
@@ -601,6 +880,10 @@
   "S244": {
    "author": "Richard K. Showman (ed.) and others",
    "title": "The Papers of General Nathanael Greene, vol. VI: 1 June 1780 - 25 December 1780"
+  },
+  "S245": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, camp near Camden, 1 May 1781"
   },
   "S247": {
    "author": "George Washington",

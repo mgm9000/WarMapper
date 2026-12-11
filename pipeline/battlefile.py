@@ -238,6 +238,21 @@ def validate(b, folder=None):
             if st.get('confidence') not in LEVELS: bad.append(x + ': unknown confidence %r' % st.get('confidence'))
             for sid in st.get('sources', []):
                 if sid not in sources: bad.append(x + ': source %r is not in sources' % sid)
+    for tr in b['tracks']:   # BP-50 (11 Dec 2026): plans and hopes, drawn as arrows ahead only; never steps
+        for it in tr.get('intents', []):
+            x = 'track %s intent %s' % (tr.get('id'), it.get('id')); need(it, ['id', 'kind', 'basis', 'show', 'to', 'sources'], x)
+            if it.get('id') in step_ids: bad.append(x + ': also a step (a plan or a hope is never a step)')
+            if it.get('kind') not in ('plan', 'hope'): bad.append(x + ': kind must be plan or hope')
+            if it.get('method') == 'stated' or it.get('confidence') == 'high' or (it.get('location') or {}).get('confidence') == 'high': bad.append(x + ': a plan or a hope is never stated or high')
+            sh = it.get('show', [])
+            if len(sh) != 2: bad.append(x + ': show must be [from, to]')
+            else:
+                for v in sh: time_ok(v, x + '.show')
+                if all(isinstance(v, str) for v in sh) and len(sh[0]) == len(sh[1]) and sh[0] > sh[1]: bad.append(x + ': shown from a time after it ends')
+            if it.get('to'): point_ok(it['to'], x + '.to')
+            for q in it.get('via', []): point_ok(q, x + '.via')
+            for sid in it.get('sources', []):
+                if sid not in sources: bad.append(x + ': source %r is not in sources' % sid)
     for tr in b['tracks']:
         if tr.get('parent') and tr['parent'] not in tracks: bad.append('track %s: parent track %r not found' % (tr['id'], tr['parent']))
         en, og = tr.get('end'), tr.get('origin')   # R-2 (4 Dec 2026, the Punic Wars): how a force leaves the record and where it came from
@@ -487,6 +502,7 @@ def used_sources(battle, catalogue, extra=()):
     want = set(extra)
     for tr in battle.get('tracks', []):
         for st in tr['steps']: want.update(st.get('sources', []))
+        for it in tr.get('intents') or []: want.update(it.get('sources', []))
     for e in battle.get('events', []): want.update(e.get('sources', []))
     for u in battle.get('units', []):
         want.update(u.get('sources', []))

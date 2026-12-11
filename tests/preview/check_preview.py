@@ -5,7 +5,8 @@
   python3 tests/preview/check_preview.py --against BRANCH   compare with another branch than main
 
 (1) Byte for byte: every battle file and built page, every course page and the landing page are what they are on main. A chapter preview
-    must change nothing anyone can open today.
+    must change nothing anyone can open today. The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
+    page, each with noindex) are not compared, since building them is the preview's work; no existing page may link to one.
 (2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=.
 (3) The chapter files: every page they name is built; every status, plan and verdict has a source; every plan or hope names its letter or
     order; every id is found (tools/export_battles.py, chapters); each start page carries noindex.
@@ -33,8 +34,17 @@ def git_show(rev, path):
 def identical(rev):
     files = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', rev, '--', 'playbacks', 'courses', 'index.html'], capture_output=True, text=True).stdout.split()
     files = [f for f in files if f.endswith(('battle.json', 'index.html', 'course.json', 'names.html', 'names.csv'))]
+    files = [f for f in files if not (f.startswith('playbacks/') and f.split('/')[1] in preview_only())]   # a preview's own pages are the preview: they change until promotion
     bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f)]
     return files, bad
+
+
+def preview_only():
+    """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
+    each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
+    left out of the byte-for-byte check (11 Dec 2026, Session 5b: the brief got its forces). Everything else must still be as on main."""
+    import build
+    return set(build.PREVIEW_ONLY)
 
 
 def unlinked(rev):
@@ -176,6 +186,9 @@ def main(argv):
     failed = 0
     files, bad = identical(rev)
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))
+    named = [q for q in sorted(preview_only()) for f in files + ['index.html'] if os.path.exists(os.path.join(ROOT, f)) and not f.endswith('battle.json') and ('playbacks/%s/' % q) in open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()]
+    if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1
     failed += bool(bad)
     bad = unlinked(rev)
     print('(2) unlinked: %s' % ('no existing page names a chapter' if not bad else 'named in ' + ', '.join(bad)))
