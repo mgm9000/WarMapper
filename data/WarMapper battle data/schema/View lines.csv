@@ -1,0 +1,12 @@
+column,type,required,allowed values,points to,notes
+playback_id,text,yes,,Playbacks.playback_id,
+view,number,yes,,,"the view: the Nth Summaries row of kind view of the playback, in sheet order"
+order,number,yes,,,the line's place in the box
+number,number,,,,the number shown in the box and beside its mark on the map; blank: no number and no mark
+kind,text,yes,line; heading; rule; group,,"line: a line; heading: a heading over the lines after it; rule: a line between two rules, no number (the decision); group: one line for several clashes drawn on the map with no number"
+text,text,yes,,,what the box says; **words** between two pairs of stars are bold
+tie,text,,,Clashes.clash_id or Events.event_id or Positions.pos_id (list),"what the number stands beside: a clash, an event with a clash, a position (a force at a stop, or the end of a move) or a plan; a group line names its clashes"
+at,date,,,,"when the line becomes the current one, where that is not its tie's moment"
+source_ids,text,,,Sources.source_id (in text),required but on a heading
+how written,text,,,,
+notes,text,,,,

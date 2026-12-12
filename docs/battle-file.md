@@ -432,6 +432,57 @@ The current map, cut down to what the battle needs, from OpenStreetMap.
 - Points are packed to keep the file small: the first point, then the step to each next point, as
   `longitude,latitude` in units of 0.00001 degree (about a metre).
 
+### views
+
+Optional (since 12 Dec 2026, the HIST 340 Greene lead-up: `claude/greene-lead-up-session1-design.md` in the Project, decisions D-143 to
+D-163). Morgan, 12 Dec 2026: "The reader will click 'next' to see each step in the slides." A file with `views` is a page in views: the bar
+under the map holds Back, one step for each view (then the chapter's end gate, if the page has one) and Next, in place of the timeline.
+
+```json
+"views": [{"n": 2, "title": "Why Greene is sent south", "text": "...", "from": "1780-01-01", "to": "1780-12-02", "sources": ["S116"],
+           "base": "rgn", "fit": [-82.2, 33.5, -79.5, 36.0], "clock": "1780", "clock_note": "January to 2 December",
+           "tracks": ["GL-CW", "GL-SA"], "clashes": ["SCC16"], "flags": ["CP01"],
+           "lines": [{"order": 1, "number": 1, "kind": "line", "text": "**Charleston**, 29 Mar to 12 May: ...", "tie": ["SCC16"], "sources": ["S116"]},
+                     {"order": 4, "kind": "group", "text": "**Raids and skirmishes**", "tie": ["SCC17", "SCC18"], "sources": ["S116"]},
+                     {"order": 5, "kind": "rule", "text": "...", "at": "1780-10-05", "sources": ["S116"]},
+                     {"order": 6, "kind": "heading", "text": "While Greene rode south"},
+                     {"order": 7, "number": 5, "kind": "line", "text": "...", "tie": ["route:GL-CW-03"], "sources": ["S116"]}]}]
+```
+
+- A view is its stretch of time (`from`, `to`; the same moment for a picture), its base (`base`, one of `playback.bases`), its camera (`fit`,
+  the ground `[west, south, east, north]` kept in view beside the box; or `center` and `zoom`) and what it shows: `tracks` (blank: all),
+  `clashes` (with those its lines tie; with neither, those of its stretch), `places` (blank: all) and `flags` (places drawn as held-town
+  flags, or `true` for all; the others keep their squares and circles). `clock` and `clock_note` put words on the clock card in place of a
+  date (Views 1 and 2: "Fall 1780", "1780"); without them it shows the day. `progress` (default: on where the clock card shows the day) is
+  the thin line on the bar. `seconds` sets how long it plays, holds aside; `hold_seconds` how long the clock waits at a number (3.2);
+  `ease_seconds` how long the camera takes to reach it on Next (2.5).
+- **How a view plays.** On Next the camera eases once to the view, then the clock runs from `from` to `to` and holds. Nothing moves the
+  map inside a view (SR-58), and a view never ends by itself. The clock runs so the fastest force on the move crosses the screen at the
+  page's pace (`orientation.march_px_second`, SR-65), and a stretch with no move at a month a second (`orientation.month_seconds`). Back
+  shows the view before whole, at its end.
+- **Lines.** `kind` is `line`, `heading`, `rule` (between two rules, no number: Congress's decision) or `group` (one line for several
+  clashes drawn on the map with no number: "Raids and skirmishes"). `**words**` are bold. A line with a `number` is one mark with the number
+  on the map: it stands beside its `tie` (a clash, an event with a clash, a force's position, the move into a position written
+  `route:<position id>`, on the route, or a plan, on its arrow). When the clock reaches the line its number comes on, grows and shrinks once
+  while the clock waits (the year reveal's timing), and stays. A line is current from `at`, or from its tie's moment; lines to come are pale.
+- **The box** sits on the left under the map's own buttons and above the key (folded to one line), at the largest of 20 to 16 px that
+  fits; a view that does not fit at 16 px is not made smaller (it scrolls, and the check reports it for Morgan to cut). Sources are never in
+  the box: the pane gives the view's text, each line with its sources, the clashes of a group line with their dates and sources, and all the
+  view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane.
+- **Presenter mode** holds once a view (and at the gate). Right, Space and Page Down go on; Left and Page Up go back, with presenter mode
+  on or off. A link to a view carries `vw=N`.
+- The format check fails a numbered line with no tie that can be drawn, a number on a heading, rule or group line, numbers out of order
+  (1, 2, 3 ... in each view), a tie to an id the file does not have, a group line that names anything but clashes, a line without a source
+  (but a heading), and a view naming a base, track, clash or place the file does not have.
+- From the data: the playback's Summaries rows of kind `view`, in sheet order (the Nth is view N); Playback settings `stepper.N.*` for
+  each view's base, camera, clock words and what it shows; the **View lines** sheet (each war's book) for its lines. A playback with no view
+  rows has no `views`, and nothing of this runs on its page.
+
+**Also since 12 Dec 2026:** a track may carry `frame` (`empty`: the frame drawn with nothing inside it, no branch mark and no HQ: Greene at
+West Point; Tracks column `frame`), and a step `label` (the force's name on the map from that row on: "Southern Army (Gates)"; Positions
+column `label`). `playback.symbols.ship_scale` (D-157; 1.7 unless set) is the size of a fleet's sailing-ship mark; on an orientation that
+sets it, a naval force is drawn as that ship in its side's colour ("French ships", "British ships").
+
 ## playback
 
 The rules of a playback are the same for every battle and live in `app/player.js`: where a unit is between two
@@ -733,6 +784,7 @@ Every sheet below is a CSV file in each war's folder (`data/WarMapper battle dat
 | a step's `via` | `Routes`: a route from one row to the next, where its `playback` column says yes; `along_recon` (since 27 Nov 2026): the feature id(s) of a traced road of a reconstruction to cut the route from |
 | `events` | `Events`: those of the battles the playback's `record_battles` names. `timeline` is `name`, `dot` or `off`; `playback_at`, `playback_label` and `playback_text` are the playback's moment, short name and wording where they differ from the record's |
 | `summaries` | `Summaries`: one row per day or week, or per year and one `end` for an orientation (`kind`, `from`, `to`, `title`, `text`, `source_ids`); since 27 Nov 2026 also `leg` rows, and a `bridge` column (the last paragraph of an end summary) |
+| `views` | `Summaries` rows of kind `view` (in sheet order), Playback settings `stepper.N.*`, and `View lines` (since 12 Dec 2026) |
 | `clashes` | `Clashes`: one row per clash or capture (`clash_id`, `playback_id`, `event_id`, `kind`, `won_by`, `result_method`, `result`, `captured`, `captured_by`, `ships`, `disputed`, `other_won_by`, `other_reading`, `other_source_ids`, `hypothesis_id`, `place`, `lat`, `lon`, and the coordinate and confidence columns of `Positions`) |
 | `places` | `Control places`: one row per place (`cplace_id`, `playback_id`, `name`, `kind`, `lat`, `lon`, coordinate columns, `source_ids`); `Control`: one row each time a place changes hands (`control_id`, `cplace_id`, `from`, `held_by`, `basis`, `event_id`, `method`, `confidence`, `source_ids`) |
 | `links` | `Links`: one row per campaign playback and battle playback inside it, both of one war (`campaign_playback`, `battle_playback`, `label`, `campaign_label`, `opens_at`). The dates come from each one's `Playbacks` row; and `Next links`: one row per pair of playbacks that follow one another in a course chapter, both of one war (`from_playback`, `to_playback`, `label`, `back_label`, `opens_at`, `back_opens_at`, `chapter`; since 25 Nov 2026). Since 27 Nov 2026 `to_playback` may be `course:<course id>`: the last of a chapter leads back to its course page |

@@ -20,7 +20,7 @@ page never reads the file.
 | Sheet | What it holds |
 |---|---|
 | `Chapters` | the chapter: id, course, title, `order` (its pages, `;` between them; a page not yet built is skipped), `noindex` |
-| `Chapter display` | how a page is shown from the chapter: `opens_at`, `clashes.from`, `clashes.result`, `battle_links`, and `playback.*` settings merged into the page's own (`playback.key.standard`, `playback.key.side_words`, `playback.presenter.offer`, `playback.boxes.read`, `playback.boxes.read_alone`) |
+| `Chapter display` | how a page is shown from the chapter: `opens_at`, `clashes.from`, `clashes.result`, `battle_links`, and `playback.*` settings merged into the page's own (`playback.key.standard`, `playback.key.side_words`, `playback.presenter.offer`, `playback.boxes.read`, `playback.boxes.read_alone`, and since 12 Dec 2026 `playback.symbols.ship_scale`: the size of the ship mark on every page of the chapter, D-157) |
 | `Chapter gates` | a gate (BP-47): the page and moment it stands at, its words, the verdict and its sources, the bridge |
 | `Objectives` | each side's objectives (BP-48), with where they are stated |
 | `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
@@ -63,6 +63,9 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
 - Presenter mode (`presenter.offer`, off until the reader turns it on in Battle options or with P): the clock holds at every event, phase,
   leg, day's end, gate and the end; timed stops wait too. Space, Right and Page Down go on; Left and Page Up go back to the hold before.
 - The key (`key.standard` with `key.side_words`): SR-70's key in this war's words: the sides by name, militia, the two flags.
+
+- A page in views (battle file `views`, since 12 Dec 2026): its end gate is a step of its own on the page's bar, after the last view, and
+  shows only when the reader steps to it (a view never ends by itself); presenter mode holds once a view and at the gate.
 
 ## Checks
 

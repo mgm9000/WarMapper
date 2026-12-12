@@ -339,7 +339,7 @@ def check():
                 found = SID.findall(t) if p['in_text'] else [x for x in re.split(r'[;,\s]+', t) if x] if p['list'] else [t]
                 for x in found:
                     n['references'] += 1
-                    if x in known or x.startswith('course:'): continue
+                    if x in known or x.startswith('course:') or (x.startswith('route:') and x[6:] in known): continue   # route:<pos id>: the move into that row (View lines tie, 12 Dec 2026)
                     if p['warn']: loose.setdefault((sheet, c['column']), []).append('%s in %s' % (x, r[0]))
                     else: fails.append('%s/%s line %d (%s): %s names %s, which is not in %s' % (book, sheet, i, r[0], c['column'], x, ' or '.join('%s.%s' % t_ for t_ in p['to'])))
     for (sheet, col), xs in sorted(loose.items()):

@@ -107,13 +107,13 @@ WM.battle=function(raw){
       act:s.activity||'',place:s.place||'',say:s.quote||'',method:s.method,oc:s.confidence,tb:s.time_basis||'',
       basis:loc.basis||'',cb:loc.basis||(g?'':'No position on record'),cs:loc.source||'none',cc:loc.confidence||'',prec:loc.precision_m||null,
       pl:(loc.places||[]).map(function(p){return [p.name||'',p.today||'',p.source,p.precision_m]}),
-      src:(s.sources||[]).join('; '),notes:s.notes||'',status:s.review||'',bat:s.battle||'',virtual:!!s.virtual,shared:!!s.shared,along:!!s.along,march:!!s.march,co:s.callout||'',vb:s.via_basis||'',ret:!!s.retreat,ab:!!s.aboard,about:!!s.about,
+      src:(s.sources||[]).join('; '),notes:s.notes||'',status:s.review||'',bat:s.battle||'',virtual:!!s.virtual,shared:!!s.shared,along:!!s.along,march:!!s.march,co:s.callout||'',vb:s.via_basis||'',ret:!!s.retreat,ab:!!s.aboard,about:!!s.about,lab:s.label||'',
       lat:mid?+mid[1].toFixed(5):null,lon:mid?+mid[0].toFixed(5):null}}
   B.tracks=raw.tracks.map(function(tr){var u=B.units[tr.unit],as=u.assignments||[],a0=as[0]||{};
     return {id:tr.id,unit:tr.unit,name:u.name,label:tr.label||u.label,side:B.sides[u.side].code,nation:u.nation||'',ech:tr.echelon||u.echelon,branch:BR[u.branch]||'inf',
       cmd:a0.commander||'',str:a0.strength||'',notes:u.notes||'',
       par:as.map(function(a){return [a.from?B.time(a.from):-1e9,a.to?B.time(a.to)+((!byDay&&a.to.length===10)?1439:0):1e9,a.parent||'',a.commander||'',a.strength||'']}),   // a date alone runs to the end of that day   // who it answered to, and when
-      parent:tr.parent||'',hideAfter:!!tr.hide_after,hold:tr.hold_until?B.time(tr.hold_until):0,nudge:tr.nudge||null,loose:!!tr.loose,offmap:tr.off_map||'',end:tr.end||null,origin:tr.origin||null,keep:tr.trail_keep?[tr.trail_keep.from!=null?B.time(tr.trail_keep.from):-1e9,B.time(tr.trail_keep.until)]:null,   // SR-61 (C-2): its march line kept from..until
+      frame:tr.frame||'',parent:tr.parent||'',hideAfter:!!tr.hide_after,hold:tr.hold_until?B.time(tr.hold_until):0,nudge:tr.nudge||null,loose:!!tr.loose,offmap:tr.off_map||'',end:tr.end||null,origin:tr.origin||null,keep:tr.trail_keep?[tr.trail_keep.from!=null?B.time(tr.trail_keep.from):-1e9,B.time(tr.trail_keep.until)]:null,   // SR-61 (C-2): its march line kept from..until
       it:(tr.intents||[]).map(function(x){return {id:x.id,kind:x.kind,basis:x.basis||'',t0:B.time(x.show[0]),t1:B.time(x.show[1]),p:B.fromLL(x.to),via:(x.via||[]).map(B.fromLL),co:x.callout||'',label:x.label||'',place:x.place||'',src:(x.sources||[]).join('; ')}}),   // BP-50 (11 Dec 2026): plans and hopes; never steps
       k:tr.steps.map(step)}});
   B.track=function(id){for(var i=0;i<B.tracks.length;i++)if(B.tracks[i].id===id)return B.tracks[i]};

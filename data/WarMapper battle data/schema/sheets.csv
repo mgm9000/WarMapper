@@ -30,6 +30,7 @@ Recon layers,table,recon_id + layer_id,each war,28,
 Clashes,table,clash_id,each war,29,
 Control places,table,cplace_id,each war,30,
 Control,table,control_id,each war,31,
+View lines,table,playback_id + view + order,each war,32,"a page in views (12 Dec 2026): the lines of each view's box, tied to marks on the map"
 Playback presets,table,preset + setting,Sources and notes,2,
 Sources,table,source_id,Sources and notes,3,
 Source candidates,table,candidate_id,Sources and notes,4,

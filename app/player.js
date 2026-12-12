@@ -68,6 +68,8 @@ var LINKS=(raw.links||[]).map(function(x){if(x.course)return {kind:x.kind,id:'co
 var CH=(raw.__ch&&typeof raw.__ch==='object')?raw.__ch:null;
 var GATES=(raw.gates||[]).map(function(g,i){var v=B.time(g.at);return {i:i,id:g.id||('G'+i),g:g,t:isFinite(v)?Math.min(v,T1):T1}}).sort(function(a,b){return a.t-b.t}),gateHeld=null,chStopKind=null;
 var PRS=!!(P.presenter&&P.presenter.offer),prOn=false,prHeld=false,prTick=0,PRP=null;   // presenter mode (BP-51): offered where the playback (or its chapter) says so, off until the reader turns it on
+var VWR=(raw.views&&raw.views.length)?raw.views:null,VW=[],vwOn=false,vwI=-1,vwSt=null,VN={},CL_AT={},INT_PTS={},vwBoxKey='',vwFontPx=0,vwOverPx=0;   // a page in views (12 Dec 2026): see "a page in views" below; null on every other page
+var SHIP_SET=!!(P.symbols&&+P.symbols.ship_scale),SHIP_SC=SHIP_SET?+P.symbols.ship_scale:1.7;   // D-157 (12 Dec 2026): a fleet's ship mark, 1.7 unless the page (or its chapter) sets symbols.ship_scale
 var OPB=(raw.summaries||[]).filter(function(x){return x.kind==='opening-box'}).sort(function(a,b){return String(a.order||'').localeCompare(String(b.order||''))}),opbOn=false,opbDone=false,opbI=0;   // opening boxes (BP-49)
 var LMON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* The phase clock (30 Nov 2026, the Punic Wars): a battle whose sources give the order of events and no hours. The file's time.phases lists the
@@ -126,7 +128,7 @@ B.events.forEach(function(e){var m={};
   B.tracks.forEach(function(tr){var p=tr,n=0;while(p&&p.parent&&n++<6){if(own.indexOf(p.parent)>=0){m[tr.id]=1;break}p=B.track(p.parent)}});   // and the parts below (a brigade's regiments, zoomed in)
   EVT[e.id]=m});
 var EVH_OK=B.events.some(function(e){return e.steps.length}),evhOn=EVH_OK,evf=null;
-function evFocus(){if(!evhOn||landing||sel)return null;var e=curEvent();if(!e||!e.steps.length||!Object.keys(EVT[e.id]).length)return null;
+function evFocus(){if(!evhOn||landing||sel||vwOn)return null;var e=curEvent();if(!e||!e.steps.length||!Object.keys(EVT[e.id]).length)return null;
   return t>Math.max(e.t1==null?e.t:e.t1,e.t)+EVHOLD?null:EVT[e.id]}
 function frameEvent(e){   // frame the event's own rows, wherever they are on the map now
   if(base.own||!e)return;var x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;
@@ -408,16 +410,17 @@ function oIcon(c){var R=c&&c.raw;if(!R)return '<svg class="oic" width="16" heigh
 function oHeld(p,v){var cur=null;p.ctl.forEach(function(h){if(h.t<=v+1e-6)cur=h});return cur}
 function oClashOf(evid){for(var i=0;i<OC.length;i++)if(OC[i].raw.event===evid)return OC[i];return null}
 function oEase(f){return f<=0?0:f>=1?1:f*f*(3-2*f)}
-function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(),v=t,mi=oMonth(v),m0=O_MS_T[mi],m1=O_MS_T[mi+1]!=null?O_MS_T[mi+1]:T1+31,run=!!(clk&&clk.playing),K=landing?null:oRevK(),bubs=[],chits=[],FL=landing?0:oFlagF(v,K),hf='';   // run: while playing a new clash fades in; stopped, it is shown whole
+function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(),v=t,mi=oMonth(v),m0=O_MS_T[mi],m1=O_MS_T[mi+1]!=null?O_MS_T[mi+1]:T1+31,run=!!(clk&&clk.playing),K=landing?null:oRevK(),bubs=[],chits=[],FL=(landing||vwOn)?0:oFlagF(v,K),hf='';CL_AT={};   // a page in views draws its flags by the view (vwFlag), never the closing stop's   // run: while playing a new clash fades in; stopped, it is shown whole
   // the clashes claim their room first, so the names of places give way to them; the places are drawn under them. On the opening view only the places, unclaimed.
   if(ocOn&&!landing){var put=[],OFF=[[0,0],[19,0],[-19,0],[0,-19],[0,19],[14,14],[-14,14],[14,-14],[-14,-14],[30,0],[-30,0]];
-    OC.forEach(function(c){ if(v<c.t-1e-6) return; var q=S(c.p); if(q[0]<-60||q[1]<-60||q[0]>z.w+60||q[1]>z.h+60) return;
+    OC.forEach(function(c){ if(v<c.t-1e-6) return; if(vwOn&&!vwClashOk(c)) return; var q=S(c.p); if(q[0]<-60||q[1]<-60||q[0]>z.w+60||q[1]>z.h+60) return;
       var rv=oInRev(c.t)?oRevOf(c.t):null; if(rv&&run&&v<rv.t-1e-6&&!(c.ev&&c.ev.steps&&c.ev.steps.length)) return;   // a year to be revealed: its clashes wait for the reveal (not one a force on the map marches to: 27 Nov 2026)
       var mine=!!(K&&oRev&&oRev.ids.indexOf(c.id)>=0),s=mine?K.s:1,o=mine?K.o:1,cur=false,born=1;
       if(!rv||oYearMoves(oYM(c.t)[0])){var ph=oPhase(v);cur=ph?(c.t>=oAround(oMarks(ph),v)[0]-1e-6):(c.t>=m0-1e-6&&c.t<m1-1e-6);born=run?oEase((v-c.t)/Math.max(2.5,O_RT*0.35)):1;o=Math.min(1,0.2+born)}   // month by month: a new clash fades in at its own size, and a ring marks its month (no swelling: Morgan, 26 Nov 2026)
+      if(vwOn){cur=false;o=1}   // a page in views: each clash whole, no ring for its month (the view's numbers do that work)
       if(FL>0&&c.t<=O_FL.t+1e-6)o*=1-(1-O_FL.dim)*FL;   // from the flags on, the clashes before them at event_dim
       var cx=q[0],cy=q[1],ok=null;for(var j=0;j<OFF.length&&!ok;j++){var x=cx+OFF[j][0],y=cy+OFF[j][1];if(!put.some(function(u){return Math.hypot(u[0]-x,u[1]-y)<17}))ok=[x,y]}if(!ok)ok=[cx,cy];
-      put.push(ok); var moved=ok[0]!==cx||ok[1]!==cy,sel=orSel==='C:'+c.id,sd=oWin(c.raw);
+      put.push(ok); CL_AT[c.id]=ok; var moved=ok[0]!==cx||ok[1]!==cy,sel=orSel==='C:'+c.id,sd=oWin(c.raw);
       h+='<g opacity="'+o.toFixed(2)+'">';
       if(c.raw.line_to){var lq=S(B.fromLL(c.raw.line_to));h+='<line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(lq[0])+'" y2="'+f1(lq[1])+'" stroke="var(--u-halo)" stroke-width="3.2" opacity=".8"/><line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(lq[0])+'" y2="'+f1(lq[1])+'" stroke="var(--u-ink)" stroke-width="1.1" stroke-dasharray="3 2.5"/><circle cx="'+f1(lq[0])+'" cy="'+f1(lq[1])+'" r="2.4" fill="var(--u-ink)"/>'}   // a thin line to the inferred place (2 Dec 2026, D-21)
       if(moved) h+='<line x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(ok[0])+'" y2="'+f1(ok[1])+'" stroke="var(--u-ink)" stroke-width="1" opacity=".7"/><circle cx="'+f1(cx)+'" cy="'+f1(cy)+'" r="2.2" fill="var(--u-ink)"/>';
@@ -428,13 +431,14 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       h+=oMark(c,s)+'</g></g>'; if(c.raw.ahead){var an=(OEVR[c.raw.event]||{}).name||c.raw.place||'',aw=an.length*6.6+6,ar=[ok[0]+17,ok[1]-8,ok[0]+17+aw,ok[1]+8];if(an&&!L.hit(ar)){L.keep(ar);h+='<text class="opl" style="font-weight:700" x="'+f1(ok[0]+17)+'" y="'+f1(ok[1]+4)+'" opacity="'+o.toFixed(2)+'">'+esc(an)+'</text>'}}   // SR-60: the battle ahead carries its name
       var rr=8*Math.max(s,1)*1.6; L.keep([ok[0]-rr,ok[1]-rr,ok[0]+rr,ok[1]+rr]); chits.push({id:'C:'+c.id,r:[ok[0]-rr-2,ok[1]-rr-2,ok[0]+rr+2,ok[1]+rr+2]});
       if(mine&&K.b>0) bubs.push({c:c,at:ok,r:8*s*1.7})})}
-  if(octlOn) OPL.forEach(function(p){var c=landing?null:oHeld(p,v),town=!/^(fort|post)$/.test(String(p.raw.kind||''));if(!c&&!(town||(landing&&oHeld(p,v))))return;   // a town shows from the start, a fort or post once it is on record (Morgan, 26 Nov 2026)
+  if(octlOn) OPL.forEach(function(p){if(vwOn&&!vwPlaceOk(p))return;var c=landing?null:oHeld(p,v),town=!/^(fort|post)$/.test(String(p.raw.kind||''));if(!c&&!(town||(landing&&oHeld(p,v))))return;   // a town shows from the start, a fort or post once it is on record (Morgan, 26 Nov 2026)
     var q=S(p.p);if(q[0]<-40||q[1]<-40||q[0]>z.w+40||q[1]>z.h+40)return;
     var sel=orSel==='P:'+p.id;
-    var fk=c&&FL>0?O_FL.sides[c.by]:null;
-    if(c&&c.by!=='none'){var sd=oSide(c.by),r=4.6,hol=c.by==='contested',so=fk?1-FL:1;hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="11" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+
+    var fk=c&&FL>0?O_FL.sides[c.by]:null,FLp=FL;
+    if(vwOn){fk=(c&&O_FL&&vwFlagOk(p))?O_FL.sides[c.by]||null:null;FLp=fk?1:0}   // a page in views: a flag where the view asks for one, the side's square or circle elsewhere
+    if(c&&c.by!=='none'){var sd=oSide(c.by),r=4.6,hol=c.by==='contested',so=fk?1-FLp:1;hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="11" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+
       (so>0.01?'<g opacity="'+so.toFixed(2)+'">'+oShape(sd.shape,r,'none','var(--u-halo)',3.6)+oShape(sd.shape,r,hol?'var(--u-halo)':sd.col,sd.col,hol?1.8:1)+'</g>':'')+'</g>';
-      if(fk)hf+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')"><circle r="2.2" fill="var(--u-ink)"/>'+oFlag(fk,O_FL.scale,FL)+'</g>';
+      if(fk)hf+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')"><circle r="2.2" fill="var(--u-ink)"/>'+oFlag(fk,O_FL.scale,FLp)+'</g>';
       if(fk){var fs=O_FL.scale;L.keep([q[0]-3,q[1]-22*fs,q[0]+18*fs,q[1]+3]);mv.hits.push({id:'P:'+p.id,r:[q[0]-4,q[1]-23*fs,q[0]+19*fs,q[1]+4]})}}   // a town's flag on a staff, its foot on the town, drawn over the clashes
     else hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="10" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+oTown()+'</g>';   // no side on record: a plain town mark
     L.keep([q[0]-7,q[1]-7,q[0]+7,q[1]+7]); mv.hits.push({id:'P:'+p.id,r:[q[0]-9,q[1]-9,q[0]+9,q[1]+9]});
@@ -952,9 +956,9 @@ var ITS=[],INT_SEEN=[];B.tracks.forEach(function(tr){(tr.it||[]).forEach(functio
 function intentOn(x){return !landing&&unitsOn&&!base.own&&t>=x.it.t0-1e-6&&t<=x.it.t1+1e-6}
 function intentFrom(x,sc){var o=null;(sc||[]).forEach(function(q){if(q.tr===x.tr&&q.drawn&&!q.hidden&&q.s&&q.s.g)o=q});return o?cen(o.s.g):null}
 function intentsSvg(sc){INT_SEEN=[];if(!ITS.length)return '';var h='',now=Date.now(),grow=false;
-  ITS.forEach(function(x){if(!intentOn(x)){x.w0=0;return}var a=intentFrom(x,sc);if(!a)return;if(!x.w0)x.w0=now;
+  ITS.forEach(function(x){delete INT_PTS[x.it.id];if(!intentOn(x)||(vwOn&&!vwTrackOk(x.tr))){x.w0=0;return}var a=intentFrom(x,sc);if(!a)return;if(!x.w0)x.w0=now;
     var V=[a].concat(x.it.via).concat([x.it.p]),gF=Math.min(1,(now-x.w0)/1200);if(gF<1){grow=true;V=subPath(V,Math.max(0.02,gF))}   // SR-67: drawn into place, from the force to its head
-    var pts=V.map(S),n=pts.length,L=plen(pts);INT_SEEN.push({id:x.tr.id,intent:x.it.id,kind:x.it.kind,px:Math.round(L),grow:+gF.toFixed(2)});if(L<24)return;
+    var pts=V.map(S),n=pts.length,L=plen(pts);INT_PTS[x.it.id]={pts:pts,full:gF>=1};INT_SEEN.push({id:x.tr.id,intent:x.it.id,kind:x.it.kind,px:Math.round(L),grow:+gF.toFixed(2)});if(L<24)return;
     var e=WM.along(pts,1-9/L),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,i;
     for(i=1;i<n;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>18&&acc<L-9)d+='L'+f1(pts[i][0])+' '+f1(pts[i][1])}
     d+='L'+f1(e.p[0])+' '+f1(e.p[1]);
@@ -1183,7 +1187,7 @@ function parentAt(tr,tt){var p=null,d=stamp(tt);tr.par.forEach(function(a){if(d>
    where the battle asks for it (playback.fold.formation), a unit whose parent formation has a line of its own on the map is hidden while zoomed out. */
 function scene(){
   var key=gkey(),out=[],by={},kids=foldOn&&Z.fold&&sNow>=Z.fold,F=P.fold||{};
-  B.tracks.forEach(function(tr){var s=stateAt(tr,t,key);if(s&&!s.hid){var o={tr:tr,s:s,drawn:!!s.g,hidden:false};out.push(o);by[tr.id]=o}});
+  B.tracks.forEach(function(tr){if(vwOn&&!vwTrackOk(tr))return;var s=stateAt(tr,t,key);if(s&&!s.hid){var o={tr:tr,s:s,drawn:!!s.g,hidden:false};out.push(o);by[tr.id]=o}});   // a page in views: only the view's forces
   out.forEach(function(o){var tr=o.tr; if(!tr.parent) return;
     if(!kids||!o.s.g){o.drawn=false;o.hidden=true} else if(by[tr.parent]){by[tr.parent].drawn=false;by[tr.parent].hidden=true}});
   if(F.formation&&Z.fold&&sNow<Z.fold) out.forEach(function(o){var tr=o.tr; if(!o.drawn||tr.parent||tr.id===sel||(F.sides&&F.sides.indexOf(tr.side)<0)) return;
@@ -1663,7 +1667,7 @@ function layout(sc){
       else if(rear){var dot=px*(rear[0]-c[0])+py*(rear[1]-c[1]);if((dot<0)===(tr.side===P.rear.side)){px=-px;py=-py}x+=px*21;y+=py*17}
       else{if(px<0){px=-px;py=-py}x+=px*20;y+=py*13}
       sn=[px,py]}
-    var conf=(P.question_mark==='location'&&o.s.k.cc)||o.s.k.oc,low=(conf==='low'&&o.s.kind!=='moving'),txt=tr.label+((low&&!compact)?' ?':'');
+    var conf=(P.question_mark==='location'&&o.s.k.cc)||o.s.k.oc,low=(conf==='low'&&o.s.kind!=='moving'),txt=((o.s.k&&o.s.k.lab)||tr.label)+((low&&!compact)?' ?':'');   // a row's own label (12 Dec 2026: "Southern Army (Gates)")
     var pk=o.s.k&&o.s.k.port&&o.s.kind!=='moving'?S(cen(o.s.k.port)):null;   // SR-53: a fleet at its berth, with the place it stands for
     L.push({o:o,pts:pts,len:len,c:c,x:x,y:y,low:low,txt:txt,w:txt.length*(compact?6.7:7.1)+6,pr:rank(tr),nudged:!!(nx||ny),line:len>7,port:pk,sn:sn})});
   if(FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below))){ var F={};
@@ -1779,7 +1783,7 @@ var TRL_AW={};
 function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var key=base.own?base.map:'g',by={};
   /* fade_after (time units): once a unit has stopped this long, the roads it took to get there fade out over fade_over */
   var FA=TRL.fade_after,FO=Math.max(0.01,TRL.fade_over||FA||1),base0=TRL.opacity||0.55,GS=+(TRL.gone_seconds||0),AFS=ORI&&key==='g'?+(GS||TRL.arrive_fade_seconds||0):0,RH=[];TRL_SEEN=[];
-  B.tracks.forEach(function(tr){var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
+  B.tracks.forEach(function(tr){if(vwOn&&!vwTrackOk(tr))return;var ks=tr.k;for(var i=1;i<ks.length;i++){var a=ks[i-1],b=ks[i],V=key==='g'?b.via:(b.vo&&b.vo[key]);if(!V||V.length<2)continue;
     var end=b._ls!=null?Math.min(a.t1,b._ls):a.t1;if(t<=end)break;var op=1,kept=false;
     if(AFS){ /* an orientation (R-2, 4 Dec 2026; every orientation, Morgan: S9): a force stands from its arrival at a row until it sets out
          for the next row that has a route, however its rows are cut (Punic rows are a day each); once it stands, its line fades over about
@@ -1915,9 +1919,9 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   if(u.noSym) return '';
   var aboard=false;if(ORI&&tr.k&&GALLEY&&afloat(tr,s)){if(tr.branch!=='nav')aboard=true}   // SR-53 (4 Dec 2026, Morgan: "you can have more than one ship icon, but tell me what each one is for"): a fleet is the galley, sailing or not;
   // a land force carried by sea keeps its own frame, with the small sailing ship beside it while it is aboard
-  else if(ORI&&tr.k&&afloat(tr,s)){   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
+  else if(ORI&&tr.k&&(afloat(tr,s)||(SHIP_SET&&tr.branch==='nav'&&!GALLEY))){   // a page that sets symbols.ship_scale (12 Dec 2026, D-144: "French ships", "British ships") draws a fleet as the sailing ship, at that size   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
     mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
-      '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale(1.7)">'+oShip(col)+'</g>';
+      '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale('+SHIP_SC+')">'+oShip(col)+'</g>';
     if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     if(u.port)h+=portLine(u,x,y,col);else if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
     return h+'</g>'}
@@ -1939,7 +1943,8 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   if(isSel) h+='<rect x="'+(-W-5)+'" y="'+(foe?-D-4:-H-5)+'" width="'+(2*W+10)+'" height="'+(foe?2*D+8:2*H+10)+'" rx="4" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
   var dsh=((soft||low)?' stroke-dasharray="3 2.5"':''),q=D/2;
   if(foe&&tr.branch!=='nav'&&!(TUSKS&&tr.branch==='ele')){h+='<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
-    if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
+    if(tr.frame==='empty');   // an empty frame (12 Dec 2026, Morgan: Greene at West Point, "nothing in the middle of the rectangle")
+    else if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
     else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';if(tr.branch==='drg')h+=shoe(col,lk.fill,0.8)}
     else if(tr.branch==='cav') h+='<path d="M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';
     else if(tr.branch!=='ele') h+='<circle r="3.2" fill="'+col+'"/>';
@@ -1950,7 +1955,8 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     h+='<path d="'+sp+'" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/><path d="'+sp+'" fill="'+col+'"'+((soft||low)?' fill-opacity=".6"':'')+' stroke="'+col+'" stroke-width="1.2" stroke-linejoin="round"'+dsh+'/></g>';}
   else{
   h+='<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="none" stroke="var(--u-halo)" stroke-width="5"/>'+'<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
-  if(tr.ech==='headquarters') h+='<path d="M'+(-W)+' '+(-H)+'V'+(H+7)+'" stroke="'+col+'" stroke-width="1.8"/><text class="ech in" text-anchor="middle" y="4" style="stroke:none">HQ</text>';
+  if(tr.frame==='empty');   // an empty frame: nothing inside it, no staff (12 Dec 2026)
+  else if(tr.ech==='headquarters') h+='<path d="M'+(-W)+' '+(-H)+'V'+(H+7)+'" stroke="'+col+'" stroke-width="1.8"/><text class="ech in" text-anchor="middle" y="4" style="stroke:none">HQ</text>';
   else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
     if(tr.branch==='drg')h+=shoe(col,lk.fill,1)}   // dragoons (27 Nov 2026, Morgan): the infantry cross with a small horseshoe inside
   else if(tr.branch==='cav') h+='<path d="M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
@@ -2062,7 +2068,7 @@ function flashCredit(){var e=$('credit');e.classList.remove('gone');clearTimeout
 /* Next, on the map (27 Nov 2026, Morgan: "on the map and in the pane"): once the clock reaches the end, a button over the map opens the next
    playback of the chapter, or the course page after the last; the pane offers the same. */
 var NXT=LINKS.filter(function(x){return x.kind==='next'})[0]||null;
-function paintNext(){var b=$('nextb');if(!NXT){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='nextb';b.className='cont nextb';b.hidden=true;wrap.appendChild(b);
+function paintNext(){var b=$('nextb');if(!NXT||vwOn){if(b)b.hidden=true;return}if(!b){b=document.createElement('button');b.id='nextb';b.className='cont nextb';b.hidden=true;wrap.appendChild(b);
     b.addEventListener('click',function(){openLink(NXT.id)})}
   var on=!landing&&t>=T1-1e-6&&!(clk&&clk.playing)&&(!ORI||oHalt==null);b.hidden=!on;var tx='Next: '+NXT.name+' \u2192';if(b.textContent!==tx)b.textContent=tx}
 function draw(){ if(base.rg) rgFade();
@@ -2076,7 +2082,7 @@ function draw(){ if(base.rg) rgFade();
   L.sort(function(a,b){return (a.o.tr.id===sel)-(b.o.tr.id===sel)});   // the selected unit last, so it sits on top
   var us=arrowsSvg(sc)+intentsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); if(FLOT)us+=flotSvg(sc); L.forEach(function(u){us+=unitSvg(u,'sym')});   // N-1: the front line over the bodies' lines, under their frames
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
-  h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC?lcSvg(L):''); ov.innerHTML=h;
+  h+=altSvg()+trailsSvg()+dayEndsSvg(sc)+oh+afterSvg(L)+us+ho+(LC&&!vwOn?lcSvg(L):'')+(vwOn?vwSvg(L):''); ov.innerHTML=h;   // a page in views: its number marks over everything, and no boxes but its own
   if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
@@ -2604,6 +2610,7 @@ var panelKey='';
 function renderPanel(sc){
   var me=sel?sc.filter(function(o){return o.tr.id===sel})[0]:null,ev=curEvent();
   var gG=gateShown();if(gG){var gk='gate|'+gG.id;if(gk!==panelKey){panelKey=gk;panel.innerHTML=gateHtml(gG);panel.scrollTop=0}return}   // a chapter's gate (BP-47)
+  if(vwOn&&!sel&&!orSel&&!info&&!rcSel){var vk=vwPaneKey();if(vk!==panelKey){panelKey=vk;panel.innerHTML=vwPaneHtml();panel.scrollTop=0}return}   // a page in views: the view's text, its lines with their sources
   if(sumAt!=null){var sk='sum|'+sumAt+'|'+sumMode;if(sk!==panelKey){panelKey=sk;panel.innerHTML=summaryHtml();panel.scrollTop=0}return}
   if(rcSel&&!sel&&base.rc&&RCF[rcSel]){var rk2='rc|'+rcSel;if(rk2!==panelKey){panelKey=rk2;panel.innerHTML=featureHtml();panel.scrollTop=0}return}
   if(info&&!sel){var ik='info|'+base.id+'|'+(seriesShown?seriesShown.id:'')+(hsRc?'r':'');if(ik!==panelKey){panelKey=ik;panel.innerHTML=mapDetails()+aroundNote();panel.scrollTop=0}return}
@@ -2651,6 +2658,7 @@ function renderPanel(sc){
   panel.innerHTML=h; if(sel) panel.scrollTop=0;
 }
 function select(id){
+  if(id&&String(id).indexOf('N:')===0){orSel=null;sel=null;info=false;rcSel=null;panelKey='';if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}   // a page in views: a number on the map opens the view's list
   if(ORI){orSel=(id&&/^[CP]:/.test(String(id)))?String(id):null;if(orSel){closeSummary();sel=null;info=false;rcSel=null;panelKey='';if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}}   // an orientation: a clash or a place
   if(id&&String(id).indexOf('LV:')===0){ // SR-69: a level mark: zoom in on it until its parts come out
     var hv=null;mv.hits.forEach(function(h){if(h.id===id&&h.r)hv=h}); if(hv){setFollow(false);setPreset(null);var cv=mv.map.unproject([(hv.r[0]+hv.r[2])/2,(hv.r[1]+hv.r[3])/2]);
@@ -2746,7 +2754,7 @@ try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
   onUserMove:function(){if(follow)pauseFollow();if(preset||goal)setPreset(null)},
   onResize:function(){if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
-  onStep:function(ts){if(prOn)prFreeze();var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
+  onStep:function(ts){if(vwOn)return vwStep();if(prOn)prFreeze();var more=(clk.playing&&Date.now()<holdUntil)?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
 mv.map.on('moveend',queueTiles); mv.map.on('error',tileError);
@@ -2773,6 +2781,7 @@ function paintTime(v){if(sumAt!=null&&Math.abs(v-sumAt)>1e-6)closeSummary();if(L
     $('clock').textContent=d.day+' '+d.mon+' '+WM.yr(d.year);$('clockdate').textContent=(d.year>0?d.wd+' · ':'')+(night?'at nightfall':'during the day');WM.paintDayNumber(B.cal.numbered?n+1:0)}
   else if(PHS){var ph=phaseAt(t),c=WM.calOf(B.cal,t);$('clock').textContent='Phase '+ph.n+' of '+PHS.length;$('clockdate').textContent=ph.title;WM.paintDayNumber(0);$('clock').title=(ph.date?B.dateTextOf(ph.date):B.dateText())||c.date}   // the phase clock (30 Nov 2026): no hours
   else{var c=WM.calOf(B.cal,t);$('clock').textContent=c.clock;$('clockdate').textContent=c.date;WM.paintDayNumber(c.n)}
+  if(vwOn)vwClock();   // a page in views: the view's own words on the clock card, or the day
   var tn=P.time_note,ne=$('clocknote'); if(tn){ne.textContent=tn.text;ne.hidden=t<B.time(tn.from)} else ne.hidden=true;
   $('done').style.width=(t2u(t)*100)+'%'; var ev=curEvent(); paintNarr();
   Array.prototype.forEach.call(document.querySelectorAll('.tl .ev'),function(e){e.classList.toggle('on',!!ev&&e.dataset.id===ev.id)});
@@ -3058,7 +3067,7 @@ function chOnStop(orig){if(!GATES.length&&!PRS)return orig;return function(b){if
     if(G){gateHeld=G;if(sheet)sheet.open();if(pane)pane.show()}panelKey='';mv.kick();return}orig(b)}}
 function gateAt(v){for(var i=0;i<GATES.length;i++)if(Math.abs(GATES[i].t-v)<1e-6)return GATES[i];return null}
 function gateEnd(){return GATES.filter(function(G){return G.t>=T1-1e-6})[0]||null}
-function gateShown(){if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
+function gateShown(){if(vwOn)return vwI===VW.length?gateEnd():null;if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
   var e=gateEnd();if(e&&t>=T1-1e-6&&!pl&&(!ORI||oHalt==null))return e;return null}
 function chSrc(ids){ids=ids||[];if(!ids.length)return '';var S=(CH&&CH.chapter&&CH.chapter.sources)||{};
   return '<span class="chsrc">'+ids.map(function(id){var s=S[id]||B.sources[id];return esc(s?((s.author?String(s.author).split(',')[0]+', ':'')+(s.short||s.title||id)+(s.page?' '+s.page:'')):id)}).join('; ')+'</span>'}
@@ -3088,17 +3097,17 @@ function prPrev(a){var p=prPts(),r=T0;for(var i=0;i<p.length;i++)if(p[i]<a-1e-3)
 function prFreeze(){if(!clk)return;var nw=Date.now(),boxHold=LC&&LC_MOM.some(function(m){return m.on&&m.hold&&!m.off});
   if(!prHeld&&clk.playing&&nw<holdUntil&&((ORI&&oRev)||boxHold)){prHeld=true;prTick=nw}
   if(prHeld){var dt=nw-prTick;prTick=nw;if(!clk.playing){prHeld=false;return}holdUntil=Math.max(holdUntil,nw+400);if(oRev)oRev.at+=dt;if(LC)LC_MOM.forEach(function(m){if(m.on&&!m.off)m.on+=dt})}}
-function prAdvance(){if(opbOn){opbNext();return}
+function prAdvance(){if(vwOn){vwNext();return}if(opbOn){opbNext();return}
   var G=gateShown();if(G){if(G.t>=T1-1e-6){if(NXT)openLink(NXT.id);return}gateGo();return}
   if(prHeld){prHeld=false;holdUntil=Date.now();mv.kick();return}
   if(t>=T1-1e-6&&!(clk&&clk.playing)){if(NXT)openLink(NXT.id);return}
   if(ORI&&oHalt!=null){goOn();return}if(sumAt!=null){goOn();return}
   if(clk.playing){var n=prNext(t);if(n!=null){clk.setPlaying(false);clk.setTime(n)}else{clk.setPlaying(false);clk.setTime(T1)}return}
   landing=false;clk.setPlaying(true)}
-function prBack(){if(opbOn){if(opbI>0){opbI--;opbRender()}return}gateHeld=null;prHeld=false;closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true}
+function prBack(){if(vwOn){vwBack();return}if(opbOn){if(opbI>0){opbI--;opbRender()}return}gateHeld=null;prHeld=false;closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true}
   clk.setPlaying(false);clk.setTime(prPrev(t));panelKey='';mv.kick()}
 function setPres(v){if(!PRS)return;prOn=!!v;tick('cPres',prOn);prHeld=false;wrap.classList.toggle('pres',prOn);if(opbOn)opbRender();prPaint()}
-function prWhat(){if(opbOn)return 'the opening boxes';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
+function prWhat(){if(vwOn)return vwI>=VW.length?'the gate':'view '+(vwI+1);if(opbOn)return 'the opening boxes';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
   var ev=B.events.filter(function(e){return Math.abs(e.t-t)<1e-6})[0];return ev?esc(ev.name||ev.text||'an event'):(clk&&clk.playing?'playing':'paused')}
 function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
@@ -3158,9 +3167,169 @@ function opbPaneHtml(){if(!OPB.length||opbOn)return '';var h='<details class="ev
   if(OPB.length)window.addEventListener('resize',function(){if(opbOn){opbRender()}})})();
 function chStart(){if(OPB.length&&(!/[#&]at=/.test(String(location.hash||''))||(CH&&CH.atSet)))opbShow();if(PRS&&P.presenter.on)setPres(true)}
 
+/* ---------- a page in views (12 Dec 2026, the HIST 340 Greene lead-up; claude/greene-lead-up-session1-design.md in the Project) ----------
+   Morgan, 12 Dec: "The reader will click 'next' to see each step in the slides." A battle file with `views` is shown as a short sequence:
+   Next and Back on the bar step from one view to the next (and to the chapter's end gate, if it has one); each view has its own base map, a
+   fixed camera reached by one slow ease on Next, its own stretch of time and one box on the left with its lines. A view plays its stretch
+   once and then holds: it never ends by itself, and nothing moves the map inside it. A numbered line and the number on the map are one
+   mark: when the clock reaches the line, its number comes on beside its clash, its force's stop, its move or its plan arrow, grows and
+   shrinks once (the year reveal's timing, O_SC) while the clock waits, and then stays. Lines still to come are pale, the current one is
+   lit. Sources are never in the box: they are in the pane, under the view's text. On a phone there is no box over the map: a one-line card
+   names the view, and the list with its sources is in the pane below the map. Presenter mode holds once a view. Nothing here runs on a
+   page whose battle file has no `views`. */
+function vwCur(){return vwOn?VW[Math.min(vwI,VW.length-1)]:null}
+function vwTrackOk(tr){var v=vwCur();return !v||!v.tracks||!!v.tracks[tr.id]}
+function vwPlaceOk(p){var v=vwCur();return !v||!v.places||!!v.places[p.id]}
+function vwFlagOk(p){var v=vwCur();return !!v&&(v.flags==='all'||!!(v.flags&&v.flags[p.id]))}
+function vwClashOk(c){var v=vwCur();if(!v)return true;if(v.clashes)return !!v.clashes[c.id];return c.t>=v.t0-1e-6}
+function vwSet(a){if(!a||!a.length)return null;var o={};a.forEach(function(x){o[x]=1});return o}
+function vwPhone(){return (window.innerWidth||wrap.clientWidth)<=860}
+function vwInit(){var ocOf={},stepOf={},itOf={};OC.forEach(function(c){ocOf[c.id]=c;if(c.raw.event)ocOf['E:'+c.raw.event]=c});
+  B.tracks.forEach(function(tr){tr.k.forEach(function(k,i){stepOf[k.id]={tr:tr,k:k,i:i}})});ITS.forEach(function(x){itOf[x.it.id]=x});
+  var evOf={};B.events.forEach(function(e){evOf[e.id]=e});
+  VW=VWR.map(function(v,i){var o={i:i,n:i+1,raw:v,title:v.title||'',text:v.text||'',t0:B.time(v.from),t1:B.time(v.to),sources:v.sources||[],tracks:vwSet(v.tracks),places:vwSet(v.places),
+      flags:(v.flags===true||v.flags==='true'||v.flags==='all')?'all':vwSet(Array.isArray(v.flags)?v.flags:null),clashes:null,lines:[]};
+    if(!(o.t1>=o.t0))o.t1=o.t0;
+    var cl={},anyCl=false;(v.clashes||[]).forEach(function(id){cl[id]=1;anyCl=true});
+    o.lines=(v.lines||[]).map(function(L,j){var x={j:j,key:i+':'+j,raw:L,n:L.number==null?null:L.number,kind:L.kind||'line',text:L.text||'',sources:L.sources||[],tie:null,ties:[],m:L.at?B.time(L.at):null};
+      (L.tie||[]).forEach(function(id){var c=ocOf[id]||ocOf['E:'+id],st=/^route:/.test(id)?stepOf[id.slice(6)]:stepOf[id],it=itOf[id],e=evOf[id],T=null;
+        if(c)T={kind:'clash',c:c,t:c.t};else if(st)T={kind:/^route:/.test(id)?'route':'step',tr:st.tr,k:st.k,t:st.k.t0};else if(it)T={kind:'intent',x:it,t:it.it.t0};else if(e)T={kind:'event',t:e.t};
+        if(!T)return;x.ties.push(T);if(T.kind==='clash'){cl[T.c.id]=1;anyCl=true}if(!x.tie&&T.kind!=='event')x.tie=T;if(x.m==null)x.m=T.t});
+      if(x.kind==='group'&&x.ties.length&&L.at==null)x.m=Math.min.apply(null,x.ties.map(function(T){return T.t}));   // a group line is current from its first clash
+      return x});
+    for(var j=0;j<o.lines.length;j++){var x=o.lines[j];if(x.m!=null)continue;if(x.kind==='heading'){for(var k=j+1;k<o.lines.length;k++)if(o.lines[k].m!=null){x.m=o.lines[k].m;break}}else x.m=j?o.lines[j-1].m:o.t0}
+    o.lines.forEach(function(x){if(x.m==null)x.m=o.t0;x.m=Math.max(o.t0,Math.min(o.t1,x.m))});
+    if(anyCl)o.clashes=cl;
+    o.progress=v.progress!=null?!!v.progress:(!v.clock&&o.t1>o.t0+1e-6);
+    return o})}
+/* the bar (D-161): Back, the steps (the views, then the gate), Next; a thin line for how far a view has played */
+function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.querySelector('.app').classList.add('vwon');var b=$('vwbar');
+  if(!b){b=document.createElement('div');b.id='vwbar';b.className='vwbar';f.appendChild(b);
+    b.addEventListener('click',function(e){var q=e.target.closest('button');if(!q)return;if(q.id==='vwback')vwBack();else if(q.id==='vwnext')vwNext();else if(q.hasAttribute('data-vw')){var k=+q.getAttribute('data-vw');vwGo(k,k===vwI||k>vwI?'play':'complete')}})}
+  var G=gateEnd(),ph=vwPhone(),h='<div class="vwprog" id="vwprog"><i></i></div><button class="vwb" id="vwback" aria-label="Back to the view before">&larr; Back</button><div class="vwsteps" role="tablist">';
+  VW.forEach(function(v,i){h+='<button role="tab" data-vw="'+i+'" aria-selected="'+(i===vwI)+'" class="vwc'+(i===vwI?' on':'')+'" title="'+esc(v.title)+'">'+(i+1)+(ph?'':' '+esc(v.title))+'</button>'});
+  if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(String(G.g.eyebrow||'Gate').split(':')[0])+'</button>';
+  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0}
+function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length);if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
+/* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
+function vwTx(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+function vwLineHtml(x,cls){var num=x.n!=null?'<span class="vwn">'+x.n+'</span>':'<span class="vwn dash">&ndash;</span>';
+  if(x.kind==='heading')return '<div class="vwh '+cls+'">'+vwTx(x.text)+'</div>';
+  if(x.kind==='rule')return '<div class="vwr '+cls+'">'+vwTx(x.text)+'</div>';
+  var ic='';if(x.kind==='group'){var seen={};x.ties.forEach(function(T){if(T.kind!=='clash')return;var w=oWin(T.c.raw);if(seen[w.col])return;seen[w.col]=1;ic+='<svg class="oic" width="13" height="13" viewBox="-7 -7 14 14" aria-hidden="true">'+oShape(w.shape,4.6,w.col,w.col,1)+'</svg>'});if(ic)ic='<span class="vwic">'+ic+'</span> '}
+  return '<div class="vwl '+cls+'">'+num+'<span class="vwt">'+ic+vwTx(x.text)+'</span></div>'}
+function vwState(v){var s=vwSt||{},played=s.phase&&s.phase!=='ease'||s.mode==='complete',flat=v.t1-v.t0<1e-6,cur=-1;
+  if(!flat&&played)v.lines.forEach(function(x,j){if(x.kind!=='heading'&&x.m<=t+1e-6)cur=j});
+  return v.lines.map(function(x,j){if(flat)return '';if(!played||x.m>t+1e-6)return 'pale';return j===cur&&(s.phase==='play'||s.phase==='end')&&vwI<VW.length?'cur':''})}
+function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-1)];if(!v)return;
+  if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
+  var ph=vwPhone(),st=vwState(v),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
+  bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px'}
+  card.innerHTML='<b>'+(vwI>=VW.length?esc(String((gateEnd()||{g:{}}).g.eyebrow||'Gate').split(':')[0]):'View '+v.n+' of '+VW.length)+'</b> &middot; '+esc(vwI>=VW.length?((gateEnd()||{g:{}}).g.title||''):v.title);
+  if(ph){vwBoxKey=key;return}
+  var fresh=!bx.innerHTML||vwBoxKey.split('|')[1]!==String(v.i);vwBoxKey=key;
+  var h='<h2>'+esc(v.title)+'</h2>';
+  if(!v.lines.length&&v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;h+=/^[-•] /.test(l)?'<div class="vwl"><span class="vwn dash">&bull;</span><span class="vwt">'+vwTx(l.replace(/^[-•] /,''))+'</span></div>':'<p>'+vwTx(l)+'</p>'});
+  v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});bx.innerHTML=h;if(fresh)vwFit()}
+function vwFit(){var bx=$('vwbox');if(!bx||bx.hidden)return;var wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),bl=document.querySelector('.bl'),br=bl?bl.getBoundingClientRect():null,W=wrap.clientWidth;
+  var top=Math.round(c.bottom-wr.top+10),bot=Math.round((br?br.top:wr.bottom)-wr.top-10),w=Math.round(Math.max(300,Math.min(470,W*0.32)));
+  bx.style.top=top+'px';bx.style.width=w+'px';bx.style.maxHeight=Math.max(120,bot-top)+'px';bx.style.overflow='hidden';var best=null;
+  for(var px=20;px>=16;px--){bx.style.fontSize=px+'px';if(bx.scrollHeight<=bx.clientHeight+1){best=px;break}}
+  vwFontPx=best||16;bx.style.fontSize=vwFontPx+'px';vwOverPx=best?0:bx.scrollHeight-bx.clientHeight;bx.style.overflow=best?'hidden':'auto';   // too long at 16 px: never smaller (rule 2); Morgan cuts
+  bx.setAttribute('data-px',vwFontPx);bx.setAttribute('data-over',vwOverPx)}
+/* the camera: the view's ground fitted beside the box (fit), or its centre and zoom in the middle of the room beside the box */
+function vwPad(){var z=mv.size(),wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),cr=document.querySelector('.ctl.c-r'),R=cr?cr.getBoundingClientRect():null,ph=vwPhone();
+  var top=Math.round(c.bottom-wr.top+8),right=R?Math.round(wr.right-R.left+8):60;
+  if(ph){var cd=$('vwcard');return {t:cd&&!cd.hidden?Math.round(cd.getBoundingClientRect().bottom-wr.top+6):top,l:8,r:right,b:10}}
+  var bx=$('vwbox'),l=bx&&!bx.hidden?Math.round(bx.getBoundingClientRect().right-wr.left+14):20;return {t:top,l:l,r:right,b:12}}
+function vwMerc(ll){var s=Math.sin(ll[1]*Math.PI/180);return [(ll[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
+function vwUnmerc(m){return [m[0]*360-180,360/Math.PI*Math.atan(Math.exp((0.5-m[1])*2*Math.PI))-90]}
+function vwCamera(v){var R=v.raw,pad=vwPad();
+  if(R.center&&R.zoom!=null){var ws=512*Math.pow(2,R.zoom),m=vwMerc(R.center);return {center:vwUnmerc([m[0]-((pad.l-pad.r)/2)/ws,m[1]-((pad.t-pad.b)/2)/ws]),zoom:+R.zoom}}
+  var f=R.fit||raw.view.extent;return mv.cameraFor([[f[0],f[3]],[f[2],f[3]],[f[2],f[1]],[f[0],f[1]]],pad)}
+/* how a view plays: the clock runs so the fastest force on the move crosses the screen at the page's pace (orientation.march_px_second,
+   SR-65), crosses a stretch with no move at a month a second (orientation.month_seconds), and waits at each numbered line while its
+   number grows and shrinks (hold_seconds, 3.2), and a moment at each other dated line. `seconds` sets the play's length, holds aside. */
+function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30/Math.max(0.05,+(OR.month_seconds||1)),mv_=[],holds=[],H=R.hold_seconds!=null?+R.hold_seconds:((O_SC.grow||1.6)+(O_SC.shrink||1.6));
+  if(b-a<1e-6)return null;
+  B.tracks.forEach(function(tr){if(!vwTrackOk(tr))return;for(var i=1;i<tr.k.length;i++){var ka=tr.k[i-1],kb=tr.k[i];if(!ka.g||!kb.g)continue;var V=kb.via&&kb.via.length>1?kb.via:[cen(ka.g),cen(kb.g)];
+    var dep=(ORI&&kb.via&&kb.via.length>1)?legStart(ka,kb,kb.via):ka.t1,arr=kb.t0;if(!(arr>dep+1e-6)||arr<a||dep>b)continue;var px=plen(V.map(S));if(px<3)continue;mv_.push([dep,arr,px])}});
+  v.lines.forEach(function(x){if(x.kind==='heading')return;var h=x.n!=null&&x.tie?H:(x.raw.at!=null&&x.kind!=='group'?1.2:0);if(!h)return;var o=holds.filter(function(y){return Math.abs(y.m-x.m)<1e-6})[0];if(o){o.h=Math.max(o.h,h);if(x.n!=null)o.keys.push(x.key);return}holds.push({m:x.m,h:h,keys:x.n!=null?[x.key]:[]})});
+  holds.sort(function(p,q){return p.m-q.m});
+  var N=Math.max(200,Math.min(2000,Math.round((b-a)*8))),dt=(b-a)/N;
+  function rate(tt,q){var r=q;mv_.forEach(function(m){if(tt>=m[0]&&tt<m[1])r=Math.min(r,pxs*(m[1]-m[0])/m[2])});return r}
+  function total(q){var s=0;for(var j=0;j<N;j++)s+=dt/rate(a+(j+0.5)*dt,q);return s}
+  var q=q0,k=1;if(R.seconds!=null&&+R.seconds>0){var lo=0.01,hi=1e5;if(total(hi)>+R.seconds){q=hi;k=+R.seconds/total(hi)}else{for(var it=0;it<50;it++){var mid=Math.sqrt(lo*hi);if(total(mid)>+R.seconds)lo=mid;else hi=mid}q=hi}}
+  var P=[[0,a]],w=0,hi_=0,born=[];
+  function hold(hd){born.push({w:w,keys:hd.keys});w+=hd.h;P.push([w,hd.m])}
+  while(hi_<holds.length&&holds[hi_].m<=a+1e-9)hold(holds[hi_++]);
+  for(var j=0;j<N;j++){var ta=a+j*dt,tb=ta+dt;while(hi_<holds.length&&holds[hi_].m<=tb+1e-9){var m=holds[hi_].m;w+=k*(m-ta)/rate((ta+m)/2,q);P.push([w,m]);ta=m;hold(holds[hi_++])}
+    if(tb>ta){w+=k*(tb-ta)/rate((ta+tb)/2,q);P.push([w,tb])}}
+  return {P:P,total:w,born:born}}
+function vwAt(pl,e){var P=pl.P;if(e<=0)return P[0][1];for(var j=1;j<P.length;j++)if(P[j][0]>=e){var A=P[j-1],Z=P[j],f=Z[0]>A[0]?(e-A[0])/(Z[0]-A[0]):1;return A[1]+(Z[1]-A[1])*f}return P[P.length-1][1]}
+/* a step: the view (i < the number of views) or the end gate (i = the number of views). mode: play (from the view's first moment), complete
+   (at its last, every number on: going back), instant (as play, with no ease: the page opening) */
+function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)];
+  vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;
+  if(i===n){vwSt={gate:true,phase:'end',mode:'complete'};if(old&&prev<n-1)clk.setTime(old.t1);vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}
+  var v=VW[i],now=Date.now();
+  if(v.raw.base&&base.id!==v.raw.base){var c0=mv.map.getCenter(),z0=mv.map.getZoom();setBase(v.raw.base);mv.map.jumpTo({center:c0,zoom:z0})}
+  if(prev!==i||mode!=='complete')Object.keys(VN).forEach(function(k){if(k.split(':')[0]===String(i))delete VN[k]});
+  vwSt={i:i,mode:mode==='complete'?'complete':'play',phase:'ease',off:{}};vwBoxKey='';vwBar();vwBox();
+  var cam=vwCamera(v),dur=Math.max(0,1000*(v.raw.ease_seconds!=null?+v.raw.ease_seconds:2.5));
+  if(mode==='instant'||!dur){mv.map.jumpTo(cam);dur=0}else mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}});
+  vwSt.until=now+dur;vwSt.cam=cam;
+  clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
+function vwNext(){var n=VW.length,G=gateEnd();if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
+function vwBack(){if(vwI>0)vwGo(vwI-1,'complete')}
+function vwStep(){var s=vwSt,now=Date.now();if(!s||s.gate)return vwAnim(now);var v=VW[s.i];
+  if(s.phase==='ease'){if(now<s.until)return true;s.phase=(s.mode==='complete'||v.t1-v.t0<1e-6)?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey=''}
+  vwProg();var anim=vwAnim(now);
+  if(s.phase==='play'){var e=(now-s.start)/1000;s.plan.born.forEach(function(b){if(b.w<=e)b.keys.forEach(function(k){if(!VN[k])VN[k]={born:s.start+b.w*1000}})});
+    if(e>=s.plan.total){s.phase='end';panelKey=''}vwBox();clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));return false}   // setTime asks for the next frame itself: asking again here would double the frames each time
+  return anim||s.phase!=='end'}
+function vwAnim(now){var g=(O_SC.grow||1.6)*1000,sh=(O_SC.shrink||1.6)*1000,any=false;Object.keys(VN).forEach(function(k){var b=VN[k].born;if(b&&now-b<g+sh)any=true});return any}
+function vwScale(k,now){var x=VN[k];if(!x||!x.born)return 1;var f=now-x.born,g=(O_SC.grow||1.6)*1000,sh=(O_SC.shrink||1.6)*1000,S2=O_SC.scale||2.3;if(f<0)return 1;if(f<g)return 1+(S2-1)*oEase(f/g);if(f<g+sh)return S2-(S2-1)*oEase((f-g)/sh);return 1}
+function vwTieAt(x){var T=x.tie;if(!T)return null;
+  if(T.kind==='clash'){var a=CL_AT[T.c.id];return a?{p:a,side:true}:null}
+  if(T.kind==='step'){var g=geo(T.k,'g');return g?{p:S(cen(g)),side:true}:null}
+  if(T.kind==='route'){var V=T.k.via;if(!V||V.length<2)return null;return {p:WM.along(V.map(S),0.5).p,side:false}}
+  if(T.kind==='intent'){var I=INT_PTS[T.x.it.id];return I&&I.full?{p:WM.along(I.pts,0.5).p,side:false}:null}
+  return null}
+var VW_OFF=[[16,-15],[-16,-15],[17,13],[-17,13],[0,-24],[0,24],[28,0],[-28,0]];
+function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date.now(),h='',R=11,z=mv.size(),put=[];
+  if(s.phase==='ease'&&s.mode!=='complete')return '';
+  v.lines.forEach(function(x){if(x.n==null||!x.tie||x.m>t+1e-6)return;var at=vwTieAt(x);if(!at)return;var p=at.p,o=s.off&&s.off[x.key];
+    if(at.side&&!o){o=VW_OFF[0];for(var j=0;j<VW_OFF.length;j++){var c=[p[0]+VW_OFF[j][0],p[1]+VW_OFF[j][1]],r=[c[0]-R,c[1]-R,c[0]+R,c[1]+R];if(!L.hit(r)&&!put.some(function(u){return Math.hypot(u[0]-c[0],u[1]-c[1])<2*R+2})){o=VW_OFF[j];break}}if(s.off)s.off[x.key]=o}
+    if(!at.side)o=[0,0];var cx=p[0]+o[0],cy=p[1]+o[1];put.push([cx,cy]);if(cx<-20||cy<-20||cx>z.w+20||cy>z.h+20)return;
+    var k=vwScale(x.key,now);if(VN[x.key])VN[x.key].peak=Math.max(VN[x.key].peak||1,k);var ring=k>1.02?Math.min(1,(k-1)/Math.max(0.01,(O_SC.scale||2.3)-1)):0;L.keep([cx-R-2,cy-R-2,cx+R+2,cy+R+2]);
+    mv.hits.push({id:'N:'+x.key,r:[cx-R*k,cy-R*k,cx+R*k,cy+R*k]});
+    h+='<g class="vwmk" transform="translate('+f1(cx)+' '+f1(cy)+')">'+(ring?'<circle r="'+f1(R*k*1.55)+'" fill="#f2a900" fill-opacity="'+(0.22*ring).toFixed(3)+'" stroke="#f2a900" stroke-width="3" stroke-opacity="'+ring.toFixed(2)+'"/>':'')+
+      '<g transform="scale('+k.toFixed(3)+')"><circle r="'+(R+2)+'" fill="var(--u-halo)"/><circle r="'+R+'" fill="#2b2724"/><text text-anchor="middle" y="4.6" style="font-size:13px;font-weight:700;fill:#fff;stroke:none">'+x.n+'</text></g></g>'});
+  return h.replace(/<circle /g,'<circle class="os" ')}
+function vwClock(){var v=vwCur();if(!v)return;var R=v.raw,a=R.clock||oDay(B.isoOf(Math.floor(t+1e-6))),b=R.clock?(R.clock_note||''):'',c=$('clock'),d=$('clockdate');if(c.textContent!==a)c.textContent=a;if(d.textContent!==b)d.textContent=b}
+function vwPaneKey(){var v=vwCur(),st=v?vwState(v):[];return 'vw|'+vwI+'|'+st.join(',')+'|'+vwPhone()}
+function vwPaneHtml(){var v=vwCur();if(!v)return '';var st=vwState(v),h='<div class="eyebrow">View '+v.n+' of '+VW.length+'</div><h2>'+esc(v.title)+'</h2>',all={};
+  v.sources.forEach(function(s){all[s]=1});
+  if(v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(l)h+='<p class="sumtx">'+vwTx(l.replace(/^[-•] /,''))+'</p>'});
+  if(v.lines.length){h+='<div class="vwpl">';v.lines.forEach(function(x,j){x.sources.forEach(function(s){all[s]=1});
+      h+=vwLineHtml(x,st[j])+(x.sources.length?'<div class="vwsrc">'+chSrc(x.sources)+'</div>':'');
+      if(x.kind==='group'){var cs=x.ties.filter(function(T){return T.kind==='clash'}).map(function(T){return T.c}).sort(function(a,b){return a.t-b.t});
+        if(cs.length){h+='<ul class="vwraids">';cs.forEach(function(c){var R=c.raw,e=OEVR[R.event]||{};(R.sources||[]).forEach(function(s){all[s]=1});
+          h+='<li><button data-orev="'+esc(R.event||'')+'">'+oIcon(c)+'<span><b>'+esc(e.name||R.place||c.id)+'</b>, '+esc(oWhen(e))+': '+esc(oResult(R))+'</span></button><div class="vwsrc">'+chSrc(R.sources||[])+'</div></li>'});h+='</ul>'}}});h+='</div>'}
+  var ids=Object.keys(all);if(ids.length)h+='<details class="evs"><summary>Sources ('+ids.length+')</summary>'+oSrc(ids)+'</details>';
+  return h}
+function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb)fb.hidden=true;setOKey(false);
+  var m=/[#&]vw=(\d+)/.exec(String(location.hash||'')),i=m?Math.max(0,Math.min(VW.length,+m[1]-1)):0;
+  vwBar();vwBox();vwGo(i,i?'complete':'instant');
+  window.addEventListener('keydown',function(e){if(!vwOn||prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
+    if(tg==='BUTTON'&&(k===' '||k==='Enter'))return;
+    if(k===' '||k==='ArrowRight'||k==='PageDown'){vwNext();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){vwBack();e.preventDefault();e.stopPropagation()}},true);
+  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(!vwOn)return;vwBar();vwBoxKey='';vwBox();vwFit();var v=VW[Math.min(vwI,VW.length-1)];if(v&&vwSt&&!vwSt.gate){mv.map.jumpTo(vwCamera(v))}mv.kick()},200)})}
+
 /* ---------- a link to this view ---------- */
 /* The page address carries the moment, the map, the place and zoom, and the unit picked, so a copied link opens the same view. */
-function linkHash(){var c=mv.map.getCenter(),p=['at='+B.isoOf(byDay?Math.round(t):Math.round(t)),'map='+base.id,'view='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+','+mv.map.getZoom().toFixed(2)];if(sel)p.push('unit='+encodeURIComponent(sel));if(BXSW&&BXM!==BXM_DEF)p.push('boxes='+BXM);return '#'+p.join('&')}   // N-2b: the setting, when it is not the default
+function linkHash(){var c=mv.map.getCenter(),p=['at='+B.isoOf(byDay?Math.round(t):Math.round(t)),'map='+base.id,'view='+c.lng.toFixed(5)+','+c.lat.toFixed(5)+','+mv.map.getZoom().toFixed(2)];if(sel)p.push('unit='+encodeURIComponent(sel));if(BXSW&&BXM!==BXM_DEF)p.push('boxes='+BXM);if(vwOn)p.push('vw='+(vwI+1));return '#'+p.join('&')}   // N-2b: the setting, when it is not the default
 var hashT=0; function noteView(){clearTimeout(hashT);hashT=setTimeout(function(){try{history.replaceState(null,'',linkHash())}catch(_){ }},500)}
 function readLink(){var q={};String(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){var i=kv.indexOf('=');if(i>0)q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1))});
   if(q.at||q.unit||q.view) landing=false;   // a link to a moment opens on that moment, units and all
@@ -3182,7 +3351,7 @@ setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
 if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera opens on the whole action (SR-58)
    // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();
-mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv);chStart()});
+mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv);chStart();if(VWR)vwStart()});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setBoxes:setBoxes,boxMode:function(){return BXM},setFold:setFold,setPreset:setPreset,mv:mv,
   focus:function(){var f=focusPoint();return f?WORLDS[worldOf(base)].toLL(f):null},setNarrative:setNarr,setSymbols:setSymbols,setSeenFrom:setSeenFrom,setOpacity:setOpacity,setStep:setStep,link:linkHash,
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
@@ -3193,6 +3362,13 @@ api.chapter=function(){var u=0,obs=opbOn?opbObstacles():[],rs=opbOn?opbRects():[
   var G=gateShown();return {id:CH?CH.id:null,gates:GATES.map(function(x){return {id:x.id,t:x.t}}),gate:G?G.id:null,opb:opbOn,opbI:opbI,opbN:OPB.length,opbScore:opbOn&&$('opb')?+$('opb').getAttribute('data-score'):null,unitsUnder:u,units:obs.filter(function(o){return o.unit}).length,
     presenter:{offer:PRS,on:prOn,held:prHeld,points:prPts().length},links:LINKS.map(function(x){return {kind:x.kind,id:x.id,full:x.full}}),clashes:OC?OC.length:null,events:B.events.length}};
 api.presenter={set:setPres,advance:prAdvance,back:prBack};
+api.views=function(){if(!vwOn)return null;var v=vwCur(),bx=$('vwbox'),wr=wrap.getBoundingClientRect(),r=bx&&!bx.hidden?bx.getBoundingClientRect():null,s=vwSt||{},now=Date.now();   // a page in views, for tests (12 Dec 2026)
+  return {i:vwI,n:VW.length,gate:vwI>=VW.length,phase:s.phase||null,mode:s.mode||null,t:t,t0:v.t0,t1:v.t1,base:base.id,center:mv.map.getCenter().toArray(),zoom:mv.map.getZoom(),
+    box:r?[r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]:null,px:vwFontPx,over:vwOverPx,phone:vwPhone(),clock:$('clock').textContent,clockNote:$('clockdate').textContent,
+    lines:v.lines.map(function(x,j){return {n:x.n,kind:x.kind,m:x.m,state:vwState(v)[j],mark:!!(x.n!=null&&x.tie)}}),
+    marks:mv.hits.filter(function(h){return /^N:/.test(h.id)}).map(function(h){var k=h.id.slice(2);return {key:k,n:(v.lines[+k.split(':')[1]]||{}).n,r:h.r,s:vwScale(k,now),peak:VN[k]?VN[k].peak||1:1}}),
+    hits:mv.hits.filter(function(h){return h.r}).map(function(h){return {id:h.id,r:h.r}}),prog:(($('vwprog')||{}).hidden===false)}};
+api.viewGo=function(i,mode){vwGo(i,mode||'play')};api.viewNext=function(){vwNext()};api.viewBack=function(){vwBack()};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
 api.boxInfo=function(){var wr=wrap.getBoundingClientRect(),out=[];   // N-2 (9 Dec 2026), for tests: every box on the map now, with its place, words and the span of what it tells
   var rc=function(el){var r=el.getBoundingClientRect();return [r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]},words=function(el){return (el.textContent||'').trim().split(/\s+/).filter(Boolean).length};

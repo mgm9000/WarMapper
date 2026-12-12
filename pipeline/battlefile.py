@@ -265,14 +265,14 @@ def validate(b, folder=None):
             if og.get('kind') not in ORIGINS: bad.append('track %s: origin.kind must be one of %s' % (tr['id'], ', '.join(ORIGINS)))
             if og.get('track') and og['track'] not in tracks: bad.append('track %s: origin.track %r not found' % (tr['id'], og['track']))
             if og.get('at'): point_ok(og['at'], 'track %s origin.at' % tr['id'])
+            for sid in og.get('sources', []):   # 12 Dec 2026: this loop sat under trail_keep, and failed on a kept line with no origin
+                if sid not in sources: bad.append('track %s: origin source %r is not in sources' % (tr['id'], sid))
         kp = tr.get('trail_keep')   # SR-61 (C-2, 5 Dec 2026): a march line kept from..until
         if kp is not None:
             if not kp.get('until'): bad.append('track %s: trail_keep needs until' % tr['id'])
             for k in ('from', 'until'):
                 if kp.get(k) is not None: time_ok(kp[k], 'track %s trail_keep.%s' % (tr['id'], k))
             if kp.get('from') and kp.get('until') and kp['from'] >= kp['until']: bad.append('track %s: trail_keep.from is not before trail_keep.until' % tr['id'])
-            for sid in og.get('sources', []):
-                if sid not in sources: bad.append('track %s: origin source %r is not in sources' % (tr['id'], sid))
 
     P = b.get('playback', {})
     for bs in P.get('bases', []):
@@ -467,11 +467,87 @@ def validate(b, folder=None):
             else:
                 q = f['at'][0].split(';')[0].split(','); point_ok([int(q[0]) / 1e5, int(q[1]) / 1e5], x + '.at', REG.get(r.get('id')))
             if f.get('side') and f['side'] not in [sd.get('code') for sd in b.get('sides', [])]: bad.append(x + ': side %r is not a side code' % f.get('side'))
+    bad.extend(views_problems(b))
     B = b['base']; need(B, ['credit', 'lines', 'areas'], 'base')
     for l in B.get('lines', []):
         if len(l) != 4 or l[0] not in LINE_KINDS or not re.match(r'^-?\d+,-?\d+(;-?\d+,-?\d+)+$', l[3]): bad.append('base line not understood: %r' % (l[:3],)); break
     for a in B.get('areas', []):
         if len(a) != 3 or a[0] not in AREA_KINDS or not re.match(r'^-?\d+,-?\d+(;-?\d+,-?\d+){2,}$', a[2]): bad.append('base area not understood: %r' % (a[:2],)); break
+    return bad
+
+
+VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
+
+
+def view_ties(b):
+    """What a view line's `tie` may name, and what each draws beside: {id: kind}. A clash ('clash'), an event with a clash ('event') or
+    without one ('event-bare': nothing on the map to stand beside), a step ('step'), the move into a step that has a route ('route', written
+    route:<step id>: the number sits on the route) or a plan or a hope ('intent')."""
+    k = {}
+    ev_clash = {c.get('event') for c in b.get('clashes', [])}
+    for e in b.get('events', []): k[e['id']] = 'event' if e['id'] in ev_clash else 'event-bare'
+    for tr in b.get('tracks', []):
+        for st in tr.get('steps', []):
+            k[st['id']] = 'step'
+            if st.get('via'): k['route:' + st['id']] = 'route'   # the move into that row: its number on the route
+        for it in tr.get('intents') or []: k[it['id']] = 'intent'
+    for c in b.get('clashes', []): k[c['id']] = 'clash'
+    return k
+
+
+def views_problems(b):
+    """A page in views (12 Dec 2026, the HIST 340 Greene lead-up): every numbered line has its mark on the map and every mark its line (a mark
+    is made only from a numbered line, so a numbered line must name a tie that can be drawn); a line with no number has no mark; numbers run
+    1, 2, 3 ... in each view in the order of its lines; a group line names clashes only; every line but a heading has a source; a view's
+    tracks, clashes and places name ones the file has."""
+    V = b.get('views')
+    if V is None: return []
+    bad = []; ties = view_ties(b); tracks = {t['id'] for t in b.get('tracks', [])}; clashes = {c['id'] for c in b.get('clashes', [])}
+    places = {p['id'] for p in b.get('places', [])}; bases = {x.get('id') for x in (b.get('playback') or {}).get('bases') or [] if x}
+    if not isinstance(V, list) or not V: return ['views: a list of one view or more']
+    for i, v in enumerate(V):
+        x = 'view %d' % (i + 1)
+        for k in ('title', 'from', 'to'):   # a view with no lines (a box of text) has no `lines`
+            if k not in v: bad.append('%s: no "%s"' % (x, k))
+        for k in ('from', 'to'):
+            if not (isinstance(v.get(k), str) and ISO.match(v[k])): bad.append('%s.%s: not a date or time: %r' % (x, k, v.get(k)))
+        if isinstance(v.get('from'), str) and isinstance(v.get('to'), str) and len(v['from']) == len(v['to']) and v['from'] > v['to']: bad.append(x + ': it ends before it begins')
+        if v.get('base') and v['base'] not in bases: bad.append('%s: base %r is not one of the playback\'s bases' % (x, v['base']))
+        if v.get('fit') is not None and not (isinstance(v['fit'], list) and len(v['fit']) == 4 and all(isinstance(q, (int, float)) for q in v['fit'])): bad.append(x + ': fit must be [west, south, east, north]')
+        if v.get('center') is not None and not (isinstance(v['center'], list) and len(v['center']) == 2): bad.append(x + ': center must be [longitude, latitude]')
+        if v.get('center') is not None and v.get('zoom') is None: bad.append(x + ': a center needs a zoom')
+        for k, have in (('tracks', tracks), ('clashes', clashes), ('places', places)):
+            for q in v.get(k) or []:
+                if q not in have: bad.append('%s: %s names %r, which the file does not have' % (x, k, q))
+        fl = v.get('flags')
+        if isinstance(fl, list):
+            for q in fl:
+                if q not in places: bad.append('%s: flags names %r, which is not a place of the file' % (x, q))
+        for s_ in v.get('sources', []):
+            if s_ not in b.get('sources', {}): bad.append('%s: source %r is not in sources' % (x, s_))
+        want = 1
+        for L in v.get('lines') or []:
+            y = '%s line %s' % (x, L.get('order')); kind = L.get('kind'); num = L.get('number')
+            if kind not in VIEW_LINE_KINDS: bad.append('%s: kind %r (line, heading, rule or group)' % (y, kind)); continue
+            if not L.get('text'): bad.append(y + ': no text')
+            if kind != 'heading' and not L.get('sources'): bad.append(y + ': a line without a source')
+            for s_ in L.get('sources', []):
+                if s_ not in b.get('sources', {}): bad.append('%s: source %r is not in sources' % (y, s_))
+            for q in L.get('tie') or []:
+                if q not in ties: bad.append('%s: tie %r is not a clash, event, position or plan of this page' % (y, q))
+            if L.get('at') is not None and not (isinstance(L['at'], str) and ISO.match(L['at'])): bad.append('%s.at: not a date or time: %r' % (y, L['at']))
+            if num is not None:
+                if kind != 'line': bad.append('%s: a number on a %s line (only a plain line carries a number)' % (y, kind))
+                if num != want: bad.append('%s: number %r where %d comes next (numbers run 1, 2, 3 ... in the order of the lines)' % (y, num, want))
+                want = (num if isinstance(num, int) else want) + 1
+                drawn = [q for q in L.get('tie') or [] if ties.get(q) in ('clash', 'event', 'step', 'route', 'intent')]
+                if len(drawn) != 1: bad.append('%s: a numbered line needs exactly one tie that is drawn on the map (a clash, an event with a clash, a position, a move or a plan), not %d: its number would have no mark' % (y, len(drawn)))
+            if kind == 'group':
+                if not L.get('tie'): bad.append(y + ': a group line names the clashes it stands for (tie)')
+                for q in L.get('tie') or []:
+                    if ties.get(q) not in ('clash', 'event'): bad.append('%s: a group line names clashes only, not %r' % (y, q))
+            if kind == 'heading' and L.get('tie'): bad.append(y + ': a heading is tied to nothing')
+            if L.get('at') is None and not L.get('tie') and kind == 'line': bad.append(y + ': a line with no tie needs `at` (when it becomes the current line)')
     return bad
 
 
@@ -518,6 +594,9 @@ def used_sources(battle, catalogue, extra=()):
         for h in p.get('control', []): want.update(h.get('sources', []))
     for x in battle.get('summaries', []):
         if x.get('kind') in ('year', 'end', 'leg'): want.update(x.get('sources', []))
+    for v in battle.get('views') or []:   # a page in views (12 Dec 2026): each view's sources and its lines'
+        want.update(v.get('sources', []))
+        for L in v.get('lines') or []: want.update(L.get('sources', []))
     missing = sorted(want - set(catalogue))
     assert not missing, 'cited but not in the source list: %s' % missing
     return {k: catalogue[k] for k in sorted(want)}
