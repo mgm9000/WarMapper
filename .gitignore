@@ -4,3 +4,5 @@ __pycache__/
 ~$*
 maps/
 out/
+tests/views/shot-*.png
+tests/preview/shot-*.png

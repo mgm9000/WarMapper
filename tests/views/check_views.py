@@ -1,0 +1,143 @@
+"""Checks for a page in views (12 Dec 2026, the HIST 340 Greene lead-up, Session 1 of claude/hist-340-greene-lead-up-prompt.md in the Project).
+
+  python3 tests/views/check_views.py          build the made-up page (tests/views/make_views_demo.py), then check it in headless Chrome
+                                              (about two minutes). tests/preview/check_preview.py --browser runs the same checks.
+
+On the made-up page of four views and its end gate (a made-up chapter, chapters/zz-views-check.json, written for the test and removed after;
+none of it is history):
+  - the box covers no force, flag, place, number or clash, at 1440 by 900 and 1920 by 1080, at the end of each view and while views 2 and 3
+    play; its type is the largest of 20 to 16 px that fits, and a view that does not fit at 16 px is reported (never smaller);
+  - every numbered line has its number on the map, and every number on the map has its line; a line with no number has no mark;
+  - a number grows and shrinks once as the clock reaches it, then stays at its size;
+  - the camera does not move inside a view: it changes only on Next (and Back);
+  - Next and Back step view by view, then to the gate; presenter mode holds once a view (Right, Space, Page Down), and Left goes back;
+  - the clock card shows the view's words in views 1 and 2, and a day in views 3 and 4;
+  - on a phone there is no box over the map: a one-line card names the view, and the list with its sources is in the pane;
+  - a page without views (sc-orientation) shows none of it.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))
+import make_views_demo as MV
+
+
+def over(a, b, pad=0):
+    return a[0] < b[2] - pad and b[0] < a[2] - pad and a[1] < b[3] - pad and b[1] < a[3] - pad
+
+
+def browser(serve):
+    from playwright.sync_api import sync_playwright
+    fails = []; notes = []
+    tp = os.path.join(ROOT, 'chapters', MV.CHAPTER_ID + '.json'); os.makedirs(os.path.dirname(tp), exist_ok=True)
+    json.dump(MV.chapter(), open(tp, 'w', encoding='utf-8'))
+    srv, port = serve(); url = 'http://127.0.0.1:%d/tests/views/demo/?chapter=%s' % (port, MV.CHAPTER_ID)
+    exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
+            def open_(w, h, hash_=''):
+                pg = br.new_page(viewport={'width': w, 'height': h}); errs = []
+                pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.goto(url + hash_); pg.wait_for_timeout(5000); return pg, errs
+            V = lambda pg: pg.evaluate('__wm.views()')
+            def clear(pg, tag):
+                v = V(pg)
+                if not v['box']: return v
+                hit = [h['id'] for h in v['hits'] if over(v['box'], h['r'], 1)]
+                if hit: fails.append('%s: the box covers %s' % (tag, ', '.join(sorted(set(hit))[:6])))
+                return v
+            def to_end(pg, limit=90):
+                for _ in range(limit * 2):
+                    v = V(pg)
+                    if v['phase'] == 'end': return v
+                    pg.wait_for_timeout(500)
+                return V(pg)
+            for w, h in ((1440, 900), (1920, 1080)):
+                pg, errs = open_(w, h); sizes = []
+                for i in range(4):
+                    if i: pg.click('#vwnext')
+                    pg.wait_for_timeout(3000)   # the camera's ease
+                    v = V(pg); cams = []; peak = 0; seen = 0
+                    while v['phase'] != 'end' and seen < 180:
+                        cams.append((round(v['center'][0], 6), round(v['center'][1], 6), round(v['zoom'], 4)))
+                        peak = max([peak] + [max(m['s'], m['peak']) for m in v['marks']])
+                        if i in (1, 2) and seen % 6 == 3: clear(pg, '%dx%d view %d while it plays' % (w, h, i + 1))
+                        pg.wait_for_timeout(250); seen += 1; v = V(pg)
+                    if len(set(cams)) > 1: fails.append('%dx%d view %d: the camera moved inside the view (%d positions)' % (w, h, i + 1, len(set(cams))))
+                    pg.wait_for_timeout(3500); v = clear(pg, '%dx%d view %d at its end' % (w, h, i + 1))
+                    if v['i'] != i: fails.append('%dx%d: Next went to view %d, not %d' % (w, h, v['i'] + 1, i + 1))
+                    want = sorted(L['n'] for L in v['lines'] if L['n'] is not None)
+                    got = sorted(m['n'] for m in v['marks'])
+                    if want != got: fails.append('%dx%d view %d: numbered lines %s but numbers on the map %s' % (w, h, i + 1, want, got))
+                    if any(abs(m['s'] - 1) > 0.01 for m in v['marks']): fails.append('%dx%d view %d: a number still large at the end of the view' % (w, h, i + 1))
+                    peak = max([peak] + [m['peak'] for m in v['marks']])   # the largest each number was drawn: a slow test browser may miss the moment
+                    if want and i in (1, 2) and peak < 1.5: fails.append('%dx%d view %d: no number grew as the clock reached it (largest %.2f)' % (w, h, i + 1, peak))
+                    if v['over']: notes.append('%dx%d view %d: the box is %d px too long at 16 px: Morgan to cut (rule 2)' % (w, h, i + 1, v['over']))
+                    sizes.append('%d px' % v['px'])
+                    clocks = {0: ('Fall 1804', ''), 1: ('1804', 'January to 30 November')}
+                    if i in clocks and (v['clock'], v['clockNote']) != clocks[i]: fails.append('%dx%d view %d: the clock card reads %r %r' % (w, h, i + 1, v['clock'], v['clockNote']))
+                    if i in (2, 3) and not v['clock'][:1].isdigit(): fails.append('%dx%d view %d: the clock card shows no day (%r)' % (w, h, i + 1, v['clock']))
+                    if i in (2, 3) and not v['prog']: fails.append('%dx%d view %d: no progress line' % (w, h, i + 1))
+                    if i in (0, 1) and v['prog']: fails.append('%dx%d view %d: a progress line on a view with clock words' % (w, h, i + 1))
+                    if w == 1440: pg.screenshot(path=os.path.join(HERE, 'shot-view%d-%d.png' % (i + 1, w)))
+                notes.append('%dx%d: box type %s for views 1 to 4' % (w, h, ', '.join(sizes)))
+                if w == 1440:   # the check itself: move the map by hand so the forces lie under the box, and it must see them
+                    pg.evaluate("(function(){var v=__wm.views(),m=__wm.mv.map,b=v.box,p=m.project(m.getCenter());m.jumpTo({center:m.unproject([p.x+(b[2]-b[0])*0.8,p.y]),zoom:m.getZoom()})})()")
+                    pg.wait_for_timeout(1500); v = V(pg)
+                    if not [h for h in v['hits'] if over(v['box'], h['r'], 1)]: fails.append('the box check did not see the forces moved under the box')
+                    pg.evaluate('__wm.viewGo(3,"complete")'); pg.wait_for_timeout(3500)
+                pg.click('#vwnext'); pg.wait_for_timeout(1200)
+                c = pg.evaluate('__wm.chapter()'); v = V(pg)
+                if not v['gate'] or c['gate'] != 'VG0': fails.append('%dx%d: Next after view 4 did not open the end gate (%s)' % (w, h, c['gate']))
+                if 'next in this chapter' not in pg.inner_text('#panel').lower(): fails.append('%dx%d: the gate offers no Next' % (w, h))
+                pg.click('#vwback'); pg.wait_for_timeout(3500); v = V(pg)
+                if v['i'] != 3 or v['phase'] != 'end' or len(v['marks']) != 1: fails.append('%dx%d: Back from the gate did not show view 4 whole (%s %s, %d numbers)' % (w, h, v['i'] + 1, v['phase'], len(v['marks'])))
+                if errs: fails.append('%dx%d: page errors: %s' % (w, h, '; '.join(errs[:3])))
+                pg.close()
+            # presenter mode: one hold a view
+            pg, errs = open_(1440, 900)
+            pg.evaluate('__wm.presenter.set(true)'); steps = []
+            for k in ('ArrowRight', ' ', 'PageDown', 'ArrowRight'):
+                pg.keyboard.press(k); pg.wait_for_timeout(600); steps.append(V(pg)['i'])
+            if steps != [1, 2, 3, 4]: fails.append('presenter: Right, Space, Page Down did not step view by view to the gate (%s)' % steps)
+            pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(600)
+            if V(pg)['i'] != 3: fails.append('presenter: Left did not go back a view')
+            pg.evaluate('__wm.viewGo(1,"play")'); v = to_end(pg)
+            if v['phase'] != 'end' or pg.evaluate('__wm.chapter().presenter.held'): fails.append('presenter: view 2 did not play through to its one hold')
+            notes.append('presenter: steps %s; view 2 played to its end with no hold inside it' % steps)
+            if errs: fails.append('presenter: page errors: %s' % '; '.join(errs[:3]))
+            pg.close()
+            # a phone
+            pg, errs = open_(390, 844, '#vw=2'); v = V(pg)
+            card = pg.evaluate("(function(){var c=document.getElementById('vwcard');return c&&!c.hidden?c.textContent:''})()")
+            if v['box'] is not None: fails.append('phone: a box over the map')
+            if 'View 2 of 4' not in card: fails.append('phone: no card naming the view (%r)' % card)
+            txt = pg.inner_text('#panel')
+            if 'Echo Fort' not in txt or 'Made-up source' not in txt: fails.append('phone: the list and its sources are not in the pane')
+            pg.screenshot(path=os.path.join(HERE, 'shot-phone.png'))
+            if errs: fails.append('phone: page errors: %s' % '; '.join(errs[:3]))
+            pg.close()
+            # a page without views
+            pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.goto('http://127.0.0.1:%d/playbacks/sc-orientation/' % port); pg.wait_for_timeout(5000)
+            if pg.evaluate('__wm.views()') is not None or pg.evaluate("!!document.getElementById('vwbar')||!!document.getElementById('vwbox')"): fails.append('sc-orientation shows views')
+            if errs: fails.append('sc-orientation: page errors: %s' % '; '.join(errs[:3]))
+            pg.close(); br.close()
+    finally:
+        srv.shutdown(); os.remove(tp)
+    return fails, notes
+
+
+def main():
+    import check_preview as CP
+    if MV.main(): print('FAIL: the made-up page or its format checks'); return 1
+    fails, notes = browser(CP.serve)
+    for n in notes: print('    ' + n)
+    for f in fails: print('    FAIL ' + f)
+    print('views: %s' % ('all checks kept' if not fails else '%d problem(s)' % len(fails)))
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

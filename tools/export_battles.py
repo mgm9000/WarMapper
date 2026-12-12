@@ -449,7 +449,8 @@ def export(pb, W):
                 'review': text(p['review_status']), 'battle': text(p['battle_id']), 'shared': True if p['unit_id'] != tr['unit_id'] else None,
                 'precision': text(p.get('date_precision')), 'season': text(p.get('season')),   # how closely the sources date it (30 Nov 2026): day, month, season, year
                 'callout': text(p.get('callout')),   # one sentence for a bubble on the symbol at a stop (27 Nov 2026; Positions column callout, optional)
-                'about': True if yes(p.get('faced_about')) else None}   # SR-62 (5 Dec 2026, C-3): the body faced about at this row, so its frame goes to the other side of its line (Positions column faced_about, optional)
+                'about': True if yes(p.get('faced_about')) else None,
+                'label': text(p.get('label'))}   # 12 Dec 2026: the force's name on the map from this row on (Positions column label, optional: "Southern Army (Gates)")   # SR-62 (5 Dec 2026, C-3): the body faced about at this row, so its frame goes to the other side of its line (Positions column faced_about, optional)
 
     def intent(pid, tr):
         """BP-50 (11 Dec 2026, the HIST 340 Greene preview): a Positions row with `intent` (plan or hope) is not a step. It goes to the
@@ -570,6 +571,7 @@ def export(pb, W):
                        'hide_after': True if yes(tr.get('hide_after_last_row')) else None, 'hold_until': when(tr.get('hold_until')), 'loose': True if yes(tr.get('loose')) else None,
                        'off_map': text(tr.get('off_map')), 'nudge': [float(v) for v in str(tr['nudge']).split(',')] if not blank(tr.get('nudge')) else None,
                        'end': track_end(tr), 'origin': track_origin(tr), 'trail_keep': trail_keep(tr, W), 'steps': steps,
+                       'frame': text(tr.get('frame')),   # 12 Dec 2026: empty, the frame drawn with nothing inside (Tracks column frame, optional)
                        'intents': [intent(i, tr) for i in meant] or None})
     used = {s['id'] for t in tracks for s in t['steps']}
 
@@ -610,7 +612,7 @@ def export(pb, W):
     events.sort(key=lambda e: e['at'])
     # summaries of a day or a week, shown when the playback stops at the end of one (Summaries sheet; optional)
     summaries = [{'kind': r['kind'], 'from': when(r['from']), 'to': when(r['to']), 'title': r['title'], 'text': r['text'], 'bridge': text(r.get('bridge')), 'sources': bf.ids(r.get('source_ids'))}
-                 for r in W.get('Summaries', []) if r['playback_id'] == pb['playback_id']]
+                 for r in W.get('Summaries', []) if r['playback_id'] == pb['playback_id'] and r['kind'] != 'view']   # a view (kind view) is not a summary: see views()
     summaries.sort(key=lambda x: (x['from'], x['kind']))
     labels = [{'text': l['text'], 'alt': text(l.get('other_name')), 'at': bf.ll(l['lat'], l['lon']), 'angle': num(l['angle']) if not blank(l.get('angle')) else None,
                'level': num(l['level']) if not blank(l.get('level')) else None, 'kind': l['kind'], 'show': text(l.get('show')), 'approximate': True if yes(l.get('approximate')) else None,
@@ -632,6 +634,7 @@ def export(pb, W):
         if blank(m.get('xy_from')) or maps[m['map_id']].get('lookup'): continue
         sheet_positions(maps[m['map_id']], json.load(open(os.path.join(ROOT, m['xy_from']))), tracks)
     presets = S.pop('preset', None)
+    stepper = S.pop('stepper', None)   # the views' maps, cameras and clock words (12 Dec 2026): they go to the file's `views`, not its playback
     own = S.pop('sides', None) or {}                  # a playback's own names for the sides (sides.<code>.short, sides.<code>.name): a war's sides are shared by its playbacks
     for sd in sides: sd.update({k: v for k, v in (own.get(sd['code']) or {}).items() if k in ('short', 'name')})
     if 'rear' in S: S['rear']['at'] = bf.ll(S['rear'].pop('lat'), S['rear'].pop('lon'))
@@ -650,6 +653,8 @@ def export(pb, W):
               'sides': sides, 'nations': [{k: n[k] for k in ('name', 'short', 'code', 'colour', 'dark', 'paper')} for n in mine(W.get('Nations', []))],
               'units': ulist, 'tracks': tracks, 'events': events, 'labels': labels, 'maps': list(maps.values()), 'base': base}
     if summaries: battle['summaries'] = summaries
+    vw = views(pb, W, stepper)
+    if vw: battle['views'] = vw
     cl, pl = orientation(pb, W)
     if cl: battle['clashes'] = cl
     if pl: battle['places'] = pl
@@ -671,6 +676,45 @@ def export(pb, W):
     resolve_marks(battle, W)   # 5 Dec 2026 (R-11): the daggers shown for a few seconds
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     return battle
+
+
+VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds')
+
+
+def views(pb, W, stepper):
+    """A page in views (12 Dec 2026, the HIST 340 Greene lead-up; claude/greene-lead-up-session1-design.md in the Project): Next steps the
+    reader from one view to the next, each with its own map, fixed camera, stretch of time and box. The views are the playback's Summaries
+    rows of kind `view`, in the sheet's order (from, to, title, text, source_ids); the Nth is view N. Playback settings stepper.N.* give
+    each its map and camera, its clock words and what it shows (docs/battle-file.md, views). The View lines sheet gives its box: one row a
+    line, in `order`, with its `number` (blank: none), `kind` (line, heading, rule or group), `text`, `tie` (the clash, event, position or
+    plan its number stands beside; a group line names several clashes), `at` (when it becomes the current line, if not its tie's moment)
+    and its sources. A playback with no view rows has no `views`, and its file is unchanged."""
+    name = pb['playback_id']
+    rows = [r for r in W.get('Summaries', []) if r['playback_id'] == name and r['kind'] == 'view']
+    cfg = stepper or {}
+    lines = [r for r in W.get('View lines', []) if r.get('playback_id') == name]
+    if not rows:
+        assert not lines, 'View lines: %s has lines but no views (Summaries rows of kind view)' % name
+        assert not cfg, 'Playback settings: %s sets stepper.* but has no views (Summaries rows of kind view)' % name
+        return None
+    out = []
+    for i, r in enumerate(rows):
+        n = i + 1; c = cfg.get(str(n)) if isinstance(cfg, dict) else (cfg[i] if i < len(cfg) else None)
+        c = c or {}
+        bad = [k for k in c if k not in VIEW_KEYS]
+        assert not bad, 'Playback settings: stepper.%d.%s is not a view setting (%s)' % (n, bad[0], ', '.join(VIEW_KEYS))
+        v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
+        for k in VIEW_KEYS:
+            if k in c and c[k] is not None: v[k] = c[k]
+        L = sorted([x for x in lines if int(x['view']) == n], key=lambda x: float(x['order']))
+        v['lines'] = [{'order': num(x['order']), 'number': num(x['number']) if not blank(x.get('number')) else None, 'kind': text(x.get('kind')) or 'line',
+                       'text': x['text'], 'tie': bf.ids(x.get('tie')), 'at': when(x.get('at')) if not blank(x.get('at')) else None,
+                       'sources': bf.ids(x.get('source_ids'))} for x in L]
+        out.append(v)
+    for x in lines:
+        assert 1 <= int(x['view']) <= len(rows), 'View lines: %s view %s: the playback has %d views' % (name, x['view'], len(rows))
+    return out
 
 
 def offshore(battle):

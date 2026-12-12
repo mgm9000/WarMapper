@@ -176,6 +176,7 @@ orientation.speeds,text,
 orientation.stand_seconds,number,
 orientation.voyage_km_second,number,
 orientation.voyage_px_second,number,
+other_maps,text,"A list of maps of this ground that are linked, not hosted: [{label, note, link, link_label}], listed in the map details (10 Dec 2026, the Greene brief)"
 pace.move.land_px_second,number,
 pace.move.most,number,
 pace.move.ship_px_second,number,
@@ -204,6 +205,7 @@ rear.lat,number,
 rear.lon,number,
 rear.side,text,
 region_relief.from_zoom,number,
+regional_labels_skip,text,"A list of a regional map's names this page leaves out because it draws those towns itself, as places (10 Dec 2026, the Greene brief)"
 routes.voyage_dots,true/false,
 rules.blend,number,
 rules.frame_side,text,
@@ -219,9 +221,24 @@ skip.N.after_seconds,number,
 skip.N.from,text,
 skip.N.note,text,
 skip.N.to,text,
+stepper.N.base,text,a page in views (12 Dec 2026): the base view N opens on
+stepper.N.center,text,"view N: the camera centre, [longitude, latitude] (with zoom)"
+stepper.N.clashes,text,"view N: the clashes it shows, a list of ids (with those its lines tie); blank: those of its stretch of time"
+stepper.N.clock,text,"view N: the words on the clock card in place of a date (""Fall 1780"")"
+stepper.N.clock_note,text,"view N: the smaller line under the clock words (""January to 2 December"")"
+stepper.N.ease_seconds,number,view N: how long the camera takes to reach it on Next (2.5)
+stepper.N.fit,text,"view N: the ground kept in view beside the box, [west, south, east, north]"
+stepper.N.flags,text,"view N: places drawn as held-town flags, a list of ids, or true for all"
+stepper.N.hold_seconds,number,view N: how long the clock waits while a number grows and shrinks (3.2)
+stepper.N.places,text,"view N: the places it shows, a list of ids; blank: all"
+stepper.N.progress,true/false,view N: the thin progress line on the bar (default: on where the clock card shows dates)
+stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
+stepper.N.tracks,text,"view N: the forces it shows, a list of track ids; blank: all"
+stepper.N.zoom,number,view N: the camera zoom (with center)
 style,text,
 symbols.elephants,text,
 symbols.ship,text,
+symbols.ship_scale,number,"the size of a fleet's ship mark on the map (1.7 unless set; D-157, 12 Dec 2026: 1.45 on the Greene chapter)"
 texts.after,text,
 texts.inferred,text,
 texts.lost,text,
@@ -251,5 +268,3 @@ zoom.min_factor,number,
 zoom.minor_roads_from,number,
 zoom.towns_until,number,
 zoom.woods_from,number,
-regional_labels_skip,text,"A list of a regional map's names this page leaves out because it draws those towns itself, as places (10 Dec 2026, the Greene brief)"
-other_maps,text,"A list of maps of this ground that are linked, not hosted: [{label, note, link, link_label}], listed in the map details (10 Dec 2026, the Greene brief)"

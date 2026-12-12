@@ -19,6 +19,9 @@
     - a gate inside the page stops the clock and takes the pane; the one at the end offers Next and the full battle;
     - presenter mode: each Advance stops at the next hold, Back returns to the one before, on all four kinds of page;
     - opened without ?chapter=, each page has no chapter, no gate and no presenter mode.
+(5) Also with --browser: the checks of a page in views (tests/views/check_views.py, 12 Dec 2026) on its made-up page: the box clear of
+    forces, flags, numbers and clashes at 1440 by 900 and 1920 by 1080; a number for every numbered line and a line for every number; the
+    camera still inside a view; one presenter hold a view; the phone's card and pane.
 """
 import json, os, subprocess, sys, threading, functools, http.server, socketserver
 
@@ -197,6 +200,10 @@ def main(argv):
         print('(3) chapter %s: %s' % (cid, 'checks' if not bad else '; '.join(bad))); failed += bool(bad)
     if '--browser' in argv:
         fails, notes = browser()
+        sys.path.insert(0, os.path.join(ROOT, 'tests', 'views'))   # a page in views (12 Dec 2026): tests/views/check_views.py on its made-up page
+        import check_views as CV, make_views_demo as MV
+        if MV.main(): fails.append('views: the made-up page or its format checks failed (python3 tests/views/make_views_demo.py)')
+        vf, vn = CV.browser(serve); fails += ['views: ' + f for f in vf]; notes += ['views: ' + n for n in vn]
         for n in notes: print('    ' + n)
         print('(4) in a browser: %s' % ('all kept' if not fails else '%d failed' % len(fails)))
         for f in fails: print('  FAIL ' + f)
