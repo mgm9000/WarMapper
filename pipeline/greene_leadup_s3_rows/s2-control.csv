@@ -1,0 +1,17 @@
+proposed_id,cplace,name,view(s),held_by,since,basis,method,confidence,source_ids,source_pages,notes
+GLF01,CBP01,Boston,1,US,1776-03-17,The British evacuated Boston on 17 Mar 1776,stated,high,S148,S148 p. 98 (chronology),
+GLF02,CBP03,Newport,1,US,1780-07-10,The British left Newport on 25 Oct 1779; Rochambeau's army arrived 10 Jul 1780,stated,high,S148,"S148 pp. 72, 119, 121",The flag is American: the French are allies (A6).
+GLF03,CBP06,New York,1,CR,1776-09-15,The British occupied New York in Sep 1776; Clinton holds it in 1780,stated,high,S148; S244,"S148 pp. 77, 101; S244 p. 470",
+GLF04,CBP07,Philadelphia,1,US,1778-06-18,The British evacuated Philadelphia on 18 Jun 1778; Congress sits there in 1780,stated,high,S148; S244,S148 p. 113; S244 p. 436,
+GLF05,CBP10,Baltimore,1,US,1780-10-08,Never taken; Gist and Lux write from it in Nov-Dec 1780,stated,medium,S244; S148,"S244 pp. 510, 527; S148 p. 104 (Congress met there Dec 1776)","No source states a date ""since"": the flag shows only who held it in the fall."
+GLF06,CBP11,Annapolis,1,US,1780-10-08,"Maryland's seat of government: Greene meets the governor and assembly there, 7-10 Nov",stated,medium,S244,"S244 pp. 473, 479",As above.
+GLF07,CBP14,Richmond,1,US,1780-10-08,Virginia's capital: Greene there 16-21 Nov,stated,medium,S244,"S244 pp. 485, 491","Optional (Morgan named Boston to Annapolis ""etc."")."
+GLF08,CBP19,Charleston,"1, 2, 4",CR,1780-05-12,Surrendered to Clinton on 12 May 1780,stated,high,S148,"S148 pp. 70, 120",View 2: the flag goes up at its clash.
+GLF09,CBP17,Savannah,"1, 4",CR,1778-12-29,Captured by the British on 29 Dec 1778,stated,high,S148,"S148 pp. 70, 115",
+GLF10,CBP23,Georgetown,"1, 4",CR,1780-10-08,A British port (one of the posts),stated,medium,S148; S244,"S148 p. 70; S244 p. 605 (Marion, 22 Dec: 60 regulars under Tenpenny)","No date ""since"" read (after Charleston, 1780)."
+GLF11,CBP20,Camden,"1, 4 (square/circle)",CR,1780-10-08,"A fortified interior post: seven redoubts (Greene, 7 Dec)",stated,medium,S148; S244,S148 p. 70; S244 p. 543,"South Carolina inland posts: coloured squares and circles, as on the existing pages (Morgan)."
+GLF12,CBP21,Ninety Six,"1, 4 (square/circle)",CR,1780-10-08,"A fortified interior post: three redoubts (Greene, 7 Dec)",stated,medium,S148; S244,S148 p. 70; S244 p. 543,
+GLF13,CBP18,Augusta,"1, 4 (square/circle)",CR,1780-10-08,A British interior post,stated,medium,S148; S244,S148 p. 70; S244 p. 543,
+GLF14,CBP22,Winnsboro,"1, 2, 4 (square/circle)",CR,1780-10-29,Cornwallis's camp from 29 Oct,stated,medium,S244; S148,S244 p. 411; S148 p. 73,"From 29 Oct, not 20 Oct (GRH27)."
+GLF15,new: Nelson's Ferry,Nelson's Ferry,4 (square/circle),CR,1780-12-19,"A guard of 80 Hessians (Marion, 22 Dec)",stated,low,S244,S244 p. 605,"Place: 33.5, -80.4 at 8 km, as clash SCC29. Optional."
+GLF16,CBP24,Charlotte,"2, 4",US,1780-10-14,American again after Cornwallis left on 14 Oct; British 26 Sep to 14 Oct,stated,medium,S148; S244,"S148 pp. 73, 124; S244 p. 410","View 2: British flag 26 Sep to 14 Oct, then American."

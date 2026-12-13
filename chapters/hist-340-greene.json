@@ -5,15 +5,14 @@
  "course": "hist-340",
  "noindex": true,
  "order": [
-  "greene-operational-brief",
-  "sc-orientation",
+  "greene-lead-up-1780",
   "greene-carolina-campaign",
   "greene-sc-1781"
  ],
  "playbacks": [
   {
-   "page": "greene-operational-brief",
-   "file": "greene-operational-brief-1780",
+   "page": "greene-lead-up-1780",
+   "file": "greene-lead-up-1780",
    "playback": {
     "presenter": {
      "offer": true
@@ -25,28 +24,29 @@
    "links": [
     {
      "kind": "next",
-     "playback": "sc-orientation",
-     "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
-     "label": "South Carolina, 1775 to the Battle of Cowpens January 1781",
-     "from": "1775-01-01",
-     "to": "1781-01-17",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
      "unit": "day"
     }
    ],
    "gates": [
     {
      "id": "GRG0",
-     "at": "1780-12-19",
-     "eyebrow": "Gate 0 · 19 Dec 1780",
+     "at": "1780-12-31",
+     "eyebrow": "Gate 0 · 31 Dec 1780",
      "title": "Taking command",
-     "text": "Greene holds Charlotte with about 1,500 fit men; Cornwallis waits at Winnsboro for Leslie. Britain holds every port and post.",
+     "text": "Greene's army, about 1,500 fit men when he took command, is in a camp of repose on the Pee Dee; Morgan's corps is west of the Catawba. Cornwallis waits at Winnsboro for Leslie, who has landed at Charleston. Britain holds every port and post.",
      "verdict": "Favors the British",
-     "verdict_why": "They hold every post and have the larger, better-supplied army; Greene's is unfed and only half Continental.",
+     "verdict_why": "They hold every post and have the larger army; Greene's is smaller, only half Continental, and has only just left a country that could not feed it.",
      "plans_title": "Phase I: what each side intends",
-     "bridge": "On 20 Dec Greene's main army marches for the Pee Dee; Morgan crosses the Catawba.",
+     "bridge": "In January 1781 Tarleton marches against Morgan; they meet at the Cowpens on 17 Jan.",
      "verdict_sources": [
       "S148",
-      "S244"
+      "S244",
+      "S137"
      ],
      "scorecard": [
       {
@@ -86,9 +86,10 @@
        "side_name": "American",
        "objective": "Draw the main British army away from its posts in South Carolina",
        "status": "not yet tested",
-       "why": "The division of the army has only just been ordered.",
+       "why": "The army is divided: Morgan west of the Catawba, the main body on the Pee Dee. No action has yet tested the division.",
        "sources": [
-        "S244"
+        "S244",
+        "S137"
        ]
       },
       {
@@ -172,48 +173,14 @@
       }
      ]
     }
-   ],
-   "opening_boxes": [
-    {
-     "order": "A",
-     "title": "The situation, November 1780",
-     "text": "In the North the war has stalled. Clinton holds New York; Washington's army watches him from New Jersey and the Hudson Highlands. Rochambeau's French army has sat at Newport since July, its squadron blockaded by the British fleet.\nIn the South the Americans have lost two armies: Lincoln's at Charleston (12 May) and Gates's at Camden (16 Aug). Britain holds the ports from Savannah to Georgetown and posts inland at Augusta, Ninety Six and Camden. Militia destroyed Ferguson's Loyalists at Kings Mountain (7 Oct), and Cornwallis fell back to Winnsboro to wait for Leslie's 2,500 from New York. Between the posts, Marion and Sumter keep the fight alive.",
-     "sources": [
-      "S148",
-      "S87",
-      "S244",
-      "S247"
-     ]
-    },
-    {
-     "order": "B",
-     "title": "Why Greene was sent south",
-     "text": "Congress had chosen the last two southern commanders, and both lost their armies. On 5 Oct 1780 it ordered an inquiry into Gates and, for the first time, left the choice of his successor to Washington. The delegates of North Carolina, South Carolina and Georgia had asked for Greene by name.\nWashington wrote to him at West Point on 14 Oct: \"it is my wish to appoint you.\" His orders of 22 Oct sent Greene \"without delay to the southern Army, now in North Carolina,\" to act by \"your own prudence and judgment.\" Congress approved on 30 Oct. Greene had been the army's quartermaster general until July 1780. Supplies and logistics were the limiting factor.",
-     "sources": [
-      "S244",
-      "S148",
-      "S92"
-     ]
-    },
-    {
-     "order": "C",
-     "title": "Greene's estimate, October to December 1780",
-     "text": "Before he left Philadelphia Greene judged the southern army unfit for service, short of clothing, arms and wagons. He could not meet the British on equal terms, so he planned a flying army of about 800 horse and 1,000 foot and \"a kind of partizan war untill we can levy and equip a larger force\" (31 Oct).\nAt Charlotte on 2 Dec he found the troops \"starving with Cold and Hunger,\" he told Jefferson on 6 Dec. The militia had stripped the country: \"it must be by moving to the provisions\" (7 Dec). Coakley and Conn read his decision as: no battle with Cornwallis until he had built up his strength.",
-     "sources": [
-      "S244",
-      "S148"
-     ]
-    }
    ]
   },
   {
-   "page": "sc-orientation",
-   "file": "sc-orientation-1775-1781",
-   "opens_at": "1780-12-20",
+   "page": "greene-carolina-campaign",
+   "file": "greene-carolina-campaign-1781",
    "clashes": {
-    "from": "1780-01-01",
     "result": [
-     "SCC39"
+     "CGC09"
     ]
    },
    "playback": {
@@ -231,26 +198,29 @@
       "wait_seconds": 20
      },
      "read_alone": true
+    },
+    "symbols": {
+     "ship_scale": "1.45"
     }
    },
    "links": [
     {
      "kind": "previous",
-     "playback": "greene-operational-brief",
-     "title": "Greene takes command, 22 October to 19 December 1780",
-     "label": "Greene takes command, 22 October to 19 December 1780",
-     "from": "1780-10-20",
-     "to": "1780-12-19",
+     "playback": "greene-lead-up-1780",
+     "title": "Greene takes command, 1780",
+     "label": "Greene takes command, 1780",
+     "from": "1780-01-01",
+     "to": "1780-12-31",
      "unit": "day",
-     "at": "1780-12-19"
+     "at": "1780-12-31"
     },
     {
      "kind": "next",
-     "playback": "greene-carolina-campaign",
-     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "from": "1781-01-17",
-     "to": "1781-03-15",
+     "playback": "greene-sc-1781",
+     "title": "Greene in South Carolina, 29 March to 9 September 1781",
+     "label": "Greene in South Carolina, 29 March to 9 September 1781",
+     "from": "1781-03-29",
+     "to": "1781-09-09",
      "unit": "day"
     },
     {
@@ -260,6 +230,16 @@
      "label": "Battle of Cowpens, 17 January 1781",
      "from": "1781-01-17T06:00",
      "to": "1781-01-17T08:30",
+     "unit": "minute",
+     "full": true
+    },
+    {
+     "kind": "battle",
+     "playback": "guilford-courthouse",
+     "title": "Battle of Guilford Courthouse, 15 March 1781",
+     "label": "Battle of Guilford Courthouse, 15 March 1781",
+     "from": "1781-03-15T08:00",
+     "to": "1781-03-15T16:15",
      "unit": "minute",
      "full": true
     }
@@ -398,66 +378,7 @@
        ]
       }
      ]
-    }
-   ]
-  },
-  {
-   "page": "greene-carolina-campaign",
-   "file": "greene-carolina-campaign-1781",
-   "clashes": {
-    "result": [
-     "CGC09"
-    ]
-   },
-   "playback": {
-    "key": {
-     "standard": true,
-     "side_words": true
     },
-    "presenter": {
-     "offer": true
-    },
-    "boxes": {
-     "read": {
-      "words_second": 3,
-      "floor_seconds": 4,
-      "wait_seconds": 20
-     },
-     "read_alone": true
-    }
-   },
-   "links": [
-    {
-     "kind": "previous",
-     "playback": "sc-orientation",
-     "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
-     "label": "South Carolina, 1775 to the Battle of Cowpens January 1781",
-     "from": "1775-01-01",
-     "to": "1781-01-17",
-     "unit": "day",
-     "at": "1781-01-17"
-    },
-    {
-     "kind": "next",
-     "playback": "greene-sc-1781",
-     "title": "Greene in South Carolina, 29 March to 9 September 1781",
-     "label": "Greene in South Carolina, 29 March to 9 September 1781",
-     "from": "1781-03-29",
-     "to": "1781-09-09",
-     "unit": "day"
-    },
-    {
-     "kind": "battle",
-     "playback": "guilford-courthouse",
-     "title": "Battle of Guilford Courthouse, 15 March 1781",
-     "label": "Battle of Guilford Courthouse, 15 March 1781",
-     "from": "1781-03-15T08:00",
-     "to": "1781-03-15T16:15",
-     "unit": "minute",
-     "full": true
-    }
-   ],
-   "gates": [
     {
      "id": "GRG2",
      "at": "1781-03-15",
@@ -592,6 +513,9 @@
     },
     "key": {
      "side_words": true
+    },
+    "symbols": {
+     "ship_scale": "1.45"
     }
    },
    "links": [
@@ -884,10 +808,6 @@
   "S245": {
    "author": "Maj. Gen. Nathanael Greene",
    "title": "Greene to Washington, camp near Camden, 1 May 1781"
-  },
-  "S247": {
-   "author": "George Washington",
-   "title": "Washington to Samuel Huntington, Morristown, 28 November 1780"
   },
   "S248": {
    "author": "Lt. Gen. Charles, Earl Cornwallis",
