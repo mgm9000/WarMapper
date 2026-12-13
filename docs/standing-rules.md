@@ -857,10 +857,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   **Found before the build** (the rows' own places, every war but the Punic Wars): 32 ship steps on 5 pages, 11 on land; 12 moves with
   506 of their sampled points on land (Luzon 1899: 8 steps, 8 moves, 501 points; the Greene lead-up: 2, 1, 1; South Carolina: 1, 2, 3;
   the Greene brief: 0, 1, 1; Manila: none). **After:** none on land; 7 gunboat steps on Luzon warned (a river the file does not trace).
-  **Standard pages that changed:** `sc-orientation` (Clinton's ship off Tybee stands at a berth 9 km to seaward with its line, and his
+  **Standard pages that changed:** `sc-orientation` (Clinton's ship off Tybee stands at a berth about 10 km to seaward with its line, and his
   two courses start and end there; coming ashore at Simmons Island he is his frame from the shore) and `luzon1899` (the warships of the
   Cavite expedition stand in Manila Bay with a line to Bacoor Bay; the six gunboat routes are of kind `river`; one waypoint of Wheaton's
-  convoy moved 6 km off the coast of La Union). `tests/preview/check_preview.py` allows exactly this and nothing else (`naval_only`).
+  convoy moved 6 km west, off the coast of La Union). `tests/preview/check_preview.py` allows exactly this and nothing else (`naval_only`).
 - **The storm and the aground marks (L6), unchanged:** a storm (clash `kind` `storm`, SR-33, 1 Dec 2026) is drawn where a fleet was lost, from the
   moment of its event: off Camarina in 255 BCE (PWE-24, `pw1-africa`), off Cape Palinurus in 253 (PWE-27, `pw1-africa`) and off Camarina again in
   249, Junius's fleet (PWE-35, `pw1-lilybaeum`: the storm of L6). The aground mark
