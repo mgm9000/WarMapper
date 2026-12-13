@@ -496,3 +496,12 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
 .vwraids button{background:none;border:0;padding:2px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;gap:6px;align-items:flex-start}
 .vwraids .vwsrc{margin:0 0 4px 22px}
 @media (max-width:860px){.vwbar .vwc{padding:0 10px;min-height:30px}.vwbar .vwb{padding:0 12px;font-size:14px}}
+/* the clock card on a page in views (13 Dec 2026; Morgan: "Reduce the size of that box"): one line, the date alone, with less padding and a
+   smaller date that still reads on a projector. The battle's name is already in the title and the card has no second line. Only a page in
+   views has .vwon, so no other page is touched. The phone keeps its own sizes (the rules above). */
+@media (min-width:861px){
+  .app.vwon .when{padding:4px 11px 5px;min-width:0}
+  .app.vwon .when .bn,.app.vwon .when .dayn,.app.vwon .when .d:empty{display:none}
+  .app.vwon .when .t,.app.vwon .when.date .t{font-size:20px;line-height:1.15}
+}
+@media (min-width:1700px){ .app.vwon .when .t,.app.vwon .when.date .t{font-size:22px} }
