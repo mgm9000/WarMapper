@@ -1,0 +1,27 @@
+proposed_id,copy of,name,date,won_by,view,numbered?,coords,source_ids,pane line (date and sources),notes
+GLC01,SCC16,Siege of Charleston,1780-03-29 to 1780-05-12,CR,"1, 2",2: number 1,as SCC16,S116; S118; S120; S121; S129; S131; S148,,View 1 clash (Morgan).
+GLC02,SCC19,Waxhaws (Buford's defeat),1780-05-29,CR,2,2: number 2,as SCC19,S116; S118; S121; S148,,
+GLC03,SCC25,Camden,1780-08-16,CR,"1, 2",2: number 3,as SCC25,S116; S118; S120; S121; S148,,View 1 clash.
+GLC04,SCC32,Kings Mountain,1780-10-07,US,"1, 2",2: number 4,as SCC32,S116; S118; S121; S127; S148,,View 1 clash.
+GLC-17,SCC17,Monck's Corner,1780-04-14,CR,2,no: Raids and skirmishes,as SCC17,as SCC17,"Monck's Corner, 1780-04-14",
+GLC-18,SCC18,Lenud's Ferry,1780-05-06,CR,2,no: Raids and skirmishes,as SCC18,as SCC18,"Lenud's Ferry, 1780-05-06",
+GLC-20,SCC20,Alexander's Old Field,1780-06-06,US,2,no: Raids and skirmishes,as SCC20,as SCC20,"Alexander's Old Field, 1780-06-06",
+GLC-RM,new,Ramsour's Mill (N.C.),1780-06-20,US,2,no: Raids and skirmishes,"35.4779, -81.2628 at 500 m (S170; marker O-3, S252)",S148 p. 121; S252; S253; S170,"Ramsour's Mill (N.C.), 1780-06-20",New on this page only: sc-orientation unchanged (D-129 stays on the Session 7 list).
+GLC-21,SCC21,Huck's Defeat,1780-07-12,US,2,no: Raids and skirmishes,as SCC21,as SCC21,"Huck's Defeat, 1780-07-12",
+GLC-22,SCC22,Rocky Mount,1780-08-01,CR,2,no: Raids and skirmishes,as SCC22,as SCC22,"Rocky Mount, 1780-08-01",
+GLC-23,SCC23,Hanging Rock I,1780-08-01,US,2,no: Raids and skirmishes,as SCC23,as SCC23,"Hanging Rock I, 1780-08-01",
+GLC-24,SCC24,Hanging Rock II,1780-08-06,US,2,no: Raids and skirmishes,as SCC24,as SCC24,"Hanging Rock II, 1780-08-06",
+GLC-26,SCC26,Cary's Fort,1780-08-15,US,2,no: Raids and skirmishes,as SCC26,as SCC26,"Cary's Fort, 1780-08-15",
+GLC-27,SCC27,Fishing Creek,1780-08-18,CR,2,no: Raids and skirmishes,as SCC27,as SCC27,"Fishing Creek, 1780-08-18",
+GLC-28,SCC28,Musgrove Mill,1780-08-18,US,2,no: Raids and skirmishes,as SCC28,as SCC28,"Musgrove Mill, 1780-08-18",
+GLC-29,SCC29,Nelson's Ferry,1780-08-25,US,2,no: Raids and skirmishes,as SCC29,as SCC29,"Nelson's Ferry, 1780-08-25",
+GLC-30,SCC30,Blue Savannah,1780-09-04,US,2,no: Raids and skirmishes,as SCC30,as SCC30,"Blue Savannah, 1780-09-04",
+GLC-CH,new,Charlotte (N.C.),1780-09-26,CR,2,no: Raids and skirmishes,"35.22694, -80.84333 at 200 m (S113; marker L-18, S252)",S148 p. 124; S113; S252; S244 p. 410,"Charlotte (N.C.), 1780-09-26",New on this page only: sc-orientation unchanged (D-129 stays on the Session 7 list).
+GLC-31,SCC31,Black Mingo,1780-09-28,US,2,no: Raids and skirmishes,as SCC31,as SCC31,"Black Mingo, 1780-09-28",
+GLC-33,SCC33,Tearcoat Swamp,1780-10-25,US,2,no: Raids and skirmishes,as SCC33,as SCC33,"Tearcoat Swamp, 1780-10-25",
+GLC-34,SCC34,Fish Dam Ford,1780-11-09,US,2,no: Raids and skirmishes,as SCC34,as SCC34,"Fish Dam Ford, 1780-11-09",
+GLC-35,SCC35,Blackstock's,1780-11-20,US,2,no: Raids and skirmishes,as SCC35,as SCC35,"Blackstock's, 1780-11-20",
+GLC-36,SCC36,Rugeley's Mill,1780-12-04,US,4,no,as SCC36,S131; S132; S120; S116; S244,"Rugeley's Mill, 4 Dec","S244 pp. 520, 544 (Greene names it)."
+GLC-37,SCC37,Halfway Swamp,1780-12-12 to 13,indecisive,4,no,as SCC37,S116; S118; S122; S132; S148; S244,"Halfway Swamp, 12-13 Dec",S148 p. 125; S244 p. 605.
+GLC-LC,new,Long Canes (Few and Clarke),1780-12-11,CR,not shown (D-168),no,"none: ""near Ninety six"" (Greene, 28 Dec); no site fixed",S137; S244,"Long Canes, 11 Dec","S244 pp. 586-587 n. 1 (editors citing McCall); S137 (about 20 or 30 killed and wounded each side). Gordon (S254 pp. 123-124) dates it 11 Dec. Left off the map (D-168, Morgan: no); named in the pane only if Morgan wants."
+GLC-38,SCC38,Hammond's Store,1780-12-28,US,4,no,as SCC38,S116; S118; S121; S132; S95; S148; S254,"Hammond's Store, 28 Dec","GRH12. 28 Dec on this page (D-170, Morgan 12 Dec: yes), from Coakley and Conn (S148 p. 125) and Gordon (S254 pp. 127-128); add S254 to its sources. The loaded row SCC38 keeps 30 Dec until the Session 7 list."

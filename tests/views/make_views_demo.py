@@ -163,7 +163,7 @@ def bad_rows():
         try: export(W); cases.append((why, None))
         except SystemExit as e: cases.append((why, want if want in str(e) else 'wrong message: ' + str(e)[:300]))
         except AssertionError as e: cases.append((why, want if want in str(e) else 'wrong message: ' + str(e)[:300]))
-    def line(W, v, o): return [x for x in W['View lines'] if x['view'] == v and x['order'] == o][0]
+    def line(W, v, o): return [x for x in W['View lines'] if x['playback_id'] == VPB and x['view'] == v and x['order'] == o][0]
     case('a numbered line with no mark', lambda W: line(W, 2, 1).update(tie=None, at='1804-03-15'), 'its number would have no mark')
     case('a number on a group line', lambda W: line(W, 2, 4).update(number=9), 'a number on a group line')
     case('numbers out of order', lambda W: line(W, 2, 2).update(number=3), 'where 2 comes next')
