@@ -166,6 +166,7 @@ def sea_land_rules(b, fail, warn, tol=1500):
             if kind == 'crossing' or kind in ('river', 'lake') or (kind == 'land' and not both): continue   # river, lake: on the water's own line (SR-53)
             if kind == 'strait': kind = 'sea'   # a strait is sea, with the traced coast's allowance (SR-53)
             pts = [centre(a['at'])] + (c.get('via') or []) + [centre(c['at'])]
+            if kind == 'voyage': pts = [a.get('berth') or centre(a['at'])] + (c.get('via') or []) + [c.get('berth') or centre(c['at'])]   # 12 Dec 2026 (SR-53 for every war): a ship that stands at a berth sails from it and to it, not from the port's own point
             # a port or a shore named by the sources is often a town's point a little inland (1 Dec 2026, Punic Wars Session 7): near each end of a
             # leg of kind sea or land, within 3 km or the end's own precision (up to 10 km), the line is not tested (the Session 5 rule the rows were made to)
             ends = [(centre(s['at']), max(3000, min(10000, (s.get('location') or {}).get('precision_m') or 0))) for s in (a, c)] if kind in ('sea', 'land') else []
@@ -223,6 +224,108 @@ def naval_rules(b, fail, warn, force=False):
                 out.append('Naval on land (SR-53): %s moving from %s to %s crosses land near %.3f, %.3f (%d%% along)' % (tr['id'], a['id'], c['id'], q[1], q[0], i))
                 bad.append(('route', tr['id'], a['id'] + '>' + c['id'])); break
     return bad
+
+
+def naval_rules_all(b, fail, warn, as_placed=False):
+    """SR-53 for every war (12 Dec 2026, Morgan: "Naval units must either be in the ocean or a fresh body of water like a river or lake";
+    "this must apply to ALL battle maps"). Every battle but the Punic Wars' (naval_rules above, playback.naval.offshore). It needs no
+    setting and always fails: a ship drawn on land is wrong on any map.
+
+    The water is what the battle's own map draws (seamask.water_of). A ship is a naval unit at every step, and on an orientation a land
+    force while it waits to sail or sails (seamask.ship_steps: what the player draws with a ship mark).
+    - Every step drawn as a ship: its drawn point (the berth, else the row's place) is on the water: inside a water area, or on a river's
+      line (within the river's drawn width, at least 40 m). No allowance for the traced coast.
+    - Every move of a ship is sampled at every 1 per cent of the line the player draws. A sample on land fails, except within 3 km of
+      either end and 1.5 km of the coast (SR-46's allowance, kept for the ends), and except a land force's landing: the last stretch of its
+      voyage, from the shore to its place, where the player draws its frame, not a ship.
+    - The exceptions SR-53 already has: a route of kind river or lake follows the water's own line and is not tested; a naval unit all of
+      whose routes are such (a river flotilla) is not tested against the sea at all. Where the map's own file traces no line for that river,
+      the step is warned, not failed: the file cannot say where the river runs (as it could not for the Pasig and the Rio Grande on
+      Luzon until they were traced into its file, 12 Dec 2026). A route of kind strait keeps the 1.5 km allowance all along.
+    `as_placed`: test the rows' own places and recorded routes, ignoring berths (the count of what was on land before the berths).
+    Returns the items found: ('step', track, row), ('route', track, 'a>b', samples on land), ('untraced', track, row)."""
+    P = b.get('playback') or {}
+    if (P.get('naval') or {}).get('offshore'): return []
+    import seamask
+    ships, nav = seamask.ship_steps(b)
+    if not any(ships.values()) and not nav: return []
+    W, _ = seamask.water_of(b)
+    if not W:
+        if any(ships.values()): warn.append('Naval (SR-53): the file draws ships but holds no water to test them against')
+        return []
+    centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
+    drawn = (lambda s: centre(s['at'])) if as_placed else (lambda s: s.get('berth') or centre(s['at']))
+    out = []
+    for tr in b.get('tracks', []):
+        if tr['id'] not in ships: continue
+        on = {s['id'] for s in ships[tr['id']]}; st = [s for s in tr['steps'] if s.get('at')]; isnav = tr['id'] in nav
+        flot = isnav and seamask.river_craft(tr)
+        for i, s in enumerate(st):
+            if s['id'] not in on: continue
+            q = drawn(s)
+            if W.wet(q): continue
+            river = flot or s.get('route_kind') in ('river', 'lake') or (i + 1 < len(st) and st[i + 1].get('route_kind') in ('river', 'lake'))
+            if river:
+                warn.append('Naval (SR-53): %s at %s stands on a river or lake that this file does not trace (near %.3f, %.3f): not tested' % (tr['id'], s['id'], q[1], q[0]))
+                out.append(('untraced', tr['id'], s['id'])); continue
+            ln = W.to_line(q, within=20000)
+            fail.append('Naval on land (SR-53): %s at %s is drawn on land near %.3f, %.3f (%.1f km from the water\'s edge%s)' % (
+                tr['id'], s['id'], q[1], q[0], W.to_coast(q) / 1000, ', %.1f km from a river\'s line' % (ln[0] / 1000) if ln else ''))
+            out.append(('step', tr['id'], s['id']))
+        if flot: continue
+        for a, c in zip(st, st[1:]):
+            if not isnav and c.get('via_basis') != 'voyage': continue      # a land force's march
+            kind = c.get('route_kind') or ''
+            if kind in ('river', 'lake', 'land'): continue
+            rec = c.get('via') if c.get('via') and len(c['via']) > 1 else None
+            V = [list(p) for p in rec] if rec else [drawn(a), drawn(c)]
+            segs = list(zip(V, V[1:])); L = sum(W.metres(p, q) for p, q in segs)
+            if L < 1: continue
+            ends = [V[0], V[-1]]; dry = []
+            for i in range(101):
+                d = L * i / 100; q = V[-1]
+                for p0, p1 in segs:
+                    s_ = W.metres(p0, p1)
+                    if d <= s_: f = d / s_ if s_ else 0; q = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f]; break
+                    d -= s_
+                if W.wet(q): continue
+                tol = kind == 'strait' or any(W.metres(q, e) <= 3000 for e in ends)
+                if tol and W.to_coast(q, within=2000) <= 1500: continue
+                dry.append((i, q))
+            if dry and not isnav and c['id'] not in on:      # a land force coming ashore: from the last water to its place it is its frame
+                last_wet = max([i for i in range(101) if i not in {k for k, _ in dry}] or [-1])
+                dry = [(i, q) for i, q in dry if i < last_wet]
+            if dry:
+                i, q = dry[0]
+                fail.append('Naval on land (SR-53): %s moving from %s to %s crosses land near %.3f, %.3f (%d%% along; %d of 101 points on land)' % (tr['id'], a['id'], c['id'], q[1], q[0], i, len(dry)))
+                out.append(('route', tr['id'], a['id'] + '>' + c['id'], len(dry)))
+    return out
+
+
+SEA_POINTS = [(-78.0, 33.0), (-79.5, 32.3), (-77.3, 34.0)]   # [lon, lat]: open sea off the Carolinas (Morgan, 12 Dec 2026: "land jutting out into the Atlantic ocean that isn't real")
+
+
+def sea_drawn_rules(b, fail, warn):
+    """12 Dec 2026 (Fix 1 of Morgan's review of the Greene lead-up). seaboard-1776 leaves the sea off the Carolinas to sc-1775, so a base that
+    drew seaboard-1776 alone drew land there. For every base of every battle: where a reconstruction on screen covers one of SEA_POINTS
+    with its sheet, a reconstruction on screen must draw the sea there. On screen with a base: its own reconstruction, the one of its
+    `region`, and the one it names in `coast_from` (the sea and coast only). The same is tested on the pages themselves, pixel by pixel,
+    by tests/preview/check_preview.py --browser."""
+    import seamask
+    P = b.get('playback') or {}; rcs = {r['id']: r for r in b.get('reconstructions', [])}; bases = {x.get('id'): x for x in P.get('bases') or [] if x}
+    seas = {}
+    for x in bases.values():
+        if not x.get('recon') or x['recon'] not in rcs: continue
+        on = [x['recon']] + [bases[x['region']]['recon'] for _ in [0] if x.get('region') in bases and bases[x['region']].get('recon')] + ([x['coast_from']] if x.get('coast_from') else [])
+        if x.get('coast_from') and x['coast_from'] not in rcs: fail.append('The sea (12 Dec 2026): base %s names coast_from %s, which is not a reconstruction of this file' % (x['id'], x['coast_from'])); continue
+        for lon, lat in SEA_POINTS:
+            inside = [r for r in on if r in rcs and rcs[r].get('sheet') and rcs[r]['sheet'][0] <= lon <= rcs[r]['sheet'][2] and rcs[r]['sheet'][1] <= lat <= rcs[r]['sheet'][3]]
+            if not inside: continue
+            wet = False
+            for r in on:
+                if r not in seas: seas[r] = seamask.Sea(seamask.sea_polys(rcs[r].get('features', [])), lat)
+                if seas[r].at_sea([lon, lat]): wet = True; break
+            if not wet: fail.append('The sea (12 Dec 2026): on base %s the point %.1f N %.1f W, open sea off the Carolinas, is drawn as land (maps on screen: %s)' % (x['id'], lat, -lon, ', '.join(on)))
 
 
 def lifecycle_rules(b, fail, warn):
@@ -421,6 +524,8 @@ def _rules(b, W):
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
     sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
+    naval_rules_all(b, fail, warn)  # 12 Dec 2026, SR-53 for every war: no ship drawn on land, on any battle map
+    sea_drawn_rules(b, fail, warn)  # 12 Dec 2026: the sea off the Carolinas is drawn on every base
     camera_rules(b, fail, warn)     # 4 Dec 2026, SR-54: the camera plan (Punic Wars: camera.allowed) and the quiet-time speed-up (every war)
     lifecycle_rules(b, fail, warn)  # 4 Dec 2026, SR-55: units enter and leave with a reason, every move named (Punic Wars: playback.lifecycle.on)
     c2_rules(b, fail, warn)         # 5 Dec 2026, C-2: SR-59 boxes on their side (Punic), SR-60 the battle ahead (every war), SR-61 a kept march line (Punic)

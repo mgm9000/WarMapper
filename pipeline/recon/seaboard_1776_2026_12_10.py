@@ -23,6 +23,9 @@ page sc-1775 is drawn over this map at every zoom (bases[].region_lines "keep"),
 also draws in southside Virginia (Fry and Jefferson's Staunton, Dan, Banister, Meherrin, Nottoway, Appomattox) are left to it inside its
 sheet. A road that crosses the seam is cut there and joined to sc-1775's road at the seam (the road from Petersburg to Occaneechee
 meets Mouzon's road from Hillsborough north towards the Dan).
+
+Since 12 Dec 2026: run pipeline/recon/seaboard_1776_sea_gap_2026_12_12.py after this script. It adds the sliver of sea off Tybee that
+lies between this map's seam and sc-1775's own closing line at the mouth of the Savannah, which neither map drew.
 """
 import json, math, os, sys
 import numpy as np

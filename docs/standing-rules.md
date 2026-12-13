@@ -76,7 +76,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-49 Boundaries and soft regions where no map of the time draws them | N | N | N | N | N | N | N | reconstruction data; player |
 | SR-50 When a chapter opens on the last one's map (Punic Wars) | N | N | N | N | N | N | N | settings `handoff` |
 | SR-51 Pace at each map's scale (every orientation); the middle zooms over a region (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; player |
-| SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`offshore`); player; check (`naval_rules`) |
+| SR-53 Fleets never on land; one meaning for each ship mark; armies aboard shown (Punic Wars); ships never on land in every war (12 Dec 2026, wording accepted by Morgan) | N | N | N | A | A | N | N | preset `punic-wars`; exporter (`offshore`; every other war `afloat_everywhere`); player; check (`naval_rules`, `naval_rules_all`) |
 | SR-54 The camera plan, by scale in km (Punic Wars); quiet stretches speed up smoothly (every war) | N | N | N | N | N | N | N | preset `all` (`pace.quiet`), preset `punic-wars` (`camera.allowed`); exporter (`resolve_camera`); player; check (`camera_rules`, `camera_check.py`) |
 | SR-55 Units enter and leave with a reason; boxes explain; every move named (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars`; exporter (`end`, `origin`); player; check (`lifecycle_rules`, `check_punic_lifecycle.py`) |
 | SR-56 Routes follow the ground; a straight line needs its reason (Punic Wars) | N | N | N | N | N | N | N | workbook (Routes `route_method`, `route_basis`); `pipeline/route_infer.py`; check (section 6, `route_ground_rules`) |
@@ -833,6 +833,36 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Scope:** the Punic Wars (preset `punic-wars`: `naval.offshore`, `naval.berth_km`). Every other battle is byte-identical; South Carolina's
   Clinton is still drawn as the sailing ship at sea. **Built in:** exporter (`offshore`, `pipeline/seamask.py`); player (`core.js` step `port`,
   `portLine`, `wetXY` in `oriSpread`, the `aboard` mark, the key); check (`naval_rules`); workbook (`pipeline/punic_r1_naval_2026_12_04.py`).
+- **Carried to every war, 12 Dec 2026 (Morgan's review of the Greene lead-up: "Leslie's ships must be in the ocean. Per the Punic Wars,
+  this must apply to ALL battle maps. Naval units must either be in the ocean or a fresh body of water like a river or lake. To show a
+  naval unit in a tightly contained space, have a line pointing to that location and the naval unit in the body of water"; Fix 1 of
+  `claude/hist-340-greene-lead-up-fixes-prompt.md`, decisions D-180 to D-187 and D-197).** The rule's text above is not changed here: the wording
+  below was proposed to Morgan (SR-52), **accepted by him on 12 Dec 2026 ("Ok.")**, and is what was built.
+  1. *Scope: every battle map in every war.* A naval unit, and any force drawn with a ship mark, is drawn on water the map itself draws:
+     the sea, a lake, or a river. Never on land.
+  2. *Rivers and lakes are water.* A ship on a river sits on the river's own line, not beside it. A route of kind `river` or `lake`
+     follows that line; a naval unit all of whose routes are such is a river flotilla.
+  3. *Tight spaces* (a port, a harbour, a river mouth, a narrow bay): the ship is drawn on the nearest water wide enough to hold its
+     symbol, with a thin line and a dot to its place. The row's place and ratings do not change.
+  4. *A landing:* a land force coming in by sea is a ship while it is over the water and its own frame from the shore to its place.
+  5. *Each war keeps its own ship mark* (the galley is the Punic Wars' only), and each mark keeps the one meaning item 3 above gives it.
+  6. *The check fails* on any ship drawn on land, in every war, with the exceptions item 2 above already has (`river`, `lake`, `strait`).
+  **Built in:** exporter (`afloat_everywhere`: no setting; the Punic Wars keep `offshore`), `pipeline/seamask.py` (`Water`, `water_of`,
+  `ship_steps`), player (`seaPolys`, `ashore`, the ring, the names), check (`naval_rules_all`), `pipeline/naval_every_war_2026_12_12.py`.
+  **The water used for each map:** South Carolina, the Greene chapter: the reconstructions' own sea and rivers (`sc-1775` from Mouzon;
+  `seaboard-1776` from Natural Earth). Manila: `manila-1899`'s bay, river and esteros. Luzon 1899: its cut of today's ground (Natural
+  Earth: the sea, Laguna de Bay, the Cagayan) and, since Morgan's "Go ahead and do that" of 12 Dec, the Pasig, the Pampanga, the Guagua
+  and the Pasac from OpenStreetMap, so that the Army gunboats, whose six routes are now of kind `river`, sit on their rivers and follow them. Trenton, First Ypres, Gettysburg, Cowpens, Guilford: no ship in the data
+  (Trenton's boats and Ypres's ships are still SR-08's F-5); their rivers are in their files for when there is.
+  **Found before the build** (the rows' own places, every war but the Punic Wars): 32 ship steps on 5 pages, 11 on land; 12 moves with
+  506 of their sampled points on land (Luzon 1899: 8 steps, 8 moves, 501 points; the Greene lead-up: 2, 1, 1; South Carolina: 1, 2, 3;
+  the Greene brief: 0, 1, 1; Manila: none). **After:** none on land and none warned (the 7 gunboat stops were warned until the rivers were traced).
+  **Standard pages that changed:** `sc-orientation` (Clinton's ship off Tybee stands at a berth about 10 km to seaward with its line, and his
+  two courses start and end there; coming ashore at Simmons Island he is his frame from the shore) and `luzon1899` (the warships of the
+  Cavite expedition stand in Manila Bay with a line to Bacoor Bay; the gunboats stand on the Pasig, the Guagua and the Pampanga and
+  their six routes, of kind `river`, follow those rivers; four rivers added to the file's own drawing of today's ground; one waypoint
+  of Wheaton's convoy moved 6 km west, off the coast of La Union). **On the lead-up page** the British ships' schematic point off
+  Newport moved 100 km to seaward (Morgan, 12 Dec: "Show the French ships closer to land than the english ships"). `tests/preview/check_preview.py` allows exactly this and nothing else (`naval_only`).
 - **The storm and the aground marks (L6), unchanged:** a storm (clash `kind` `storm`, SR-33, 1 Dec 2026) is drawn where a fleet was lost, from the
   moment of its event: off Camarina in 255 BCE (PWE-24, `pw1-africa`), off Cape Palinurus in 253 (PWE-27, `pw1-africa`) and off Camarina again in
   249, Junius's fleet (PWE-35, `pw1-lilybaeum`: the storm of L6). The aground mark

@@ -33,6 +33,7 @@ base.satellite.title,text,
 based_on,text,
 bases.N.backdrop,text,
 bases.N.clip,text,
+bases.N.coast_from,text,"another reconstruction of the file whose sea and coast this base also draws (12 Dec 2026: seaboard-1776 alone, off the Carolinas)"
 bases.N.fade,true/false,
 bases.N.hidden,true/false,
 bases.N.id,text,
@@ -150,7 +151,9 @@ modern.tiles,text,
 names.default,text,
 names.lead,text,
 naval.berth_km,number,
+naval.clear_km,number,SR-53 for every war: the water a ship's symbol needs all round its berth; half a symbol at the opening view unless set
 naval.offshore,true/false,
+naval.reach_km,number,"SR-53 for every war: how far from its place a berth is looked for; six times clear_km, at least 15 km, unless set"
 naval.strict,true/false,
 opening_ease,number,
 opening_ease_gap.factor,number,

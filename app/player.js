@@ -1498,8 +1498,12 @@ function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unpr
    Asked by screen point; answers are kept on a grid of about 500 m, as the ring asks again every frame. */
 var SEAP=null,SEAC={};
 function seaPolys(){if(SEAP)return SEAP;SEAP=[];var un=function(t){var o=[],x=0,y=0;String(t).split(';').forEach(function(q,i){var v=q.split(','),a=+v[0],c=+v[1];if(i){x+=a;y+=c}else{x=a;y=c}o.push([x/1e5,y/1e5])});return o};
-  (raw.reconstructions||[]).forEach(function(rc){(rc.features||[]).forEach(function(f){if(f.kind!=='sea')return;(f.shape==='areas'?f.at:[f.at]).forEach(function(a){var R=(Array.isArray(a)?a:[a]).map(un);
-    var bb=[1e9,1e9,-1e9,-1e9];R[0].forEach(function(q){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])});SEAP.push({r:R,bb:bb})})})});return SEAP}
+  var put=function(R){var bb=[1e9,1e9,-1e9,-1e9];R[0].forEach(function(q){bb[0]=Math.min(bb[0],q[0]);bb[1]=Math.min(bb[1],q[1]);bb[2]=Math.max(bb[2],q[0]);bb[3]=Math.max(bb[3],q[1])});SEAP.push({r:R,bb:bb})};
+  /* SR-53 for every war (12 Dec 2026, Morgan: "Naval units must either be in the ocean or a fresh body of water like a river or lake"): outside the
+     Punic Wars the water is all the map draws as areas (sea, lakes, wide rivers), and today's water where the battle has no reconstruction of its
+     own (pipeline/seamask.py water_of, which the exporter and the check use). The Punic Wars keep the sea alone, as built on 4 Dec. */
+  (raw.reconstructions||[]).forEach(function(rc){(rc.features||[]).forEach(function(f){if(f.kind!=='sea'&&(GALLEY||(f.kind!=='water'&&f.kind!=='river')))return;if(f.shape!=='area'&&f.shape!=='areas')return;(f.shape==='areas'?f.at:[f.at]).forEach(function(a){put((Array.isArray(a)?a:[a]).map(un))})})});
+  if(!SEAP.length&&!GALLEY)((raw.base||{}).areas||[]).forEach(function(a){if(a[0]==='water'&&a[2])put([un(a[2])])});return SEAP}
 function inRing(p,r){var x=p[0],y=p[1],c=false;for(var i=0,j=r.length-1;i<r.length;j=i++){var a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function atSeaLL(p){var k=Math.round(p[0]*200)+','+Math.round(p[1]*200);if(k in SEAC)return SEAC[k];
   var v=seaPolys().some(function(P){var b=P.bb;return p[0]>=b[0]&&p[0]<=b[2]&&p[1]>=b[1]&&p[1]<=b[3]&&inRing(p,P.r[0])&&!P.r.slice(1).some(function(h){return inRing(p,h)})});return (SEAC[k]=v)}
@@ -1518,7 +1522,7 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
     var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
     var placed=[],free=function(x,y){return !obs.some(function(q){return Math.abs(q[0]-x)<20&&Math.abs(q[1]-y)<17})&&!placed.some(function(q){return Math.abs(q[0]-x)<36&&Math.abs(q[1]-y)<27})};
     g.ring=true;g.u.sort(function(a,b){return (SLOT[b.o.tr.id]?1:0)-(SLOT[a.o.tr.id]?1:0)||a.pr-b.pr}).forEach(function(u){var id=u.o.tr.id,pick=null,sl=id?SLOT[id]:null;
-      var us=u.o.s||{},wet=GALLEY&&(u.o.tr.branch==='nav'||!!(us.k&&us.k.ab&&us.kind!=='moving')),ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water; R-7: so is a force standing aboard at sea
+      var us=u.o.s||{},wet=GALLEY?(u.o.tr.branch==='nav'||!!(us.k&&us.k.ab&&us.kind!=='moving')):(u.o.tr.branch==='nav'||(!!u.o.tr.k&&afloat(u.o.tr,us)&&!ashore(u.o.tr,us,u.c))),ok=function(x,y){return free(x,y)&&(!wet||wetXY(x,y))};   // SR-53: a fleet's place on the ring is over the water; R-7: so is a force standing aboard at sea
       /* SR-39 amended (6 Dec 2026, C-6, Morgan: "Every war"): a force takes the free place on the ring nearest its own side of the spot, so
          the thin lines do not cross (at the end of 2c-1 Hannibal's camp lies on the battle-ahead mark, and the ring set him west of the lake
          and Flaminius east, the wrong way round). A force at the ring's own centre takes the places from above left, clockwise, as before. */
@@ -1697,7 +1701,13 @@ function layout(sc){
   L.forEach(function(u){
     u.lab=null; if(u.ghost||u.noSym||u.lvF>0||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
     var x=u.x,y=u.y,w=u.w,C=[[x+16,y-8,x+16+w,y+8,'start',x+17,y+4.5],[x-16-w,y-8,x-16,y+8,'end',x-17,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
-    var id=u.o.tr.id,pv=id?LABS[id]:null,ord=[0,1,2,3];if(pv!=null){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
+    /* SR-53 for every war (12 Dec 2026): a ship that stands off its port has a thin line to it, and stands out at sea, often by the map's edge
+       and beside another ship. So a ship's name has more places to go than a force's: under or over the ship it may sit a little to either
+       side, and at the map's edge it is slid in instead of dropped; and it is never written across the ship's own line to its port. */
+    if(!GALLEY&&u.o.tr.branch==='nav'){var RW=Zs.w-(wrap.clientWidth>560?48:3),sl=function(c){var d=c[2]>RW?RW-c[2]:c[0]<3?3-c[0]:0;return d?[c[0]+d,c[1],c[2]+d,c[3],c[4],c[5]+d,c[6]]:c},sh=function(c,d){return [c[0]+d,c[1],c[2]+d,c[3],c[4],c[5]+d,c[6]]};   // RW: clear of the map's buttons down its right edge
+      if(ORI){[2,3].forEach(function(k){[18,-18,36,-36].forEach(function(d){C.push(sh(C[k],d))})});C=C.map(function(c,k){return k<2?(c[2]>RW?[-9,c[1],-8,c[3],c[4],c[5],c[6]]:c):sl(c)})}   // an orientation's ships (the squadrons off Newport); a battle's ships keep the four places every unit has
+      if(u.port){var px0=u.port[0],py0=u.port[1],cut=function(c){for(var q=0;q<=12;q++){var ex=px0+(x-px0)*q/12,ey=py0+(y-py0)*q/12;if(Math.hypot(ex-x,ey-y)>12&&ex>c[0]-3&&ex<c[2]+3&&ey>c[1]-3&&ey<c[3]+3)return true}return false};C=C.map(function(c){return cut(c)?[-9,c[1],-8,c[3],c[4],c[5],c[6]]:c})}}
+    var id=u.o.tr.id,pv=id?LABS[id]:null,ord=C.map(function(_,k){return k});if(pv!=null&&pv<C.length){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
     for(var oi=0;oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
     if(!u.lab&&(u.pr===0||(force&&u.pr===1))) u.lab=C[0];
     if(u.lab) R.push(u.lab) });
@@ -1881,6 +1891,10 @@ function shoe(col,fill,k){return '<circle r="'+f1(5.2*k)+'" fill="'+fill+'"/><pa
 /* afloat: moving on a voyage, or waiting at a place it will leave by sea (aboard: Clinton off Tybee) */
 function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';if(st.k.ab)return true;   // R-7 (4 Dec 2026): standing at a place out at sea, aboard (the army on board for Ecnomus)
 var i=tr.k.indexOf(st.k),nx=i>=0?tr.k[i+1]:null;return !!(nx&&nx.vb==='voyage')}
+/* SR-53 for every war (12 Dec 2026): a ship mark is never drawn on land. A land force coming in by sea is a ship while it is over the water the
+   map draws and its own frame from the shore to its place: the landing (SR-08: "then the unit landing"). Not the Punic Wars, whose armies keep
+   the small ship under their frame as built on 4 Dec; not a naval unit, which stands at a berth and never comes ashore. */
+function ashore(tr,st,c){return !GALLEY&&tr.branch!=='nav'&&!!st&&st.kind==='moving'&&!!c&&!wetXY(c[0],c[1])}
 /* an orientation's force comes on over force_fade_seconds of play, however fast the clock is running (30 Nov 2026, Morgan: forces
    "flashing on screen too quickly"); going off, it follows the clock as before */
 var OPC={},drawN=0;
@@ -1919,7 +1933,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   if(u.noSym) return '';
   var aboard=false;if(ORI&&tr.k&&GALLEY&&afloat(tr,s)){if(tr.branch!=='nav')aboard=true}   // SR-53 (4 Dec 2026, Morgan: "you can have more than one ship icon, but tell me what each one is for"): a fleet is the galley, sailing or not;
   // a land force carried by sea keeps its own frame, with the small sailing ship beside it while it is aboard
-  else if(ORI&&tr.k&&(afloat(tr,s)||(SHIP_SET&&tr.branch==='nav'&&!GALLEY))){   // a page that sets symbols.ship_scale (12 Dec 2026, D-144: "French ships", "British ships") draws a fleet as the sailing ship, at that size   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
+  else if(ORI&&tr.k&&((afloat(tr,s)&&!ashore(tr,s,c))||(SHIP_SET&&tr.branch==='nav'&&!GALLEY))){   // a page that sets symbols.ship_scale (12 Dec 2026, D-144: "French ships", "British ships") draws a fleet as the sailing ship, at that size   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
     mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
       '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale('+SHIP_SC+')">'+oShip(col)+'</g>';
     if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
@@ -1930,6 +1944,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     h+='<g opacity="'+op+'">';
     if(!u.line){mv.hits.push({id:tr.id,r:[c[0]-12,c[1]-9,c[0]+12,c[1]+9]});
       if(isSel) h+='<rect x="'+f1(c[0]-13)+'" y="'+f1(c[1]-8)+'" width="26" height="16" rx="3" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
+      if(tr.branch==='nav'&&u.port&&!GALLEY) h+=portLine(u,c[0],c[1],col);   // SR-53 for every war (12 Dec 2026): the line and dot to the ship's place (the Punic Wars' period symbols are as built on 4 Dec)
       if(tr.branch==='nav') h+='<path transform="translate('+f1(c[0])+' '+f1(c[1])+')" d="'+(GALLEY?galleyPath(9,6):'M-10 0H10L7 5H-7ZM-4 0V-3H4V0ZM-1 -3V-6H2V-3Z')+'" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.2"'+((soft||low)?' fill-opacity=".55"':'')+'/>';
       else h+='<rect x="'+f1(c[0]-9)+'" y="'+f1(c[1]-4)+'" width="18" height="8" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.5"'+((soft||low)?' fill-opacity=".55"':'')+'/>'}
     if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
@@ -2504,6 +2519,10 @@ function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opa
   var cur=!!(base.current||base.backdrop==='current'||through()),own=cur&&!topo();   // the battle's own drawing of today's ground shows only when the modern map cannot
   var RB=base.rg?[base.rg,base]:[base];   // the reconstructions on screen: the base's own, and the region under it
   for(var rk in RCL) RCL[rk].forEach(function(id){mv.show(id,RB.some(function(b){return !!b.rc&&b.rc.id===rk}))});
+  /* bases[].coast_from (12 Dec 2026, Morgan's review of the Greene lead-up: "a large amount of land jutting out into the Atlantic ocean that isn't
+     real"): seaboard-1776 leaves the sea off the Carolinas to sc-1775, which draws its own from Mouzon; shown alone (the base "thr"), nothing drew
+     the sea there. A base that names another reconstruction of the file here draws that one's sea and coast with its own, and nothing else of it. */
+  var cf=base.coast_from;if(cf&&RCL[cf]&&!RB.some(function(b){return !!b.rc&&b.rc.id===cf}))RCL[cf].forEach(function(id){if(/-(sea|lining\d|shore)$/.test(id))mv.show(id,true)});
   for(var tk in TRN){ var tb=RB.filter(function(b){return b.terrain&&b.rc&&b.rc.id===tk})[0],tx=TRN[tk],ton=!!tb,wide=ton&&tx.state==='ready'&&trnWide(tb);   // the terrain version's relief and contours
     tx.layers.forEach(function(id){mv.show(id,ton)}); tx.top.forEach(function(id){mv.show(id,wide&&!(base.rg&&base.region_lines==='keep'&&tk===base.rc.id))});   // "keep": the region carries on past the field's sheet, so no line marks where the field's traced lines stop
     if(wide)['-off','-frame','-frame2'].forEach(function(x){mv.show('rc-'+tk+x,false)}) }   // past the sheet's edge the terrain runs on: no frame, and nothing blanked

@@ -661,10 +661,11 @@ def export(pb, W):
     lk = links(pb, W)
     if lk: battle['links'] = lk
     _bb = {x.get('id'): x for x in S.get('bases') or [] if x}
-    under_rc = {_bb[x['region']].get('recon') for x in _bb.values() if x.get('region') in _bb and _bb[x['region']].get('recon')} - set(shared_rc)   # a region this playback owns, under a field another owns
+    under_rc = {_bb[x['region']].get('recon') for x in _bb.values() if x.get('region') in _bb and _bb[x['region']].get('recon')}   # a region under a field, whoever owns either (12 Dec 2026: on the Greene lead-up both maps are another page's, and the field's sea was drawn under the region's relief)
     rc = reconstructions(name, W, shared_rc, phases, under_rc)
     if rc: battle['reconstructions'] = rc
-    if rc and (S.get('naval') or {}).get('offshore'): offshore(battle)
+    if rc and (S.get('naval') or {}).get('offshore'): offshore(battle)                # the Punic Wars' build of 4 Dec 2026 (SR-53, R-1)
+    elif not (S.get('naval') or {}).get('offshore'): afloat_everywhere(battle)        # every other war (Morgan, 12 Dec 2026: "this must apply to ALL battle maps")
     nm = place_names(battle, W, S)
     if nm: battle['names'] = nm
     alt = alternatives(name, W)
@@ -756,6 +757,101 @@ def offshore(battle):
             if c.get('berth'):
                 if sea.metres(V[-1], centre(c['at'])) < 100: V[-1] = c['berth']
                 else: V.append(c['berth'])
+            c['via'] = V
+
+
+def afloat_everywhere(battle):
+    """SR-53 for every war (12 Dec 2026, Morgan's review of the Greene lead-up: "Naval units must either be in the ocean or a fresh body of
+    water like a river or lake. To show a naval unit in a tightly contained space, have a line pointing to that location and the naval unit
+    in the body of water"). It needs no setting: a battle with no ship is untouched, and the Punic Wars keep offshore() above.
+
+    The water is what the battle's own map draws (seamask.water_of): a reconstruction's sea, lakes and rivers where it has them, else the
+    battle's cut of today's ground. A ship is a naval unit at every step, and on an orientation a land force while it waits to sail
+    (seamask.ship_steps: what the player draws with a ship mark).
+
+    - A ship whose place is on the water stays there. One on a river's line stays there.
+    - A ship whose place is on land (a port is a town's point; a harbour, a river mouth or a narrow bay is narrower than the traced coast
+      can show) gets a `berth`: the nearest water wide enough to hold its symbol. "Wide enough" is half a symbol's width of water all
+      round with the whole playback in view (12 px where its extent just fits a map pane of 1000 by 640 px; playback.naval.clear_km
+      overrides), looked for within six times that, at least 15 km (playback.naval.reach_km). The player draws the ship there with a thin line and a dot to its place.
+    - A ship at the end of a route of kind river or lake, or nearer a river's line than the sea, sits on the river's line (the nearest
+      point of it), not beside it. A naval unit all of whose routes are by river or lake is a river flotilla: every step of it does.
+    - A route by water that starts or ends at a berth starts or ends there, and the waypoints that lay nearer the port than the berth
+      are dropped, so the ship does not sail back in to the port and out again.
+    The row's own place (`at`) and ratings are unchanged."""
+    import seamask
+    ships, nav = seamask.ship_steps(battle)
+    if not ships: return
+    W, _ = seamask.water_of(battle)
+    if not W: return
+    N = battle['playback'].get('naval') or {}
+    w, s_, e, n = battle['view']['extent']; width = (e - w) * 111320 * math.cos(math.radians((s_ + n) / 2)); height = (n - s_) * 111040
+    clear = float(N['clear_km']) * 1000 if N.get('clear_km') else 12 * max(width / 1000, height / 640)   # 12 px (half a symbol) where the whole extent just fits a map pane of 1000 by 640 px (a 1440 by 900 window)
+    reach = float(N['reach_km']) * 1000 if N.get('reach_km') else max(15000.0, 6 * clear)
+    centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
+    # where every ship stands, and when: a berth keeps a symbol's width from any other ship drawn at the same time (twice `clear`), so two
+    # squadrons off one port are not set down on one another. On an orientation, where symbols that touch are set out on a ring (SR-39),
+    # it also keeps clear (1.8 times `clear`) of every land force standing at the same time, so the ship is not drawn into the ring round
+    # its own port (the French army and the French ships at Newport).
+    ori = battle['playback'].get('style') == 'orientation'; shipped = {s['id'] for ss in ships.values() for s in ss}
+    stands = [(tid, s['show'][0], s['show'][1], centre(s['at']), 2.0 * clear) for tid, ss in ships.items() for s in ss if s.get('show') and W.wet(centre(s['at']))]
+    if ori: stands += [(tr['id'], s['show'][0], s['show'][1], centre(s['at']), 1.8 * clear) for tr in battle['tracks'] for s in tr['steps'] if s.get('at') and s.get('show') and s['id'] not in shipped]
+    others = lambda tid, s: [(q, g) for (o, t0, t1, q, g) in stands if o != tid and s.get('show') and t0 <= s['show'][1] and t1 >= s['show'][0]]
+    for tr in battle['tracks']:
+        if tr['id'] not in ships: continue
+        drawn = {s['id'] for s in ships[tr['id']]}; st = [s for s in tr['steps'] if s.get('at')]
+        flotilla = tr['id'] in nav and seamask.river_craft(tr)   # every route by river or lake: the whole track sits on the rivers' lines
+        for i, s in enumerate(st):
+            if s['id'] not in drawn: continue
+            c = centre(s['at'])
+            if W.wet(c): continue
+            river = flotilla or s.get('route_kind') in ('river', 'lake') or (i + 1 < len(st) and st[i + 1].get('route_kind') in ('river', 'lake'))
+            ln = W.to_line(c, within=reach)
+            if river:
+                if ln and ln[0] <= 3000: s['berth'] = ln[1]   # on the river's own line, where the map traces it within 3 km; a river it does not trace is named by the check
+                continue
+            if ln and ln[0] <= 1500 and ln[0] < W.to_coast(c, within=reach): s['berth'] = ln[1]; continue   # a river port: the river is its water
+            b = W.berth_room(c, clear, reach, avoid=others(tr['id'], s))
+            if b: s['berth'] = b[0]
+            elif ln: s['berth'] = ln[1]
+            if b and s.get('show'): stands.append((tr['id'], s['show'][0], s['show'][1], b[0], 2.0 * clear))
+        point = lambda s: s.get('berth') or centre(s['at'])
+        for a, c in zip(st, st[1:]):
+            if tr['id'] in nav and (flotilla or c.get('route_kind') in ('river', 'lake')):
+                # By river or lake: the route follows the water's own line (SR-53). Where both ends stand on rivers that join, the whole way
+                # is the rivers' line. Where one end is on a river and the recorded course crosses open water (a bay, a lake), the river
+                # is followed from that end to its mouth and the recorded course is kept across the open water. What the map does not
+                # trace stays as recorded.
+                A, B = point(a), point(c); rec = [list(p) for p in (c.get('via') or [])]; V = None
+                if W.on_river(A) and W.on_river(B): V = W.river_path(A, B)
+                if not V and len(rec) > 2:
+                    wet = [i for i in range(1, len(rec) - 1) if W.at_sea(rec[i])]
+                    if wet:
+                        head = W.river_to(A, rec[wet[0]]) if W.on_river(A) else None
+                        tail = W.river_to(B, rec[wet[-1]]) if W.on_river(B) else None
+                        if head or tail: V = (head or [A] + rec[1:wet[0]]) + rec[wet[0]:wet[-1] + 1] + (tail[::-1] if tail else rec[wet[-1] + 1:-1] + [B])
+                    else:   # the recorded course runs outside the water this file traces (the head of Manila Bay): keep it as far as the river's mouth
+                        mids = rec[1:-1]; head = W.river_to(A, B) if W.on_river(A) else None; tail = W.river_to(B, A) if W.on_river(B) else None
+                        near = lambda q: min(range(len(mids)), key=lambda i: W.metres(mids[i], q))
+                        stand_in = lambda i, q: W.metres(mids[i], q) <= 5000      # a recorded point that stood for the mouth itself gives way to it
+                        if head and tail: V = head + tail[::-1]
+                        elif tail: j = near(tail[-1]); V = [A] + mids[:j if stand_in(j, tail[-1]) else j + 1] + tail[::-1]
+                        elif head: j = near(head[-1]); V = head + mids[j + 1 if stand_in(j, head[-1]) else j:] + [B]
+                if not V and len(rec) > 1: V = [A] + rec[1:-1] + [B]
+                if V: c['via'] = [[round(p[0], 5), round(p[1], 5)] for p in V]
+                continue
+            V = c.get('via')
+            if not V or len(V) < 2 or c.get('route_kind') == 'land': continue
+            if tr['id'] not in nav and c.get('via_basis') != 'voyage': continue   # a land force's march
+            V = [list(p) for p in V]
+            if a.get('berth'):
+                pa = centre(a['at']); far = W.metres(a['berth'], pa)
+                k = next((j for j, q in enumerate(V[:-1]) if W.metres(q, pa) > far and W.wet(q)), len(V) - 1)
+                V = [a['berth']] + V[k:]
+            if c.get('berth'):
+                pc = centre(c['at']); far = W.metres(c['berth'], pc)
+                k = next((j for j in range(len(V) - 1, 0, -1) if W.metres(V[j], pc) > far and W.wet(V[j])), 0)
+                V = V[:k + 1] + [c['berth']]
             c['via'] = V
 
 

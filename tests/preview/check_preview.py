@@ -5,7 +5,8 @@
   python3 tests/preview/check_preview.py --against BRANCH   compare with another branch than main
 
 (1) Byte for byte: every battle file and built page, every course page and the landing page are what they are on main. A chapter preview
-    must change nothing anyone can open today. The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
+    must change nothing anyone can open today. One exception, ordered by Morgan on 12 Dec 2026: the naval rule applies to every battle
+    map (SR-53), so a standard page may differ from main in its ships' berths and routes by water, and in nothing else (naval_only). The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
     page, each with noindex) are not compared, since building them is the preview's work; no existing page may link to one.
 (2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=.
 (3) The chapter files: every page they name is built; every status, plan and verdict has a source; every plan or hope names its letter or
@@ -22,6 +23,8 @@
 (5) Also with --browser: the checks of a page in views (tests/views/check_views.py, 12 Dec 2026) on its made-up page: the box clear of
     forces, flags, numbers and clashes at 1440 by 900 and 1920 by 1080; a number for every numbered line and a line for every number; the
     camera still inside a view; one presenter hold a view; the phone's card and pane.
+(6) Also with --browser (12 Dec 2026): the sea off the Carolinas is drawn as sea, pixel by pixel, on every base of the three chapter
+    pages (sea_pixels): the theater map alone (thr), the regional map over it (rgn) and the Carolinas with terrain (r75t).
 """
 import json, os, subprocess, sys, threading, functools, http.server, socketserver
 
@@ -40,6 +43,41 @@ def identical(rev):
     files = [f for f in files if not (f.startswith('playbacks/') and f.split('/')[1] in preview_only())]   # a preview's own pages are the preview: they change until promotion
     bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f)]
     return files, bad
+
+
+def naval_only(rev, name):
+    """Morgan, 12 Dec 2026 (Fix 1 of his review of the Greene lead-up): "Leslie's ships must be in the ocean. Per the Punic Wars, this must
+    apply to ALL battle maps." The one exception he ordered to "every standard page stays byte-identical to main": a standard page's battle
+    file may differ from main in what that rule draws, and in nothing else:
+    - a step's `berth` (the water a ship is drawn on, with the thin line to its place);
+    - the route (`via`) of a move by water (`via_basis` voyage): it starts or ends at a berth, or a waypoint was moved off the land;
+    - the `route_kind` and route of a naval unit's move (a river flotilla's routes are of kind river and follow the river's line);
+    - in the battle's own drawing of today's ground (`base`), rivers added so that a river flotilla can be drawn and tested on them,
+      with the credit and the drawn widths that go with them (Morgan, 12 Dec 2026, on Luzon's gunboats: "Go ahead and do that"). No
+      line that was there may change or go.
+    The page itself must be what tools/build.py makes of that battle file. True if that is all that differs."""
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    naval = {u['id'] for u in b.get('units', []) if u.get('branch') == 'naval'}
+    def strip(x):
+        for tr in x.get('tracks', []):
+            for s in tr['steps']:
+                s.pop('berth', None)
+                if s.get('via_basis') == 'voyage' or tr['unit'] in naval: s.pop('via', None)
+                if tr['unit'] in naval: s.pop('route_kind', None)
+        return x
+    ba, bb = a.get('base') or {}, b.get('base') or {}
+    if ba != bb:
+        was = [json.dumps(l) for l in ba.get('lines', [])]; now = [json.dumps(l) for l in bb.get('lines', [])]
+        added = [l for l in bb.get('lines', []) if json.dumps(l) not in set(was)]
+        if [l for l in now if l in set(was)] != was or any(l[0] != 'water' for l in added): return False      # every old line still there, in order; only water added
+        if any(ba.get(k) != bb.get(k) for k in set(ba) | set(bb) if k not in ('lines', 'credit', 'widths')): return False
+        if any(bb.get('widths', {}).get(k) != v for k, v in (ba.get('widths') or {}).items()): return False
+        b['base'] = ba
+    if strip(a) != strip(b): return False
+    import consistency_check as C
+    return C.page_current(name)
 
 
 def preview_only():
@@ -184,11 +222,55 @@ def browser():
     return fails, notes
 
 
+SEA_PAGES = (('greene-lead-up-1780', ('thr', 'rgn', 'r75t')), ('greene-carolina-campaign', ('rgn',)), ('greene-sc-1781', ('rgn',)))
+SEA_JS = """async (a) => { const m = __wm.mv.map; __wm.setBase(a.base); m.jumpTo({center: [-78.3, 33.2], zoom: 6.2});
+  await new Promise(r => setTimeout(r, a.wait));
+  const want = (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;width:1px;height:1px;background:var(--rc-water)';
+    m.getContainer().appendChild(d); const c = getComputedStyle(d).backgroundColor.match(/\\d+/g).map(Number); d.remove(); return c; })();
+  return await new Promise(res => { m.once('render', () => { const cv = m.getCanvas(), gl = cv.getContext('webgl2') || cv.getContext('webgl'), k = cv.width / cv.clientWidth, n = 9, out = [];
+      for (const ll of a.pts) { const p = m.project(ll), px = new Uint8Array(4 * n * n);
+        gl.readPixels(Math.round(p.x * k) - 4, cv.height - Math.round(p.y * k) - 5, n, n, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        const ch = c => Array.from({length: n * n}, (_, i) => px[4 * i + c]).sort((x, y) => x - y)[40]; out.push([ch(0), ch(1), ch(2)]); }
+      res({want: want, got: out}); }); m.triggerRepaint(); }); }"""
+
+
+def sea_pixels():
+    """12 Dec 2026 (Fix 1 of Morgan's review of the Greene lead-up: "a large amount of land jutting out into the Atlantic ocean that isn't
+    real"). On every base of the three chapter pages, three points of open sea off the Carolinas (consistency_check.SEA_POINTS: 33.0 N
+    78.0 W, 32.3 N 79.5 W, 34.0 N 77.3 W) are drawn in the sea's own colour: the middle value of the 81 pixels round each point, read
+    from the map as drawn, within 10 of --rc-water in each of red, green and blue. Land (the paper) fails, and so does a sea with the
+    relief drawn over it (the seam that showed on the regional base)."""
+    from playwright.sync_api import sync_playwright
+    import consistency_check as C
+    fails = []; notes = []; srv, port = serve(); base = 'http://127.0.0.1:%d/playbacks/' % port
+    exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
+    try:
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
+            for pb, ids in SEA_PAGES:
+                pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(base + pb + '/'); pg.wait_for_timeout(5000)
+                for bid in ids:
+                    if bid not in [x.get('id') for x in json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))['playback'].get('bases') or []]:
+                        fails.append('the sea: %s has no base %s' % (pb, bid)); continue
+                    r = pg.evaluate(SEA_JS, {'base': bid, 'pts': [list(q) for q in C.SEA_POINTS], 'wait': 7000})
+                    off = [(q, got) for q, got in zip(C.SEA_POINTS, r['got']) if max(abs(g - w) for g, w in zip(got, r['want'])) > 10]
+                    for q, got in off: fails.append('the sea: %s on base %s draws %.1f N %.1f W as rgb%s, not the sea (rgb%s)' % (pb, bid, q[1], -q[0], tuple(got), tuple(r['want'])))
+                    notes.append('the sea off the Carolinas: %s on %s, %d of %d points in the sea\'s colour' % (pb, bid, len(C.SEA_POINTS) - len(off), len(C.SEA_POINTS)))
+                pg.close()
+            br.close()
+    finally:
+        srv.shutdown()
+    return fails, notes
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
+    ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
     print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))
     named = [q for q in sorted(preview_only()) for f in files + ['index.html'] if os.path.exists(os.path.join(ROOT, f)) and not f.endswith('battle.json') and ('playbacks/%s/' % q) in open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()]
     if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1
@@ -204,6 +286,7 @@ def main(argv):
         import check_views as CV, make_views_demo as MV
         if MV.main(): fails.append('views: the made-up page or its format checks failed (python3 tests/views/make_views_demo.py)')
         vf, vn = CV.browser(serve); fails += ['views: ' + f for f in vf]; notes += ['views: ' + n for n in vn]
+        sf, sn = sea_pixels(); fails += sf; notes += sn   # 12 Dec 2026: the sea off the Carolinas, on every base of the three chapter pages
         for n in notes: print('    ' + n)
         print('(4) in a browser: %s' % ('all kept' if not fails else '%d failed' % len(fails)))
         for f in fails: print('  FAIL ' + f)
