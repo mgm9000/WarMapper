@@ -243,6 +243,7 @@ stepper.N.steady,true/false,"view N: the clock rides the views forces along thei
 stepper.N.clash_at,text,"view N: clashes drawn against a place of the page, {clash id: place id}: the row's own point stays the battlefield (View 1 and 2: Camden)"
 stepper.N.clash_names,text,"view N: clashes that carry their place name beside the icon, a list of ids (View 1: Charleston, Camden, Kings Mountain)"
 stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
+stepper.N.name_at,text,"view N: where this view draws a map's own name (an area such as a colony), a map {""NORTH CAROLINA"": [lon, lat]}; the name keeps that place over the map's crowding rule, so choose a place clear of every force, flag, number and clash (View 2: NORTH CAROLINA, SOUTH CAROLINA)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
 stepper.N.tracks,text,"view N: the forces it shows, a list of track ids; blank: all"
 stepper.N.zoom,number,view N: the camera zoom (with center)

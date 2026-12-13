@@ -431,7 +431,6 @@ greene-lead-up-1780,about,"[""This page opens on a WarMapper reconstruction of t
 greene-lead-up-1780,stepper.1.base,thr,,
 greene-lead-up-1780,stepper.1.fit,"[-84.0, 31.5, -70.0, 42.3]",,
 greene-lead-up-1780,stepper.1.clock,Fall 1780,,
-greene-lead-up-1780,stepper.1.clock_note,"A picture of the fall: Greene at West Point to 21 Oct, Cornwallis at Winnsboro from 29 Oct",,
 greene-lead-up-1780,stepper.1.tracks,"[""GL-GR0"", ""GL-WA"", ""GL-CL"", ""GL-FR"", ""GL-FR-S"", ""GL-AR"", ""GL-SA"", ""GL-CW"", ""GL-LE""]",,
 greene-lead-up-1780,stepper.1.clashes,"[""GLC01"", ""GLC03"", ""GLC04""]",,
 greene-lead-up-1780,stepper.1.places,"[""GLP01"", ""GLP03"", ""GLP06"", ""GLP07"", ""GLP10"", ""GLP11"", ""GLP14"", ""GLP19"", ""GLP17"", ""GLP23"", ""GLP20"", ""GLP21"", ""GLP18"", ""GLP22""]",,
@@ -439,7 +438,6 @@ greene-lead-up-1780,stepper.1.flags,"[""GLP01"", ""GLP03"", ""GLP06"", ""GLP07""
 greene-lead-up-1780,stepper.2.base,rgn,,
 greene-lead-up-1780,stepper.2.fit,"[-82.4, 32.4, -78.6, 36.4]",,
 greene-lead-up-1780,stepper.2.clock,1780,,
-greene-lead-up-1780,stepper.2.clock_note,January to 2 December,,
 greene-lead-up-1780,stepper.2.tracks,"[""GL-SA"", ""GL-CW""]",,
 greene-lead-up-1780,stepper.2.places,"[""GLP19"", ""GLP22"", ""GLP24"", ""GLP20""]",,
 greene-lead-up-1780,stepper.2.flags,"[""GLP19"", ""GLP24""]",,
@@ -465,11 +463,13 @@ greene-lead-up-1780,stepper.3.solid,True,Every route line is drawn solid,"Morgan
 greene-lead-up-1780,stepper.3.steady,True,"Greene rides at one on-screen speed, with no wait at a stop","Morgan, 12 Dec: ""Have Greene move at a steady pace. Don't pause his movement along his route."""
 greene-lead-up-1780,stepper.3.seconds,47,The ride takes about 47 seconds,Fix 3: keep the view near its present 47 seconds
 greene-lead-up-1780,stepper.3.clock,21 Oct to 2 Dec 1780,"The clock card names the span, not a day",Fix 3 proposal: a steady ride is not true day by day; the dates are on the list
-greene-lead-up-1780,stepper.3.clock_note,He rides at one steady pace; each stop carries its dates,,Fix 3 proposal
 greene-lead-up-1780,stepper.4.clock,End of December 1780,A plan is not a day: the card says so in words,"Fix 2, D-188"
-greene-lead-up-1780,stepper.4.clock_note,The plan from his letters of 16 to 28 Dec; forces as on 31 Dec,,"Fix 2, D-188"
 greene-lead-up-1780,stepper.4.no_trails,True,The kept blue line of the ride and the routes-taken line must not show: no marches,"Fix 2, for Fix 3"
 greene-lead-up-1780,stepper.1.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
 greene-lead-up-1780,stepper.2.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
 greene-lead-up-1780,stepper.3.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
 greene-lead-up-1780,stepper.4.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
+greene-lead-up-1780,stepper.1.name_at,"{""NORTH CAROLINA"": [-78.6, 35.5], ""GEORGIA"": [-83.45, 32.65]}",Where this view draws these colony names; each keeps its place over the crowding rule (name_at),"Fix 4, colony names"
+greene-lead-up-1780,stepper.2.name_at,"{""NORTH CAROLINA"": [-79.5, 35.65], ""SOUTH CAROLINA"": [-81.2, 33.8], ""GEORGIA"": [-83.0, 32.8]}",Where this view draws these colony names; each keeps its place over the crowding rule (name_at),"Fix 4, colony names"
+greene-lead-up-1780,stepper.3.name_at,"{""NORTH CAROLINA"": [-80.25, 36.4]}",Where this view draws these colony names; each keeps its place over the crowding rule (name_at),"Fix 4, colony names"
+greene-lead-up-1780,stepper.4.name_at,"{""NORTH CAROLINA"": [-79.5, 35.5], ""SOUTH CAROLINA"": [-80.75, 33.95], ""GEORGIA"": [-81.8, 32.5]}",Where this view draws these colony names; each keeps its place over the crowding rule (name_at),"Fix 4, colony names"
