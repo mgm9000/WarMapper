@@ -455,13 +455,21 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   flags, or `true` for all; the others keep their squares and circles). `clock` and `clock_note` put words on the clock card in place of a
   date (Views 1 and 2: "Fall 1780", "1780"); without them it shows the day. `progress` (default: on where the clock card shows the day) is
   the thin line on the bar. `seconds` sets how long it plays, holds aside; `hold_seconds` how long the clock waits at a number (3.2);
-  `ease_seconds` how long the camera takes to reach it on Next (2.5).
+  `ease_seconds` how long the camera takes to reach it on Next (2.5). Options added 13 Dec 2026 (the Greene lead-up, Fix 3), each off unless
+  a view asks for it, so no other page changes: `no_trails` (true: no route line is drawn or kept), `solid` (true: no dashed route lines),
+  `still_at` (a date: the forces stand where they were on it, from the first frame to the last; nothing moves), `fixed_routes` (a list of
+  position ids: the move into each, tied by a `route:` line, is drawn as a fixed line from its number on), `steady` (true, with `seconds`:
+  the force crosses the screen at one speed from its first move to its last, so the ride takes `seconds`; a wait takes no time and nothing
+  holds), `clash_at` (a map `{"clash id": "place id"}`: the clash is drawn against that place's mark, within a symbol's width, and its row
+  keeps the battlefield point), `clash_names` (clash ids drawn with their names) and `skip_names` (base-map names left off: `text`, or
+  `text|reconstruction id` for one reconstruction's name).
 - **How a view plays.** On Next the camera eases once to the view, then the clock runs from `from` to `to` and holds. Nothing moves the
   map inside a view (SR-58), and a view never ends by itself. The clock runs so the fastest force on the move crosses the screen at the
   page's pace (`orientation.march_px_second`, SR-65), and a stretch with no move at a month a second (`orientation.month_seconds`). Back
   shows the view before whole, at its end.
 - **Lines.** `kind` is `line`, `heading`, `rule` (between two rules, no number: Congress's decision) or `group` (one line for several
-  clashes drawn on the map with no number: "Raids and skirmishes"). `**words**` are bold. A line with a `number` is one mark with the number
+  clashes drawn on the map: "Raids and skirmishes"; with a `number` and an `at`, its clashes come on together at `at`, none before, and grow and shrink once with
+  its number, which has no mark of its own). `**words**` are bold. A line with a `number` is one mark with the number
   on the map: it stands beside its `tie` (a clash, an event with a clash, a force's position, the move into a position written
   `route:<position id>`, on the route, or a plan, on its arrow). When the clock reaches the line its number comes on, grows and shrinks once
   while the clock waits (the year reveal's timing), and stays. A line is current from `at`, or from its tie's moment; lines to come are pale.
@@ -471,7 +479,7 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane.
 - **Presenter mode** holds once a view (and at the gate). Right, Space and Page Down go on; Left and Page Up go back, with presenter mode
   on or off. A link to a view carries `vw=N`.
-- The format check fails a numbered line with no tie that can be drawn, a number on a heading, rule or group line, numbers out of order
+- The format check fails a numbered line with no tie that can be drawn, a number on a heading or rule line, a numbered group line with no `at` or no clash to tie, numbers out of order
   (1, 2, 3 ... in each view), a tie to an id the file does not have, a group line that names anything but clashes, a line without a source
   (but a heading), and a view naming a base, track, clash or place the file does not have.
 - From the data: the playback's Summaries rows of kind `view`, in sheet order (the Nth is view N); Playback settings `stepper.N.*` for

@@ -235,6 +235,14 @@ stepper.N.flags,text,"view N: places drawn as held-town flags, a list of ids, or
 stepper.N.hold_seconds,number,view N: how long the clock waits while a number grows and shrinks (3.2)
 stepper.N.places,text,"view N: the places it shows, a list of ids; blank: all"
 stepper.N.progress,true/false,view N: the thin progress line on the bar (default: on where the clock card shows dates)
+stepper.N.no_trails,true/false,"view N: no route lines of any force are drawn or kept (13 Dec 2026, Greene lead-up fixes: nothing in views 1, 2 and 4 moves or leaves a line)"
+stepper.N.still_at,text,"view N: every force is drawn where it stood on this date, and stays there while the clock runs (13 Dec 2026: View 2 shows no movement)"
+stepper.N.fixed_routes,text,"view N: route steps drawn whole as fixed lines from the view's first moment, each with the number of the line that ties it (View 2: Cornwallis falls back to Winnsboro)"
+stepper.N.solid,true/false,"view N: every route line is drawn solid, the straight legs with no road on record too (View 3, 13 Dec 2026)"
+stepper.N.steady,true/false,"view N: the clock rides the views forces along their routes at one on-screen speed, with no wait at a stop; numbers still come on as a stop is reached (View 3, 13 Dec 2026)"
+stepper.N.clash_at,text,"view N: clashes drawn against a place of the page, {clash id: place id}: the row's own point stays the battlefield (View 1 and 2: Camden)"
+stepper.N.clash_names,text,"view N: clashes that carry their place name beside the icon, a list of ids (View 1: Charleston, Camden, Kings Mountain)"
+stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
 stepper.N.tracks,text,"view N: the forces it shows, a list of track ids; blank: all"
 stepper.N.zoom,number,view N: the camera zoom (with center)

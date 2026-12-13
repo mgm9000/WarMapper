@@ -441,7 +441,7 @@ greene-lead-up-1780,stepper.2.fit,"[-82.4, 32.4, -78.6, 36.4]",,
 greene-lead-up-1780,stepper.2.clock,1780,,
 greene-lead-up-1780,stepper.2.clock_note,January to 2 December,,
 greene-lead-up-1780,stepper.2.tracks,"[""GL-SA"", ""GL-CW""]",,
-greene-lead-up-1780,stepper.2.places,"[""GLP19"", ""GLP22"", ""GLP24""]",,
+greene-lead-up-1780,stepper.2.places,"[""GLP19"", ""GLP22"", ""GLP24"", ""GLP20""]",,
 greene-lead-up-1780,stepper.2.flags,"[""GLP19"", ""GLP24""]",,
 greene-lead-up-1780,stepper.3.base,thr,,
 greene-lead-up-1780,stepper.3.fit,"[-83.0, 34.5, -72.8, 41.9]",,
@@ -449,8 +449,27 @@ greene-lead-up-1780,stepper.3.tracks,"[""GL-GR""]",,
 greene-lead-up-1780,stepper.3.progress,True,,
 greene-lead-up-1780,stepper.3.places,[],,
 greene-lead-up-1780,stepper.4.base,r75t,,
-greene-lead-up-1780,stepper.4.fit,"[-82.2, 32.4, -79.2, 35.7]",,
-greene-lead-up-1780,stepper.4.tracks,"[""GL-GR"", ""GL-MO"", ""GL-LE"", ""GL-MA"", ""GL-CW""]",,
-greene-lead-up-1780,stepper.4.places,"[""GLP19"", ""GLP17"", ""GLP23"", ""GLP20"", ""GLP21"", ""GLP18"", ""GLP22"", ""GLP31"", ""GLP24""]",,
-greene-lead-up-1780,stepper.4.flags,"[""GLP19"", ""GLP17"", ""GLP23"", ""GLP24""]",,
-greene-lead-up-1780,stepper.4.progress,True,,
+greene-lead-up-1780,stepper.4.fit,"[-82.5, 31.9, -78.6, 35.85]",,
+greene-lead-up-1780,stepper.4.tracks,"[""GL-GR"", ""GL-MO"", ""GL-MA"", ""GL-CW""]",,
+greene-lead-up-1780,stepper.4.places,"[""GLP19"", ""GLP17"", ""GLP23"", ""GLP20"", ""GLP21"", ""GLP18"", ""GLP22"", ""GLP31"", ""GLP35"", ""GLP36"", ""GLP37""]",,
+greene-lead-up-1780,stepper.4.flags,"[""GLP19"", ""GLP17"", ""GLP23""]",,
+greene-lead-up-1780,stepper.4.progress,False,,
+greene-lead-up-1780,stepper.1.no_trails,True,No route line is drawn or kept in this view,"Morgan, 12 Dec 2026: ""What are the 2 red lines near Cornwallis and Camden?""; Fix 3: nothing in View 1 moves or leaves a line"
+greene-lead-up-1780,stepper.1.clash_at,"{""GLC03"": ""GLP20""}",The Camden clash is drawn against Camden's own mark; its row keeps the battlefield point,"Morgan, 12 Dec: ""The Camden battle icon needs to be closer to Camden"""
+greene-lead-up-1780,stepper.1.clash_names,"[""GLC01"", ""GLC03"", ""GLC04""]",The three clash icons carry their names,"Morgan, 12 Dec: ""Why is there a blue battle icon next to Cowpens?"" (it is Kings Mountain)"
+greene-lead-up-1780,stepper.2.no_trails,True,,"Morgan, 12 Dec: ""Show no unit movements on this page"""
+greene-lead-up-1780,stepper.2.still_at,1780-12-02,Gates and Cornwallis stand where they were on 2 Dec from the first frame to the last,"Morgan, 12 Dec: ""Show the location of Gates and Cornwallis on 2 December. Don't move them around."""
+greene-lead-up-1780,stepper.2.fixed_routes,"[""GL-CW-05""]",Cornwallis's fall-back to Winnsboro is a fixed line with its number (reading c),"Fix 3, reading c"
+greene-lead-up-1780,stepper.2.clash_at,"{""GLC03"": ""GLP20""}",As View 1,Fix 3: the same in View 2
+greene-lead-up-1780,stepper.3.solid,True,Every route line is drawn solid,"Morgan, 12 Dec: ""Greene's route should be a solid route the entire time, no dashed lines."""
+greene-lead-up-1780,stepper.3.steady,True,"Greene rides at one on-screen speed, with no wait at a stop","Morgan, 12 Dec: ""Have Greene move at a steady pace. Don't pause his movement along his route."""
+greene-lead-up-1780,stepper.3.seconds,47,The ride takes about 47 seconds,Fix 3: keep the view near its present 47 seconds
+greene-lead-up-1780,stepper.3.clock,21 Oct to 2 Dec 1780,"The clock card names the span, not a day",Fix 3 proposal: a steady ride is not true day by day; the dates are on the list
+greene-lead-up-1780,stepper.3.clock_note,He rides at one steady pace; each stop carries its dates,,Fix 3 proposal
+greene-lead-up-1780,stepper.4.clock,End of December 1780,A plan is not a day: the card says so in words,"Fix 2, D-188"
+greene-lead-up-1780,stepper.4.clock_note,The plan from his letters of 16 to 28 Dec; forces as on 31 Dec,,"Fix 2, D-188"
+greene-lead-up-1780,stepper.4.no_trails,True,The kept blue line of the ride and the routes-taken line must not show: no marches,"Fix 2, for Fix 3"
+greene-lead-up-1780,stepper.1.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
+greene-lead-up-1780,stepper.2.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
+greene-lead-up-1780,stepper.3.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"
+greene-lead-up-1780,stepper.4.skip_names,"[""NORTH CAROLINA|sc-1775"", ""GEORGIA|sc-1775""]",Base-map names this view leaves off: the sc-1775 NORTH CAROLINA and GEORGIA (the page's own names stand in their place),"Fix 3, colony names"

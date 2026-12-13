@@ -537,11 +537,14 @@ def views_problems(b):
                 if q not in ties: bad.append('%s: tie %r is not a clash, event, position or plan of this page' % (y, q))
             if L.get('at') is not None and not (isinstance(L['at'], str) and ISO.match(L['at'])): bad.append('%s.at: not a date or time: %r' % (y, L['at']))
             if num is not None:
-                if kind != 'line': bad.append('%s: a number on a %s line (only a plain line carries a number)' % (y, kind))
+                if kind not in ('line', 'group'): bad.append('%s: a number on a %s line (only a plain line or a group line carries a number)' % (y, kind))
                 if num != want: bad.append('%s: number %r where %d comes next (numbers run 1, 2, 3 ... in the order of the lines)' % (y, num, want))
                 want = (num if isinstance(num, int) else want) + 1
                 drawn = [q for q in L.get('tie') or [] if ties.get(q) in ('clash', 'event', 'step', 'route', 'intent')]
-                if len(drawn) != 1: bad.append('%s: a numbered line needs exactly one tie that is drawn on the map (a clash, an event with a clash, a position, a move or a plan), not %d: its number would have no mark' % (y, len(drawn)))
+                if kind == 'group':   # 13 Dec 2026 (Greene lead-up Fix 3): a numbered group line is tied to its icons, all of which come on together at its `at`
+                    if not drawn: bad.append('%s: a numbered group line is tied to its icons: it names the clashes it stands for (tie)' % y)
+                    if L.get('at') is None: bad.append('%s: a numbered group line needs `at`, the moment its icons come on together' % y)
+                elif len(drawn) != 1: bad.append('%s: a numbered line needs exactly one tie that is drawn on the map (a clash, an event with a clash, a position, a move or a plan), not %d: its number would have no mark' % (y, len(drawn)))
             if kind == 'group':
                 if not L.get('tie'): bad.append(y + ': a group line names the clashes it stands for (tie)')
                 for q in L.get('tie') or []:
