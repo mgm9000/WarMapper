@@ -680,7 +680,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names')
 
 
 def views(pb, W, stepper):

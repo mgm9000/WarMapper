@@ -165,13 +165,21 @@ def bad_rows():
         except AssertionError as e: cases.append((why, want if want in str(e) else 'wrong message: ' + str(e)[:300]))
     def line(W, v, o): return [x for x in W['View lines'] if x['playback_id'] == VPB and x['view'] == v and x['order'] == o][0]
     case('a numbered line with no mark', lambda W: line(W, 2, 1).update(tie=None, at='1804-03-15'), 'its number would have no mark')
-    case('a number on a group line', lambda W: line(W, 2, 4).update(number=9), 'a number on a group line')
+    case('a number on a rule line', lambda W: line(W, 2, 5).update(number=9), 'a number on a rule line')
+    # 13 Dec 2026 (Greene lead-up Fix 3): a group line may carry a number when it is tied to its icons and says when they come on together
+    def group_numbered(W, at='1804-09-20', tie='VC3; VC5'):
+        g = line(W, 2, 4); g.update(number=4, at=at, tie=tie); line(W, 2, 7).update(number=5)
+    case('a numbered group line with no `at`', lambda W: group_numbered(W, at=None), 'needs `at`')
+    case('a numbered group line tied to no icon', lambda W: group_numbered(W, tie=None), 'is tied to its icons')
     case('numbers out of order', lambda W: line(W, 2, 2).update(number=3), 'where 2 comes next')
     case('a tie to a missing id', lambda W: line(W, 3, 2).update(tie='NOPE'), "tie 'NOPE' is not a clash")
     case('a line without a source', lambda W: line(W, 4, 1).update(source_ids=None), 'a line without a source')
     case('a group line tied to a force', lambda W: line(W, 2, 8).update(tie='VQ2'), 'a group line names clashes only')
     case('a view setting not known', lambda W: W['Playback settings'].append({'playback_id': VPB, 'setting': 'stepper.2.zoomz', 'value': 3}), 'is not a view setting')
     case('a view naming a track the page lacks', lambda W: [s.update(value='["VU-HQ", "NOPE"]') for s in W['Playback settings'] if s['playback_id'] == VPB and s['setting'] == 'stepper.3.tracks'], "tracks names 'NOPE'")
+    W = rows(); group_numbered(W)   # the accepted case: ties and `at` given, the numbers running on
+    try: export(W); cases.append(('a numbered group line with its ties and `at`, accepted', 'accepted'))
+    except (SystemExit, AssertionError) as e: cases.append(('a numbered group line with its ties and `at`, accepted', 'wrong message: ' + str(e)[:300]))
     return cases
 
 
@@ -186,7 +194,7 @@ def main():
     if 'views' in battle.get('playback', {}) or 'stepper' in battle.get('playback', {}): print('  FAIL the stepper settings are left in playback'); bad += 1
     for why, got in bad_rows():
         ok = got is not None and not str(got).startswith('wrong message')
-        print('  format check, %s: %s' % (why, 'caught' if ok else ('NOT CAUGHT' if got is None else got))); bad += not ok
+        print('  format check, %s: %s' % (why, ('accepted' if got == 'accepted' else 'caught') if ok else ('NOT CAUGHT' if got is None else got))); bad += not ok
     return 1 if bad else 0
 
 
