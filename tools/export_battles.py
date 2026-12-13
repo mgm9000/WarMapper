@@ -789,10 +789,14 @@ def afloat_everywhere(battle):
     clear = float(N['clear_km']) * 1000 if N.get('clear_km') else 12 * max(width / 1000, height / 640)   # 12 px (half a symbol) where the whole extent just fits a map pane of 1000 by 640 px (a 1440 by 900 window)
     reach = float(N['reach_km']) * 1000 if N.get('reach_km') else max(15000.0, 6 * clear)
     centre = lambda g: [sum(q[0] for q in g) / len(g), sum(q[1] for q in g) / len(g)]
-    # where every ship stands, and when: a berth keeps a symbol's width and a little more (2.4 times `clear`) from any other ship drawn at
-    # the same time, so the French squadron in Newport harbour is not set down on the British one blockading it
-    stands = [(tid, s['show'][0], s['show'][1], centre(s['at'])) for tid, ss in ships.items() for s in ss if s.get('show') and W.wet(centre(s['at']))]
-    others = lambda tid, s: [q for (o, t0, t1, q) in stands if o != tid and s.get('show') and t0 <= s['show'][1] and t1 >= s['show'][0]]
+    # where every ship stands, and when: a berth keeps a symbol's width from any other ship drawn at the same time (twice `clear`), so two
+    # squadrons off one port are not set down on one another. On an orientation, where symbols that touch are set out on a ring (SR-39),
+    # it also keeps clear (1.8 times `clear`) of every land force standing at the same time, so the ship is not drawn into the ring round
+    # its own port (the French army and the French ships at Newport).
+    ori = battle['playback'].get('style') == 'orientation'; shipped = {s['id'] for ss in ships.values() for s in ss}
+    stands = [(tid, s['show'][0], s['show'][1], centre(s['at']), 2.0 * clear) for tid, ss in ships.items() for s in ss if s.get('show') and W.wet(centre(s['at']))]
+    if ori: stands += [(tr['id'], s['show'][0], s['show'][1], centre(s['at']), 1.8 * clear) for tr in battle['tracks'] for s in tr['steps'] if s.get('at') and s.get('show') and s['id'] not in shipped]
+    others = lambda tid, s: [(q, g) for (o, t0, t1, q, g) in stands if o != tid and s.get('show') and t0 <= s['show'][1] and t1 >= s['show'][0]]
     for tr in battle['tracks']:
         if tr['id'] not in ships: continue
         drawn = {s['id'] for s in ships[tr['id']]}; st = [s for s in tr['steps'] if s.get('at')]
@@ -804,14 +808,38 @@ def afloat_everywhere(battle):
             river = flotilla or s.get('route_kind') in ('river', 'lake') or (i + 1 < len(st) and st[i + 1].get('route_kind') in ('river', 'lake'))
             ln = W.to_line(c, within=reach)
             if river:
-                if ln: s['berth'] = ln[1]          # on the river's own line; a river the map does not trace is named by the check
+                if ln and ln[0] <= 3000: s['berth'] = ln[1]   # on the river's own line, where the map traces it within 3 km; a river it does not trace is named by the check
                 continue
             if ln and ln[0] <= 1500 and ln[0] < W.to_coast(c, within=reach): s['berth'] = ln[1]; continue   # a river port: the river is its water
-            b = W.berth_room(c, clear, reach, avoid=others(tr['id'], s), apart=2.4 * clear)
+            b = W.berth_room(c, clear, reach, avoid=others(tr['id'], s))
             if b: s['berth'] = b[0]
             elif ln: s['berth'] = ln[1]
-            if b and s.get('show'): stands.append((tr['id'], s['show'][0], s['show'][1], b[0]))
+            if b and s.get('show'): stands.append((tr['id'], s['show'][0], s['show'][1], b[0], 2.0 * clear))
+        point = lambda s: s.get('berth') or centre(s['at'])
         for a, c in zip(st, st[1:]):
+            if tr['id'] in nav and (flotilla or c.get('route_kind') in ('river', 'lake')):
+                # By river or lake: the route follows the water's own line (SR-53). Where both ends stand on rivers that join, the whole way
+                # is the rivers' line. Where one end is on a river and the recorded course crosses open water (a bay, a lake), the river
+                # is followed from that end to its mouth and the recorded course is kept across the open water. What the map does not
+                # trace stays as recorded.
+                A, B = point(a), point(c); rec = [list(p) for p in (c.get('via') or [])]; V = None
+                if W.on_river(A) and W.on_river(B): V = W.river_path(A, B)
+                if not V and len(rec) > 2:
+                    wet = [i for i in range(1, len(rec) - 1) if W.at_sea(rec[i])]
+                    if wet:
+                        head = W.river_to(A, rec[wet[0]]) if W.on_river(A) else None
+                        tail = W.river_to(B, rec[wet[-1]]) if W.on_river(B) else None
+                        if head or tail: V = (head or [A] + rec[1:wet[0]]) + rec[wet[0]:wet[-1] + 1] + (tail[::-1] if tail else rec[wet[-1] + 1:-1] + [B])
+                    else:   # the recorded course runs outside the water this file traces (the head of Manila Bay): keep it as far as the river's mouth
+                        mids = rec[1:-1]; head = W.river_to(A, B) if W.on_river(A) else None; tail = W.river_to(B, A) if W.on_river(B) else None
+                        near = lambda q: min(range(len(mids)), key=lambda i: W.metres(mids[i], q))
+                        stand_in = lambda i, q: W.metres(mids[i], q) <= 5000      # a recorded point that stood for the mouth itself gives way to it
+                        if head and tail: V = head + tail[::-1]
+                        elif tail: j = near(tail[-1]); V = [A] + mids[:j if stand_in(j, tail[-1]) else j + 1] + tail[::-1]
+                        elif head: j = near(head[-1]); V = head + mids[j + 1 if stand_in(j, head[-1]) else j:] + [B]
+                if not V and len(rec) > 1: V = [A] + rec[1:-1] + [B]
+                if V: c['via'] = [[round(p[0], 5), round(p[1], 5)] for p in V]
+                continue
             V = c.get('via')
             if not V or len(V) < 2 or c.get('route_kind') == 'land': continue
             if tr['id'] not in nav and c.get('via_basis') != 'voyage': continue   # a land force's march

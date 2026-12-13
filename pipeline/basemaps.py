@@ -208,10 +208,14 @@ def cut_out(ring, holes, om):
 
 def luzon1899():
     """Luzon north of Manila from data/osm/luzon1899.txt (Natural Earth, cut by pipeline/ne_luzon.py): roads, railways, the Cagayan,
-    Laguna de Bay, and the sea, which is the box of the extract with the land cut out of it (see cut_out)."""
+    Laguna de Bay, and the sea, which is the box of the extract with the land cut out of it (see cut_out). Since 12 Dec 2026 also the
+    rivers the Army gunboats worked on, which Natural Earth lacks, from OpenStreetMap (data/osm/luzon1899_rivers.txt)."""
     import osm_manila as om, ne_luzon as ne
     ROAD = {'Hm': 'm', 'Hp': 'p', 'Hs': 's'}; lines = []; areas = []; land = []
-    for ln in open(ROOT + '/data/osm/luzon1899.txt', encoding='utf-8'):
+    rows = list(open(ROOT + '/data/osm/luzon1899.txt', encoding='utf-8'))
+    rv = ROOT + '/data/osm/luzon1899_rivers.txt'   # 12 Dec 2026: the Pasig, the Pampanga, the Guagua and the Pasac, from OpenStreetMap (pipeline/luzon_rivers_2026_12_12.py)
+    if os.path.exists(rv): rows += list(open(rv, encoding='utf-8'))
+    for ln in rows:
         code, name, body = ln.rstrip('\n').split('|', 2); la = lo = 0; pts = []
         for i, pr in enumerate(body.split(';')):
             a, b = pr.split(','); la, lo = (int(a), int(b)) if i == 0 else (la + int(a), lo + int(b)); pts.append((la, lo))
@@ -225,7 +229,9 @@ def luzon1899():
     box += [(S, x) for x in range(W, E, step)] + [(y, E) for y in range(S, N, step)] + [(N, x) for x in range(E, W, -step)] + [(y, W) for y in range(N, S, -step)]
     sea = cut_out(box, land, om)
     areas.insert(0, ['water', 'Sea', bf.pack([bf.ll(a / 1e5, b / 1e5) for a, b in sea])])
-    return {'credit': 'Made with Natural Earth', 'source': 'S76', 'lines': lines, 'areas': areas, 'widths': {'Cagayan': 300}}
+    osm = os.path.exists(rv)   # the rivers' widths are how wide each is drawn, not a measurement
+    return {'credit': 'Made with Natural Earth' + ('; the Pasig, Pampanga, Guagua and Pasac rivers © OpenStreetMap contributors' if osm else ''), 'source': 'S76', 'lines': lines, 'areas': areas,
+            'widths': dict({'Cagayan': 300}, **({'Pampanga River': 150, 'Pasig River': 90, 'Guagua River': 60, 'Pasac River': 60} if osm else {}))}
 
 
 def bay(shore, islands, om):

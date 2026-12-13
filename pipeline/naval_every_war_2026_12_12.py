@@ -1,6 +1,6 @@
 """Fix 1 of Morgan's review of the Greene lead-up (12 Dec 2026): the naval rule for every war (SR-53), and the sea off the Carolinas.
 
-Prompt: claude/hist-340-greene-lead-up-fixes-prompt.md in the WarMapper Project (Fix 1). Decisions D-180 to D-184 are in
+Prompt: claude/hist-340-greene-lead-up-fixes-prompt.md in the WarMapper Project (Fix 1). Decisions D-180 to D-187 and D-197 are in
 claude/greene-chapter-decisions-update-lead-up-fixes.md. Written against tools/data_io.py (SR-23). Run once from the repository root:
     python3 pipeline/naval_every_war_2026_12_12.py
 It is safe to run again: each change sets a cell to its new value, and a row is added only if its key is free.
@@ -11,14 +11,16 @@ What it changes, and nothing else:
 1b. Recon layers (Revolutionary War): the seaboard's coast layer says that the sea off Tybee is now drawn (the map file itself is changed
    by pipeline/recon/seaboard_1776_sea_gap_2026_12_12.py, which needs Natural Earth and shapely and is run once, before this script).
 2. Routes (Philippine War): the six routes of the Army gunboats (LZ-US-GUNB) are of kind `river`, not `voyage`. They run up the Pasig to
-   Laguna de Bay, up the Guagua River and up the Rio Grande de Pampanga (S65 pp. 189-200, the wording already on each row). The Luzon
-   file's own drawing of today's ground (Natural Earth) traces neither river, so a `voyage` there reads as a ship crossing land. SR-53's
+   Laguna de Bay, up the Guagua River and up the Rio Grande de Pampanga (S65 pp. 189-200, the wording already on each row). SR-53's
    exception for a river is the honest reading: the route follows the water's own line and is not tested against the sea. No waypoint,
-   date, source or rating changes; a note on each row says what was done.
+   date, source or rating changes; a note on each row says what was done. The rivers themselves are traced into the Luzon file by
+   pipeline/luzon_rivers_2026_12_12.py and pipeline/basemaps.py (Morgan, 12 Dec 2026: "Go ahead and do that"); Sources S39 and S76 say so.
 3. schema/settings.csv: the three new optional settings (bases.N.coast_from, naval.clear_km, naval.reach_km).
 2b. Routes: one waypoint moved on RL30 and RL31 (Wheaton's convoy, Philippine War) and two added on RT-GB-LE-01 (Leslie's convoy on the
    brief page, Revolutionary War), where a course by sea clipped the traced coast. Ends, dates, sources and ratings are kept.
-No position row is touched. The berths are worked out by the exporter (tools/export_battles.py, afloat_everywhere), not stored.
+2c. Positions (Revolutionary War): GL-AR-01, the British ships off Newport on the lead-up page, a schematic point, moves 100 km to seaward
+   so that the French ships' berth lies between it and the land (Morgan, 12 Dec 2026, on seeing the page). No other position row is
+   touched. The berths are worked out by the exporter (tools/export_battles.py, afloat_everywhere), not stored.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -54,12 +56,23 @@ RL.set(('seaboard-1776', 'coast'), how_read=HOW)
 
 # ---- 2. the Army gunboats' routes are by river and lake
 RT = data_io.table('Philippine War', 'Routes')
-ADD = ('Kind river since 12 Dec 2026 (SR-53 for every war; was voyage): the Pasig and Laguna de Bay, the Guagua River and the Rio Grande de Pampanga, '
-       'which the Luzon file\'s own drawing of today\'s ground does not trace. Waypoints unchanged.')
+FIRST = ('Kind river since 12 Dec 2026 (SR-53 for every war; was voyage): the Pasig and Laguna de Bay, the Guagua River and the Rio Grande de Pampanga, '
+         'which the Luzon file\'s own drawing of today\'s ground does not trace. Waypoints unchanged.')      # this script's first wording, before the rivers were traced
+ADD = ('Kind river since 12 Dec 2026 (SR-53 for every war; was voyage): the Pasig and Laguna de Bay, the Guagua River and the Rio Grande de Pampanga. '
+       'The same day those rivers were traced into the Luzon file from OpenStreetMap (data/osm/luzon1899_rivers.txt; Morgan: "Go ahead and do that"), '
+       'and the route as drawn follows their lines where they are traced. The waypoints recorded here are unchanged.')
 for rid in ('RL51', 'RL52', 'RL53', 'RL54', 'RL55', 'RL56'):
     r = RT.get(rid); assert r['unit_id'] == 'LZ-US-GUNB' and r['kind'] in ('voyage', 'river'), (rid, r['unit_id'], r['kind'])
-    cur = r['notes'] or ''
+    cur = (r['notes'] or '').replace(FIRST, '').strip()
     RT.set(rid, kind='river', notes=cur if ADD in cur else (cur + ' ' + ADD).strip())
+
+# ---- 2a. the sources' rows say where the rivers came from
+SO = data_io.table('Sources and notes', 'Sources')
+for sid, line in (('S39', '12 Dec 2026: also the Pasig, Pampanga, Guagua and Pasac rivers under Luzon 1899 (data/osm/luzon1899_rivers.txt): relations 12548412 and 12333631 and sixteen ways, '
+                          'read through nominatim.openstreetmap.org on 13 Dec 2026, 05:23 UTC (pipeline/luzon_rivers_2026_12_12.py).'),
+                  ('S76', '12 Dec 2026: Natural Earth has no Pasig, Pampanga or Guagua; those rivers under Luzon 1899 are from OpenStreetMap (S39).')):
+    cur = SO.get(sid)['notes'] or ''
+    if line not in cur: SO.set(sid, notes=(cur + ' ' + line).strip())
 
 # ---- 2b. two courses by sea that clipped the traced coast (ends, dates, sources and ratings kept; a note on each row)
 WP = 'waypoints (lat, lon; ...)'
@@ -79,6 +92,19 @@ for rid in ('RL30', 'RL31'):
 # Leslie's convoy out of Hampton Roads on the brief page: the first leg ran along 36.95 N across Willoughby Spit as the seaboard map traces it
 reroute('Revolutionary War', 'RT-GB-LE-01', '36.95, -76.4; 36.95, -75.8', '36.95, -76.4; 36.985, -76.33; 36.98, -76.1; 36.95, -75.8',
         'Two waypoints added on 12 Dec 2026 (SR-53 for every war) so the course leaves Hampton Roads by the channel north of Willoughby Spit, not across it; schematic as before.')
+
+# ---- 2c. Morgan, 12 Dec 2026 (on seeing the two squadrons off Newport): "Show the French ships closer to land than the english ships"
+# The French squadron lay in Newport harbour (its row, unchanged); the British blockaded it from seaward, and their station is not in the
+# sources read, so their row was a schematic point 26 km south of the town, where the French ships' berth also wants to be. The British
+# point moves 100 km further out to sea on the same meridian. It is still schematic and low; the precision is widened to 130 km, which says that the true station may have been
+# close in off the bay (the page ties these ships to its Newport event, and a row may not stand further from its event's place than its precision).
+PO = data_io.table('Revolutionary War', 'Positions')
+r = PO.get('GL-AR-01'); assert r['unit_id'] == 'GL-AR', r['unit_id']
+PO.set('GL-AR-01', lat='40.35', lon='-71.2', coord_precision_m='130000',
+       coordinate_basis=('Schematic. Washington, 8 Nov: Arbuthnot\'s fleet "still blocks" the French at Newport (S244 p. 470); the blockading station is not given. '
+                         'Drawn out at sea, about 120 km south of the mouth of Narragansett Bay, to seaward of the French ships (Morgan, 12 Dec 2026: '
+                         '"Show the French ships closer to land than the english ships"); until then drawn at 41.25 N'),
+       notes='D-144: label "British ships". D-197: moved to seaward of the French ships\' berth, 12 Dec 2026.')
 
 data_io.save()
 

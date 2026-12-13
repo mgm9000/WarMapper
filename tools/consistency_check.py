@@ -240,8 +240,8 @@ def naval_rules_all(b, fail, warn, as_placed=False):
       voyage, from the shore to its place, where the player draws its frame, not a ship.
     - The exceptions SR-53 already has: a route of kind river or lake follows the water's own line and is not tested; a naval unit all of
       whose routes are such (a river flotilla) is not tested against the sea at all. Where the map's own file traces no line for that river,
-      the step is warned, not failed: the file cannot say where the river runs (the Pasig and the Rio Grande on Luzon, which only the
-      streamed topographic map draws). A route of kind strait keeps the 1.5 km allowance all along.
+      the step is warned, not failed: the file cannot say where the river runs (as it could not for the Pasig and the Rio Grande on
+      Luzon until they were traced into its file, 12 Dec 2026). A route of kind strait keeps the 1.5 km allowance all along.
     `as_placed`: test the rows' own places and recorded routes, ignoring berths (the count of what was on land before the berths).
     Returns the items found: ('step', track, row), ('route', track, 'a>b', samples on land), ('untraced', track, row)."""
     P = b.get('playback') or {}

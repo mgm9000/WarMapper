@@ -622,14 +622,18 @@ Everything below is optional; a file without it reads as before, and the format 
   - A ship whose place is on land (a port is a town's point; a harbour, a river mouth or a narrow bay is narrower than the traced coast shows)
     gets **`berth`**: the nearest water wide enough to hold its symbol, that is with half a symbol's width of water all round when the whole
     playback is in view (12 px where the extent just fits a map pane of 1000 by 640 px; `naval.clear_km` overrides), looked for within six
-    times that and at least 15 km (`naval.reach_km`), and kept a symbol's width and more (2.4 times the room) from any other ship drawn at
-    the same time. Where no water so wide lies in reach: half the room, then a quarter. The player draws the ship there with the thin line and
+    times that and at least 15 km (`naval.reach_km`). Water near the port comes before wider water far off: the full room, then half of
+    it, within three times the room; then the same out to the reach; then a quarter. The berth keeps a symbol's width (twice the room)
+    from any other ship drawn at the same time and, on an orientation, clear (1.8 times the room) of every land force standing at the
+    same time, so that the ship is not drawn into the ring round its own port. The player draws the ship there with the thin line and
     dot to its place, as for the Punic Wars; on a ring (SR-39) it takes a place over the water; its name is not written across its own line.
   - A ship at the end of a route of kind `river` or `lake`, or nearer a river's line than the sea (within 1.5 km), sits on **the river's own
     line** (`berth` is the nearest point of it), not beside it. A naval unit all of whose routes are of kind `river` or `lake` is a river
-    flotilla: every step of it does, and none is tested against the sea. Where the file traces no line for that river the step is left at
-    its place and the check warns (the Army gunboats on the Pasig and the Rio Grande de Pampanga, which only the streamed topographic map
-    draws).
+    flotilla: every step of it does (where the river's line lies within 3 km), and none is tested against the sea. Its routes follow
+    the rivers' lines: all the way where both ends stand on rivers that join; from an end to its river's mouth where the recorded course
+    then crosses open water (a bay, a lake), which is kept as recorded. Where the file traces no line for a river the step is left at its
+    place and the check warns. So that Luzon's Army gunboats could be drawn and tested, the Pasig, the Pampanga, the Guagua and the Pasac
+    were added to that battle's cut of today's ground from OpenStreetMap (`data/osm/luzon1899_rivers.txt`, 12 Dec 2026).
   - A route by water that starts or ends at a berth starts or ends there; waypoints nearer the port than the berth are dropped.
   - A land force coming in by sea is drawn as a ship while it is over the water and as its own frame from the shore to its place (the
     landing, SR-08): a ship mark is never drawn on land.

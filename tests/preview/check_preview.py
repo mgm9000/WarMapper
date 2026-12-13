@@ -51,7 +51,10 @@ def naval_only(rev, name):
     file may differ from main in what that rule draws, and in nothing else:
     - a step's `berth` (the water a ship is drawn on, with the thin line to its place);
     - the route (`via`) of a move by water (`via_basis` voyage): it starts or ends at a berth, or a waypoint was moved off the land;
-    - the `route_kind` of a naval unit's move (a river flotilla's routes are of kind river).
+    - the `route_kind` and route of a naval unit's move (a river flotilla's routes are of kind river and follow the river's line);
+    - in the battle's own drawing of today's ground (`base`), rivers added so that a river flotilla can be drawn and tested on them,
+      with the credit and the drawn widths that go with them (Morgan, 12 Dec 2026, on Luzon's gunboats: "Go ahead and do that"). No
+      line that was there may change or go.
     The page itself must be what tools/build.py makes of that battle file. True if that is all that differs."""
     old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
     if old is None or not os.path.exists(path): return False
@@ -61,9 +64,17 @@ def naval_only(rev, name):
         for tr in x.get('tracks', []):
             for s in tr['steps']:
                 s.pop('berth', None)
-                if s.get('via_basis') == 'voyage': s.pop('via', None)
+                if s.get('via_basis') == 'voyage' or tr['unit'] in naval: s.pop('via', None)
                 if tr['unit'] in naval: s.pop('route_kind', None)
         return x
+    ba, bb = a.get('base') or {}, b.get('base') or {}
+    if ba != bb:
+        was = [json.dumps(l) for l in ba.get('lines', [])]; now = [json.dumps(l) for l in bb.get('lines', [])]
+        added = [l for l in bb.get('lines', []) if json.dumps(l) not in set(was)]
+        if [l for l in now if l in set(was)] != was or any(l[0] != 'water' for l in added): return False      # every old line still there, in order; only water added
+        if any(ba.get(k) != bb.get(k) for k in set(ba) | set(bb) if k not in ('lines', 'credit', 'widths')): return False
+        if any(bb.get('widths', {}).get(k) != v for k, v in (ba.get('widths') or {}).items()): return False
+        b['base'] = ba
     if strip(a) != strip(b): return False
     import consistency_check as C
     return C.page_current(name)
@@ -259,7 +270,7 @@ def main(argv):
     ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
-    if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
+    if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
     print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))
     named = [q for q in sorted(preview_only()) for f in files + ['index.html'] if os.path.exists(os.path.join(ROOT, f)) and not f.endswith('battle.json') and ('playbacks/%s/' % q) in open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()]
     if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1
