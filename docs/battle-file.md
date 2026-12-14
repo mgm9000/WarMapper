@@ -491,7 +491,12 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   does); on Back the force is at the route's end and that line is not drawn; a still view draws no arrows ahead;
   View 2: Cornwallis to Winnsboro) and `name_leader` (`{"SOUTH CAROLINA": [label lon, lat, point lon, lat]}`: the area name is drawn at the
   first place and a thin line in the map's border ink runs from its edge to a dot at the second, inside the area; off under 1100 px wide, as
-  `name_at`; View 1). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
+  `name_at`; View 1). `end_moves` (14 Dec 2026, Fix 7b; Morgan: "Show Gates HQ in the appropriate location prior to late November, and
+  then show him move to Charlotte."; with `beat_seconds` and `still_at`): a list of chains, each a force's rows in their order, none its
+  first; the force stands where the chain sets out (its row before) until the numbered beats are done, then each chain plays as a beat of
+  its own, in order, the force drawn along the joined route at the eased share of it, the line behind it, faded over `fade_seconds` when the
+  chain's rows are in `fade_routes`; the box keeps its last line lit; one move a force in the view (View 2: Gates, Hillsborough by Salisbury
+  to Charlotte). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
   line stays in view, and starts each step at its top, the gate's box too; a box that fits never scrolls. The box is drawn after the clock's last step, so a view's
   last line lights when the view ends.
   **In every view, since Fix 5:** the forces, their plan arrows, the numbers and the fixed lines are not drawn while the camera eases to
