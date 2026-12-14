@@ -680,7 +680,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves')
 
 
 def views(pb, W, stepper):
@@ -723,7 +723,7 @@ def views(pb, W, stepper):
         if fr is not None:
             assert isinstance(fr, list) and fr and all(isinstance(x, str) for x in fr), 'Playback settings: stepper.%d.fade_routes is a list of position ids, not %r' % (n, fr)
             assert c.get('beat_seconds'), 'Playback settings: stepper.%d.fade_routes needs beat_seconds (a line fades within its beat)' % n
-            bad = [x for x in fr if x not in (c.get('fixed_routes') or [])]
+            bad = [x for x in fr if x not in (c.get('fixed_routes') or []) and not any(x in (ch or []) for ch in (c.get('end_moves') or []))]   # a fixed line, or a route of end_moves (Fix 7b)
             assert not bad, 'Playback settings: stepper.%d.fade_routes names %s, which is not in its fixed_routes' % (n, bad[0])
         if c.get('fade_seconds') is not None:
             assert fr, 'Playback settings: stepper.%d.fade_seconds is set with no fade_routes' % n
@@ -751,6 +751,26 @@ def views(pb, W, stepper):
                 assert earlier, 'Playback settings: stepper.%d.move_routes names %s, which is no position or is its force\'s first row (a move needs a row to set out from)' % (n, x)
                 tied = [y for y in lines if int(y['view']) == n and not blank(y.get('number')) and ('route:' + x) in bf.ids(y.get('tie'))]
                 assert tied, 'Playback settings: stepper.%d.move_routes names %s, but no numbered line of view %d ties route:%s' % (n, x, n, x)
+        em = c.get('end_moves')
+        if em is not None:
+            # 14 Dec 2026 (Fix 7b; Morgan: "Show Gates HQ in the appropriate location prior to late November, and then show him move to Charlotte."):
+            # each chain is a force's rows in their order, none its first, played after the numbered beats; one move a force in the view
+            assert isinstance(em, list) and em and all(isinstance(ch, list) and ch and all(isinstance(x, str) for x in ch) for ch in em), 'Playback settings: stepper.%d.end_moves is a list of lists of position ids, not %r' % (n, em)
+            assert c.get('beat_seconds') and c.get('still_at'), 'Playback settings: stepper.%d.end_moves needs beat_seconds and still_at (a force moves in a beat of its own while the others stand still)' % n
+            pos = [x for x in W.get('Positions', []) if x.get('pos_id')]
+            order = {}
+            for x in sorted(pos, key=lambda r: (str(r.get('start_earliest') or ''), str(r.get('start_latest') or ''))): order.setdefault(x.get('unit_id'), []).append(x['pos_id'])   # a track's rows go by date
+            unit = {x['pos_id']: x.get('unit_id') for x in pos}
+            movers = [unit.get(x) for x in (c.get('move_routes') or [])]
+            for ch in em:
+                assert all(x in unit for x in ch), 'Playback settings: stepper.%d.end_moves names %s, which is no position' % (n, [x for x in ch if x not in unit][0])
+                u = unit[ch[0]]; seq = order[u]
+                assert all(unit[x] == u for x in ch), 'Playback settings: stepper.%d.end_moves mixes forces in one chain %s' % (n, ch)
+                k0 = seq.index(ch[0])
+                assert k0 > 0, 'Playback settings: stepper.%d.end_moves starts with %s, its force\'s first row (a move needs a row to set out from)' % (n, ch[0])
+                assert seq[k0:k0 + len(ch)] == ch, 'Playback settings: stepper.%d.end_moves chain %s is not its force\'s rows in their order' % (n, ch)
+                assert u not in movers, 'Playback settings: stepper.%d.end_moves moves %s, which move_routes already moves' % (n, u)
+                movers.append(u)
         gs = c.get('grow_seconds')
         if gs is not None:
             assert num_ok(gs) and 0.2 <= gs <= 5, 'Playback settings: stepper.%d.grow_seconds is a number of seconds from 0.2 to 5, not %r' % (n, gs)

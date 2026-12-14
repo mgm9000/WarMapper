@@ -26,7 +26,7 @@ BASE = '/playbacks/greene-lead-up-1780/?chapter=hist-340-greene'
 OPTS = ('beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge')
 SAVANNAH = [-81.0911, 32.0806]
 NOW = """(function(){var v=__wm.views(),m=__wm.mv.map,c=m.getCenter(),z=m.getContainer().getBoundingClientRect(),P=window.__P||[],p=P[P.length-1];
- var fx=[].map.call(document.querySelectorAll('g.vwfix'),function(g){return +g.getAttribute('opacity')});
+ var fx=[].map.call(document.querySelectorAll('g.vwfix[data-route="GL-CW-05"]'),function(g){return +g.getAttribute('opacity')});   // Cornwallis's line alone (Fix 7b adds Gates's march)
  return {i:v.i,phase:v.phase,t:v.t,c:[c.lng,c.lat],z:m.getZoom(),marks:v.marks.map(function(q){return q.n}),scales:v.marks.map(function(q){return q.s}),
    clashes:v.hits.filter(function(h){return /^C:/.test(h.id)}).map(function(h){return h.id.slice(2)}),intents:document.querySelectorAll('g.intent').length,
    units:p&&Date.now()-p[0]<400?p[1]:-1,fix:fx,box:v.box,lines:v.lines.map(function(l){return l.state})}})()"""
@@ -129,7 +129,7 @@ def browser(serve, times=False):
                 peak = max([max(s['scales']) for s in play if s['marks']] or [1])
                 if peak < 1.8: fails.append('%s View 2: the numbers do not grow (peak %.2f)' % (tag, peak))
                 cams = [(s['s'], s['c'], s['z']) for s in play]
-                beat_end = first[6] + 3.0 - 0.4   # number 6's beat: 2 s to move, 1 s to fade (Fix 7); seen up to ~0.4 s late
+                beat_end = first[6] + 3.0 + 3.0 - 0.4   # number 6's beat: 2 s to move, 1 s to fade (Fix 7); then Gates's march, 2 + 1 s (end_moves, Fix 7b); seen up to ~0.4 s late
                 still = [x for x in cams if x[0] < beat_end - 0.1]
                 if still and max(abs(x[1][0] - still[0][1][0]) + abs(x[1][1] - still[0][1][1]) + abs(x[2] - still[0][2]) for x in still) > 1e-3:
                     fails.append('%s View 2: the camera moved during the beats' % tag)

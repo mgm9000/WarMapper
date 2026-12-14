@@ -14,7 +14,8 @@
     starts each view at its top, and at the end of each view nothing is under the box; at 1280x720, 1440x900 and 1920x1080;
   - move_routes (View 2): before number 6 Cornwallis stands at Charlotte, during its 2 s beat he is at the eased share of his route at every
     sample (within 20%), with the line growing behind him, after it he stands at Winnsboro and the line is gone; no arrow ahead in the view;
-    Gates stands at Charlotte and his drawn symbol does not move; on Back Cornwallis is at Winnsboro and no line is drawn;
+    Gates stands at Hillsborough until Cornwallis's line has faded, then marches by Salisbury to Charlotte in a beat of his own, the line
+    behind him and then faded (end_moves, Fix 7b); on Back Cornwallis is at Winnsboro, Gates at Charlotte, and no line is drawn;
   - the gate: its box starts at its top;
   - name_leader (View 1): SOUTH CAROLINA is drawn with its line, and the name and its line lie over no force, flag, clash, name or the box.
 """
@@ -27,15 +28,15 @@ import check_fix5 as C5
 PB = 'greene-lead-up-1780'
 OPTS = ('move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader')
 SIZES = ((1280, 720), (1440, 900), (1920, 1080))
-CHARLOTTE = [-80.84333, 35.22694]; WINNSBORO = [-81.08806, 34.37694]
+CHARLOTTE = [-80.84333, 35.22694]; WINNSBORO = [-81.08806, 34.37694]; HILLSBOROUGH = [-79.0956, 36.0736]
 PROBE = """window.__P=[];window.__wmProbe=function(o){var u={};o.units.forEach(function(x){u[x.id]=[x.cx,x.cy,x.x,x.y]});var k={};try{(__wm.views()||{marks:[]}).marks.forEach(function(q){k[q.n]=q.s})}catch(e){}window.__P.push([performance.now(),u,k])}"""
 NOW = """(function(){var v=__wm.views(),b=document.getElementById('vwbox'),c=b&&!b.hidden?b.querySelector('.cur'):null,br=b?b.getBoundingClientRect():null,cr=c?c.getBoundingClientRect():null,m=__wm.mv.map;
  var a=__wm.arrows().filter(function(x){return x.ahead})[0]||null;var P=window.__P||[],p=P[P.length-1];
- var fx=[].map.call(document.querySelectorAll('g.vwfix'),function(g){return {op:+g.getAttribute('opacity'),len:Math.round(g.querySelector('path').getTotalLength())}});
+ var fx=[].map.call(document.querySelectorAll('g.vwfix'),function(g){return {id:g.getAttribute('data-route'),op:+g.getAttribute('opacity'),len:Math.round(g.querySelector('path').getTotalLength())}});
  var ah=[].map.call(document.querySelectorAll('g.vwahead'),function(g){return Math.round(g.querySelectorAll('path')[2].getTotalLength())});
  return {i:v.i,phase:v.phase,mode:v.mode,t:v.t,st:b?b.scrollTop:0,cur:cr?[cr.top-br.top,cr.bottom-br.top,br.height]:null,curN:v.lines.map(function(l){return l.state}).indexOf('cur'),
    marks:v.marks.map(function(q){return [q.n,+q.s.toFixed(3)]}),arrow:a,arrows:__wm.arrows().length,shaft:ah,fix:fx,units:p?p[1]:{},gate:v.gate,
-   ch:m.project(%s),wb:m.project(%s)}})()""" % (json.dumps(CHARLOTTE), json.dumps(WINNSBORO))
+   ch:m.project(%s),wb:m.project(%s),hb:m.project(%s)}})()""" % (json.dumps(CHARLOTTE), json.dumps(WINNSBORO), json.dumps(HILLSBOROUGH))
 LEAD = """(function(){var m=__wm.mv.map,cr=m.getContainer().getBoundingClientRect(),v=__wm.views(),obs=[],me=null,ln=null;
  function R(b){return [b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top]}
  document.querySelectorAll('svg text').forEach(function(t){var b=t.getBoundingClientRect();if(!b.width)return;if(t.textContent==='SOUTH CAROLINA'&&t.classList.contains('al'))me=R(b);else obs.push([R(b),'text '+t.textContent])});
@@ -138,19 +139,30 @@ def browser(serve):
                 if len(inner) < 3 or inner[-1][0] - inner[0][0] < 0.8 or back: fails.append('%s View 2: Cornwallis does not move through the beat (s after number 6, px from Winnsboro: %s)' % (tag, [(round(e, 1), round(x)) for e, x in during][:10]))
                 after = [s for s in r2 if s['s'] > t6 + 2.3 and cw(s)]
                 if not after or max(d(cw(s), s['wb']) for s in after) > 6: fails.append('%s View 2: after the beat Cornwallis is not at Winnsboro' % tag)
-                ln = [(round(s['s'] - t6, 1), s['fix'][0]['len'] if s['fix'] else 0, s['fix'][0]['op'] if s['fix'] else 0) for s in r2 if t6 <= s['s'] < t6 + 3.6]
+                def fx(s, rid):
+                    q = [f for f in s['fix'] if f.get('id') == rid]
+                    return q[0] if q else None
+                ln = [(round(s['s'] - t6, 1), (fx(s, 'GL-CW-05') or {}).get('len', 0), (fx(s, 'GL-CW-05') or {}).get('op', 0)) for s in r2 if t6 <= s['s'] < t6 + 3.6]
                 grow = [x for x in ln if 0.3 < x[0] < 1.8]
                 if len(grow) < 4 or not all(x[1] > 0 for x in grow) or any(grow[i + 1][1] < grow[i][1] - 1 for i in range(len(grow) - 1)): fails.append('%s View 2: the line does not grow behind Cornwallis through the beat (%s)' % (tag, ln[:10]))
                 if any(x[1] for x in ln if x[0] > 3.2): fails.append('%s View 2: the line is still drawn after it has faded' % tag)
                 if any(s['arrows'] for s in r2 if s['phase'] == 'play'): fails.append('%s View 2: an arrow ahead is drawn in the still view' % tag)
                 mid = [o[1] for o in off]
-                gates = [(round(s['s'] - t6, 1), s['units'].get('GL-SA'), s['ch']) for s in r2 if s['units'].get('GL-SA') and s['phase'] == 'play']
-                gp = [round(math.hypot(g[0] - c['x'], g[1] - c['y'])) for t_, g, c in gates]
-                if gp and max(gp) > 3: fails.append('%s View 2: Gates is not at Charlotte (%s px)' % (tag, gp[:6]))
-                sym = [g[2:4] for t_, g, c in gates if len(g) > 3]
-                jump = max([math.hypot(sym[i][0] - sym[0][0], sym[i][1] - sym[0][1]) for i in range(len(sym))] or [0])
-                # reported, not failed: where the two symbols at Charlotte are set apart (C-6), Gates's steps back onto Charlotte when Cornwallis leaves
-                notes.append('%s View 2: Gates at Charlotte; his drawn symbol moves %d px during the beats%s' % (tag, jump, ' (the two symbols were set apart while both stood at Charlotte)' if jump > 3 else ''))
+                # Gates (Fix 7b, Morgan 14 Dec 2026): at Hillsborough until Cornwallis's line has faded (number 6's 3 s beat), then his march by
+                # Salisbury to Charlotte in a 2 s beat of its own, the line behind him, faded over 1 s; at Charlotte after; Back below
+                def ga(s): return s['units'].get('GL-SA')
+                hb = [d(ga(s), s['hb']) for s in r2 if ga(s) and s['phase'] == 'play' and s['s'] < t6 + 2.8]
+                if not hb or max(hb) > 3: fails.append('%s View 2: Gates is not at Hillsborough before his march (%s px)' % (tag, [round(x) for x in hb][:6]))
+                gm = [(round(s['s'] - t6 - 3.0, 1), d(ga(s), s['ch'])) for s in r2 if ga(s) and t6 + 3.2 < s['s'] < t6 + 4.8]
+                gfar = math.hypot(play[0]['hb']['x'] - play[0]['ch']['x'], play[0]['hb']['y'] - play[0]['ch']['y'])
+                ginner = [x for x in gm if 0.1 * gfar < x[1] < 0.9 * gfar]
+                if len(ginner) < 3: fails.append('%s View 2: Gates does not march through his beat (s, px from Charlotte: %s)' % (tag, [(e, round(x)) for e, x in gm][:10]))
+                gafter = [d(ga(s), s['ch']) for s in r2 if ga(s) and s['s'] > t6 + 5.4]
+                if not gafter or max(gafter) > 3: fails.append('%s View 2: after his march Gates is not at Charlotte' % tag)
+                gl = [(round(s['s'] - t6 - 3.0, 1), sum((fx(s, r) or {}).get('len', 0) for r in ('GL-SA-02', 'GL-SA-03'))) for s in r2 if t6 + 2.6 <= s['s'] < t6 + 7.0]
+                if not any(x[1] for x in gl if 0.3 < x[0] < 1.8): fails.append('%s View 2: no line behind Gates on his march (%s)' % (tag, gl[:10]))
+                if any(x[1] for x in gl if x[0] > 3.4): fails.append('%s View 2: the line of Gates\'s march is still drawn after it has faded' % tag)
+                notes.append('%s View 2: Gates at Hillsborough, then on his march %s px from Charlotte (%d at the start), then at Charlotte' % (tag, [round(x) for _, x in gm], gfar))
                 end = [s for s in r2 if s['phase'] == 'end']
                 notes.append('%s View 2: number 6 at %.1f s after the ease; Cornwallis %d px from Winnsboro at the start of the beat, then %s; the view ends %.1f s after number 1'
                              % (tag, t6 - play[0]['s'], far, [round(x) for x in mid], (end[0]['s'] - play[0]['s']) if end else -1))
@@ -214,7 +226,9 @@ def browser(serve):
             pg.click('#vwback'); rb3 = record(pg, 5); box_ok(tag + ' Back to View 3', rb3, fails, notes)
             pg.click('#vwback'); rb2 = record(pg, 4)
             last = rb2[-1]
-            if last['fix']: fails.append('%s Back to View 2: the line to Winnsboro is drawn' % tag)
+            if last['fix']: fails.append('%s Back to View 2: a line of a move is drawn (%s)' % (tag, [f.get('id') for f in last['fix']]))
+            g2 = last['units'].get('GL-SA')
+            if not g2 or math.hypot(g2[0] - last['ch']['x'], g2[1] - last['ch']['y']) > 6: fails.append('%s Back to View 2: Gates is not at Charlotte' % tag)
             c = last['units'].get('GL-CW')
             if not c or math.hypot(c[0] - last['wb']['x'], c[1] - last['wb']['y']) > 6: fails.append('%s Back to View 2: Cornwallis is not at Winnsboro' % tag)
             if errs: fails.append('%s: page errors: %s' % (tag, '; '.join(errs[:3])))
