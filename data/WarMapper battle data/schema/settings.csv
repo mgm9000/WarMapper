@@ -39,6 +39,7 @@ bases.N.hidden,true/false,
 bases.N.id,text,
 bases.N.imagery.about,text,
 bases.N.label,text,
+bases.N.lines_from,text,"another reconstruction of the file whose colony and province lines (kind boundary) this base also draws (14 Dec 2026, Fix 8 of the Greene lead-up: seaboard-1776 alone, the Carolinas and Georgia)"
 bases.N.map,text,
 bases.N.note,text,
 bases.N.of,text,
@@ -52,6 +53,9 @@ bases.N.short,text,
 bases.N.terrain,text,
 bases.N.title,text,
 bases.N.use,text,
+borders.dash,text,"a page's own dash for its colony and province lines, in line widths, e.g. [4, 2] (14 Dec 2026, Fix 8 of the Greene lead-up); the dot-dash [5, 2, 1, 2] unless set"
+borders.opacity,number,"the strength of a page's colony and province lines (0.85 unless set)"
+borders.width,number,"the width of a page's colony and province lines at zoom 5, in pixels (1.1 unless set)"
 bounds,text,
 boxes.broken.seconds,number,
 boxes.callout.seconds,number,
