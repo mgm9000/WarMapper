@@ -461,7 +461,7 @@ greene-lead-up-1780,stepper.2.fixed_routes,"[""GL-CW-05""]",Cornwallis's fall-ba
 greene-lead-up-1780,stepper.2.clash_at,"{""GLC03"": ""GLP20""}",As View 1,Fix 3: the same in View 2
 greene-lead-up-1780,stepper.3.solid,True,Every route line is drawn solid,"Morgan, 12 Dec: ""Greene's route should be a solid route the entire time, no dashed lines."""
 greene-lead-up-1780,stepper.3.steady,True,"Greene rides at one on-screen speed, with no wait at a stop","Morgan, 12 Dec: ""Have Greene move at a steady pace. Don't pause his movement along his route."""
-greene-lead-up-1780,stepper.3.seconds,47,The ride takes about 47 seconds,Fix 3: keep the view near its present 47 seconds
+greene-lead-up-1780,stepper.3.seconds,39,The ride takes about 39 seconds,"Morgan, 13 Dec 2026: ""Speed up Greene's movement and info highlights by 20%"" (reading f, first half: 47 s / 1.2; Fix 6). Was 47 (Fix 3)"
 greene-lead-up-1780,stepper.3.clock,21 Oct to 2 Dec 1780,"The clock card names the span, not a day",Fix 3 proposal: a steady ride is not true day by day; the dates are on the list
 greene-lead-up-1780,stepper.4.clock,End of December 1780,A plan is not a day: the card says so in words,"Fix 2, D-188"
 greene-lead-up-1780,stepper.4.no_trails,True,The kept blue line of the ride and the routes-taken line must not show: no marches,"Fix 2, for Fix 3"
@@ -480,3 +480,5 @@ greene-lead-up-1780,stepper.2.fade_seconds,1,The fade takes the last second of t
 greene-lead-up-1780,stepper.2.end_fit,"[-83.3, 31.75, -78.6, 36.3]","After the last beat the camera moves once, slowly, so that Savannah is in view with the Carolinas","Morgan, 13 Dec 2026: ""At the end of the sequence slowly move the map so that Savannah is in view"" (reading d; Fix 5)"
 greene-lead-up-1780,stepper.2.end_seconds,6,"The slow move takes 6 seconds, eased","Fix 5 brief: ""suggest 6 seconds, eased"""
 greene-lead-up-1780,stepper.4.past_edge,True,"The map may go past the edge of the 1775 terrain map, so the camera sits where the view asks and the reader can drag east and west","Morgan, 13 Dec 2026: ""The map doesn't move east or west"" (reading (i); Fix 5)"
+greene-lead-up-1780,stepper.3.end_fit,"[-83.0, 31.4, -72.8, 41.9]","After Greene's last number the camera moves once, slowly, to ground that keeps his whole route and takes in Savannah","Morgan, 13 Dec 2026: ""At the end of the sequence slowly move the map so that Savannah is in view"" (reading g; Fix 6)"
+greene-lead-up-1780,stepper.3.end_seconds,6,"The slow move takes 6 seconds, eased","As View 2 (Fix 5): 6 seconds, eased"
