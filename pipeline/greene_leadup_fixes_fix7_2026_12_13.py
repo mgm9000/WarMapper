@@ -52,4 +52,16 @@ setting('stepper.1.name_leader', json.dumps({'SOUTH CAROLINA': [-76.6, 33.75, -7
         'SOUTH CAROLINA is named at sea off Cape Fear, with a thin line to a point inside the colony (no place inside it is clear of the box, a force, a flag or a clash)',
         'D-210 (Fix 4): option (1), the leader-line label; Fix 7')
 
+# ---- Audit of 13 Dec 2026 (Opus subagent): View 2's pane text still said "Nothing moves on this view", which workbook row 3 made untrue. Only
+# that sentence changes; the rest of the text is as it was.
+S = data_io.table(B, 'Summaries')
+key = (PB, 'view', '1780-01-01', '1780-12-02')
+old = dict(S.get(key)) if S.has(key) else None
+if old:
+    t = old['text'].replace('Nothing moves on this view: Gates and Cornwallis stand where they were on 2 Dec, and the line from Charlotte to Winnsboro is fixed.',
+                            'Only Cornwallis moves on this view: he stands at Charlotte, as on 14 Oct, until number 6, then falls back to Winnsboro and the line fades. Gates stands where he was on 2 Dec.')
+    hw = old['how written']
+    if 'Fix 7' not in hw: hw += ' Fix 7 (Opus), 13 Dec 2026: Cornwallis moves at number 6 (workbook row 3); the sentence on movement changed to match.'
+    S.set(key, text=t, **{'how written': hw})
+
 data_io.save()

@@ -245,11 +245,15 @@ stepper.N.clash_names,text,"view N: clashes that carry their place name beside t
 stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
 stepper.N.name_at,text,"view N: where this view draws a map's own name (an area such as a colony), a map {""NORTH CAROLINA"": [lon, lat]}; the name keeps that place over the map's crowding rule, so choose a place clear of every force, flag, number and clash (View 2: NORTH CAROLINA, SOUTH CAROLINA)"
 stepper.N.beat_seconds,number,"view N: each numbered line its own beat of this many seconds, in place of the clock's pace: its number comes on, grows and shrinks once inside the beat and its line lights, then the next (13 Dec 2026, Fix 5: 2 in Views 2 and 4)"
-stepper.N.fade_routes,text,"view N: fixed lines (position ids, from fixed_routes) held for their beat and then faded out, gone before the next number (needs beat_seconds; View 2: Cornwallis to Winnsboro)"
-stepper.N.fade_seconds,number,"view N: how long a line of fade_routes takes to fade, at the end of its beat (1)"
+stepper.N.fade_routes,text,"view N: fixed lines (position ids, from fixed_routes) held for their beat and then faded out, gone before the next number; a line in move_routes is drawn behind its force as it moves and fades once it has arrived, its beat longer by fade_seconds (needs beat_seconds; View 2: Cornwallis to Winnsboro)"
+stepper.N.fade_seconds,number,"view N: how long a line of fade_routes takes to fade, at the end of its beat, or after the force arrives for a line in move_routes (1)"
 stepper.N.end_fit,text,"view N: after its last beat the camera moves once, slowly, to this ground [west, south, east, north] (View 2: Savannah in view); Back shows the view at its own camera. The one exception to SR-58 in a view"
 stepper.N.end_seconds,number,"view N: how long the slow move of end_fit takes (6)"
 stepper.N.past_edge,true/false,"view N: the map may go past the edge of its period map, which otherwise stops the camera and the reader's drag there (View 4, Fix 5)"
+stepper.N.move_routes,text,"view N: fixed lines (position ids, from fixed_routes) whose force moves along them during its number's beat, while every other force keeps still_at; before the beat it stands where it set out, after it at the route's end; with the line in fade_routes the line is drawn behind it and fades once it has arrived, the beat that much longer (needs beat_seconds and still_at; 13 Dec 2026, Fix 7: View 2, Cornwallis to Winnsboro)"
+stepper.N.grow_seconds,number,"view N: how long a number grows, and how long it then shrinks, when its line comes on (the page's own grow time unless set, 1.6 on most pages; not with beat_seconds; 13 Dec 2026, Fix 7: 1.33 in View 3)"
+stepper.N.ahead_seconds,number,"view N: in a steady view, the arrow ahead of a moving force runs the ground it will cover in this many seconds of its ride, 40 px at the least,, along its route and on across each stop; drawn into place, never a whole leg (needs steady and seconds; 13 Dec 2026, Fix 7: 2 in View 3)"
+stepper.N.name_leader,text,"view N: an area name drawn at a clear spot with a thin line, in the map's border ink, to a point inside its area, a map {""SOUTH CAROLINA"": [label lon, lat, point lon, lat]}; off under 1100 px wide, as name_at (13 Dec 2026, Fix 7: View 1, SOUTH CAROLINA)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
 stepper.N.tracks,text,"view N: the forces it shows, a list of track ids; blank: all"
 stepper.N.zoom,number,view N: the camera zoom (with center)
@@ -286,7 +290,3 @@ zoom.min_factor,number,
 zoom.minor_roads_from,number,
 zoom.towns_until,number,
 zoom.woods_from,number,
-stepper.N.move_routes,text,"view N: fixed lines (position ids, from fixed_routes) whose force moves along them during its number's beat, while every other force keeps still_at; before the beat it stands where it set out, after it at the route's end; with the line in fade_routes the line is drawn behind it and fades once it has arrived, the beat that much longer (needs beat_seconds and still_at; 13 Dec 2026, Fix 7: View 2, Cornwallis to Winnsboro)"
-stepper.N.grow_seconds,number,"view N: how long a number grows, and how long it then shrinks, when its line comes on (1.6 unless set; not with beat_seconds; 13 Dec 2026, Fix 7: 1.33 in View 3)"
-stepper.N.ahead_seconds,number,"view N: in a steady view, the arrow ahead of a moving force runs the ground it will cover in this many seconds of its ride, along its route and on across each stop; drawn into place, never a whole leg (needs steady and seconds; 13 Dec 2026, Fix 7: 2 in View 3)"
-stepper.N.name_leader,text,"view N: an area name drawn at a clear spot with a thin line, in the map's border ink, to a point inside its area, a map {""SOUTH CAROLINA"": [label lon, lat, point lon, lat]}; off under 1100 px wide, as name_at (13 Dec 2026, Fix 7: View 1, SOUTH CAROLINA)"
