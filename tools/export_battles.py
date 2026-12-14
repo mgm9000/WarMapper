@@ -705,6 +705,16 @@ def views(pb, W, stepper):
         c = c or {}
         bad = [k for k in c if k not in VIEW_KEYS]
         assert not bad, 'Playback settings: stepper.%d.%s is not a view setting (%s)' % (n, bad[0], ', '.join(VIEW_KEYS))
+        # 13 Dec 2026 (Fix 4; the Opus audit found no view option was format-checked): name_at is {area name: [lon, lat]} and skip_names a list, and each name is an area label of the war's Labels sheet
+        sk = c.get('skip_names')
+        assert sk is None or (isinstance(sk, list) and all(isinstance(x, str) for x in sk)), 'Playback settings: stepper.%d.skip_names is a list of area names, not %r' % (n, sk)
+        na = c.get('name_at')
+        if na is not None:
+            areas = {x['text'] for x in W.get('Labels', []) if x.get('kind') == 'area'}
+            assert isinstance(na, dict), 'Playback settings: stepper.%d.name_at is {area name: [lon, lat]}, not %r' % (n, na)
+            for k, q in na.items():
+                assert k in areas, 'Playback settings: stepper.%d.name_at names %r, which is no area label of the Labels sheet' % (n, k)
+                assert isinstance(q, list) and len(q) == 2 and all(isinstance(z, (int, float)) for z in q) and -180 <= q[0] <= 180 and -90 <= q[1] <= 90, 'Playback settings: stepper.%d.name_at %r is [lon, lat] (lon first), not %r' % (n, k, q)
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
         for k in VIEW_KEYS:
             if k in c and c[k] is not None: v[k] = c[k]

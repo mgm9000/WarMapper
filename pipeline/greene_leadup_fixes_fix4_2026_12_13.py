@@ -47,5 +47,28 @@ for n, m in NAME_AT.items():
     setting('stepper.%d.name_at' % n, json.dumps(m, ensure_ascii=False),
             'Where this view draws these colony names; each keeps its place over the crowding rule (name_at)', 'Fix 4, colony names')
 
+# ---- Morgan's answers in "Greene lead-up Fix 3 decisions for Morgan.xlsx" (attached 13 Dec 2026, 14:41 PT). Rows 13, 14 and 21 change data:
+# row 13 (five colonies with no room for a full name): "Put abbreviations on map"  -> MA, CT, NJ, DE below; RI has no clear place (see the outcome note)
+# row 14 (greene-carolina-campaign, a standard page): "Add the 'South Caronlia' on the map" -> his option 3, "accept a change to the standard page now"
+# row 21 (S258 has no URL): he gave https://www.davidson.edu/offices-and-services/archives-and-special-collections
+# Places were searched on the pages themselves (a name 28 px wide, clear of every force, flag, number, clash and the box, at 1440x900 and 1920x1080 at
+# each view's camera and at Morgan's link camera; the standard page at 36 moments of its play).
+L = T('Labels')
+def label(pb, text, lat, lon, recon=''):
+    if not any(r[0] == pb and r[1] == text and r[7] == 'area' for r in L.rows):
+        L.rows.append([pb, text, '', str(lat), str(lon), '', '0', 'area', 'recon', '', recon])
+for text, lat, lon in (('MA', 42.45, -72.5), ('CT', 41.55, -72.8), ('NJ', 40.2, -74.3), ('DE', 38.75, -75.55)): label(PB, text, lat, lon, 'seaboard-1776')
+label('greene-carolina-campaign', 'SOUTH CAROLINA', 34.75, -80.6)
+# A page row's name is dropped by the map's crowding rule (View 1 drew only NJ), so each view that has the colony in its window sets the place (name_at):
+# View 1 the page's places; View 3 its own for MA and CT (a force or the box is on the page's place at 1440x900). RI has no clear place in any view.
+NAME_AT[1].update({'MA': [-72.5, 42.45], 'CT': [-72.8, 41.55], 'NJ': [-74.3, 40.2], 'DE': [-75.55, 38.75]})
+NAME_AT[3].update({'MA': [-73.2, 42.15], 'CT': [-73.2, 41.6], 'NJ': [-74.3, 40.2], 'DE': [-75.55, 38.75]})
+for n in (1, 3):
+    setting('stepper.%d.name_at' % n, json.dumps(NAME_AT[n], ensure_ascii=False), 'Where this view draws these colony names; each keeps its place over the crowding rule (name_at)', 'Fix 4, colony names')
+
+S = T('Sources', 'Sources and notes')
+S.set('S258', url='https://www.davidson.edu/offices-and-services/archives-and-special-collections',
+      notes='URL given by Morgan, 13 Dec 2026 (workbook row 21): the archives\' home page; the Oliphant\'s Mill page itself is not linked.')
+
 data_io.save()
 print('Fix 4: data written')

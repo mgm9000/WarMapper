@@ -3213,7 +3213,7 @@ function vwClashOk(c){var v=vwCur();if(!v)return true;if(v.clashes)return !!v.cl
    together at its `at` and they grow and shrink once with its number. */
 function vwStill(tt){var v=vwOn?vwCur():null;return v&&v.raw.still_at?B.time(v.raw.still_at):tt}
 function vwSkipName(l){var v=vwCur(),k=v&&v.raw.skip_names;return !!(k&&(k.indexOf(l.t)>=0||k.indexOf(l.t+'|'+(l.rc||''))>=0))}
-function vwNameAt(l){var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // name_at: {"NORTH CAROLINA": [lon, lat]}
+function vwNameAt(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
 function vwGrpOf(c){var v=vwCur();return v&&v.grp?v.grp[c.id]||null:null}
 function vwAtPlace(c){var v=vwCur(),id=v&&v.raw.clash_at&&v.raw.clash_at[c.id];if(!id)return null;for(var i=0;i<OPL.length;i++)if(OPL[i].id===id)return OPL[i];return null}
 function vwNamed(c){var v=vwCur();return !!(v&&v.raw.clash_names&&v.raw.clash_names.indexOf(c.id)>=0)}

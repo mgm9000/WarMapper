@@ -80,6 +80,26 @@ def naval_only(rev, name):
     return C.page_current(name)
 
 
+# Morgan, 13 Dec 2026 (workbook "Greene lead-up Fix 3 decisions for Morgan.xlsx", row 14: "Add the 'South Carolina' on the map", his option "accept a change
+# to the standard page now"): the second exception to "every standard page stays byte-identical to main". One name on one page, and nothing else.
+ASKED_LABELS = {'greene-carolina-campaign': {'SOUTH CAROLINA'}}
+
+
+def label_only(rev, name):
+    """True if the page's battle file differs from main in the label(s) Morgan asked for (ASKED_LABELS), added after the old ones, and in nothing else,
+    and the page is what tools/build.py makes of it."""
+    if name not in ASKED_LABELS: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); la, lb = a.get('labels') or [], b.get('labels') or []
+    added = [l for l in lb if l not in la]
+    if [l for l in lb if l in la] != la or sorted(l.get('text') for l in added) != sorted(ASKED_LABELS[name]): return False
+    b['labels'] = la
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -269,8 +289,11 @@ def main(argv):
     files, bad = identical(rev)
     ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
+    asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in asked and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
+    if asked: print('    the second exception, ordered by Morgan on 13 Dec 2026 (workbook row 14): %s differ%s from %s only in the name %s' % (', '.join(asked), 's' if len(asked) == 1 else '', rev, ', '.join(sorted(n for q in asked for n in ASKED_LABELS[q]))))
     print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))
     named = [q for q in sorted(preview_only()) for f in files + ['index.html'] if os.path.exists(os.path.join(ROOT, f)) and not f.endswith('battle.json') and ('playbacks/%s/' % q) in open(os.path.join(ROOT, f), encoding='utf-8', errors='replace').read()]
     if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1

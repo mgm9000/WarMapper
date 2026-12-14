@@ -15,8 +15,10 @@ sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))
 
 BASE = '/playbacks/greene-lead-up-1780/?chapter=hist-340-greene'
 NAMES = ('NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA')
+ABBR = ('MA', 'CT', 'NJ', 'DE')   # Morgan's answer of 13 Dec (workbook row 13): abbreviations where a colony has no room for its name; RI has no clear place (open)
+ALL = NAMES + ABBR
 # the names each view must show (the view's name_at in Playback settings), by view number
-WANT = {1: ('NORTH CAROLINA', 'GEORGIA'), 2: NAMES, 3: ('NORTH CAROLINA',), 4: NAMES}
+WANT = {1: ('NORTH CAROLINA', 'GEORGIA') + ABBR, 2: NAMES, 3: ('NORTH CAROLINA',) + ABBR, 4: NAMES}
 LEFT_OUT = 'View 1: SOUTH CAROLINA has no place clear of the box, Augusta, Ninety Six, Camden and Charleston (Fix 5: a leader-line name)'
 JS = """(function(){var m=__wm.mv.map,z=m.getContainer().getBoundingClientRect(),v=__wm.views(),o={},ex=[];
  if(v.box)ex.push(['the box',v.box]);
@@ -60,7 +62,7 @@ def browser(serve):
                     if errs: fails.append('%s: page errors: %s' % (tag, '; '.join(errs[:2])))
                     if 1 <= vw <= 4:
                         # names: through the play, then at the end
-                        seen = {n: 0 for n in NAMES}; bad = {}; samples = 0
+                        seen = {n: 0 for n in ALL}; bad = {}; samples = 0
                         pg.evaluate('__wm.viewGo(%d,"play")' % (vw - 1))
                         for k in range(400):
                             pg.wait_for_timeout(300)
@@ -76,6 +78,16 @@ def browser(serve):
                             if r[n]['bad']: fails.append('%s: %s sits over %s' % (tag, n, ', '.join(sorted(set(r[n]['bad']))[:4])))
                             if r[n]['edge']: fails.append('%s: %s runs off the map' % (tag, n))
                         if vw == 1 and 'SOUTH CAROLINA' in r: notes.append('%s: SOUTH CAROLINA is drawn now (%s was open)' % (tag, LEFT_OUT))
+                    pg.close()
+            # narrower than 1100 px the places of name_at are not used (the Opus audit: names over forces on a phone): no name sits over a force, flag or the box
+            for w, h in ((390, 844), (915, 412)):
+                for vw in (2, 4):
+                    pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+                    pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(6000); tag = '%dx%d view %d' % (w, h, vw)
+                    pg.evaluate('__wm.viewGo(%d,"instant")' % (vw - 1)); pg.wait_for_timeout(2500); r = pg.evaluate(JS)
+                    for n, q in r.items():
+                        if q['bad'] and n in ALL: fails.append('%s: %s sits over %s' % (tag, n, ', '.join(sorted(set(q['bad']))[:4])))
+                    if errs: fails.append('%s: page errors: %s' % (tag, '; '.join(errs[:2])))
                     pg.close()
             # a page with no views: its own names are untouched
             pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
