@@ -3,6 +3,13 @@
     python3 tools/make_workbook.py                       every book, into out/workbooks/
     python3 tools/make_workbook.py "Punic Wars"          one book
     python3 tools/make_workbook.py --out ~/Desktop       somewhere else
+    python3 tools/make_workbook.py --help                this text
+
+Where Morgan's copies go (D-19, 14 Dec 2026): the workbooks for the Punic Wars and Rome (the book "Punic Wars", and "Sources and notes", which
+holds the sources, places and name forms every war shares) are kept on his Mac in
+    /Users/morganmann/Documents/Starfishient/WarMapper/Historical Info/Rome
+Make them with --out set to that folder where the shell can write there (a session linked to the Mac through the desktop app), and otherwise
+attach the files to the chat. A cloud session cannot write to the Mac without that link. The CSV files stay the master copy.
 
 Each file is named "<book> (generated <date> <commit>).xlsx" and opens on a sheet that says so: GENERATED, do not edit. The workbook is
 for reading, sorting and filtering in Excel. It is not kept in the repo (out/ is ignored by git): the CSV files are the master copy, and a
@@ -100,6 +107,7 @@ def make(book, folder, when, sha, dirty):
 def main(argv):
     folder = os.path.join(ROOT, 'out', 'workbooks')
     if '--out' in argv: i = argv.index('--out'); folder = os.path.expanduser(argv[i + 1]); argv = argv[:i] + argv[i + 2:]
+    if '-h' in argv or '--help' in argv: print(__doc__); return 0
     sha, dirty = commit(); when = datetime.date.today().isoformat()
     for book in argv or data_io.books():
         assert book in data_io.books(), 'no book %r (there are: %s)' % (book, ', '.join(data_io.books()))
