@@ -2260,7 +2260,8 @@ function buildRecon(R,px){
   add({id:src+'-detail',type:'line',filter:is('detail'),minzoom:11.4,layout:round,paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],11.4,0.3,13,0.55,15,1,17,1.7,19,3],
     'line-opacity':iz<99?['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,iz+0.1,0.72,iz+0.9,giveWay(0.8)]:['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,14,0.8]}});
   add({id:src+'-shore',type:'line',filter:is('shore'),layout:round,paint:{'line-color':'var(--rc-ink)','line-width':zw(1.5),'line-dasharray':['case',['==',['get','lo'],1],['literal',[6,2.2]],['literal',[1,0]]]}});
-  add({id:src+'-bound',type:'line',filter:is('boundary'),layout:{'line-cap':'butt'},paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],5,1.1,9,1.6,13,2.4],'line-dasharray':[5,2,1,2],'line-opacity':0.85}});   // a province or Indian boundary (since 25 Nov 2026)
+  var BD=P.borders||{},bw=+BD.width||0;   // playback.borders (14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps"): one page's own border style; other pages keep the dot-dash
+  add({id:src+'-bound',type:'line',filter:is('boundary'),layout:{'line-cap':'butt'},paint:{'line-color':'var(--rc-ink)','line-width':bw?['interpolate',['linear'],['zoom'],5,bw,9,bw*1.45,13,bw*2.2]:['interpolate',['linear'],['zoom'],5,1.1,9,1.6,13,2.4],'line-dasharray':BD.dash||[5,2,1,2],'line-opacity':BD.opacity!=null?+BD.opacity:0.85}});   // a province or Indian boundary (since 25 Nov 2026)
   // kind lane (a sea lane the fleets kept to) is not drawn: Morgan, 30 Nov 2026, "Keep sea lanes hidden"; routes of kind sea follow it
   add({id:src+'-break',type:'line',filter:is('breakwater'),paint:{'line-color':'var(--rc-ink)','line-width':zw(0.9),'line-gap-width':zw(1.3)}});
   var rw=function(m,o){var by=function(i){return ['match',['get','cls'],'main',m[i],o[i]]};return ['interpolate',['linear'],['zoom'],10,by(0),12,by(1),14,by(2),17,by(3)]};   // zoomed out a road is one ink line; closer in it opens into the double line of the engineer's map
@@ -2548,6 +2549,10 @@ function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opa
      real"): seaboard-1776 leaves the sea off the Carolinas to sc-1775, which draws its own from Mouzon; shown alone (the base "thr"), nothing drew
      the sea there. A base that names another reconstruction of the file here draws that one's sea and coast with its own, and nothing else of it. */
   var cf=base.coast_from;if(cf&&RCL[cf]&&!RB.some(function(b){return !!b.rc&&b.rc.id===cf}))RCL[cf].forEach(function(id){if(/-(sea|lining\d|shore)$/.test(id))mv.show(id,true)});
+  /* bases[].lines_from (14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies ... on all these maps"):
+     seaboard-1776 draws no line inside the Carolinas, which sc-1775 governs. A base that names another reconstruction of the file here draws
+     that one's colony and province lines (features of kind boundary, with their own dates and records) with its own, and nothing else of it. */
+  var lf=base.lines_from;if(lf&&RCL[lf]&&!RB.some(function(b){return !!b.rc&&b.rc.id===lf}))RCL[lf].forEach(function(id){if(/-bound$/.test(id))mv.show(id,true)});
   for(var tk in TRN){ var tb=RB.filter(function(b){return b.terrain&&b.rc&&b.rc.id===tk})[0],tx=TRN[tk],ton=!!tb,wide=ton&&tx.state==='ready'&&trnWide(tb);   // the terrain version's relief and contours
     tx.layers.forEach(function(id){mv.show(id,ton)}); tx.top.forEach(function(id){mv.show(id,wide&&!(base.rg&&base.region_lines==='keep'&&tk===base.rc.id))});   // "keep": the region carries on past the field's sheet, so no line marks where the field's traced lines stop
     if(wide)['-off','-frame','-frame2'].forEach(function(x){mv.show('rc-'+tk+x,false)}) }   // past the sheet's edge the terrain runs on: no frame, and nothing blanked

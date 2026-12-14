@@ -129,7 +129,7 @@ def browser(serve, times=False):
                 peak = max([max(s['scales']) for s in play if s['marks']] or [1])
                 if peak < 1.8: fails.append('%s View 2: the numbers do not grow (peak %.2f)' % (tag, peak))
                 cams = [(s['s'], s['c'], s['z']) for s in play]
-                beat_end = first[6] + 3.0 + 3.0 - 0.4   # number 6's beat: 2 s to move, 1 s to fade (Fix 7); then Gates's march, 2 + 1 s (end_moves, Fix 7b); seen up to ~0.4 s late
+                beat_end = first[6] + 3.0 + 3.0 - 0.8   # number 6's beat: 2 s to move, 1 s to fade (Fix 7); then Gates's march, 2 + 1 s (end_moves, Fix 7b); number 6 is seen up to ~0.8 s late at 1920x1080
                 still = [x for x in cams if x[0] < beat_end - 0.1]
                 if still and max(abs(x[1][0] - still[0][1][0]) + abs(x[1][1] - still[0][1][1]) + abs(x[2] - still[0][2]) for x in still) > 1e-3:
                     fails.append('%s View 2: the camera moved during the beats' % tag)

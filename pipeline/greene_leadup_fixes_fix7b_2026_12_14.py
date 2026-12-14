@@ -1,7 +1,7 @@
 """HIST 340 Greene lead-up, Fix 7b (Opus, 14 Dec 2026): Gates's headquarters at Hillsborough in View 2, then his march to Charlotte.
 
 Morgan, 14 Dec 2026, 06:02 PT, on the audit's question (Gates and Cornwallis both at Charlotte in View 2 during numbers 1 to 5): "Show Gates HQ
-in the appropriate location prior to late November, and then show him move to CHarlotte." Decisions D-243 onward in
+in the appropriate location prior to late November, and then show him move to CHarlotte." Decisions D-247 onward in
 claude/greene-chapter-decisions-update-lead-up-fixes-fix7.md (Fix 7b section). Written against tools/data_io.py (SR-23). The player option it
 sets, end_moves, is new in this fix (app/player.js; docs/battle-file.md, views). No position row changes: the rows already put the Southern
 Army at Hillsborough from 20 Aug to 10 Nov (GL-SA-01, stated, medium), near Salisbury 12 to 22 Nov (GL-SA-02, inferred, low) and at Charlotte
@@ -50,7 +50,7 @@ before = ['GLP01', 'GLP03', 'GLP06', 'GLP07', 'GLP10', 'GLP11', 'GLP14', 'GLP19'
           'GLP24', 'GLP32', 'GLP33', 'GLP34', 'GLP35', 'GLP36', 'GLP37']
 T.set((PB, 'stepper.3.places'), value=json.dumps(before))
 
-# D-245 moved Greene's symbol in View 1 a little (places View 1 does not draw no longer push it), so its label "Greene" touched CT (D-214's
+# D-249 moved Greene's symbol in View 1 a little (places View 1 does not draw no longer push it), so its label "Greene" touched CT (D-214's
 # place, 41.55 N 72.8 W) at 1440x900 and 1920x1080. CT moves north within Connecticut, to 41.8 N 72.7 W (the line with Massachusetts runs at 42.05).
 na = json.loads(dict(T.get((PB, 'stepper.1.name_at')))['value'])
 if na.get('CT') != [-72.7, 41.8]:

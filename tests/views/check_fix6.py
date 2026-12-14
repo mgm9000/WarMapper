@@ -51,7 +51,7 @@ def data_checks():
     v3 = [v for v in built if v['n'] == 3][0]
     if v3.get('seconds') != 39: fails.append('built: View 3 seconds is %r (39 wanted)' % v3.get('seconds'))
     if v3.get('end_seconds') != 6 or not v3.get('end_fit') or len(v3['end_fit']) != 4: fails.append('built: View 3 end_fit / end_seconds %r / %r' % (v3.get('end_fit'), v3.get('end_seconds')))
-    # D-233 kept View 3 on every place of the page; Fix 7b (D-245) writes that list out, every place but View 2's Hillsborough (GLP38)
+    # D-233 kept View 3 on every place of the page; Fix 7b (D-249) writes that list out, every place but View 2's Hillsborough (GLP38)
     allp = [p['id'] for p in json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))['places']]
     want3 = [x for x in allp if x != 'GLP38']
     if (v3.get('places') or allp) != want3: fails.append('built: View 3 places %r (every page place but GLP38 is wanted)' % v3.get('places'))

@@ -39,6 +39,7 @@ bases.N.hidden,true/false,
 bases.N.id,text,
 bases.N.imagery.about,text,
 bases.N.label,text,
+bases.N.lines_from,text,"another reconstruction of the file whose colony and province lines (kind boundary) this base also draws (14 Dec 2026, Fix 8 of the Greene lead-up: seaboard-1776 alone, the Carolinas and Georgia)"
 bases.N.map,text,
 bases.N.note,text,
 bases.N.of,text,
@@ -52,6 +53,9 @@ bases.N.short,text,
 bases.N.terrain,text,
 bases.N.title,text,
 bases.N.use,text,
+borders.dash,text,"a page's own dash for its colony and province lines, in line widths, e.g. [4, 2] (14 Dec 2026, Fix 8 of the Greene lead-up); the dot-dash [5, 2, 1, 2] unless set"
+borders.opacity,number,the strength of a page's colony and province lines (0.85 unless set)
+borders.width,number,"the width of a page's colony and province lines at zoom 5, in pixels (1.1 unless set)"
 bounds,text,
 boxes.broken.seconds,number,
 boxes.callout.seconds,number,
@@ -248,7 +252,7 @@ stepper.N.beat_seconds,number,"view N: each numbered line its own beat of this m
 stepper.N.fade_routes,text,"view N: fixed lines (position ids, from fixed_routes or end_moves) held for their beat and then faded out, gone before the next number; a line in move_routes is drawn behind its force as it moves and fades once it has arrived, its beat longer by fade_seconds (needs beat_seconds; View 2: Cornwallis to Winnsboro)"
 stepper.N.fade_seconds,number,"view N: how long a line of fade_routes takes to fade, at the end of its beat, or after the force arrives for a line in move_routes (1)"
 stepper.N.end_fit,text,"view N: after its last beat the camera moves once, slowly, to this ground [west, south, east, north] (View 2: Savannah in view); Back shows the view at its own camera. The one exception to SR-58 in a view"
-stepper.N.end_seconds,number,"view N: how long the slow move of end_fit takes (6)"
+stepper.N.end_seconds,number,view N: how long the slow move of end_fit takes (6)
 stepper.N.past_edge,true/false,"view N: the map may go past the edge of its period map, which otherwise stops the camera and the reader's drag there (View 4, Fix 5)"
 stepper.N.move_routes,text,"view N: fixed lines (position ids, from fixed_routes) whose force moves along them during its number's beat, while every other force keeps still_at; before the beat it stands where it set out, after it at the route's end; with the line in fade_routes the line is drawn behind it and fades once it has arrived, the beat that much longer (needs beat_seconds and still_at; 13 Dec 2026, Fix 7: View 2, Cornwallis to Winnsboro)"
 stepper.N.grow_seconds,number,"view N: how long a number grows, and how long it then shrinks, when its line comes on (the page's own grow time unless set, 1.6 on most pages; not with beat_seconds; 13 Dec 2026, Fix 7: 1.33 in View 3)"
