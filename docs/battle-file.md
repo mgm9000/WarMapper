@@ -478,6 +478,20 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   shows the view at its own camera; the one exception to "nothing moves the map inside a view", for View 2 of the Greene lead-up) and
   `past_edge` (true: the map may go past the edge of its period map, which otherwise stops the camera, and the reader's drag, there; a
   view whose ground lies near that edge, with the box over the left of the screen, needs it).
+  Options added 13 Dec 2026 (Fix 7; Morgan: "Greene's movement arrow ... should consistently be appearing ahead of his movement", "Speed up
+  Greene's movement and info highlights by 20%", "Show Cornwallis move to Winnsboro, then fade out the movement line", and SOUTH CAROLINA on
+  View 1), each off unless a view asks for it: `ahead_seconds` (with `steady`: the arrow ahead of a moving force runs the ground it covers in
+  that many seconds of its ride, along its route and on across each stop into the next leg; it grows out from the force over those first
+  seconds, SR-67, and shortens only into the last stop; never a whole leg; View 3: 2), `grow_seconds` (not with `beat_seconds`: each number
+  grows for that long and shrinks for that long, in place of 1.6; View 3: 1.33), `move_routes` (position ids from `fixed_routes`, with
+  `beat_seconds` and `still_at`: that route's force stands where it set out until its number's beat, crosses to the route's end during the
+  beat, eased, and stands there after it; everyone else keeps `still_at`; with the route in `fade_routes` its line is drawn behind the force
+  and fades over `fade_seconds` once it has arrived, the beat that much longer; on Back the force is at the route's end and no line is drawn;
+  View 2: Cornwallis to Winnsboro) and `name_leader` (`{"SOUTH CAROLINA": [label lon, lat, point lon, lat]}`: the area name is drawn at the
+  first place and a thin line in the map's border ink runs from its edge to a dot at the second, inside the area; off under 1100 px wide, as
+  `name_at`; View 1). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
+  line stays in view, and starts each view at its top; a box that fits never scrolls. The box is drawn after the clock's last step, so a view's
+  last line lights when the view ends.
   **In every view, since Fix 5:** the forces, their plan arrows, the numbers and the fixed lines are not drawn while the camera eases to
   the view (on Next and on Back); they come on once it stops, and the clock starts then.
 - **How a view plays.** On Next the camera eases once to the view, then the clock runs from `from` to `to` and holds. Nothing moves the
