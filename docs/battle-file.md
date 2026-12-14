@@ -466,8 +466,22 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   base-map area name at that place and keeps it over the map's crowding rule, so the place is chosen clear of every force, flag, number and
   clash; a view with no `name_at` is unchanged). In a view the clock card is one line, the date: its battle name, day count and second line
   are not drawn (`clock_note` still sets a second line where a view asks for one).
+  Options added 13 Dec 2026 (Fix 5; Morgan: "Cycle through 1 to 6 at 2 seconds each", "Fade out the red movement line", "At the end of the
+  sequence slowly move the map so that Savannah is in view", "The map doesn't move east or west"), each off unless a view asks for it:
+  `beat_seconds` (a number: each numbered line has a beat of that many seconds, in place of the clock's pace and of `hold_seconds`: its
+  number comes on, grows and shrinks once inside the beat, its box line lights, then the next; the clock steps to each line's moment; a
+  picture's numbers play their beats too; a heading lights with the next numbered line and any other line with the one before it; a plan
+  arrow whose line has a number comes on whole with its beat; the view ends one beat after the last number), `fade_routes` (position ids from
+  `fixed_routes`, with `beat_seconds`: the fixed line comes on with its number and fades over the last `fade_seconds` of its beat, 1 unless
+  set, so it is gone before the next number, and is not drawn on Back), `end_fit` (`[west, south, east, north]`: after the last beat of a
+  view played through, the camera moves once, slowly, to show that ground beside the box, over `end_seconds`, 6 unless set, eased; Back
+  shows the view at its own camera; the one exception to "nothing moves the map inside a view", for View 2 of the Greene lead-up) and
+  `past_edge` (true: the map may go past the edge of its period map, which otherwise stops the camera, and the reader's drag, there; a
+  view whose ground lies near that edge, with the box over the left of the screen, needs it).
+  **In every view, since Fix 5:** the forces, their plan arrows, the numbers and the fixed lines are not drawn while the camera eases to
+  the view (on Next and on Back); they come on once it stops, and the clock starts then.
 - **How a view plays.** On Next the camera eases once to the view, then the clock runs from `from` to `to` and holds. Nothing moves the
-  map inside a view (SR-58), and a view never ends by itself. The clock runs so the fastest force on the move crosses the screen at the
+  map inside a view (SR-58; one exception, a view's `end_fit`), and a view never ends by itself. The clock runs so the fastest force on the move crosses the screen at the
   page's pace (`orientation.march_px_second`, SR-65), and a stretch with no move at a month a second (`orientation.month_seconds`). Back
   shows the view before whole, at its end.
 - **Lines.** `kind` is `line`, `heading`, `rule` (between two rules, no number: Congress's decision) or `group` (one line for several

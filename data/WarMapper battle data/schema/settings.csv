@@ -244,6 +244,12 @@ stepper.N.clash_at,text,"view N: clashes drawn against a place of the page, {cla
 stepper.N.clash_names,text,"view N: clashes that carry their place name beside the icon, a list of ids (View 1: Charleston, Camden, Kings Mountain)"
 stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
 stepper.N.name_at,text,"view N: where this view draws a map's own name (an area such as a colony), a map {""NORTH CAROLINA"": [lon, lat]}; the name keeps that place over the map's crowding rule, so choose a place clear of every force, flag, number and clash (View 2: NORTH CAROLINA, SOUTH CAROLINA)"
+stepper.N.beat_seconds,number,"view N: each numbered line its own beat of this many seconds, in place of the clock's pace: its number comes on, grows and shrinks once inside the beat and its line lights, then the next (13 Dec 2026, Fix 5: 2 in Views 2 and 4)"
+stepper.N.fade_routes,text,"view N: fixed lines (position ids, from fixed_routes) held for their beat and then faded out, gone before the next number (needs beat_seconds; View 2: Cornwallis to Winnsboro)"
+stepper.N.fade_seconds,number,"view N: how long a line of fade_routes takes to fade, at the end of its beat (1)"
+stepper.N.end_fit,text,"view N: after its last beat the camera moves once, slowly, to this ground [west, south, east, north] (View 2: Savannah in view); Back shows the view at its own camera. The one exception to SR-58 in a view"
+stepper.N.end_seconds,number,"view N: how long the slow move of end_fit takes (6)"
+stepper.N.past_edge,true/false,"view N: the map may go past the edge of its period map, which otherwise stops the camera and the reader's drag there (View 4, Fix 5)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
 stepper.N.tracks,text,"view N: the forces it shows, a list of track ids; blank: all"
 stepper.N.zoom,number,view N: the camera zoom (with center)

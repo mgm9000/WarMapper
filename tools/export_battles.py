@@ -680,7 +680,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge')
 
 
 def views(pb, W, stepper):
@@ -715,6 +715,24 @@ def views(pb, W, stepper):
             for k, q in na.items():
                 assert k in areas, 'Playback settings: stepper.%d.name_at names %r, which is no area label of the Labels sheet' % (n, k)
                 assert isinstance(q, list) and len(q) == 2 and all(isinstance(z, (int, float)) for z in q) and -180 <= q[0] <= 180 and -90 <= q[1] <= 90, 'Playback settings: stepper.%d.name_at %r is [lon, lat] (lon first), not %r' % (n, k, q)
+        # 13 Dec 2026 (Fix 5): the four new options' formats. A fade needs beats and a fixed line to fade; a slow end move needs its ground
+        num_ok = lambda q: isinstance(q, (int, float)) and not isinstance(q, bool)
+        for k in ('beat_seconds', 'fade_seconds', 'end_seconds'):
+            assert c.get(k) is None or (num_ok(c[k]) and 0 < c[k] <= 30), 'Playback settings: stepper.%d.%s is a number of seconds above 0, not %r' % (n, k, c[k])
+        fr = c.get('fade_routes')
+        if fr is not None:
+            assert isinstance(fr, list) and fr and all(isinstance(x, str) for x in fr), 'Playback settings: stepper.%d.fade_routes is a list of position ids, not %r' % (n, fr)
+            assert c.get('beat_seconds'), 'Playback settings: stepper.%d.fade_routes needs beat_seconds (a line fades within its beat)' % n
+            bad = [x for x in fr if x not in (c.get('fixed_routes') or [])]
+            assert not bad, 'Playback settings: stepper.%d.fade_routes names %s, which is not in its fixed_routes' % (n, bad[0])
+        if c.get('fade_seconds') is not None:
+            assert fr, 'Playback settings: stepper.%d.fade_seconds is set with no fade_routes' % n
+            assert c['fade_seconds'] <= c['beat_seconds'], 'Playback settings: stepper.%d.fade_seconds is longer than its beat' % n
+        ef = c.get('end_fit')
+        if ef is not None:
+            assert isinstance(ef, list) and len(ef) == 4 and all(num_ok(z) for z in ef) and -180 <= ef[0] < ef[2] <= 180 and -90 <= ef[1] < ef[3] <= 90, 'Playback settings: stepper.%d.end_fit is [west, south, east, north], not %r' % (n, ef)
+        assert c.get('end_seconds') is None or ef is not None, 'Playback settings: stepper.%d.end_seconds is set with no end_fit' % n
+        assert c.get('past_edge') in (None, True, False), 'Playback settings: stepper.%d.past_edge is true or false, not %r' % (n, c.get('past_edge'))
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
         for k in VIEW_KEYS:
             if k in c and c[k] is not None: v[k] = c[k]
