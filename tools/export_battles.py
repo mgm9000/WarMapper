@@ -680,7 +680,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader')
 
 
 def views(pb, W, stepper):
@@ -733,6 +733,42 @@ def views(pb, W, stepper):
             assert isinstance(ef, list) and len(ef) == 4 and all(num_ok(z) for z in ef) and -180 <= ef[0] < ef[2] <= 180 and -90 <= ef[1] < ef[3] <= 90, 'Playback settings: stepper.%d.end_fit is [west, south, east, north], not %r' % (n, ef)
         assert c.get('end_seconds') is None or ef is not None, 'Playback settings: stepper.%d.end_seconds is set with no end_fit' % n
         assert c.get('past_edge') in (None, True, False), 'Playback settings: stepper.%d.past_edge is true or false, not %r' % (n, c.get('past_edge'))
+        # 13 Dec 2026 (Fix 7): the four new options' formats. A force moves along a route only in a still view in beats, and the route is a fixed line;
+        # the grow time is for a view not in beats; the arrow ahead is for a steady view; a leader label names an area label of the war's Labels sheet
+        mr = c.get('move_routes')
+        if mr is not None:
+            assert isinstance(mr, list) and mr and all(isinstance(x, str) for x in mr), 'Playback settings: stepper.%d.move_routes is a list of position ids, not %r' % (n, mr)
+            assert c.get('beat_seconds') and c.get('still_at'), 'Playback settings: stepper.%d.move_routes needs beat_seconds and still_at (a force moves in its beat while the others stand still)' % n
+            bad = [x for x in mr if x not in (c.get('fixed_routes') or [])]
+            assert not bad, 'Playback settings: stepper.%d.move_routes names %s, which is not in its fixed_routes' % (n, bad[0])
+            # audit of 13 Dec 2026: one move a force, never its first row, and each with a numbered line of the view tied to it
+            pos = [x for x in W.get('Positions', []) if x.get('pos_id')]
+            unit = {x['pos_id']: x.get('unit_id') for x in pos}
+            us = [unit.get(x) for x in mr]
+            assert len(set(us)) == len(us), 'Playback settings: stepper.%d.move_routes gives one force two moves' % n
+            for x in mr:
+                earlier = [y for y in pos[:[q['pos_id'] for q in pos].index(x)] if y.get('unit_id') == unit.get(x)] if x in unit else []
+                assert earlier, 'Playback settings: stepper.%d.move_routes names %s, which is no position or is its force\'s first row (a move needs a row to set out from)' % (n, x)
+                tied = [y for y in lines if int(y['view']) == n and not blank(y.get('number')) and ('route:' + x) in bf.ids(y.get('tie'))]
+                assert tied, 'Playback settings: stepper.%d.move_routes names %s, but no numbered line of view %d ties route:%s' % (n, x, n, x)
+        gs = c.get('grow_seconds')
+        if gs is not None:
+            assert num_ok(gs) and 0.2 <= gs <= 5, 'Playback settings: stepper.%d.grow_seconds is a number of seconds from 0.2 to 5, not %r' % (n, gs)
+            assert not c.get('beat_seconds'), 'Playback settings: stepper.%d.grow_seconds is set with beat_seconds (the beat sets the grow time)' % n
+        ah = c.get('ahead_seconds')
+        if ah is not None:
+            assert num_ok(ah) and 0 < ah <= 10, 'Playback settings: stepper.%d.ahead_seconds is a number of seconds above 0 and at most 10, not %r' % (n, ah)
+            assert c.get('steady') and c.get('seconds'), 'Playback settings: stepper.%d.ahead_seconds needs steady and seconds (the arrow is that much of the one steady ride)' % n
+            assert not c.get('beat_seconds'), 'Playback settings: stepper.%d.ahead_seconds is set with beat_seconds (a view in beats has no steady ride)' % n
+        nl = c.get('name_leader')
+        if nl is not None:
+            areas = {x['text'] for x in W.get('Labels', []) if x.get('kind') == 'area'}
+            assert isinstance(nl, dict) and nl, 'Playback settings: stepper.%d.name_leader is {area name: [label lon, lat, point lon, lat]}, not %r' % (n, nl)
+            for k, q in nl.items():
+                assert k in areas, 'Playback settings: stepper.%d.name_leader names %r, which is no area label of the Labels sheet' % (n, k)
+                assert isinstance(q, list) and len(q) == 4 and all(num_ok(z) for z in q) and all(-180 <= q[i] <= 180 and -90 <= q[i + 1] <= 90 for i in (0, 2)), 'Playback settings: stepper.%d.name_leader %r is [label lon, lat, point lon, lat], not %r' % (n, k, q)
+                assert k not in (c.get('name_at') or {}), 'Playback settings: stepper.%d sets %r in both name_at and name_leader' % (n, k)
+                assert k not in (c.get('skip_names') or []), 'Playback settings: stepper.%d leaves %r off (skip_names) and names it with name_leader' % (n, k)
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
         for k in VIEW_KEYS:
             if k in c and c[k] is not None: v[k] = c[k]

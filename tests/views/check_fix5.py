@@ -8,7 +8,7 @@
     past_edge that is not true or false;
   - beat_seconds: View 2's numbers 1 to 6 and View 4's 1 to 5 come on one at a time, 2 s apart (0.35 s either way), each grows and shrinks
     inside its beat; View 2's eighteen raids come on together with number 5, none before;
-  - fade_routes: View 2's line to Winnsboro comes on with number 6, is whole for the first second of its beat, then fades and is gone; on
+  - fade_routes: View 2's line to Winnsboro comes on with number 6, is drawn behind Cornwallis as he moves (Fix 7), then fades and is gone; on
     Back it is not drawn;
   - end_fit: View 2's camera stands still through the beats, then makes one move of about 6 s; at its end Savannah is on the map beside the
     box and named, NORTH CAROLINA, SOUTH CAROLINA and GEORGIA are drawn, and nothing is under the box; Back to View 2 shows its own camera;
@@ -118,16 +118,18 @@ def browser(serve, times=False):
                 at5 = [s for s in play if s['s'] >= first['raids'] and s['s'] < first['raids'] + 0.5]
                 if at5 and len([c for c in at5[-1]['clashes'] if c in RAIDS]) < 18: fails.append('%s View 2: %d of 18 raids at number 5' % (tag, len([c for c in at5[-1]['clashes'] if c in RAIDS])))
                 notes.append('%s View 2: beats %s s apart' % (tag, ', '.join('%.2f' % g for g in gaps)))
-                f6 = [s for s in play if first[6] <= s['s'] < first[6] + 2.6]
+                # Fix 7 (move_routes, Morgan's workbook row 3): Cornwallis moves to Winnsboro during number 6's 2-second beat with the line drawn behind
+                # him at full strength, then the line fades over 1 s, so number 6's beat is 3 s (tests/views/check_fix7.py checks the move itself)
+                f6 = [s for s in play if first[6] <= s['s'] < first[6] + 3.6]
                 ops = [(round(s['s'] - first[6], 1), s['fix'][0] if s['fix'] else 0) for s in f6]
-                whole = [o for d, o in ops if d < 0.9]; mid = [o for d, o in ops if 1.2 < d < 1.8]; gone = [o for d, o in ops if d > 2.2]
-                if not whole or min(whole) < 0.8: fails.append('%s View 2: the line to Winnsboro is not whole for the first second of its beat (%s)' % (tag, ops[:6]))
-                if not mid or not all(0 < o < 0.8 for o in mid): fails.append('%s View 2: the line to Winnsboro does not fade in the last second of its beat (%s)' % (tag, ops))
+                whole = [o for d, o in ops if 0.3 < d < 1.4]; mid = [o for d, o in ops if 2.0 < d < 2.6]; gone = [o for d, o in ops if d > 3.2]   # number 6 is seen up to a sample (~0.4 s at 1920x1080) late
+                if not whole or min(whole) < 0.8: fails.append('%s View 2: the line to Winnsboro is not drawn at full strength while Cornwallis moves (%s)' % (tag, ops[:8]))
+                if not mid or not all(0 < o < 0.8 for o in mid): fails.append('%s View 2: the line to Winnsboro does not fade in the second after he arrives (%s)' % (tag, ops))
                 if not gone or any(gone): fails.append('%s View 2: the line to Winnsboro is still drawn after its beat' % tag)
                 peak = max([max(s['scales']) for s in play if s['marks']] or [1])
                 if peak < 1.8: fails.append('%s View 2: the numbers do not grow (peak %.2f)' % (tag, peak))
                 cams = [(s['s'], s['c'], s['z']) for s in play]
-                beat_end = first[6] + 2.0
+                beat_end = first[6] + 3.0 - 0.4   # number 6's beat: 2 s to move, 1 s to fade (Fix 7); seen up to ~0.4 s late
                 still = [x for x in cams if x[0] < beat_end - 0.1]
                 if still and max(abs(x[1][0] - still[0][1][0]) + abs(x[1][1] - still[0][1][1]) + abs(x[2] - still[0][2]) for x in still) > 1e-3:
                     fails.append('%s View 2: the camera moved during the beats' % tag)

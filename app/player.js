@@ -1189,7 +1189,7 @@ function parentAt(tr,tt){var p=null,d=stamp(tt);tr.par.forEach(function(a){if(d>
    where the battle asks for it (playback.fold.formation), a unit whose parent formation has a line of its own on the map is hidden while zoomed out. */
 function scene(){
   var key=gkey(),out=[],by={},kids=foldOn&&Z.fold&&sNow>=Z.fold,F=P.fold||{};
-  B.tracks.forEach(function(tr){if(vwOn&&(!vwTrackOk(tr)||vwEasing()))return;var s=stateAt(tr,vwStill(t),key);if(s&&!s.hid){var o={tr:tr,s:s,drawn:!!s.g,hidden:false};out.push(o);by[tr.id]=o}});   // a page in views: only the view's forces; a view that stands still (still_at, 13 Dec 2026) shows them as on that day; none while the camera eases to the view (Fix 5, 13 Dec 2026: the forces and their plan arrows come on once the map stops)
+  B.tracks.forEach(function(tr){if(vwOn&&(!vwTrackOk(tr)||vwEasing()))return;var s=vwMoving(tr,stateAt(tr,vwStill(t,tr),key));if(s&&!s.hid){var o={tr:tr,s:s,drawn:!!s.g,hidden:false};out.push(o);by[tr.id]=o}});   // a page in views: only the view's forces; a view that stands still (still_at, 13 Dec 2026) shows them as on that day; none while the camera eases to the view (Fix 5, 13 Dec 2026: the forces and their plan arrows come on once the map stops)
   out.forEach(function(o){var tr=o.tr; if(!tr.parent) return;
     if(!kids||!o.s.g){o.drawn=false;o.hidden=true} else if(by[tr.parent]){by[tr.parent].drawn=false;by[tr.parent].hidden=true}});
   if(F.formation&&Z.fold&&sNow<Z.fold) out.forEach(function(o){var tr=o.tr; if(!o.drawn||tr.parent||tr.id===sel||(F.sides&&F.sides.indexOf(tr.side)<0)) return;
@@ -1763,8 +1763,9 @@ function ahead(V,c){ // the route from the point on it nearest c to its end
 var ARW_SEEN=[],ARW_T0={};   // N-4: the clock time each arrow ahead was first shown
 function arwDep(ks,a,b){var Mi0=phaseIn(ks,ks.indexOf(b));return Mi0>0?b.t0:(ORI&&b.via&&b.via.length>1?legStart(a,b,b.via):a.t1)}   // N-4: when the force sets off from a for b (a phase-clock move: at its phase's start)
 function arrowsSvg(sc){ ARW_SEEN=[]; if(!arwOn||landing||!unitsOn||base.own||!arrowsAny()) return '';
-  var minU=ARW_MIN,lead=ARW.lead!=null?ARW.lead:(byDay?3:45),h='';
-  sc.forEach(function(o){ if(!o.drawn||o.hidden||o.folded||!o.s.g) return; var tr=o.tr,ks=tr.k,st=o.s,a,b,moving=st.kind==='moving'&&st.from;
+  var minU=ARW_MIN,lead=ARW.lead!=null?ARW.lead:(byDay?3:45),h='',VA=vwOn&&vwCur()&&+vwCur().raw.ahead_seconds>0?vwCur():null;
+  if(vwOn&&vwCur()&&vwCur().raw.still_at) return '';   // a still view (still_at) has no arrows ahead: its one move, if any, draws its own line (move_routes, Fix 7)
+  sc.forEach(function(o){ if(!o.drawn||o.hidden||o.folded||!o.s.g) return; if(VA){h+=vwAheadSvg(VA,o);return} var tr=o.tr,ks=tr.k,st=o.s,a,b,moving=st.kind==='moving'&&st.from;
     if(moving){a=st.from;b=st.k} else {a=st.k;b=ks[ks.indexOf(a)+1]; if(!b||st.kind==='lost'||t<(ARW_GROW?Math.min(a.t1,arwDep(ks,a,b)):a.t1)-lead) return}   // N-4: a march that passes through its row (SR-63) leaves before the row ends
     var ga=geo(a,'g'),gb=geo(b,'g'); if(!ga||!gb) return;
     if(b.ret&&!ORI) return;   // R-6 (M3): in a battle a retreat draws its own dashed line and arrowhead from where the force is; a second arrow would start from its middle
@@ -1790,6 +1791,24 @@ function arrowsSvg(sc){ ARW_SEEN=[]; if(!arwOn||landing||!unitsOn||base.own||!ar
     h+='<g class="ahead" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="'+((moving?0.9:0.75)*evOp(tr.id))+'"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"/><path d="'+hd+'" fill="var(--u-halo)" stroke="var(--u-halo)" stroke-width="4"/>'
       +'<path d="'+d+'" style="stroke:'+col+'" stroke-width="'+w+'" stroke-dasharray="'+(moving?'':'7 6')+'"/><path d="'+hd+'" style="fill:'+col+';stroke:'+col+'" stroke-width="1"/></g>'});
   return h}
+/* ahead_seconds (Fix 7, 13 Dec 2026; Morgan: "Greene's movement arrow appears all at once on some legs. It should consistently be appearing ahead of
+   his movement, showing his route. Don't have an entire leg of his route appear at once."): in a steady view the arrow ahead of a force is a
+   fixed distance on the screen, the ground it will cover in the next ahead_seconds of its ride, along its route and on across each stop into
+   the next leg. It is drawn into place (SR-67): it grows out from the force over the first ahead_seconds of the ride. It shortens only at the
+   end of the route, into the last stop. Off unless a view asks for it; every other page and view keeps reach_minutes. */
+function vwAheadSvg(v,o){var s=vwSt||{};if(s.phase!=='play'||!s.plan||!s.plan.pxs)return '';var tr=o.tr,ks=tr.k,st=o.s,i0,pts;
+  var leg=function(b){var a=ks[ks.indexOf(b)-1],ga=a&&geo(a,'g'),gb=geo(b,'g');if(!ga||!gb)return null;return ((b.via&&b.via.length>1)?b.via:[cen(ga),cen(gb)]).map(S)};
+  if(st.kind==='moving'&&st.from){var V=leg(st.k);if(!V)return '';pts=ahead(V,S(cen(st.g)));i0=ks.indexOf(st.k)+1}
+  else{pts=[S(cen(st.g))];i0=ks.indexOf(st.k)+1}
+  for(var i=i0;i<ks.length&&ks[i].t0<=v.t1+1e-6;i++){var W=leg(ks[i]);if(W)pts=pts.concat(W.slice(1))}
+  var as=+v.raw.ahead_seconds,full=Math.max(40,s.plan.pxs*as),want=full*Math.min(1,(Date.now()-s.start)/(1000*as)),L=plen(pts);if(L>want)pts=subPath(pts,want/L);L=plen(pts);
+  ARW_SEEN.push({id:tr.id,step:(ks[i0]||{}).id||null,moving:true,px:Math.round(L),want:Math.round(full),ahead:true});
+  if(L<12)return '';var n=pts.length,e=WM.along(pts,Math.max(0,1-9/L)),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,j;
+  for(j=1;j<n;j++){acc+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);if(acc>18&&acc<L-9)d+='L'+f1(pts[j][0])+' '+f1(pts[j][1])}
+  d+='L'+f1(e.p[0])+' '+f1(e.p[1]);var tip=pts[n-1],vx=tip[0]-e.p[0],vy=tip[1]-e.p[1],vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
+  var hd='M'+f1(tip[0])+' '+f1(tip[1])+'L'+f1(e.p[0]-vx*4-vy*6)+' '+f1(e.p[1]-vy*4+vx*6)+'L'+f1(e.p[0]-vx*4+vy*6)+' '+f1(e.p[1]-vy*4-vx*6)+'Z',col=look(tr).col,w=compact?2.4:3;
+  return '<g class="ahead vwahead" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="'+(0.9*evOp(tr.id))+'"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"/><path d="'+hd+'" fill="var(--u-halo)" stroke="var(--u-halo)" stroke-width="4"/>'
+    +'<path d="'+d+'" style="stroke:'+col+'" stroke-width="'+w+'"/><path d="'+hd+'" style="fill:'+col+';stroke:'+col+'" stroke-width="1"/></g>'}
 var TRL_SEEN=[];
 var TRL_AW={};
 function trailsSvg(){ if(!TRL||!trlOn||landing||!unitsOn) return ''; var vwo=vwOn?vwCur():null; if(vwo&&vwo.raw.no_trails) return ''; var SOL=!!(vwo&&vwo.raw.solid),key=base.own?base.map:'g',by={};   // 13 Dec 2026 (Greene lead-up Fix 3): a view may show no route line (no_trails), or every line solid (solid)
@@ -2050,7 +2069,7 @@ function mapNames(L,cover){
       if(!side&&l.l>0) return; if(side) L.keep(side);
       h+='<text class="hl'+(side?'':' under')+'"'+(side===hl?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(q0[1]-4)+'">'+esc(l.t)+(l.s&&sNow>=(Z.full_names||1e9)?' <tspan class="old">('+esc(l.s)+')</tspan>':'')+'</text>'; return}
     if(l.l>lvl&&l.k!=='wood') return;
-    var na=(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
+    var nl=(l.k==='area'&&vwOn)?vwLeader(l):null,na=nl?[nl[0],nl[1]]:(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_leader (Fix 7): the name at a clear spot, with a thin line to a point inside its colony   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
     if(!na&&cover&&l.p[0]>cover[0]&&l.p[0]<cover[2]&&l.p[1]>cover[1]&&l.p[1]<cover[3]) return;
     var q=S(na?B.fromLL(na):l.p); if(q[0]<-60||q[1]<-20||q[0]>z.w+60||q[1]>z.h+20) return;
     if(l.k==='road'||l.k==='water'){ // laid along the road or stream; skipped where it would sit on a unit or another name
@@ -2062,6 +2081,7 @@ function mapNames(L,cover){
       if(l.k==='town'&&Z.towns_until&&sNow>Z.towns_until) return; if(l.k==='wood'&&sNow<(Z.woods_from||0)) return;
       if(l.k==='town'){ if(ORI&&octlOn&&placeHere(l.p)) return; h+=townMark(q,l.t,L)+nmSub(q,l.s2,L); return }   // a town: the one look (29 Nov 2026); its modern name beneath in Both
       var aw=l.t.length*(l.k==='wood'?5.9:base.rc?12.8:8.2)/2,ar=[q[0]-aw,q[1]-9,q[0]+aw,q[1]+7]; if(!na&&L.hit(ar)) return; L.keep(ar);
+      if(nl)h+=vwLeaderSvg(ar,S(B.fromLL([nl[2],nl[3]])));
       h+='<text class="'+(l.k==='wood'?'wl':'al'+(l.k==='town'?' town':''))+'" text-anchor="middle" x="'+f1(q[0])+'" y="'+f1(q[1]+4)+'">'+esc(l.t)+'</text>'; return}
     // a place or a landmark: a dot, and its name if there is room
     if(l.k==='landmark'&&sNow<(Z.landmarks_from||0)) return;
@@ -3211,9 +3231,26 @@ function vwClashOk(c){var v=vwCur();if(!v)return true;if(v.clashes)return !!v.cl
    route lines), fixed_routes (a numbered move drawn as a fixed line when its number comes on), clash_at (a clash drawn against a place's mark),
    clash_names, skip_names (base-map names left off), steady (one speed on screen, no waits). A numbered group line brings all its clashes on
    together at its `at` and they grow and shrink once with its number. */
-function vwStill(tt){var v=vwOn?vwCur():null;return v&&v.raw.still_at?B.time(v.raw.still_at):tt}
+function vwStill(tt,tr){var v=vwOn?vwCur():null;if(!v||!v.raw.still_at)return tt;var st=B.time(v.raw.still_at),m=tr&&v.move?v.move[tr.id]:null;return m?vwMoveT(v,m,st):st}
+/* move_routes (Fix 7, 13 Dec 2026; Morgan, workbook row 3: "Show Cornwallis move to Winnsboro, then fade out the movement line."): in a view
+   that stands still (still_at) and plays in beats, the force of each named route stands where it was when it set out on it until its number's
+   beat, crosses to the route's end during the beat (the move takes the beat, eased), and stands there after it. Everyone else keeps still_at.
+   With the route in fade_routes its line is drawn behind the force as it goes, then fades over fade_seconds once it has arrived (the beat is
+   that much longer). On Back the view is shown at its end: the force at the route's end, and no line. */
+function vwMoveT(v,m,st){return vwMoveF(v,m)<0?m.dep:st}   // before its beat the force stands where it set out (its last row's end); from its beat on, still_at (during the beat vwMoving places it)
+function vwMoveF(v,m){var s=vwSt||{};if(s.mode==='complete'||s.phase==='end')return 2;var X=VN[m.x.key];if(!X||!X.born)return -1;return (Date.now()-X.born)/(1000*v.beat)}   // the move's progress: below 0 not yet, 0 to 1 moving, 1 to 1 + fade/beat fading
+function vwMoveE(f){f=Math.max(0,Math.min(1,f));return f*f*(3-2*f)}   // eased: the share of the route covered
+function vwMoveV(m){var V=m.k.via;if(V&&V.length>1)return V;var ga=geo(m.ka,'g'),gb=geo(m.k,'g');return ga&&gb?[cen(ga),cen(gb)]:null}
+/* the force on its move (audit of 13 Dec 2026: easing the clock let the day-by-day march rule hold him at Charlotte for half the beat and then
+   cross in a fraction of a second): during its beat the force is drawn at the eased share of its route, so it moves the whole beat long */
+function vwMoving(tr,st){var v=vwOn?vwCur():null,m=v&&v.move?v.move[tr.id]:null;if(!m)return st;var f=vwMoveF(v,m);if(!(f>=0&&f<1))return st;
+  var V=vwMoveV(m);if(!V)return st;return {k:m.k,from:m.ka,g:[WM.along(V,vwMoveE(f)).p],kind:'moving'}}
 function vwSkipName(l){var v=vwCur(),k=v&&v.raw.skip_names;return !!(k&&(k.indexOf(l.t)>=0||k.indexOf(l.t+'|'+(l.rc||''))>=0))}
 function vwNameAt(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
+function vwLeader(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_leader,a=k&&k[l.t];return a&&a.length===4?a:null}   // name_leader (Fix 7): {"SOUTH CAROLINA": [label lon, lat, point lon, lat]}; off under 1100 px, as name_at
+function vwLeaderSvg(ar,p){var cx=(ar[0]+ar[2])/2,cy=(ar[1]+ar[3])/2,dx=p[0]-cx,dy=p[1]-cy,hw=(ar[2]-ar[0])/2+3,hh=(ar[3]-ar[1])/2+3,k=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);if(k>=1)return '';
+  var a=[cx+dx*k,cy+dy*k];
+  return '<g class="vwlead" style="pointer-events:none"><path d="M'+f1(a[0])+' '+f1(a[1])+'L'+f1(p[0])+' '+f1(p[1])+'" fill="none" stroke="var(--rc-ink)" stroke-width="1" opacity=".85"/><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="2" fill="var(--rc-ink)" opacity=".85"/></g>'}   // the line from the edge of the name's box to the point, in the map's border ink
 function vwGrpOf(c){var v=vwCur();return v&&v.grp?v.grp[c.id]||null:null}
 function vwAtPlace(c){var v=vwCur(),id=v&&v.raw.clash_at&&v.raw.clash_at[c.id];if(!id)return null;for(var i=0;i<OPL.length;i++)if(OPL[i].id===id)return OPL[i];return null}
 function vwNamed(c){var v=vwCur();return !!(v&&v.raw.clash_names&&v.raw.clash_names.indexOf(c.id)>=0)}
@@ -3255,6 +3292,9 @@ function vwInit(){var ocOf={},stepOf={},itOf={};OC.forEach(function(c){ocOf[c.id
       var last=-1;o.lines.forEach(function(x,j){if(x.bk!=null&&x.n!=null){last=x.bk;return}if(x.kind==='heading'){for(var k=j+1;k<o.lines.length;k++)if(o.lines[k].n!=null){x.bk=o.lines[k].bk;return}x.bk=last}else x.bk=last});
       if(!o.beats.length)o.beat=0}
     o.fade=o.beat?vwSet(v.fade_routes):null;o.fadeS=Math.min(o.beat||1,v.fade_seconds!=null?+v.fade_seconds:1);
+    o.move=null;if(o.beat&&v.still_at&&v.move_routes)o.fixed.forEach(function(f){if(v.move_routes.indexOf(f.k.id)<0)return;var ks=f.tr.k,ka=ks[ks.indexOf(f.k)-1];if(!ka)return;   // move_routes (Fix 7): this force moves along this route in its beat
+      o.move=o.move||{};o.move[f.tr.id]={x:f.x,k:f.k,ka:ka,tr:f.tr,dep:ka.t1,arr:f.k.t0};f.move=true;f.x.longer=o.fade&&o.fade[f.k.id]?o.fadeS:0});
+    o.grow=+v.grow_seconds>0&&!o.beat?+v.grow_seconds:0;   // grow_seconds (Fix 7): how long a number grows, and how long it shrinks, in a view not in beats
     return o})}
 /* the bar (D-161): Back, the steps (the views, then the gate), Next; a thin line for how far a view has played */
 function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.querySelector('.app').classList.add('vwon');var b=$('vwbar');
@@ -3291,7 +3331,16 @@ function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-
   if(vwI>=VW.length&&gateEnd()){bx.innerHTML=vwGateBox(gateEnd());if(fresh)vwFit();return}   // the gate: the map keeps the last view's picture, and the box gives way to the gate's (13 Dec 2026)
   var h='<h2>'+esc(v.title)+'</h2>';
   if(!v.lines.length&&v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;h+=/^[-•] /.test(l)?'<div class="vwl"><span class="vwn dash">&bull;</span><span class="vwt">'+vwTx(l.replace(/^[-•] /,''))+'</span></div>':'<p>'+vwTx(l)+'</p>'});
-  v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});bx.innerHTML=h;if(fresh)vwFit()}
+  v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh)vwFit();if(!fresh&&bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
+/* Fix 7 (13 Dec 2026; Morgan: "Item 8, Charlotte, never gets highlighted"): a box too long for its room at 16 px (it is never made smaller and
+   no line is cut) scrolls gently so that its current line stays in view; it starts each view at the top, on Next and on Back alike. A box
+   that fits never scrolls, so on every page whose boxes fit nothing changes. */
+function vwKeep(bx){if(!bx||bx.hidden||bx.scrollHeight<=bx.clientHeight+1)return;var c=bx.querySelector('.cur');if(!c)return;
+  var top=c.offsetTop,bot=top+c.offsetHeight,H=bx.clientHeight,y=bx.scrollTop,m=10,want=y;
+  if(bot>y+H-m)want=bot-H+m;if(top<want+m)want=top-m;want=Math.max(0,Math.min(bx.scrollHeight-H,Math.round(want)));
+  if(Math.abs(want-(vwScr?vwScr.to:y))>1){vwScr={from:y,to:want,t0:Date.now(),ms:600};mv.kick()}}
+var vwScr=null;   // the box's gentle scroll: from, to, start, length (ms); eased, stepped each frame by vwScrollStep
+function vwScrollStep(now){var bx=$('vwbox');if(!vwScr||!bx)return false;var f=Math.min(1,(now-vwScr.t0)/vwScr.ms);f=f*f*(3-2*f);bx.scrollTop=Math.round(vwScr.from+(vwScr.to-vwScr.from)*f);if(f>=1){vwScr=null;return false}return true}
 function vwFit(){var bx=$('vwbox');if(!bx||bx.hidden)return;var wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),bl=document.querySelector('.bl'),br=bl?bl.getBoundingClientRect():null,W=wrap.clientWidth;
   var top=Math.round(c.bottom-wr.top+10),bot=Math.round((br?br.top:wr.bottom)-wr.top-10),w=Math.round(Math.max(300,Math.min(470,W*0.32)));
   bx.style.top=top+'px';bx.style.width=w+'px';bx.style.maxHeight=Math.max(120,bot-top)+'px';bx.style.overflow='hidden';var best=null;
@@ -3312,7 +3361,7 @@ function vwCamera(v,end){var R=v.raw,pad=vwPad();
 /* how a view plays: the clock runs so the fastest force on the move crosses the screen at the page's pace (orientation.march_px_second,
    SR-65), crosses a stretch with no move at a month a second (orientation.month_seconds), and waits at each numbered line while its
    number grows and shrinks (hold_seconds, 3.2), and a moment at each other dated line. `seconds` sets the play's length, holds aside. */
-function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30/Math.max(0.05,+(OR.month_seconds||1)),mv_=[],holds=[],H=R.hold_seconds!=null?+R.hold_seconds:((O_SC.grow||1.6)+(O_SC.shrink||1.6));
+function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30/Math.max(0.05,+(OR.month_seconds||1)),mv_=[],holds=[],H=R.hold_seconds!=null?+R.hold_seconds:(v.grow?2*v.grow:((O_SC.grow||1.6)+(O_SC.shrink||1.6)));
   if(v.beat)return vwBeats(v);   // beat_seconds (Fix 5): the beats set the timing, a picture's too
   if(b-a<1e-6)return null;
   B.tracks.forEach(function(tr){if(!vwTrackOk(tr)||R.still_at)return;for(var i=1;i<tr.k.length;i++){var ka=tr.k[i-1],kb=tr.k[i];if(!ka.g||!kb.g)continue;var V=kb.via&&kb.via.length>1?kb.via:[cen(ka.g),cen(kb.g)];
@@ -3325,16 +3374,16 @@ function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30
   function total(q){var s=0;for(var j=0;j<N;j++)s+=dt/rate(a+(j+0.5)*dt,q);return s}
   var q=q0,k=1;if(R.seconds!=null&&+R.seconds>0){var lo=0.01,hi=1e5;if(total(hi)>+R.seconds){q=hi;k=+R.seconds/total(hi)}else{for(var it=0;it<50;it++){var mid=Math.sqrt(lo*hi);if(total(mid)>+R.seconds)lo=mid;else hi=mid}q=hi}}
   var P=[[0,a]],w=0,hi_=0,born=[];
-  function hold(hd){born.push({w:w,keys:hd.keys});w+=hd.h;P.push([w,hd.m])}
+  function hold(hd){born.push({w:w,keys:hd.keys,g:v.grow||null,sh:v.grow||null});w+=hd.h;P.push([w,hd.m])}
   while(hi_<holds.length&&holds[hi_].m<=a+1e-9)hold(holds[hi_++]);
   for(var j=0;j<N;j++){var ta=a+j*dt,tb=ta+dt;while(hi_<holds.length&&holds[hi_].m<=tb+1e-9){var m=holds[hi_].m;w+=k*(m-ta)/rate((ta+m)/2,q);P.push([w,m]);ta=m;hold(holds[hi_++])}
     if(tb>ta){w+=k*(tb-ta)/rate((ta+tb)/2,q);P.push([w,tb])}}
   return {P:P,total:w,born:born}}
 /* beat_seconds (Fix 5): beat k starts k beats after the camera stops; the clock steps to its line's moment (a picture stays on its day); the
    number grows and shrinks inside the beat (each half at most 45% of it); the view ends one beat after the last number comes on. */
-function vwBeats(v){var Bt=v.beat,P=[],born=[],g=Math.min(O_SC.grow||1.6,Bt*0.45),sh=Math.min(O_SC.shrink||1.6,Bt*0.45);
-  v.beats.forEach(function(x,k){var m=v.t1-v.t0<1e-6?v.t0:x.m;if(k)P.push([k*Bt-1e-3,P[P.length-1][1]]);P.push([k*Bt,m]);born.push({w:k*Bt,k:k,keys:[x.key],g:g,sh:sh})});
-  var T=v.beats.length*Bt;P.push([T,P[P.length-1][1]]);return {P:P,total:T,born:born,beats:true}}
+function vwBeats(v){var Bt=v.beat,P=[],born=[],g=Math.min(O_SC.grow||1.6,Bt*0.45),sh=Math.min(O_SC.shrink||1.6,Bt*0.45),w=0;
+  v.beats.forEach(function(x,k){var m=v.t1-v.t0<1e-6?v.t0:x.m;if(k)P.push([w-1e-3,P[P.length-1][1]]);P.push([w,m]);born.push({w:w,k:k,keys:[x.key],g:g,sh:sh});w+=Bt+(x.longer||0)});   // a line whose force moves and whose line then fades (move_routes, Fix 7) has a beat longer by the fade
+  var T=w;P.push([T,P[P.length-1][1]]);return {P:P,total:T,born:born,beats:true}}
 /* steady (13 Dec 2026, Morgan: "Have Greene move at a steady pace. Don't pause his movement along his route."): the force crosses the screen at one
    speed from its first move to its last, so that the whole ride takes `seconds`; a wait between two moves takes no time at all (the clock jumps over
    it), and nothing holds. Each numbered line comes on as the clock reaches it, while the force rides on. */
@@ -3344,12 +3393,12 @@ function vwSteady(v){var a=v.t0,b=v.t1,sec=+v.raw.seconds,key=gkey(),N=3000,dt=(
   if(D<1)return null;
   var P=[[0,a]],w=0,last=a;for(var j=0;j<N;j++){if(!ds[j])continue;var t0=a+j*dt;if(last<t0-1e-9){P.push([w,t0])}w+=sec*ds[j]/D;P.push([w,t0+dt]);last=t0+dt}P.push([w,b]);
   var born=[];v.lines.forEach(function(x){if(x.kind==='heading'||x.n==null||!x.tie)return;var ww=0;for(var j=1;j<P.length;j++){var A=P[j-1],Z=P[j];if(x.m<=Z[1]+1e-9){ww=Z[1]>A[1]&&Z[0]>A[0]?A[0]+(Z[0]-A[0])*Math.max(0,x.m-A[1])/(Z[1]-A[1]):Z[0];break}ww=Z[0]}
-    born.push({w:ww,keys:[x.key]})});
-  return {P:P,total:w,born:born}}
+    born.push({w:ww,keys:[x.key],g:v.grow||null,sh:v.grow||null})});   // grow_seconds (Fix 7): each half of the grow and shrink
+  return {P:P,total:w,born:born,pxs:w>0?D/w:0}}   // pxs: the force's one speed on the screen, px a second (ahead_seconds, Fix 7)
 function vwAt(pl,e){var P=pl.P;if(e<=0)return P[0][1];for(var j=1;j<P.length;j++)if(P[j][0]>=e){var A=P[j-1],Z=P[j],f=Z[0]>A[0]?(e-A[0])/(Z[0]-A[0]):1;return A[1]+(Z[1]-A[1])*f}return P[P.length-1][1]}
 /* a step: the view (i < the number of views) or the end gate (i = the number of views). mode: play (from the view's first moment), complete
    (at its last, every number on: going back), instant (as play, with no ease: the page opening) */
-function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)];
+function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)],bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;   // every step's box, the gate's too, starts at its top (Fix 7)
   vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;
   if(i===n){vwSt={gate:true,phase:'end',mode:'complete'};
     if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwCamera(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
@@ -3366,16 +3415,16 @@ function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))retur
   clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
 function vwNext(){var n=VW.length,G=gateEnd();if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
 function vwBack(){if(vwI>0)vwGo(vwI-1,'complete')}
-function vwStep(){var s=vwSt,now=Date.now();if(!s||s.gate)return vwAnim(now);var v=VW[s.i];
+function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
   if(s.phase==='ease'){if(now<s.until)return true;s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
   if(s.phase==='play'){var e=(now-s.start)/1000;s.plan.born.forEach(function(b){if(b.w<=e){if(b.k!=null)s.beat=Math.max(s.beat!=null?s.beat:-1,b.k);b.keys.forEach(function(k){if(!VN[k])VN[k]={born:s.start+b.w*1000,g:b.g,sh:b.sh}})}});
-    if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now)}vwBox();clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));return false}   // setTime asks for the next frame itself: asking again here would double the frames each time
-  return anim||s.phase!=='end'||!!(s.pan&&now<s.pan.until)||vwFading(v,now)}
+    if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now)}clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));vwBox();return false}   // the box after the clock (Fix 7): before, the last step set the clock to the view's end after the box was drawn, so the last line (View 3's 8, Charlotte) never lit   // at the end, a box scroll just begun (vwKeep) still wants its frames   // setTime asks for the next frame itself: asking again here would double the frames each time
+  return anim||sc||s.phase!=='end'||!!(s.pan&&now<s.pan.until)||vwFading(v,now)}
 /* end_fit (Fix 5): the one slow move, after the last beat of a view played through (never on Back, which shows the view at its own camera) */
 function vwPan(v,s,now){if(!v.raw.end_fit||s.mode!=='play')return;var cam=vwCamera(v,true),dur=1000*(v.raw.end_seconds!=null?+v.raw.end_seconds:6);
   s.pan={until:now+dur,cam:cam};mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}})}
-function vwFading(v,now){if(!v.fade)return false;var on=false;v.fixed.forEach(function(f){var x=VN[f.x.key];if(v.fade[f.k.id]&&x&&x.born&&now-x.born<v.beat*1000+50)on=true});return on}
+function vwFading(v,now){if(!v.fade&&!v.move)return false;var on=false;v.fixed.forEach(function(f){var x=VN[f.x.key];if(((v.fade&&v.fade[f.k.id])||f.move)&&x&&x.born&&now-x.born<(v.beat+(f.x.longer||0))*1000+50)on=true});return on}   // a fading line, or a force on its move (Fix 7), wants the next frame
 function vwAnim(now){var any=false;Object.keys(VN).forEach(function(k){var x=VN[k],b=x.born,g=(x.g||O_SC.grow||1.6)*1000,sh=(x.sh||O_SC.shrink||1.6)*1000;if(b&&now-b<g+sh)any=true});return any}
 function vwScale(k,now){var x=VN[k];if(!x||!x.born)return 1;var f=now-x.born,g=(x.g||O_SC.grow||1.6)*1000,sh=(x.sh||O_SC.shrink||1.6)*1000,S2=O_SC.scale||2.3;if(f<0)return 1;if(f<g)return 1+(S2-1)*oEase(f/g);if(f<g+sh)return S2-(S2-1)*oEase((f-g)/sh);return 1}
 function vwTieAt(x){var T=x.tie;if(!T)return null;
@@ -3387,8 +3436,12 @@ function vwTieAt(x){var T=x.tie;if(!T)return null;
 var VW_OFF=[[16,-15],[-16,-15],[17,13],[-17,13],[0,-24],[0,24],[28,0],[-28,0]];
 function vwRoutes(){var v=vwCur();if(!v||!v.fixed.length||landing)return '';var s=vwSt||{};if(s.phase==='ease')return '';var h='',w=compact?3:4,now=Date.now();
   v.fixed.forEach(function(f){if(!vwShown(v,f.x)||!f.k.via||f.k.via.length<2)return;var op=0.85;
-    if(v.fade&&v.fade[f.k.id]){var x=VN[f.x.key];if(!x||!x.born)return;var e=(now-x.born)/1000,h0=v.beat-v.fadeS;if(e>=v.beat)return;if(e>h0)op*=Math.max(0,1-(e-h0)/v.fadeS)}   // fade_routes (Fix 5): held for its beat, gone before the next number (and on Back)
-    var d=f.k.via.map(S).map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''),c=look(f.tr).col;
+    var pts=f.k.via.map(S);
+    if(f.move){var mf=vwMoveF(v,v.move[f.tr.id]),fd=v.fade&&v.fade[f.k.id];if(mf<0||(fd&&mf>=2))return;   // move_routes (Fix 7): the line follows the force as it goes, behind it; then it fades (fade_routes) or stays
+      if(mf<1){if(mf<=0.005)return;pts=subPath(pts,vwMoveE(mf))}
+      else if(fd){var e=(mf-1)*v.beat;if(e>=v.fadeS)return;op*=Math.max(0,1-e/v.fadeS)}}   // with no fade the line stays whole once he has arrived, as a fixed line does
+    else if(v.fade&&v.fade[f.k.id]){var x=VN[f.x.key];if(!x||!x.born)return;var e=(now-x.born)/1000,h0=v.beat-v.fadeS;if(e>=v.beat)return;if(e>h0)op*=Math.max(0,1-(e-h0)/v.fadeS)}   // fade_routes (Fix 5): held for its beat, gone before the next number (and on Back)
+    var d=pts.map(function(p,j){return (j?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''),c=look(f.tr).col;
     h+='<g class="trail vwfix" data-route="'+esc(f.k.id)+'" opacity="'+op.toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="'+(w+3)+'"/><path d="'+d+'" style="stroke:'+c+'" stroke-width="'+w+'"/></g>'});
   return h}
 function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date.now(),h='',R=11,z=mv.size(),put=[];
@@ -3416,7 +3469,7 @@ function vwPaneHtml(){var v=vwCur();if(!v)return '';var st=vwState(v),h='<div cl
 function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb)fb.hidden=true;setOKey(false);
   var m=/[#&]vw=(\d+)/.exec(String(location.hash||'')),i=m?Math.max(0,Math.min(VW.length,+m[1]-1)):0;
   vwBar();vwBox();vwGo(i,i?'complete':'instant');
-  var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit()})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
+  var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit();vwKeep($('vwbox'))})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
   window.addEventListener('keydown',function(e){if(!vwOn||prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(tg==='BUTTON'&&(k===' '||k==='Enter'))return;
     if(k===' '||k==='ArrowRight'||k==='PageDown'){vwNext();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){vwBack();e.preventDefault();e.stopPropagation()}},true);
