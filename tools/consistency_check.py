@@ -328,6 +328,26 @@ def sea_drawn_rules(b, fail, warn):
             if not wet: fail.append('The sea (12 Dec 2026): on base %s the point %.1f N %.1f W, open sea off the Carolinas, is drawn as land (maps on screen: %s)' % (x['id'], lat, -lon, ', '.join(on)))
 
 
+def border_rules(b, fail, warn):
+    """14 Dec 2026 (Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps").
+    - bases[].lines_from names another reconstruction of the file, on a base with its own `recon`;
+    - playback.borders, where set: `dash` a list of 2 to 6 numbers above 0, `width` 0.3 to 6 px, `opacity` 0.1 to 1, and no other key."""
+    P = b.get('playback') or {}; rcs = {r['id'] for r in b.get('reconstructions', [])}
+    for x in P.get('bases') or []:
+        if not x or not x.get('lines_from'): continue
+        if not x.get('recon'): fail.append('Borders (14 Dec 2026): base %s names lines_from but has no reconstruction of its own' % x.get('id'))
+        elif x['lines_from'] not in rcs or x['lines_from'] == x['recon']: fail.append('Borders (14 Dec 2026): base %s names lines_from %s, which is not another reconstruction of this file' % (x.get('id'), x['lines_from']))
+    D = P.get('borders')
+    if D is None: return
+    if not isinstance(D, dict) or set(D) - {'dash', 'width', 'opacity'}: fail.append('Borders (14 Dec 2026): playback.borders takes only dash, width and opacity (%r)' % (D,)); return
+    d = D.get('dash')
+    if d is not None and not (isinstance(d, list) and 2 <= len(d) <= 6 and all(isinstance(v, (int, float)) and v > 0 for v in d)): fail.append('Borders (14 Dec 2026): borders.dash must be 2 to 6 numbers above 0 (%r)' % (d,))
+    w = D.get('width')
+    if w is not None and not (isinstance(w, (int, float)) and 0.3 <= w <= 6): fail.append('Borders (14 Dec 2026): borders.width must be 0.3 to 6 px (%r)' % (w,))
+    o = D.get('opacity')
+    if o is not None and not (isinstance(o, (int, float)) and 0.1 <= o <= 1): fail.append('Borders (14 Dec 2026): borders.opacity must be 0.1 to 1 (%r)' % (o,))
+
+
 def lifecycle_rules(b, fail, warn):
     """SR-55 (4 Dec 2026, R-2 of Morgan's map review; the Punic Wars only, playback.lifecycle.on): no force leaves the map, or comes on, without
     a reason the reader is shown, and every movement is named.
@@ -526,6 +546,7 @@ def _rules(b, W):
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
     naval_rules_all(b, fail, warn)  # 12 Dec 2026, SR-53 for every war: no ship drawn on land, on any battle map
     sea_drawn_rules(b, fail, warn)  # 12 Dec 2026: the sea off the Carolinas is drawn on every base
+    border_rules(b, fail, warn)  # 14 Dec 2026: lines_from and a page's border style
     camera_rules(b, fail, warn)     # 4 Dec 2026, SR-54: the camera plan (Punic Wars: camera.allowed) and the quiet-time speed-up (every war)
     lifecycle_rules(b, fail, warn)  # 4 Dec 2026, SR-55: units enter and leave with a reason, every move named (Punic Wars: playback.lifecycle.on)
     c2_rules(b, fail, warn)         # 5 Dec 2026, C-2: SR-59 boxes on their side (Punic), SR-60 the battle ahead (every war), SR-61 a kept march line (Punic)
