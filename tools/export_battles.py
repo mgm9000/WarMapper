@@ -786,7 +786,9 @@ def views(pb, W, stepper):
             assert isinstance(nl, dict) and nl, 'Playback settings: stepper.%d.name_leader is {area name: [label lon, lat, point lon, lat]}, not %r' % (n, nl)
             for k, q in nl.items():
                 assert k in areas, 'Playback settings: stepper.%d.name_leader names %r, which is no area label of the Labels sheet' % (n, k)
-                assert isinstance(q, list) and len(q) == 4 and all(num_ok(z) for z in q) and all(-180 <= q[i] <= 180 and -90 <= q[i + 1] <= 90 for i in (0, 2)), 'Playback settings: stepper.%d.name_leader %r is [label lon, lat, point lon, lat], not %r' % (n, k, q)
+                one = lambda q: isinstance(q, list) and len(q) == 4 and all(num_ok(z) for z in q) and all(-180 <= q[i] <= 180 and -90 <= q[i + 1] <= 90 for i in (0, 2))
+                # Fix 8b (14 Dec 2026): a list of such places, 2 to 8, tried in order (the first clear one is used, else the last)
+                assert one(q) or (isinstance(q, list) and 2 <= len(q) <= 8 and all(one(x) for x in q)), 'Playback settings: stepper.%d.name_leader %r is [label lon, lat, point lon, lat], or a list of 2 to 8 of those, not %r' % (n, k, q)
                 assert k not in (c.get('name_at') or {}), 'Playback settings: stepper.%d sets %r in both name_at and name_leader' % (n, k)
                 assert k not in (c.get('skip_names') or []), 'Playback settings: stepper.%d leaves %r off (skip_names) and names it with name_leader' % (n, k)
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}

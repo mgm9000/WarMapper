@@ -54,8 +54,11 @@ bases.N.terrain,text,
 bases.N.title,text,
 bases.N.use,text,
 borders.dash,text,"a page's own dash for its colony and province lines, in line widths, e.g. [4, 2] (14 Dec 2026, Fix 8 of the Greene lead-up); the dot-dash [5, 2, 1, 2] unless set"
+borders.dot_dash,text,"a page's dots for colony lines not yet run, in line widths, e.g. [0, 2.2] with round ends (14 Dec 2026, Fix 8b of the Greene lead-up); [0, 2.4] unless set"
+borders.dot_width,number,"the size of those dots at zoom 5, in pixels (1.3 times borders.width unless set)"
 borders.opacity,number,the strength of a page's colony and province lines (0.85 unless set)
 borders.width,number,"the width of a page's colony and province lines at zoom 5, in pixels (1.1 unless set)"
+borders.unrun,text,"the ids of the colony lines a page draws dotted: set by charter, proclamation or agreement but not yet run (14 Dec 2026, Fix 8b of the Greene lead-up); the rest dashed"
 bounds,text,
 boxes.broken.seconds,number,
 boxes.callout.seconds,number,

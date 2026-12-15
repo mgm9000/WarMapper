@@ -9,6 +9,7 @@ Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lin
     reconstruction of the file; no other page carries playback.borders or bases[].lines_from; sc-1775.geojson and seaboard-1776.geojson are
     as on main (the lines are drawn from sc-1775, not copied);
   - one style: in every view and the gate, every colony or province line layer on screen is drawn in the page's style (playback.borders);
+    the dotted layer of lines not yet run (Fix 8b, `-boundu`) counts for the lines drawn and the names crossed, and check_fix8b.py checks its style;
   - the lines: Views 1 and 3 (the theater map alone, base thr) draw sc-1775's North Carolina-South Carolina lines, the Savannah, and Virginia
     and North Carolina west of 77 W, besides seaboard-1776's own; nothing is drawn twice in View 2 (both maps on screen);
   - the seam: where seaboard-1776's Virginia-North Carolina line meets sc-1775's at 77 W the two ends are within 1 px on screen, both drawn;
@@ -28,11 +29,11 @@ BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
 SIZES = ((1280, 720), (1440, 900), (1920, 1080), (390, 844))
 SECONDS = {1: 6, 2: 26, 3: 50, 4: 16, 5: 6}     # how long each view is watched; View 3's ride is 39 s, then its slow move to Savannah
 COLONIES = {'NEW HAMPSHIRE', 'MASSACHUSETTS', 'MA', 'RHODE ISLAND', 'RI', 'CONNECTICUT', 'CT', 'NEW YORK', 'NEW JERSEY', 'NJ', 'PENNSYLVANIA', 'DELAWARE', 'DE',
-            'MARYLAND', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
+            'MARYLAND', 'MD', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
 SOUTH = ('PROV-SC-GA-SAVANNAH', 'NC75-BND-VA', 'SC75-BND-NC-1764E', 'PROV-NC-SC-WEST')   # sc-1775 lines a view of the whole south must draw
-NOW = """(function(){var m=__wm.mv.map,cv=m.getContainer().getBoundingClientRect(),v=__wm.views(),P=__wm.raw?__wm.raw.playback:null;
- var ls=m.getStyle().layers.map(function(l){return l.id}).filter(function(id){return /^rc-.*-bound$/.test(id)&&m.getLayoutProperty(id,'visibility')==='visible'});
- var st=ls.map(function(id){return [id,JSON.stringify(m.getPaintProperty(id,'line-dasharray')),JSON.stringify(m.getPaintProperty(id,'line-width')),m.getPaintProperty(id,'line-opacity')]});
+NOW = r"""(function(){var m=__wm.mv.map,cv=m.getContainer().getBoundingClientRect(),v=__wm.views(),P=__wm.raw?__wm.raw.playback:null;
+ var ls=m.getStyle().layers.map(function(l){return l.id}).filter(function(id){return /^rc-.*-boundu?$/.test(id)&&m.getLayoutProperty(id,'visibility')==='visible'});
+ var st=ls.filter(function(id){return /-bound$/.test(id)}).map(function(id){return [id,JSON.stringify(m.getPaintProperty(id,'line-dasharray')),JSON.stringify(m.getPaintProperty(id,'line-width')),m.getPaintProperty(id,'line-opacity')]});
  var feats={},pts=[];ls.forEach(function(id){m.queryRenderedFeatures({layers:[id]}).forEach(function(f){var k=f.properties.id;(feats[k]=feats[k]||{})[id]=1;
    var g=f.geometry,cs=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
    cs.forEach(function(c){for(var i=1;i<c.length;i++){var a=m.project(c[i-1]),b=m.project(c[i]),L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(L/2));
@@ -56,7 +57,7 @@ def formats():
     if f0: fails += ['format: the built page fails its own border rules: %s' % x for x in f0]
     D = b['playback'].get('borders') or {}
     if not D.get('dash') or not D.get('width'): fails.append('format: the lead-up carries no border style (%r)' % (D,))
-    if [x.get('lines_from') for x in b['playback']['bases'] if x and x.get('id') == 'thr'] != ['sc-1775']: fails.append('format: the base thr does not draw sc-1775\'s lines')
+    if [x.get('lines_from') for x in b['playback']['bases'] if x and x.get('id') == 'thr'] != ['sc-1775']: fails.append('format: the base thr does not draw sc-1775\'s lines')   # Fix 8b: r75t draws seaboard-1776's too
     bad = [{'dash': '4,2'}, {'dash': [4]}, {'dash': [4, 0]}, {'width': 9}, {'opacity': 0}, {'colour': 'red'}]
     for D2 in bad:
         x = json.loads(json.dumps(b)); x['playback']['borders'] = D2; ff = []; C.border_rules(x, ff, [])
@@ -71,10 +72,10 @@ def formats():
         P = json.load(open(f, encoding='utf-8')).get('playback') or {}
         if 'borders' in P or any(x and 'lines_from' in x for x in P.get('bases') or []): others.append(os.path.basename(os.path.dirname(f)))
     if others: fails.append('inert: other pages carry the new options: %s' % ', '.join(sorted(others)))
-    for g in ('data/recon/sc-1775.geojson', 'data/recon/seaboard-1776.geojson'):
+    for g in ('data/recon/sc-1775.geojson',):   # Fix 8b (14 Dec 2026) adds lines to seaboard-1776; check_fix8b.py checks it changes by those alone
         r = subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', 'origin/main', '--', g])
         if r.returncode != 0: fails.append('format: %s differs from main (the lines are drawn from sc-1775, not copied)' % g)
-    notes.append('format: %d bad values refused; no other page carries borders or lines_from; both reconstruction files as on main' % (len(bad) + 2))
+    notes.append('format: %d bad values refused; no other page carries borders or lines_from; sc-1775.geojson as on main' % (len(bad) + 2))
     return fails, notes
 
 
