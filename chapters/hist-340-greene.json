@@ -6,7 +6,9 @@
  "noindex": true,
  "order": [
   "greene-lead-up-1780",
+  "cowpens",
   "greene-carolina-campaign",
+  "guilford-courthouse",
   "greene-sc-1781"
  ],
  "playbacks": [
@@ -24,12 +26,12 @@
    "links": [
     {
      "kind": "next",
-     "playback": "greene-carolina-campaign",
-     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "from": "1781-01-17",
-     "to": "1781-03-15",
-     "unit": "day"
+     "playback": "cowpens",
+     "title": "Battle of Cowpens, 17 January 1781",
+     "label": "Battle of Cowpens, 17 January 1781",
+     "from": "1781-01-17T06:00",
+     "to": "1781-01-17T08:30",
+     "unit": "minute"
     }
    ],
    "gates": [
@@ -176,13 +178,42 @@
    ]
   },
   {
+   "page": "cowpens",
+   "file": "cowpens-1781",
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-lead-up-1780",
+     "title": "Greene takes command, 1780",
+     "label": "Greene takes command, 1780",
+     "from": "1780-01-01",
+     "to": "1780-12-31",
+     "unit": "day",
+     "at": "1780-12-31"
+    },
+    {
+     "kind": "next",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day"
+    }
+   ]
+  },
+  {
    "page": "greene-carolina-campaign",
    "file": "greene-carolina-campaign-1781",
-   "clashes": {
-    "result": [
-     "CGC09"
-    ]
-   },
    "playback": {
     "key": {
      "standard": true,
@@ -206,42 +237,22 @@
    "links": [
     {
      "kind": "previous",
-     "playback": "greene-lead-up-1780",
-     "title": "Greene takes command, 1780",
-     "label": "Greene takes command, 1780",
-     "from": "1780-01-01",
-     "to": "1780-12-31",
-     "unit": "day",
-     "at": "1780-12-31"
-    },
-    {
-     "kind": "next",
-     "playback": "greene-sc-1781",
-     "title": "Greene in South Carolina, 29 March to 9 September 1781",
-     "label": "Greene in South Carolina, 29 March to 9 September 1781",
-     "from": "1781-03-29",
-     "to": "1781-09-09",
-     "unit": "day"
-    },
-    {
-     "kind": "battle",
      "playback": "cowpens",
      "title": "Battle of Cowpens, 17 January 1781",
      "label": "Battle of Cowpens, 17 January 1781",
      "from": "1781-01-17T06:00",
      "to": "1781-01-17T08:30",
      "unit": "minute",
-     "full": true
+     "at": "1781-01-17T08:30"
     },
     {
-     "kind": "battle",
+     "kind": "next",
      "playback": "guilford-courthouse",
      "title": "Battle of Guilford Courthouse, 15 March 1781",
      "label": "Battle of Guilford Courthouse, 15 March 1781",
      "from": "1781-03-15T08:00",
      "to": "1781-03-15T16:15",
-     "unit": "minute",
-     "full": true
+     "unit": "minute"
     }
    ],
    "gates": [
@@ -378,10 +389,46 @@
        ]
       }
      ]
+    }
+   ]
+  },
+  {
+   "page": "guilford-courthouse",
+   "file": "guilford-courthouse-1781",
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day",
+     "at": "1781-03-15"
     },
     {
+     "kind": "next",
+     "playback": "greene-sc-1781",
+     "title": "Greene in South Carolina, 29 March to 9 September 1781",
+     "label": "Greene in South Carolina, 29 March to 9 September 1781",
+     "from": "1781-03-29",
+     "to": "1781-09-09",
+     "unit": "day"
+    }
+   ],
+   "gates": [
+    {
      "id": "GRG2",
-     "at": "1781-03-15",
+     "at": "1781-03-15T16:15",
      "eyebrow": "Gate II · 15 Mar 1781",
      "title": "The race to the Dan",
      "text": "Cornwallis holds the field at Guilford Court House, but has lost 532 killed and wounded, more than a quarter of those engaged.",
@@ -521,13 +568,13 @@
    "links": [
     {
      "kind": "previous",
-     "playback": "greene-carolina-campaign",
-     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
-     "from": "1781-01-17",
-     "to": "1781-03-15",
-     "unit": "day",
-     "at": "1781-03-15"
+     "playback": "guilford-courthouse",
+     "title": "Battle of Guilford Courthouse, 15 March 1781",
+     "label": "Battle of Guilford Courthouse, 15 March 1781",
+     "from": "1781-03-15T08:00",
+     "to": "1781-03-15T16:15",
+     "unit": "minute",
+     "at": "1781-03-15T16:15"
     },
     {
      "kind": "next",
