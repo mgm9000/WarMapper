@@ -680,7 +680,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side')
 
 
 def views(pb, W, stepper):
@@ -791,6 +791,15 @@ def views(pb, W, stepper):
                 assert one(q) or (isinstance(q, list) and 2 <= len(q) <= 8 and all(one(x) for x in q)), 'Playback settings: stepper.%d.name_leader %r is [label lon, lat, point lon, lat], or a list of 2 to 8 of those, not %r' % (n, k, q)
                 assert k not in (c.get('name_at') or {}), 'Playback settings: stepper.%d sets %r in both name_at and name_leader' % (n, k)
                 assert k not in (c.get('skip_names') or []), 'Playback settings: stepper.%d leaves %r off (skip_names) and names it with name_leader' % (n, k)
+        ls = c.get('label_side')
+        if ls is not None:   # Fix 9 (15 Dec 2026): the side of its symbol a force's name is tried on first in this view
+            tids = {text(x['track_id']) for x in W.get('Tracks', []) if x.get('playback_id') == name}
+            assert isinstance(ls, dict) and ls, 'Playback settings: stepper.%d.label_side is {track id: "right", "left", "below" or "above"}, not %r' % (n, ls)
+            for k, s in ls.items():
+                assert k in tids, 'Playback settings: stepper.%d.label_side names %r, which is no track of the Tracks sheet for %s' % (n, k, name)
+                side, off = (s[0], s[1:]) if isinstance(s, list) and s else (s, [])
+                assert side in ('right', 'left', 'below', 'above'), 'Playback settings: stepper.%d.label_side %r is "right", "left", "below" or "above" (or that and an offset [side, dx, dy]), not %r' % (n, k, s)
+                assert len(off) in (0, 2) and all(num_ok(z) and abs(z) <= 60 for z in off), 'Playback settings: stepper.%d.label_side %r: the offset is [dx, dy] in pixels, each within 60, not %r' % (n, k, off)
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
         for k in VIEW_KEYS:
             if k in c and c[k] is not None: v[k] = c[k]

@@ -75,7 +75,10 @@ def browser(serve):
                         for n in WANT[vw]:
                             if n not in r: fails.append('%s: %s is not drawn at the end' % (tag, n)); continue
                             if seen[n] < samples: fails.append('%s: %s was missing from %d of %d samples of the play' % (tag, n, samples - seen[n], samples))
-                            if r[n]['bad']: fails.append('%s: %s sits over %s' % (tag, n, ', '.join(sorted(set(r[n]['bad']))[:4])))
+                            # 15 Dec 2026, Fix 9 (Morgan: SOUTH CAROLINA "should be underneath any unit, movement and event symbol"): the name is drawn under the
+                            # clash marks, so a clash mark over it is allowed; a force or a flag over it still is not (tests/views/check_fix9.py measures it)
+                            bad_n = [b for b in r[n]['bad'] if not (n == 'SOUTH CAROLINA' and b.startswith('C:'))]
+                            if bad_n: fails.append('%s: %s sits over %s' % (tag, n, ', '.join(sorted(set(bad_n))[:4])))
                             if r[n]['edge']: fails.append('%s: %s runs off the map' % (tag, n))
                         if vw == 1 and 'SOUTH CAROLINA' in r: notes.append('%s: SOUTH CAROLINA is drawn now (%s was open)' % (tag, LEFT_OUT))
                     pg.close()

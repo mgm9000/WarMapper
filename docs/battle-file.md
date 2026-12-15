@@ -498,7 +498,7 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   first; the force stands where the chain sets out (its row before) until the numbered beats are done, then each chain plays as a beat of
   its own, in order, the force drawn along the joined route at the eased share of it, the line behind it, faded over `fade_seconds` when the
   chain's rows are in `fade_routes`; the box keeps its last line lit; one move a force in the view (View 2: Gates, Hillsborough by Salisbury
-  to Charlotte). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
+  to Charlotte). `label_side` (15 Dec 2026, Fix 9; Morgan: "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not overlapping events."): `{"GL-CW": "left"}` or `{"GL-CW": ["above", -20, -24]}`, a track id and the side of its symbol its name is drawn on in this view (`right`, `left`, `below` or `above`, taken even if another force is there, unless it would run off the map), with, if wanted, how far it is moved from there in pixels (dx, dy, each within 60: a thin tie then joins the name to its symbol); a page that is not in views never reads it (View 2: Cornwallis, above and 20 px left, 24 px up). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
   line stays in view, and starts each step at its top, the gate's box too; a box that fits never scrolls. The box is drawn after the clock's last step, so a view's
   last line lights when the view ends.
   **In every view, since Fix 5:** the forces, their plan arrows, the numbers and the fixed lines are not drawn while the camera eases to

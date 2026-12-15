@@ -1709,8 +1709,11 @@ function layout(sc){
     if(!GALLEY&&u.o.tr.branch==='nav'){var RW=Zs.w-(wrap.clientWidth>560?48:3),sl=function(c){var d=c[2]>RW?RW-c[2]:c[0]<3?3-c[0]:0;return d?[c[0]+d,c[1],c[2]+d,c[3],c[4],c[5]+d,c[6]]:c},sh=function(c,d){return [c[0]+d,c[1],c[2]+d,c[3],c[4],c[5]+d,c[6]]};   // RW: clear of the map's buttons down its right edge
       if(ORI){[2,3].forEach(function(k){[18,-18,36,-36].forEach(function(d){C.push(sh(C[k],d))})});C=C.map(function(c,k){return k<2?(c[2]>RW?[-9,c[1],-8,c[3],c[4],c[5],c[6]]:c):sl(c)})}   // an orientation's ships (the squadrons off Newport); a battle's ships keep the four places every unit has
       if(u.port){var px0=u.port[0],py0=u.port[1],cut=function(c){for(var q=0;q<=12;q++){var ex=px0+(x-px0)*q/12,ey=py0+(y-py0)*q/12;if(Math.hypot(ex-x,ey-y)>12&&ex>c[0]-3&&ex<c[2]+3&&ey>c[1]-3&&ey<c[3]+3)return true}return false};C=C.map(function(c){return cut(c)?[-9,c[1],-8,c[3],c[4],c[5],c[6]]:c})}}
-    var id=u.o.tr.id,pv=id?LABS[id]:null,ord=C.map(function(_,k){return k});if(pv!=null&&pv<C.length){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
-    for(var oi=0;oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
+    var id=u.o.tr.id,pv=id?LABS[id]:null,ord=C.map(function(_,k){return k}),vs=vwLabSide(id);if(vs>=0)pv=vs;   // label_side (15 Dec 2026, Fix 9): a view may name the side of its symbol a force's name is drawn on
+    if(pv!=null&&pv<C.length){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
+    u.labOff=false;if(vs>=0){var lo=vwLabOff(id),cv=C[vs];u.labOff=!!(lo[0]||lo[1]);C[vs]=cv=[cv[0]+lo[0],cv[1]+lo[1],cv[2]+lo[0],cv[3]+lo[1],cv[4],cv[5]+lo[0],cv[6]+lo[1]]}   // label_side may carry a small offset in pixels
+    if(vs>=0&&C[vs][0]>=3&&C[vs][2]<=Zs.w-3){u.lab=C[vs];LABS[id]=vs}   // the side a view names is the side, taken by another force or not, unless it would run off the map (Fix 9)
+    for(var oi=0;!u.lab&&oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
     if(!u.lab&&(u.pr===0||(force&&u.pr===1))) u.lab=C[0];
     if(u.lab) R.push(u.lab) });
   L.hit=hit; L.keep=function(r){R.push(r)};
@@ -1957,7 +1960,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(ORI&&tr.k&&((afloat(tr,s)&&!ashore(tr,s,c))||(SHIP_SET&&tr.branch==='nav'&&!GALLEY))){   // a page that sets symbols.ship_scale (12 Dec 2026, D-144: "French ships", "British ships") draws a fleet as the sailing ship, at that size   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
     mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
       '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale('+SHIP_SC+')">'+oShip(col)+'</g>';
-    if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     if(u.port)h+=portLine(u,x,y,col);else if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
     return h+'</g>'}
   var W=compact?12:13,H=compact?8:9;
@@ -1968,7 +1971,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
       if(tr.branch==='nav'&&u.port&&!GALLEY) h+=portLine(u,c[0],c[1],col);   // SR-53 for every war (12 Dec 2026): the line and dot to the ship's place (the Punic Wars' period symbols are as built on 4 Dec)
       if(tr.branch==='nav') h+='<path transform="translate('+f1(c[0])+' '+f1(c[1])+')" d="'+(GALLEY?galleyPath(9,6):'M-10 0H10L7 5H-7ZM-4 0V-3H4V0ZM-1 -3V-6H2V-3Z')+'" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.2"'+((soft||low)?' fill-opacity=".55"':'')+'/>';
       else h+='<rect x="'+f1(c[0]-9)+'" y="'+f1(c[1]-4)+'" width="18" height="8" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.5"'+((soft||low)?' fill-opacity=".55"':'')+'/>'}
-    if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     return h+'</g>'}
   var foe=!!seenFrom&&tr.side!==seenFrom,D=W+1;   // seen from one side, the other side's units take the diamond frame of the standard symbols
   h+='<g opacity="'+op+'">'; mv.hits.push({id:tr.id,r:[x-W-4,y-H-11,x+W+4,y+H+4]});
@@ -1999,7 +2002,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.branch!=='ele') h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   if(aboard) h+='<g transform="translate('+f1(x)+' '+f1(y+H+11)+') scale(1.35)">'+oShip(col)+'</g>';   // aboard ship: the small sailing ship under the frame   // aboard ship: the small sailing ship beside the frame
-  if(u.lab){h+='<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+  if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
   return h+'</g>';
 }
 /* Names on the map. Names from today's map are drawn where today's map shows: not on a period map, which carries its own.
@@ -3256,6 +3259,9 @@ function vwMoveV(m){if(m.V)return m.V;var V=m.k.via;if(V&&V.length>1)return V;va
 function vwMoving(tr,st){var v=vwOn?vwCur():null,m=v&&v.move?v.move[tr.id]:null;if(!m)return st;var f=vwMoveF(v,m);if(!(f>=0&&f<1))return st;
   var V=vwMoveV(m);if(!V)return st;return {k:m.k,from:m.ka,g:[WM.along(V,vwMoveE(f)).p],kind:'moving'}}
 function vwSkipName(l){var v=vwCur(),k=v&&v.raw.skip_names;return !!(k&&(k.indexOf(l.t)>=0||k.indexOf(l.t+'|'+(l.rc||''))>=0))}
+function vwLabSide(id){var v=vwOn&&id?vwCur():null,k=v&&v.raw.label_side,s=k&&k[id];if(Array.isArray(s))s=s[0];return s?['right','left','below','above'].indexOf(s):-1}
+function vwLabOff(id){var v=vwOn&&id?vwCur():null,k=v&&v.raw.label_side,s=k&&k[id];return Array.isArray(s)?[+s[1]||0,+s[2]||0]:[0,0]}   // label_side (15 Dec 2026, Fix 9): {"GL-CW": "left"}: the side of its symbol a force's name is drawn on in this view (the other sides follow only if it would run off the map); on no other page
+function labTie(u,x,y){if(!u.labOff)return '';var l=u.lab,cx=Math.min(Math.max(x,l[0]),l[2]),cy=Math.min(Math.max(y,l[1]+1),l[1]+15),dx=cx-x,dy=cy-y,k=Math.max(Math.abs(dx)/15,Math.abs(dy)/12)||1,sx=x+dx/k,sy=y+dy/k;return '<line class="ltie" x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(sx)+'" y2="'+f1(sy)+'" stroke="var(--u-ink)" stroke-width=".8"/>'}   // a thin tie from a label a view moved off its symbol (Fix 9)
 function vwNameAt(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
 function vwLeader(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_leader,a=k&&k[l.t];return a&&(a.length===4||Array.isArray(a[0]))?a:null}
 /* name_leader as a list of places (14 Dec 2026, Fix 8b; Morgan: "Place South Carolnia on the left hand side ... with a line pointing into it", and
