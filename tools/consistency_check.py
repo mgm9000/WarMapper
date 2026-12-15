@@ -329,23 +329,43 @@ def sea_drawn_rules(b, fail, warn):
 
 
 def border_rules(b, fail, warn):
-    """14 Dec 2026 (Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps").
-    - bases[].lines_from names another reconstruction of the file, on a base with its own `recon`;
-    - playback.borders, where set: `dash` a list of 2 to 6 numbers above 0, `width` 0.3 to 6 px, `opacity` 0.1 to 1, and no other key."""
-    P = b.get('playback') or {}; rcs = {r['id'] for r in b.get('reconstructions', [])}
-    for x in P.get('bases') or []:
-        if not x or not x.get('lines_from'): continue
-        if not x.get('recon'): fail.append('Borders (14 Dec 2026): base %s names lines_from but has no reconstruction of its own' % x.get('id'))
-        elif x['lines_from'] not in rcs or x['lines_from'] == x['recon']: fail.append('Borders (14 Dec 2026): base %s names lines_from %s, which is not another reconstruction of this file' % (x.get('id'), x['lines_from']))
+    """14 Dec 2026 (Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps"; Fix 8b).
+    - bases[].lines_from names another reconstruction of the file that has boundary features, on a base with its own `recon`, and not
+      the base's own region (whose lines are on screen already);
+    - playback.borders, where set: `dash` 2 to 6 numbers above 0 and at most 50; `dot_dash` 2 to 6 numbers from 0 to 50, not all 0;
+      `width` and `dot_width` 0.3 to 6 px; `opacity` 0.1 to 1; `unrun` a list of ids of boundary features of the file's reconstructions;
+      no other key. True and false are not numbers here."""
+    P = b.get('playback') or {}; rcs = {r['id']: r for r in b.get('reconstructions', [])}
+    bounds = {f['id'] for r in rcs.values() for f in r.get('features', []) if f.get('kind') == 'boundary'}
+    bases = {x.get('id'): x for x in P.get('bases') or [] if x}
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    for x in bases.values():
+        lf = x.get('lines_from')
+        if not lf: continue
+        if not x.get('recon'): fail.append('Borders (14 Dec 2026): base %s names lines_from but has no reconstruction of its own' % x.get('id')); continue
+        if lf not in rcs or lf == x['recon']: fail.append('Borders (14 Dec 2026): base %s names lines_from %s, which is not another reconstruction of this file' % (x.get('id'), lf)); continue
+        if not any(f.get('kind') == 'boundary' for f in rcs[lf].get('features', [])): fail.append('Borders (14 Dec 2026): base %s names lines_from %s, which draws no boundary' % (x.get('id'), lf))
+        rg = bases.get(x.get('region')) or {}
+        if rg.get('recon') == lf: fail.append('Borders (14 Dec 2026): base %s names lines_from %s, which is its own region already' % (x.get('id'), lf))
     D = P.get('borders')
     if D is None: return
-    if not isinstance(D, dict) or set(D) - {'dash', 'width', 'opacity'}: fail.append('Borders (14 Dec 2026): playback.borders takes only dash, width and opacity (%r)' % (D,)); return
+    keys = {'dash', 'width', 'opacity', 'unrun', 'dot_dash', 'dot_width'}
+    if not isinstance(D, dict) or set(D) - keys: fail.append('Borders (14 Dec 2026): playback.borders takes only %s (%r)' % (', '.join(sorted(keys)), D)); return
     d = D.get('dash')
-    if d is not None and not (isinstance(d, list) and 2 <= len(d) <= 6 and all(isinstance(v, (int, float)) and v > 0 for v in d)): fail.append('Borders (14 Dec 2026): borders.dash must be 2 to 6 numbers above 0 (%r)' % (d,))
-    w = D.get('width')
-    if w is not None and not (isinstance(w, (int, float)) and 0.3 <= w <= 6): fail.append('Borders (14 Dec 2026): borders.width must be 0.3 to 6 px (%r)' % (w,))
+    if d is not None and not (isinstance(d, list) and 2 <= len(d) <= 6 and all(num(v) and 0 < v <= 50 for v in d)): fail.append('Borders (14 Dec 2026): borders.dash must be 2 to 6 numbers above 0, at most 50 (%r)' % (d,))
+    d = D.get('dot_dash')
+    if d is not None and not (isinstance(d, list) and 2 <= len(d) <= 6 and all(num(v) and 0 <= v <= 50 for v in d) and any(d)): fail.append('Borders (14 Dec 2026): borders.dot_dash must be 2 to 6 numbers from 0 to 50, not all 0 (%r)' % (d,))
+    for k in ('width', 'dot_width'):
+        w = D.get(k)
+        if w is not None and not (num(w) and 0.3 <= w <= 6): fail.append('Borders (14 Dec 2026): borders.%s must be 0.3 to 6 px (%r)' % (k, w))
     o = D.get('opacity')
-    if o is not None and not (isinstance(o, (int, float)) and 0.1 <= o <= 1): fail.append('Borders (14 Dec 2026): borders.opacity must be 0.1 to 1 (%r)' % (o,))
+    if o is not None and not (num(o) and 0.1 <= o <= 1): fail.append('Borders (14 Dec 2026): borders.opacity must be 0.1 to 1 (%r)' % (o,))
+    u = D.get('unrun')
+    if u is not None:
+        if not (isinstance(u, list) and u and all(isinstance(v, str) for v in u)): fail.append('Borders (14 Dec 2026): borders.unrun must be a list of feature ids (%r)' % (u,))
+        else:
+            miss = [v for v in u if v not in bounds]
+            if miss: fail.append('Borders (14 Dec 2026): borders.unrun names no boundary of this file\'s reconstructions: %s' % ', '.join(miss))
 
 
 def lifecycle_rules(b, fail, warn):

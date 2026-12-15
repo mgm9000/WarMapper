@@ -2069,7 +2069,7 @@ function mapNames(L,cover){
       if(!side&&l.l>0) return; if(side) L.keep(side);
       h+='<text class="hl'+(side?'':' under')+'"'+(side===hl?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(q0[1]-4)+'">'+esc(l.t)+(l.s&&sNow>=(Z.full_names||1e9)?' <tspan class="old">('+esc(l.s)+')</tspan>':'')+'</text>'; return}
     if(l.l>lvl&&l.k!=='wood') return;
-    var nl=(l.k==='area'&&vwOn)?vwLeader(l):null,na=nl?[nl[0],nl[1]]:(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_leader (Fix 7): the name at a clear spot, with a thin line to a point inside its colony   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
+    var nl=(l.k==='area'&&vwOn)?vwLeader(l):null;if(nl&&Array.isArray(nl[0]))nl=vwLeadPick(l,nl,L,z);var na=nl?[nl[0],nl[1]]:(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_leader (Fix 7): the name at a clear spot, with a thin line to a point inside its colony   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
     if(!na&&cover&&l.p[0]>cover[0]&&l.p[0]<cover[2]&&l.p[1]>cover[1]&&l.p[1]<cover[3]) return;
     var q=S(na?B.fromLL(na):l.p); if(q[0]<-60||q[1]<-20||q[0]>z.w+60||q[1]>z.h+20) return;
     if(l.k==='road'||l.k==='water'){ // laid along the road or stream; skipped where it would sit on a unit or another name
@@ -2260,8 +2260,13 @@ function buildRecon(R,px){
   add({id:src+'-detail',type:'line',filter:is('detail'),minzoom:11.4,layout:round,paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],11.4,0.3,13,0.55,15,1,17,1.7,19,3],
     'line-opacity':iz<99?['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,iz+0.1,0.72,iz+0.9,giveWay(0.8)]:['interpolate',['linear'],['zoom'],11.4,0.3,12.5,0.6,14,0.8]}});
   add({id:src+'-shore',type:'line',filter:is('shore'),layout:round,paint:{'line-color':'var(--rc-ink)','line-width':zw(1.5),'line-dasharray':['case',['==',['get','lo'],1],['literal',[6,2.2]],['literal',[1,0]]]}});
-  var BD=P.borders||{},bw=+BD.width||0;   // playback.borders (14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps"): one page's own border style; other pages keep the dot-dash
-  add({id:src+'-bound',type:'line',filter:is('boundary'),layout:{'line-cap':'butt'},paint:{'line-color':'var(--rc-ink)','line-width':bw?['interpolate',['linear'],['zoom'],5,bw,9,bw*1.45,13,bw*2.2]:['interpolate',['linear'],['zoom'],5,1.1,9,1.6,13,2.4],'line-dasharray':BD.dash||[5,2,1,2],'line-opacity':BD.opacity!=null?+BD.opacity:0.85}});   // a province or Indian boundary (since 25 Nov 2026)
+  var BD=P.borders||{},bw=+BD.width||0,un=Array.isArray(BD.unrun)&&BD.unrun.length?BD.unrun:null;   // playback.borders (14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps"): one page's own border style; other pages keep the dot-dash
+  /* borders.unrun (14 Dec 2026, Fix 8b: "Continue to draw dotted lines west"): the ids of the lines a charter, proclamation or agreement had set but
+     no one had run by the page's time. They are drawn dotted (round dots, borders.dot_dash and borders.dot_width), the rest dashed. Without it, one layer as before. */
+  var isUn=un?['in',['get','id'],['literal',un]]:null;
+  add({id:src+'-bound',type:'line',filter:un?['all',is('boundary'),['!',isUn]]:is('boundary'),layout:{'line-cap':'butt'},paint:{'line-color':'var(--rc-ink)','line-width':bw?['interpolate',['linear'],['zoom'],5,bw,9,bw*1.45,13,bw*2.2]:['interpolate',['linear'],['zoom'],5,1.1,9,1.6,13,2.4],'line-dasharray':BD.dash||[5,2,1,2],'line-opacity':BD.opacity!=null?+BD.opacity:0.85}});   // a province or Indian boundary (since 25 Nov 2026)
+  if(un){var dw=+BD.dot_width||(bw||1.1)*1.3;
+    add({id:src+'-boundu',type:'line',filter:['all',is('boundary'),isUn],layout:{'line-cap':'round'},paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],5,dw,9,dw*1.45,13,dw*2.2],'line-dasharray':BD.dot_dash||[0,2.4],'line-opacity':BD.opacity!=null?+BD.opacity:0.85}})}
   // kind lane (a sea lane the fleets kept to) is not drawn: Morgan, 30 Nov 2026, "Keep sea lanes hidden"; routes of kind sea follow it
   add({id:src+'-break',type:'line',filter:is('breakwater'),paint:{'line-color':'var(--rc-ink)','line-width':zw(0.9),'line-gap-width':zw(1.3)}});
   var rw=function(m,o){var by=function(i){return ['match',['get','cls'],'main',m[i],o[i]]};return ['interpolate',['linear'],['zoom'],10,by(0),12,by(1),14,by(2),17,by(3)]};   // zoomed out a road is one ink line; closer in it opens into the double line of the engineer's map
@@ -2552,7 +2557,7 @@ function paintFade(){(PICS[base.id]||[]).forEach(function(p){mv.opacity(p.id,opa
   /* bases[].lines_from (14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies ... on all these maps"):
      seaboard-1776 draws no line inside the Carolinas, which sc-1775 governs. A base that names another reconstruction of the file here draws
      that one's colony and province lines (features of kind boundary, with their own dates and records) with its own, and nothing else of it. */
-  var lf=base.lines_from;if(lf&&RCL[lf]&&!RB.some(function(b){return !!b.rc&&b.rc.id===lf}))RCL[lf].forEach(function(id){if(/-bound$/.test(id))mv.show(id,true)});
+  var lf=base.lines_from;if(lf&&RCL[lf]&&!RB.some(function(b){return !!b.rc&&b.rc.id===lf}))RCL[lf].forEach(function(id){if(/-boundu?$/.test(id))mv.show(id,true)});   // both kinds: run (dashed) and not run (dotted, Fix 8b)
   for(var tk in TRN){ var tb=RB.filter(function(b){return b.terrain&&b.rc&&b.rc.id===tk})[0],tx=TRN[tk],ton=!!tb,wide=ton&&tx.state==='ready'&&trnWide(tb);   // the terrain version's relief and contours
     tx.layers.forEach(function(id){mv.show(id,ton)}); tx.top.forEach(function(id){mv.show(id,wide&&!(base.rg&&base.region_lines==='keep'&&tk===base.rc.id))});   // "keep": the region carries on past the field's sheet, so no line marks where the field's traced lines stop
     if(wide)['-off','-frame','-frame2'].forEach(function(x){mv.show('rc-'+tk+x,false)}) }   // past the sheet's edge the terrain runs on: no frame, and nothing blanked
@@ -3252,7 +3257,30 @@ function vwMoving(tr,st){var v=vwOn?vwCur():null,m=v&&v.move?v.move[tr.id]:null;
   var V=vwMoveV(m);if(!V)return st;return {k:m.k,from:m.ka,g:[WM.along(V,vwMoveE(f)).p],kind:'moving'}}
 function vwSkipName(l){var v=vwCur(),k=v&&v.raw.skip_names;return !!(k&&(k.indexOf(l.t)>=0||k.indexOf(l.t+'|'+(l.rc||''))>=0))}
 function vwNameAt(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
-function vwLeader(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_leader,a=k&&k[l.t];return a&&a.length===4?a:null}   // name_leader (Fix 7): {"SOUTH CAROLINA": [label lon, lat, point lon, lat]}; off under 1100 px, as name_at
+function vwLeader(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_leader,a=k&&k[l.t];return a&&(a.length===4||Array.isArray(a[0]))?a:null}
+/* name_leader as a list of places (14 Dec 2026, Fix 8b; Morgan: "Place South Carolnia on the left hand side ... with a line pointing into it", and
+   "Left where it fits"): {"SOUTH CAROLINA": [[lon, lat, point lon, point lat], ...]}. The first place whose name and line are clear of the box, the
+   map's buttons and cards, the forces, flags, clashes and numbers, the other names and the colony lines is used; if none is, the last. One place
+   (four numbers) works as before. */
+function vwLeadPick(l,list,L,z){if(!(list&&list.length&&Array.isArray(list[0])))return list;var ob=vwLeadObs(L),bp=vwLeadBorders(),i,c;
+  for(i=0;i<list.length-1;i++){c=list[i];var q=S(B.fromLL([c[0],c[1]])),aw=l.t.length*(base.rc?12.8:8.2)/2,ar=[q[0]-aw-2,q[1]-11,q[0]+aw+2,q[1]+9],p=S(B.fromLL([c[2],c[3]]));
+    if(ar[0]<4||ar[1]<4||ar[2]>z.w-4||ar[3]>z.h-4||p[0]<4||p[1]<4||p[0]>z.w-4||p[1]>z.h-4)continue;
+    if(L.hit(ar)||ob.some(function(o){return rOver(ar,o)})||bp.some(function(b){return b[0]>ar[0]&&b[0]<ar[2]&&b[1]>ar[1]&&b[1]<ar[3]}))continue;
+    var cx=(ar[0]+ar[2])/2,cy=(ar[1]+ar[3])/2,dx=p[0]-cx,dy=p[1]-cy,k=Math.min(dx?(ar[2]-ar[0])/2/Math.abs(dx):1e9,dy?(ar[3]-ar[1])/2/Math.abs(dy):1e9),a=[cx+dx*k,cy+dy*k],n=Math.max(2,Math.ceil(Math.hypot(p[0]-a[0],p[1]-a[1])/3)),bad=false;
+    for(var j=1;j<n&&!bad;j++){var x=a[0]+(p[0]-a[0])*j/n,y=a[1]+(p[1]-a[1])*j/n,r=[x-1,y-1,x+1,y+1];bad=L.hit(r)||ob.some(function(o){return rOver(r,o)})}
+    if(!bad)return c}
+  return list[list.length-1]}
+function vwLeadObs(L){var o=[],cr=mv.map.getContainer().getBoundingClientRect();   // the box and the map's own buttons and cards, and the names the loop has not placed yet (towns, places, and area names a view sets)
+  wrap.querySelectorAll('#vwbox,.bl,.ctl,.credit,.split').forEach(function(e){if(e.hidden)return;var b=e.getBoundingClientRect();if(b.width>2&&b.height>2)o.push([b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top])});
+  B.labels.forEach(function(x){if(x.k!=='town'&&x.k!=='place'&&!(x.k==='area'&&vwNameAt(x)))return;if(x.k!=='area'&&(x.show||'current')!==(base.rc?'recon':'current'))return;var na=x.k==='area'?vwNameAt(x):null,q=S(na?B.fromLL(na):x.p);
+    if(x.k==='area'){var aw=x.t.length*12.8/2;o.push([q[0]-aw,q[1]-9,q[0]+aw,q[1]+7])}else o.push([q[0]-3,q[1]-15,q[0]+8+x.t.length*5.9+4,q[1]+3])});
+  return o}
+var VWLB={k:'',p:[]};
+function vwLeadBorders(){var m=mv.map,c=m.getCenter(),k=[c.lng.toFixed(4),c.lat.toFixed(4),m.getZoom().toFixed(3),base.id,t].join(),pts=[];if(VWLB.k===k)return VWLB.p;   // the colony lines on screen, as points every 3 px (kept until the camera, base or clock moves)
+  m.getStyle().layers.forEach(function(ly){if(!/^rc-.*-boundu?$/.test(ly.id)||m.getLayoutProperty(ly.id,'visibility')!=='visible')return;
+    m.queryRenderedFeatures({layers:[ly.id]}).forEach(function(f){var g=f.geometry,cs=g.type==='LineString'?[g.coordinates]:g.type==='MultiLineString'?g.coordinates:[];
+      cs.forEach(function(cc){for(var i=1;i<cc.length;i++){var a=m.project(cc[i-1]),b=m.project(cc[i]),n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/3));for(var j=0;j<=n;j++)pts.push([a.x+(b.x-a.x)*j/n,a.y+(b.y-a.y)*j/n])}})})});
+  VWLB={k:k,p:pts};return pts}   // name_leader (Fix 7): {"SOUTH CAROLINA": [label lon, lat, point lon, lat]}; off under 1100 px, as name_at
 function vwLeaderSvg(ar,p){var cx=(ar[0]+ar[2])/2,cy=(ar[1]+ar[3])/2,dx=p[0]-cx,dy=p[1]-cy,hw=(ar[2]-ar[0])/2+3,hh=(ar[3]-ar[1])/2+3,k=Math.min(dx?hw/Math.abs(dx):1e9,dy?hh/Math.abs(dy):1e9);if(k>=1)return '';
   var a=[cx+dx*k,cy+dy*k];
   return '<g class="vwlead" style="pointer-events:none"><path d="M'+f1(a[0])+' '+f1(a[1])+'L'+f1(p[0])+' '+f1(p[1])+'" fill="none" stroke="var(--rc-ink)" stroke-width="1" opacity=".85"/><circle cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="2" fill="var(--rc-ink)" opacity=".85"/></g>'}   // the line from the edge of the name's box to the point, in the map's border ink
