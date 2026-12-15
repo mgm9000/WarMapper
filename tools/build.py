@@ -273,7 +273,7 @@ h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var
 ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}
 li a:before{content:counter(s) ". ";color:var(--accent);font-weight:700}li a span{display:block;font-size:13px;color:var(--muted)}.note{font-size:13px;color:var(--muted)}</style></head>
 <body><main><div class="eyebrow">PREVIEW &middot; NOT LISTED ON THE COURSE PAGE</div><h1>%(title)s</h1>
-<p>Read the pages in order. Each ends with a scorecard and the next phase&rsquo;s plans, then Next. Presenter mode is in Battle options (key P).</p>
+<p>Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).</p>
 <ol>%(items)s</ol><p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p></main></body></html>
 '''
 
