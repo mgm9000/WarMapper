@@ -57,7 +57,7 @@ def formats():
     built = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))['views']
     st = {str(v['n']): {k: v[k] for k in EB.VIEW_KEYS if k in v} for v in built}
     good = EB.views(pb, W, json.loads(json.dumps(st)))
-    if good[1].get('move_routes') != ['GL-CW-05'] or good[2].get('ahead_seconds') != 2 or good[2].get('grow_seconds') != 1.33 or 'SOUTH CAROLINA' not in (good[0].get('name_leader') or {}):
+    if good[1].get('move_routes') != ['GL-CW-05'] or good[2].get('ahead_seconds') != 2 or good[2].get('grow_seconds') != 1.33:
         fails.append('format: the Fix 7 settings did not survive the export')
     bad = [('2', 'move_routes', 'GL-CW-05'), ('2', 'move_routes', ['GL-CW-04']), ('3', 'grow_seconds', 0), ('3', 'grow_seconds', 9), ('2', 'grow_seconds', 1.3),
            ('3', 'ahead_seconds', 0), ('3', 'ahead_seconds', 'two'), ('4', 'ahead_seconds', 2), ('1', 'name_leader', {'SOUTH CAROLINA': [-76.6, 33.75]}),
@@ -113,10 +113,10 @@ def browser(serve):
             # View 1: SOUTH CAROLINA's leader label
             pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.add_init_script(PROBE); pg.goto(url + '#vw=1'); pg.wait_for_timeout(8000)
-            ld = pg.evaluate(LEAD)
-            if not ld['name'] or not ld['line']: fails.append('%s View 1: SOUTH CAROLINA or its line is not drawn (%s)' % (tag, ld))
-            elif ld['bad']: fails.append('%s View 1: SOUTH CAROLINA: %s' % (tag, ld['bad'][:5]))
-            else: notes.append('%s View 1: SOUTH CAROLINA at %s, line %d px, over nothing' % (tag, [round(x) for x in ld['name']], ld['line']))
+            # 15 Dec 2026, Fix 9 (Morgan: "Remove the arrow that points to South Carolina from the label"): no view sets name_leader now, so View 1 draws
+            # no leader line; the option itself stays in the code and its format checks below still run (tests/views/check_fix9.py measures the name)
+            if pg.evaluate("!!document.querySelector('g.vwlead')"): fails.append('%s View 1: a leader line is drawn though no view sets name_leader' % tag)
+            else: notes.append('%s View 1: no leader line (Fix 9: the option stays in the code, no view uses it)' % tag)
             # View 2: the beats, Cornwallis's move, the box; then View 3: the arrow, the pace, the numbers, the box; then View 4: the box
             pg.click('#vwnext'); r2 = record(pg, 40, True)
             play = [s for s in r2 if s['phase'] == 'play']
