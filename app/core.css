@@ -479,6 +479,7 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
 .vwl .vwn{flex:none;width:1.25em;height:1.25em;margin-top:.08em;border-radius:50%;background:#2b2724;color:#fff;font-size:.8em;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .vwl .vwn.dash{background:none;color:var(--muted);font-size:1em;width:1em}
 .vwl .vwt{min-width:0}
+.vwl.plain{display:block}
 .vwl .vwic .oic{vertical-align:-1px;margin-right:2px}
 .vwh{margin:.7em 0 .35em;font-size:.78em;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 .vwr{margin:.5em 0 .55em;padding:.4em .2em .4em 1.7em;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-style:italic;transition:color .4s}

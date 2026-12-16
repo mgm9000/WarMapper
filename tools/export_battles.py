@@ -679,7 +679,7 @@ def export(pb, W):
     return battle
 
 
-VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
+VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
 VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side',
              'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates')   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
 
@@ -689,7 +689,7 @@ def views(pb, W, stepper, rows=None, lines=None):
     reader from one view to the next, each with its own map, fixed camera, stretch of time and box. The views are the playback's Summaries
     rows of kind `view`, in the sheet's order (from, to, title, text, source_ids); the Nth is view N. Playback settings stepper.N.* give
     each its map and camera, its clock words and what it shows (docs/battle-file.md, views). The View lines sheet gives its box: one row a
-    line, in `order`, with its `number` (blank: none), `kind` (line, heading, rule or group), `text`, `tie` (the clash, event, position or
+    line, in `order`, with its `number` (blank: none), `kind` (line, heading, rule, group or plain), `text`, `tie` (the clash, event, position or
     plan its number stands beside; a group line names several clashes), `at` (when it becomes the current line, if not its tie's moment)
     and its sources. A playback with no view rows has no `views`, and its file is unchanged."""
     name = pb['playback_id']
