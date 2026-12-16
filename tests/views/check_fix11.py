@@ -23,7 +23,7 @@ layer (the standard page unchanged); the page's own pace; the lead-up's leg bar.
     - after the last number the box stays about 3 s, fades over about 1 s, and the next leg's camera move and box follow with no click; the
       last leg keeps its box and offers Next page;
     - the time per leg and in all is reported;
-  - Back from leg 3 shows leg 2 at its end: every line lit, every number on;
+  - Back from leg 3 shows leg 2 at its end: every line lit, every number on; on leg 1, Back (the bar's and the pane's) leads to Cowpens;
   - presenter mode: the page holds once a leg, at the end of its 3 s, and Right goes on (five holds before the last leg);
   - an event in the pane's list opens its leg, whole, and its clash's detail;
   - phone (390x844): no box; the card names the leg ("Leg 1 of 6");
@@ -201,6 +201,10 @@ def main():
                 s = pg.evaluate(NOW)
                 if not (s['i'] == 1 and s['phase'] == 'end' and sorted(s['marks']) == [1, 2, 3, 4] and 'pale' not in s['lines'] and s['op'] > 0.99):
                     fails.append('%s Back to leg 2: not its end state (leg %d, %s, numbers %s, lines %s, box %.2f)' % (tag, s['i'] + 1, s['phase'], s['marks'], s['lines'], s['op']))
+                # Back on leg 1 leads to Cowpens, the page before in the chapter (bar and pane)
+                pg.evaluate('__wm.viewGo(0,"complete")'); pg.wait_for_timeout(3500)
+                bk = pg.evaluate("[!document.getElementById('vwback').disabled, !!document.querySelector('#panel [data-lnk=\"cowpens\"]')]")
+                if bk != [True, True]: fails.append('%s leg 1: Back to Cowpens is not offered (bar %s, pane %s)' % (tag, bk[0], bk[1]))
                 # an event in the pane: its leg, whole, and its clash
                 pg.evaluate("(function(){var b=document.querySelector('#panel button[data-orev=\"CGE25\"]');if(b)b.click()})()"); pg.wait_for_timeout(3500)
                 s = pg.evaluate(NOW); pane = pg.evaluate("document.getElementById('panel').textContent")

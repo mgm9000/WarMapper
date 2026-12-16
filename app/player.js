@@ -3354,7 +3354,7 @@ function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.qu
   var G=gateEnd(),ph=vwPhone(),h='<div class="vwprog" id="vwprog"><i></i></div><button class="vwb" id="vwback" aria-label="Back to the view before">&larr; Back</button><div class="vwsteps" role="tablist">';
   VW.forEach(function(v,i){h+='<button role="tab" data-vw="'+i+'" aria-selected="'+(i===vwI)+'" class="vwc'+(i===vwI?' on':'')+'" title="'+esc(v.title)+'">'+(i+1)+(ph?'':' '+esc(v.title))+'</button>'});
   if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(String(G.g.eyebrow||'Gate').split(':')[0])+'</button>';
-  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0;
+  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0&&!vwPrevLink();
   var bs=b.querySelectorAll('.vwsteps button[data-vw]');if(!ph&&bs.length>1&&bs[bs.length-1].offsetTop>bs[0].offsetTop+2)Array.prototype.forEach.call(bs,function(q){var k=+q.getAttribute('data-vw');if(k<VW.length)q.textContent=String(k+1)})}   // Fix 11: steps whose titles would take two rows (the campaign's six legs) show their numbers alone, the title on hover, as on a phone
 function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length);if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
 /* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
@@ -3483,7 +3483,7 @@ function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))retur
   vwSt.until=now+dur;vwSt.cam=cam;if(v.raw.run_on&&dur){vwSt.fadeIn=dur;vwSt.easeAt=now;vwBoxOp(0)}   // run_on (Fix 11): the box fades in while the camera eases
   clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
 function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==='play'&&s0.phase==='end'&&vwRunsOn(s0.i)&&s0.fadeAt==null){s0.fadeAt=Date.now();s0.held=false;mv.kick();return}if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
-function vwBack(){if(vwI>0)vwGo(vwI-1,'complete')}
+function vwBack(){if(vwI>0){vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
 function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
   if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
@@ -3534,7 +3534,8 @@ function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date
   return h.replace(/<circle /g,'<circle class="os" ')}
 function vwClock(){var v=vwCur();if(!v)return;var R=v.raw,a=R.clock||oDay(B.isoOf(Math.floor(t+1e-6))),b=R.clock?(R.clock_note||''):'',c=$('clock'),d=$('clockdate');if(c.textContent!==a)c.textContent=a;if(d.textContent!==b)d.textContent=b}
 function vwPaneKey(){var v=vwCur(),st=v?vwState(v):[];return 'vw|'+vwI+'|'+st.join(',')+'|'+vwPhone()}
-function vwPaneHtml(){var v=vwCur();if(!v)return '';var st=vwState(v),h='<div class="eyebrow">'+esc(vwWord(v))+' '+v.n+' of '+VW.length+(v.raw.dates?' &middot; '+esc(v.raw.dates):'')+'</div><h2>'+esc(v.title)+'</h2>',all={};
+function vwPrevLink(){return LINKS.filter(function(x){return x.kind==='previous'})[0]||null}   // Fix 11: a page in views that has a page before it in the chapter (the campaign: Cowpens)
+function vwPaneHtml(){var v=vwCur();if(!v)return '';var pv=vwPrevLink(),st=vwState(v),h=(pv?'<div class="cbl"><span class="eyebrow">Before this, in the chapter</span><button data-lnk="'+esc(pv.id)+'">'+esc(pv.name)+' <span class="cbs">'+esc(lspan(pv))+'</span><span class="cbg">&larr; Open it '+(linkAt(pv)===pv.to?'where it ends':'at '+esc(lday(linkAt(pv).slice(0,10))))+'</span></button></div>':'')+'<div class="eyebrow">'+esc(vwWord(v))+' '+v.n+' of '+VW.length+(v.raw.dates?' &middot; '+esc(v.raw.dates):'')+'</div><h2>'+esc(v.title)+'</h2>',all={};
   v.sources.forEach(function(s){all[s]=1});
   if(v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(l)h+='<p class="sumtx">'+vwTx(l.replace(/^[-•] /,''))+'</p>'});
   if(v.lines.length){h+='<div class="vwpl">';v.lines.forEach(function(x,j){x.sources.forEach(function(s){all[s]=1});

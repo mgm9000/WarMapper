@@ -40,7 +40,16 @@ def formats():
     try:
         ch = subprocess.run(['git', 'diff', '--name-only', 'origin/main', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
         if not ch: ch = subprocess.run(['git', 'diff', '--name-only', 'HEAD', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
-        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv'))]
+        def same_text(c):   # Fix 11: a file whose only change is its encoding (Morgan's Mac Roman upload of View lines, re-saved as UTF-8) is no change of rows
+            old = subprocess.run(['git', 'show', 'origin/main:' + c], cwd=ROOT, capture_output=True).stdout
+            try: new = open(os.path.join(ROOT, c), encoding='utf-8').read().replace('\r\n', '\n')
+            except (OSError, UnicodeDecodeError): return False
+            for enc in ('utf-8', 'mac_roman', 'cp1252'):
+                try:
+                    if old.decode(enc).replace('\r\n', '\n') == new: return True
+                except UnicodeDecodeError: pass
+            return False
+        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv')) and not same_text(c)]
         if bad: fails.append('format: sheets other than Labels and Playback settings differ from main: %s' % ', '.join(bad))
         else: notes.append('format: the sheets that differ from main: %s' % (', '.join(os.path.basename(c) for c in ch) or 'none'))
     except Exception as e: notes.append('format: git diff not run (%s)' % e)
