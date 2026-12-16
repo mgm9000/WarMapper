@@ -49,8 +49,8 @@ def formats():
                     if old.decode(enc).replace('\r\n', '\n') == new: return True
                 except UnicodeDecodeError: pass
             return False
-        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv', '/Revolutionary War/Tracks.csv')) and not same_text(c)]
-        if bad: fails.append('format: sheets other than Labels, Playback settings and (Fix 12, Greene View 4 track) Tracks differ from main: %s' % ', '.join(bad))
+        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv', '/Revolutionary War/Tracks.csv', '/Revolutionary War/View lines.csv')) and not same_text(c)]
+        if bad: fails.append('format: sheets other than Labels, Playback settings and (Fix 12, Greene View 4 track) Tracks and (Fix 12b, the plain first line) View lines differ from main: %s' % ', '.join(bad))
         else: notes.append('format: the sheets that differ from main: %s' % (', '.join(os.path.basename(c) for c in ch) or 'none'))
     except Exception as e: notes.append('format: git diff not run (%s)' % e)
     b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'playbacks', PB, 'battle.json')) else None

@@ -523,7 +523,7 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   map inside a view (SR-58; one exception, a view's `end_fit`), and a view never ends by itself. The clock runs so the fastest force on the move crosses the screen at the
   page's pace (`orientation.march_px_second`, SR-65), and a stretch with no move at a month a second (`orientation.month_seconds`). Back
   shows the view before whole, at its end.
-- **Lines.** `kind` is `line`, `heading`, `rule` (between two rules, no number: Congress's decision) or `group` (one line for several
+- **Lines.** `kind` is `line`, `heading`, `rule` (between two rules, no number: Congress's decision), `plain` (Fix 12b, 15 Dec 2026: an unnumbered line drawn with no dash and no indent) or `group` (one line for several
   clashes drawn on the map: "Raids and skirmishes"; with a `number` and an `at`, its clashes come on together at `at`, none before, and grow and shrink once with
   its number, which has no mark of its own). `**words**` are bold. A line with a `number` is one mark with the number
   on the map: it stands beside its `tie` (a clash, an event with a clash, a force's position, the move into a position written

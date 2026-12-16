@@ -31,4 +31,4 @@ origin_text,text,,,,
 origin_sources,text,,,Sources.source_id (in text),
 trail_keep_from,text,,,,
 trail_keep_until,text,,,,
-frame,text,,empty,,"empty: the force's frame is drawn with nothing inside it (no branch mark, no HQ): 12 Dec 2026, Greene at West Point"
+frame,text,,empty; hq-cross,,"empty: the force's frame is drawn with nothing inside it (no branch mark, no HQ): 12 Dec 2026, Greene at West Point; hq-cross: the frame holds the infantry cross and keeps the HQ word, no staff (Fix 12b, 15 Dec 2026, Morgan: Greene on View 4)"

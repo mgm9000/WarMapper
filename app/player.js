@@ -1984,6 +1984,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   var dsh=((soft||low)?' stroke-dasharray="3 2.5"':''),q=D/2;
   if(foe&&tr.branch!=='nav'&&!(TUSKS&&tr.branch==='ele')){h+='<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
     if(tr.frame==='empty');   // an empty frame (12 Dec 2026, Morgan: Greene at West Point, "nothing in the middle of the rectangle")
+    else if(tr.frame==='hq-cross'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/><text class="ech in" text-anchor="middle" y="3.5" style="stroke:var(--u-halo);stroke-width:3px;paint-order:stroke">HQ</text>'}   // Fix 12b (15 Dec 2026, Morgan): the infantry cross with HQ kept in the frame
     else if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
     else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';if(tr.branch==='drg')h+=shoe(col,lk.fill,0.8)}
     else if(tr.branch==='cav') h+='<path d="M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';
@@ -1996,6 +1997,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else{
   h+='<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="none" stroke="var(--u-halo)" stroke-width="5"/>'+'<rect x="'+(-W)+'" y="'+(-H)+'" width="'+2*W+'" height="'+2*H+'" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
   if(tr.frame==='empty');   // an empty frame: nothing inside it, no staff (12 Dec 2026)
+  else if(tr.frame==='hq-cross') h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/><text class="ech in" text-anchor="middle" y="4" style="stroke:var(--u-halo);stroke-width:3px;paint-order:stroke">HQ</text>';   // Fix 12b (15 Dec 2026, Morgan: Greene on View 4, "add the cross and keep the HQ in the box"): the infantry cross with the word HQ in the frame, no staff (its tail would run under View 4's number 1)
   else if(tr.ech==='headquarters') h+='<path d="M'+(-W)+' '+(-H)+'V'+(H+7)+'" stroke="'+col+'" stroke-width="1.8"/><text class="ech in" text-anchor="middle" y="4" style="stroke:none">HQ</text>';
   else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
     if(tr.branch==='drg')h+=shoe(col,lk.fill,1)}   // dragoons (27 Nov 2026, Morgan): the infantry cross with a small horseshoe inside
@@ -3362,6 +3364,7 @@ function vwTx(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function vwLineHtml(x,cls){var num=x.n!=null?'<span class="vwn">'+x.n+'</span>':'<span class="vwn dash">&ndash;</span>';
   if(x.kind==='heading')return '<div class="vwh '+cls+'">'+vwTx(x.text)+'</div>';
   if(x.kind==='rule')return '<div class="vwr '+cls+'">'+vwTx(x.text)+'</div>';
+  if(x.kind==='plain')return '<div class="vwl plain '+cls+'"><span class="vwt">'+vwTx(x.text)+'</span></div>';   // Fix 12b (15 Dec 2026, Morgan): an unnumbered line with no dash and no indent
   var ic='';if(x.kind==='group'){var seen={};x.ties.forEach(function(T){if(T.kind!=='clash')return;var w=oWin(T.c.raw);if(seen[w.col])return;seen[w.col]=1;ic+='<svg class="oic" width="13" height="13" viewBox="-7 -7 14 14" aria-hidden="true">'+oShape(w.shape,4.6,w.col,w.col,1)+'</svg>'});if(ic)ic='<span class="vwic">'+ic+'</span> '}
   return '<div class="vwl '+cls+'">'+num+'<span class="vwt">'+ic+vwTx(x.text)+'</span></div>'}
 function vwState(v){var s=vwSt||{},played=s.phase&&s.phase!=='ease'||s.mode==='complete',flat=v.t1-v.t0<1e-6,cur=-1;

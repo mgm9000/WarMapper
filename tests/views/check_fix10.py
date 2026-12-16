@@ -36,7 +36,8 @@ VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign'}   # a page in views:
 SIZES = ((1440, 900), (1920, 1080), (390, 844))
 DATA = 'data/WarMapper battle data/csv/Sources and notes/'
 SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapter view lines.csv')   # Fix 11 adds Chapter view lines
-LATER_OK = ('app/player.js', 'playbacks/greene-lead-up-1780/battle.json', 'playbacks/greene-lead-up-1780/index.html',   # Fix 11: the player's view options; the lead-up (a preview page) takes Morgan's own View lines
+LATER_OK = ('app/player.js', 'app/core.css',   # Fix 12b: the plain view-line kind
+   'playbacks/greene-lead-up-1780/battle.json', 'playbacks/greene-lead-up-1780/index.html',   # Fix 11: the player's view options; the lead-up (a preview page) takes Morgan's own View lines
             'data/WarMapper battle data/csv/Revolutionary War/View lines.csv',                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
             'data/WarMapper battle data/csv/Revolutionary War/Tracks.csv', 'data/WarMapper battle data/csv/Revolutionary War/Playback settings.csv',   # Fix 12: Greene's own track on View 4, and View 4's list of tracks
             'playbacks/greene-carolina-campaign/battle.json', 'playbacks/greene-carolina-campaign/index.html',             # Fix 15: the campaign's routes follow period roads, at Morgan's word

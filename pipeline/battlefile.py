@@ -476,7 +476,7 @@ def validate(b, folder=None):
     return bad
 
 
-VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
+VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
 
 
 def view_ties(b):
@@ -530,7 +530,7 @@ def views_problems(b):
         want = 1
         for L in v.get('lines') or []:
             y = '%s line %s' % (x, L.get('order')); kind = L.get('kind'); num = L.get('number')
-            if kind not in VIEW_LINE_KINDS: bad.append('%s: kind %r (line, heading, rule or group)' % (y, kind)); continue
+            if kind not in VIEW_LINE_KINDS: bad.append('%s: kind %r (line, heading, rule, group or plain)' % (y, kind)); continue
             if not L.get('text'): bad.append(y + ': no text')
             if kind != 'heading' and not L.get('sources'): bad.append(y + ': a line without a source')
             for s_ in L.get('sources', []):
