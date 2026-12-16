@@ -3154,7 +3154,7 @@ function chOnStop(orig){if(!GATES.length&&!PRS)return orig;return function(b){if
     if(G){gateHeld=G;if(sheet)sheet.open();if(pane)pane.show()}panelKey='';mv.kick();return}orig(b)}}
 function gateAt(v){for(var i=0;i<GATES.length;i++)if(Math.abs(GATES[i].t-v)<1e-6)return GATES[i];return null}
 function gateEnd(){return GATES.filter(function(G){return G.t>=T1-1e-6})[0]||null}
-function gateShown(){if(vwOn)return vwI===VW.length?gateEnd():null;if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
+function gateShown(){if(vwOn)return vwGateNow();if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
   var e=gateEnd();if(e&&t>=T1-1e-6&&!pl&&(!ORI||oHalt==null))return e;return null}
 function chSrc(ids){ids=ids||[];if(!ids.length)return '';var S=(CH&&CH.chapter&&CH.chapter.sources)||{};
   return '<span class="chsrc">'+ids.map(function(id){var s=S[id]||B.sources[id];return esc(s?((s.author?String(s.author).split(',')[0]+', ':'')+(s.short||s.title||id)+(s.page?' '+s.page:'')):id)}).join('; ')+'</span>'}
@@ -3172,7 +3172,7 @@ function gateHtml(G){var g=G.g,end=G.t>=T1-1e-6,h='<div class="eyebrow">'+esc(g.
   if(!end)h+='<p style="margin-top:14px"><button class="lnk" id="gatego">&#9654; Continue</button></p>';
   else if(NXT)h+='<div class="cbl on"><span class="eyebrow">Next in this chapter</span><button data-lnk="'+esc(NXT.id)+'">'+esc(NXT.name)+' <span class="cbg">Open it &rarr;</span></button></div>';
   return h}
-function gateGo(){if(!gateHeld)return;gateHeld=null;panelKey='';clk.setPlaying(true)}
+function gateGo(){if(vwOn){vwNext();return}if(!gateHeld)return;gateHeld=null;panelKey='';clk.setPlaying(true)}
 panel.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#gatego'))gateGo();var ob=e.target.closest&&e.target.closest('[data-opb]');if(ob){opbI=+ob.getAttribute('data-opb')||0;opbShow(true)}});
 /* presenter mode: where it holds, going on and going back */
 function prPts(){if(PRP)return PRP;if(KS)return (PRP=KS.lines.map(function(x){return x.m}));   // Fix 14: Right and Left step between the key events; nothing stops the clock there
@@ -3195,7 +3195,7 @@ function prAdvance(){if(vwOn){vwNext();return}if(opbOn){opbNext();return}if(KS&&
 function prBack(){if(vwOn){vwBack();return}if(KS&&t<=KS.lines[0].m+1e-6){restart();return}if(opbOn){if(opbI>0){opbI--;opbRender()}return}gateHeld=null;prHeld=false;closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true}
   clk.setPlaying(false);clk.setTime(prPrev(t));panelKey='';mv.kick()}
 function setPres(v){if(!PRS)return;prOn=!!v;tick('cPres',prOn);prHeld=false;wrap.classList.toggle('pres',prOn);if(opbOn)opbRender();prPaint()}
-function prWhat(){if(vwOn)return vwI>=VW.length?'the gate':vwWord(vwCur()).toLowerCase()+' '+(vwI+1);if(opbOn)return 'the opening boxes';if(KS&&kbOpening())return 'the opening';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
+function prWhat(){if(vwOn)return vwGateNow()?'the gate':vwWord(vwCur()).toLowerCase()+' '+(vwI+1);if(opbOn)return 'the opening boxes';if(KS&&kbOpening())return 'the opening';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
   var ev=B.events.filter(function(e){return Math.abs(e.t-t)<1e-6})[0];return ev?esc(ev.name||ev.text||'an event'):(clk&&clk.playing?'playing':'paused')}
 function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
@@ -3377,16 +3377,34 @@ function vwInit(){var ocOf={},stepOf={},itOf={};OC.forEach(function(c){ocOf[c.id
       var f={x:x,k:last,tr:tr,move:true,V:V,fd:fd};o.fixed.push(f);o.ends.push(x);o.move=o.move||{};o.move[tr.id]={x:x,k:last,ka:ka,tr:tr,dep:ka.t1,arr:last.t0,V:V}});
     o.grow=+v.grow_seconds>0&&!o.beat?+v.grow_seconds:0;   // grow_seconds (Fix 7): how long a number grows, and how long it shrinks, in a view not in beats
     return o})}
+/* a gate inside a page in views (Fix 16, 16 Dec 2026, the HIST 340 Greene chapter: South Carolina 1781, whose Gate III stands at 19 Jun between
+   legs 4 and 5; the brief: "Keep Gates III and IV"). Until now a page in views showed only its end gate (the step after the last view). A gate of
+   the page that falls after the first view begins and before the page's end is now a step of its own on the bar, after the last view that begins
+   before it: that view runs on into it (3 s, then the fade, as into the next view), and it waits for Next, Right or Continue, then the next view
+   plays. Back from it shows its view whole; Back from the view after it shows the gate. The map keeps its view's picture and the box gives way to
+   the gate's, as at the end gate. vwI stays on that view, and vwSt.gate with vwSt.G says which gate is shown. A gate at the page's first moment (the
+   campaign's Gate I) is no step, as before; the end gate is still vwI = VW.length. */
+var VWG=null;
+function vwMidGates(){if(VWG)return VWG;if(!VW.length)return [];VWG=[];GATES.forEach(function(G){if(G.t>=T1-1e-6||G.t<=VW[0].t0+1e-6)return;var k=-1;VW.forEach(function(v,i){if(v.t0<G.t-1e-6)k=i});if(k>=0)VWG.push({G:G,after:k})});return VWG}
+function vwGateAfter(i){var m=vwMidGates();for(var j=0;j<m.length;j++)if(m[j].after===i)return m[j].G;return null}
+function vwGateNow(){var s=vwSt;return s&&s.gate?(s.G||gateEnd()):null}
+function vwGateLabel(G,short){var e=String(G.g.eyebrow||'Gate').split(':')[0];return short?e.split(/\s*\u00b7\s*/)[0]:e}   // short (Fix 16): "Gate III" where the steps show numbers alone
+function vwGateGo(G){var mg=null;vwMidGates().forEach(function(x){if(x.G===G)mg=x});if(!mg)return;var k=mg.after,lv=VW[k],was=vwSt,bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;
+  var stay=!!(was&&!was.gate&&was.i===k&&vwI===k);vwI=k;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
+  vwSt={gate:true,G:G,i:k,phase:'end',mode:'complete'};
+  if(!stay){mv.map.stop();if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);mv.map.jumpTo(vwCamera(lv))}   // reached from another step: its view's picture, whole
+  clk.setTime(lv.t1);vwBoxKey='';vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick()}
 /* the bar (D-161): Back, the steps (the views, then the gate), Next; a thin line for how far a view has played */
 function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.querySelector('.app').classList.add('vwon');var b=$('vwbar');
   if(!b){b=document.createElement('div');b.id='vwbar';b.className='vwbar';f.appendChild(b);
-    b.addEventListener('click',function(e){var q=e.target.closest('button');if(!q)return;if(q.id==='vwback')vwBack();else if(q.id==='vwnext')vwNext();else if(q.hasAttribute('data-vw')){var k=+q.getAttribute('data-vw');vwGo(k,k===vwI||k>vwI?'play':'complete')}})}
-  var G=gateEnd(),ph=vwPhone(),h='<div class="vwprog" id="vwprog"><i></i></div><button class="vwb" id="vwback" aria-label="Back to the view before">&larr; Back</button><div class="vwsteps" role="tablist">';
-  VW.forEach(function(v,i){h+='<button role="tab" data-vw="'+i+'" aria-selected="'+(i===vwI)+'" class="vwc'+(i===vwI?' on':'')+'" title="'+esc(v.title)+'">'+(i+1)+(ph?'':' '+esc(v.title))+'</button>'});
-  if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(String(G.g.eyebrow||'Gate').split(':')[0])+'</button>';
+    b.addEventListener('click',function(e){var q=e.target.closest('button');if(!q)return;if(q.id==='vwback')vwBack();else if(q.id==='vwnext')vwNext();else if(q.hasAttribute('data-vg')){var gid=q.getAttribute('data-vg');vwMidGates().forEach(function(x){if(x.G.id===gid)vwGateGo(x.G)})}else if(q.hasAttribute('data-vw')){var k=+q.getAttribute('data-vw'),mid=!!(vwSt&&vwSt.G);vwGo(k,k>vwI||(k===vwI&&!mid)?'play':'complete')}})}   // Fix 16: from a gate inside the page, its own view's step shows that view whole
+  var G=gateEnd(),GN=vwGateNow(),ph=vwPhone(),h='<div class="vwprog" id="vwprog"><i></i></div><button class="vwb" id="vwback" aria-label="Back to the view before">&larr; Back</button><div class="vwsteps" role="tablist">';
+  VW.forEach(function(v,i){var on=i===vwI&&!GN;h+='<button role="tab" data-vw="'+i+'" aria-selected="'+on+'" class="vwc'+(on?' on':'')+'" title="'+esc(v.title)+'">'+(i+1)+(ph?'':' '+esc(v.title))+'</button>';
+    var M=vwGateAfter(i);if(M){var mo=GN===M;h+='<button role="tab" data-vg="'+esc(M.id)+'" aria-selected="'+mo+'" class="vwc vwg'+(mo?' on':'')+'" title="'+esc(vwGateLabel(M))+': '+esc(M.g.title||'')+'">'+esc(vwGateLabel(M,ph))+'</button>'}});   // Fix 16: a gate inside the page, after its view
+  if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(vwGateLabel(G,ph&&vwMidGates().length>0))+'</button>';   // Fix 16: on a phone, a page with a gate inside it names both gates short
   h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0&&!vwPrevLink();
-  var bs=b.querySelectorAll('.vwsteps button[data-vw]');if(!ph&&bs.length>1&&bs[bs.length-1].offsetTop>bs[0].offsetTop+2)Array.prototype.forEach.call(bs,function(q){var k=+q.getAttribute('data-vw');if(k<VW.length)q.textContent=String(k+1)})}   // Fix 11: steps whose titles would take two rows (the campaign's six legs) show their numbers alone, the title on hover, as on a phone
-function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length);if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
+  var bs=b.querySelectorAll('.vwsteps button[data-vw]');if(!ph&&bs.length>1&&bs[bs.length-1].offsetTop>bs[0].offsetTop+2){Array.prototype.forEach.call(bs,function(q){var k=+q.getAttribute('data-vw');if(k<VW.length)q.textContent=String(k+1)});if(vwMidGates().length){Array.prototype.forEach.call(b.querySelectorAll('.vwsteps button.vwg'),function(q){var gid=q.getAttribute('data-vg');vwMidGates().forEach(function(x){if(x.G.id===gid)q.textContent=vwGateLabel(x.G,true)})});if(G){var eg=b.querySelector('.vwsteps button[data-vw="'+VW.length+'"]');if(eg)eg.textContent=vwGateLabel(G,true)}}}}   // Fix 16: and, on a page with a gate inside it, the gates their names alone ("Gate III")   // Fix 11: steps whose titles would take two rows (the campaign's six legs) show their numbers alone, the title on hover, as on a phone
+function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length&&!vwGateNow());if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
 /* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
 function vwTx(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
 function vwLineHtml(x,cls){var num=x.n!=null?'<span class="vwn">'+x.n+'</span>':'<span class="vwn dash">&ndash;</span>';
@@ -3407,12 +3425,12 @@ function vwGateBox(G){var g=G.g,dt=String(g.eyebrow||'').split(/\s*\u00b7\s*/)[1
   return h}
 function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-1)];if(!v)return;
   if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
-  var ph=vwPhone(),st=vwState(v),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
+  var ph=vwPhone(),st=vwState(v),GN=vwGateNow(),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',')+'|'+(GN?GN.id:'');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
   bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px'}
-  card.innerHTML='<b>'+(vwI>=VW.length?esc(String((gateEnd()||{g:{}}).g.eyebrow||'Gate').split(':')[0]):esc(vwWord(v))+' '+v.n+' of '+VW.length)+'</b> &middot; '+esc(vwI>=VW.length?((gateEnd()||{g:{}}).g.title||''):v.title);
+  card.innerHTML='<b>'+(GN?esc(vwGateLabel(GN)):esc(vwWord(v))+' '+v.n+' of '+VW.length)+'</b> &middot; '+esc(GN?(GN.g.title||''):v.title);
   if(ph){vwBoxKey=key;return}
-  var pk=vwBoxKey.split('|'),fresh=!bx.innerHTML||pk[1]!==String(v.i)||(pk[0]===String(VW.length))!==(vwI===VW.length);vwBoxKey=key;
-  if(vwI>=VW.length&&gateEnd()){bx.innerHTML=vwGateBox(gateEnd());if(fresh)vwFit();return}   // the gate: the map keeps the last view's picture, and the box gives way to the gate's (13 Dec 2026)
+  var pk=vwBoxKey.split('|'),fresh=!bx.innerHTML||pk[1]!==String(v.i)||(pk[4]||'')!==(GN?GN.id:'');vwBoxKey=key;
+  if(GN){bx.innerHTML=vwGateBox(GN);if(fresh)vwFit();return}   // the gate: the map keeps the last view's picture, and the box gives way to the gate's (13 Dec 2026)
   var h='<h2>'+vwHead(v)+'</h2>';
   if(!v.lines.length&&v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;h+=/^[-•] /.test(l)?'<div class="vwl"><span class="vwn dash">&bull;</span><span class="vwt">'+vwTx(l.replace(/^[-•] /,''))+'</span></div>':'<p>'+vwTx(l)+'</p>'});
   v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh)vwFit();if(!fresh&&bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
@@ -3513,8 +3531,10 @@ function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))retur
   if(mode==='instant'||!dur){mv.map.jumpTo(cam);dur=0}else mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}});
   vwSt.until=now+dur;vwSt.cam=cam;if(v.raw.run_on&&dur){vwSt.fadeIn=dur;vwSt.easeAt=now;vwBoxOp(0)}   // run_on (Fix 11): the box fades in while the camera eases
   clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
-function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==='play'&&s0.phase==='end'&&vwRunsOn(s0.i)&&s0.fadeAt==null){s0.fadeAt=Date.now();s0.held=false;mv.kick();return}if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
-function vwBack(){if(vwI>0){vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
+function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==='play'&&s0.phase==='end'&&vwRunsOn(s0.i)&&s0.fadeAt==null){s0.fadeAt=Date.now();s0.held=false;mv.kick();return}
+  if(s0&&s0.G){vwGo(vwI+1,'play');return}if(vwI<n){var M=vwGateAfter(vwI);if(M){vwGateGo(M);return}}   // Fix 16: a gate inside the page comes after its view, and the next view after it
+  if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
+function vwBack(){if(vwSt&&vwSt.G){vwGo(vwI,'complete');return}if(vwI>0){var M=vwGateAfter(vwI-1);if(M){vwGateGo(M);return}vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 16: Back from a gate inside the page shows its view whole; Back from the view after it, the gate   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
 function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
   if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
@@ -3522,7 +3542,7 @@ function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)r
     if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now);if(vwRunsOn(s.i))mv.kick()}clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));vwBox();return false}   // the box after the clock (Fix 7): before, the last step set the clock to the view's end after the box was drawn, so the last line (View 3's 8, Charlotte) never lit   // at the end, a box scroll just begun (vwKeep) still wants its frames   // setTime asks for the next frame itself: asking again here would double the frames each time
   if(s.phase==='end'&&s.mode==='play'&&vwRunsOn(s.i)){if(s.endAt==null)s.endAt=now;var hd=1000*(v.raw.run_on_seconds!=null?+v.raw.run_on_seconds:3),fd=1000*(v.raw.fade_out_seconds!=null?+v.raw.fade_out_seconds:1);
     if(s.fadeAt==null){if(now-s.endAt<hd)return true;if(prOn){s.held=true;return anim||sc||vwFading(v,now)}s.fadeAt=now}   // presenter mode holds here, once a view, until Right (BP-51)
-    var f=Math.min(1,(now-s.fadeAt)/Math.max(1,fd));vwBoxOp(1-f);if(f>=1){vwGo(s.i+1,'play')}return true}
+    var f=Math.min(1,(now-s.fadeAt)/Math.max(1,fd));vwBoxOp(1-f);if(f>=1){var M=vwGateAfter(s.i);if(M)vwGateGo(M);else vwGo(s.i+1,'play')}return true}   // Fix 16: or into the gate after it
   return anim||sc||s.phase!=='end'||!!(s.pan&&now<s.pan.until)||vwFading(v,now)}
 /* run_on (Fix 11, 15 Dec 2026; Morgan: "Show the consolidated info box for 3 seconds after the last event, fade out the info box, then transition to
    the new info box for the next section"): a view that runs on goes to the next by itself, never past the last view (the gate or the next page
@@ -3771,7 +3791,7 @@ api.chapter=function(){var u=0,obs=opbOn?opbObstacles():[],rs=opbOn?opbRects():[
 api.presenter={set:setPres,advance:prAdvance,back:prBack};
 api.clashIcons=function(){return OC.map(function(c){var w=oWin(c.raw),e=OEVR[c.raw.event]||{};return {id:c.id,name:e.name||c.raw.place||'',won_by:c.raw.won_by||'',kind:c.raw.kind||'',shape:w.shape,col:w.col}})};   // for tests: each clash's symbol, to check it against its row (13 Dec 2026)
 api.views=function(){if(!vwOn)return null;var v=vwCur(),bx=$('vwbox'),wr=wrap.getBoundingClientRect(),r=bx&&!bx.hidden?bx.getBoundingClientRect():null,s=vwSt||{},now=Date.now();   // a page in views, for tests (12 Dec 2026)
-  return {i:vwI,n:VW.length,gate:vwI>=VW.length,phase:s.phase||null,mode:s.mode||null,t:t,t0:v.t0,t1:v.t1,base:base.id,center:mv.map.getCenter().toArray(),zoom:mv.map.getZoom(),
+  var GN=vwGateNow();return {i:vwI,n:VW.length,gate:!!GN,gateId:GN?GN.id:null,midGates:vwMidGates().map(function(x){return {id:x.G.id,after:x.after}}),phase:s.phase||null,mode:s.mode||null,t:t,t0:v.t0,t1:v.t1,base:base.id,center:mv.map.getCenter().toArray(),zoom:mv.map.getZoom(),
     box:r?[r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]:null,px:vwFontPx,over:vwOverPx,phone:vwPhone(),clock:$('clock').textContent,clockNote:$('clockdate').textContent,
     lines:v.lines.map(function(x,j){return {n:x.n,kind:x.kind,m:x.m,state:vwState(v)[j],mark:!!(x.n!=null&&x.tie)}}),
     marks:mv.hits.filter(function(h){return /^N:/.test(h.id)}).map(function(h){var k=h.id.slice(2);return {key:k,n:(v.lines[+k.split(':')[1]]||{}).n,r:h.r,s:vwScale(k,now),peak:VN[k]?VN[k].peak||1:1}}),
