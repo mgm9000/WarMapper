@@ -100,6 +100,33 @@ def label_only(rev, name):
     return C.page_current(name)
 
 
+ROUTES_ASKED = ('greene-carolina-campaign',)   # Fix 15 (15 Dec 2026): the pages whose routes Morgan asked to follow period roads
+
+
+def routes_only(rev, name):
+    """Morgan, 15 Dec 2026 (Fix 15 of his fifth review of the Greene chapter): "Routes follow straight lines instead of inferred roads. Routes
+    should follow inferred roads not straight lines whenever possible." The third exception he ordered to "every standard page stays
+    byte-identical to main": a page in ROUTES_ASKED may differ from main in the line of a move by land between two steps (a step's `via`, and
+    its `via_basis` and `route_kind`, which say how the line is drawn), with both ends of every line where they were, and in nothing else; and
+    the page is what tools/build.py makes of it."""
+    if name not in ROUTES_ASKED: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for ta, tb in zip(a.get('tracks') or [], b.get('tracks') or []):
+        if len(ta.get('steps') or []) != len(tb.get('steps') or []): return False
+        for sa, sb in zip(ta['steps'], tb['steps']):
+            va, vb = sa.get('via'), sb.get('via')
+            if (va is None) != (vb is None): return False
+            if va and (va[0] != vb[0] or va[-1] != vb[-1]): return False
+            if sb.get('route_kind', 'land') != 'land' and sb.get('route_kind') != sa.get('route_kind'): return False
+            for s_ in (sa, sb):
+                for k in ('via', 'via_basis', 'route_kind'): s_.pop(k, None)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -291,7 +318,10 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in asked and f.endswith(('battle.json', 'index.html')))]
+    routed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and routes_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in routed and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))
     if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
     if asked: print('    the second exception, ordered by Morgan on 13 Dec 2026 (workbook row 14): %s differ%s from %s only in the name %s' % (', '.join(asked), 's' if len(asked) == 1 else '', rev, ', '.join(sorted(n for q in asked for n in ASKED_LABELS[q]))))
     print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))

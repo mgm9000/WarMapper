@@ -80,7 +80,8 @@ def formats():
     a, c = rows_at('origin/main', SN + 'Chapter display.csv'), rows_at(None, SN + 'Chapter display.csv')
     if [r for r in c if r[:3] != [CH, LU, 'gates.off']] != a or len(c) != len(a) + 1: fails.append('format: Chapter display differs from origin/main in more than the gates.off row')
     d = [x for x in git('diff', '--name-only', 'origin/main', '--', 'data').split('\n') if x]
-    ok = {REV + 'Tracks.csv', REV + 'Playback settings.csv', SN + 'Chapter display.csv', 'data/WarMapper battle data/schema/Chapter display.csv'}
+    ok = {REV + 'Tracks.csv', REV + 'Playback settings.csv', SN + 'Chapter display.csv', 'data/WarMapper battle data/schema/Chapter display.csv',
+          REV + 'Routes.csv'}      # Routes: Fix 15 (the campaign's routes; tests/views/check_fix15.py checks that sheet)
     if set(d) - ok: fails.append('format: data files that should be as main differ: %s' % sorted(set(d) - ok))
     notes.append('format: the data files that differ from origin/main: %s' % ', '.join(os.path.basename(x) for x in d))
     # the chapter file and the exporter
