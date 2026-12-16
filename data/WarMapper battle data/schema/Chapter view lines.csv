@@ -1,7 +1,7 @@
 column,type,required,allowed values,points to,notes
 chapter_id,text,yes,,Chapters.chapter_id,
 playback_id,text,yes,,Playbacks.playback_id,the page shown in views from the chapter (Chapter display views.from)
-view,number,yes,,,"the view: with views.from legs, the Nth of the page's Summaries rows of kind leg"
+view,number,yes,,,"the view: with views.from legs, the Nth of the page's Summaries rows of kind leg; with views.from events (Fix 14, 16 Dec 2026), 1"
 order,number,yes,,,the line's place in the box
 number,number,,,,the number shown in the box and beside its mark on the map; blank: no number and no mark
 kind,text,yes,line; heading; rule; group,,as View lines
