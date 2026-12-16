@@ -39,7 +39,9 @@ SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapte
 LATER_OK = ('app/player.js', 'app/core.css',   # Fix 12b: the plain view-line kind
    'playbacks/greene-lead-up-1780/battle.json', 'playbacks/greene-lead-up-1780/index.html',   # Fix 11: the player's view options; the lead-up (a preview page) takes Morgan's own View lines
             'data/WarMapper battle data/csv/Revolutionary War/View lines.csv',                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
-            'data/WarMapper battle data/csv/Revolutionary War/Tracks.csv', 'data/WarMapper battle data/csv/Revolutionary War/Playback settings.csv')   # Fix 12: Greene's own track on View 4, and View 4's list of tracks
+            'data/WarMapper battle data/csv/Revolutionary War/Tracks.csv', 'data/WarMapper battle data/csv/Revolutionary War/Playback settings.csv',   # Fix 12: Greene's own track on View 4, and View 4's list of tracks
+            'playbacks/greene-carolina-campaign/battle.json', 'playbacks/greene-carolina-campaign/index.html',             # Fix 15: the campaign's routes follow period roads, at Morgan's word
+            'data/WarMapper battle data/csv/Revolutionary War/Routes.csv')                                                  # (tests/preview/check_preview.py and tests/views/check_fix15.py say what may differ)
 
 
 def battle(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))

@@ -725,15 +725,16 @@ ROUTE_METHODS = ('road', 'relief', 'coast', 'open-sea', 'straight', 'source', 'k
 
 def route_ground_rules(W):
     """SR-56 (proposed; R-4 of Morgan's map review, 4 Dec 2026; the Punic Wars): routes follow the ground, and a straight line needs a recorded
-    reason. Over the Routes rows of the Punic Wars of kind land or sea: a row whose `route_method` is set (written by pipeline/route_infer.py,
-    or by hand after R-4) fails if the method is not one the rule knows, or if it gives no `route_basis` (the reason, which for a line of two
-    points says why it is straight); a row with no `route_method` (drawn before R-4) is warned, counted by campaign, if it has two points or
+    reason. Over the Routes rows of kind land or sea: a row of any war whose `route_method` is set (written by pipeline/route_infer.py or
+    pipeline/route_infer_period.py, or by hand after R-4) fails if the method is not one the rule knows, or if it gives no `route_basis` (the reason, which for a line of two
+    points says why it is straight); a row of the Punic Wars with no `route_method` (drawn before R-4) is warned, counted by campaign, if it has two points or
     fewer. Returns (failures, warnings)."""
     fail, warn, legacy = [], [], {}
     for r in W.get('Routes', []):
-        if not str(r.get('campaign_id') or '').startswith('PUN') or str(r.get('kind') or '') not in ('land', 'sea'): continue
+        if str(r.get('kind') or '') not in ('land', 'sea'): continue
         pts = [q for q in str(r.get('waypoints (lat, lon; ...)') or '').split(';') if q.strip()]
         m = str(r.get('route_method') or '').strip(); why = str(r.get('route_basis') or '').strip()
+        if not m and not str(r.get('campaign_id') or '').startswith('PUN'): continue      # a row with a method is checked in every war (Fix 15, 15 Dec 2026); the legacy warning is the Punic Wars'
         if m:
             if m not in ROUTE_METHODS: fail.append('Routes %s: route_method %r is not one of %s' % (r['route_id'], m, ', '.join(ROUTE_METHODS)))
             elif not why: fail.append('Routes %s: route_method %s but no route_basis%s' % (r['route_id'], m, ' (a straight line needs its reason)' if len(pts) <= 2 else ''))
