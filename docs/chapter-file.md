@@ -27,7 +27,7 @@ page never reads the file.
 | `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
 | `Chapter plans` | what each side intends after a gate: a plan, a hope or an intent, with the letter or order it rests on (BP-50) |
 | `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
-| `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines |
+| `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines; and, since 16 Dec 2026 (Fix 14), a battle's one box of key events |
 
 `python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an
 id it cannot find. `python3 tools/build.py` writes each start page. `python3 tools/build.py --preview <id> <folder>` writes a copy to host
@@ -72,6 +72,28 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
   (a JSON list, one object a view: its `fit`, its `clashes`), and the **Chapter view lines** sheet (as View lines, with `chapter_id`). The
   exporter checks them as it checks a battle file's views. The page's own battle file and page are unchanged, so opened any other way it
   plays its legs and stops as before.
+- A battle with a wide opening and a box of key events (Fix 14, 16 Dec 2026: `cowpens`): `event_view` in the page's entry. The battle keeps its own
+  clock, time bar, pane and menus; its battle file and page are unchanged, so opened any other way it plays as before. Nothing is placed here:
+  every force, post and number stands at a row that this page or another already has, and the exporter copies the position from it. Written by
+  `chapter_event_view` (`tools/export_battles.py`) from these `Chapter display` rows, and drawn by the code under "a battle with a box of key events"
+  in `app/player.js`:
+  - `views.from`: `events`.
+  - `views.all`: `{hold_seconds, zoom_seconds, move_seconds}`: how long the opening stands after Play (2), the one eased move in to the field (3), and
+    any later camera move (2.5). The clock waits for each, so no unit moves while the camera does.
+  - `views.each`: `[{from, fit: [west, south, east, north]}]`: the ground the camera shows from each moment, fitted beside the box. The first starts with
+    the battle; the camera moves only where the next one starts.
+  - `views.opening`: `{fit, forces: [{page, track, row, label, field, echelon}], posts: [{page, place, flag}]}`: the opening's window and what stands in
+    it. `field`: a force of this battle, whose symbol gives way to its own units as the camera goes in. `echelon`: the size mark here, where the other
+    page's differs. A force whose row ends before the battle's day must carry that row's last date in its label ("Greene (31 Dec)"); a low one is
+    drawn dashed with a question mark, as everywhere. A post needs a control row of its page that covers the battle's day.
+  - `views.approach` (optional): `{track, row, with, from, to, seconds, wait_seconds, deploy_until, deploy_seconds}`: the track, and those named in
+    `with`, is not drawn before `from`; while playing, the clock then steps to `to`, and the track comes on where its own rows put it at that minute, with
+    the road behind it drawn whole (the one exception to SR-67); it covers the rest of its way to `row` in `seconds`, stands there wait_seconds, and,
+    where the two deploy settings are given, opens into its line by `deploy_until` in `deploy_seconds`: every unit that starts from `row` slides out of
+    the column together, with no stop. Moving the clock by hand steps over nothing.
+  - `Chapter view lines` (view 1, kind `line`): one row a key event, numbered 1, 2, 3 in order of time. `tie` is the event and one of that event's position
+    rows; the number stands beside that row, in the nearest place clear of every symbol and line, with a thin line to its spot from further out.
+  - Presenter mode holds once, on the opening. A link to the battle's first moment opens on the opening; one to a later moment opens there.
 - A page in views (battle file `views`, since 12 Dec 2026): its end gate is a step of its own on the page's bar, after the last view, and
   shows only when the reader steps to it (a view never ends by itself); presenter mode holds once a view and at the gate.
 

@@ -1206,7 +1206,7 @@ def chapters(W, write=True):
                     for q in v:
                         if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
                         else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
-                elif s in ('views.from', 'views.all', 'views.each'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views)
+                elif s in ('views.from', 'views.all', 'views.each', 'views.opening', 'views.approach'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views); Fix 14: or a battle with a box of key events (chapter_event_view)
                 elif s == 'playback.symbols.marks':   # Fix 13 (16 Dec 2026): how units of a standard page are marked from the chapter ({unit id: {branch, echelon}})
                     us = {u['id'] for u in b['units']}
                     for u, m in (v.items() if isinstance(v, dict) else [('(the value)', None)]):
@@ -1220,7 +1220,12 @@ def chapters(W, write=True):
                     for k in ks[:-1]: d = d.setdefault(k, {})
                     d[ks[-1]] = v
             e['links'] = L
-            if VC or any(r['chapter_id'] == cid and r['playback_id'] == p for r in W.get('Chapter view lines', [])):
+            if VC.get('from') == 'events':   # Fix 14 (16 Dec 2026): a battle on its own clock, with a wide opening and a box of its key events
+                try:
+                    e['event_view'] = chapter_event_view(p, b, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p], battle_of)
+                    used.update(x for q in e['event_view']['lines'] + e['event_view']['opening']['forces'] + e['event_view']['opening']['posts'] for x in q['sources'])
+                except AssertionError as x: bad.append('%s: views: %s' % (p, x)); e.pop('event_view', None)
+            elif VC or any(r['chapter_id'] == cid and r['playback_id'] == p for r in W.get('Chapter view lines', [])):
                 try: e['views'] = chapter_views(p, b, W, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p])
                 except AssertionError as x: bad.append('%s: views: %s' % (p, x)); e.pop('views', None)
             G = []
@@ -1298,7 +1303,8 @@ def chapter_views(p, battle, W, VC, lines):
     dates and sources), views.all (view settings for every view, as stepper.N.* takes them) and views.each (a list, one object a view, which wins
     over views.all). The Chapter view lines sheet gives each view's box, as View lines does. The page's own battle file is not changed: the
     views go into the chapter file, and the page reads them only when it is opened from the chapter (WM.applyChapter)."""
-    assert VC.get('from') == 'legs', 'Chapter display: views.from is "legs" (the only source of views a chapter has), not %r' % VC.get('from')
+    assert VC.get('from') == 'legs', 'Chapter display: views.from is "legs" (a page in views) or "events" (a battle with a box of key events), not %r' % VC.get('from')
+    assert 'opening' not in VC and 'approach' not in VC, 'Chapter display: views.opening and views.approach are for views.from events'
     rows = [r for r in W.get('Summaries', []) if r['playback_id'] == p and r['kind'] == 'leg']
     assert rows, 'Chapter display: views.from is legs, but %s has no Summaries rows of kind leg' % p
     each = VC.get('each') or []; base = VC.get('all') or {}
@@ -1310,6 +1316,100 @@ def chapter_views(p, battle, W, VC, lines):
     out = views({'playback_id': p}, W, cfg, rows=rows, lines=lines)
     probs = bf.views_problems(dict(battle, views=out))
     assert not probs, '; '.join(probs[:6])
+    return out
+
+
+def chapter_event_view(p, b, VC, lines, battle_of):
+    """A battle opened from a chapter with one box of its key events (Fix 14, 16 Dec 2026; Morgan: "Start the battle of Cowpens zoomed out like the
+    previous map, with the other units on the map. Then zoom in quickly to Cowpens and begin the sequence." "Build info box on left hand side with
+    key events."). The battle keeps its own clock, time bar and pane; nothing is placed here: every force, post and number stands at a row another
+    page or this one already has. Chapter display rows:
+      views.from      events
+      views.all       {hold_seconds, zoom_seconds, move_seconds}: how long the wide opening stands, the zoom's one eased move, and a later camera move
+      views.each      [{from, fit}]: the ground the camera shows from each moment; it moves only there, and the clock waits while it does
+      views.opening   {fit, forces: [{page, track, row, label, field?, echelon?}], posts: [{page, place, flag?}]}: the window, and what stands in it. field: a
+                      force of this battle, whose mark gives way to its own units; echelon: the size mark here, where the other page's differs. A force whose row ends before the battle's day must carry that
+                      row's last date in its label
+      views.approach  {track, row, with?, from, to, seconds, wait_seconds?, deploy_until?, deploy_seconds?}: the track (and those with it) is not
+                      drawn before `from`; there the clock steps to `to`, and it comes on where its rows put it, its road drawn behind it; it covers
+                      the rest of its way to `row` in `seconds`, waits there wait_seconds, and to deploy_until opens into its line in deploy_seconds
+                      without the stop each unit's coming out of the column makes
+    Chapter view lines (view 1): the box, one row a key event, tied to the event and to the position row its number stands beside."""
+    num_ok = lambda q: isinstance(q, (int, float)) and not isinstance(q, bool)
+    fit_ok = lambda f: isinstance(f, list) and len(f) == 4 and all(num_ok(z) for z in f) and -180 <= f[0] < f[2] <= 180 and -90 <= f[1] < f[3] <= 90
+    T = b['time']; day = T['start'][:10]
+    assert T['unit'] == 'minute' and not b.get('views') and not T.get('phases'), 'views.from events is for a battle on a minute clock'
+    A = VC.get('all') or {}; bad = [k for k in A if k not in ('hold_seconds', 'zoom_seconds', 'move_seconds')]
+    assert not bad, 'views.all: %s is not a setting of a box of key events' % bad[0]
+    for k, v in A.items(): assert num_ok(v) and 0 < v <= 30, 'views.all: %s is a number of seconds above 0, not %r' % (k, v)
+    E = VC.get('each') or []
+    assert isinstance(E, list) and E and all(isinstance(x, dict) and set(x) == {'from', 'fit'} and fit_ok(x['fit']) for x in E), 'views.each is a list of {from, fit: [west, south, east, north]}'
+    at = [when(x['from']) for x in E]
+    assert at == sorted(set(at)) and at[0] == T['start'] and at[-1] < T['end'], 'views.each: the first stretch starts with the battle (%s), and each after the one before' % T['start']
+    out = {'title': b['title'], 'hold_seconds': A.get('hold_seconds', 2), 'zoom_seconds': A.get('zoom_seconds', 3), 'move_seconds': A.get('move_seconds', 2.5),
+           'cameras': [{'from': a, 'fit': x['fit']} for a, x in zip(at, E)]}
+    # the opening: each force at its row, each post as its page holds it on the battle's day
+    O = VC.get('opening'); assert isinstance(O, dict) and fit_ok(O.get('fit')) and O.get('forces') and set(O) <= {'fit', 'forces', 'posts'}, 'views.opening is {fit, forces, posts}'
+    codes = {s['id']: s['code'] for s in b['sides']}; pages = {}; F = []
+    def page(q):
+        if q not in pages:
+            assert os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')), 'views.opening names %s, which is not built' % q
+            pages[q] = battle_of(q)
+        return pages[q]
+    for x in O['forces']:
+        assert {'page', 'track', 'row', 'label'} <= set(x) <= {'page', 'track', 'row', 'label', 'field', 'echelon'}, 'views.opening: a force is {page, track, row, label, field, echelon}, not %r' % x
+        assert x.get('echelon', 'army') in bf.ECHELONS, 'views.opening: %s: unknown echelon %r' % (x['track'], x['echelon'])
+        o = page(x['page']); tr = next((t for t in o['tracks'] if t['id'] == x['track']), None); assert tr, 'views.opening: %s has no track %s' % (x['page'], x['track'])
+        k = next((s for s in tr['steps'] if s['id'] == x['row']), None); assert k and k.get('at'), 'views.opening: %s has no placed row %s' % (x['track'], x['row'])
+        u = next(q for q in o['units'] if q['id'] == tr['unit']); a, z = str(k['start'][0])[:10], str(k['end'][1] or k['end'][0])[:10]
+        assert a <= day, 'views.opening: %s starts after the battle (%s)' % (x['row'], a)
+        if z < day:
+            d = '%d %s' % (int(z[8:]), SHORT_MONTHS[int(z[5:7]) - 1])
+            assert '(%s)' % d in x['label'], 'views.opening: %s ends on %s, before the battle: its label must say "(%s)"' % (x['row'], d, d)
+        side = {s['id']: s['code'] for s in o['sides']}[u['side']]; assert side in codes.values(), 'views.opening: %s is on a side this battle does not have' % x['track']
+        g = k['at']; loc = k.get('location') or {}
+        F.append({'id': x['track'], 'label': x['label'], 'name': u['name'], 'side': side, 'nation': u.get('nation') or '', 'branch': u.get('branch'), 'echelon': x.get('echelon') or tr.get('echelon') or u.get('echelon'),
+                  'frame': tr.get('frame') or '', 'field': bool(x.get('field')), 'at': [round(sum(q[0] for q in g) / len(g), 6), round(sum(q[1] for q in g) / len(g), 6)],
+                  'page': x['page'], 'row': x['row'], 'from': a, 'to': z, 'place': k.get('place') or '', 'method': k.get('method'), 'confidence': k.get('confidence'), 'precision_m': loc.get('precision_m'),
+                  'sources': k.get('sources') or []})
+    P = []
+    for x in O.get('posts') or []:
+        assert {'page', 'place'} <= set(x) <= {'page', 'place', 'flag'}, 'views.opening: a post is {page, place, flag}, not %r' % x
+        o = page(x['page']); pl = next((q for q in o.get('places') or [] if q['id'] == x['place']), None); assert pl, 'views.opening: %s has no place %s' % (x['page'], x['place'])
+        held = [c for c in pl.get('control') or [] if str(c['from'])[:10] <= day and (not c.get('to') or str(c['to'])[:10] >= day)]
+        assert held, 'views.opening: no row says who held %s on %s' % (pl['name'], day)
+        c = held[-1]; y = {'id': pl['id'], 'name': pl['name'], 'at': pl['at'], 'side': c['held_by'], 'page': x['page'], 'from': str(c['from'])[:10], 'basis': c.get('basis') or '', 'confidence': c.get('confidence'), 'sources': c.get('sources') or pl.get('sources') or []}
+        if x.get('flag'):
+            fl = ((o['playback'].get('orientation') or {}).get('flags') or {}); assert c['held_by'] in (fl.get('sides') or {}), 'views.opening: %s has no flag for the side that held %s' % (x['page'], pl['name'])
+            y['flag'] = fl['sides'][c['held_by']]; y['flag_scale'] = fl.get('scale', 1)
+        P.append(y)
+    out['opening'] = {'fit': O['fit'], 'forces': F, 'posts': P}
+    tracks = {t['id']: t for t in b['tracks']}
+    S = VC.get('approach')
+    if S is not None:
+        ok = {'track', 'row', 'with', 'from', 'to', 'seconds', 'wait_seconds', 'deploy_until', 'deploy_seconds'}
+        assert isinstance(S, dict) and {'track', 'row', 'from', 'to', 'seconds'} <= set(S) <= ok, 'views.approach is {track, row, with, from, to, seconds, wait_seconds, deploy_until, deploy_seconds}'
+        for t in [S['track']] + (S.get('with') or []): assert t in tracks, 'views.approach names %s, not a track of the page' % t
+        ks = tracks[S['track']]['steps']; i = next((j for j, k in enumerate(ks) if k['id'] == S['row']), 0); assert i > 0 and ks[i].get('via'), 'views.approach: %s is not a row %s reaches by a route' % (S['row'], S['track'])
+        a, z = when(S['from']), when(S['to']); assert T['start'] < a < z < ks[i]['show'][0] and z >= ks[i - 1]['show'][1], 'views.approach: from and to are in order, on the march to %s' % S['row']
+        for k in ('seconds', 'wait_seconds', 'deploy_seconds'): assert k not in S or (num_ok(S[k]) and 0 < S[k] <= 30), 'views.approach: %s is a number of seconds above 0' % k
+        assert ('deploy_until' in S) == ('deploy_seconds' in S), 'views.approach: deploy_until and deploy_seconds go together'
+        out['approach'] = dict(S, **{'from': a, 'to': z})
+        if 'deploy_until' in S:
+            out['approach']['deploy_until'] = when(S['deploy_until']); assert out['approach']['deploy_until'] > ks[i]['show'][0], 'views.approach: deploy_until is after row %s begins' % S['row']
+    # the box
+    ev = {e['id']: e for e in b['events']}; rows = {s['id'] for t in b['tracks'] for s in t['steps'] if s.get('at')}; L = []
+    for r in sorted(lines, key=lambda r: int(r['order'])):
+        what = 'Chapter view lines %s %s' % (r['view'], r['order']); tie = bf.ids(r.get('tie'))
+        assert int(r['view']) == 1 and r['kind'] == 'line' and not blank(r.get('text')), '%s: a box of key events has one view, and lines only' % what
+        assert len(tie) == 2 and tie[0] in ev and tie[1] in rows, '%s: tie is an event and a placed row of the page, not %r' % (what, r.get('tie'))
+        assert tie[1] in ev[tie[0]]['steps'], '%s: %s is not a row of %s' % (what, tie[1], tie[0])
+        src = bf.ids(r.get('source_ids')); assert src, '%s: no source' % what
+        assert not blank(r.get('number')) and int(r['number']) == len(L) + 1, '%s: the numbers run 1, 2, 3 in order' % what
+        t = when(r['at']) if not blank(r.get('at')) else ev[tie[0]]['at']; assert not L or t > L[-1]['at'], '%s: not after the line before it' % what
+        L.append({'number': len(L) + 1, 'kind': 'line', 'text': r['text'], 'event': tie[0], 'row': tie[1], 'at': t, 'sources': src})
+    assert L, 'Chapter display: views.from is events, but %s has no Chapter view lines' % p
+    out['lines'] = L
     return out
 
 

@@ -83,8 +83,9 @@ def browser(sizes):
             for lab, m, mil in (('Greene', 'XXXX', False), ('Cornwallis', 'XXXX', False), ('Morgan', 'XXX', False), ('Marion', 'II', True)): want(S, lab, m, mil, W + 'View 4')
             if key is None or 'Size marks show rank, not head-count' not in key or 'Militia: no size mark unless one is known' not in key or 'horseshoe' in key: bad.append(W + 'View 4: the key reads %r' % key)
             S, o, key = at('cowpens/' + CH)
-            if [x['m'] for x in S] != ['XXX', 'XXX']: bad.append(W + 'Cowpens opens with %s' % S)
-            S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, "Morgan's", 'XXX', False, W + 'Cowpens 06:00')
+            if sorted(x['m'] for x in S) != ['II', 'XXX', 'XXX', 'XXXX', 'XXXX']:   # Fix 14 (16 Dec 2026): the opening draws Cornwallis, Greene and Marion too
+                bad.append(W + 'Cowpens opens with %s' % S)
+            S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, 'Morgan', 'XXX', False, W + 'Cowpens 06:00')
             for page, hash_, n, where in (('cowpens', '#at=1781-01-17T07:15&view=-81.8145,35.1352,16', 5, 'Cowpens 07:15'), ('guilford-courthouse', '#at=1781-03-15T13:10&view=-79.846,36.1325,15.2', 4, 'Guilford 13:10')):
                 S, o, key = at('%s/%s%s' % (page, CH, hash_)); m = [x for x in S if x['mil']]
                 if w > 1000 and len(m) < n: bad.append(W + '%s from the chapter: %d militia symbols, not %d' % (where, len(m), n))
