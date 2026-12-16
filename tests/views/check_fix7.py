@@ -16,7 +16,7 @@
     sample (within 20%), with the line growing behind him, after it he stands at Winnsboro and the line is gone; no arrow ahead in the view;
     Gates stands at Hillsborough until Cornwallis's line has faded, then marches by Salisbury to Charlotte in a beat of his own, the line
     behind him and then faded (end_moves, Fix 7b); on Back Cornwallis is at Winnsboro, Gates at Charlotte, and no line is drawn;
-  - the gate: its box starts at its top;
+  - (until Fix 12 took Gate 0 off: the gate's box starts at its top; now View 4 is the last step and no gate follows it);
   - name_leader (View 1): SOUTH CAROLINA is drawn with its line, and the name and its line lie over no force, flag, clash, name or the box.
 """
 import json, math, os, sys, time
@@ -218,10 +218,10 @@ def browser(serve):
             pg.click('#vwnext'); r4 = record(pg, 16, True)
             box_ok(tag + ' View 4', r4, fails, notes)
             if pg.evaluate(C5.CLEAR)['under']: fails.append('%s View 4 at its end: something under the box' % tag)
-            # the gate: its box starts at its top (audit of 13 Dec 2026: it kept View 4's scroll)
-            pg.click('#vwnext'); pg.wait_for_timeout(1500); g = pg.evaluate(NOW)
-            if not g['gate'] or g['st'] > 1: fails.append('%s the gate: its box is scrolled to %d px (0 wanted)' % (tag, g['st']))
-            pg.click('#vwback'); pg.wait_for_timeout(4000)
+            # Fix 12 (15 Dec 2026): Gate 0 is off, so there is no gate after View 4 to start at its top (it was: the gate's box starts at its top, the audit of
+            # 13 Dec 2026: it kept View 4's scroll); View 4 is the last step, and Next there is Next page, so the test does not click it
+            if pg.evaluate(NOW)['gate']: fails.append('%s View 4 is followed by a gate (Gate 0 is off)' % tag)
+            pg.wait_for_timeout(1500)
             # Back to View 3 (the box at its top, then the current line, 8, in view) and Back to View 2 (Cornwallis at Winnsboro, no line)
             pg.click('#vwback'); rb3 = record(pg, 5); box_ok(tag + ' Back to View 3', rb3, fails, notes)
             pg.click('#vwback'); rb2 = record(pg, 4)

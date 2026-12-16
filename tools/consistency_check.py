@@ -704,7 +704,11 @@ def movement_rules(b, fail, warn):
             a, z = st['show'][0][:10], st['show'][1][:10]; ea, ez = e['start'][:10], e['end'][:10]
             if z < ea or a > ez: fail.append('Connection rule: %s waypoint %s (%s to %s) is not on the dates of event %s (%s to %s)' % (tr['id'], sid, a, z, e['id'], ea, ez))
     for tr in b.get('tracks', []):
-        if tr['id'] not in tied: fail.append('Connection rule: %s (%s) is tied to no event on the map (Events pos_ids)' % (tr['id'], tr.get('label') or tr['unit']))
+        # a track that only repeats rows of another track of the same unit (a symbol of its own on one view, Fix 12: Greene's army symbol on View 4)
+        # holds no waypoint of its own; the track it repeats carries the tie
+        twin = [o for o in b.get('tracks', []) if o['id'] != tr['id'] and o['unit'] == tr['unit'] and o['id'] in tied
+                and tr['steps'] and {s['id'] for s in tr['steps']} <= {s['id'] for s in o['steps']}]
+        if tr['id'] not in tied and not twin: fail.append('Connection rule: %s (%s) is tied to no event on the map (Events pos_ids)' % (tr['id'], tr.get('label') or tr['unit']))
         me = code.get(side.get(tr['unit']))
         for st in tr['steps']:
             if not st.get('at') or st['id'] in {s for e in b['events'] for s in e.get('steps', [])}: continue

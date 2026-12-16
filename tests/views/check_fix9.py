@@ -9,7 +9,7 @@ overlapping events."
 
   - format: only the Labels and Playback settings sheets of the war differ from origin/main (no position row, method, confidence or
     precision_m); no view uses name_leader; View 2's label_side names GL-CW with an offset;
-  - each view is played from its start and sampled every 1.5 s to its end (the gate too); the name (SOUTH CAROLINA, or SC on View 1) is, at every
+  - each view is played from its start and sampled every 1.5 s to its end (the gate too, until Gate 0 went off in Fix 12); the name (SOUTH CAROLINA, or SC on View 1) is, at every
     sample once the camera has settled and at 1100 px and wider:
     - drawn, wholly inside South Carolina's outline (the polygon of fix9_sc_polygon.json, five points of its box), with no leader line;
     - clear of the box, the map's buttons and cards and the screen edge;
@@ -49,8 +49,8 @@ def formats():
                     if old.decode(enc).replace('\r\n', '\n') == new: return True
                 except UnicodeDecodeError: pass
             return False
-        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv')) and not same_text(c)]
-        if bad: fails.append('format: sheets other than Labels and Playback settings differ from main: %s' % ', '.join(bad))
+        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv', '/Revolutionary War/Tracks.csv')) and not same_text(c)]
+        if bad: fails.append('format: sheets other than Labels, Playback settings and (Fix 12, Greene View 4 track) Tracks differ from main: %s' % ', '.join(bad))
         else: notes.append('format: the sheets that differ from main: %s' % (', '.join(os.path.basename(c) for c in ch) or 'none'))
     except Exception as e: notes.append('format: git diff not run (%s)' % e)
     b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'playbacks', PB, 'battle.json')) else None
@@ -72,15 +72,15 @@ def browser(serve, sizes):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
         for w, h in sizes:
-            for vw in (1, 2, 3, 4, 5):
-                tag = '%dx%d %s' % (w, h, 'Gate 0' if vw == 5 else 'View %d' % vw)
+            for vw in (1, 2, 3, 4):   # Fix 12 (15 Dec 2026): Gate 0, the fifth step, is off
+                tag = '%dx%d %s' % (w, h, 'View %d' % vw)
                 pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(2500)
-                if vw < 5: pg.evaluate('__wm.viewGo(%d,"play")' % (vw - 1))
+                pg.evaluate('__wm.viewGo(%d,"play")' % (vw - 1))
                 recs = []
                 for k in range(40):
                     pg.wait_for_timeout(1500); r = pg.evaluate(P.SC); r['order'] = pg.evaluate(ORDER); recs.append(r)
-                    if r.get('phase') == 'end' and k >= 6 and vw != 5 or vw == 5 and k >= 3 or (vw == 1 and k >= 3): break
+                    if r.get('phase') == 'end' and k >= 6 or (vw == 1 and k >= 3): break
                 pg.close()
                 if errs: fails.append('%s: page errors %s' % (tag, errs[:2]))
                 rs = [r for r in recs if r.get('phase') != 'ease']

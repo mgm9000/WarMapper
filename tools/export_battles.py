@@ -1216,8 +1216,16 @@ def chapters(W, write=True):
                 try: e['views'] = chapter_views(p, b, W, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p])
                 except AssertionError as x: bad.append('%s: views: %s' % (p, x)); e.pop('views', None)
             G = []
+            off = set()   # Fix 12 (15 Dec 2026, Morgan: "Remove the Gate 0 - 31 Dec 1780 view"): Chapter display gates.off, a JSON list of gate ids this page leaves out of the chapter file; the rows stay in the sheets
+            for r in W.get('Chapter display', []):
+                if r['chapter_id'] == cid and r['playback_id'] == p and r['setting'] == 'gates.off':
+                    off = set(val(r['value']))
+                    for gid in sorted(off):
+                        if not any(g['gate_id'] == gid and g['chapter_id'] == cid and g['playback_id'] == p for g in W.get('Chapter gates', [])):
+                            bad.append('%s: gates.off names %s, which is not a gate of the page' % (p, gid))
             for g in W.get('Chapter gates', []):
                 if g['chapter_id'] != cid or g['playback_id'] != p: continue
+                if g['gate_id'] in off: continue
                 x = {'id': g['gate_id'], 'at': when(g['at'])}
                 for k in ('eyebrow', 'title', 'text', 'verdict', 'verdict_why', 'plans_title', 'bridge'):
                     if not blank(g.get(k)): x[k] = g[k]

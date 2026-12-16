@@ -3,7 +3,7 @@
   python3 tests/views/check_fix4.py        check the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
 
   - the clock card in a view is one line (no battle name, no day count, no second line), under 44 px tall at 1440 by 900 and 1920 by 1080, and
-    it, the Key button and the box clear each other on a fresh load of every view and of the gate;
+    it, the Key button and the box clear each other on a fresh load of every view (and of the gate, until Gate 0 went off in Fix 12);
   - name_at: a colony name the view places is drawn, at the place the view sets, clear of every force, flag, number, clash and the box,
     in every view, at both sizes, from the first frame to the last (View 1's SOUTH CAROLINA is the one name left out, and is reported);
   - name_at is inert on a page with no views (sc-orientation draws its own names, unchanged: NORTH CAROLINA and GEORGIA are still its own).
@@ -46,10 +46,10 @@ def browser(serve):
         with sync_playwright() as pw:
             br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
             for w, h in ((1440, 900), (1920, 1080)):
-                for vw in (1, 2, 3, 4, 5):   # 5 is the gate
+                for vw in (1, 2, 3, 4):   # Fix 12 (15 Dec 2026): Gate 0, the fifth step, is off
                     pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                     pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(6000)
-                    s = pg.evaluate(STACK); tag = '%dx%d %s' % (w, h, 'gate' if vw == 5 else 'view %d' % vw)
+                    s = pg.evaluate(STACK); tag = '%dx%d %s' % (w, h, 'view %d' % vw)
                     c = s['card']
                     if not c: fails.append('%s: no clock card' % tag)
                     else:
