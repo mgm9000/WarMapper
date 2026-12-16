@@ -36,6 +36,13 @@ waypoints, never in place of them.
        - the sea is a barrier.
   3. STRAIGHT. Else, or where the leg is shorter than the two places' own precision, a straight line, with that reason recorded.
 
+Added on 16 Dec 2026 (Fix 15b), when a dry run on greene-sc-1781 drew lines its own rows contradict. The 28 routes of the campaign come out
+the same, to the last digit, with and without these:
+  - a traced road is used only if more of the way lies on it than off it (else step 2);
+  - the limit on a detour (1.45 times the straight line plus 8 km) holds for the inferred road too: past it, the road is drawn again with
+    no discount for traced roads;
+  - where a row or its source names a crossing, or the bank a force kept to, the river is a barrier everywhere else (RULES below).
+
 Kept as they are: a move that already has a Routes row (a traced road named in `along_recon`, or waypoints on record).
 """
 import argparse, json, math, os, re, sys
@@ -71,6 +78,8 @@ VALLEY_KM, VALLEY_M, VALLEY_MAX = 1.5, 12.0, 3.0   # low ground: the radius it i
 VIA = {
     ('GC-GR-02', 'GC-GR-03'): [("Ramsour's Mill", [-81.261, 35.4782],
         "Skinner's Map 4 (S144) draws Morgan east past Ramsour's Mill; NPS (S173) calls it the Lincoln road. The point is row GC-CW-02's")],
+    ('GS-GR-01', 'GS-GR-02'): [("the head of Lynches Creek", None, "Johnson, S182 p. 44: about 130 miles by Anson County and the heads of Lynch's Creek. The point is the upper end of the creek as sc-1775 traces it")],
+    ('GS-RW-06', 'GS-RW-07'): [("Orangeburg", [-80.87222, 33.50333], "McCrady, S132 p. 297: by Orangeburg and the Little Saluda. The point is row GS-RW-11's")],
 }
 
 
@@ -134,6 +143,7 @@ def road_path(P, a, b, prec_km, avoid=()):
             used[-1][1] += e['w']
     total = kmr + da + db
     if kmr < 1.0: return None, 'the two places join the traced road at the same point'
+    if da + db > kmr: return None, 'more of the way lies off the traced road (%.0f km) than on it (%.0f km)' % (da + db, kmr)
     if total > ROAD_DETOUR[0] * L + ROAD_DETOUR[1]: return None, 'the traced road is %.0f km against %.0f km straight (a detour)' % (total, L)
     line = [a] + simplify([P.V[n] for n in path], 0.15) + [b]
     return {'line': line, 'km': total, 'roads': [(P.roads[i]['id'], P.roads[i]['name'], round(k, 1)) for i, k in used if k >= 1.0], 'stubs_km': (round(da, 1), round(db, 1))}, None
@@ -153,7 +163,7 @@ class Ground:
         self.road = raster(P.roads, 3); self.main = raster(P.main, 4); self.minor = raster(P.minor, 3)
         self.lake = standing_water(box, recon, g) & ~g.sea
 
-    def cost(self, free, avoid):
+    def cost(self, free, avoid, road_cost=None):
         g = self.g; gy, gx = np.gradient(g.dem, self.res * 1000); s = np.hypot(gx, gy)
         c = ri.tobler(0) / ((ri.tobler(s) + ri.tobler(-s)) / 2); c[s > 0.6] *= 20
         from scipy import ndimage
@@ -167,7 +177,7 @@ class Ground:
             if yy.size and xx.size: ford[max(0, r0 - rad):min(H, r0 + rad + 1), max(0, c0 - rad):min(W, c0 + rad + 1)] |= (yy - r0) ** 2 + (xx - c0) ** 2 <= rad * rad
         self.paid = self.main & ~self.road & ~ford              # a main river away from a known crossing
         c[self.paid] *= FORD_KM / (4 * self.res)
-        c[self.road] *= ROAD_COST
+        c[self.road] *= ROAD_COST if road_cost is None else road_cost
         for t, _ in avoid:
             r0, c0 = g.cell(t); rad = int(AVOID_KM / self.res) + 1
             yy, xx = np.ogrid[max(0, r0 - rad):min(H, r0 + rad + 1), max(0, c0 - rad):min(W, c0 + rad + 1)]
@@ -200,6 +210,32 @@ def standing_water(box, recon, g):
     return out
 
 
+# What a source says of the way, for a move whose line would otherwise contradict it. `cross`: (river id, where it may be crossed), the river
+# being a barrier everywhere else: None = nowhere; ('start', km) = within so far of the place set out from; ('north of', lat) = above that line.
+SOUTH = {'why': 'Johnson: down the south bank (S182 p. 217), so the line does not cross the Santee', 'cross': [('SC75-RIV-SANTEE', None)]}
+RULES = {
+    ('GS-GR-11', 'GS-GR-11B'): SOUTH, ('GS-GR-11B', 'GS-GR-12'): SOUTH, ('GS-GR-12', 'GS-GR-13'): SOUTH, ('GS-GR-13', 'GS-GR-14'): SOUTH, ('GS-MA-06', 'GS-MA-07'): SOUTH,
+    ('GS-GR-07', 'GS-GR-08'): {'why': 'GSE29: he recrossed the Congaree on the night of 13 Jul (S132), so not the Santee', 'cross': [('SC75-RIV-SANTEE', None)]},
+    ('GS-GR-09', 'GS-GR-10'): {'why': 'S182 pp. 216-217: up the Wateree to cross at Camden, the swamps below being flooded', 'cross': [('SC75-RIV-WATEREE', ('start', 6.0)), ('SC75-RIV-SANTEE', None)]},
+    ('GS-LE-02', 'GS-LE-03'): {'why': 'Fort Motte and Fort Granby both stood on the south and west bank of the Congaree (rows GS-LE-02, GS-GR-04), so the line does not cross it', 'cross': [('SC75-RIV-CONGAREE', ('end', 2.5))]},
+    ('GS-GR-01', 'GS-GR-02'): {'why': 'The march was about 130 miles (S182 p. 44), so no way round by a traced road is taken', 'cross': [('NC75-RIV-YADKIN', None)], 'road_cost': 1.0},
+    ('GS-GR-05', 'GS-GR-06'): {'why': 'GSE23, S132 p. 301: over the Saluda, the Enoree, the Tyger and then the Broad', 'cross': [('SC75-RIV-BROAD', ('north of', 34.515))]},
+}
+
+
+def bar(T, P, cost, rules, a, b):
+    g = T.g; H, W = g.shape; rr, cc = np.indices((H, W))
+    for rid, where in rules:
+        img = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(img)
+        for l in P.main + P.minor:
+            if l['id'] == rid: dr.line([tuple(np.subtract(merc(p[0], p[1], g.z), (g.x0, g.y0))) for p in l['ll']], fill=1, width=4)
+        m = np.asarray(img, bool)
+        if where and where[0] == 'start': r0, c0 = g.cell(a); m = m & ((rr - r0) ** 2 + (cc - c0) ** 2 > (where[1] / T.res) ** 2)
+        if where and where[0] == 'end': r0, c0 = g.cell(b); m = m & ((rr - r0) ** 2 + (cc - c0) ** 2 > (where[1] / T.res) ** 2)
+        if where and where[0] == 'north of': m = m & (rr > g.cell([a[0], where[1]])[0])
+        cost[m] = 1e9
+
+
 def nearest_name(lines, p):
     best = (1e9, None)
     for l in lines:
@@ -208,10 +244,11 @@ def nearest_name(lines, p):
     return best
 
 
-def ground_path(P, recon, a, b, avoid=()):
+def ground_path(P, recon, a, b, avoid=(), rule=None, road_cost=None):
     L = km(a, b); m = max(20.0, 0.3 * L); lat = (a[1] + b[1]) / 2
     box = [min(a[0], b[0]) - m / kx(lat), min(a[1], b[1]) - m / 110.9, max(a[0], b[0]) + m / kx(lat), max(a[1], b[1]) + m / 110.9]
-    T = Ground(box, recon, P); g = T.g; cost = T.cost([a, b], avoid)
+    T = Ground(box, recon, P); g = T.g; cost = T.cost([a, b], avoid, road_cost)
+    if rule: bar(T, P, cost, rule.get('cross', []), a, b)
     ar, br = g.cell(a), g.cell(b)
     ar = ar if not g.sea[ar] else g.nearest(ar, False); br = br if not g.sea[br] else g.nearest(br, False)
     if ar is None or br is None: return None, 'no land cell near an end'
@@ -291,38 +328,46 @@ def smooth(pts, rounds=1):
     return pts
 
 
-def one(P, recon, a, b, prec, avoid):
+def one(P, recon, a, b, prec, avoid, rule=None):
     """One stretch between two waypoints: (method, line, km, words, detail)."""
     L = km(a, b)
     if L < max(1.0, prec):
         return 'straight', [a, b], L, 'straight: the stretch (%.1f km) is shorter than the places\' own precision (%.0f km)' % (L, prec), {}
-    rp, why_r = road_path(P, a, b, prec, avoid)
+    rp, why_r = road_path(P, a, b, prec, avoid) if not (rule and rule.get('cross')) else (None, 'a source names the crossing')
     if rp:
         names = '; '.join('%s (%.0f km)' % (n, k) for _, n, k in rp['roads'])
         return 'road', rp['line'], rp['km'], 'along the period map\'s traced road: %s' % names, {'roads': rp['roads'], 'stubs_km': rp['stubs_km']}
-    gp, why_g = ground_path(P, recon, a, b, avoid)
+    gp, why_g = ground_path(P, recon, a, b, avoid, rule, (rule or {}).get('road_cost'))
+    capped = None
+    if gp and gp['km'] > ROAD_DETOUR[0] * L + ROAD_DETOUR[1]:
+        capped = gp['km']; gp, why_g = ground_path(P, recon, a, b, avoid, rule, road_cost=1.0)
     if gp:
         w = 'the inferred road: the lowest-cost way over today\'s ground'
         if gp['roads']: w += ', %s of it along the period map\'s traced road (%s)' % ('%.0f km' % gp['road_km'], '; '.join('%s, %.0f km' % (n, k) for _, n, k in gp['roads']))
         else: w += '; no road of the period map lies on its way'
         cr = [c for c in gp['crossings'] if c[2] == 'not at a known crossing']
+        if capped: w += ' (the way by the traced roads, %.0f km, is a detour)' % capped
         if cr: w += '; crosses the %s where the ground puts it (%s; the ford is not in a row)' % (' and '.join(sorted({c[0] for c in cr})), '; '.join('%.2f N, %.2f W' % (c[1][1], -c[1][0]) for c in cr))
         return 'relief', gp['line'], gp['km'], w, {k: gp[k] for k in ('cell_km', 'zoom', 'road_km', 'roads', 'crossings', 'lake_km', 'climb_m')}
     return 'straight', [a, b], L, 'straight: no traced road (%s) and no path over the ground (%s)' % (why_r, why_g), {}
 
 
+def HEAD(P): return max((q for l in P.minor + P.main if l['id'] == 'SC75-RIV-LYNCHES' for q in l['ll']), key=lambda q: q[1])
+
+
 def infer(P, recon, mv, avoid=()):
     """The proposal for one move mv = {'from', 'to', 'a', 'b', 'prec_km', ...}."""
-    a, b = mv['a'], mv['b']; vias = VIA.get((mv['from'], mv['to']), [])
+    a, b = mv['a'], mv['b']; vias = [(n, pt or HEAD(P), w) for n, pt, w in VIA.get((mv['from'], mv['to']), [])]; rule = RULES.get((mv['from'], mv['to']))
     stops = [a] + [v[1] for v in vias] + [b]; line = []; parts = []; total = 0.0; methods = []
     for p, q in zip(stops, stops[1:]):
-        m, l, k, w, d = one(P, recon, p, q, mv['prec_km'], [t for t in avoid if km(t[0], p) > AVOID_KM and km(t[0], q) > AVOID_KM])
+        m, l, k, w, d = one(P, recon, p, q, mv['prec_km'], [t for t in avoid if km(t[0], p) > AVOID_KM and km(t[0], q) > AVOID_KM], rule)
         line += l[1:] if line else l; parts.append({'method': m, 'km': round(k, 1), 'words': w, 'detail': d}); total += k; methods.append(m)
     method = 'straight' if set(methods) == {'straight'} else 'road' if set(methods) <= {'road', 'straight'} and 'road' in methods else 'relief'
     basis = '; then '.join(p['words'] for p in parts) if len(parts) > 1 else parts[0]['words']
     if vias: basis = 'by %s (%s): ' % (', '.join(v[0] for v in vias), '; '.join(v[2] for v in vias)) + basis
     near = sorted({n for t, n in avoid if min(seg_dist_km(t, u, v) for u, v in zip(line, line[1:])) < 15})
     if near and method != 'straight': basis += '; keeps %d km clear of %s, held by the other side then' % (AVOID_KM, ', '.join(near))
+    if rule: basis += '. ' + rule['why']
     if method != 'straight': basis += '. The likely line of the march, not a source\'s'
     return {'route_id': 'RT-%s-%s' % (mv['from'], mv['to']), 'unit': mv['unit'], 'from': mv['from'], 'to': mv['to'], 'from_place': mv['from_place'], 'to_place': mv['to_place'],
             'sets_out': mv['sets_out'], 'arrives': mv['arrives'], 'method': method, 'basis': basis, 'straight_km': round(km(a, b), 1), 'km': round(total, 1),
@@ -338,7 +383,7 @@ def moves(playback, book='Revolutionary War'):
     b = json.load(open(os.path.join(ROOT, 'playbacks', playback, 'battle.json'))); out = []
     R = next(([dict(zip(head, r)) for r in rows if r and r[0]] for sheet, head, rows in data_io.read(book) if sheet == 'Routes'), [])
     ours = {(r.get('from_pos_id'), r.get('to_pos_id')) for r in R if (r.get('route_method') or '') in ('road', 'relief', 'straight')}
-    legs = [(s['from'], s['to']) for s in b['summaries'] if s['kind'] == 'leg']
+    legs = [(s['from'], s['to']) for s in b.get('summaries', []) if s['kind'] == 'leg']
     for tr in b['tracks']:
         for p, s in zip(tr['steps'], tr['steps'][1:]):
             if not s.get('via') or not p.get('at') or not s.get('at'): continue
@@ -369,7 +414,7 @@ def held_by_other(book, playback):
     return f
 
 
-def write(book, props, campaign):
+def write(book, props, campaign, tag=None):
     """One Routes row for each proposal (a new row at the end of the sheet, or the same row again on a second run): its waypoints, `low`,
     how it was drawn (`route_method`) and why (`route_basis`). The two columns are in the Routes schema already (SR-56); a book whose sheet
     has not had them gets them at the end. A kept move is left alone."""
@@ -381,7 +426,7 @@ def write(book, props, campaign):
         if p['method'] == 'keep': continue
         cells = {'campaign_id': campaign, 'unit_id': p['unit'], 'kind': 'land', 'from_pos_id': p['from'], 'to_pos_id': p['to'], 'waypoints (lat, lon; ...)': '; '.join('%r, %r' % (q[1], q[0]) for q in p['line']),
                  'confidence': 'low', 'playback': 'yes', 'route_method': p['method'], 'route_basis': p['basis'],
-                 'notes': '%s: %s. Inferred, low: no source read gives the road%s.' % (TAG, {'road': 'along the period map\'s traced road', 'relief': 'an inferred road over the ground', 'straight': 'straight'}[p['method']], ' beyond the waypoint named' if p.get('via') else '')}
+                 'notes': '%s: %s. Inferred, low: no source read gives the road%s.' % (tag or TAG, {'road': 'along the period map\'s traced road', 'relief': 'an inferred road over the ground', 'straight': 'straight'}[p['method']], ' beyond the waypoint named' if p.get('via') else '')}
         if T.has(p['route_id']): T.set(p['route_id'], cells)
         else: T.add(dict(cells, route_id=p['route_id']))
         n += 1
@@ -392,10 +437,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--playback', required=True); ap.add_argument('--book', default='Revolutionary War'); ap.add_argument('--recon', default='sc-1775')
     ap.add_argument('--legs', default=''); ap.add_argument('--out', default=''); ap.add_argument('--write', action='store_true')
+    ap.add_argument('--tag', default='', help='what the rows\' notes say wrote them'); ap.add_argument('--only', default='', help='only these moves: FROM:TO,...'); ap.add_argument('--skip', default='', help='all but these moves')
     o = ap.parse_args(argv)
     ri.RECON = os.path.join(ROOT, 'data', 'recon', o.recon + '.geojson'); recon = ri.Recon(); P = Period(ri.RECON)
     b, M = moves(o.playback, o.book); ctl = held_by_other(o.book, o.playback); want = {int(v) for v in o.legs.split(',') if v}; props = []
+    only, skip = ({tuple(v.split(':')) for v in x.split(',') if v} for x in (o.only, o.skip))
     for mv in M:
+        if (only and (mv['from'], mv['to']) not in only) or (mv['from'], mv['to']) in skip: continue
         if want and mv['leg'] not in want: continue
         if mv['drawn'] not in ('straight', 'ours'):
             props.append({'route_id': 'RT-%s-%s' % (mv['from'], mv['to']), 'unit': mv['unit'], 'from': mv['from'], 'to': mv['to'], 'from_place': mv['from_place'], 'to_place': mv['to_place'],
@@ -406,7 +454,7 @@ def main(argv=None):
             p = infer(P, recon, mv, avoid); p['leg'] = mv['leg']; p['old_line'] = mv['old_line']; props.append(p)
         p = props[-1]; days = max(1, (ri.dt.date(*ri.ymd(p['arrives'])) - ri.dt.date(*ri.ymd(p['sets_out']))).days); p['km_a_day'] = round(p['km'] / days, 1)
         print('leg %s  %-22s %-12s -> %-12s %-8s %5.1f -> %5.1f km (%2d pts, %4.1f km a day)  %s' % (p['leg'], p['route_id'], p['from_place'], p['to_place'], p['method'], p['straight_km'], p['km'], len(p['line']), p['km_a_day'], p['basis'][:230]))
-    if o.write: print('wrote %d Routes rows' % write(o.book, props, b['record']['campaign']))
+    if o.write: print('wrote %d Routes rows' % write(o.book, props, b['record']['campaign'], o.tag))
     if o.out: json.dump({'written': TODAY, 'method': 'pipeline/route_infer_period.py', 'playback': o.playback, 'routes': props}, open(o.out, 'w'), indent=1)
     return props
 
