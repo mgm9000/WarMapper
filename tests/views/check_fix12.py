@@ -79,17 +79,15 @@ def formats():
     dv = [(x[:3], y[4]) for x, y in zip(a, c) if x != y]
     if len(a) != len(c) or dv != [([LU, '4', '1'], 'plain')] or [x for x, y in zip(a, c) if x != y and x[:4] + x[5:] != y[:4] + y[5:]]:
         fails.append('format: View lines differs from origin/main in more than the kind of View 4 line 1 (plain): %s' % dv)
+    # Fix 12 (pull request 208) is merged, so origin/main already holds GL-GR4, stepper.4.tracks and gates.off: Fix 12b changes only the frame of GL-GR4
     a, c = rows_at('origin/main', REV + 'Tracks.csv'), rows_at(None, REV + 'Tracks.csv')
-    if [r for r in c if r[:2] != [LU, 'GL-GR4']] != a: fails.append('format: Tracks differs from origin/main in more than the new GL-GR4 row')
-    a, c = rows_at('origin/main', REV + 'Playback settings.csv'), rows_at(None, REV + 'Playback settings.csv')
-    diff = [(x[:2]) for x, y in zip(a, c) if x != y]
-    if len(a) != len(c) or diff != [[LU, 'stepper.4.tracks']]: fails.append('format: Playback settings differs from origin/main in more than %s: %s' % ('stepper.4.tracks', diff))
-    a, c = rows_at('origin/main', SN + 'Chapter display.csv'), rows_at(None, SN + 'Chapter display.csv')
-    if [r for r in c if r[:3] != [CH, LU, 'gates.off']] != a or len(c) != len(a) + 1: fails.append('format: Chapter display differs from origin/main in more than the gates.off row')
+    dt = [x[:2] for x, y in zip(a, c) if x != y]
+    if len(a) != len(c) or dt != [[LU, 'GL-GR4']]: fails.append('format: Tracks differs from origin/main in more than the frame of GL-GR4: %s' % dt)
+    for nm, path in (('Playback settings', REV + 'Playback settings.csv'), ('Chapter display', SN + 'Chapter display.csv')):
+        if rows_at('origin/main', path) != rows_at(None, path): fails.append('format: %s differs from origin/main' % nm)
     d = [x for x in git('diff', '--name-only', 'origin/main', '--', 'data').split('\n') if x]
-    ok = {REV + 'Tracks.csv', REV + 'Playback settings.csv', REV + 'View lines.csv', SN + 'Chapter display.csv', 'data/WarMapper battle data/schema/Chapter display.csv',
-          'data/WarMapper battle data/schema/Tracks.csv', 'data/WarMapper battle data/schema/View lines.csv',
-          REV + 'Routes.csv'}      # Routes: Fix 15 (the campaign's routes; tests/views/check_fix15.py checks that sheet)
+    ok = {REV + 'Tracks.csv', REV + 'View lines.csv',
+          'data/WarMapper battle data/schema/Tracks.csv', 'data/WarMapper battle data/schema/View lines.csv'}
     if set(d) - ok: fails.append('format: data files that should be as main differ: %s' % sorted(set(d) - ok))
     notes.append('format: the data files that differ from origin/main: %s' % ', '.join(os.path.basename(x) for x in d))
     # the chapter file and the exporter
