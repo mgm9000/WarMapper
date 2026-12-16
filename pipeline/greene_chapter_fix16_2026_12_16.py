@@ -6,8 +6,10 @@ to claude/greene-review5-fix16-proposal.md in the Project: "Yes, i approve the 3
 
 The page is shown in views from the chapter, one view for each of its eight Summaries rows of kind leg, with Fix 11's settings (one steady pace,
 2 s between numbers, the box 3 s after the last number then a 1 s fade, the next leg by itself, the pane's events). Gates III and IV are kept:
-Gate III is a step of its own between legs 4 and 5 (app/player.js, Fix 16), Gate IV the step after leg 8. The page's battle file and page are
+Gate III is a step of its own between legs 4 and 5 (app/player.js, Fix 16, D-320), Gate IV the step after leg 8. The page's battle file and page are
 unchanged, so opened any other way it plays its legs and stops as before.
+Built on Fix 15b (pull request 213): the page's routes follow period roads and Burdell's Tavern stands on the south bank, so each leg's
+ground is worked out from those rows.
 
 Run once from the repository root:
     python3 pipeline/greene_chapter_fix16_2026_12_16.py
@@ -21,7 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
 
 S = 'Sources and notes'; CH = 'hist-340-greene'; PB = 'greene-sc-1781'
-HOW = 'Proposed by Claude (Sonnet), Fix 16, 16 Dec 2026; approved as proposed by Morgan, 16 Dec 2026 (D-309)'
+HOW = 'Proposed by Claude (Sonnet), Fix 16, 16 Dec 2026; approved as proposed by Morgan, 16 Dec 2026 (D-316)'
 ALL = {'steady': True, 'pace': True, 'space_seconds': 2, 'grow_seconds': 0.9, 'ahead_seconds': 2, 'run_on': True, 'run_on_seconds': 3,
        'fade_out_seconds': 1, 'pane_events': 'In this leg', 'word': 'Leg'}   # Fix 11's, unchanged (D-267, D-268)
 
@@ -93,9 +95,9 @@ def main():
     b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))
     ev = {e['id']: e for e in b['events']}
     D = data_io.table(S, 'Chapter display')
-    WHY = {'views.from': 'Fix 16, 16 Dec 2026 (D-309): from the chapter South Carolina 1781 is a page in views, one view for each of its eight legs; the standard page is unchanged',
-           'views.all': "Fix 16 (D-311): Fix 11's settings (D-267, D-268): one steady pace (SR-65), 2 s between numbers (D-222), the box 3 s after the last number then a 1 s fade, the next leg by itself; the pane keeps the leg's events",
-           'views.each': "Fix 16 (D-312): each leg's ground, from where the forces stand during it, its clashes and the place of each number"}
+    WHY = {'views.from': 'Fix 16, 16 Dec 2026 (D-317): from the chapter South Carolina 1781 is a page in views, one view for each of its eight legs; the standard page is unchanged',
+           'views.all': "Fix 16 (D-318): Fix 11's settings (D-267, D-268): one steady pace (SR-65), 2 s between numbers (D-222), the box 3 s after the last number then a 1 s fade, the next leg by itself; the pane keeps the leg's events",
+           'views.each': "Fix 16 (D-319): each leg's ground, from where the forces stand during it, its clashes and the place of each number"}
     VAL = {'views.from': 'legs', 'views.all': json.dumps(ALL), 'views.each': json.dumps(ground(b))}
     for k in ('views.from', 'views.all', 'views.each'):
         key = (CH, PB, k)
