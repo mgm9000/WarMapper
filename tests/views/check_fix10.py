@@ -11,7 +11,7 @@ campaign's two "Open the full battle" links go and Guilford is "battle ahead" th
     - the chapter file lists the five pages in that order; each page's Back names the page before it, opening it at its end; each page's Next
       names the page after it and carries no `at` (it opens on its own view, SR-02, SR-04); the last leads back to the chapter's start page;
     - no page of the chapter offers "Open the full battle" and none draws a clash with its result (`clashes.result`): Next and Back do that;
-    - gates: Gate 0 at the lead-up's end; Gate I at the campaign's first moment (where it cannot stop the clock: reported, left as it was);
+    - gates: none on the lead-up (Gate 0 is off since Fix 12; it was at the lead-up's end); Gate I at the campaign's first moment (where it cannot stop the clock: reported, left as it was);
       none at Cowpens; Gate II at Guilford Courthouse's last minute; Gates III and IV on the 1781 page;
     - all five pages offer presenter mode; Cowpens and Guilford carry the chapter's key settings (the player draws a key only on orientation and
       phase-clock pages, so on these two battle pages the setting draws nothing: reported);
@@ -21,7 +21,7 @@ campaign's two "Open the full battle" links go and Guilford is "battle ahead" th
   - browser: from the chapter's start page, Next from the first page to the last and Back to the first. Each landing is checked: the page, the
     chapter in its address, no page error, the links it offers; after Next the page is at its own opening view (landing, nothing played); after
     Back it is at the earlier page's end (the address carries that end), its Next is offered on the map (the pages with a map button) and in the
-    pane, and what the pane shows at the end is recorded (the lead-up: Gate 0; Cowpens, the campaign: their own summary; Guilford: Gate II, so
+    pane, and what the pane shows at the end is recorded (the lead-up: View 4 with Next page, since Fix 12; Cowpens, the campaign: their own summary; Guilford: Gate II, so
     its own card's "back to the HIST 340 course page" is covered; the 1781 page: Gate IV);
   - presenter mode is offered on every page; on Cowpens and Guilford a Right at the end goes to the next page;
   - Cowpens, the campaign and Guilford opened without ?chapter= read no chapter file and keep their own links and no gate.
@@ -37,7 +37,8 @@ SIZES = ((1440, 900), (1920, 1080), (390, 844))
 DATA = 'data/WarMapper battle data/csv/Sources and notes/'
 SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapter view lines.csv')   # Fix 11 adds Chapter view lines
 LATER_OK = ('app/player.js', 'playbacks/greene-lead-up-1780/battle.json', 'playbacks/greene-lead-up-1780/index.html',   # Fix 11: the player's view options; the lead-up (a preview page) takes Morgan's own View lines
-            'data/WarMapper battle data/csv/Revolutionary War/View lines.csv')                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
+            'data/WarMapper battle data/csv/Revolutionary War/View lines.csv',                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
+            'data/WarMapper battle data/csv/Revolutionary War/Tracks.csv', 'data/WarMapper battle data/csv/Revolutionary War/Playback settings.csv')   # Fix 12: Greene's own track on View 4, and View 4's list of tracks
 
 
 def battle(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
@@ -67,7 +68,7 @@ def formats():
         k = (by[p].get('playback') or {}).get('key') or {}
         if not (k.get('standard') and k.get('side_words')): fails.append('format: %s lacks the chapter key settings' % p)
     gates = {p: [(g['id'], g['at']) for g in by[p].get('gates', [])] for p in ORDER}
-    want = {'greene-lead-up-1780': [('GRG0', battle('greene-lead-up-1780')['time']['end'])], 'cowpens': [],
+    want = {'greene-lead-up-1780': [], 'cowpens': [],   # Fix 12 (15 Dec 2026): Gate 0 is off (Chapter display gates.off), so the lead-up ends on View 4; it was [('GRG0', its end)]
             'greene-carolina-campaign': [('GRG1', battle('greene-carolina-campaign')['time']['start'])],
             'guilford-courthouse': [('GRG2', battle('guilford-courthouse')['time']['end'])]}
     for p, w in want.items():
@@ -195,7 +196,7 @@ def browser(serve, sizes):
                 if s['chapter'] != CH: fails.append('%s: Back to %s dropped the chapter' % (tag, prev))
                 if prev in VIEWS:
                     if 'vw=' not in s['hash'] and 'VIEW 1 OF' in s['pane'].upper():
-                        notes.append('%s: Back to %s (a page in views) opens on View 1, not on its gate: a views page ignores the moment in the link (as in the chain before this fix; Morgan to decide)' % (tag, prev))
+                        notes.append('%s: Back to %s (a page in views) opens on View 1, not on View 4, its end (Gate 0 is off since Fix 12): a views page ignores the moment in the link (as in the chain before this fix; Morgan to decide)' % (tag, prev))
                     continue
                 if end[:10] not in s['hash'].replace('%3A', ':'): fails.append('%s: Back to %s opens at %s, not its end %s' % (tag, prev, s['hash'], end))
                 want_end = (s['gate'] is not None) or (s['nextb'] not in (None, 'hidden')) or (s['views'] and s['views']['gate'])

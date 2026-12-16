@@ -22,6 +22,7 @@ page never reads the file.
 | `Chapters` | the chapter: id, course, title, `order` (its pages, `;` between them; a page not yet built is skipped), `noindex` |
 | `Chapter display` | how a page is shown from the chapter: `opens_at`, `clashes.from`, `clashes.result`, `battle_links`, and `playback.*` settings merged into the page's own (`playback.key.standard`, `playback.key.side_words`, `playback.presenter.offer`, `playback.boxes.read`, `playback.boxes.read_alone`, and since 12 Dec 2026 `playback.symbols.ship_scale`: the size of the ship mark on every page of the chapter, D-157) |
 | `Chapter gates` | a gate (BP-47): the page and moment it stands at, its words, the verdict and its sources, the bridge |
+| `Chapter display` `gates.off` | a page's gates that are switched off (Fix 12, 15 Dec 2026): a list of gate ids, e.g. `["GRG0"]`, set on the page's row. The chapter file leaves them out; their rows (`Chapter gates`, `Objective status`, `Chapter plans`) stay in the sheets. The exporter stops on an id that is not a gate of the page |
 | `Objectives` | each side's objectives (BP-48), with where they are stated |
 | `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
 | `Chapter plans` | what each side intends after a gate: a plan, a hope or an intent, with the letter or order it rests on (BP-50) |

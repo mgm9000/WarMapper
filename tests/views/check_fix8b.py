@@ -10,7 +10,7 @@ Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders rema
   - format: consistency_check.border_rules refuses bad values (booleans, a dash of 1e9, an unrun id that is no boundary, a lines_from that is
     the base's own region, a map with no boundary); every id in borders.unrun is a boundary of the page's reconstructions; sc-1775.geojson
     is as on main; seaboard-1776.geojson differs from main only by its SB76-BND-X lines (and its note);
-  - each view is played from its start (__wm.viewGo(i, 'play')) and sampled every 2 s to its end, the gate too:
+  - each view is played from its start (__wm.viewGo(i, 'play')) and sampled every 2 s to its end (the gate too, until Gate 0 went off in Fix 12):
     - one style: every colony line layer on screen has the page's dash, width and opacity; the dotted layer has round ends and dots;
     - run and not run: a line in borders.unrun is drawn only by a dotted layer, every other only by a dashed one, and none twice;
     - dates: no boundary whose dates end before the view's date is drawn (the Cherokee lines end in 1777);
@@ -101,15 +101,15 @@ def browser(serve, sizes):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
         for w, h in sizes:
-            for vw in (1, 2, 3, 4, 5):
-                tag = '%dx%d %s' % (w, h, 'Gate 0' if vw == 5 else 'View %d' % vw)
+            for vw in (1, 2, 3, 4):   # Fix 12 (15 Dec 2026): Gate 0, the fifth step, is off
+                tag = '%dx%d %s' % (w, h, 'View %d' % vw)
                 pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(2500)
-                if vw < 5: pg.evaluate('__wm.viewGo(%d,"play")' % (vw - 1))
+                pg.evaluate('__wm.viewGo(%d,"play")' % (vw - 1))
                 recs = []
                 for k in range(40):
                     pg.wait_for_timeout(2000); r = pg.evaluate(NOW); recs.append(r)
-                    if r['mode'] == 'complete' or r['phase'] == 'end' or vw == 5 or (vw == 1 and k >= 3): break
+                    if r['mode'] == 'complete' or r['phase'] == 'end' or (vw == 1 and k >= 3): break
                 pg.close()
                 if errs: fails.append('%s: page errors %s' % (tag, errs[:2]))
                 styles, feats, hit, nums, under, scs = set(), {}, {}, set(), 0, []
@@ -140,7 +140,7 @@ def browser(serve, sizes):
                 if vw in (1, 3) and w == 1440:
                     for need in ('NC75-BND-VA', 'SC75-BND-NC-1764E', 'PROV-SC-GA-SAVANNAH', 'PROV-NC-SC-WEST', 'SB76-BND-X-VA-NC-CUMBERLAND', 'SB76-BND-X-PA-WEST', 'SB76-BND-X-MD-VA-POTOMAC'):
                         if need not in feats: fails.append('%s: %s is not drawn' % (tag, need))
-                if vw in (4, 5) and w == 1440:
+                if vw == 4 and w == 1440:
                     for need in ('SB76-BND-X-NC-35N', 'PROV-SC-GA-SAVANNAH', 'PROV-SC-GA-TUGALOO'):
                         if need not in feats: fails.append('%s: %s is not drawn' % (tag, need))
                 for s in scs:

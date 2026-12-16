@@ -13,7 +13,7 @@
   - end_fit: View 2's camera stands still through the beats, then makes one move of about 6 s; at its end Savannah is on the map beside the
     box and named, NORTH CAROLINA, SOUTH CAROLINA and GEORGIA are drawn, and nothing is under the box; Back to View 2 shows its own camera;
   - past_edge: View 4's camera is the one it asks for (not pushed by the edge of the 1775 map), the map drags west and east, and the
-    forces, the plan arrows, their words and the numbers clear the box, in View 4 and at the gate;
+    forces, the plan arrows, their words and the numbers clear the box, in View 4 (and at the gate, until Gate 0 went off in Fix 12);
   - in every view the forces, the plan arrows, the numbers and the fixed lines wait for the camera: none is drawn while it eases (Next and Back);
   - the options are inert elsewhere: no other page's battle file carries them (the made-up page of check_views.py is checked there).
 """
@@ -179,10 +179,11 @@ def browser(serve, times=False):
             if not (moved[0] > 0.5 and moved[1] < -0.8): fails.append('%s View 4: the map does not drag east and west (%s degrees)' % (tag, ['%.2f' % m for m in moved]))
             notes.append('%s View 4: dragged %s degrees of longitude' % (tag, ', '.join('%+.2f' % m for m in moved)))
             pg.evaluate('__wm.viewGo(3,"complete")'); pg.wait_for_timeout(3500)
-            pg.click('#vwnext'); pg.wait_for_timeout(2500)
+            pg.wait_for_timeout(1500)   # Fix 12 (15 Dec 2026): Gate 0 is off, so View 4 is the last step: nothing under its box at its end, no gate, and Next reads "Next page" (it was: Next from View 4 reached the gate)
             c = pg.evaluate(CLEAR); g = pg.evaluate('__wm.views()')
-            if not g['gate']: fails.append('%s: Next from View 4 did not reach the gate' % tag)
-            if c['under']: fails.append('%s gate: under the box: %s' % (tag, c['under'][:5]))
+            if g['gate']: fails.append('%s: View 4 is followed by a gate (Gate 0 is off)' % tag)
+            if 'Next page' not in pg.evaluate("(document.getElementById('vwnext')||{}).textContent||''"): fails.append('%s: the bar at View 4 does not read Next page' % tag)
+            if c['under']: fails.append('%s View 4 at its end: under the box: %s' % (tag, c['under'][:5]))
             if errs: fails.append('%s View 4: page errors: %s' % (tag, '; '.join(errs[:3])))
             pg.close()
             # Back from View 4 to View 3: nothing while the camera eases; View 3 keeps its own timing (no beats)
@@ -194,7 +195,7 @@ def browser(serve, times=False):
                 pg, errs = open_(1440, 900, 1)
                 if pres: pg.evaluate('__wm.presenter.set(true)')
                 each = []
-                for i in range(4):
+                for i in range(3):   # Fix 12: View 2, View 3, View 4 (Gate 0 is off: View 4 is the last step)
                     t0 = time.time()
                     if pres: pg.keyboard.press('ArrowRight')
                     else: pg.click('#vwnext')
@@ -204,9 +205,9 @@ def browser(serve, times=False):
                         if time.time() - t0 > 120: fails.append('timing: step %d never ended' % (i + 2)); break
                         pg.wait_for_timeout(100)
                     each.append(time.time() - t0)
-                if pres and pg.evaluate('__wm.views().gate') is not True: fails.append('presenter: Right did not step view by view to the gate')
-                notes.append('timing (1440x900, presenter %s): View 2 %.1f s, View 3 %.1f s, View 4 %.1f s, gate %.1f s; from View 1 to the gate %.1f s'
-                             % ('on' if pres else 'off', each[0], each[1], each[2], each[3], sum(each)))
+                if pres and pg.evaluate('(function(){var v=__wm.views();return v.i===3&&v.phase==="end"&&!v.gate})()') is not True: fails.append('presenter: Right did not step view by view to the end of View 4')
+                notes.append('timing (1440x900, presenter %s): View 2 %.1f s, View 3 %.1f s, View 4 %.1f s; from View 1 to the end of View 4 %.1f s'
+                             % ('on' if pres else 'off', each[0], each[1], each[2], sum(each)))
                 pg.close()
         br.close()
     return fails, notes

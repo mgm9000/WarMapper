@@ -8,7 +8,7 @@ Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lin
   - format: tools/consistency_check.py refuses a borders that is not {dash, width, opacity} in range, and a lines_from that names no other
     reconstruction of the file; no other page carries playback.borders or bases[].lines_from; sc-1775.geojson and seaboard-1776.geojson are
     as on main (the lines are drawn from sc-1775, not copied);
-  - one style: in every view and the gate, every colony or province line layer on screen is drawn in the page's style (playback.borders);
+  - one style: in every view (and the gate, until Gate 0 went off in Fix 12), every colony or province line layer on screen is drawn in the page's style (playback.borders);
     the dotted layer of lines not yet run (Fix 8b, `-boundu`) counts for the lines drawn and the names crossed, and check_fix8b.py checks its style;
   - the lines: Views 1 and 3 (the theater map alone, base thr) draw sc-1775's North Carolina-South Carolina lines, the Savannah, and Virginia
     and North Carolina west of 77 W, besides seaboard-1776's own; nothing is drawn twice in View 2 (both maps on screen);
@@ -89,8 +89,8 @@ def browser(serve, sizes):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
         for w, h in sizes:
-            for vw in (1, 2, 3, 4, 5):
-                tag = '%dx%d %s' % (w, h, 'Gate 0' if vw == 5 else 'View %d' % vw)
+            for vw in (1, 2, 3, 4):   # Fix 12 (15 Dec 2026): Gate 0, the fifth step, is off
+                tag = '%dx%d %s' % (w, h, 'View %d' % vw)
                 pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(5000)
                 recs = []
