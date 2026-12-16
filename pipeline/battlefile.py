@@ -482,7 +482,8 @@ VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
 def view_ties(b):
     """What a view line's `tie` may name, and what each draws beside: {id: kind}. A clash ('clash'), an event with a clash ('event') or
     without one ('event-bare': nothing on the map to stand beside), a step ('step'), the move into a step that has a route ('route', written
-    route:<step id>: the number sits on the route) or a plan or a hope ('intent')."""
+    route:<step id>: the number sits on the route), a plan or a hope ('intent') or, since Fix 11 (15 Dec 2026), a place ('place', written
+    place:<place id>: the number stands beside the place's mark; the line needs `at`)."""
     k = {}
     ev_clash = {c.get('event') for c in b.get('clashes', [])}
     for e in b.get('events', []): k[e['id']] = 'event' if e['id'] in ev_clash else 'event-bare'
@@ -492,6 +493,7 @@ def view_ties(b):
             if st.get('via'): k['route:' + st['id']] = 'route'   # the move into that row: its number on the route
         for it in tr.get('intents') or []: k[it['id']] = 'intent'
     for c in b.get('clashes', []): k[c['id']] = 'clash'
+    for p in b.get('places', []): k['place:' + p['id']] = 'place'   # Fix 11 (15 Dec 2026): beside a place's mark, where no force of the page stands (Cheraw)
     return k
 
 
@@ -540,7 +542,7 @@ def views_problems(b):
                 if kind not in ('line', 'group'): bad.append('%s: a number on a %s line (only a plain line or a group line carries a number)' % (y, kind))
                 if num != want: bad.append('%s: number %r where %d comes next (numbers run 1, 2, 3 ... in the order of the lines)' % (y, num, want))
                 want = (num if isinstance(num, int) else want) + 1
-                drawn = [q for q in L.get('tie') or [] if ties.get(q) in ('clash', 'event', 'step', 'route', 'intent')]
+                drawn = [q for q in L.get('tie') or [] if ties.get(q) in ('clash', 'event', 'step', 'route', 'intent', 'place')]
                 if kind == 'group':   # 13 Dec 2026 (Greene lead-up Fix 3): a numbered group line is tied to its icons, all of which come on together at its `at`
                     if not drawn: bad.append('%s: a numbered group line is tied to its icons: it names the clashes it stands for (tie)' % y)
                     if L.get('at') is None: bad.append('%s: a numbered group line needs `at`, the moment its icons come on together' % y)
@@ -551,6 +553,7 @@ def views_problems(b):
                     if ties.get(q) not in ('clash', 'event'): bad.append('%s: a group line names clashes only, not %r' % (y, q))
             if kind == 'heading' and L.get('tie'): bad.append(y + ': a heading is tied to nothing')
             if L.get('at') is None and not L.get('tie') and kind == 'line': bad.append(y + ': a line with no tie needs `at` (when it becomes the current line)')
+            if L.get('at') is None and any(ties.get(q) == 'place' for q in L.get('tie') or []): bad.append(y + ': a line tied to a place needs `at` (a place has no moment of its own)')
     return bad
 
 

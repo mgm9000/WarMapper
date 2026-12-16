@@ -222,14 +222,6 @@
     "presenter": {
      "offer": true
     },
-    "boxes": {
-     "read": {
-      "words_second": 3,
-      "floor_seconds": 4,
-      "wait_seconds": 20
-     },
-     "read_alone": true
-    },
     "symbols": {
      "ship_scale": "1.45"
     }
@@ -253,6 +245,791 @@
      "from": "1781-03-15T08:00",
      "to": "1781-03-15T16:15",
      "unit": "minute"
+    }
+   ],
+   "views": [
+    {
+     "n": 1,
+     "title": "Morgan's retreat",
+     "text": "Morgan marches north-east from the Cowpens with his prisoners, by Gilbert Town to the Catawba at Sherrill's Ford. Cornwallis, joined by Leslie, starts late from Turkey Creek and stops at Ramsour's Mill to burn his baggage.",
+     "from": "1781-01-17",
+     "to": "1781-01-25",
+     "sources": [
+      "S92",
+      "S96",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S150",
+      "S161",
+      "S162",
+      "S166",
+      "S173",
+      "S174",
+      "S176",
+      "S178",
+      "S181"
+     ],
+     "fit": [
+      -82.15,
+      34.76,
+      -80.63,
+      35.82
+     ],
+     "clashes": [
+      "CGC01"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "17 to 25 Jan",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The Cowpens**, 17 to 18 Jan: Morgan marches north-east with his prisoners; Leslie joins Cornwallis.",
+       "tie": [
+        "route:GC-GR-02"
+       ],
+       "at": "1781-01-17",
+       "sources": [
+        "S92",
+        "S173",
+        "S166",
+        "S97",
+        "S149"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Turkey Creek**, 19 Jan: Cornwallis starts late after Morgan.",
+       "tie": [
+        "route:GC-CW-02"
+       ],
+       "at": "1781-01-19",
+       "sources": [
+        "S97",
+        "S149",
+        "S92",
+        "S150"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Sherrill's Ford**, 23 Jan: Morgan crosses the Catawba, six days after the Cowpens.",
+       "tie": [
+        "GC-GR-03"
+       ],
+       "at": null,
+       "sources": [
+        "S100",
+        "S161",
+        "S150",
+        "S92",
+        "S162"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Ramsour's Mill**, 25 Jan: Cornwallis burns most of his baggage and wagons.",
+       "tie": [
+        "GC-CW-02"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S97",
+        "S92",
+        "S144"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Greene joins Morgan; the Catawba",
+     "text": "Greene rides from Cheraw and takes command at Sherrill's Ford on 30 Jan, while Huger brings the main army north. The flooded Catawba holds Cornwallis for four days; on 1 Feb he forces Cowan's Ford, and Tarleton scatters the militia at Tarrant's Tavern.",
+     "from": "1781-01-25",
+     "to": "1781-02-01",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S144",
+      "S148",
+      "S149",
+      "S150",
+      "S161",
+      "S162",
+      "S166",
+      "S167",
+      "S170",
+      "S173",
+      "S176",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -81.62,
+      34.58,
+      -79.49,
+      35.95
+     ],
+     "clashes": [
+      "CGC02",
+      "CGC03"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "25 Jan to 1 Feb",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Cheraw**, 28 Jan: Huger brings the main army north; Greene rides ahead for Morgan.",
+       "tie": [
+        "place:CGP06"
+       ],
+       "at": "1781-01-28",
+       "sources": [
+        "S92",
+        "S150",
+        "S162"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**The Catawba**, 28 to 31 Jan: the flooded river holds Cornwallis for four days.",
+       "tie": [
+        "GC-CW-03"
+       ],
+       "at": null,
+       "sources": [
+        "S92",
+        "S144",
+        "S162"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Sherrill's Ford**, 30 Jan: Greene arrives and takes command of Morgan's men.",
+       "tie": [
+        "GC-GR-04"
+       ],
+       "at": null,
+       "sources": [
+        "S162",
+        "S144",
+        "S92",
+        "S173"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Cowan's Ford and Tarrant's Tavern**, 1 Feb: Cornwallis forces the Catawba near dawn and Davidson is killed; Tarleton scatters the militia at the tavern.",
+       "tie": [
+        "CGC02"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S162",
+        "S97",
+        "S149",
+        "S167",
+        "S92",
+        "S148",
+        "S144",
+        "S179",
+        "S180",
+        "S181"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "The Yadkin, Salisbury and Guilford",
+     "text": "Greene and Morgan cross the Yadkin at Trading Ford with the boats; the river rises behind them. Cornwallis takes Salisbury but cannot cross and turns up the river. The Americans reach Guilford Court House on 6 Feb.",
+     "from": "1781-02-01",
+     "to": "1781-02-06",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S162",
+      "S166",
+      "S167",
+      "S171",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -81.25,
+      35.34,
+      -79.49,
+      36.31
+     ],
+     "clashes": [
+      "CGC04",
+      "CGC10"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "1 to 6 Feb",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Trading Ford**, 2 to 3 Feb: Greene and Morgan cross the Yadkin with the boats; the river rises behind them.",
+       "tie": [
+        "GC-GR-05"
+       ],
+       "at": null,
+       "sources": [
+        "S100",
+        "S161",
+        "S149",
+        "S167",
+        "S92",
+        "S158"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Trading Ford**, 3 Feb: O'Hara's Guards drive in the rearguard and take a few wagons, but the boats are on the far bank.",
+       "tie": [
+        "CGC04"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S162",
+        "S167",
+        "S149",
+        "S144",
+        "S97",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Salisbury**, 4 Feb: unable to cross, Cornwallis marches up the Yadkin for the Shallow Ford.",
+       "tie": [
+        "GC-CW-07"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S144",
+        "S180"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Guilford Court House**, 6 Feb: the Americans arrive after 47 miles in 48 hours.",
+       "tie": [
+        "GC-GR-06"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S162",
+        "S92",
+        "S144"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "The race to the Dan",
+     "text": "Greene's army joins at Guilford and decides to retreat into Virginia. Williams's 700 light troops march between the armies and draw Cornwallis after them; Lee strikes Tarleton's advance near Bruce's Crossroads. On 13 and 14 Feb the army and then the light troops cross the Dan with every boat.",
+     "from": "1781-02-06",
+     "to": "1781-02-14",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S162",
+      "S163",
+      "S167",
+      "S170",
+      "S171",
+      "S172",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.8,
+      35.55,
+      -78.48,
+      36.99
+     ],
+     "clashes": [
+      "CGC05"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "6 to 14 Feb",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Shallow Ford**, 6 to 7 Feb: Cornwallis crosses the Yadkin.",
+       "tie": [
+        "GC-CW-08"
+       ],
+       "at": null,
+       "sources": [
+        "S162",
+        "S158",
+        "S92",
+        "S144",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Guilford Court House**, 8 Feb: Williams's 700 light troops march off between the armies.",
+       "tie": [
+        "GC-WL-01"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S162",
+        "S92"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Guilford Court House**, 10 Feb: Greene's main army leaves for Virginia.",
+       "tie": [
+        "route:GC-GR-07"
+       ],
+       "at": "1781-02-10",
+       "sources": [
+        "S92",
+        "S167"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Bruce's Crossroads**, 11 Feb: Lee's dragoons cut up Tarleton's advanced guard.",
+       "tie": [
+        "CGC05"
+       ],
+       "at": null,
+       "sources": [
+        "S172",
+        "S170",
+        "S100",
+        "S97",
+        "S171",
+        "S167",
+        "S92"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Boyd's and Irwin's ferries**, 13 to 14 Feb: the army and then the light troops cross the Dan with every boat.",
+       "tie": [
+        "GC-GR-07"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S163",
+        "S149",
+        "S92",
+        "S148",
+        "S144",
+        "S170"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Greene in Virginia, and back",
+     "text": "Cornwallis turns back to Hillsborough and raises the King's standard. Greene rests at Halifax Court House, gathers Virginians, and recrosses on 22-23 Feb. Lee destroys Pyle's Loyalists on the Haw; Cornwallis moves to the Alamance, and Lee's ambush at Clapp's Mill is driven off.",
+     "from": "1781-02-14",
+     "to": "1781-03-02",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S163",
+      "S164",
+      "S165",
+      "S166",
+      "S167",
+      "S170",
+      "S171",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.11,
+      35.92,
+      -78.59,
+      36.95
+     ],
+     "clashes": [
+      "CGC06",
+      "CGC07",
+      "CGC11",
+      "CGC12"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "14 Feb to 2 Mar",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Halifax Court House**, 15 to 17 Feb: Greene rests his army and gathers Virginians.",
+       "tie": [
+        "GC-GR-08"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S92",
+        "S122"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Hillsborough**, 20 Feb: Cornwallis raises the King's standard.",
+       "tie": [
+        "GC-CW-14"
+       ],
+       "at": null,
+       "sources": [
+        "S164",
+        "S166",
+        "S100",
+        "S97",
+        "S149",
+        "S179"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**The Dan**, 22 to 23 Feb: Greene recrosses into North Carolina.",
+       "tie": [
+        "GC-GR-09"
+       ],
+       "at": null,
+       "sources": [
+        "S164",
+        "S167",
+        "S149",
+        "S92",
+        "S144"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Pyle's defeat**, 25 Feb: Lee's Legion and Pickens's militia cut up Pyle's Loyalists on the Haw.",
+       "tie": [
+        "CGC06"
+       ],
+       "at": null,
+       "sources": [
+        "S97",
+        "S164",
+        "S166",
+        "S167",
+        "S149",
+        "S148",
+        "S144",
+        "S158",
+        "S179",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**The Alamance**, 26 to 27 Feb: Cornwallis leaves Hillsborough and moves west.",
+       "tie": [
+        "route:GC-CW-15"
+       ],
+       "at": "1781-02-26",
+       "sources": [
+        "S164",
+        "S97",
+        "S149"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Clapp's Mill**, 2 Mar: Lee's ambush hits Tarleton's horse; the Americans fall back under fire.",
+       "tie": [
+        "CGC07"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S165",
+        "S97",
+        "S158",
+        "S171",
+        "S180",
+        "S181"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "Both armies close on Guilford",
+     "text": "Cornwallis tries to catch Williams's light troops at Wetzell's Mill on 6 Mar and drives them over Reedy Fork. Greene, reinforced to about 4,400, camps at Guilford Court House on 14 Mar. Cornwallis, twelve miles off at the Deep River meeting house, marches at dawn on the 15th.",
+     "from": "1781-03-02",
+     "to": "1781-03-15",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S139",
+      "S140",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S164",
+      "S165",
+      "S166",
+      "S167",
+      "S171",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.11,
+      35.94,
+      -79.33,
+      36.43
+     ],
+     "clashes": [
+      "CGC08",
+      "CGC09",
+      "CGC13",
+      "CGC14"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "2 to 15 Mar",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Wetzell's Mill**, 6 Mar: Webster and Tarleton drive Williams's light troops over Reedy Fork.",
+       "tie": [
+        "CGC08"
+       ],
+       "at": null,
+       "sources": [
+        "S165",
+        "S166",
+        "S97",
+        "S149",
+        "S167",
+        "S92",
+        "S148",
+        "S144",
+        "S158",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Troublesome Creek iron works**, 7 to 12 Mar: Greene waits while Virginia and North Carolina reinforcements join him.",
+       "tie": [
+        "GC-GR-11"
+       ],
+       "at": null,
+       "sources": [
+        "S165",
+        "S140",
+        "S161"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Deep River meeting house**, 13 Mar: Cornwallis learns Greene is at Guilford, twelve miles off.",
+       "tie": [
+        "GC-CW-17"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S139",
+        "S97",
+        "S144"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Guilford Court House**, 14 Mar: Greene, about 4,400 strong, camps on ground he has chosen.",
+       "tie": [
+        "GC-GR-13"
+       ],
+       "at": null,
+       "sources": [
+        "S140",
+        "S161",
+        "S100",
+        "S139",
+        "S149",
+        "S144"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Guilford Court House**, 15 Mar: Cornwallis marches at dawn; the battle comes next.",
+       "tie": [
+        "CGC09"
+       ],
+       "at": null,
+       "sources": [
+        "S139",
+        "S140"
+       ]
+      }
+     ]
     }
    ],
    "gates": [

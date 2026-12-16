@@ -1,0 +1,13 @@
+column,type,required,allowed values,points to,notes
+chapter_id,text,yes,,Chapters.chapter_id,
+playback_id,text,yes,,Playbacks.playback_id,the page shown in views from the chapter (Chapter display views.from)
+view,number,yes,,,"the view: with views.from legs, the Nth of the page's Summaries rows of kind leg"
+order,number,yes,,,the line's place in the box
+number,number,,,,the number shown in the box and beside its mark on the map; blank: no number and no mark
+kind,text,yes,line; heading; rule; group,,as View lines
+text,text,yes,,,what the box says; **words** between two pairs of stars are bold
+tie,text,,,Clashes.clash_id or Events.event_id or Positions.pos_id (list),"what the number stands beside, as View lines; also place:<place id> (Control places), beside a place's mark, with `at`"
+at,date,,,,"when the line becomes the current one, where that is not its tie's moment"
+source_ids,text,,,Sources.source_id (in text),required but on a heading
+how written,text,,,,
+notes,text,,,,

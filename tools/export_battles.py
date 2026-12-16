@@ -680,10 +680,11 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side')
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side',
+             'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates')   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
 
 
-def views(pb, W, stepper):
+def views(pb, W, stepper, rows=None, lines=None):
     """A page in views (12 Dec 2026, the HIST 340 Greene lead-up; claude/greene-lead-up-session1-design.md in the Project): Next steps the
     reader from one view to the next, each with its own map, fixed camera, stretch of time and box. The views are the playback's Summaries
     rows of kind `view`, in the sheet's order (from, to, title, text, source_ids); the Nth is view N. Playback settings stepper.N.* give
@@ -692,9 +693,9 @@ def views(pb, W, stepper):
     plan its number stands beside; a group line names several clashes), `at` (when it becomes the current line, if not its tie's moment)
     and its sources. A playback with no view rows has no `views`, and its file is unchanged."""
     name = pb['playback_id']
-    rows = [r for r in W.get('Summaries', []) if r['playback_id'] == name and r['kind'] == 'view']
+    if rows is None: rows = [r for r in W.get('Summaries', []) if r['playback_id'] == name and r['kind'] == 'view']   # Fix 11: a chapter passes its own views (the page's legs) and lines
     cfg = stepper or {}
-    lines = [r for r in W.get('View lines', []) if r.get('playback_id') == name]
+    if lines is None: lines = [r for r in W.get('View lines', []) if r.get('playback_id') == name]
     if not rows:
         assert not lines, 'View lines: %s has lines but no views (Summaries rows of kind view)' % name
         assert not cfg, 'Playback settings: %s sets stepper.* but has no views (Summaries rows of kind view)' % name
@@ -778,7 +779,7 @@ def views(pb, W, stepper):
         ah = c.get('ahead_seconds')
         if ah is not None:
             assert num_ok(ah) and 0 < ah <= 10, 'Playback settings: stepper.%d.ahead_seconds is a number of seconds above 0 and at most 10, not %r' % (n, ah)
-            assert c.get('steady') and c.get('seconds'), 'Playback settings: stepper.%d.ahead_seconds needs steady and seconds (the arrow is that much of the one steady ride)' % n
+            assert c.get('steady') and (c.get('seconds') or c.get('pace')), 'Playback settings: stepper.%d.ahead_seconds needs steady and seconds or pace (the arrow is that much of the one steady ride)' % n
             assert not c.get('beat_seconds'), 'Playback settings: stepper.%d.ahead_seconds is set with beat_seconds (a view in beats has no steady ride)' % n
         nl = c.get('name_leader')
         if nl is not None:
@@ -800,6 +801,23 @@ def views(pb, W, stepper):
                 side, off = (s[0], s[1:]) if isinstance(s, list) and s else (s, [])
                 assert side in ('right', 'left', 'below', 'above'), 'Playback settings: stepper.%d.label_side %r is "right", "left", "below" or "above" (or that and an offset [side, dx, dy]), not %r' % (n, k, s)
                 assert len(off) in (0, 2) and all(num_ok(z) and abs(z) <= 60 for z in off), 'Playback settings: stepper.%d.label_side %r: the offset is [dx, dy] in pixels, each within 60, not %r' % (n, k, off)
+        # Fix 11 (15 Dec 2026; Morgan: "far too much delay between each movement", one box a leg that stays 3 s and fades): the new options' formats
+        if c.get('pace') is not None:
+            assert c['pace'] in (True, False), 'Playback settings: stepper.%d.pace is true or false, not %r' % (n, c['pace'])
+            assert not c['pace'] or (c.get('steady') and not c.get('seconds')), 'Playback settings: stepper.%d.pace needs steady and no seconds (the ride is at the page\'s own speed)' % n
+        sp = c.get('space_seconds')
+        if sp is not None:
+            assert num_ok(sp) and 0 < sp <= 10, 'Playback settings: stepper.%d.space_seconds is a number of seconds above 0 and at most 10, not %r' % (n, sp)
+            assert c.get('steady'), 'Playback settings: stepper.%d.space_seconds needs steady (the numbers are spaced along the one steady ride)' % n
+        assert c.get('run_on') in (None, True, False), 'Playback settings: stepper.%d.run_on is true or false, not %r' % (n, c.get('run_on'))
+        for k in ('run_on_seconds', 'fade_out_seconds'):
+            if c.get(k) is not None:
+                assert num_ok(c[k]) and 0 <= c[k] <= 10, 'Playback settings: stepper.%d.%s is a number of seconds from 0 to 10, not %r' % (n, k, c[k])
+                assert c.get('run_on'), 'Playback settings: stepper.%d.%s is set with no run_on' % (n, k)
+        pe = c.get('pane_events')
+        assert pe is None or pe is True or pe is False or (isinstance(pe, str) and pe.strip()), 'Playback settings: stepper.%d.pane_events is true or the heading of the list, not %r' % (n, pe)
+        for k in ('word', 'dates'):
+            assert c.get(k) is None or (isinstance(c[k], str) and c[k].strip()), 'Playback settings: stepper.%d.%s is words, not %r' % (n, k, c[k])
         v = {'n': n, 'title': r['title'], 'text': text(r.get('text')), 'from': when(r['from']), 'to': when(r['to']), 'sources': bf.ids(r.get('source_ids'))}
         for k in VIEW_KEYS:
             if k in c and c[k] is not None: v[k] = c[k]
@@ -1170,7 +1188,7 @@ def chapters(W, write=True):
         entries = []
         for i, p in enumerate(built):
             b = battle_of(p); e = {'page': p, 'file': b['id']}
-            L = []
+            L = []; VC = {}
             if i: L.append(link('previous', built[i - 1], at=battle_of(built[i - 1])['time']['end']))
             if i + 1 < len(built): L.append(link('next', built[i + 1]))
             else: L.append({'kind': 'next', 'course': cid, 'url': '../../chapters/%s/' % cid, 'label': 'Back to the start of the chapter', 'title': ch['title']})
@@ -1188,11 +1206,15 @@ def chapters(W, write=True):
                     for q in v:
                         if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
                         else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
+                elif s in ('views.from', 'views.all', 'views.each'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views)
                 elif s.startswith('playback.'):
                     d = e.setdefault('playback', {}); ks = s.split('.')[1:]
                     for k in ks[:-1]: d = d.setdefault(k, {})
                     d[ks[-1]] = v
             e['links'] = L
+            if VC or any(r['chapter_id'] == cid and r['playback_id'] == p for r in W.get('Chapter view lines', [])):
+                try: e['views'] = chapter_views(p, b, W, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p])
+                except AssertionError as x: bad.append('%s: views: %s' % (p, x)); e.pop('views', None)
             G = []
             for g in W.get('Chapter gates', []):
                 if g['chapter_id'] != cid or g['playback_id'] != p: continue
@@ -1240,6 +1262,38 @@ def chapters(W, write=True):
             p = os.path.join(ROOT, 'chapters', cid + '.json'); txt = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
             if not os.path.exists(p) or open(p, encoding='utf-8').read() != txt: open(p, 'w', encoding='utf-8').write(txt)
         out.append((cid, bad, doc))
+    return out
+
+
+SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+
+def span_words(a, b):
+    """'17 to 25 Jan', '25 Jan to 1 Feb': a stretch of days in the words of the lead-up's boxes (Fix 11)."""
+    ya, ma, da = (int(x) for x in str(a)[:10].split('-')); yb, mb, db = (int(x) for x in str(b)[:10].split('-'))
+    if (ya, ma) == (yb, mb): return '%d to %d %s' % (da, db, SHORT_MONTHS[ma - 1]) if da != db else '%d %s' % (da, SHORT_MONTHS[ma - 1])
+    return '%d %s to %d %s' % (da, SHORT_MONTHS[ma - 1], db, SHORT_MONTHS[mb - 1])
+
+
+def chapter_views(p, battle, W, VC, lines):
+    """A page shown in views from a chapter only (Fix 11, 15 Dec 2026; Morgan: "Instead of having individual info boxes, build a draft view that
+    is similar to this map [the lead-up]: major events are identified by #s and an info box on the left hand side describes the events briefly").
+    Chapter display rows: views.from (legs: one view for each of the page's Summaries rows of kind leg, in their order, with its title, text,
+    dates and sources), views.all (view settings for every view, as stepper.N.* takes them) and views.each (a list, one object a view, which wins
+    over views.all). The Chapter view lines sheet gives each view's box, as View lines does. The page's own battle file is not changed: the
+    views go into the chapter file, and the page reads them only when it is opened from the chapter (WM.applyChapter)."""
+    assert VC.get('from') == 'legs', 'Chapter display: views.from is "legs" (the only source of views a chapter has), not %r' % VC.get('from')
+    rows = [r for r in W.get('Summaries', []) if r['playback_id'] == p and r['kind'] == 'leg']
+    assert rows, 'Chapter display: views.from is legs, but %s has no Summaries rows of kind leg' % p
+    each = VC.get('each') or []; base = VC.get('all') or {}
+    assert isinstance(base, dict), 'Chapter display: views.all is an object of view settings, not %r' % base
+    assert isinstance(each, list) and len(each) <= len(rows) and all(isinstance(x, dict) for x in each), 'Chapter display: views.each is a list of at most %d objects, one a view' % len(rows)
+    cfg = {}
+    for i, r in enumerate(rows):
+        c = dict(base); c.update(each[i] if i < len(each) else {}); c.setdefault('dates', span_words(when(r['from']), when(r['to']))); cfg[str(i + 1)] = c
+    out = views({'playback_id': p}, W, cfg, rows=rows, lines=lines)
+    probs = bf.views_problems(dict(battle, views=out))
+    assert not probs, '; '.join(probs[:6])
     return out
 
 
