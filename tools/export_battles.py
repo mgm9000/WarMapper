@@ -1207,6 +1207,14 @@ def chapters(W, write=True):
                         if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
                         else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
                 elif s in ('views.from', 'views.all', 'views.each'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views)
+                elif s == 'playback.symbols.marks':   # Fix 13 (16 Dec 2026): how units of a standard page are marked from the chapter ({unit id: {branch, echelon}})
+                    us = {u['id'] for u in b['units']}
+                    for u, m in (v.items() if isinstance(v, dict) else [('(the value)', None)]):
+                        if not isinstance(m, dict) or set(m) - {'branch', 'echelon'}: bad.append('%s: symbols.marks: %s wants branch and echelon' % (p, u)); continue
+                        if u not in us: bad.append('%s: symbols.marks names %s, not a unit of the page' % (p, u))
+                        if m.get('branch', 'infantry') not in bf.BRANCHES: bad.append('%s: symbols.marks %s: unknown branch %r' % (p, u, m['branch']))
+                        if m.get('echelon', 'army') not in bf.ECHELONS: bad.append('%s: symbols.marks %s: unknown echelon %r' % (p, u, m['echelon']))
+                    e.setdefault('playback', {}).setdefault('symbols', {})['marks'] = v
                 elif s.startswith('playback.'):
                     d = e.setdefault('playback', {}); ks = s.split('.')[1:]
                     for k in ks[:-1]: d = d.setdefault(k, {})

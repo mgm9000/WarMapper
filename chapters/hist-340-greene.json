@@ -20,7 +20,8 @@
      "offer": true
     },
     "key": {
-     "side_words": true
+     "side_words": true,
+     "standard": true
     }
    },
    "links": [
@@ -45,6 +46,38 @@
     },
     "presenter": {
      "offer": true
+    },
+    "symbols": {
+     "marks": {
+      "C-US-PICK": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-BRAN": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-THOM": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-HAYS": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-MCD": {
+       "branch": "militia",
+       "echelon": "battalion"
+      },
+      "C-US-CUN": {
+       "branch": "militia",
+       "echelon": "battalion"
+      },
+      "C-US-TRIP": {
+       "branch": "militia",
+       "echelon": "battalion"
+      }
+     }
     }
    },
    "links": [
@@ -1037,6 +1070,26 @@
     },
     "presenter": {
      "offer": true
+    },
+    "symbols": {
+     "marks": {
+      "G-US-EATON": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-BUTLER": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-LAWS": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-STEV": {
+       "branch": "militia",
+       "echelon": "unstated"
+      }
+     }
     }
    },
    "links": [

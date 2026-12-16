@@ -100,6 +100,26 @@ def label_only(rev, name):
     return C.page_current(name)
 
 
+SIZES_ASKED = ('cowpens', 'greene-carolina-campaign', 'guilford-courthouse')   # Fix 13 (16 Dec 2026)
+
+
+def sizes_only(rev, name):
+    """Morgan, 15 and 16 Dec 2026 (Fix 13): "Both Morgan and Tarleton unit size symbology are not accurate. Need the correct unit size"; "For all
+    Revolutionary War maps use this hierarchy". The fourth exception he ordered to "every standard page stays byte-identical to main": a page in
+    SIZES_ASKED may differ from main in the size marks of its symbols (`echelon` of a unit, a track, a group or a hand-off's symbol), and in nothing
+    else; and the page is what tools/build.py makes of it."""
+    if name not in SIZES_ASKED: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for x in (a, b):
+        pb = x.get('playback') or {}
+        for q in x.get('units', []) + x.get('tracks', []) + (pb.get('groups') or []) + ((pb.get('handoff') or {}).get('units') or []): q.pop('echelon', None)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 ROUTES_ASKED = ('greene-carolina-campaign',)   # Fix 15 (15 Dec 2026): the pages whose routes Morgan asked to follow period roads
 
 
@@ -320,7 +340,10 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in asked and f.endswith(('battle.json', 'index.html')))]
     routed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and routes_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in routed and f.endswith(('battle.json', 'index.html')))]
+    sized = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and sizes_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in sized and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    if sized: print('    the fourth exception, ordered by Morgan on 16 Dec 2026 (Fix 13: size marks): %s differ%s from %s only in the size marks of their symbols' % (', '.join(sized), 's' if len(sized) == 1 else '', rev))
     if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))
     if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
     if asked: print('    the second exception, ordered by Morgan on 13 Dec 2026 (workbook row 14): %s differ%s from %s only in the name %s' % (', '.join(asked), 's' if len(asked) == 1 else '', rev, ', '.join(sorted(n for q in asked for n in ASKED_LABELS[q]))))

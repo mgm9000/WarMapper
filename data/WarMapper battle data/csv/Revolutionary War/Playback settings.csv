@@ -268,7 +268,7 @@ cowpens,bases.11.recon,sc-1775,,
 cowpens,bases.11.hidden,True,,
 cowpens,bases.11.note,"Mouzon's map of the two Carolinas (1775) as a WarMapper reconstruction: the ground the battle was part of, from the Savannah to the Dan. Zoomed out, each side is one symbol; zoom in and the battlefield's own map fades in over it.",,
 cowpens,bases.11.terrain,"{""zoom"": 8, ""extent"": [-84.9, 30.9, -75.5, 37.6], ""open_m"": 300, ""smooth_m"": 400, ""relief"": 6, ""spots_from"": 9.6, ""doubt"": false, ""steps"": [[0, 100, 500], [8.6, 50, 250], [10.2, 20, 100], [11.6, 10, 50]], ""about"": ""In the United States these tiles come from the USGS's National Elevation Dataset, a survey of the bare ground with no buildings or trees in it. Over the two Carolinas they are read at about 500 m a pixel, so bumps narrower than about 550 m are taken off and the rest smoothed. This is today's ground. The big lakes (Marion, Moultrie, Murray, Wateree, Hartwell, Thurmond and Keowee in South Carolina; Norman, High Rock, Badin, Tillery, Jordan, Falls, Kerr and Gaston further north) are reservoirs of the 20th century: their flat floors are today's water, and in 1775 the rivers ran in their valleys."", ""beyond"": ""Inside the dotted line the lines are Mouzon's map of the two Carolinas (1775) and, north of the Dan (36.75 N), Fry and Jefferson's map of Virginia (1751), which draws only the main rivers and the Great Wagon Road there. Beyond the dotted line (east of 77 W, and north of 37.6 N) only today's relief and sea are drawn, so the map fills the window.""}",,
-cowpens,groups,"[{""side"": ""US"", ""below"": 0.03, ""label"": ""Morgan's detachment"", ""echelon"": ""detachment""}, {""side"": ""CR"", ""below"": 0.03, ""label"": ""Tarleton's detachment"", ""echelon"": ""detachment""}]","Zoomed right out, each side is one symbol","SC storyline: one symbol a side on the regional map (Session 1, 27 Nov 2026)"
+cowpens,groups,"[{""side"": ""US"", ""below"": 0.03, ""label"": ""Morgan's detachment"", ""echelon"": ""corps""}, {""side"": ""CR"", ""below"": 0.03, ""label"": ""Tarleton's detachment"", ""echelon"": ""corps""}]","Zoomed right out, each side is one symbol","SC storyline: one symbol a side on the regional map (Session 1, 27 Nov 2026)"
 cowpens,opening_zoom_out,4,"The page opens this many zoom levels wider than its first view, on the regional map, then eases in","SR-02, SR-04; SC storyline Session 1 (27 Nov 2026)"
 guilford-courthouse,bases.1.region,rgn,"The regional map under the battlefield (since 27 Nov 2026, Morgan's option B): zoom out to the region","SC storyline Session 1, question 13 (27 Nov 2026)"
 guilford-courthouse,bases.5.id,rgn,,
@@ -297,14 +297,14 @@ greene-carolina-campaign,about,"[""Greene's campaign between the Cowpens and Gui
 cowpens,handoff.from,sc-orientation,,"Morgan, 29 Nov 2026: each map of the chapter starts where the one before ended, with its last symbols, which fade as this one's come on."
 cowpens,handoff.center,"[-81.8135, 35.1345]",,
 cowpens,handoff.zoom,7,,
-cowpens,handoff.units,"[{""track"": ""SC-M8-US"", ""label"": ""Morgan's detachment"", ""echelon"": ""detachment""}, {""track"": ""SC-M8b-CR"", ""label"": ""Tarleton's detachment"", ""echelon"": ""detachment""}]",,
+cowpens,handoff.units,"[{""track"": ""SC-M8-US"", ""label"": ""Morgan's detachment"", ""echelon"": ""corps""}, {""track"": ""SC-M8b-CR"", ""label"": ""Tarleton's detachment"", ""echelon"": ""corps""}]",,
 cowpens,handoff.hold_seconds,2.5,,
 cowpens,handoff.fade_seconds,1.5,,
 cowpens,handoff.settle_seconds,2,,
 greene-carolina-campaign,handoff.from,cowpens,,"Morgan, 29 Nov 2026: each map of the chapter starts where the one before ended, with its last symbols, which fade as this one's come on."
 greene-carolina-campaign,handoff.center,"[-81.8, 35.127]",,
 greene-carolina-campaign,handoff.zoom,10.6,,
-greene-carolina-campaign,handoff.units,"[{""track"": ""C-US-HQ"", ""label"": ""Morgan's detachment"", ""echelon"": ""detachment""}, {""track"": ""C-US-WASH"", ""label"": ""Washington""}, {""track"": ""C-BR-HQ"", ""label"": ""Tarleton"", ""echelon"": ""detachment""}]",,
+greene-carolina-campaign,handoff.units,"[{""track"": ""C-US-HQ"", ""label"": ""Morgan's detachment"", ""echelon"": ""corps""}, {""track"": ""C-US-WASH"", ""label"": ""Washington""}, {""track"": ""C-BR-HQ"", ""label"": ""Tarleton"", ""echelon"": ""battalion""}]",,
 greene-carolina-campaign,handoff.hold_seconds,2.5,,
 greene-carolina-campaign,handoff.fade_seconds,1.5,,
 greene-carolina-campaign,handoff.settle_seconds,2,,

@@ -20,7 +20,7 @@ var KIND={stated:['Placed by a source','A source puts the unit here.'],
   offmap:['Off this map',''],
   offthis:['Not on this map','This position lies outside what this map shows. Switch to the current map to see it.'],
   lost:['Not followed','The sources read stop following this unit after the record below. It is taken off the map two days later.']};
-var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battalion:'II',battery:'I',company:'I',section:'••',squadrons:'••',detachment:'•',headquarters:'',fleet:'',squadron:''};   // fleet, squadron (30 Nov 2026): no echelon mark on a ship
+var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battalion:'II',battery:'I',company:'I',section:'••',squadrons:'••',detachment:'•',headquarters:'',fleet:'',squadron:'',unstated:''};   // fleet, squadron (30 Nov 2026): no echelon mark on a ship; unstated (Fix 13, 16 Dec 2026): a militia body whose size is not stated, no mark
 /* base-map line widths in screen pixels, [casing, fill], by road class: for a battlefield (tactical) and for a front (operational) */
 var ROADS={tactical:{m:[5,3.6],p:[4.4,3],s:[3.8,2.5],t:[3.2,2],u:[2.8,1.7],r:[2.3,1.3],v:[1.5,0.8],_:'r'},operational:{m:[3.4,2.2],r:[2.9,1.7],s:[2.2,1.1],_:'s'}};
 
@@ -33,6 +33,10 @@ WM.chapterId=function(){var m=/[?&]chapter=([a-z0-9][a-z0-9-]{0,63})(?:&|$)/.exe
 WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){return x.file===raw.id})[0]||null;raw.__ch={id:id,title:ch.title||'',chapter:ch,entry:e};if(!e)return raw;
   var mergeIn=function(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))mergeIn(a[k],b[k]);else a[k]=b[k]}};
   raw.playback=raw.playback||{};if(e.playback)mergeIn(raw.playback,e.playback);
+  /* Fix 13 (16 Dec 2026, Morgan: "All militia in this chapter"): playback.symbols.marks, {unit id: {branch, echelon}}: how a unit of a standard page is
+     marked when the page is opened from the chapter (the Militia frame at Cowpens and Guilford). The page's own file is not changed. */
+  var MK=(raw.playback.symbols||{}).marks;if(MK){(raw.units||[]).forEach(function(u){var m=MK[u.id];if(!m)return;if(m.branch)u.branch=m.branch;if(m.echelon)u.echelon=m.echelon});
+    (raw.tracks||[]).forEach(function(tr){var m=MK[tr.unit];if(m&&m.echelon&&tr.echelon)tr.echelon=m.echelon})}
   var C=e.clashes||{},evAt={};(raw.events||[]).forEach(function(x){evAt[x.id]=x.start||x.at||''});
   if(C.from){var keep=function(d){return !d||String(d)>=C.from};raw.clashes=(raw.clashes||[]).filter(function(c){return keep(evAt[c.event])});raw.events=(raw.events||[]).filter(function(x){return keep(x.start)});
     raw.summaries=(raw.summaries||[]).filter(function(x){return x.kind!=='year'||String(x.to||'')>=C.from})}
@@ -632,6 +636,11 @@ function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return
    only (no browser storage). */
 var KEYS=!!(P.key&&P.key.standard),KEYW=!!(KEYS&&P.key.side_words);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
 function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];if(n&&n.short)return n.short;return KEYW?(s.short||null):null}   // key.side_words (the Greene preview, 10 Dec 2026): a war with no nation adjectives names the side itself   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
+/* Size marks in this war's key (Fix 13, 16 Dec 2026; Morgan: "XXXX = Army, XXX = Corps, XX = Division, X = Brigade, II = Battalion ... For all
+   Revolutionary War maps use this hierarchy"): they are ranks of command, not numbers of men, and the key says so; only the marks the page draws. */
+function rankWords(land){var has={};land.forEach(function(tr){has[tr.ech]=1});[].concat(P.groups||[]).forEach(function(g){if(g&&g.echelon)has[g.echelon]=1});
+  return 'Size marks show rank, not head-count: '+[['army','an army'],['corps','a corps'],['division','a division'],['brigade','a brigade'],['regiment','a regiment'],['battalion','a battalion'],['company','a company'],['section','one or two guns']]
+    .filter(function(x){return has[x[0]]}).map(function(x){return ECH[x[0]]+' '+x[1]}).join(', ')}
 function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},
     row=function(pic,word){grp+=pic+'<span>'+word+'</span>'},head=function(h){if(grp)G.push(grp);grp='';G.push('<b class="okh">'+h+'</b>')},
     ink='var(--u-ink)',ln=function(da,w,cap,col){return '<path d="M-9 0H9" stroke="'+(col||ink)+'" stroke-width="'+(w||3)+'"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'},
@@ -661,8 +670,10 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
     raw.sides.forEach(function(sd){if(!sides[sd.code])return;var o=oSide(sd.code),a=sideAdj(sd.code);row(sv(frame(o.col,'var(--m-'+String((SIDES[sd.code]||{}).colour||'blue').toLowerCase()+'-fill)')),(a?esc(a):'Independent')+' force')});
     if(br.inf||(br.drg&&!KEYW)) row(sv(frame(ink,null,X)),'Foot (light troops too)');
     if(br.drg&&KEYW) row(sv(frame(ink,null,X+'<path d="M-3.2 3.6A3.2 3.2 0 1 1 3.2 3.6" fill="none" stroke="'+ink+'" stroke-width="1.3"/>')),'Militia: the horseshoe; named militia');
+    if(br.mil) row('<svg width="22" height="18" viewBox="-14.2 -11 28.4 22" aria-hidden="true"><rect x="-13.5" y="-6" width="27" height="12" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.4"/><text text-anchor="middle" y="2.5" font-size="7.2" font-weight="700" fill="'+ink+'">Militia</text></svg>','Militia: no size mark unless one is known');   // Fix 13
     if(br.cav) row(sv(frame(ink,null,DG)),'Horse');
-    if(ech) row(sv(frame(ink,null,'','','XX'),'-10 -13 20 20'),'Size by rank: XXXX the army, XX a main body, X a wing, • a detachment');
+    if(ech&&KEYW) row(sv(frame(ink,null,'','','XXX'),'-10 -13 20 20'),rankWords(land));   // Fix 13 (16 Dec 2026, Morgan's hierarchy for the Revolutionary War maps)
+    else if(ech) row(sv(frame(ink,null,'','','XX'),'-10 -13 20 20'),'Size by rank: XXXX the army, XX a main body, X a wing, • a detachment');
     if(low) row(sv(frame(ink,null,'','2.4 2')),'Dashed: place inferred or uncertain (? after the name)');
     if(P.levels&&!ORI&&PHS) row(sv(frame(ink,null,X,'','XXXX'),'-10 -13 20 20'),'Several bodies drawn as one: zoom in to part them');
     if(TUSKS&&B.tracks.some(function(tr){return tr.branch==='ele'})) row(sv('<g transform="scale(0.62)"><path d="'+TUSKER+'" fill="'+ink+'"/></g>'),'War elephants');
@@ -1432,10 +1443,10 @@ function hoPhase(){if(!HO||!hoT0)return null;var e=Date.now()-hoT0,a=hoMs('hold_
 function hoCamera(){return {center:HO.center.slice(),zoom:Math.max(mv.map.getMinZoom(),Math.min(mv.map.getMaxZoom(),+HO.zoom))}}
 function hoSvg(op){if(op<=0.01)return '';var HL=HO.units.map(function(x){var c=S(B.fromLL(x.at)),txt=x.label,w=txt.length*7.1+6;
     var sd=raw.sides.filter(function(q){return q.id===x.side||q.code===x.side})[0];
-    return {o:{tr:{id:'',label:txt,side:sd?sd.code:x.side,nation:x.nation||'',ech:String(x.echelon||'brigade').toLowerCase(),branch:{infantry:'inf',cavalry:'cav',artillery:'art'}[x.branch]||'inf',parent:''},s:{kind:'stated',k:{oc:'high'}}},
+    return {o:{tr:{id:'',label:txt,side:sd?sd.code:x.side,nation:x.nation||'',ech:String(x.echelon||'brigade').toLowerCase(),branch:{infantry:'inf',cavalry:'cav',artillery:'art',militia:'mil'}[x.branch]||'inf',parent:''},s:{kind:'stated',k:{oc:'high'}}},
       pts:[c],len:0,c:c,x:c[0],y:c[1],low:false,txt:txt,w:w,pr:1,nudged:false,line:false,fade:op}});
   lastSpreadL=HL;oriSpread(HL);lastSpreadL=null;   // set out on a ring, each with a line to its place, clear of the town there
-  return HL.map(function(u){var lf=u.x<u.c[0]-1;u.lab=lf?[u.x-16-u.w,u.y-8,u.x-16,u.y+8,'end',u.x-17,u.y+4.5]:[u.x+16,u.y-8,u.x+16+u.w,u.y+8,'start',u.x+17,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
+  return HL.map(function(u){var lf=u.x<u.c[0]-1;var e=symHW(u.o.tr)-13;u.lab=lf?[u.x-16-e-u.w,u.y-8,u.x-16-e,u.y+8,'end',u.x-17-e,u.y+4.5]:[u.x+16+e,u.y-8,u.x+16+e+u.w,u.y+8,'start',u.x+17+e,u.y+4.5];return unitSvg(u,'sym')}).join('')}   // a name on the side away from the place
 function wide(c){return (landing&&OPEN_OUT&&!base.own)?{center:c.center,zoom:Math.max(mv.map.getMinZoom(),c.zoom-OPEN_OUT)}:c}   // not on a picture not drawn to scale: there is no ground around it
 function home(){if(HO&&landing&&!preset&&!base.own)return hoCamera();if(calmOn()&&!preset)return (follow&&!landing)?calmTarget():calmWhole();if(CAM&&!preset&&!base.own)return (follow&&!landing)?camTarget():camSpanView(0);return wide(preset?cameraOf(preset):((follow&&!landing)?target():mv.cameraFor(base.own?WORLDS[worldOf(base)].ext:EXT,{t:48,b:22,l:14,r:14})))}
 function press(id,v){var e=$(id);if(e)e.setAttribute('aria-pressed',v?'true':'false')}
@@ -1518,8 +1529,8 @@ function oriSpread(L){var z=mv.size(),obs=[],U=L.filter(function(u){return !u.no
      at every town on its road); within 40 px of where it will halt it makes for its place there, so it arrives on the ring. */
   var key=gkey();U.forEach(function(u){var st=u.o.s||{},mov=st.kind==='moving';u._q=[u.c[0],u.c[1]];u._still=!mov;u._x0=u.x;u._y0=u.y;u._n0=u.nudged;
     if(mov&&st.k){var gd=geo(st.k,key);if(gd&&gd.length===1){var d=S(gd[0]);if(Math.hypot(d[0]-u.c[0],d[1]-u.c[1])<40){u._q=d;u._still=true}}}});
-  var G=[],near=function(a,b){return Math.abs(a[0]-b[0])<26&&Math.abs(a[1]-b[1])<20},at=function(R,k,cx,cy){var a=-Math.PI*0.75+k*Math.PI/6;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R*0.8]};
-  U.forEach(function(u){var g=null;for(var i=0;i<G.length&&!g;i++)if(G[i].u.some(function(v){return near(u._q,v._q)}))g=G[i];if(g)g.u.push(u);else G.push({u:[u]})});
+  var G=[],near=function(a,b,w){return Math.abs(a[0]-b[0])<(w||26)&&Math.abs(a[1]-b[1])<20},at=function(R,k,cx,cy){var a=-Math.PI*0.75+k*Math.PI/6;return [cx+Math.cos(a)*R,cy+Math.sin(a)*R*0.8]};
+  U.forEach(function(u){var g=null;for(var i=0;i<G.length&&!g;i++)if(G[i].u.some(function(v){return near(u._q,v._q,symHW(u.o.tr)+symHW(v.o.tr))}))g=G[i];if(g)g.u.push(u);else G.push({u:[u]})});
   function setOut(g){var n=g.u.length,cx=0,cy=0,A=g.u.filter(function(u){return u._still});g.ring=false;g.u.forEach(function(u){u.x=u._x0;u.y=u._y0;u.nudged=u._n0});if(!A.length&&n<2)return;
     if(!A.length)A=g.u;A.forEach(function(u){cx+=u._q[0];cy+=u._q[1]});cx/=A.length;cy/=A.length;   // the ring stands round the forces at rest, so one marching up does not shift them
     var hitObs=obs.some(function(q){return Math.abs(q[0]-cx)<20&&Math.abs(q[1]-cy)<18});if(n<2&&!hitObs)return;
@@ -1673,6 +1684,7 @@ function layout(sc){
       else if(foe){if(px*(foe[0]-c[0])+py*(foe[1]-c[1])>0){px=-px;py=-py}x+=px*21;y+=py*17}   // else where the battle says the rear lies, else to the east
       else if(rear){var dot=px*(rear[0]-c[0])+py*(rear[1]-c[1]);if((dot<0)===(tr.side===P.rear.side)){px=-px;py=-py}x+=px*21;y+=py*17}
       else{if(px<0){px=-px;py=-py}x+=px*20;y+=py*13}
+      x+=px*(symHW(tr)-13);   // Fix 13: the wider Militia frame stands that much further out, clear of its own line
       sn=[px,py]}
     var conf=(P.question_mark==='location'&&o.s.k.cc)||o.s.k.oc,low=(conf==='low'&&o.s.kind!=='moving'),txt=((o.s.k&&o.s.k.lab)||tr.label)+((low&&!compact)?' ?':'');   // a row's own label (12 Dec 2026: "Southern Army (Gates)")
     var pk=o.s.k&&o.s.k.port&&o.s.kind!=='moving'?S(cen(o.s.k.port)):null;   // SR-53: a fleet at its berth, with the place it stands for
@@ -1692,10 +1704,10 @@ function layout(sc){
     L.push({o:{tr:{id:'',label:G.label,side:G.side,nation:'',ech:G.echelon||'brigade',branch:G.branch||'inf'},s:{kind:'stated',k:{oc:'high'}}},pts:[gc],len:0,c:gc,x:gc[0],y:gc[1],low:false,txt:G.label,w:G.label.length*7.1+6,pr:1,nudged:false,line:false})});
   L.sort(function(a,b){return a.pr-b.pr});
   // spread symbols that land on the same spot
-  for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost)continue;if(Math.abs(a.x-b.x)<27&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*28;else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
+  for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
   if(ORI) oriSpread(L);
   var R=[]; function hit(r){for(var i=0;i<R.length;i++){var q=R[i];if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return true}return false}
-  L.forEach(function(u){if(!u.noSym)R.push([u.x-14,u.y-19,u.x+14,u.y+10]);
+  L.forEach(function(u){var hw=symHW(u.o.tr)+1;if(!u.noSym)R.push([u.x-hw,u.y-19,u.x+hw,u.y+10]);
     if(!compact) for(var i=1;i<u.pts.length&&u.line;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/11));
       for(var j=0;j<=n;j++){var qx=a[0]+(b[0]-a[0])*j/n,qy=a[1]+(b[1]-a[1])*j/n;R.push([qx-4,qy-4,qx+4,qy+4])}}});
   // names, most important units first; a crowded name is dropped (the unit stays tappable)
@@ -1703,7 +1715,7 @@ function layout(sc){
   var fewer=phoneW&&sNow<(Z.phone_names||(compact?(Z.full_names||1e9):0.6));   // phones, zoomed out: no names for small parts (artillery, detachments, sub-units) until zoomed in
   L.forEach(function(u){
     u.lab=null; if(u.ghost||u.noSym||u.lvF>0||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
-    var x=u.x,y=u.y,w=u.w,C=[[x+16,y-8,x+16+w,y+8,'start',x+17,y+4.5],[x-16-w,y-8,x-16,y+8,'end',x-17,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
+    var x=u.x,y=u.y,w=u.w,we=symHW(u.o.tr)-13,C=[[x+16+we,y-8,x+16+we+w,y+8,'start',x+17+we,y+4.5],[x-16-we-w,y-8,x-16-we,y+8,'end',x-17-we,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
     /* SR-53 for every war (12 Dec 2026): a ship that stands off its port has a thin line to it, and stands out at sea, often by the map's edge
        and beside another ship. So a ship's name has more places to go than a force's: under or over the ship it may sit a little to either
        side, and at the map's edge it is slid in instead of dropped; and it is never written across the ship's own line to its port. */
@@ -1912,6 +1924,11 @@ function dayEndsSvg(sc){ if(!DE_OK||!deOn||landing||!unitsOn) return ''; var key
     h+='<path d="M'+f1(c0[0])+' '+f1(c0[1])+'L'+f1(c1[0])+' '+f1(c1[1])+'" style="stroke:'+c+'" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/></g>'});
   return h}
 function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);mv.kick()}
+/* Militia (Fix 13, 16 Dec 2026; Morgan: "Put 'Militia' inside the unit box, with no unit size symbol above unless it's known"): the side's frame with the
+   word in it, wider than the others so that the word can be read (branch "militia"). symHW: half the width of a force's frame, for all that keeps clear of it. */
+var MILW=20;
+function symHW(tr){return tr&&tr.branch==='mil'?MILW:13}
+function milWord(col){return '<text class="milw" text-anchor="middle" y="3.5" style="font-size:10px;font-weight:700;fill:'+col+';stroke:none;letter-spacing:0">Militia</text>'}
 function shoe(col,fill,k){return '<circle r="'+f1(5.2*k)+'" fill="'+fill+'"/><path d="M'+f1(-3.3*k)+' '+f1(-3.4*k)+'V'+f1(0.3*k)+'A'+f1(3.3*k)+' '+f1(3.3*k)+' 0 0 0 '+f1(3.3*k)+' '+f1(0.3*k)+'V'+f1(-3.4*k)+'" fill="none" stroke="'+col+'" stroke-width="1.7" stroke-linecap="round"/>'}   // a horseshoe, open at the top
 /* afloat: moving on a voyage, or waiting at a place it will leave by sea (aboard: Clinton off Tybee) */
 function afloat(tr,st){if(!st||!st.k)return false;if(st.kind==='moving')return st.k.vb==='voyage';if(st.k.ab)return true;   // R-7 (4 Dec 2026): standing at a place out at sea, aboard (the army on board for Ecnomus)
@@ -1964,7 +1981,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
     if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     if(u.port)h+=portLine(u,x,y,col);else if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
     return h+'</g>'}
-  var W=compact?12:13,H=compact?8:9;
+  var MIL=tr.branch==='mil',W=MIL?symHW(tr):compact?12:13,H=compact?8:9;   // MIL (Fix 13): the Militia frame, wide enough for its word
   if(symbols==='period'){ // period style: no frame. A line is its own mark, as on the maps of the time; a unit at a point is a small block
     h+='<g opacity="'+op+'">';
     if(!u.line){mv.hits.push({id:tr.id,r:[c[0]-12,c[1]-9,c[0]+12,c[1]+9]});
@@ -1974,7 +1991,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
       else h+='<rect x="'+f1(c[0]-9)+'" y="'+f1(c[1]-4)+'" width="18" height="8" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.5"'+((soft||low)?' fill-opacity=".55"':'')+'/>'}
     if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     return h+'</g>'}
-  var foe=!!seenFrom&&tr.side!==seenFrom,D=W+1;   // seen from one side, the other side's units take the diamond frame of the standard symbols
+  var foe=!!seenFrom&&tr.side!==seenFrom,D=(MIL?13:W)+1,DX=MIL?W+8:D;   // seen from one side, the other side's units take the diamond frame of the standard symbols
   h+='<g opacity="'+op+'">'; mv.hits.push({id:tr.id,r:[x-W-4,y-H-11,x+W+4,y+H+4]});
   if(u.port) h+=portLine(u,x,y,col);   // SR-53: the thin line and dot run to the fleet's place, not to its berth
   else{if((compact&&u.line)||u.nudged) h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="'+(compact?col:'var(--u-ink)')+'" stroke-width="'+(compact?1.2:1)+'"/>';
@@ -1982,11 +1999,12 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   h+='<g transform="translate('+f1(x)+' '+f1(y)+')">';
   if(isSel) h+='<rect x="'+(-W-5)+'" y="'+(foe?-D-4:-H-5)+'" width="'+(2*W+10)+'" height="'+(foe?2*D+8:2*H+10)+'" rx="4" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
   var dsh=((soft||low)?' stroke-dasharray="3 2.5"':''),q=D/2;
-  if(foe&&tr.branch!=='nav'&&!(TUSKS&&tr.branch==='ele')){h+='<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+D+' 0L0 '+D+'L'+(-D)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
+  if(foe&&tr.branch!=='nav'&&!(TUSKS&&tr.branch==='ele')){h+='<path d="M0 '+(-D)+'L'+DX+' 0L0 '+D+'L'+(-DX)+' 0Z" fill="none" stroke="var(--u-halo)" stroke-width="5" stroke-linejoin="round"/>'+'<path d="M0 '+(-D)+'L'+DX+' 0L0 '+D+'L'+(-DX)+' 0Z" fill="'+lk.fill+'" stroke="'+col+'" stroke-width="1.8"'+dsh+'/>';
     if(tr.frame==='empty');   // an empty frame (12 Dec 2026, Morgan: Greene at West Point, "nothing in the middle of the rectangle")
     else if(tr.frame==='hq-cross'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/><text class="ech in" text-anchor="middle" y="3.5" style="stroke:var(--u-halo);stroke-width:3px;paint-order:stroke">HQ</text>'}   // Fix 12b (15 Dec 2026, Morgan): the infantry cross with HQ kept in the frame
     else if(tr.ech==='headquarters') h+='<text class="ech in" text-anchor="middle" y="3.5" style="stroke:none">HQ</text>';
     else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-q)+' '+(-q)+'L'+q+' '+q+'M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';if(tr.branch==='drg')h+=shoe(col,lk.fill,0.8)}
+    else if(MIL) h+=milWord(col);
     else if(tr.branch==='cav') h+='<path d="M'+(-q)+' '+q+'L'+q+' '+(-q)+'" stroke="'+col+'" stroke-width="1.4"/>';
     else if(tr.branch!=='ele') h+='<circle r="3.2" fill="'+col+'"/>';
     h+='<text class="ech" text-anchor="middle" y="'+(-D-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
@@ -2001,6 +2019,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.ech==='headquarters') h+='<path d="M'+(-W)+' '+(-H)+'V'+(H+7)+'" stroke="'+col+'" stroke-width="1.8"/><text class="ech in" text-anchor="middle" y="4" style="stroke:none">HQ</text>';
   else if(tr.branch==='inf'||tr.branch==='drg'){h+='<path d="M'+(-W)+' '+(-H)+'L'+W+' '+H+'M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
     if(tr.branch==='drg')h+=shoe(col,lk.fill,1)}   // dragoons (27 Nov 2026, Morgan): the infantry cross with a small horseshoe inside
+  else if(MIL) h+=milWord(col);
   else if(tr.branch==='cav') h+='<path d="M'+(-W)+' '+H+'L'+W+' '+(-H)+'" stroke="'+col+'" stroke-width="1.4"/>';
   else if(tr.branch!=='ele') h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
@@ -3514,7 +3533,7 @@ function vwTieAt(x){var T=x.tie;if(!T)return null;
   if(T.kind==='route'){var V=T.k.via;if(!V||V.length<2)return null;return {p:WM.along(V.map(S),0.5).p,side:false}}
   if(T.kind==='intent'){var I=INT_PTS[T.x.it.id];return I&&I.full?{p:WM.along(I.pts,0.5).p,side:false}:null}
   return null}
-var VW_OFF=[[16,-15],[-16,-15],[17,13],[-17,13],[0,-24],[0,24],[28,0],[-28,0]];
+var VW_OFF=[[16,-15],[-16,-15],[17,13],[-17,13],[0,-24],[0,24],[28,0],[-28,0],[0,-34],[-30,-18],[30,-18],[-30,20],[30,20],[0,36],[-42,0],[42,0]];   // the last eight (Fix 13): a step further out, tried only where the first eight are all taken (a phone), where the number used to fall back on the first and lie on its own force
 function vwRoutes(){var v=vwCur();if(!v||!v.fixed.length||landing)return '';var s=vwSt||{};if(s.phase==='ease')return '';var h='',w=compact?3:4,now=Date.now();
   v.fixed.forEach(function(f){var VV=f.V||f.k.via;if(!vwShown(v,f.x)||!VV||VV.length<2)return;var op=0.85;
     var pts=(f.V||f.k.via).map(S);

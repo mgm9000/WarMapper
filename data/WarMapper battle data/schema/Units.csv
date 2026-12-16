@@ -4,8 +4,8 @@ unit_name,text,,,,
 map_label,text,,,,
 side_id,text,,,Sides.side_id,
 nation,text,,,,
-branch,text,,Artillery; Cavalry; Dragoons; Elephants; Horse artillery; Infantry; Naval,,
-echelon,text,,Army; Battalion; Battery; Brigade; Company; Corps; Detachment; Division; Fleet; Headquarters; Regiment; Regiment (part); Section; Squadron; Squadrons,,
+branch,text,,Artillery; Cavalry; Dragoons; Elephants; Horse artillery; Infantry; Militia; Naval,,"Militia: the word Militia in the frame (Fix 13, 16 Dec 2026)"
+echelon,text,,Army; Battalion; Battery; Brigade; Company; Corps; Detachment; Division; Fleet; Headquarters; Regiment; Regiment (part); Section; Squadron; Squadrons; Unstated,,"Unstated: a militia body whose size no source states; no size mark (Fix 13, 16 Dec 2026)"
 symbol_code,text,,,,
 wikidata_qid,text,,,,
 source_ids,text,,,Sources.source_id (in text),

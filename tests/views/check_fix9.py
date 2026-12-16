@@ -38,11 +38,11 @@ ORDER = r"""(function(){var ov=document.getElementById('ov'),t=null;ov.querySele
 def formats():
     fails, notes = [], []
     try:
-        ch = subprocess.run(['git', 'diff', '--name-only', 'origin/main', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
-        if not ch: ch = subprocess.run(['git', 'diff', '--name-only', 'HEAD', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+        ch = subprocess.run(['git', 'diff', '--name-only', '4c492cb^', '4c492cb', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+        # Fix 13 (16 Dec 2026): what this fix changed is read from its own commits, not from today's main, which later fixes have moved on from
         def same_text(c):   # Fix 11: a file whose only change is its encoding (Morgan's Mac Roman upload of View lines, re-saved as UTF-8) is no change of rows
-            old = subprocess.run(['git', 'show', 'origin/main:' + c], cwd=ROOT, capture_output=True).stdout
-            try: new = open(os.path.join(ROOT, c), encoding='utf-8').read().replace('\r\n', '\n')
+            old = subprocess.run(['git', 'show', '4c492cb^:' + c], cwd=ROOT, capture_output=True).stdout
+            try: new = subprocess.run(['git', 'show', '4c492cb:' + c], cwd=ROOT, capture_output=True).stdout.decode('utf-8').replace('\r\n', '\n')
             except (OSError, UnicodeDecodeError): return False
             for enc in ('utf-8', 'mac_roman', 'cp1252'):
                 try:
