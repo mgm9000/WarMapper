@@ -32,10 +32,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = 'hist-340-greene'
 ORDER = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
-VIEWS = {'greene-lead-up-1780'}                      # a page in views: Next steps view by view to its end gate
+VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign'}   # a page in views: Next steps view by view to its end gate (the campaign from the chapter since Fix 11: no gate, Next page on its last leg; it plays leg 1 on opening, so the address gets vw= only once it stands still)
 SIZES = ((1440, 900), (1920, 1080), (390, 844))
 DATA = 'data/WarMapper battle data/csv/Sources and notes/'
-SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv')
+SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapter view lines.csv')   # Fix 11 adds Chapter view lines
+LATER_OK = ('app/player.js', 'playbacks/greene-lead-up-1780/battle.json', 'playbacks/greene-lead-up-1780/index.html',   # Fix 11: the player's view options; the lead-up (a preview page) takes Morgan's own View lines
+            'data/WarMapper battle data/csv/Revolutionary War/View lines.csv')                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
 
 
 def battle(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
@@ -84,11 +86,11 @@ def formats():
             fails.append('format: the start page\'s entry for %s is not the page\'s own title and subtitle' % p)
     # what differs from main
     try:
-        d = git('diff', '--name-only', 'origin/main', '--', 'playbacks', 'courses', 'app', 'index.html')
+        d = [x for x in git('diff', '--name-only', 'origin/main', '--', 'playbacks', 'courses', 'app', 'index.html') if x not in LATER_OK]
         if d: fails.append('format: files that should be as main differ: %s' % ', '.join(d[:6]))
         else: notes.append('format: playbacks, courses, app and index.html are byte for byte as origin/main')
         d = git('diff', '--name-only', 'origin/main', '--', 'data')
-        bad = [x for x in d if not x.startswith(DATA) or os.path.basename(x) not in SHEETS_OK]
+        bad = [x for x in d if x not in LATER_OK and not x.startswith('data/WarMapper battle data/schema/') and (not x.startswith(DATA) or os.path.basename(x) not in SHEETS_OK)]   # schema: Fix 11's new sheet and settings
         if bad: fails.append('format: data files other than the chapter sheets differ from main: %s' % ', '.join(bad))
         else: notes.append('format: the data files that differ from main: %s' % ', '.join(os.path.basename(x) for x in d))
     except Exception as e: notes.append('format: git diff not run (%s)' % e)
@@ -121,8 +123,8 @@ def browser(serve, sizes):
         def reach_end(pg, p):
             """the page at its end, the clock stopped (a page in views: its end gate)"""
             if p in VIEWS:
-                for _ in range(6):
-                    if pg.evaluate('(function(){var v=__wm.views();return !!(v&&v.gate)})()'): break
+                for _ in range(8):
+                    if pg.evaluate("(function(){var v=__wm.views(),b=document.getElementById('vwnext');return !!(v&&(v.gate||(b&&/Next page/.test(b.textContent))))})()"): break   # the campaign has no end gate (its Gate I is at its first moment): its last leg, with Next page, is its end
                     pg.evaluate("document.getElementById('vwnext').click()"); pg.wait_for_timeout(2500)
                 pg.wait_for_timeout(1500); return
             T1 = pg.evaluate('__wm.battle.T1')
@@ -147,7 +149,7 @@ def browser(serve, sizes):
                 # the player does not expose its opening state, so: the address names the page's own first moment, and the clock has not run on
                 m0 = re.search(r'[#&]at=([^&]+)', s['hash']); start = battle(p)['time']['start']
                 if p in VIEWS:
-                    if 'vw=1' not in s['hash']: fails.append('%s: %s did not open on View 1 (%s)' % (tag, p, s['hash']))
+                    if 'vw=1' not in s['hash'] and not (s.get('views') and s['views']['i'] == 0): fails.append('%s: %s did not open on View 1 (%s)' % (tag, p, s['hash']))
                 elif not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start: fails.append('%s: %s did not open at its own start %s (address %s)' % (tag, p, start, s['hash']))
                 want = (['previous:%s' % ORDER[i - 1]] if i else []) + (['next:%s' % ORDER[i + 1]] if i + 1 < len(ORDER) else ['next:course:hist-340-greene'])
                 if s['links'] != want: fails.append('%s: %s offers %s, not %s' % (tag, p, s['links'], want))
@@ -155,10 +157,10 @@ def browser(serve, sizes):
                 if i == 0 and 'previous' in ' '.join(s['links']): fails.append('%s: the first page offers a Back' % tag)
                 reach_end(pg, p); e = pg.evaluate(STATE); ends[p] = e
                 if i + 1 < len(ORDER):
-                    nxt = ORDER[i + 1]; has_pane = ('NEXT IN THIS CHAPTER' in e['pane'].upper()) or e['gate'] is not None
+                    nxt = ORDER[i + 1]; has_pane = ('NEXT IN THIS CHAPTER' in e['pane'].upper()) or e['gate'] is not None or (p in VIEWS and 'Next page' in pg.evaluate("(document.getElementById('vwnext')||{}).textContent||''"))   # a page in views: Next page on its bar
                     if not has_pane: fails.append('%s: %s at its end offers no Next in the pane' % (tag, p))
                     if p not in VIEWS and (e['nextb'] in (None, 'hidden') or nxt not in (e['nextb'] or '') and False): fails.append('%s: %s at its end has no Next button on the map (%s)' % (tag, p, e['nextb']))
-                    with pg.expect_navigation(): pg.evaluate("(function(){var b=document.getElementById('nextb');if(b&&!b.hidden)b.click();else document.querySelector('.cbl.on [data-lnk=\"%s\"]').click()})()" % nxt)
+                    with pg.expect_navigation(): pg.evaluate("(function(){var v=document.getElementById('vwnext');if(v&&/Next page/.test(v.textContent)){v.click();return}var b=document.getElementById('nextb');if(b&&!b.hidden)b.click();else document.querySelector('.cbl.on [data-lnk=\"%s\"]').click()})()" % nxt)
                     settle(pg)
             # what each page shows at its end
             for p, e in ends.items():

@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, o
 import check_fix5 as C5
 
 PB = 'greene-lead-up-1780'
-LINE5 = 'There are numerous raids and skirmishes throughout this period. Americans win 13 of 18.'
+LINE5 = 'Numerous raids and skirmishes throughout this period. Americans win 13 of 18.'   # Morgan's own edit of 15 Dec 2026 (his upload of View lines, commit 0cc7f9b); Fix 11 follows his words
 BOX_MAX = {(1280, 720): 144, (1440, 900): 14, (1920, 1080): 0}     # View 2's box overflow on main (0d01c7b), the most it may be now
 SIZES = ((1280, 720), (1440, 900), (1920, 1080))
 KEPT_NAMES = ('NORTH CAROLINA', 'MA', 'CT', 'NJ', 'DE')

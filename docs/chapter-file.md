@@ -14,7 +14,7 @@ page never reads the file.
 
 ## Where it comes from
 
-`tools/export_battles.py` writes `chapters/<id>.json` from seven sheets of `Sources and notes` (schema files in
+`tools/export_battles.py` writes `chapters/<id>.json` from eight sheets of `Sources and notes` (schema files in
 `data/WarMapper battle data/schema/`):
 
 | Sheet | What it holds |
@@ -26,6 +26,7 @@ page never reads the file.
 | `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
 | `Chapter plans` | what each side intends after a gate: a plan, a hope or an intent, with the letter or order it rests on (BP-50) |
 | `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
+| `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines |
 
 `python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an
 id it cannot find. `python3 tools/build.py` writes each start page. `python3 tools/build.py --preview <id> <folder>` writes a copy to host
@@ -64,6 +65,12 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
   leg, day's end, gate and the end; timed stops wait too. Space, Right and Page Down go on; Left and Page Up go back to the hold before.
 - The key (`key.standard` with `key.side_words`): SR-70's key in this war's words: the sides by name, militia, the two flags.
 
+- A page shown in views from the chapter only (Fix 11, 15 Dec 2026: the campaign, `greene-carolina-campaign`): `views` in the page's entry,
+  which the page takes in place of its own (it has none). Written from `Chapter display` rows `views.from` (`legs`: one view for each of the
+  page's Summaries rows of kind leg, with its title, text, sources and dates), `views.all` (view settings for every view, JSON) and `views.each`
+  (a JSON list, one object a view: its `fit`, its `clashes`), and the **Chapter view lines** sheet (as View lines, with `chapter_id`). The
+  exporter checks them as it checks a battle file's views. The page's own battle file and page are unchanged, so opened any other way it
+  plays its legs and stops as before.
 - A page in views (battle file `views`, since 12 Dec 2026): its end gate is a step of its own on the page's bar, after the last view, and
   shows only when the reader steps to it (a view never ends by itself); presenter mode holds once a view and at the gate.
 

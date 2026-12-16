@@ -499,7 +499,23 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   its own, in order, the force drawn along the joined route at the eased share of it, the line behind it, faded over `fade_seconds` when the
   chain's rows are in `fade_routes`; the box keeps its last line lit; one move a force in the view (View 2: Gates, Hillsborough by Salisbury
   to Charlotte). `label_side` (15 Dec 2026, Fix 9; Morgan: "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not overlapping events."): `{"GL-CW": "left"}` or `{"GL-CW": ["above", -20, -24]}`, a track id and the side of its symbol its name is drawn on in this view (`right`, `left`, `below` or `above`, taken even if another force is there, unless it would run off the map), with, if wanted, how far it is moved from there in pixels (dx, dy, each within 60: a thin tie then joins the name to its symbol); a page that is not in views never reads it (View 2: Cornwallis, above and 20 px left, 24 px up). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
-  line stays in view, and starts each step at its top, the gate's box too; a box that fits never scrolls. The box is drawn after the clock's last step, so a view's
+  line stays in view, and starts each step at its top, the gate's box too; a box that fits never scrolls.
+  Options added 15 Dec 2026 (Fix 11, the campaign's legs as views from the chapter; Morgan: "There is far too much delay between each movement",
+  "Show the consolidated info box for 3 seconds after the last event, fade out the info box, then transition to the new info box for the next
+  section"), each off unless a view asks for it: `pace` (true, with `steady` and no `seconds`: the ride is at the page's own speed,
+  `orientation.march_px_second`, SR-65, so its length comes from the ground, not from a number of seconds), `space_seconds` (with `steady`:
+  each numbered line comes on at least that long after the one before; the time comes from the waits between them, the clock running
+  through them while the forces stand; where two fall on one moment with every force standing the clock waits that long; where a force is on
+  the move between them it is never halted and the number comes on when the clock reaches it, sooner: the plan reports these as `tight`;
+  Fix 11: 2), `run_on` (true: after its last number the box stays `run_on_seconds`, 3 unless set, fades over `fade_out_seconds`, 1 unless set,
+  and the next view's camera move begins by itself, its box fading in while the camera eases; never past the last view, so the gate or the
+  next page waits for Next; a Next in those seconds starts the fade; presenter mode holds there, once a view, until Right; a run-on first
+  view opens with the camera's ease from the page's opening view), `pane_events` (true, or the list's heading, "In this leg": the pane lists
+  every event of the view's stretch and, folded, every event of the page, each a button that opens its view at its end with its clash's
+  detail), `word` (what a step is called in the pane, the phone's card and presenter mode: "Leg"; View unless set) and `dates` (words after
+  the box's heading: "17 to 25 Jan"). A line's `tie` may also be `place:<place id>` (the number stands beside that place's mark; the line
+  needs `at`): Cheraw, where no force of the campaign stands. **In every view, since Fix 11:** where the steps' titles would take two rows of
+  the bar, the steps show their numbers alone, the title on hover. The box is drawn after the clock's last step, so a view's
   last line lights when the view ends.
   **In every view, since Fix 5:** the forces, their plan arrows, the numbers and the fixed lines are not drawn while the camera eases to
   the view (on Next and on Back); they come on once it stops, and the clock starts then.

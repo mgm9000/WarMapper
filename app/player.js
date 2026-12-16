@@ -39,6 +39,7 @@ WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){
   (C.result||[]).forEach(function(cid){(raw.clashes||[]).forEach(function(c){if(c.id===cid)delete c.ahead})});
   if(e.links)raw.links=e.links;
   if(e.gates)raw.gates=e.gates;
+  if(e.views&&e.views.length)raw.views=e.views;   // Fix 11 (15 Dec 2026): a page shown in views from the chapter only (the campaign's six legs); its own file has none
   if(e.opening_boxes)raw.summaries=(raw.summaries||[]).concat(e.opening_boxes.map(function(x){var y={};for(var k in x)y[k]=x[k];y.kind='opening-box';return y}));
   if(e.opens_at&&!/[#&]at=/.test(String(location.hash||'')))try{raw.__ch.atSet=true;history.replaceState(null,'',location.pathname+location.search+'#at='+encodeURIComponent(e.opens_at))}catch(_){ }
   if(e.noindex!==false&&document.head){var mt=document.createElement('meta');mt.name='robots';mt.content='noindex';document.head.appendChild(mt)}
@@ -586,7 +587,7 @@ function oriPanel(){
   return h+'<p class="meta" style="margin-top:14px">Tap a symbol on the map for its result, its sources and how sure it is.'+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
 function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
   mv.map.easeTo({center:cam.center,zoom:Math.max(mv.map.getZoom(),cam.zoom),duration:800})}
-function oPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
+function oPick(evid){if(vwOn){vwPick(evid);return}var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
   if(c){orSel='C:'+c.id;sel=null;info=false;panelKey='';oFrame(c)}mv.kick()}
 /* the key to the symbols, folded away on a phone */
 function oKeyHtml(){if(KEYS)return stdKeyHtml();var used={},caps=false,ship=false,dag=false,ind=false,cont=false,storm=false,agr=false,rows='';
@@ -3164,7 +3165,7 @@ function prAdvance(){if(vwOn){vwNext();return}if(opbOn){opbNext();return}
 function prBack(){if(vwOn){vwBack();return}if(opbOn){if(opbI>0){opbI--;opbRender()}return}gateHeld=null;prHeld=false;closeSummary();if(ORI&&oHalt!=null){oHalt=null;$('cont').hidden=true}
   clk.setPlaying(false);clk.setTime(prPrev(t));panelKey='';mv.kick()}
 function setPres(v){if(!PRS)return;prOn=!!v;tick('cPres',prOn);prHeld=false;wrap.classList.toggle('pres',prOn);if(opbOn)opbRender();prPaint()}
-function prWhat(){if(vwOn)return vwI>=VW.length?'the gate':'view '+(vwI+1);if(opbOn)return 'the opening boxes';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
+function prWhat(){if(vwOn)return vwI>=VW.length?'the gate':vwWord(vwCur()).toLowerCase()+' '+(vwI+1);if(opbOn)return 'the opening boxes';var G=gateShown();if(G)return esc(G.g.eyebrow||'the gate');if(prHeld)return 'a stop';if(t>=T1-1e-6)return 'the end: Next';
   var ev=B.events.filter(function(e){return Math.abs(e.t-t)<1e-6})[0];return ev?esc(ev.name||ev.text||'an event'):(clk&&clk.playing?'playing':'paused')}
 function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
@@ -3235,6 +3236,8 @@ function chStart(){if(OPB.length&&(!/[#&]at=/.test(String(location.hash||''))||(
    names the view, and the list with its sources is in the pane below the map. Presenter mode holds once a view. Nothing here runs on a
    page whose battle file has no `views`. */
 function vwCur(){return vwOn?VW[Math.min(vwI,VW.length-1)]:null}
+function vwWord(v){return String((v&&v.raw.word)||'View')}   // word (Fix 11): what a step is called in the pane, the phone's card and presenter mode ("Leg" on the campaign)
+function vwHead(v){return esc(v.title)+(v.raw.dates?', '+esc(v.raw.dates):'')}   // dates (Fix 11): the box's heading names the view's dates
 function vwTrackOk(tr){var v=vwCur();return !v||!v.tracks||!!v.tracks[tr.id]}
 function vwPlaceOk(p){var v=vwCur();return !v||!v.places||!!v.places[p.id]}
 function vwFlagOk(p){var v=vwCur();return !!v&&(v.flags==='all'||!!(v.flags&&v.flags[p.id]))}
@@ -3315,8 +3318,8 @@ function vwInit(){var ocOf={},stepOf={},itOf={};OC.forEach(function(c){ocOf[c.id
     if(!(o.t1>=o.t0))o.t1=o.t0;
     var cl={},anyCl=false;(v.clashes||[]).forEach(function(id){cl[id]=1;anyCl=true});
     o.lines=(v.lines||[]).map(function(L,j){var x={j:j,key:i+':'+j,raw:L,n:L.number==null?null:L.number,kind:L.kind||'line',text:L.text||'',sources:L.sources||[],tie:null,ties:[],m:L.at?B.time(L.at):null};
-      (L.tie||[]).forEach(function(id){var c=ocOf[id]||ocOf['E:'+id],st=/^route:/.test(id)?stepOf[id.slice(6)]:stepOf[id],it=itOf[id],e=evOf[id],T=null;
-        if(c)T={kind:'clash',c:c,t:c.t};else if(st)T={kind:/^route:/.test(id)?'route':'step',tr:st.tr,k:st.k,t:st.k.t0};else if(it)T={kind:'intent',x:it,t:it.it.t0};else if(e)T={kind:'event',t:e.t};
+      (L.tie||[]).forEach(function(id){var c=ocOf[id]||ocOf['E:'+id],st=/^route:/.test(id)?stepOf[id.slice(6)]:stepOf[id],it=itOf[id],e=evOf[id],pl=/^place:/.test(id)?OPL.filter(function(q){return q.id===id.slice(6)})[0]:null,T=null;
+        if(pl)T={kind:'place',p:pl,t:L.at?B.time(L.at):o.t0};else if(c)T={kind:'clash',c:c,t:c.t};else if(st)T={kind:/^route:/.test(id)?'route':'step',tr:st.tr,k:st.k,t:st.k.t0};else if(it)T={kind:'intent',x:it,t:it.it.t0};else if(e)T={kind:'event',t:e.t};
         if(!T)return;x.ties.push(T);if(T.kind==='clash'){cl[T.c.id]=1;anyCl=true}if(!x.tie&&T.kind!=='event')x.tie=T;if(x.m==null)x.m=T.t});
       if(x.kind==='group'&&x.ties.length&&L.at==null)x.m=Math.min.apply(null,x.ties.map(function(T){return T.t}));   // a group line is current from its first clash
       return x});
@@ -3351,7 +3354,8 @@ function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.qu
   var G=gateEnd(),ph=vwPhone(),h='<div class="vwprog" id="vwprog"><i></i></div><button class="vwb" id="vwback" aria-label="Back to the view before">&larr; Back</button><div class="vwsteps" role="tablist">';
   VW.forEach(function(v,i){h+='<button role="tab" data-vw="'+i+'" aria-selected="'+(i===vwI)+'" class="vwc'+(i===vwI?' on':'')+'" title="'+esc(v.title)+'">'+(i+1)+(ph?'':' '+esc(v.title))+'</button>'});
   if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(String(G.g.eyebrow||'Gate').split(':')[0])+'</button>';
-  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0}
+  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?'Next page':'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0&&!vwPrevLink();
+  var bs=b.querySelectorAll('.vwsteps button[data-vw]');if(!ph&&bs.length>1&&bs[bs.length-1].offsetTop>bs[0].offsetTop+2)Array.prototype.forEach.call(bs,function(q){var k=+q.getAttribute('data-vw');if(k<VW.length)q.textContent=String(k+1)})}   // Fix 11: steps whose titles would take two rows (the campaign's six legs) show their numbers alone, the title on hover, as on a phone
 function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length);if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
 /* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
 function vwTx(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
@@ -3363,8 +3367,9 @@ function vwLineHtml(x,cls){var num=x.n!=null?'<span class="vwn">'+x.n+'</span>':
 function vwState(v){var s=vwSt||{},played=s.phase&&s.phase!=='ease'||s.mode==='complete',flat=v.t1-v.t0<1e-6,cur=-1;
   if(v.beat){var cb=(s.mode==='complete'||s.phase==='end')?v.beats.length-1:(s.beat!=null?s.beat:-1);   // beat_seconds: a line lights with its beat, the latest numbered one is current
     return v.lines.map(function(x){if(!played||x.bk>cb)return 'pale';return x.n!=null&&x.bk===cb&&(s.phase==='play'||s.phase==='end')&&vwI<VW.length?'cur':''})}
-  if(!flat&&played)v.lines.forEach(function(x,j){if(x.kind!=='heading'&&x.m<=t+1e-6)cur=j});
-  return v.lines.map(function(x,j){if(flat)return '';if(!played||x.m>t+1e-6)return 'pale';return j===cur&&(s.phase==='play'||s.phase==='end')&&vwI<VW.length?'cur':''})}
+  var sp=!!(v.raw.space_seconds&&s.phase==='play'&&s.mode==='play'),on=function(x){return sp&&x.n!=null&&x.tie?!!VN[x.key]:x.m<=t+1e-6};   // space_seconds (Fix 11): a numbered line lights with its number, so two on one day light one after the other
+  if(!flat&&played)v.lines.forEach(function(x,j){if(x.kind!=='heading'&&on(x))cur=j});
+  return v.lines.map(function(x,j){if(flat)return '';if(!played||!on(x))return 'pale';return j===cur&&(s.phase==='play'||s.phase==='end')&&vwI<VW.length?'cur':''})}
 function vwGateBox(G){var g=G.g,dt=String(g.eyebrow||'').split(/\s*\u00b7\s*/)[1]||'',h='<h2>'+esc(g.title||'')+(dt?', '+esc(dt.replace(/^Gate \d+\s*/,'')):'')+'</h2>';
   if(g.verdict)h+='<p><b>'+esc(g.verdict)+'.</b> '+esc(g.verdict_why||'')+'</p>';
   (g.plans||[]).forEach(function(p){var sd=SIDES[p.side]||{};h+='<p><b>'+esc(p.side_name||sd.short||p.side||'')+':</b> '+esc(p.text||'')+'</p>'});
@@ -3373,11 +3378,11 @@ function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-
   if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
   var ph=vwPhone(),st=vwState(v),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
   bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px'}
-  card.innerHTML='<b>'+(vwI>=VW.length?esc(String((gateEnd()||{g:{}}).g.eyebrow||'Gate').split(':')[0]):'View '+v.n+' of '+VW.length)+'</b> &middot; '+esc(vwI>=VW.length?((gateEnd()||{g:{}}).g.title||''):v.title);
+  card.innerHTML='<b>'+(vwI>=VW.length?esc(String((gateEnd()||{g:{}}).g.eyebrow||'Gate').split(':')[0]):esc(vwWord(v))+' '+v.n+' of '+VW.length)+'</b> &middot; '+esc(vwI>=VW.length?((gateEnd()||{g:{}}).g.title||''):v.title);
   if(ph){vwBoxKey=key;return}
   var pk=vwBoxKey.split('|'),fresh=!bx.innerHTML||pk[1]!==String(v.i)||(pk[0]===String(VW.length))!==(vwI===VW.length);vwBoxKey=key;
   if(vwI>=VW.length&&gateEnd()){bx.innerHTML=vwGateBox(gateEnd());if(fresh)vwFit();return}   // the gate: the map keeps the last view's picture, and the box gives way to the gate's (13 Dec 2026)
-  var h='<h2>'+esc(v.title)+'</h2>';
+  var h='<h2>'+vwHead(v)+'</h2>';
   if(!v.lines.length&&v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;h+=/^[-•] /.test(l)?'<div class="vwl"><span class="vwn dash">&bull;</span><span class="vwt">'+vwTx(l.replace(/^[-•] /,''))+'</span></div>':'<p>'+vwTx(l)+'</p>'});
   v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh)vwFit();if(!fresh&&bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
 /* Fix 7 (13 Dec 2026; Morgan: "Item 8, Charlotte, never gets highlighted"): a box too long for its room at 16 px (it is never made smaller and
@@ -3415,7 +3420,7 @@ function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30
   B.tracks.forEach(function(tr){if(!vwTrackOk(tr)||R.still_at)return;for(var i=1;i<tr.k.length;i++){var ka=tr.k[i-1],kb=tr.k[i];if(!ka.g||!kb.g)continue;var V=kb.via&&kb.via.length>1?kb.via:[cen(ka.g),cen(kb.g)];
     var dep=(ORI&&kb.via&&kb.via.length>1)?legStart(ka,kb,kb.via):ka.t1,arr=kb.t0;if(!(arr>dep+1e-6)||arr<a||dep>b)continue;var px=plen(V.map(S));if(px<3)continue;mv_.push([dep,arr,px])}});
   v.lines.forEach(function(x){if(x.kind==='heading')return;var h=x.n!=null&&x.tie?H:(x.raw.at!=null&&x.kind!=='group'?1.2:0);if(!h)return;var o=holds.filter(function(y){return Math.abs(y.m-x.m)<1e-6})[0];if(o){o.h=Math.max(o.h,h);if(x.n!=null)o.keys.push(x.key);return}holds.push({m:x.m,h:h,keys:x.n!=null?[x.key]:[]})});
-  if(R.steady&&R.seconds>0){var sp=vwSteady(v);if(sp)return sp}   // 13 Dec 2026: one speed on screen, no waits (steady)
+  if(R.steady&&(R.seconds>0||R.pace)){var sp=vwSteady(v);if(sp)return sp}   // pace (Fix 11): the ride at the page's own speed, with no seconds set   // 13 Dec 2026: one speed on screen, no waits (steady)
   holds.sort(function(p,q){return p.m-q.m});
   var N=Math.max(200,Math.min(2000,Math.round((b-a)*8))),dt=(b-a)/N;
   function rate(tt,q){var r=q;mv_.forEach(function(m){if(tt>=m[0]&&tt<m[1])r=Math.min(r,pxs*(m[1]-m[0])/m[2])});return r}
@@ -3436,19 +3441,34 @@ function vwBeats(v){var Bt=v.beat,P=[],born=[],g=Math.min(O_SC.grow||1.6,Bt*0.45
 /* steady (13 Dec 2026, Morgan: "Have Greene move at a steady pace. Don't pause his movement along his route."): the force crosses the screen at one
    speed from its first move to its last, so that the whole ride takes `seconds`; a wait between two moves takes no time at all (the clock jumps over
    it), and nothing holds. Each numbered line comes on as the clock reaches it, while the force rides on. */
-function vwSteady(v){var a=v.t0,b=v.t1,sec=+v.raw.seconds,key=gkey(),N=3000,dt=(b-a)/N,trs=B.tracks.filter(function(tr){return vwTrackOk(tr)&&tr.k.length>1}),prev=null,D=0,ds=[];
+function vwSteady(v){var a=v.t0,b=v.t1,R=v.raw,sec=+R.seconds,key=gkey(),N=3000,dt=(b-a)/N,trs=B.tracks.filter(function(tr){return vwTrackOk(tr)&&tr.k.length>1}),prev=null,D=0,ds=[];
   function at(tt){return trs.map(function(tr){var s=stateAt(tr,tt,key);return s&&s.g&&!s.hid&&s.kind!=='offmap'?S(cen(s.g)):null})}
   prev=at(a);for(var j=1;j<=N;j++){var cur=at(a+j*dt),d=0;cur.forEach(function(c,i){if(c&&prev[i])d=Math.max(d,Math.hypot(c[0]-prev[i][0],c[1]-prev[i][1]))});ds.push(d<0.02?0:d);D+=d<0.02?0:d;prev=cur}
   if(D<1)return null;
-  var P=[[0,a]],w=0,last=a;for(var j=0;j<N;j++){if(!ds[j])continue;var t0=a+j*dt;if(last<t0-1e-9){P.push([w,t0])}w+=sec*ds[j]/D;P.push([w,t0+dt]);last=t0+dt}P.push([w,b]);
-  var born=[];v.lines.forEach(function(x){if(x.kind==='heading'||x.n==null||!x.tie)return;var ww=0;for(var j=1;j<P.length;j++){var A=P[j-1],Z=P[j];if(x.m<=Z[1]+1e-9){ww=Z[1]>A[1]&&Z[0]>A[0]?A[0]+(Z[0]-A[0])*Math.max(0,x.m-A[1])/(Z[1]-A[1]):Z[0];break}ww=Z[0]}
+  if(!(sec>0)&&R.pace)sec=D/Math.max(1,+(OR.march_px_second||60));   // pace (Fix 11): the fastest force on the move crosses the screen at the page's own speed (SR-65)
+  var cost=ds.map(function(d){return sec*d/D}),hold={},stands=[],tight=[],gap=+R.space_seconds||0;   // the wall seconds of each slice of the clock (a wait: none)
+  function jOf(m){return Math.max(0,Math.min(N,Math.round((m-a)/dt)))}
+  function wAt(m){var j=jOf(m),w=0;for(var k=0;k<j;k++)w+=cost[k]+(hold[k]||0);return w+(hold[j]||0)}
+  /* space_seconds (Fix 11, 15 Dec 2026; Morgan: "There is far too much delay between each movement", and two seconds an event, D-222): each
+     numbered line comes on at least that long after the one before. The time comes from the waits between the two (the clock runs through
+     them while the forces stand, as they did). Where two fall at one moment and every force stands, the clock waits (stands); where a force is on
+     the move between them it is never halted (SR-65): the number comes on when the clock reaches it, sooner than the spacing (tight). */
+  var bw={};if(gap>0){var nl=v.lines.filter(function(x){return x.kind!=='heading'&&x.n!=null&&x.tie}).sort(function(p,q){return p.m-q.m||p.j-q.j}),ms=nl.map(function(x){return x.m});
+    if(nl.length)bw[nl[0].key]=wAt(ms[0]);
+    for(var i=1;i<ms.length;i++){bw[nl[i].key]=null;var e=wAt(ms[i-1])+gap-wAt(ms[i]);if(e<=1e-6){bw[nl[i].key]=wAt(ms[i]);continue}var j0=jOf(ms[i-1]),j1=jOf(ms[i]),rest=[];for(var k=j0;k<j1;k++)if(!ds[k])rest.push(k);
+      if(rest.length){rest.forEach(function(k){cost[k]+=e/rest.length});bw[nl[i].key]=wAt(ms[i]);continue}
+      if(!ds[Math.max(0,j1-1)]&&!ds[Math.min(N-1,j1)]){hold[j1]=(hold[j1]||0)+e;stands.push({m:ms[i],s:e});bw[nl[i].key]=wAt(ms[i]);continue}   // two lines at one moment while every force stands: the clock waits, and nothing that moves is stopped
+      tight.push({m:ms[i],gap:gap-e});bw[nl[i].key]=wAt(ms[i])}}   // each number's moment on the wall clock, taken as it is placed: a wait added for a later one at the same moment comes after it   // a force on the move between them: never halted (SR-65); the number comes on when the clock reaches it, sooner than the spacing (reported)
+  var P=[[0,a]],w=0,last=a;for(var j=0;j<=N;j++){var t0=a+j*dt;if(hold[j]){if(last<t0-1e-9){P.push([w,t0]);last=t0}w+=hold[j];P.push([w,t0])}if(j===N||!(cost[j]>0))continue;if(last<t0-1e-9){P.push([w,t0])}w+=cost[j];P.push([w,t0+dt]);last=t0+dt}P.push([w,b]);
+  var born=[];v.lines.forEach(function(x){if(x.kind==='heading'||x.n==null||!x.tie)return;var ww=0;
+    if(gap>0)ww=bw[x.key]!=null?bw[x.key]:wAt(x.m);else for(var j=1;j<P.length;j++){var A=P[j-1],Z=P[j];if(x.m<=Z[1]+1e-9){ww=Z[1]>A[1]&&Z[0]>A[0]?A[0]+(Z[0]-A[0])*Math.max(0,x.m-A[1])/(Z[1]-A[1]):Z[0];break}ww=Z[0]}
     born.push({w:ww,keys:[x.key],g:v.grow||null,sh:v.grow||null})});   // grow_seconds (Fix 7): each half of the grow and shrink
-  return {P:P,total:w,born:born,pxs:w>0?D/w:0}}   // pxs: the force's one speed on the screen, px a second (ahead_seconds, Fix 7)
+  return {P:P,total:w,born:born,pxs:sec>0?D/sec:0,stands:stands,tight:tight}}   // pxs: the force's one speed on the screen, px a second (ahead_seconds, Fix 7)
 function vwAt(pl,e){var P=pl.P;if(e<=0)return P[0][1];for(var j=1;j<P.length;j++)if(P[j][0]>=e){var A=P[j-1],Z=P[j],f=Z[0]>A[0]?(e-A[0])/(Z[0]-A[0]):1;return A[1]+(Z[1]-A[1])*f}return P[P.length-1][1]}
 /* a step: the view (i < the number of views) or the end gate (i = the number of views). mode: play (from the view's first moment), complete
    (at its last, every number on: going back), instant (as play, with no ease: the page opening) */
 function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)],bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;   // every step's box, the gate's too, starts at its top (Fix 7)
-  vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;
+  vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
   if(i===n){vwSt={gate:true,phase:'end',mode:'complete'};
     if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwCamera(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
     vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}
@@ -3460,16 +3480,24 @@ function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))retur
   vwSt={i:i,mode:mode==='complete'?'complete':'play',phase:'ease',off:{}};vwBoxKey='';vwBar();vwBox();
   var cam=vwCamera(v),dur=Math.max(0,1000*(v.raw.ease_seconds!=null?+v.raw.ease_seconds:2.5));
   if(mode==='instant'||!dur){mv.map.jumpTo(cam);dur=0}else mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}});
-  vwSt.until=now+dur;vwSt.cam=cam;
+  vwSt.until=now+dur;vwSt.cam=cam;if(v.raw.run_on&&dur){vwSt.fadeIn=dur;vwSt.easeAt=now;vwBoxOp(0)}   // run_on (Fix 11): the box fades in while the camera eases
   clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
-function vwNext(){var n=VW.length,G=gateEnd();if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
-function vwBack(){if(vwI>0)vwGo(vwI-1,'complete')}
+function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==='play'&&s0.phase==='end'&&vwRunsOn(s0.i)&&s0.fadeAt==null){s0.fadeAt=Date.now();s0.held=false;mv.kick();return}if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
+function vwBack(){if(vwI>0){vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
 function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
-  if(s.phase==='ease'){if(now<s.until)return true;s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
+  if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
   if(s.phase==='play'){var e=(now-s.start)/1000;s.plan.born.forEach(function(b){if(b.w<=e){if(b.k!=null)s.beat=Math.max(s.beat!=null?s.beat:-1,b.k);b.keys.forEach(function(k){if(!VN[k])VN[k]={born:s.start+b.w*1000,g:b.g,sh:b.sh}})}});
-    if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now)}clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));vwBox();return false}   // the box after the clock (Fix 7): before, the last step set the clock to the view's end after the box was drawn, so the last line (View 3's 8, Charlotte) never lit   // at the end, a box scroll just begun (vwKeep) still wants its frames   // setTime asks for the next frame itself: asking again here would double the frames each time
+    if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now);if(vwRunsOn(s.i))mv.kick()}clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));vwBox();return false}   // the box after the clock (Fix 7): before, the last step set the clock to the view's end after the box was drawn, so the last line (View 3's 8, Charlotte) never lit   // at the end, a box scroll just begun (vwKeep) still wants its frames   // setTime asks for the next frame itself: asking again here would double the frames each time
+  if(s.phase==='end'&&s.mode==='play'&&vwRunsOn(s.i)){if(s.endAt==null)s.endAt=now;var hd=1000*(v.raw.run_on_seconds!=null?+v.raw.run_on_seconds:3),fd=1000*(v.raw.fade_out_seconds!=null?+v.raw.fade_out_seconds:1);
+    if(s.fadeAt==null){if(now-s.endAt<hd)return true;if(prOn){s.held=true;return anim||sc||vwFading(v,now)}s.fadeAt=now}   // presenter mode holds here, once a view, until Right (BP-51)
+    var f=Math.min(1,(now-s.fadeAt)/Math.max(1,fd));vwBoxOp(1-f);if(f>=1){vwGo(s.i+1,'play')}return true}
   return anim||sc||s.phase!=='end'||!!(s.pan&&now<s.pan.until)||vwFading(v,now)}
+/* run_on (Fix 11, 15 Dec 2026; Morgan: "Show the consolidated info box for 3 seconds after the last event, fade out the info box, then transition to
+   the new info box for the next section"): a view that runs on goes to the next by itself, never past the last view (the gate or the next page
+   waits for Next). vwBoxOp: the box's opacity (whole: no style at all, as on every other page). */
+function vwRunsOn(i){var v=VW[i];return !!(v&&v.raw.run_on&&i<VW.length-1)}
+function vwBoxOp(o){[$('vwbox'),$('vwcard')].forEach(function(el){if(!el)return;var x=o>=0.999?'':Math.max(0,o).toFixed(3);if(el.style.opacity!==x)el.style.opacity=x})}
 /* end_fit (Fix 5): the one slow move, after the last beat of a view played through (never on Back, which shows the view at its own camera) */
 function vwPan(v,s,now){if(!v.raw.end_fit||s.mode!=='play')return;var cam=vwCamera(v,true),dur=1000*(v.raw.end_seconds!=null?+v.raw.end_seconds:6);
   s.pan={until:now+dur,cam:cam};mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}})}
@@ -3479,6 +3507,7 @@ function vwScale(k,now){var x=VN[k];if(!x||!x.born)return 1;var f=now-x.born,g=(
 function vwTieAt(x){var T=x.tie;if(!T)return null;
   if(T.kind==='clash'){var a=CL_AT[T.c.id];return a?{p:a,side:true}:null}
   if(T.kind==='step'){var g=geo(T.k,'g');return g?{p:S(cen(g)),side:true}:null}
+  if(T.kind==='place')return {p:S(T.p.p),side:true};   // place:<id> (Fix 11): beside a place's mark (Cheraw, where no force of the page stands)
   if(T.kind==='route'){var V=T.k.via;if(!V||V.length<2)return null;return {p:WM.along(V.map(S),0.5).p,side:false}}
   if(T.kind==='intent'){var I=INT_PTS[T.x.it.id];return I&&I.full?{p:WM.along(I.pts,0.5).p,side:false}:null}
   return null}
@@ -3505,7 +3534,8 @@ function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date
   return h.replace(/<circle /g,'<circle class="os" ')}
 function vwClock(){var v=vwCur();if(!v)return;var R=v.raw,a=R.clock||oDay(B.isoOf(Math.floor(t+1e-6))),b=R.clock?(R.clock_note||''):'',c=$('clock'),d=$('clockdate');if(c.textContent!==a)c.textContent=a;if(d.textContent!==b)d.textContent=b}
 function vwPaneKey(){var v=vwCur(),st=v?vwState(v):[];return 'vw|'+vwI+'|'+st.join(',')+'|'+vwPhone()}
-function vwPaneHtml(){var v=vwCur();if(!v)return '';var st=vwState(v),h='<div class="eyebrow">View '+v.n+' of '+VW.length+'</div><h2>'+esc(v.title)+'</h2>',all={};
+function vwPrevLink(){return LINKS.filter(function(x){return x.kind==='previous'})[0]||null}   // Fix 11: a page in views that has a page before it in the chapter (the campaign: Cowpens)
+function vwPaneHtml(){var v=vwCur();if(!v)return '';var pv=vwPrevLink(),st=vwState(v),h=(pv?'<div class="cbl"><span class="eyebrow">Before this, in the chapter</span><button data-lnk="'+esc(pv.id)+'">'+esc(pv.name)+' <span class="cbs">'+esc(lspan(pv))+'</span><span class="cbg">&larr; Open it '+(linkAt(pv)===pv.to?'where it ends':'at '+esc(lday(linkAt(pv).slice(0,10))))+'</span></button></div>':'')+'<div class="eyebrow">'+esc(vwWord(v))+' '+v.n+' of '+VW.length+(v.raw.dates?' &middot; '+esc(v.raw.dates):'')+'</div><h2>'+esc(v.title)+'</h2>',all={};
   v.sources.forEach(function(s){all[s]=1});
   if(v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(l)h+='<p class="sumtx">'+vwTx(l.replace(/^[-•] /,''))+'</p>'});
   if(v.lines.length){h+='<div class="vwpl">';v.lines.forEach(function(x,j){x.sources.forEach(function(s){all[s]=1});
@@ -3513,11 +3543,16 @@ function vwPaneHtml(){var v=vwCur();if(!v)return '';var st=vwState(v),h='<div cl
       if(x.kind==='group'){var cs=x.ties.filter(function(T){return T.kind==='clash'}).map(function(T){return T.c}).sort(function(a,b){return a.t-b.t});
         if(cs.length){h+='<ul class="vwraids">';cs.forEach(function(c){var R=c.raw,e=OEVR[R.event]||{};(R.sources||[]).forEach(function(s){all[s]=1});
           h+='<li><button data-orev="'+esc(R.event||'')+'">'+oIcon(c)+'<span><b>'+esc(e.name||R.place||c.id)+'</b>, '+esc(oWhen(e))+': '+esc(oResult(R))+'</span></button><div class="vwsrc">'+chSrc(R.sources||[])+'</div></li>'});h+='</ul>'}}});h+='</div>'}
+  if(v.raw.pane_events){var les=B.events.filter(function(e){return e.t>=v.t0-1e-6&&e.t<=v.t1+1e-6});   // pane_events (Fix 11): the view's every event, and all of the page's, each a button to its view
+    h+='<h3>'+esc(v.raw.pane_events===true?'In this view':String(v.raw.pane_events))+'</h3>'+(les.length?'<ul class="evl">'+les.map(function(e){return oEvItem(e,false)}).join('')+'</ul>':'');
+    if(B.events.length){h+='<details class="evs"'+(evOpen?' open':'')+'><summary>All events: jump to one</summary><ul class="evl">'+B.events.map(function(e){return oEvItem(e,false)}).join('')+'</ul></details>'}}
   var ids=Object.keys(all);if(ids.length)h+='<details class="evs"><summary>Sources ('+ids.length+')</summary>'+oSrc(ids)+'</details>';
   return h}
+function vwPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;var k=-1;VW.forEach(function(v,i){if(k<0&&e.t>=v.t0-1e-6&&e.t<=v.t1+1e-6)k=i});if(k<0)return;   // an event in the pane (Fix 11): its view, whole, and its clash's detail
+  vwGo(k,'complete');var c=oClashOf(evid);if(c){orSel='C:'+c.id;panelKey=''}mv.kick()}
 function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb)fb.hidden=true;setOKey(false);
   var m=/[#&]vw=(\d+)/.exec(String(location.hash||'')),i=m?Math.max(0,Math.min(VW.length,+m[1]-1)):0;
-  vwBar();vwBox();vwGo(i,i?'complete':'instant');
+  vwBar();vwBox();vwGo(i,i?'complete':(VW[0].raw.run_on?'play':'instant'));   // a view that runs on (Fix 11) opens with the camera's ease from the page's opening view
   var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit();vwKeep($('vwbox'))})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
   window.addEventListener('keydown',function(e){if(!vwOn||prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(tg==='BUTTON'&&(k===' '||k==='Enter'))return;
@@ -3565,7 +3600,8 @@ api.views=function(){if(!vwOn)return null;var v=vwCur(),bx=$('vwbox'),wr=wrap.ge
     box:r?[r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]:null,px:vwFontPx,over:vwOverPx,phone:vwPhone(),clock:$('clock').textContent,clockNote:$('clockdate').textContent,
     lines:v.lines.map(function(x,j){return {n:x.n,kind:x.kind,m:x.m,state:vwState(v)[j],mark:!!(x.n!=null&&x.tie)}}),
     marks:mv.hits.filter(function(h){return /^N:/.test(h.id)}).map(function(h){var k=h.id.slice(2);return {key:k,n:(v.lines[+k.split(':')[1]]||{}).n,r:h.r,s:vwScale(k,now),peak:VN[k]?VN[k].peak||1:1}}),
-    hits:mv.hits.filter(function(h){return h.r}).map(function(h){return {id:h.id,r:h.r}}),prog:(($('vwprog')||{}).hidden===false)}};
+    hits:mv.hits.filter(function(h){return h.r}).map(function(h){return {id:h.id,r:h.r}}),prog:(($('vwprog')||{}).hidden===false),
+    runOn:vwRunsOn(vwI),held:!!s.held,ending:s.endAt!=null,fading:s.fadeAt!=null,endAt:s.endAt||null,fadeAt:s.fadeAt||null,easeAt:s.easeAt||null,now:now,op:bx&&bx.style.opacity!==''?+bx.style.opacity:1,stands:s.plan&&s.plan.stands?s.plan.stands:[],tight:s.plan&&s.plan.tight?s.plan.tight:[],total:s.plan?s.plan.total:null,pxs:s.plan&&s.plan.pxs||null}};   // Fix 11: run_on, the box's fade, the spacing's holds
 api.viewGo=function(i,mode){vwGo(i,mode||'play')};api.viewNext=function(){vwNext()};api.viewBack=function(){vwBack()};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]
 api.boxInfo=function(){var wr=wrap.getBoundingClientRect(),out=[];   // N-2 (9 Dec 2026), for tests: every box on the map now, with its place, words and the span of what it tells
