@@ -88,12 +88,12 @@ def formats():
         b = battle(p)
         if H.unescape(t).strip() != b['title'] or H.unescape(s).strip() != b.get('subtitle', ''):
             fails.append('format: the start page\'s entry for %s is not the page\'s own title and subtitle' % p)
-    # what differs from main
+    # what differed from main (Fix 13 (16 Dec 2026): what this fix changed is read from its own commits, not from today's main, which later fixes have moved on from)
     try:
-        d = [x for x in git('diff', '--name-only', 'origin/main', '--', 'playbacks', 'courses', 'app', 'index.html') if x not in LATER_OK]
+        d = [x for x in git('diff', '--name-only', 'a2512e1^', 'a2512e1', '--', 'playbacks', 'courses', 'app', 'index.html') if x not in LATER_OK]
         if d: fails.append('format: files that should be as main differ: %s' % ', '.join(d[:6]))
         else: notes.append('format: playbacks, courses, app and index.html are byte for byte as origin/main')
-        d = git('diff', '--name-only', 'origin/main', '--', 'data')
+        d = git('diff', '--name-only', 'a2512e1^', 'a2512e1', '--', 'data')
         bad = [x for x in d if x not in LATER_OK and not x.startswith('data/WarMapper battle data/schema/') and (not x.startswith(DATA) or os.path.basename(x) not in SHEETS_OK)]   # schema: Fix 11's new sheet and settings
         if bad: fails.append('format: data files other than the chapter sheets differ from main: %s' % ', '.join(bad))
         else: notes.append('format: the data files that differ from main: %s' % ', '.join(os.path.basename(x) for x in d))

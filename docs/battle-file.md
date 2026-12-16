@@ -75,8 +75,12 @@ boxes of the same form that the playback can jump to.
 
 - `branch` is `infantry`, `cavalry`, `artillery` or `naval`. A naval unit (transports, gunboats) is drawn as a ship, without a frame or Since 27 Nov 2026 also `dragoons` (Morgan, for mounted riflemen who fought on foot, the Overmountain Men): the infantry cross with a small horseshoe inside the frame, and the word "Dragoons" in its name or label. Since 1 Dec 2026 also `elephants` (the land battles of the Second Punic War): war elephants. In a playback that sets `symbols.elephants` (the Punic Wars) they are drawn as an elephant in the side's colour with no frame and no echelon mark, as a ship is; elsewhere as the usual frame with no mark inside (the first mark, an arch inside the usual frame, could not be found on the map: Morgan, 1 Dec 2026).
   an echelon mark; its `echelon` is still required and means nothing.
+  Since 16 Dec 2026 (Fix 13) also `militia` (Morgan: "Put 'Militia' inside the unit box, with no unit size symbol above unless it's known"): the side's
+  frame, wider than the others, with the word Militia in it.
 - `echelon` is one of `army`, `corps`, `division`, `brigade`, `regiment`, `battalion`, `squadrons`, `battery`,
-  `company`, `section`, `detachment`, `headquarters`.
+  `company`, `section`, `detachment`, `headquarters`, or `unstated` (16 Dec 2026, Fix 13: a militia body whose size no source states; no mark is drawn).
+  On the Revolutionary War maps the marks are ranks of command, not head-counts (Morgan, 16 Dec 2026): `army` XXXX, `corps` XXX, `division` XX,
+  `brigade` X, `battalion` II; militia and partisans have no mark, or II. `detachment` (one dot) and `squadrons` (two dots) are not in that list.
 - `assignments` say who the unit answered to, who commanded it and how strong it was. A unit that changed hands
   during the battle has one entry per period, with `from` and `to`.
 

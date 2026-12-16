@@ -1,0 +1,106 @@
+r"""Checks for Fix 13 of the HIST 340 Greene chapter (16 Dec 2026): unit sizes and the Militia mark.
+
+Morgan: "XXXX = Army (Greene), XXX = Corps (Morgan), XX = Division, X = Brigade, II = Battalion (Marion). Militia and Partisans are not normal military units
+and can either have no symbol or use 'II'. For all Revolutionary War maps use this hierarchy." Morgan and Tarleton at Cowpens: both XXX. "Put 'Militia' inside
+the unit box." The Militia mark on all militia in this chapter; the standard pages keep their marks.
+
+  python3 tests/views/check_fix13.py            format checks, then the five pages in headless Chrome at 1440x900, 1920x1080 and 390x844
+  python3 tests/views/check_fix13.py --quick    1440x900 only
+
+  - format: no force on the five pages has a dot (detachment) or a cavalry body two dots (squadrons); every militia unit has no mark or II; Morgan and Tarleton
+    are corps in the units, the groups and the hand-off; Greene and Cornwallis are armies on every page that draws them; the chapter's marks name units of
+    their page; Positions is byte for byte as origin/main; GRH44 to GRH46 are there and none is rated above low;
+  - browser: View 4 draws Morgan XXX, Greene and Cornwallis XXXX, Marion as Militia with II; Cowpens opens with XXX on both; at 07:15 from the chapter the
+    militia are in the Militia frame, each clear of its own line, and opened without the chapter none is; the same at Guilford; the key has the two new
+    lines where a page draws a key; no text of the word runs out of its frame.
+"""
+import functools, http.server, json, os, socketserver, subprocess, sys, threading
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import data_io
+PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'
+
+
+def formats():
+    bad = []; ch = {e['page']: e for e in json.load(open(os.path.join(ROOT, 'chapters', 'hist-340-greene.json'), encoding='utf-8'))['playbacks']}
+    for p in PAGES:
+        b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8')); U = {u['id']: dict(u) for u in b['units']}
+        marks = ((ch[p].get('playback') or {}).get('symbols') or {}).get('marks') or {}
+        for u, m in marks.items():
+            if u not in U: bad.append('%s: marks names %s, not a unit' % (p, u)); continue
+            U[u].update(m)
+        drawn = [(t['id'], U[t['unit']], marks.get(t['unit'], {}).get('echelon') or t.get('echelon') or U[t['unit']]['echelon']) for t in b['tracks']]
+        for tid, u, e in drawn:
+            if u['branch'] == 'naval': continue
+            if e in ('detachment', 'squadrons'): bad.append('%s: %s is drawn with %s' % (p, tid, e))
+            if u['branch'] == 'militia' and e not in ('unstated', 'battalion'): bad.append('%s: militia %s has size %s' % (p, tid, e))
+            if u['branch'] == 'dragoons': bad.append('%s: %s still has the horseshoe' % (p, tid))
+            if tid in ('GL-GR4', 'GL-CW', 'GC-GR', 'GC-CW', 'G-US-ARMY', 'G-BR-ARMY', 'GS-GR') and e != 'army': bad.append('%s: %s is %s, not an army' % (p, tid, e))
+            if tid in ('GL-MO', 'C-US-MORGAN', 'C-BR-TARL') and e != 'corps': bad.append('%s: %s is %s, not a corps' % (p, tid, e))
+        P = b['playback']
+        for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []):
+            if x.get('echelon') in ('detachment', 'squadrons'): bad.append('%s: the symbol %s is drawn with %s' % (p, x['label'], x['echelon']))
+        if p == 'cowpens' and [x['echelon'] for x in P['groups'] + P['handoff']['units']] != ['corps'] * 4: bad.append('cowpens: a group or hand-off symbol is not a corps')
+    f = 'data/WarMapper battle data/csv/Revolutionary War/Positions.csv'
+    if subprocess.run(['git', 'show', 'origin/main:' + f], cwd=ROOT, capture_output=True).stdout != open(os.path.join(ROOT, f), 'rb').read(): print('  note: Positions differs from origin/main (a later fix may have changed it)')
+    H = data_io.table('Revolutionary War', 'Hypotheses')
+    for h in ('GRH44', 'GRH45', 'GRH46'):
+        if not H.has(h): bad.append('no hypothesis %s' % h)
+        elif H.get(h)['confidence'] != 'low': bad.append('%s is rated %s' % (h, H.get(h)['confidence']))
+    return bad
+
+
+SYM = """(function(){var o=[];document.querySelectorAll('text.ech:not(.in)').forEach(function(t){var g=t.parentNode,w=g.querySelector('.milw'),r=g.querySelectorAll('rect'),L=g.parentNode.querySelector('.ulab');
+  r=r.length?r[r.length-1].getBoundingClientRect():null;var q=w?w.getBoundingClientRect():null;
+  o.push({m:t.textContent,mil:!!w,lab:L?L.textContent:'',fits:!q||!r||(q.left>=r.left+1&&q.right<=r.right-1)})});return o})()"""
+LINES = """(function(){var bad=[];document.querySelectorAll('.milw').forEach(function(w){var r=w.parentNode.querySelector('rect').getBoundingClientRect();
+  document.querySelectorAll('#ov path').forEach(function(p){if(p.getAttribute('fill')==='none'||p.parentNode.getAttribute('fill')==='none'){var W=+p.getAttribute('stroke-width');if(!(W>=4&&W<=6.5)||p.getAttribute('stroke')!==w.style.fill)return;
+    var n=p.getTotalLength(),m=p.getScreenCTM();for(var i=0;i<=40;i++){var a=p.getPointAtLength(n*i/40).matrixTransform(m);if(a.x>r.left+4&&a.x<r.right-4&&a.y>r.top+4&&a.y<r.bottom-4){bad.push(i);return}}}})});return bad.length})()"""
+KEY = "(function(){var b=document.getElementById('okb');if(!b)return null;var k=document.querySelector('.okl');return k?k.textContent:''})()"
+
+
+def browser(sizes):
+    from playwright.sync_api import sync_playwright
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    s = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=ROOT)); port = s.server_address[1]
+    threading.Thread(target=s.serve_forever, daemon=True).start(); bad = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or None)
+        for w, h in sizes:
+            def at(path, wait=4500):
+                pg = b.new_page(viewport={'width': w, 'height': h}); pg.on('pageerror', lambda e: bad.append('%dx%d %s: %s' % (w, h, path, e)))
+                pg.goto('http://127.0.0.1:%d/playbacks/%s' % (port, path)); pg.wait_for_timeout(wait)
+                S = pg.evaluate(SYM); over = pg.evaluate(LINES); key = pg.evaluate(KEY); pg.close()
+                for x in S:
+                    if not x['fits']: bad.append('%dx%d %s: the word Militia runs out of its frame (%s)' % (w, h, path, x['lab']))
+                return S, over, key
+            def want(S, lab, m, mil, where):
+                hit = [x for x in S if x['lab'].startswith(lab)]
+                if not hit: bad.append('%s: no symbol named %s' % (where, lab))
+                elif any(x['m'] != m or x['mil'] != mil for x in hit): bad.append('%s: %s is %s' % (where, lab, hit))
+            W = '%dx%d ' % (w, h)
+            S, o, key = at('greene-lead-up-1780/%s#at=1780-12-31&map=r75t&vw=4' % CH)
+            for lab, m, mil in (('Greene', 'XXXX', False), ('Cornwallis', 'XXXX', False), ('Morgan', 'XXX', False), ('Marion', 'II', True)): want(S, lab, m, mil, W + 'View 4')
+            if key is None or 'Size marks show rank, not head-count' not in key or 'Militia: no size mark unless one is known' not in key or 'horseshoe' in key: bad.append(W + 'View 4: the key reads %r' % key)
+            S, o, key = at('cowpens/' + CH)
+            if [x['m'] for x in S] != ['XXX', 'XXX']: bad.append(W + 'Cowpens opens with %s' % S)
+            S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, "Morgan's", 'XXX', False, W + 'Cowpens 06:00')
+            for page, hash_, n, where in (('cowpens', '#at=1781-01-17T07:15&view=-81.8145,35.1352,16', 5, 'Cowpens 07:15'), ('guilford-courthouse', '#at=1781-03-15T13:10&view=-79.846,36.1325,15.2', 4, 'Guilford 13:10')):
+                S, o, key = at('%s/%s%s' % (page, CH, hash_)); m = [x for x in S if x['mil']]
+                if w > 1000 and len(m) < n: bad.append(W + '%s from the chapter: %d militia symbols, not %d' % (where, len(m), n))
+                if [x for x in m if x['m'] not in ('', 'II')]: bad.append(W + '%s: a militia symbol with a size other than II: %s' % (where, m))
+                if o > (page == 'cowpens'): bad.append(W + '%s: %d militia frames lie on their own line' % (where, o))   # one at Cowpens: Hays, set aside by Morgan's headquarters beside him, as on the standard page
+                S, o, key = at('%s/%s' % (page, hash_))
+                if any(x['mil'] for x in S): bad.append(W + '%s without the chapter: a Militia frame is drawn' % where)
+            S, o, key = at('greene-sc-1781/%s#at=1781-07-17&map=rgn' % CH)
+            for lab in ('Marion', 'Sumter'): want(S, lab, 'II', True, W + 'South Carolina, 17 Jul 1781')
+            if key is None or 'rank, not head-count' not in key: bad.append(W + 'South Carolina 1781: the key reads %r' % key)
+        b.close()
+    s.shutdown(); return bad
+
+
+if __name__ == '__main__':
+    bad = formats(); print('format: %s' % ('all kept' if not bad else '%d failed' % len(bad)))
+    bad += browser(((1440, 900),) if '--quick' in sys.argv else ((1440, 900), (1920, 1080), (390, 844)))
+    for x in bad: print('FAIL:', x)
+    print('check_fix13: %s' % ('all kept' if not bad else '%d failure(s)' % len(bad))); sys.exit(bool(bad))

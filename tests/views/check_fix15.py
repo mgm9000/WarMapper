@@ -55,8 +55,8 @@ def cross(p, q, r, s):
     if abs(d) < 1e-15: return None
     t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d; u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
     return [p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])] if 0 <= t <= 1 and 0 <= u <= 1 else None
-def git(path):
-    r = subprocess.run(['git', 'show', 'origin/main:' + path], cwd=ROOT, capture_output=True); return r.stdout if r.returncode == 0 else None
+def git(path):   # Fix 13 (16 Dec 2026): what this fix changed is read from its own commits, not from today's main, which later fixes have moved on from
+    r = subprocess.run(['git', 'show', '16bb8b6^:' + path], cwd=ROOT, capture_output=True); return r.stdout if r.returncode == 0 else None
 def rows(data): return list(csv.DictReader(io.StringIO(data.decode('utf-8-sig') if isinstance(data, bytes) else data)))
 
 
@@ -100,7 +100,7 @@ def main(argv):
     g = drawn.get('RT-GC-GR-02-GC-GR-03') or []
     ok(g and min(seg_dist(RAMSOUR, u, v) for u, v in zip(g, g[1:])) <= 0.1, "Morgan's march to Sherrill's Ford does not pass Ramsour's Mill")
     for sh in UNTOUCHED:
-        ok(git(REV + sh + '.csv') == open(os.path.join(ROOT, REV + sh + '.csv'), 'rb').read(), 'the %s sheet differs from origin/main' % sh)
+        ok(git(REV + sh + '.csv') == subprocess.run(['git', 'show', '16bb8b6:' + REV + sh + '.csv'], cwd=ROOT, capture_output=True).stdout, 'the %s sheet differs from origin/main' % sh)
     old = git(REV + 'Routes.csv')
     if old is None: bad.append('origin/main has no Routes.csv')
     else:
@@ -110,7 +110,7 @@ def main(argv):
             ok(now is not None and all(now.get(k) == v for k, v in r.items()) and not now.get('route_method') and not now.get('route_basis'), 'Routes %s: a row origin/main has is changed' % r['route_id'])
         new = set(R) - {r['route_id'] for r in O}
         ok(new == set(LENGTHS), 'the new Routes rows are not the 28 of this fix: %s' % sorted(new ^ set(LENGTHS))[:4])
-    diff = subprocess.run(['git', 'diff', '--name-only', 'origin/main', '--', 'playbacks', 'chapters', 'courses'], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    diff = subprocess.run(['git', 'diff', '--name-only', '16bb8b6^', '16bb8b6', '--', 'playbacks', 'chapters', 'courses'], cwd=ROOT, capture_output=True, text=True).stdout.split()
     ok(set(diff) <= {'playbacks/%s/battle.json' % PB, 'playbacks/%s/index.html' % PB}, 'another page changed: %s' % [d for d in diff if PB not in d][:4])
     print('format: %d moves, 28 routes written (%.0f km), 2 kept; %s' % (n, total, 'all kept' if not bad else '%d FAILED' % len(bad)))
     if '--browser' in argv:
