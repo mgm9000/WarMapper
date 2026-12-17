@@ -93,8 +93,8 @@ def browser(sizes):
                 if o > (page == 'cowpens'): bad.append(W + '%s: %d militia frames lie on their own line' % (where, o))   # one at Cowpens: Hays, set aside by Morgan's headquarters beside him, as on the standard page
                 S, o, key = at('%s/%s' % (page, hash_))
                 if any(x['mil'] for x in S): bad.append(W + '%s without the chapter: a Militia frame is drawn' % where)
-            S, o, key = at('greene-sc-1781/%s#at=1781-07-17&map=rgn' % CH)
-            for lab in ('Marion', 'Sumter'): want(S, lab, 'II', True, W + 'South Carolina, 17 Jul 1781')
+            for lab, vw in (('Marion', 6), ('Sumter', 3)):   # Fix 16 (16 Dec 2026): from the chapter the page is in views and a link names its leg, shown at its end; Sumter leaves the map after 17 Jul (D-130), so he is looked for on leg 3
+                S, o, key = at('greene-sc-1781/%s#vw=%d' % (CH, vw)); want(S, lab, 'II', True, W + 'South Carolina 1781, leg %d' % vw)
             if key is None or 'rank, not head-count' not in key: bad.append(W + 'South Carolina 1781: the key reads %r' % key)
         b.close()
     s.shutdown(); return bad

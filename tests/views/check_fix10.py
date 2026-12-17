@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = 'hist-340-greene'
 ORDER = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
-VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign'}   # a page in views: Next steps view by view to its end gate (the campaign from the chapter since Fix 11: no gate, Next page on its last leg; it plays leg 1 on opening, so the address gets vw= only once it stands still)
+VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'}   # South Carolina 1781 since Fix 16. A page in views: Next steps view by view to its end gate (the campaign from the chapter since Fix 11: no gate, Next page on its last leg; it plays leg 1 on opening, so the address gets vw= only once it stands still)
 SIZES = ((1440, 900), (1920, 1080), (390, 844))
 DATA = 'data/WarMapper battle data/csv/Sources and notes/'
 SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapter view lines.csv')   # Fix 11 adds Chapter view lines
@@ -127,8 +127,8 @@ def browser(serve, sizes):
         def reach_end(pg, p):
             """the page at its end, the clock stopped (a page in views: its end gate)"""
             if p in VIEWS:
-                for _ in range(8):
-                    if pg.evaluate("(function(){var v=__wm.views(),b=document.getElementById('vwnext');return !!(v&&(v.gate||(b&&/Next page/.test(b.textContent))))})()"): break   # the campaign has no end gate (its Gate I is at its first moment): its last leg, with Next page, is its end
+                for _ in range(14):   # Fix 16: South Carolina 1781 has eight legs and Gate III between legs 4 and 5, which is not the page's end
+                    if pg.evaluate("(function(){var v=__wm.views(),b=document.getElementById('vwnext'),mid=v&&(v.midGates||[]).some(function(x){return x.id===v.gateId});return !!(v&&((v.gate&&!mid)||(b&&/Next page/.test(b.textContent))))})()"): break   # the campaign has no end gate (its Gate I is at its first moment): its last leg, with Next page, is its end
                     pg.evaluate("document.getElementById('vwnext').click()"); pg.wait_for_timeout(2500)
                 pg.wait_for_timeout(1500); return
             T1 = pg.evaluate('__wm.battle.T1')
