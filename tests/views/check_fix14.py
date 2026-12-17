@@ -50,7 +50,7 @@ def formats():
     bad = []; ch = json.load(open(os.path.join(ROOT, 'chapters', 'hist-340-greene.json'), encoding='utf-8')); E = {e['page']: e for e in ch['playbacks']}
     V = E[PAGE].get('event_view')
     if not V: return ['format: the chapter gives cowpens no event_view']
-    if [p for p in E if p != PAGE and E[p].get('event_view')]: bad.append('format: another page has an event view')
+    if [p for p in E if p not in (PAGE, 'guilford-courthouse') and E[p].get('event_view')]: bad.append('format: another page has an event view')   # Guilford Courthouse: Fix 19, 17 Dec 2026
     b = battle(PAGE); ev = {e['id']: e for e in b['events']}
     got = [(x['event'], x['row'], x['text']) for x in V['lines']]
     if got != APPROVED: bad.append('format: the lines are not the approved ones: %s' % [g for g, a in zip(got, APPROVED) if g != a])
