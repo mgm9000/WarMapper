@@ -108,7 +108,7 @@ def main(argv):
         for r in O:
             now = R.get(r['route_id'])
             ok(now is not None and all(now.get(k) == v for k, v in r.items()) and not now.get('route_method') and not now.get('route_basis'), 'Routes %s: a row origin/main has is changed' % r['route_id'])
-        new = set(R) - {r['route_id'] for r in O}
+        new = {i for i in set(R) - {r['route_id'] for r in O} if i.startswith('RT-GC-')}      # Fix 15b (16 Dec 2026): the other Greene pages' routes (RT-GS-, RT-GL-) are tests/views/check_fix15b.py's
         ok(new == set(LENGTHS), 'the new Routes rows are not the 28 of this fix: %s' % sorted(new ^ set(LENGTHS))[:4])
     diff = subprocess.run(['git', 'diff', '--name-only', '16bb8b6^', '16bb8b6', '--', 'playbacks', 'chapters', 'courses'], cwd=ROOT, capture_output=True, text=True).stdout.split()
     ok(set(diff) <= {'playbacks/%s/battle.json' % PB, 'playbacks/%s/index.html' % PB}, 'another page changed: %s' % [d for d in diff if PB not in d][:4])
