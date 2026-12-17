@@ -6,7 +6,7 @@
   - format: the exporter refuses a beat, fade or end time that is not a number above 0, fade_routes with no beat_seconds or naming a line
     not in fixed_routes, fade_seconds longer than the beat, end_fit that is not [west, south, east, north], end_seconds with no end_fit,
     past_edge that is not true or false;
-  - beat_seconds: View 2's numbers 1 to 6 and View 4's 1 to 5 come on one at a time, 2 s apart (0.35 s either way), each grows and shrinks
+  - beat_seconds: View 2's numbers 1 to 6 and View 4's 1 to 6 (6 since Fix 18) come on one at a time, 2 s apart (0.35 s either way), each grows and shrinks
     inside its beat; View 2's eighteen raids come on together with number 5, none before;
   - fade_routes: View 2's line to Winnsboro comes on with number 6, is drawn behind Cornwallis as he moves (Fix 7), then fades and is gone; on
     Back it is not drawn;
@@ -159,12 +159,12 @@ def browser(serve, times=False):
             for s in rec:
                 if s['phase'] == 'ease': continue
                 for n in s['marks']: first.setdefault(n, (s['s'], s['intents']))
-            if sorted(first) != [1, 2, 3, 4, 5]: fails.append('%s View 4: numbers %s (1 to 5 wanted)' % (tag, sorted(first)))
+            if sorted(first) != [1, 2, 3, 4, 5, 6]: fails.append('%s View 4: numbers %s (1 to 6 wanted)' % (tag, sorted(first)))
             else:
-                gaps = [first[k + 1][0] - first[k][0] for k in range(1, 5)]
+                gaps = [first[k + 1][0] - first[k][0] for k in range(1, 6)]
                 if any(abs(g - 2.0) > 0.35 for g in gaps): fails.append('%s View 4: beats %s s apart (2 s wanted)' % (tag, ', '.join('%.2f' % g for g in gaps)))
-                arrows = [first[k][1] for k in range(1, 6)]
-                if arrows != [0, 1, 2, 3, 3]: fails.append('%s View 4: plan arrows by beat %s (0, 1, 2, 3, 3 wanted: each with its number)' % (tag, arrows))
+                arrows = [first[k][1] for k in range(1, 7)]
+                if arrows != [0, 1, 2, 3, 3, 3]: fails.append('%s View 4: plan arrows by beat %s (0, 1, 2, 3, 3, 3 wanted: each with its number)' % (tag, arrows))
                 notes.append('%s View 4: beats %s s apart; arrows by beat %s' % (tag, ', '.join('%.2f' % g for g in gaps), arrows))
             if any(x for x in rec[-1]['lines'] if x == 'pale'): fails.append('%s View 4: lines still pale at the end' % tag)
             c = pg.evaluate(CLEAR)

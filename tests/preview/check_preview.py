@@ -123,6 +123,9 @@ def sizes_only(rev, name):
 ROUTES_ASKED = ('greene-carolina-campaign',)   # Fix 15 (15 Dec 2026): the pages whose routes Morgan asked to follow period roads
 
 
+NOTES_ASKED = ('GC-GR-06', 'GC-CW-08', 'GC-CW-13')   # Fix 18 (16 Dec 2026): "Yes correct them": the notes of three positions that still called an inferred road "straight, dashed"
+
+
 def routes_only(rev, name):
     """Morgan, 15 Dec 2026 (Fix 15 of his fifth review of the Greene chapter): "Routes follow straight lines instead of inferred roads. Routes
     should follow inferred roads not straight lines whenever possible." The third exception he ordered to "every standard page stays
@@ -142,6 +145,7 @@ def routes_only(rev, name):
             if sb.get('route_kind', 'land') != 'land' and sb.get('route_kind') != sa.get('route_kind'): return False
             for s_ in (sa, sb):
                 for k in ('via', 'via_basis', 'route_kind'): s_.pop(k, None)
+            if sb.get('id') in NOTES_ASKED and 'straight' not in (sb.get('notes') or ''): sa.pop('notes', None); sb.pop('notes', None)
     if a != b: return False
     import consistency_check as C
     return C.page_current(name)
@@ -344,7 +348,7 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in sized and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     if sized: print('    the fourth exception, ordered by Morgan on 16 Dec 2026 (Fix 13: size marks): %s differ%s from %s only in the size marks of their symbols' % (', '.join(sized), 's' if len(sized) == 1 else '', rev))
-    if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))
+    if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was, and (Fix 18, 16 Dec 2026) in three notes that called such a line straight' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))
     if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))
     if asked: print('    the second exception, ordered by Morgan on 13 Dec 2026 (workbook row 14): %s differ%s from %s only in the name %s' % (', '.join(asked), 's' if len(asked) == 1 else '', rev, ', '.join(sorted(n for q in asked for n in ASKED_LABELS[q]))))
     print('    not compared, being the preview\'s own pages (tools/build.py, PREVIEW_ONLY): %s' % ', '.join(sorted(preview_only())))

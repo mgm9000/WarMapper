@@ -37,6 +37,11 @@ WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){
      marked when the page is opened from the chapter (the Militia frame at Cowpens and Guilford). The page's own file is not changed. */
   var MK=(raw.playback.symbols||{}).marks;if(MK){(raw.units||[]).forEach(function(u){var m=MK[u.id];if(!m)return;if(m.branch)u.branch=m.branch;if(m.echelon)u.echelon=m.echelon});
     (raw.tracks||[]).forEach(function(tr){var m=MK[tr.unit];if(m&&m.echelon&&tr.echelon)tr.echelon=m.echelon})}
+  /* Fix 18 (16 Dec 2026, Morgan: "The info box states that Morgan marches north east, but the unit symbol on the map shows Greene"):
+     playback.symbols.split, {track id: {until, id, label, echelon}}: a force that one track of a standard page draws under two commanders is shown, from the
+     chapter, as two: its rows up to and with `until` as a symbol of their own with that name and size, the rest as before, and the first symbol gives way to the second at the moment the second comes on. No row is changed. */
+  var SP=(raw.playback.symbols||{}).split;if(SP)raw.tracks=(raw.tracks||[]).reduce(function(o,tr){var m=SP[tr.id],st=tr.steps||[],k=-1;if(m)st.forEach(function(q,i){if(q.id===m.until)k=i});if(k<0||k>=st.length-1){o.push(tr);return o}
+    var f={};for(var q in tr)f[q]=tr[q];f.id=m.id;f.label=m.label;if(m.echelon)f.echelon=m.echelon;f.steps=st.slice(0,k+1);f.handed=st[k+1].show[0];tr.takes=true;tr.steps=st.slice(k+1);o.push(f,tr);return o},[]);
   var C=e.clashes||{},evAt={};(raw.events||[]).forEach(function(x){evAt[x.id]=x.start||x.at||''});
   if(C.from){var keep=function(d){return !d||String(d)>=C.from};raw.clashes=(raw.clashes||[]).filter(function(c){return keep(evAt[c.event])});raw.events=(raw.events||[]).filter(function(x){return keep(x.start)});
     raw.summaries=(raw.summaries||[]).filter(function(x){return x.kind!=='year'||String(x.to||'')>=C.from})}
@@ -913,7 +918,7 @@ var O_FADE=5;   // days an orientation's force takes to fade off the map when no
 function oStayTo(k){if(k._st!=null)return k._st;var s=null;for(var i=0;i<O_RA.length;i++){var a=O_RA[i];if(a.kind!=='flags'&&a.kind!=='calm'&&a.t>=k.t1-1e-6&&a.t<=k.t1+10){s=Math.max(k.t1,a.t);break}}k._stop=s!=null;return (k._st=s!=null?s:k.t1+O_FADE)}   // a stop within 10 days: stay for it; else fade over O_FADE days
 function oStopFade(){if(!oRev||!clk||!clk.playing)return 1;var e=(Date.now()-oRev.at)/1000-(oRev.kind==='year'?O_SC.grow:0),F=O_SC.fade,H=oRev.H;return e<F+H?1:Math.max(0.05,1-(e-F-H)/F)}
 function stateDaily(tr,tt,key){
-  var ks=tr.k,n=ks.length; if(ORI&&tt<ks[0].t0-LEAD_IN&&tt>=ks[0].t0-1.35){var g0=geo(ks[0],key);return g0?{k:ks[0],g:g0,kind:placed(ks[0]),fade:Math.max(0.05,(tt-(ks[0].t0-1.35))/1)}:null}   // fading in
+  var ks=tr.k,n=ks.length; if(ORI&&!tr.takes&&tt<ks[0].t0-LEAD_IN&&tt>=ks[0].t0-1.35){var g0=geo(ks[0],key);return g0?{k:ks[0],g:g0,kind:placed(ks[0]),fade:Math.max(0.05,(tt-(ks[0].t0-1.35))/1)}:null}   // fading in
   if(tt<ks[0].t0-LEAD_IN) return null;
   for(var i=0;i<n;i++){
     var k=ks[i],nx=ks[i+1],s=k._la!=null?k._la:k.t0-LEAD_IN,e=(nx&&nx._ls!=null)?Math.min(k.t1,nx._ls):k.t1,ar=nx?(nx._la!=null?nx._la:nx.t0-LEAD_IN):0,g=geo(k,key),gn=nx?geo(nx,key):null;   // an orientation's legs have their own setting-out and arrival (_ls, _la)
@@ -931,6 +936,7 @@ function stateDaily(tr,tt,key){
     }
   }
   var last=ks[n-1],gl=geo(last,key); if(!gl) return {k:last,g:null,kind:noPlace(last,key)};
+  if(tr.handed!=null)return tt<tr.handed-LEAD_IN?{k:last,g:gl,kind:placed(last)}:null;   // Fix 18: handed over to another commander's symbol (playback.symbols.split): no fading copy stays behind
   if(ORI&&O_CLOSE&&O_CLOSE.rows[last.id]&&!lcExits(tr)){var cf=oCloseF();if(cf>0)return cf>=1?{k:last,g:gl,kind:placed(last)}:{k:last,g:gl,kind:'after',fade:(LC?LC_DIM:0.8)/0.8+(1/0.8-(LC?LC_DIM:0.8)/0.8)*cf}}   // SR-64: the forces at the battle ahead come up to full strength at the closing stop
   if(ORI&&LC) return {k:last,g:gl,kind:'after',fade:lcExits(tr)?1:LC_DIM/0.8};   // R-2: it stays, faded to 70 per cent ('after' is drawn at 0.8), unless its end state takes it off (lcAdjust)
   if(ORI){var ss=oStayTo(last);if(tt<=ss+1e-6)return {k:last,g:gl,kind:'after',fade:last._stop?(Math.abs(tt-ss)<1e-6?oStopFade():1):Math.max(0.05,1-(tt-last.t1)/O_FADE)};return {k:last,g:null,kind:'lost'}}   // an orientation's force stays until its month's stop, and fades with its boxes
@@ -3535,7 +3541,7 @@ function vwPan(v,s,now){if(!v.raw.end_fit||s.mode!=='play')return;var cam=vwCame
 function vwFading(v,now){if(!v.fade&&!v.move)return false;var on=false;v.fixed.forEach(function(f){var x=VN[f.x.key];if(((v.fade&&v.fade[f.k.id])||f.move)&&x&&x.born&&now-x.born<(v.beat+(f.x.longer||0))*1000+50)on=true});return on}   // a fading line, or a force on its move (Fix 7), wants the next frame
 function vwAnim(now){var any=false;Object.keys(VN).forEach(function(k){var x=VN[k],b=x.born,g=(x.g||O_SC.grow||1.6)*1000,sh=(x.sh||O_SC.shrink||1.6)*1000;if(b&&now-b<g+sh)any=true});return any}
 function vwScale(k,now){var x=VN[k];if(!x||!x.born)return 1;var f=now-x.born,g=(x.g||O_SC.grow||1.6)*1000,sh=(x.sh||O_SC.shrink||1.6)*1000,S2=O_SC.scale||2.3;if(f<0)return 1;if(f<g)return 1+(S2-1)*oEase(f/g);if(f<g+sh)return S2-(S2-1)*oEase((f-g)/sh);return 1}
-function vwTieAt(x){var T=x.tie;if(!T)return null;
+function vwTieAt(x,T){T=T||x.tie;if(!T)return null;
   if(T.kind==='clash'){var a=CL_AT[T.c.id];return a?{p:a,side:true}:null}
   if(T.kind==='step'){var g=geo(T.k,'g');return g?{p:S(cen(g)),side:true}:null}
   if(T.kind==='place')return {p:S(T.p.p),side:true};   // place:<id> (Fix 11): beside a place's mark (Cheraw, where no force of the page stands)
@@ -3555,13 +3561,15 @@ function vwRoutes(){var v=vwCur();if(!v||!v.fixed.length||landing)return '';var 
   return h}
 function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date.now(),h='',R=11,z=mv.size(),put=[];
   if(s.phase==='ease')return '';   // the numbers wait for the camera, on Back too (Fix 5)
-  v.lines.forEach(function(x){if(x.n==null||!x.tie||x.kind==='group'||!vwShown(v,x))return;var at=vwTieAt(x);if(!at)return;var p=at.p,o=s.off&&s.off[x.key];
-    if(at.side&&!o){o=VW_OFF[0];for(var j=0;j<VW_OFF.length;j++){var c=[p[0]+VW_OFF[j][0],p[1]+VW_OFF[j][1]],r=[c[0]-R,c[1]-R,c[0]+R,c[1]+R];if(!L.hit(r)&&!put.some(function(u){return Math.hypot(u[0]-c[0],u[1]-c[1])<2*R+2})){o=VW_OFF[j];break}}if(s.off)s.off[x.key]=o}
+  /* Fix 18 (16 Dec 2026, Morgan: "Make 'Supply' number 6 and show number 6 on the map near Oliphant's Mill and Salisbury"): a line tied to several
+     places (ties of kind place only) has its number at each of them; any other line has one number, at its first tie, as before. */
+  v.lines.forEach(function(x){if(x.n==null||!x.tie||x.kind==='group'||!vwShown(v,x))return;var pls=x.ties.filter(function(T){return T.kind==='place'});(pls.length>1?pls:[x.tie]).forEach(function(T,ti){var at=vwTieAt(x,T),ok=x.key+(ti?'+'+ti:'');if(!at)return;var p=at.p,o=s.off&&s.off[ok];
+    if(at.side&&!o){o=VW_OFF[0];for(var j=0;j<VW_OFF.length;j++){var c=[p[0]+VW_OFF[j][0],p[1]+VW_OFF[j][1]],r=[c[0]-R,c[1]-R,c[0]+R,c[1]+R];if(!L.hit(r)&&!put.some(function(u){return Math.hypot(u[0]-c[0],u[1]-c[1])<2*R+2})){o=VW_OFF[j];break}}if(s.off)s.off[ok]=o}
     if(!at.side)o=[0,0];var cx=p[0]+o[0],cy=p[1]+o[1];put.push([cx,cy]);if(cx<-20||cy<-20||cx>z.w+20||cy>z.h+20)return;
     var k=vwScale(x.key,now);if(VN[x.key])VN[x.key].peak=Math.max(VN[x.key].peak||1,k);var ring=k>1.02?Math.min(1,(k-1)/Math.max(0.01,(O_SC.scale||2.3)-1)):0;L.keep([cx-R-2,cy-R-2,cx+R+2,cy+R+2]);
     mv.hits.push({id:'N:'+x.key,r:[cx-R*k,cy-R*k,cx+R*k,cy+R*k]});
     h+='<g class="vwmk" transform="translate('+f1(cx)+' '+f1(cy)+')">'+(ring?'<circle r="'+f1(R*k*1.55)+'" fill="#f2a900" fill-opacity="'+(0.22*ring).toFixed(3)+'" stroke="#f2a900" stroke-width="3" stroke-opacity="'+ring.toFixed(2)+'"/>':'')+
-      '<g transform="scale('+k.toFixed(3)+')"><circle r="'+(R+2)+'" fill="var(--u-halo)"/><circle r="'+R+'" fill="#2b2724"/><text text-anchor="middle" y="4.6" style="font-size:13px;font-weight:700;fill:#fff;stroke:none">'+x.n+'</text></g></g>'});
+      '<g transform="scale('+k.toFixed(3)+')"><circle r="'+(R+2)+'" fill="var(--u-halo)"/><circle r="'+R+'" fill="#2b2724"/><text text-anchor="middle" y="4.6" style="font-size:13px;font-weight:700;fill:#fff;stroke:none">'+x.n+'</text></g></g>'})});
   return h.replace(/<circle /g,'<circle class="os" ')}
 function vwClock(){var v=vwCur();if(!v)return;var R=v.raw,a=R.clock||oDay(B.isoOf(Math.floor(t+1e-6))),b=R.clock?(R.clock_note||''):'',c=$('clock'),d=$('clockdate');if(c.textContent!==a)c.textContent=a;if(d.textContent!==b)d.textContent=b}
 function vwPaneKey(){var v=vwCur(),st=v?vwState(v):[];return 'vw|'+vwI+'|'+st.join(',')+'|'+vwPhone()}

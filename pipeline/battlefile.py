@@ -546,6 +546,7 @@ def views_problems(b):
                 if kind == 'group':   # 13 Dec 2026 (Greene lead-up Fix 3): a numbered group line is tied to its icons, all of which come on together at its `at`
                     if not drawn: bad.append('%s: a numbered group line is tied to its icons: it names the clashes it stands for (tie)' % y)
                     if L.get('at') is None: bad.append('%s: a numbered group line needs `at`, the moment its icons come on together' % y)
+                elif len(drawn) > 1 and all(ties.get(q) == 'place' for q in L['tie']): pass   # Fix 18 (16 Dec 2026): one number at each of several places (the supply line: Salisbury and Oliphant's Mill)
                 elif len(drawn) != 1: bad.append('%s: a numbered line needs exactly one tie that is drawn on the map (a clash, an event with a clash, a position, a move or a plan), not %d: its number would have no mark' % (y, len(drawn)))
             if kind == 'group':
                 if not L.get('tie'): bad.append(y + ': a group line names the clashes it stands for (tie)')

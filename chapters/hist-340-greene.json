@@ -558,7 +558,15 @@
      "offer": true
     },
     "symbols": {
-     "ship_scale": "1.45"
+     "ship_scale": "1.45",
+     "split": {
+      "GC-GR": {
+       "until": "GC-GR-03",
+       "id": "GC-MO",
+       "label": "Morgan",
+       "echelon": "corps"
+      }
+     }
     }
    },
    "links": [
@@ -618,6 +626,9 @@
       "CGC01"
      ],
      "steady": true,
+     "clash_names": [
+      "CGC01"
+     ],
      "grow_seconds": 0.9,
      "ahead_seconds": 2,
      "pace": true,

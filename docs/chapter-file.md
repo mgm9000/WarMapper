@@ -29,6 +29,8 @@ page never reads the file.
 | `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
 | `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines; and, since 16 Dec 2026 (Fix 14), a battle's one box of key events |
 
+`playback.symbols.split` (Fix 18, 16 Dec 2026; Morgan: "The info box states that Morgan marches north east, but the unit symbol on the map shows Greene"): `{"GC-GR": {"until": "GC-GR-03", "id": "GC-MO", "label": "Morgan", "echelon": "corps"}}`. One track of a standard page that stands for a force under two commanders is shown from the chapter as two symbols: its rows up to and with `until` under the new id, name and size, and the rest as before; the first gives way to the second when the second comes on. No position is changed, and the page opened without the chapter is as it was. The export refuses an unknown track, a row that is not in it or is its last, an id in use, and an unknown echelon.
+
 `python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an
 id it cannot find. `python3 tools/build.py` writes each start page. `python3 tools/build.py --preview <id> <folder>` writes a copy to host
 elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start page, and each page it opens, in the same folders.
