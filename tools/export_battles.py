@@ -1206,7 +1206,7 @@ def chapters(W, write=True):
                     for q in v:
                         if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
                         else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
-                elif s in ('views.from', 'views.all', 'views.each', 'views.opening', 'views.approach'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views); Fix 14: or a battle with a box of key events (chapter_event_view)
+                elif s in ('views.from', 'views.all', 'views.each', 'views.opening', 'views.approach', 'views.deploy', 'views.close', 'views.pace'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views); Fix 14: or a battle with a box of key events (chapter_event_view)
                 elif s == 'playback.symbols.marks':   # Fix 13 (16 Dec 2026): how units of a standard page are marked from the chapter ({unit id: {branch, echelon}})
                     us = {u['id'] for u in b['units']}
                     for u, m in (v.items() if isinstance(v, dict) else [('(the value)', None)]):
@@ -1313,7 +1313,7 @@ def chapter_views(p, battle, W, VC, lines):
     over views.all). The Chapter view lines sheet gives each view's box, as View lines does. The page's own battle file is not changed: the
     views go into the chapter file, and the page reads them only when it is opened from the chapter (WM.applyChapter)."""
     assert VC.get('from') == 'legs', 'Chapter display: views.from is "legs" (a page in views) or "events" (a battle with a box of key events), not %r' % VC.get('from')
-    assert 'opening' not in VC and 'approach' not in VC, 'Chapter display: views.opening and views.approach are for views.from events'
+    for k in ('opening', 'approach', 'deploy', 'close', 'pace'): assert k not in VC, 'Chapter display: views.%s is for views.from events' % k
     rows = [r for r in W.get('Summaries', []) if r['playback_id'] == p and r['kind'] == 'leg']
     assert rows, 'Chapter display: views.from is legs, but %s has no Summaries rows of kind leg' % p
     each = VC.get('each') or []; base = VC.get('all') or {}
@@ -1334,7 +1334,8 @@ def chapter_event_view(p, b, VC, lines, battle_of):
     key events."). The battle keeps its own clock, time bar and pane; nothing is placed here: every force, post and number stands at a row another
     page or this one already has. Chapter display rows:
       views.from      events
-      views.all       {hold_seconds, zoom_seconds, move_seconds}: how long the wide opening stands, the zoom's one eased move, and a later camera move
+      views.all       {hold_seconds, zoom_seconds, move_seconds}: how long the wide opening stands, the zoom's one eased move, and a later camera move;
+                      and, each off unless true (Fix 19): glide, edge, tight (docs/chapter-file.md)
       views.each      [{from, fit}]: the ground the camera shows from each moment; it moves only there, and the clock waits while it does
       views.opening   {fit, forces: [{page, track, row, label, field?, echelon?}], posts: [{page, place, flag?}]}: the window, and what stands in it. field: a
                       force of this battle, whose mark gives way to its own units; echelon: the size mark here, where the other page's differs. A force whose row ends before the battle's day must carry that
@@ -1343,20 +1344,26 @@ def chapter_event_view(p, b, VC, lines, battle_of):
                       drawn before `from`; there the clock steps to `to`, and it comes on where its rows put it, its road drawn behind it; it covers
                       the rest of its way to `row` in `seconds`, waits there wait_seconds, and to deploy_until opens into its line in deploy_seconds
                       without the stop each unit's coming out of the column makes
+      views.deploy    [{track, row, with?, from, until}] (Fix 19): the column `track` opens into line in one eased move, from its row `row`
+      views.close     {track, with, minutes} (Fix 19): units whose rows are over slide into the column `track`, each in one eased move
+      views.pace      [{from, rate}] (Fix 19): the clock's minutes a second from each moment
     Chapter view lines (view 1): the box, one row a key event, tied to the event and to the position row its number stands beside."""
     num_ok = lambda q: isinstance(q, (int, float)) and not isinstance(q, bool)
     fit_ok = lambda f: isinstance(f, list) and len(f) == 4 and all(num_ok(z) for z in f) and -180 <= f[0] < f[2] <= 180 and -90 <= f[1] < f[3] <= 90
     T = b['time']; day = T['start'][:10]
     assert T['unit'] == 'minute' and not b.get('views') and not T.get('phases'), 'views.from events is for a battle on a minute clock'
-    A = VC.get('all') or {}; bad = [k for k in A if k not in ('hold_seconds', 'zoom_seconds', 'move_seconds')]
+    A = VC.get('all') or {}; flags = ('glide', 'edge', 'tight'); bad = [k for k in A if k not in ('hold_seconds', 'zoom_seconds', 'move_seconds') + flags]
     assert not bad, 'views.all: %s is not a setting of a box of key events' % bad[0]
-    for k, v in A.items(): assert num_ok(v) and 0 < v <= 30, 'views.all: %s is a number of seconds above 0, not %r' % (k, v)
+    for k, v in A.items():
+        if k in flags: assert v is True, 'views.all: %s is true, or left out, not %r' % (k, v)
+        else: assert num_ok(v) and 0 < v <= 30, 'views.all: %s is a number of seconds above 0, not %r' % (k, v)
     E = VC.get('each') or []
     assert isinstance(E, list) and E and all(isinstance(x, dict) and set(x) == {'from', 'fit'} and fit_ok(x['fit']) for x in E), 'views.each is a list of {from, fit: [west, south, east, north]}'
     at = [when(x['from']) for x in E]
     assert at == sorted(set(at)) and at[0] == T['start'] and at[-1] < T['end'], 'views.each: the first stretch starts with the battle (%s), and each after the one before' % T['start']
     out = {'title': b['title'], 'hold_seconds': A.get('hold_seconds', 2), 'zoom_seconds': A.get('zoom_seconds', 3), 'move_seconds': A.get('move_seconds', 2.5),
            'cameras': [{'from': a, 'fit': x['fit']} for a, x in zip(at, E)]}
+    out.update({k: True for k in flags if k in A})
     # the opening: each force at its row, each post as its page holds it on the battle's day
     O = VC.get('opening'); assert isinstance(O, dict) and fit_ok(O.get('fit')) and O.get('forces') and set(O) <= {'fit', 'forces', 'posts'}, 'views.opening is {fit, forces, posts}'
     codes = {s['id']: s['code'] for s in b['sides']}; pages = {}; F = []
@@ -1406,6 +1413,37 @@ def chapter_event_view(p, b, VC, lines, battle_of):
         out['approach'] = dict(S, **{'from': a, 'to': z})
         if 'deploy_until' in S:
             out['approach']['deploy_until'] = when(S['deploy_until']); assert out['approach']['deploy_until'] > ks[i]['show'][0], 'views.approach: deploy_until is after row %s begins' % S['row']
+    # Fix 19: a column that opens into line, units that close into one, and the clock's pace
+    DP = VC.get('deploy')
+    if DP is not None:
+        assert isinstance(DP, list) and DP, 'views.deploy is a list of {track, row, with, from, until}'; out['deploy'] = []; seen = None
+        for x in DP:
+            assert isinstance(x, dict) and {'track', 'row', 'from', 'until'} <= set(x) <= {'track', 'row', 'with', 'from', 'until'}, 'views.deploy: a deployment is {track, row, with, from, until}, not %r' % x
+            assert x['track'] in tracks, 'views.deploy names %s, not a track of the page' % x['track']
+            k = next((s for s in tracks[x['track']]['steps'] if s['id'] == x['row']), None); assert k and k.get('at'), 'views.deploy: %s has no placed row %s' % (x['track'], x['row'])
+            a, z = when(x['from']), when(x['until']); assert T['start'] <= a < z <= T['end'] and k['show'][0] <= a <= k['show'][1], 'views.deploy: from lies in row %s, and until after it' % x['row']
+            assert seen is None or a >= seen, 'views.deploy: each deployment starts after the one before it ends'
+            seen = z; come = [t for t in tracks if t != x['track'] and tracks[t]['steps'][0]['id'] == x['row']]; assert come, 'views.deploy: no unit comes out of row %s' % x['row']
+            for t in x.get('with') or []:
+                assert t in tracks and t != x['track'], 'views.deploy names %s, not another track of the page' % t
+                assert t not in come and tracks[t]['steps'][0]['show'][0] < a <= tracks[t]['steps'][-1]['show'][1], 'views.deploy: %s is not on the map when the deployment starts, or comes out of the column already' % t
+            out['deploy'].append(dict(x, **{'from': a, 'until': z}))
+    CL = VC.get('close')
+    if CL is not None:
+        assert isinstance(CL, dict) and set(CL) == {'track', 'with', 'minutes'} and isinstance(CL['with'], list) and CL['with'], 'views.close is {track, with, minutes}'
+        assert num_ok(CL['minutes']) and 0 < CL['minutes'] <= 60, 'views.close: minutes is a number of minutes of the clock above 0'
+        for t in [CL['track']] + CL['with']: assert t in tracks, 'views.close names %s, not a track of the page' % t
+        col = tracks[CL['track']]['steps']
+        for t in CL['with']:
+            assert t != CL['track'] and tracks[t].get('hide_after') and tracks[t]['steps'][-1].get('at'), 'views.close: %s does not leave the map at its last row' % t
+            assert tracks[t]['steps'][-1]['show'][1] < col[-1]['show'][1], 'views.close: %s ends after the column %s' % (t, CL['track'])
+        out['close'] = CL
+    PC = VC.get('pace')
+    if PC is not None:
+        assert isinstance(PC, list) and PC and all(isinstance(x, dict) and set(x) == {'from', 'rate'} and num_ok(x['rate']) and 0 < x['rate'] <= 60 for x in PC), 'views.pace is a list of {from, rate: minutes of the clock a second}'
+        pt = [when(x['from']) for x in PC]; assert pt == sorted(set(pt)) and pt[0] == T['start'] and pt[-1] < T['end'], 'views.pace: the first rate starts with the battle, and each after the one before'
+        assert S is None, 'views.pace and views.approach do not go together (the approach sets its own pace)'
+        out['pace'] = [{'from': a, 'rate': x['rate']} for a, x in zip(pt, PC)]
     # the box
     ev = {e['id']: e for e in b['events']}; rows = {s['id'] for t in b['tracks'] for s in t['steps'] if s.get('at')}; L = []
     for r in sorted(lines, key=lambda r: int(r['order'])):

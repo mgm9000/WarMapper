@@ -74,7 +74,7 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
   (a JSON list, one object a view: its `fit`, its `clashes`), and the **Chapter view lines** sheet (as View lines, with `chapter_id`). The
   exporter checks them as it checks a battle file's views. The page's own battle file and page are unchanged, so opened any other way it
   plays its legs and stops as before.
-- A battle with a wide opening and a box of key events (Fix 14, 16 Dec 2026: `cowpens`): `event_view` in the page's entry. The battle keeps its own
+- A battle with a wide opening and a box of key events (Fix 14, 16 Dec 2026: `cowpens`; Fix 19, 17 Dec 2026: `guilford-courthouse`): `event_view` in the page's entry. The battle keeps its own
   clock, time bar, pane and menus; its battle file and page are unchanged, so opened any other way it plays as before. Nothing is placed here:
   every force, post and number stands at a row that this page or another already has, and the exporter copies the position from it. Written by
   `chapter_event_view` (`tools/export_battles.py`) from these `Chapter display` rows, and drawn by the code under "a battle with a box of key events"
@@ -93,6 +93,19 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
     the road behind it drawn whole (the one exception to SR-67); it covers the rest of its way to `row` in `seconds`, stands there wait_seconds, and,
     where the two deploy settings are given, opens into its line by `deploy_until` in `deploy_seconds`: every unit that starts from `row` slides out of
     the column together, with no stop. Moving the clock by hand steps over nothing.
+  - Fix 19 (17 Dec 2026, `guilford-courthouse`; D-336 to D-340) added these, each optional and off unless set. None changes where a force stands or when; they say
+    how its symbol travels between the places its rows give, and how fast the clock passes. The exporter refuses a wrong value.
+    - `views.pace`: `[{from, rate}]`: the clock's minutes a second from each moment, at the page's opening speed. One rate passes into the next over about a second
+      of play: up after the moment, down before it. Takes the place of `lead.rate` and `pace.quiet`. Not with `views.approach`.
+    - `views.deploy`: `[{track, row, with, from, until}]`: a column that opens into line. `from` lies in the column's row `row`. Every unit whose first row is `row`
+      slides out from under the column's symbol, and those named in `with` (on the map already, with earlier rows) from where their symbols stand, all in one eased
+      move that ends at `until`; their names come on at the end. The units of the column are not drawn before `from`. How long it takes is the pace's to say.
+    - `views.close`: `{track, with, minutes}`: units that join a column. When a unit of `with` has no more rows and the column `track` is on the map, its symbol slides
+      into the column's in one eased move of `minutes` of the clock. A unit that is not named fades where it stood. The clock stops for neither.
+    - `views.all` `glide: true`: a symbol set aside to make room slides there and back instead of jumping, and units that part from a higher unit do so while the
+      clock runs. `edge: true`: a force whose road runs behind the box fades out at the box's edge and comes on at the other side. `tight: true`: a little less room
+      between the lines of the box, for a title of two rows; the type size is not changed.
+    - Where the battle has `playback.after`, its routes grow once the camera stands still in the stretch it falls in; give that stretch in `views.each`.
   - `Chapter view lines` (view 1, kind `line`): one row a key event, numbered 1, 2, 3 in order of time. `tie` is the event and one of that event's position
     rows; the number stands beside that row, in the nearest place clear of every symbol and line, with a thin line to its spot from further out.
   - Presenter mode holds once, on the opening. A link to the battle's first moment opens on the opening; one to a later moment opens there.

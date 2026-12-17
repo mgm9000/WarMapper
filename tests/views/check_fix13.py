@@ -86,7 +86,7 @@ def browser(sizes):
             if sorted(x['m'] for x in S) != ['II', 'XXX', 'XXX', 'XXXX', 'XXXX']:   # Fix 14 (16 Dec 2026): the opening draws Cornwallis, Greene and Marion too
                 bad.append(W + 'Cowpens opens with %s' % S)
             S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, 'Morgan', 'XXX', False, W + 'Cowpens 06:00')
-            for page, hash_, n, where in (('cowpens', '#at=1781-01-17T07:15&view=-81.8145,35.1352,16', 5, 'Cowpens 07:15'), ('guilford-courthouse', '#at=1781-03-15T13:10&view=-79.846,36.1325,15.2', 4, 'Guilford 13:10')):
+            for page, hash_, n, where in (('cowpens', '#at=1781-01-17T07:15&view=-81.8145,35.1352,16', 5, 'Cowpens 07:15'), ('guilford-courthouse', '#at=1781-03-15T13:10&view=-79.850,36.1325,15.2', 4, 'Guilford 13:10')):   # Fix 19 (17 Dec 2026): the view stands a little further west, clear of the page's new box
                 S, o, key = at('%s/%s%s' % (page, CH, hash_)); m = [x for x in S if x['mil']]
                 if w > 1000 and len(m) < n: bad.append(W + '%s from the chapter: %d militia symbols, not %d' % (where, len(m), n))
                 if [x for x in m if x['m'] not in ('', 'II')]: bad.append(W + '%s: a militia symbol with a size other than II: %s' % (where, m))

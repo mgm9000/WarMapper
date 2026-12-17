@@ -1568,6 +1568,319 @@
      "unit": "day"
     }
    ],
+   "event_view": {
+    "title": "Battle of Guilford Courthouse, 15 March 1781",
+    "hold_seconds": 2,
+    "zoom_seconds": 3,
+    "move_seconds": 2.5,
+    "cameras": [
+     {
+      "from": "1781-03-15T08:00",
+      "fit": [
+       -79.9035,
+       36.085,
+       -79.831,
+       36.137
+      ]
+     },
+     {
+      "from": "1781-03-15T10:12",
+      "fit": [
+       -79.861,
+       36.123,
+       -79.8325,
+       36.1397
+      ]
+     },
+     {
+      "from": "1781-03-15T16:05",
+      "fit": [
+       -80.02,
+       35.5,
+       -78.88,
+       36.36
+      ]
+     }
+    ],
+    "glide": true,
+    "edge": true,
+    "tight": true,
+    "opening": {
+     "fit": [
+      -80.11,
+      35.94,
+      -79.33,
+      36.43
+     ],
+     "forces": [
+      {
+       "id": "GC-GR",
+       "label": "Greene",
+       "name": "Greene's army (Morgan's detachment until 30 Jan)",
+       "side": "US",
+       "nation": "United States",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": true,
+       "at": [
+        -79.834392,
+        36.135127
+       ],
+       "page": "greene-carolina-campaign",
+       "row": "GC-GR-13",
+       "from": "1781-03-14",
+       "to": "1781-03-15",
+       "place": "guilford",
+       "method": "stated",
+       "confidence": "medium",
+       "precision_m": 500,
+       "sources": [
+        "S140",
+        "S161",
+        "S100"
+       ]
+      },
+      {
+       "id": "GC-CW",
+       "label": "Cornwallis",
+       "name": "Cornwallis's army",
+       "side": "CR",
+       "nation": "Great Britain",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": true,
+       "at": [
+        -79.834392,
+        36.135127
+       ],
+       "page": "greene-carolina-campaign",
+       "row": "GC-CW-18",
+       "from": "1781-03-15",
+       "to": "1781-03-15",
+       "place": "guilford",
+       "method": "stated",
+       "confidence": "medium",
+       "precision_m": 500,
+       "sources": [
+        "S139"
+       ]
+      }
+     ],
+     "posts": []
+    },
+    "deploy": [
+     {
+      "track": "G-US-ARMY",
+      "row": "GP01",
+      "from": "1781-03-15T10:15",
+      "until": "1781-03-15T10:45"
+     },
+     {
+      "track": "G-BR-ARMY",
+      "row": "GP102",
+      "with": [
+       "G-BR-23",
+       "G-BR-JAG",
+       "G-BR-GLI",
+       "G-BR-TARL"
+      ],
+      "from": "1781-03-15T12:34",
+      "until": "1781-03-15T12:44"
+     }
+    ],
+    "close": {
+     "track": "G-US-COLUMN",
+     "with": [
+      "G-US-1MD",
+      "G-US-WASH",
+      "G-US-HAWES",
+      "G-US-HQ",
+      "G-US-GREEN",
+      "G-US-LEEC",
+      "G-US-LEEI"
+     ],
+     "minutes": 5
+    },
+    "pace": [
+     {
+      "from": "1781-03-15T08:00",
+      "rate": 6
+     },
+     {
+      "from": "1781-03-15T08:22",
+      "rate": 3.5
+     },
+     {
+      "from": "1781-03-15T09:34",
+      "rate": 6
+     },
+     {
+      "from": "1781-03-15T10:12",
+      "rate": 4
+     },
+     {
+      "from": "1781-03-15T11:15",
+      "rate": 15
+     },
+     {
+      "from": "1781-03-15T11:48",
+      "rate": 5
+     },
+     {
+      "from": "1781-03-15T12:12",
+      "rate": 3
+     },
+     {
+      "from": "1781-03-15T12:30",
+      "rate": 2
+     },
+     {
+      "from": "1781-03-15T12:44",
+      "rate": 2.4
+     },
+     {
+      "from": "1781-03-15T15:50",
+      "rate": 2
+     },
+     {
+      "from": "1781-03-15T15:57",
+      "rate": 1.5
+     }
+    ],
+    "lines": [
+     {
+      "number": 1,
+      "kind": "line",
+      "text": "**New Garden:** Lee fights Tarleton's advance guard, then draws off.",
+      "event": "GCE03",
+      "row": "GP22",
+      "at": "1781-03-15T09:00",
+      "sources": [
+       "S138",
+       "S141",
+       "S142",
+       "S144"
+      ]
+     },
+     {
+      "number": 2,
+      "kind": "line",
+      "text": "**Greene forms three lines:** two of militia, then the Continentals.",
+      "event": "GCE05",
+      "row": "GP12",
+      "at": "1781-03-15T10:45",
+      "sources": [
+       "S138",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 3,
+      "kind": "line",
+      "text": "**The British deploy** astride the road as the guns trade fire.",
+      "event": "GCE06",
+      "row": "GP210",
+      "at": "1781-03-15T12:35",
+      "sources": [
+       "S138",
+       "S139",
+       "S141",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 4,
+      "kind": "line",
+      "text": "**The first line** fires, then breaks; most of the militia run.",
+      "event": "GCE07",
+      "row": "GP161",
+      "at": "1781-03-15T13:13",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 5,
+      "kind": "line",
+      "text": "**The second line:** Virginia militia hold in the woods, then break.",
+      "event": "GCE09",
+      "row": "GP09",
+      "at": "1781-03-15T13:50",
+      "sources": [
+       "S138",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 6,
+      "kind": "line",
+      "text": "**Webster attacks the third line** and is thrown back, mortally wounded.",
+      "event": "GCE11",
+      "row": "GP143",
+      "at": "1781-03-15T14:46",
+      "sources": [
+       "S138",
+       "S141",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 7,
+      "kind": "line",
+      "text": "**The Guards break the 2nd Maryland;** Greene orders the retreat.",
+      "event": "GCE12",
+      "row": "GP193",
+      "at": "1781-03-15T15:02",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S144"
+      ]
+     },
+     {
+      "number": 8,
+      "kind": "line",
+      "text": "**Counterattack:** Washington and the 1st Maryland drive back the Guards.",
+      "event": "GCE13",
+      "row": "GP60",
+      "at": "1781-03-15T15:07",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S141",
+       "S144"
+      ]
+     },
+     {
+      "number": 9,
+      "kind": "line",
+      "text": "**Greene retreats** in good order, but leaves his four guns.",
+      "event": "GCE15",
+      "row": "GP77",
+      "at": "1781-03-15T15:32",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S144"
+      ]
+     }
+    ]
+   },
    "gates": [
     {
      "id": "GRG2",
@@ -2728,9 +3041,41 @@
    "author": "Nathanael Greene",
    "title": "Nathanael Greene to George Washington, 28 December 1780"
   },
+  "S138": {
+   "author": "Charles E. Hatch, Jr.",
+   "title": "Guilford Courthouse National Military Park: The Battle of Guilford Courthouse"
+  },
+  "S139": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (dispatch No. 8: report of the battle)"
+  },
+  "S140": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Samuel Huntington, President of Congress, camp at the iron works, 16 March 1781; and his letters of 16 to 20 March"
+  },
+  "S141": {
+   "author": "Lt. Col. Henry Lee; Henry Lee, Jr.",
+   "title": "Memoirs of the War in the Southern Department (the Guilford passages); and The Campaign of 1781 in the Carolinas"
+  },
+  "S142": {
+   "author": "Lt. Col. Banastre Tarleton",
+   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Guilford passages)"
+  },
+  "S143": {
+   "author": "William Seymour; Samuel Houston; St. George Tucker; Roger Lamb; Thomas Saumarez; Dugald Stuart; James Martin; Charles Magill; Charles Stedman; the British orderly book",
+   "title": "Eyewitness accounts of Guilford Courthouse printed in Hatch (1971)"
+  },
+  "S144": {
+   "author": "Harold Allen Skinner, Jr.",
+   "title": "A Game of Hare & Hounds: An Operational-level Command Study of the Guilford Courthouse Campaign, 18 January-15 March 1781"
+  },
   "S148": {
    "author": "Robert W. Coakley and Stetson Conn",
    "title": "The War of the American Revolution: Narrative, Chronology, and Bibliography"
+  },
+  "S161": {
+   "author": "Capt. Robert Kirkwood; ed. Joseph Brown Turner",
+   "title": "Journal of the southern campaign, 1780-1782 (in The Journal and Order Book of Captain Robert Kirkwood of the Delaware Regiment)"
   },
   "S162": {
    "author": "Maj. Gen. Nathanael Greene",

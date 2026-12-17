@@ -1502,14 +1502,14 @@ function parentsOf(uid){var out=[],d=stamp(t),seen=0;while(uid&&seen++<6){var u=
 function hiddenAt(uid){var tr=null;B.tracks.forEach(function(x){if(x.unit===uid&&!tr)tr=x});if(!tr)return null;var st=stateAt(tr,t,gkey());if(!st||!st.g||!st.g.length)return null;
   var x=0,y=0;st.g.forEach(function(p){var q=S(p);x+=q[0];y+=q[1]});var ll=mv.map.unproject([x/st.g.length,y/st.g.length]);return [ll.lng,ll.lat]}
 function zoomSig(){return [FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below)),sNow<(Z.fold||0)].concat((P.groups||[]).map(function(G){return sNow<G.below})).join()}
-function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unproject(q)},sig=zoomSig(),ok=clk&&clk.playing&&lastW&&lastT!=null&&t>=lastT&&t-lastT<(byDay?2:30)&&lastW.sig===sig&&!(KS&&kbDeploys()),born={};
+function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unproject(q)},sig=zoomSig(),ok=clk&&clk.playing&&lastW&&lastT!=null&&t>=lastT&&t-lastT<(byDay?2:30)&&lastW.sig===sig&&!(KS&&(kbDeploys()||kbOpens())),born={};
   L.forEach(function(u){var tr=u.o.tr;if(!tr.id||u.noSym||tr.lv)return;var ll=inv([u.c[0],u.c[1]]);W[tr.unit]=W[tr.unit]||[ll.lng,ll.lat];
     if(ok&&!lastW.ids[tr.id]&&!brk[tr.id]){var ps=parentsOf(tr.unit);for(var i=0;i<ps.length;i++){if(lastW.pos[ps[i]]){(born[ps[i]]=born[ps[i]]||[]).push(tr.id);break}}}});
-  Object.keys(born).forEach(function(p){if(born[p].length<2)return;born[p].forEach(function(id){brk[id]={from:lastW.pos[p],t0:now}});holdUntil=now+BRK_MS});
+  Object.keys(born).forEach(function(p){if(born[p].length<2)return;born[p].forEach(function(id){brk[id]={from:lastW.pos[p],t0:now}});if(!(KS&&KB.glide))holdUntil=now+BRK_MS});   // Fix 19: with views.all glide, they come out of it while the clock runs on
   L.forEach(function(u){var tr=u.o.tr,b=tr.id&&brk[tr.id];if(!b)return;var f=(now-b.t0)/BRK_MS;if(f>=1){delete brk[tr.id];return}
-    var e=1-Math.pow(1-f,3),q=mv.map.project(b.from),dx=(q.x-u.c[0])*(1-e),dy=(q.y-u.c[1])*(1-e);u.x+=dx;u.y+=dy;u.pts=u.pts.map(function(p){return [p[0]+dx,p[1]+dy]});mv.kick()});
+    var e=KS&&KB.glide?ease(f):1-Math.pow(1-f,3),q=mv.map.project(b.from),dx=(q.x-u.c[0])*(1-e),dy=(q.y-u.c[1])*(1-e);u.x+=dx;u.y+=dy;u.pts=u.pts.map(function(p){return [p[0]+dx,p[1]+dy]});mv.kick()});
   var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&!u.noSym&&!u.ghost&&!u.o.tr.lv){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
-  if(ok)Object.keys(lastW.ids).forEach(function(id){if(ids[id]||mrg[id]||!lastW.items[id])return;var it=lastW.items[id],ps=parentsOf(it.u.o.tr.unit);
+  if(ok&&!(KS&&KS.C))Object.keys(lastW.ids).forEach(function(id){if(ids[id]||mrg[id]||!lastW.items[id])return;var it=lastW.items[id],ps=parentsOf(it.u.o.tr.unit);
     for(var i=0;i<ps.length;i++){var at=W[ps[i]]||hiddenAt(ps[i]);if(at){mrg[id]={it:it,to:ps[i],at:at,t0:now};holdUntil=now+BRK_MS;break}}});
   Object.keys(mrg).forEach(function(id){var m=mrg[id],f=(now-m.t0)/BRK_MS;if(f>=1||ids[id]){delete mrg[id];return}
     var e=f*f*(3-2*f),to=mv.map.project(W[m.to]||m.at||m.it.c),a=mv.map.project(m.it.c),cx=a.x+(to.x-a.x)*e,cy=a.y+(to.y-a.y)*e,u=m.it.u,g={};
@@ -1581,8 +1581,9 @@ var SPR={},SLOT={},sprT=0,lastSpreadL=null,LABS={};
    carries its sources, method and confidence (inferred and low unless a source describes the road). */
 var AF=P.after&&P.after.routes&&P.after.routes.length?P.after:null,afT0=0,afCam=false;
 function afterSvg(L){if(!AF||landing)return '';var t0=B.time(AF.from);if(t<t0-1e-6){afT0=0;afCam=false;return ''}
-  var run=clk&&clk.playing;if(run&&!afT0)afT0=Date.now();var f=afT0?Math.min(1,(Date.now()-afT0)/(1000*(AF.grow_seconds||5))):1;if(f<1)mv.kick();
-  if(run&&!afCam&&AF.view){afCam=true;fpause=Date.now()+1e9;goal=mv.cameraFor(B.box(AF.view),{t:60,b:40,l:30,r:30});goalK=0.025}   // 5 Dec 2026 (SR-58): `view` is [west, south, east, north], as a preset is; read as a box in the frame's own metres it sent the camera to its closest zoom on the frame's corner (Guilford Courthouse: a 10-yard bar at 16:05) instead of widening to the routes
+  var run=clk&&clk.playing;if(KS&&run&&!afT0&&follow&&(KS.mv||KS.sec!==kbSec(t)))return '';   // Fix 19: the routes grow once the camera stands
+  if(run&&!afT0)afT0=Date.now();var f=afT0?Math.min(1,(Date.now()-afT0)/(1000*(AF.grow_seconds||5))):1;if(f<1)mv.kick();
+  if(run&&!afCam&&AF.view&&!KS){afCam=true;fpause=Date.now()+1e9;goal=mv.cameraFor(B.box(AF.view),{t:60,b:40,l:30,r:30});goalK=0.025}   // 5 Dec 2026 (SR-58): `view` is [west, south, east, north], as a preset is; read as a box in the frame's own metres it sent the camera to its closest zoom on the frame's corner (Guilford Courthouse: a 10-yard bar at 16:05) instead of widening to the routes
   var h='',z=mv.size();AF.routes.forEach(function(r){var V=r.path.map(function(q){return B.fromLL(q)}),pts=subPath(V,f).map(S),lk=look({side:(raw.sides.filter(function(q){return q.id===r.side||q.code===r.side})[0]||{}).code});
     if(pts.length<2)return;var d=pts.map(function(p,i){return (i?'L':'M')+f1(p[0])+' '+f1(p[1])}).join(''),e=pts[pts.length-1],e0=pts[pts.length-2],an=Math.atan2(e[1]-e0[1],e[0]-e0[0])*180/Math.PI;
     h+='<g class="after" style="pointer-events:none"><path d="'+d+'" fill="none" stroke="var(--u-halo)" stroke-width="6" stroke-linecap="round"/><path d="'+d+'" fill="none" style="stroke:'+lk.col+'" stroke-width="3.2" stroke-dasharray="9 6" stroke-linecap="round"/>'+
@@ -1595,7 +1596,7 @@ function afterSvg(L){if(!AF||landing)return '';var t0=B.time(AF.from);if(t<t0-1e
       else if(st.far&&f>=1)h+=farName({t:st.text,p:at},L,z)});
     if(f>=1&&r.label){var m=pts[Math.floor(pts.length*0.35)]||pts[0],w2=r.label.length*6.6,r2=[m[0]+10,m[1]-22,m[0]+12+w2,m[1]-6];if(!L.hit(r2)){L.keep(r2);h+='<text class="ulab" x="'+f1(m[0]+10)+'" y="'+f1(m[1]-9)+'">'+esc(r.label)+'</text>'}}});
   return h}
-function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.tr.id&&!u.noSym&&!u.line&&!u.ghost&&!u.o.tr.formation&&!(KS&&kbDeploys()&&KS.A.col[u.o.tr.id])}),done={};
+function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.tr.id&&!u.noSym&&!u.line&&!u.ghost&&!u.o.tr.formation&&!(KS&&kbDeploys()&&KS.A.col[u.o.tr.id])&&!u.o.kb}),done={};
   var key=function(x){var st=x.o.s,k=st.kind==='moving'&&st.from?st.from:st.k;return k&&k.id};   // the row they stand on, or set out from, together
   P2.forEach(function(u,i){if(done[i]||!key(u))return;var g=[u];P2.forEach(function(v,j){if(j>i&&!done[j]&&key(v)===key(u)&&g.some(function(w){return Math.hypot(v.c[0]-w.c[0],v.c[1]-w.c[1])<12})){g.push(v);done[j]=1}});if(g.length<2)return;   // on one row, within a symbol's width of one another
     var chains=g.map(function(x){return [x.o.tr.unit].concat(parentsOf(x.o.tr.unit))}),top=null;   // a unit counts as under itself
@@ -1715,8 +1716,8 @@ function layout(sc){
     L.push({o:{tr:{id:'',label:G.label,side:G.side,nation:'',ech:G.echelon||'brigade',branch:G.branch||'inf'},s:{kind:'stated',k:{oc:'high'}}},pts:[gc],len:0,c:gc,x:gc[0],y:gc[1],low:false,txt:G.label,w:G.label.length*7.1+6,pr:1,nudged:false,line:false})});
   L.sort(function(a,b){return a.pr-b.pr});
   // spread symbols that land on the same spot
-  for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
-  if(ORI) oriSpread(L);if(KS)kbSpread(L);
+  for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost||a.o.kb||b.o.kb)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
+  if(ORI) oriSpread(L);if(KS){kbSpread(L);kbSlide(L);kbGlide(L);kbClose(L);kbEdge(L)}
   var R=[]; function hit(r){for(var i=0;i<R.length;i++){var q=R[i];if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return true}return false}
   L.forEach(function(u){var hw=symHW(u.o.tr)+1;if(!u.noSym)R.push([u.x-hw,u.y-19,u.x+hw,u.y+10]);
     if(!compact) for(var i=1;i<u.pts.length&&u.line;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/11));
@@ -3636,6 +3637,7 @@ function kbInit(){var of={};B.tracks.forEach(function(tr){tr.k.forEach(function(
   KS={phase:'open',at:0,sec:-1,mv:null,lt:null,ap:0,go:false,off:{},key:'',fr:[],pr:[],mk:[],
     cams:KB.cameras.map(function(c){return {t:B.time(c.from),fit:c.fit}}),A:null,
     lines:KB.lines.map(function(x,j){return {j:j,key:'E:'+j,n:x.number,kind:'line',text:x.text,ties:[],m:B.time(x.at),sources:x.sources||[],row:x.row,ev:x.event,spot:of[x.row]?cen(of[x.row].k.g):null}})};
+  kbInit2();
   var a=KB.approach,q=a&&B.track(a.track);if(q){var i=q.k.map(function(k){return k.id}).indexOf(a.row),p=q.k[i-1],k=q.k[i],ids={};[a.track].concat(a['with']||[]).forEach(function(id){ids[id]=1});
     KS.A={t0:B.time(a.from),t1:B.time(a.to),arr:p.t1+0.92*(k.t0-p.t1),set:k.t0,dep0:p.t1,row:k.id,via:k.via,s:+a.seconds,w:+(a.wait_seconds||0.5),dep:a.deploy_until?B.time(a.deploy_until):null,ds:+(a.deploy_seconds||0),ids:ids,id:a.track,col:{}};
     B.tracks.forEach(function(tr){if(tr.id!==a.track&&tr.k[0].id===a.row)KS.A.col[tr.id]=1})}}   // arr: a force on a route is at its end after 92 per cent of the move (move())
@@ -3661,7 +3663,7 @@ function kbStep(){var k=KS,now=Date.now(),pl=clk.playing,A=k.A;
   if(k.lt!=null&&t<k.lt)k.lines.forEach(function(x){if(x.m>t+1e-9)delete VN[x.key]});
   k.lt=t;if(k.ap&&now-k.ap<KB_FADE)return 1;
   return k.mv||(pl&&follow&&!preset&&!goal&&!base.own&&followK===1&&now>=fpause&&k.sec!==kbSec(t))?1:0}
-function kbDraw(){var now=Date.now();kbBox();if(vwScrollStep(now)||vwAnim(now)||KS.phase==='zoom'||KS.mv||(KS.ap&&now-KS.ap<KB_FADE))mv.kick()}   // at each drawing: the box, and the next frame while anything of its own is moving
+function kbDraw(){var now=Date.now();kbBox();if(vwScrollStep(now)||vwAnim(now)||KS.phase==='zoom'||KS.mv||(KS.ap&&now-KS.ap<KB_FADE)||KS.more){KS.more=false;mv.kick()}}   // at each drawing: the box, and the next frame while anything of its own is moving
 var KB_FADE=600;   // ms over which a force of `approach` comes on; the clock waits
 /* the camera inside the battle: still, but for one eased move where a stretch starts (or where the reader has moved the map or the clock) */
 function kbCam(){var k=KS,now=Date.now();if(landing||k.phase!=='run')return false;if(!follow||preset){k.mv=null;return false}
@@ -3670,10 +3672,10 @@ function kbCam(){var k=KS,now=Date.now();if(landing||k.phase!=='run')return fals
   if(Math.abs(a.zoom-b.zoom)<0.01&&Math.hypot(p[0]-q[0],p[1]-q[1])*512*Math.pow(2,b.zoom)<2){mv.map.jumpTo(b);return false}
   k.mv={at:now,ms:1000*(Math.abs(a.zoom-b.zoom)>3?KB.zoom_seconds:KB.move_seconds),a:a,b:b};return true}
 function kbTouched(){KS.mv=null;if(KS.phase==='zoom'){KS.phase='run';KS.sec=-1}}
-function kbReset(){KS.phase='open';KS.sec=-1;KS.mv=null;KS.lt=null;KS.ap=0;KS.go=false;KS.off={};KS.key='';VN={};setTimeout(function(){kbBox()},0)}
+function kbReset(){KS.phase='open';KS.sec=-1;KS.mv=null;KS.lt=null;KS.ap=0;KS.go=false;KS.off={};KS.key='';KS.gl={};VN={};setTimeout(function(){kbBox()},0)}
 function kbGo(){if(landing){landing=false;KS.phase='hold';KS.at=Date.now();KS.go=true;panelKey='';clk.setPlaying(true);return true}if(KS.phase==='hold'){KS.go=true;mv.kick();return true}return KS.phase==='zoom'}   // presenter mode: Right on the opening goes in at once
 /* the clock's pace on the approach: its last stretch in `seconds`, the wait at its end in wait_seconds and, where set, the deployment in deploy_seconds */
-function kbRate(v){var A=KS.A;if(!A||KS.phase!=='run')return 0;var q=STEPS[stepI][0]/(P.rate||1);
+function kbRate(v){var A=KS.A;if(KS.P)return KS.phase==='run'?kbPace(v)*STEPS[stepI][0]/(P.rate||1):0;if(!A||KS.phase!=='run')return 0;var q=STEPS[stepI][0]/(P.rate||1);
   if(v>=A.t1-1e-6&&v<A.arr-1e-6)return q*(A.arr-A.t1)/A.s;if(v>=A.arr-1e-6&&v<A.set-1e-6)return q*(A.set-A.arr)/A.w;if(A.dep&&v>=A.set-1e-6&&v<A.dep)return q*(A.dep-A.set)/A.ds;return 0}
 /* the deployment (Morgan, 16 Dec: "remove the stops ... Smooth deployment of Tarleton's units"). On the standard page the units come out of the column one
    after another as their symbols find room, and each stops the clock for 2.5 s. Here they all set out together from under the column's symbol, which
@@ -3687,7 +3689,7 @@ function kbSpread(L){var A=KS.A;if(!A||!A.dep)return;var C=L.filter(function(u){
   var o=KS.at0||[0,0],q=S(A.via[A.via.length-1]),a=[q[0]+o[0],q[1]+o[1]],D=kbDeployed(),f=ease((t-A.set)/(A.dep-A.set));
   L.forEach(function(u){var to=A.col[u.o.tr.id]&&D[u.o.tr.id];if(!to)return;u.x=a[0]+(to[0]-a[0])*f;u.y=a[1]+(to[1]-a[1])*f;u.nudged=false});
   if(C){C.x=a[0];C.y=a[1];C.nudged=false;L.splice(L.indexOf(C),1);L.push(C)}}   // the column's own symbol over them all
-function kbNameless(u){return kbDeploys()&&!!KS.A.col[u.o.tr.id]&&t<KS.A.dep-0.25}
+function kbNameless(u){if(u.o.kb)return u.o.kb.nameless(u.o.tr.id);return kbDeploys()&&!!KS.A.col[u.o.tr.id]&&t<KS.A.dep-0.25}
 function kbFade(id){var A=KS.A;if(!A||!A.ids[id])return 1;if(t<A.t0-1e-9||(t<A.t1-1e-9&&clk&&clk.playing&&KS.lt!=null&&(KS.jump||KS.lt<A.t0-1e-9)))return 0;return KS.ap?Math.min(1,(Date.now()-KS.ap)/KB_FADE):1}
 function kbTrail(id,row){return KS.A&&KS.A.id===id&&KS.A.row===row?0:kbFade(id)}   // the approach's own road is drawn by kbRoad
 /* the road behind the force that comes on part of the way (Morgan, 16 Dec: "showing a route line up to the point where he is"): put down whole to where it
@@ -3695,7 +3697,60 @@ function kbTrail(id,row){return KS.A&&KS.A.id===id&&KS.A.row===row?0:kbFade(id)}
 function kbRoad(){var A=KS.A;if(!A||!trlOn||!unitsOn||landing||t<A.t0-1e-9||t>=A.set+3||!A.via)return '';var f=Math.max(0,Math.min(1,(t-A.dep0)/(A.arr-A.dep0))),op=0.9*kbFade(A.id)*(t>A.set?1-(t-A.set)/3:1);if(op<=0.01||f<=0)return '';
   var p=subPath(A.via,f).map(S),d=p.map(function(q,j){return (j?'L':'M')+f1(q[0])+' '+f1(q[1])}).join(''),c=look(B.track(A.id)).col;
   return '<g class="trail kbroad" opacity="'+op.toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="7"/><path d="'+d+'" style="stroke:'+c+'" stroke-width="4"/></g>'}
-function kbScene(out){var A=KS.A;if(!A)return out;return out.filter(function(o){if(!A.ids[o.tr.id])return true;var f=kbFade(o.tr.id);if(f<=0)return false;if(A.dep&&o.tr.id===A.id&&t>A.set){o.s.fade=Math.max(0,1-(t-A.set)/1.8);return o.s.fade>0.01}if(f<1)o.s.fade=(o.s.fade==null?1:o.s.fade)*f;return true})}
+function kbScene(out){out=kbMoves(out);var A=KS.A;if(!A)return out;return out.filter(function(o){if(!A.ids[o.tr.id])return true;var f=kbFade(o.tr.id);if(f<=0)return false;if(A.dep&&o.tr.id===A.id&&t>A.set){o.s.fade=Math.max(0,1-(t-A.set)/1.8);return o.s.fade>0.01}if(f<1)o.s.fade=(o.s.fade==null?1:o.s.fade)*f;return true})}
+/* ---------- Fix 19 (17 Dec 2026, the HIST 340 Greene chapter: Guilford Courthouse) ----------
+   Morgan, 16 Dec: "Both of these maps should play like Cowpens and Greene's campaign in the Carolinas. Playback speed, smoothness, and left hand side
+   info box with numbers corresponding to key events on the map." Five optional settings of the event view (docs/chapter-file.md); without them nothing
+   below runs. None moves a force's place or hour: they say how the symbols travel between the places the rows give, and how fast the clock passes.
+   - pace: [{from, rate}]: the clock's minutes a second from each moment; one rate passes into the next over about a second of play, never in a step;
+   - deploy: [{track, row, with, from, until}]: from `from` to `until` every unit whose first row is `row` slides out from under the column's symbol, and
+     those named in `with` (on the map already, with earlier rows) from where their symbols stand, all in one eased move to their places in the line;
+   - close: {track, with, minutes}: a unit of `with`, when its rows are over and the column is on the map, slides into the column's symbol in one eased
+     move of `minutes` of the clock; any other unit whose rows are over fades where it stands. No unit's going stops the clock;
+   - all.glide: a symbol set aside to make room slides there and back (a damped spring) where it used to jump, and units that part company with a higher unit
+     do so while the clock runs;
+   - all.edge: a force on its way behind the box fades out at the box's edge and comes on again at the other side, so nothing is drawn under the box. */
+function kbInit2(){KS.P=KB.pace?KB.pace.map(function(p){return {t:B.time(p.from),r:+p.rate}}):null;KS.gl={};KS.gT=0;KS.gt=null;KS.lay={};
+  KS.D=(KB.deploy||[]).map(function(d){var D={id:d.track,t0:B.time(d.from),t1:B.time(d.until),out:{},w:{}};(d['with']||[]).forEach(function(id){D.w[id]=1});
+    B.tracks.forEach(function(tr){if(tr.id!==d.track&&!D.w[tr.id]&&tr.k[0].id===d.row)D.out[tr.id]=1});
+    D.nameless=function(id){return id!==D.id&&t<D.t1-0.06*(D.t1-D.t0)};return D});
+  KS.C=null;var c=KB.close,q=c&&B.track(c.track);if(q){KS.C={id:c.track,m:+c.minutes,u:{},nameless:function(){return true}};
+    c['with'].forEach(function(id){var tr=B.track(id),k=tr.k[tr.k.length-1];KS.C.u[id]={tr:tr,k:k,t1:k.t1,ts:Math.max(k.t1,q.k[0].t0)}})}}
+/* the pace at v: the stretch's own rate, but for about a second of play at its start (coming up to a faster one) or before its end (slowing to a slower one) */
+function kbPace(v){var R=KS.P,i=0;R.forEach(function(p,j){if(p.t<=v+1e-9)i=j});var r=R[i].r,mix=function(a,b,f){return a*Math.pow(b/a,ease(f))},w;
+  if(i>0&&R[i-1].r<r){w=(R[i-1].r+r)/2;if(v<R[i].t+w)r=mix(R[i-1].r,r,(v-R[i].t)/w)}
+  if(i+1<R.length&&R[i+1].r<R[i].r){w=(R[i+1].r+R[i].r)/2;if(v>R[i+1].t-w)r=Math.min(r,mix(R[i].r,R[i+1].r,(v-R[i+1].t+w)/w))}
+  return r}
+function kbOpens(){return KS.D.some(function(d){return t>=d.t0-1e-6&&t<d.t1-1e-6})}
+function kbMoves(out){if(!KS.D.length&&!KS.C)return out;
+  KS.D.forEach(function(d){if(t>=d.t1-1e-6)return;if(t<d.t0-1e-6){out=out.filter(function(o){return !d.out[o.tr.id]});return}
+    out=out.filter(function(o){var id=o.tr.id;if(id===d.id){o.s.fade=1-(t-d.t0)/Math.min(LINGER,d.t1-d.t0);if(o.s.fade<=0.01)return false;o.kb=d}else if(d.out[id]||d.w[id])o.kb=d;return true})});
+  var C=KS.C;if(C)Object.keys(C.u).forEach(function(id){var x=C.u[id],key=gkey(),g;if(t<=x.t1+1e-6)return;out=out.filter(function(o){return o.tr.id!==id});
+    if(t>=x.ts+C.m-1e-6||!(g=geo(x.k,key)))return;var f=(t-x.ts)/C.m,o={tr:x.tr,s:{k:x.k,g:g,kind:placed(x.k)},drawn:true,hidden:false};if(f>=0){o.kb=C;if(f>0.6)o.s.fade=1-(f-0.6)/0.4}out.push(o)});
+  return out}
+/* where the page's own layout puts every symbol at another moment, with this camera: the ends of a slide */
+function kbLay(v){var c=mv.map.getCenter(),z=mv.size(),k=[c.lng.toFixed(6),c.lat.toFixed(6),mv.map.getZoom().toFixed(4),z.w,z.h,names,unitsOn].join();if(KS.lay.k!==k)KS.lay={k:k};if(KS.lay[v])return KS.lay[v];
+  var s=[t,lastW,lastT,holdUntil,brk,mrg,LABS],p={};t=v;lastW=null;brk={};mrg={};LABS={};KS.snap=true;
+  try{layout(scene()).forEach(function(u){if(u.o.tr.id&&!u.noSym)p[u.o.tr.id]=[u.x,u.y]})}finally{t=s[0];lastW=s[1];lastT=s[2];holdUntil=s[3];brk=s[4];mrg=s[5];LABS=s[6];KS.snap=false}return (KS.lay[v]=p)}
+function kbTop(L,u){if(u){L.splice(L.indexOf(u),1);L.push(u)}}   // the column's own symbol over them all
+function kbSlide(L){if(KS.snap||!KS.D.length)return;var top=null;
+  KS.D.forEach(function(d){if(t<d.t0-1e-6||t>=d.t1-1e-6)return;var A=kbLay(d.t0-0.001),Z=kbLay(d.t1),a0=A[d.id],f=ease((t-d.t0)/(d.t1-d.t0));
+    L.forEach(function(u){if(u.o.kb!==d)return;var id=u.o.tr.id,a=d.w[id]?A[id]||a0:a0,b=id===d.id?a0:Z[id];u.nudged=false;if(!a||!b)return;u.x=a[0]+(b[0]-a[0])*f;u.y=a[1]+(b[1]-a[1])*f;if(id===d.id)top=u})});kbTop(L,top)}
+function kbClose(L){var C=KS.C;if(KS.snap||!C)return;var col=L.filter(function(u){return u.o.tr.id===C.id&&!u.noSym})[0];
+    for(var i=L.length-1;i>=0;i--){var u=L[i];if(u.o.kb!==C)continue;var x=C.u[u.o.tr.id],p=kbLay(x.ts-0.001)[u.o.tr.id],e=ease((t-x.ts)/C.m);u.nudged=false;if(!col){L.splice(i,1);continue}if(!p)p=[u.x,u.y];u.x=p[0]+(col.x-p[0])*e;u.y=p[1]+(col.y-p[1])*e}if(Object.keys(C.u).some(function(id){return t>=C.u[id].ts-1e-6&&t<C.u[id].ts+C.m}))kbTop(L,col)}   // after kbGlide: they make for where the column's symbol is drawn
+/* the room a symbol is given beside its place eases in and out: the orientation's damped spring (29 Nov 2026), held to 60 px a second */
+function kbGlide(L){if(!KB.glide||KS.snap)return;var now=Date.now(),gap=now-KS.gT,dt=Math.min(100,gap)/1000,snap=gap>400||(KS.gt!=null&&t!==KS.gt&&!(clk&&clk.playing)),W=5,VM=60,live={},mov=false;KS.gT=now;KS.gt=t;
+  L.forEach(function(u){var id=u.o.tr.id;if(!id||u.noSym||u.ghost)return;live[id]=1;var tx=u.x-u.c[0],ty=u.y-u.c[1],q=KS.gl[id];
+    if(!q||snap||u.o.kb){KS.gl[id]={o:[tx,ty],v:[0,0]};return}
+    q.v[0]+=(W*W*(tx-q.o[0])-2*W*q.v[0])*dt;q.v[1]+=(W*W*(ty-q.o[1])-2*W*q.v[1])*dt;var sp=Math.hypot(q.v[0],q.v[1]);if(sp>VM){q.v[0]*=VM/sp;q.v[1]*=VM/sp}
+    q.o[0]+=q.v[0]*dt;q.o[1]+=q.v[1]*dt;if(Math.abs(tx-q.o[0])<0.3&&Math.abs(ty-q.o[1])<0.3&&sp<2){q.o=[tx,ty];q.v=[0,0]}else mov=true;
+    u.x=u.c[0]+q.o[0];u.y=u.c[1]+q.o[1];if(!u.line)u.nudged=Math.hypot(q.o[0],q.o[1])>4});
+  Object.keys(KS.gl).forEach(function(id){if(!live[id])delete KS.gl[id]});if(mov)KS.more=true}
+function kbUnder(x,y,r){var b=$('vwbox');return !!b&&!b.hidden&&x+r>b.offsetLeft&&x-r<b.offsetLeft+b.offsetWidth&&y+r>b.offsetTop&&y-r<b.offsetTop+b.offsetHeight}   // a number the camera's move would carry under the box is not drawn
+function kbEdge(L){if(!KB.edge||KS.snap||kbOpening())return;var bx=$('vwbox');if(!bx||bx.hidden)return;var b=[bx.offsetLeft,bx.offsetTop,bx.offsetLeft+bx.offsetWidth,bx.offsetTop+bx.offsetHeight],F=16;
+  for(var i=L.length-1;i>=0;i--){var u=L[i],hw=symHW(u.o.tr),g=Math.max(b[0]-u.x-hw,u.x-hw-b[2],b[1]-u.y-10,u.y-19-b[3]);
+    if(u.line)u.pts.forEach(function(p){g=Math.min(g,Math.max(b[0]-p[0],p[0]-b[2],b[1]-p[1],p[1]-b[3]))});
+    if(g>=F)continue;if(g<=1){L.splice(i,1);continue}u.o.s.fade=(u.o.s.fade==null?1:u.o.s.fade)*(g-1)/(F-1)}}
 /* how the opening's symbols of this battle's forces give way to its own units as the camera goes in */
 function kbHand(){if(landing||KS.phase==='hold'||KS.phase==='open')return {old:1,own:0};if(KS.phase!=='zoom')return null;var f=(Date.now()-KS.at)/(1000*KB.zoom_seconds);return {old:1-Math.max(0,Math.min(1,(f-0.4)/0.3)),own:Math.max(0,Math.min(1,(f-0.72)/0.25))}}
 function kbPostHere(l){return KB.opening.posts.some(function(x){var q=x._p||(x._p=B.fromLL(x.at));return x.name===l.t||Math.hypot(q[0]-l.p[0],q[1]-l.p[1])<4000})}   // a town the opening draws as a post is not named twice
@@ -3734,7 +3789,7 @@ function kbSvg(L){KS.mk=[];if(kbOpening()||sNow<0.05)return '';var h='',z=mv.siz
         LN.forEach(function(y){if(y===x)return;var u=KS.off[y.key],q=S(y.spot);if(u&&Math.hypot(q[0]+u.to[0]-X,q[1]+u.to[1]-Y)<2*r+3)s+=3e4});
         AH.forEach(function(a,i){if(hitR(a,X,Y))s+=28*(1-i/20)});if(!best||s<best.s)best={s:s,c:c}});
       if(best){var f0=o?kbAt(o,now):best.c;o=KS.off[x.key]={from:[f0[0],f0[1]],to:[best.c[0],best.c[1]],t0:o?now:0,z:z.w+'x'+z.h+kbSec(t)}}}
-    if(!o)return;var d=kbAt(o,now);if(now-o.t0<450)mv.kick();var cx=p[0]+d[0],cy=p[1]+d[1],k=vwScale(x.key,now),ring=k>1.02?Math.min(1,(k-1)/Math.max(0.01,(O_SC.scale||2.3)-1)):0,D=Math.hypot(d[0],d[1]);
+    if(!o)return;var d=kbAt(o,now);if(now-o.t0<450)mv.kick();if(KB.edge&&kbUnder(p[0]+d[0],p[1]+d[1],KB_R))return;var cx=p[0]+d[0],cy=p[1]+d[1],k=vwScale(x.key,now),ring=k>1.02?Math.min(1,(k-1)/Math.max(0.01,(O_SC.scale||2.3)-1)):0,D=Math.hypot(d[0],d[1]);
     KS.mk.push({n:x.n,row:x.row,r:[cx-KB_R,cy-KB_R,cx+KB_R,cy+KB_R],spot:p,s:k,far:D,gl:now-o.t0<450});mv.hits.push({id:'',r:[cx-KB_R,cy-KB_R,cx+KB_R,cy+KB_R]});
     if(D>KB_R+9){var ux=d[0]/D,uy=d[1]/D,a=f1(p[0])+' '+f1(p[1]),b=f1(cx-ux*KB_R)+' '+f1(cy-uy*KB_R);h+='<g class="kblead" style="pointer-events:none"><path d="M'+a+'L'+b+'" fill="none" stroke="var(--u-halo)" stroke-width="3" opacity=".8"/><path d="M'+a+'L'+b+'" fill="none" stroke="var(--u-ink)" stroke-width="1.1"/><circle class="os" cx="'+f1(p[0])+'" cy="'+f1(p[1])+'" r="2.4" fill="var(--u-ink)"/></g>'}
     put.push('<g class="vwmk" transform="translate('+f1(cx)+' '+f1(cy)+')">'+(ring?'<circle class="os" r="'+f1(KB_R*k*1.55)+'" fill="#f2a900" fill-opacity="'+(0.22*ring).toFixed(3)+'" stroke="#f2a900" stroke-width="3" stroke-opacity="'+ring.toFixed(2)+'"/>':'')+
@@ -3745,10 +3800,10 @@ function kbKeep(R){if(kbOpening())return;KS.mk.forEach(function(m){R.push([m.r[0
 /* the box, and a phone's card */
 function kbStates(){var cur=-1;if(!kbOpening())KS.lines.forEach(function(x,j){if(x.m<=t+1e-6)cur=j});return KS.lines.map(function(x,j){return j>cur?'pale':j===cur?'cur':''})}
 function kbLead(x){var m=/\*\*(.+?)\*\*/.exec(x.text);return (m?m[1]:x.text).replace(/[:;.]$/,'')}
-function kbBox(){var bx=$('vwbox'),card=$('vwcard'),ph=vwPhone();if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox kb';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
+function kbBox(){var bx=$('vwbox'),card=$('vwcard'),ph=vwPhone();if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox kb'+(KB.tight?' tight':'');wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
   var st=kbStates(),key=ph+'|'+st.join(',');if(key===KS.key)return;var fresh=!KS.key||KS.key.split('|')[0]!==String(ph);KS.key=key;bx.hidden=ph;card.hidden=!ph;
   if(ph){var c=st.indexOf('cur'),x=KS.lines[c];card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+6)+'px';card.innerHTML='<b>Key events</b> &middot; '+(x?x.n+' of '+KS.lines.length+': '+esc(kbLead(x)):KS.lines.length+', as the clock runs');return}
-  var h='<h2>'+esc(KB.title)+'</h2>';KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh){vwFit();bx.scrollTop=0}else if(bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
+  var h='<h2>'+esc(KB.tight?KB.title.replace(/(\d+) (\w+) (\d{4})$/,'$1\u00a0$2\u00a0$3'):KB.title)+'</h2>';KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh){vwFit();bx.scrollTop=0}else if(bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
 function kbFit(){KS.key='';kbBox();vwFit();if(KS.phase==='zoom')KS.c1=kbCamOf(KS.cams[0].fit);KS.mv=null;if(KS.phase==='run')KS.sec=kbSec(t)}   // the window or the pane has changed size: the box is fitted again, and the camera after it
 function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(1);kbBox();vwFit();if(!landing){KS.phase='run';KS.lt=t;if(follow){KS.sec=kbSec(t);mv.map.jumpTo(kbCamOf(KS.cams[KS.sec].fit))}}else mv.map.jumpTo(kbView());
   var bl=document.querySelector('.bl'),rf=0;if(bl&&window.ResizeObserver)new ResizeObserver(function(){if(rf)return;rf=requestAnimationFrame(function(){rf=0;vwFit();vwKeep($('vwbox'))})}).observe(bl);mv.kick()}
