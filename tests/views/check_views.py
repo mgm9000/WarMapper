@@ -68,7 +68,7 @@ def browser(serve):
                     pg.wait_for_timeout(3500); v = clear(pg, '%dx%d view %d at its end' % (w, h, i + 1))
                     if v['i'] != i: fails.append('%dx%d: Next went to view %d, not %d' % (w, h, v['i'] + 1, i + 1))
                     want = sorted(L['n'] for L in v['lines'] if L['n'] is not None)
-                    got = sorted(m['n'] for m in v['marks'])
+                    got = sorted({m['n'] for m in v['marks']})   # a set: a line tied to two places has its number at both (Fix 18)
                     if want != got: fails.append('%dx%d view %d: numbered lines %s but numbers on the map %s' % (w, h, i + 1, want, got))
                     if any(abs(m['s'] - 1) > 0.01 for m in v['marks']): fails.append('%dx%d view %d: a number still large at the end of the view' % (w, h, i + 1))
                     peak = max([peak] + [m['peak'] for m in v['marks']])   # the largest each number was drawn: a slow test browser may miss the moment

@@ -106,6 +106,7 @@ def main(argv):
     else:
         O = rows(old)
         for r in O:
+            if r['route_id'] == 'RT-GL-CW-02': continue      # Fix 18 (16 Dec 2026, Morgan: "Yes follow road"): Cornwallis to Winnsboro, checked by tests/views/check_fix18.py
             now = R.get(r['route_id'])
             ok(now is not None and all(now.get(k) == v for k, v in r.items()) and not now.get('route_method') and not now.get('route_basis'), 'Routes %s: a row origin/main has is changed' % r['route_id'])
         new = {i for i in set(R) - {r['route_id'] for r in O} if i.startswith('RT-GC-')}      # Fix 15b (16 Dec 2026): the other Greene pages' routes (RT-GS-, RT-GL-) are tests/views/check_fix15b.py's
