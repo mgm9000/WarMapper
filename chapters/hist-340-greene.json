@@ -1727,6 +1727,743 @@
      "title": "Greene's southern campaign, 1780 to 1781 (preview)"
     }
    ],
+   "views": [
+    {
+     "n": 1,
+     "title": "Greene turns south; Fort Watson",
+     "text": "On 29 Mar Greene resolved to \"carry the war immediately into South Carolina\". He sent Lee's Legion ahead to join Marion and marched about 130 miles by Anson County to Camden, held four days at the Pee Dee for boats. On 19 Apr he was before the town, which Rawdon held. Lee and Marion besieged Fort Watson, a stockade on an Indian mound, until a log tower (Maham's) commanded it; its garrison of about 120 surrendered on 23 Apr.",
+     "from": "1781-03-29",
+     "to": "1781-04-25",
+     "sources": [
+      "S182",
+      "S148",
+      "S118",
+      "S132"
+     ],
+     "fit": [
+      -81.13,
+      33.27,
+      -78.74,
+      35.79
+     ],
+     "clashes": [
+      "GSC01",
+      "GSC02"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "29 Mar to 25 Apr",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Ramsay's Mill**, 29 Mar: Greene resolves to carry the war into South Carolina.",
+       "tie": [
+        "GS-GR-01"
+       ],
+       "at": "1781-03-29",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Greene marches on Camden**, 7 to 19 Apr: about 130 miles, held four days at the Pee Dee for boats.",
+       "tie": [
+        "route:GS-GR-02"
+       ],
+       "at": "1781-04-07",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Fort Watson**, 23 Apr: Marion and Lee take it with Maham's log tower; about 120 surrender.",
+       "tie": [
+        "GSC01"
+       ],
+       "at": null,
+       "sources": [
+        "S182",
+        "S148",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Hobkirk's Hill; Camden given up",
+     "text": "On 25 Apr Rawdon came out of Camden with about 900 and attacked Greene on Hobkirk's Hill. Greene's line gave way and he withdrew to Saunders' Creek and, on 27 Apr, to Rugeley's Mill; the British held the field and went back to Camden. The strengths are disputed. Watson's column of 500 to 600 got past Marion and reached Camden on 7 May (Johnson says 6 May). On the night of 9 to 10 May Rawdon left Camden, burning his stores, the jail and the courthouse, and marched for Nelson's Ferry.",
+     "from": "1781-04-25",
+     "to": "1781-05-10",
+     "sources": [
+      "S148",
+      "S182",
+      "S167",
+      "S132"
+     ],
+     "fit": [
+      -81.26,
+      33.27,
+      -78.72,
+      35.79
+     ],
+     "clashes": [
+      "GSC02"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "25 Apr to 10 May",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Hobkirk's Hill**, 25 Apr: Rawdon attacks with about 900; Greene's line gives way and the British hold the field.",
+       "tie": [
+        "GSC02"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S182",
+        "S118"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Watson's column**, 7 May: about 500 to 600 evade Marion and reach Camden.",
+       "tie": [
+        "place:GSP01"
+       ],
+       "at": "1781-05-07",
+       "sources": [
+        "S182",
+        "S167",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Camden evacuated**, 10 May: Rawdon leaves, burning stores, the jail and the courthouse.",
+       "tie": [
+        "GS-RW-03"
+       ],
+       "at": "1781-05-10",
+       "sources": [
+        "S148",
+        "S182",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "The small posts fall",
+     "text": "Sumter took Orangeburg on 11 May. On 12 May the fortified house at Fort Motte was set on fire and its garrison of about 150 surrendered to Marion and Lee. Rawdon crossed the Santee at Nelson's Ferry and marched a day toward Fort Granby, but turned back on news of its fall: on 15 May Maj. Maxwell capitulated to Lee, and 340 men were paroled. On the evening of 21 May Lee's men took Fort Galphin with 126 prisoners (one source gives 19 May). Rawdon fell back by the Eutaws to Monck's Corner; Greene marched for Ninety Six.",
+     "from": "1781-05-10",
+     "to": "1781-05-22",
+     "sources": [
+      "S148",
+      "S118",
+      "S132",
+      "S182",
+      "S167"
+     ],
+     "fit": [
+      -82.53,
+      33.2,
+      -80.16,
+      34.39
+     ],
+     "clashes": [
+      "GSC03",
+      "GSC04",
+      "GSC05",
+      "GSC06"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "10 to 22 May",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Orangeburg**, 11 May: Sumter takes the post; 15 regulars and 70 Loyalist militia are taken.",
+       "tie": [
+        "GSC04"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Fort Motte**, 12 May: the fortified house is set on fire; about 150 surrender.",
+       "tie": [
+        "GSC03"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132",
+        "S182"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Fort Granby**, 15 May: Lee's guns open and 340 men are paroled; Rawdon, a day's march off, turns back.",
+       "tie": [
+        "GSC05"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132",
+        "S97"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Greene marches on Ninety Six**, 17 to 22 May: Granby, Motte, Orangeburg and Camden are to be levelled.",
+       "tie": [
+        "GS-GR-04"
+       ],
+       "at": "1781-05-17",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Fort Galphin**, 21 May: Rudulph of Lee's Legion and the militia take it; 126 prisoners.",
+       "tie": [
+        "GSC06"
+       ],
+       "at": null,
+       "sources": [
+        "S182",
+        "S167",
+        "S148",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Ninety Six and Augusta",
+     "text": "On 22 May Greene, with about 1,000 Continentals, began the siege of Ninety Six, held by Cruger's 550 Loyalists. At Augusta, which Clarke had invested since mid-April, Browne capitulated on 5 Jun under fire from a Maham tower, and 334 Loyalists were taken. The same night the British left Georgetown by sea. On 7 Jun Rawdon, reinforced from Ireland, marched to relieve Ninety Six with about 1,700 foot and 150 horse. On 18 Jun Greene assaulted: the attack on the Star Fort failed at the ditch, Lee took the stockade fort, and Greene called it off. He lifted the siege on the night of 19 Jun.",
+     "from": "1781-05-22",
+     "to": "1781-06-19",
+     "sources": [
+      "S148",
+      "S118",
+      "S128",
+      "S132",
+      "S182"
+     ],
+     "fit": [
+      -82.67,
+      32.6,
+      -78.85,
+      34.32
+     ],
+     "clashes": [
+      "GSC07",
+      "GSC08"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "22 May to 19 Jun",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The siege of Ninety Six**, from 22 May: Greene, with about 1,000 Continentals, besieges Cruger's 550 Loyalists.",
+       "tie": [
+        "place:GSP08"
+       ],
+       "at": "1781-05-22",
+       "sources": [
+        "S148",
+        "S118",
+        "S128",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Augusta**, 5 Jun: under Maham-tower fire Browne capitulates; 334 Loyalists are captured.",
+       "tie": [
+        "GSC07"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S182",
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Rawdon marches**, 7 Jun: about 1,700 foot and 150 horse leave Charleston to relieve Ninety Six.",
+       "tie": [
+        "GS-RW-06"
+       ],
+       "at": "1781-06-07",
+       "sources": [
+        "S132"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**The assault on Ninety Six**, 18 Jun: the Star Fort attack fails at the ditch; Greene calls it off.",
+       "tie": [
+        "GSC08"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Rawdon relieves Ninety Six; the British draw in",
+     "text": "Rawdon entered Ninety Six on 21 Jun at 14:00. Greene fell back over the Saluda, the Enoree, the Tyger and the Broad, to Tim's Ordinary by 25 Jun; Rawdon followed as far as the Enoree and turned back. He left Cruger to bring off the garrison of Ninety Six, which marched on 8 Jul (Johnson is the only source read for the day), and went to the Congarees and then Orangeburg, where Stewart joined him on 8 Jul. Greene, with Sumter and Marion, offered battle before the town, judged the courthouse too strong, and recrossed the Congaree on the night of 13 Jul.",
+     "from": "1781-06-19",
+     "to": "1781-07-14",
+     "sources": [
+      "S132",
+      "S148",
+      "S167",
+      "S182"
+     ],
+     "fit": [
+      -82.61,
+      32.54,
+      -79.59,
+      34.72
+     ],
+     "clashes": [],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "19 Jun to 14 Jul",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Greene lifts the siege**, 19 Jun: he crosses the Saluda and, on news of Rawdon, falls back to Tim's Ordinary.",
+       "tie": [
+        "route:GS-GR-06"
+       ],
+       "at": "1781-06-19",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Rawdon reaches Ninety Six**, 21 Jun: he enters the town at 14:00.",
+       "tie": [
+        "GS-RW-07"
+       ],
+       "at": "1781-06-21",
+       "sources": [
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Rawdon pursues**, 24 to 25 Jun: about 2,000 follow as far as the Enoree, then turn back.",
+       "tie": [
+        "GS-RW-08"
+       ],
+       "at": "1781-06-24",
+       "sources": [
+        "S132",
+        "S167"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Orangeburg**, 8 Jul: Rawdon and Stuart join; Rawdon holds the brick courthouse.",
+       "tie": [
+        "GS-RW-11"
+       ],
+       "at": "1781-07-08",
+       "sources": [
+        "S132",
+        "S182"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Ninety Six evacuated**, 8 Jul: Cruger leaves with the Loyalist families for Orangeburg.",
+       "tie": [
+        "place:GSP08"
+       ],
+       "at": "1781-07-08",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Greene offers battle**, 10 to 13 Jul: he judges the Orangeburg courthouse too strong and withdraws.",
+       "tie": [
+        "GS-GR-07"
+       ],
+       "at": "1781-07-10",
+       "sources": [
+        "S132",
+        "S182",
+        "S167"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "The raid to the lowcountry; Quinby Bridge",
+     "text": "Sumter, with Marion and Lee, rode down toward Charleston. Lee found Dorchester unresisting and Wade Hampton struck the Quarter House on 15 Jul. At Biggin Church on 16 Jul Coates's sortie was beaten back; he burned his stores and left Monck's Corner by night. On 17 Jul Lee and Maham took his rear guard and baggage short of Quinby Bridge, but the attack on Coates at Shubrick's house failed for want of ammunition, and the Americans drew off.",
+     "from": "1781-07-14",
+     "to": "1781-07-18",
+     "sources": [
+      "S118",
+      "S132",
+      "S148"
+     ],
+     "fit": [
+      -81.57,
+      32.94,
+      -78.99,
+      34.11
+     ],
+     "clashes": [
+      "GSC09",
+      "GSC10"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "14 to 18 Jul",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Biggin Church**, 16 Jul: Coates's sortie is beaten back; he burns his stores and leaves Monck's Corner.",
+       "tie": [
+        "GSC09"
+       ],
+       "at": null,
+       "sources": [
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Quinby Bridge**, 17 Jul: Lee and Maham take Coates's rear guard, but the attack on him fails for want of ammunition.",
+       "tie": [
+        "GSC10"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "title": "The High Hills of Santee",
+     "text": "Greene rested his army in a camp of repose on the High Hills of Santee, east of the Wateree, while detachments under Washington, Lee and Marion worked on the British communications. Rawdon went to Charleston and sailed for England on 21 Aug. Stewart, now commanding in the field, moved from Orangeburg to a camp near the mouth of the Congaree.",
+     "from": "1781-07-18",
+     "to": "1781-08-22",
+     "sources": [
+      "S182",
+      "S132"
+     ],
+     "fit": [
+      -81.5,
+      32.61,
+      -79.73,
+      34.13
+     ],
+     "clashes": [],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "18 Jul to 22 Aug",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The High Hills of Santee**, from 16 Jul: Greene's camp of repose, while detachments work on the British communications.",
+       "tie": [
+        "GS-GR-08"
+       ],
+       "at": "1781-07-18",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Rawdon sails**, 21 Aug: Stuart, now in the field, camps near the mouth of the Congaree.",
+       "tie": [
+        "place:GSP10"
+       ],
+       "at": "1781-08-21",
+       "sources": [
+        "S132",
+        "S182"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "title": "To Eutaw Springs",
+     "text": "Greene broke camp on 22 Aug. The swamps being flooded, he went up the Wateree to cross at Camden and reached Howell's Ferry on the Congaree on 28 Aug. Stewart fell back about 40 miles to Eutaw Springs to meet his convoys. At Parker's Ferry on 30 Aug (31 Aug in one source, 13 Aug in another) Marion ambushed Maj. Fraser's dragoons. On 5 Sep Greene met Marion at Laurens's plantation, seventeen miles above the Eutaws, and on 7 Sep he camped at Burdell's Tavern, seven miles from them. On 8 Sep he attacked at dawn with 2,200 men. The British were driven through their camp, but the Americans broke ranks among the tents and were stopped at the brick house. The British held the field, and both sides claimed the victory. On 9 Sep Stewart retreated toward Fair Lawn and halted at Wantoot.",
+     "from": "1781-08-22",
+     "to": "1781-09-09",
+     "sources": [
+      "S148",
+      "S132",
+      "S182",
+      "S118"
+     ],
+     "fit": [
+      -81.38,
+      32.87,
+      -79.59,
+      34.38
+     ],
+     "clashes": [
+      "GSC11",
+      "GSC12"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 3,
+     "fade_out_seconds": 1,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "22 Aug to 9 Sep",
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Greene breaks camp**, 22 Aug: he goes up the Wateree to cross at Camden, the swamps being flooded.",
+       "tie": [
+        "GS-GR-09"
+       ],
+       "at": "1781-08-22",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Stuart falls back**, 28 Aug to 4 Sep: about 40 miles by forced marches to Eutaw Springs.",
+       "tie": [
+        "GS-ST-02"
+       ],
+       "at": "1781-08-28",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Parker's Ferry**, 30 to 31 Aug: Marion ambushes Fraser's dragoons on the causeway, then draws off.",
+       "tie": [
+        "GSC11"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Burdell's Tavern**, 7 Sep: Greene camps seven miles from the Eutaws.",
+       "tie": [
+        "GS-GR-12"
+       ],
+       "at": "1781-09-07",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Eutaw Springs**, 8 Sep: Greene attacks at dawn; the British hold the field, and both sides claim the victory.",
+       "tie": [
+        "GSC12"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132",
+        "S118",
+        "S97"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Stuart retreats to Wantoot**, 9 Sep: Greene follows briefly, then sends Marion and Lee, who are too late.",
+       "tie": [
+        "GS-ST-04"
+       ],
+       "at": "1781-09-09",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      }
+     ]
+    }
+   ],
    "gates": [
     {
      "id": "GRG3",
