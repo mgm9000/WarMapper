@@ -80,6 +80,8 @@ VIA = {
         "Skinner's Map 4 (S144) draws Morgan east past Ramsour's Mill; NPS (S173) calls it the Lincoln road. The point is row GC-CW-02's")],
     ('GS-GR-01', 'GS-GR-02'): [("the head of Lynches Creek", None, "Johnson, S182 p. 44: about 130 miles by Anson County and the heads of Lynch's Creek. The point is the upper end of the creek as sc-1775 traces it")],
     ('GS-RW-06', 'GS-RW-07'): [("Orangeburg", [-80.87222, 33.50333], "McCrady, S132 p. 297: by Orangeburg and the Little Saluda. The point is row GS-RW-11's")],
+    ('GL-CW-04', 'GL-CW-05'): [("the Nation Ford road", [-80.91339, 35.15324], "the army set out by the road to the old Nation Ford and drew together on it about seven miles from Charlotte (S270, from Graham). The point is seven miles down that road as sc-1775 traces it"),
+                               ("Land's Ford", [-80.87861, 34.78861], "over the Catawba there on 21 Oct (S270). The point is row SC-M4-US-01's")],
 }
 
 
@@ -211,10 +213,12 @@ def standing_water(box, recon, g):
 
 
 # What a source says of the way, for a move whose line would otherwise contradict it. `cross`: (river id, where it may be crossed), the river
-# being a barrier everywhere else: None = nowhere; ('start', km) = within so far of the place set out from; ('north of', lat) = above that line.
+# being a barrier everywhere else: None = nowhere; ('start', km) = within so far of the place set out from; ('north of', lat) = above that line;
+# ('at', point, km) = within so far of a place.
 SOUTH = {'why': 'Johnson: down the south bank (S182 p. 217), so the line does not cross the Santee', 'cross': [('SC75-RIV-SANTEE', None)]}
 RULES = {
     ('GS-GR-11', 'GS-GR-11B'): SOUTH, ('GS-GR-11B', 'GS-GR-12'): SOUTH, ('GS-GR-12', 'GS-GR-13'): SOUTH, ('GS-GR-13', 'GS-GR-14'): SOUTH, ('GS-MA-06', 'GS-MA-07'): SOUTH,
+    ('GL-CW-04', 'GL-CW-05'): {'why': "Over the Catawba at Land's Ford (S270), so nowhere else", 'cross': [('SC75-RIV-CATAWBA-1', ('at', [-80.87861, 34.78861], 3.0))]},
     ('GS-GR-07', 'GS-GR-08'): {'why': 'GSE29: he recrossed the Congaree on the night of 13 Jul (S132), so not the Santee', 'cross': [('SC75-RIV-SANTEE', None)]},
     ('GS-GR-09', 'GS-GR-10'): {'why': 'S182 pp. 216-217: up the Wateree to cross at Camden, the swamps below being flooded', 'cross': [('SC75-RIV-WATEREE', ('start', 6.0)), ('SC75-RIV-SANTEE', None)]},
     ('GS-LE-02', 'GS-LE-03'): {'why': 'Fort Motte and Fort Granby both stood on the south and west bank of the Congaree (rows GS-LE-02, GS-GR-04), so the line does not cross it', 'cross': [('SC75-RIV-CONGAREE', ('end', 2.5))]},
@@ -232,6 +236,7 @@ def bar(T, P, cost, rules, a, b):
         m = np.asarray(img, bool)
         if where and where[0] == 'start': r0, c0 = g.cell(a); m = m & ((rr - r0) ** 2 + (cc - c0) ** 2 > (where[1] / T.res) ** 2)
         if where and where[0] == 'end': r0, c0 = g.cell(b); m = m & ((rr - r0) ** 2 + (cc - c0) ** 2 > (where[1] / T.res) ** 2)
+        if where and where[0] == 'at': r0, c0 = g.cell(where[1]); m = m & ((rr - r0) ** 2 + (cc - c0) ** 2 > (where[2] / T.res) ** 2)
         if where and where[0] == 'north of': m = m & (rr > g.cell([a[0], where[1]])[0])
         cost[m] = 1e9
 

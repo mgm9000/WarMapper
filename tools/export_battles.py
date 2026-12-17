@@ -1215,6 +1215,15 @@ def chapters(W, write=True):
                         if m.get('branch', 'infantry') not in bf.BRANCHES: bad.append('%s: symbols.marks %s: unknown branch %r' % (p, u, m['branch']))
                         if m.get('echelon', 'army') not in bf.ECHELONS: bad.append('%s: symbols.marks %s: unknown echelon %r' % (p, u, m['echelon']))
                     e.setdefault('playback', {}).setdefault('symbols', {})['marks'] = v
+                elif s == 'playback.symbols.split':   # Fix 18 (16 Dec 2026): one track under two commanders, shown as two symbols from the chapter ({track id: {until, id, label, echelon}})
+                    ts = {t['id']: [q['id'] for q in t['steps']] for t in b['tracks']}
+                    for k, m in (v.items() if isinstance(v, dict) else [('(the value)', None)]):
+                        if not isinstance(m, dict) or not {'until', 'id', 'label'} <= set(m) <= {'until', 'id', 'label', 'echelon'}: bad.append('%s: symbols.split: %s wants until, id, label and an echelon' % (p, k)); continue
+                        if k not in ts: bad.append('%s: symbols.split names %s, not a track of the page' % (p, k)); continue
+                        if m['until'] not in ts[k][:-1]: bad.append('%s: symbols.split %s: until %r is not a row of the track before its last' % (p, k, m['until']))
+                        if m['id'] in ts: bad.append('%s: symbols.split %s: %s is already a track of the page' % (p, k, m['id']))
+                        if m.get('echelon', 'army') not in bf.ECHELONS: bad.append('%s: symbols.split %s: unknown echelon %r' % (p, k, m['echelon']))
+                    e.setdefault('playback', {}).setdefault('symbols', {})['split'] = v
                 elif s.startswith('playback.'):
                     d = e.setdefault('playback', {}); ks = s.split('.')[1:]
                     for k in ks[:-1]: d = d.setdefault(k, {})

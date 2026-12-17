@@ -539,6 +539,7 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane.
 - **Presenter mode** holds once a view (and at the gate). Right, Space and Page Down go on; Left and Page Up go back, with presenter mode
   on or off. A link to a view carries `vw=N`.
+- **A number at several places** (Fix 18, 16 Dec 2026; Morgan: "Make 'Supply' number 6 and show number 6 on the map near Oliphant's Mill and Salisbury"). A numbered line whose ties are all `place:` ties, two or more, has its number at each of them, coming on together at its `at`. Any other numbered line still has exactly one tie that is drawn.
 - The format check fails a numbered line with no tie that can be drawn, a number on a heading or rule line, a numbered group line with no `at` or no clash to tie, numbers out of order
   (1, 2, 3 ... in each view), a tie to an id the file does not have, a group line that names anything but clashes, a line without a source
   (but a heading), and a view naming a base, track, clash or place the file does not have.

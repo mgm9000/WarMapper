@@ -9,7 +9,7 @@ Santee, and to the lead-up's 15 routes afterwards.
 
   - 49 Routes rows, each `low`, land, with a method and a basis, its ends on its two steps' own points; none of two points; none over 1.45 times the straight
     line plus 8 km;
-  - no move of the two pages is drawn straight but the three recorded in STRAIGHT;
+  - no move of the two pages is drawn straight but the two recorded in STRAIGHT (Cornwallis to Winnsboro follows the road since Fix 18);
   - what the sources say of the way is kept: Greene's march on Camden is 200 to 225 km ("about 130 miles", S182 p. 44) and passes the head of Lynches Creek;
     he crosses the Broad above the Tyger's mouth (S132 p. 301), the Congaree and not the Santee in July (GSE29), the Wateree at Camden in August (S182 p. 217);
     nothing after Motte's crosses the Santee, nor does Marion on his way to meet him; Lee does not cross the Congaree between Forts Motte and Granby;
@@ -22,8 +22,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tests', 'preview')]
 from check_fix15 import km, length, seg_dist, cross, rows, REV
 
-PAGES = {'greene-sc-1781': ('RT-GS-', 34), 'greene-lead-up-1780': ('RT-GL-', 15)}
-STRAIGHT = {('GS-ST-03', 'GS-ST-04'): 'Stewart to Wantoot: a Routes row of its own', ('GL-CW-04', 'GL-CW-05'): 'Cornwallis to Winnsboro: a Routes row of its own',
+PAGES = {'greene-sc-1781': ('RT-GS-', 34), 'greene-lead-up-1780': ('RT-GL-', 16)}
+STRAIGHT = {('GS-ST-03', 'GS-ST-04'): 'Stewart to Wantoot: a Routes row of its own',
             ('GL-LE-02', 'GL-LE-03'): 'Leslie from the bar to Charleston: by water'}
 FAST = {'RT-GS-RW-07-GS-RW-08': 'the forced march the source describes (S132 pp. 301-302)', 'RT-GL-GR-01-GL-GR-02': 'Greene riding, 21 to 22 Oct',
         'RT-GL-SA-00C-GL-SA-01': 'the rout after Camden; the 20 Aug arrival is inferred, and no view draws it', 'RT-GL-LE-03-GL-LE-04': 'Leslie, 23 to 24 Dec; no view draws it'}
