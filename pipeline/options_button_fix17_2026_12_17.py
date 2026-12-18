@@ -17,7 +17,7 @@ import data_io
 KEY = ('all', 'controls.options')
 ROW = {'value': True,
        'what it does': 'One Options button, at the top of the buttons on the right of the map, in place of the row of menus over the map. It opens the text pane on Type of map, Follow the action, Map options and Battle options, all at once. Off: the row of menus, as before',
-       'why': 'Morgan, 15 Dec 2026 ("All maps ... Label the button \'Options\'"); 17 Dec 2026 ("at the top of the stack of buttons on the right hand side"; "Every page now"). Fix 17, D-342 to D-347; SR-24.'}
+       'why': 'Morgan, 15 Dec 2026 ("All maps ... Label the button \'Options\'"); 17 Dec 2026 ("at the top of the stack of buttons on the right hand side"; "Every page now"). Fix 17, D-342 to D-348; SR-24.'}
 LINE = ['controls.options', 'true/false', 'one Options button in place of the row of menus over the map (Fix 17)']
 
 

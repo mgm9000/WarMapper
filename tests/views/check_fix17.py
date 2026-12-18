@@ -15,6 +15,7 @@ The reference is the same page with the setting taken out (the row of menus over
   - the button is clear of the box, the phone's card, the Key and every force drawn, at the opening and at the end;
   - it opens the pane on Type of map, Follow the action, Map options and Battle options, in that order, less what the page does not have; every control
     of the old row is there, under its old name, and none is new;
+  - presenter mode's bar is clear of Options, the box and the phone's card;
   - every control, used, leaves the map, the other controls and the address as it does on the reference page;
   - an address with a map, a moment and the info-boxes choice opens the same view; the keys work with Options open;
   - "Back to the text", the button and Escape close it; a unit, the i button and hiding the text close it; a pane folded away, or a phone's strip, is put back.
@@ -133,6 +134,11 @@ def browser(sizes):
                 u = pg.evaluate("(__wm.scene().filter(x=>x.drawn)[0]||{}).id||null")
                 if u:
                     pg.click('#bopt'); tick(pg, 5); pg.evaluate('u=>__wm.select(u)', u); tick(pg, 5); opened(pg, W + ' a unit', want, False); pg.evaluate('__wm.select(null)')
+                if pg.evaluate("!!document.getElementById('cPres')"):   # the presenter's bar: beside the box, under the card, clear of Options
+                    pg.evaluate('__wm.presenter.set(true)'); tick(pg, 6); q = pg.evaluate(ROOM); z = pg.evaluate("()=>{const r=document.getElementById('prpill').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}")
+                    for what, r in [('Options', q['b']), ('box', q['box']), ('card', q['card'])]:
+                        if over(z, r): bad.append('%s: the presenter bar lies on the %s' % (W, what))
+                    pg.evaluate('__wm.presenter.set(false)'); tick(pg, 3)
                 n = pg.evaluate('__wm.views()?__wm.views().n:0')
                 pg.evaluate("n=>{if(n)__wm.viewGo(n-1,'complete');else{const a=document.getElementById('time');a.value=a.max;a.dispatchEvent(new Event('input',{bubbles:true}))}}", n); rest(pg); room(pg, W + ' at the end', w, h); pg.close()
             print('%dx%d: %d pages looked at' % (w, h, len(PAGES)))

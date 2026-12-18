@@ -3244,7 +3244,9 @@ function prWhat(){if(vwOn)return vwGateNow()?'the gate':vwWord(vwCur()).toLowerC
 function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
     $('prback').addEventListener('click',prBack);$('prgo').addEventListener('click',prAdvance)}
-  p.hidden=false;var tx='Presenter &middot; '+(clk&&clk.playing&&!prHeld?'playing':'holding at <b>'+prWhat()+'</b>');if(KS&&kbOpening()&&KS.phase!=='zoom')tx='Presenter &middot; holding at <b>the opening</b>';if($('prtx').innerHTML!==tx)$('prtx').innerHTML=tx}
+  p.hidden=false;var tx='Presenter &middot; '+(clk&&clk.playing&&!prHeld?'playing':'holding at <b>'+prWhat()+'</b>');if(KS&&kbOpening()&&KS.phase!=='zoom')tx='Presenter &middot; holding at <b>the opening</b>';if($('prtx').innerHTML!==tx)$('prtx').innerHTML=tx;
+  if(OPT){var bx=$('vwbox'),cd=$('vwcard'),W=wrap.clientWidth,l=bx&&!bx.hidden?bx.offsetLeft+bx.offsetWidth:0,r=W-60,m=Math.max(W/2,Math.min(l+p.offsetWidth/2+8,r-p.offsetWidth/2)),x=Math.round(m)+'px',y=(cd&&!cd.hidden?cd.offsetTop+cd.offsetHeight+6:12)+'px';   // Fix 17: the box and the card now reach the top, so the bar stands beside the one and under the other
+    if(l&&p.style.left!==x)p.style.left=x;if(p.style.top!==y)p.style.top=y}}
 if(PRS){window.addEventListener('keydown',function(e){if(!prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(k===' '||k==='ArrowRight'||k==='PageDown'){prAdvance();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){prBack();e.preventDefault();e.stopPropagation()}},true);
   setInterval(prPaint,250)}
