@@ -87,6 +87,7 @@ camera.keyframes.N.scale_km,number,
 checks.sea_land,true/false,
 clock,text,
 clock_title,text,
+controls.options,true/false,one Options button in place of the row of menus over the map (Fix 17)
 day_pause,true/false,
 event_dim,number,
 flot.gap_m,number,

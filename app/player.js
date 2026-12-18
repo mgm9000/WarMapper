@@ -498,7 +498,7 @@ function oBubbles(bubs,op,L){var box=$('obub');if(!box)return '';
     box.innerHTML=bubs.map(function(b,i){return '<div class="obb'+(narrow?' sm':'')+'" id="obb'+i+'" style="width:'+W+'px;left:-9999px;top:0">'+oBubText(b.c,bxShortOf(narrow))+'</div>'}).join('');
     var wr=wrap.getBoundingClientRect(),avoid=[];
     ['ctl','orkey','when','scale','hint','offnote','cont','narr'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
-    var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}
+    var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}optRoom(6).forEach(function(r){avoid.push(r)});
     bubs.forEach(function(b){avoid.push([b.at[0]-b.r,b.at[1]-b.r,b.at[0]+b.r,b.at[1]+b.r])});
     /* boxes keep off units and towns, and go out to sea where the sea is near (29 Nov 2026, Morgan: "make sure info boxes do not overlap units
        or towns. Put Prevost, Moultrie and Clinton info boxes over the ocean") */
@@ -1118,7 +1118,8 @@ function bxOv(a,c){return Math.max(0,Math.min(a[2],c[2])-Math.max(a[0],c[0]))*Ma
 function bxFrac(a,c){var o=bxOv(a,c);if(!o)return 0;return o/Math.max(1,Math.min((a[2]-a[0])*(a[3]-a[1]),(c[2]-c[0])*(c[3]-c[1])))}
 function bxEnv(L,z,me){var wr=wrap.getBoundingClientRect(),E={ui:[],box:[],sym:[],soft:[],pts:[],obj:[],name:[]},rc=function(el,m){var r=el.getBoundingClientRect();return [r.left-wr.left-m,r.top-wr.top-m,r.right-wr.left+m,r.bottom-wr.top+m]};
   ['ctl','orkey','when','scale','hint','offnote','cont','narr'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent)return;var r=el.getBoundingClientRect();if(r.width&&r.height)E.ui.push(rc(el,6))});
-  Array.prototype.forEach.call(wrap.querySelectorAll('.c-r,.bl'),function(el){var r=el.getBoundingClientRect();if(r.width&&r.height)E.ui.push(rc(el,6))});
+  Array.prototype.forEach.call(wrap.querySelectorAll('.c-r,.bl,.optb'),function(el){var r=el.getBoundingClientRect();if(r.width&&r.height)E.ui.push(rc(el,6))});
+  optRoom(6).forEach(function(r){E.ui.push(r)});
   [['obub','ob'],['lcbox','lc']].forEach(function(x){var el=$(x[0]);if(!el||x[1]===me)return;Array.prototype.forEach.call(el.children,function(c){if(+c.style.opacity>0.02)E.box.push(rc(c,4))})});
   (L||[]).forEach(function(u){if(u.noSym)return;E.sym.push([u.x-15,u.y-12,u.x+15,u.y+12]);if(u.lab)E.soft.push([u.lab[0]-2,u.lab[1]-2,u.lab[0]+u.w+2,u.lab[1]+18]);
     if(u.line&&u.pts&&(u.op==null||u.op>0.3))for(var i=1;i<u.pts.length;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);for(var q=0;q<=d;q+=8){var f=d?q/d:0;E.pts.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}}});
@@ -1176,7 +1177,7 @@ function lcSvg(L){if(!LC_MOM.length)return '';var box=$('lcbox');
     /* placed as the orientation's bubbles are: off the units and their names, off the towns, off the map's own buttons, out to sea where it can be */
     var wr=wrap.getBoundingClientRect(),avoid=[];
     ['ctl','orkey','when','scale','hint','offnote','cont','narr','obub'].forEach(function(id){var el=$(id);if(!el||el.hidden||!el.offsetParent||id==='obub')return;var r=el.getBoundingClientRect();if(r.width&&r.height)avoid.push([r.left-wr.left-6,r.top-wr.top-6,r.right-wr.left+6,r.bottom-wr.top+6])});
-    var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}
+    var cr=wrap.querySelector('.c-r');if(cr){var r2=cr.getBoundingClientRect();avoid.push([r2.left-wr.left-6,r2.top-wr.top-6,r2.right-wr.left+6,r2.bottom-wr.top+6])}optRoom(6).forEach(function(r){avoid.push(r)});
     (L||[]).forEach(function(u){if(u.noSym)return;avoid.push([u.x-16,u.y-21,u.x+16,u.y+12]);if(u.lab)avoid.push([u.lab[0]-2,u.lab[1]-2,u.lab[0]+u.w+2,u.lab[1]+18])});
     B.labels.forEach(function(l){if(l.k!=='town')return;var q=S(l.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40){avoid.push([q[0]-8,q[1]-8,q[0]+8,q[1]+8]);var tw=String(l.t).length*6.4+10;avoid.push([q[0]-tw,q[1]-16,q[0]+tw,q[1]+12])}});
     if(ORI&&octlOn)OPL.forEach(function(p){var q=S(p.p);if(q[0]>-40&&q[1]>-40&&q[0]<z.w+40&&q[1]<z.h+40){avoid.push([q[0]-8,q[1]-8,q[0]+8,q[1]+8]);var tw=String(p.raw.name).length*6.4+10;avoid.push([q[0]-tw,q[1]-16,q[0]+tw,q[1]+12])}});
@@ -1395,7 +1396,7 @@ function camSpanPts(a,b){var key=gkey(),pts=[],N=80,i,grid=[];b=Math.min(b,T1);i
    one bar step the plan already allows. */
 var CAM_BOX_IDS=['orkey','when','scale','ctl'];
 function camBoxes(){var c=mv.map.getContainer().getBoundingClientRect(),out=[];CAM_BOX_IDS.forEach(function(id){var e=document.getElementById(id);if(!e||e.hidden)return;var r=e.getBoundingClientRect(),cs=getComputedStyle(e);
-    if(r.width<2||r.height<2||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return;out.push([r.left-c.left,r.top-c.top,r.right-c.left,r.bottom-c.top,id])});return out}
+    if(r.width<2||r.height<2||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<0.05)return;out.push([r.left-c.left,r.top-c.top,r.right-c.left,r.bottom-c.top,id])});optRoom(0).forEach(function(r){out.push(r.concat('ctl'))});return out}   // Fix 17: the room the row of menus took   // Fix 17: the plan keeps clear the room the row of menus took, so every keyframe's view is as it was
 function camSpanAll(a,b){var key=gkey(),pts=[],N=16,i;b=Math.min(b,T1);if(!(b>a))return null;
   B.tracks.forEach(function(tr){if(tr.parent||tr.loose)return;var ts=[];for(i=0;i<=N;i++)ts.push(a+(b-a)*i/N);tr.k.forEach(function(k){if(k.t0>a&&k.t0<b)ts.push(k.t0)});
     ts.forEach(function(tt){var s=stateAt(tr,tt,key);if(!s||!s.g||s.hid||s.kind==='offmap'||s.kind==='lost')return;pts.push(cen(s.g))})});
@@ -2798,6 +2799,12 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   h+='<p class="meta" style="margin-top:12px">'+(I&&!tilesOff?'The picture that comes with this page is a reduced copy. When you zoom in, the full scan is streamed in pieces from '+esc(host)+'; the 1:1 button shows it at full size.':I?'The picture shown is a reduced copy. The full scan could not be reached at '+esc(host)+' from here.':'The picture shown here is a reduced copy of the scan.')+'</p>';return h}
 
 /* ---------- controls ---------- */
+/* One Options button (Fix 17, 17 Dec 2026; Morgan, 15 Dec: "Move 'Type of Map', 'Follow the Action', 'Map Option' and 'Battle Options' all under a
+   small button under the hide the text button on the right side of the map. Label the button 'Options'."; 17 Dec, on the mock: "put the option button
+   at the top of the stack of buttons on the right hand side"; every page). Optional playback.controls.options, set by the preset `all`; a page
+   without it keeps its row of menus over the map, and nothing below marked OPT runs. With it the row over the map is empty, and the same menus,
+   with the same names, ids and effects, stand one under another in the text pane's place (#optpane), opened by the button (#bopt). */
+var OPT=!!(P.controls&&P.controls.options),opts=null;
 /* Three menus over the map, plus Follow: Type of map (which map is under the units), Map options (how today's map and the names look),
    Battle options (how units are drawn, what else is shown, and the pauses with day or week summaries). */
 (function(){var h='',seg=function(label,items){return '<div class="seg" role="group" aria-label="'+label+'">'+items.join('')+'</div>'},
@@ -2809,7 +2816,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   if(P.follow||CAM) h+=chipb('bFollow','Follow<span class="long"> the action</span>','Keep the units in view as time moves (F)',true);
   h+=dd('bLayers','layers','Map options','How the map and its names are drawn');
   h+=dd('bBattle','pBattle','Battle options','How the units are drawn, and pauses with summaries');
-  $('ctl').innerHTML=h;
+  $('ctl').innerHTML=OPT?'':h;
   var ck=function(id,label,on,key){return '<label class="ck"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+(key?'<kbd>'+key+'</kbd>':'')+'</span></label>'},
       sb=function(id,label,on){return '<button id="'+id+'" aria-pressed="'+(on?'true':'false')+'">'+esc(label)+'</button>'},T='',L='',G='';
   // Type of map
@@ -2833,6 +2840,7 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   if(BXSW) G+='<div class="grp"><div class="gh">Info boxes: Full / Headlines / Off</div>'+seg('Info boxes',[sb('bx-full','Full',BXM==='full'),sb('bx-short','Headlines',BXM==='short'),sb('bx-off','Off',BXM==='off')])+'<p class="gn">Full: each box stays up until it has been read. Headlines: the date, who, and what happened, about 4 seconds. Off: no boxes on the map; the pane still tells every event.</p></div>';
   if(PRS) G+='<div class="grp"><div class="gh">Presenter mode</div>'+ck('cPres','Presenter mode: a clicker moves it on',false)+'<p class="gn">The map holds at every box, stop, gate and Next until you go on: Space, &rarr; or Page Down. &larr; or Page Up goes back to the hold before. Key P turns it on or off.</p></div>';
   $('pBattle').innerHTML=G;
+  if(OPT)optBuild(many,(P.follow||CAM)?chipb('bFollow','Follow the action','Keep the units in view as time moves (F)',true):'');
   if(BKEY){var bk=wrap.querySelector('.bl'),kb=document.createElement('div');kb.className='orkey'+(KEYS?' std':'');kb.id='orkey';kb.innerHTML=bKeyHtml();bk.insertBefore(kb,bk.firstChild);   // R-6: a key on a phase-clock battle
     var nrw=window.matchMedia&&matchMedia('(max-width:860px)').matches,kss=null;if(!KEYS)try{kss=localStorage.getItem('wm.'+B.id+'.key')}catch(_){ }okeyOn=kss!=null?kss==='1':!nrw}
   if(ORI){var ob=document.createElement('div');ob.id='obub';ob.className='obub';ob.setAttribute('aria-hidden','true');wrap.insertBefore(ob,$('ov').nextSibling);   // the year reveal's bubbles
@@ -2842,6 +2850,23 @@ function mapDetails(){var h='<button class="back" id="back">&larr; All units</bu
   wrap.classList.toggle('compact',compact); $('when').classList.toggle('date',byDay); $('tl').classList.toggle('days',byDay);
   if(byDay){$('hint').innerHTML=$('hint').innerHTML.replace('to move time','to move through the days')}
 })();
+
+/* the room the row of menus took on a screen wider than a phone's: a camera plan, the info boxes and a chapter's opening boxes keep it clear
+   still, so every keyframe's view and every box stands where it did. optRow: button by button; optRoom: as one box, with m px round it */
+function optRow(){if(!OPT||window.innerWidth<=860)return [];var f=P.follow||CAM,w=f?[226,138,106,115]:[226,106,114],x=10;return w.map(function(v){var r=[x,10,x+v,42];x+=v+6;return r})}
+function optRoom(m){var r=optRow();return r.length?[[10-m,10-m,r[r.length-1][2]+m,42+m]]:[]}
+/* the Options pane: the menus' own panels, moved out of the map, each under its name, in Morgan's order */
+function optBuild(many,fol){document.querySelector('.app').classList.add('opton');
+  var b=document.createElement('button'),a=document.createElement('aside');b.className='sq optb';b.id='bopt';b.title='Options: type of map, '+(fol?'follow the action, ':'')+'map options, battle options';
+  b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','optpane');
+  b.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M1.5 4h6M11.5 4h3M1.5 12h3M8.5 12h6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.5" cy="4" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6.5" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Options</span>';
+  $('zin').insertAdjacentElement('beforebegin',b);   // the top of the stack
+  a.className='panel optp';a.id='optpane';a.hidden=true;a.tabIndex=-1;a.setAttribute('aria-label','Options');
+  a.innerHTML='<button class="back" id="optback">&larr; Back to the text</button><h2>Options</h2>'+(many?'<section data-o="pType"><h3>Type of map <span class="cur" id="typeCur"></span></h3></section>':'')+
+    (fol?'<section id="osFollow">'+fol+'</section>':'')+'<section data-o="layers"><h3>Map options</h3></section><section data-o="pBattle"><h3>Battle options</h3></section>';
+  panel.insertAdjacentElement('afterend',a);
+  [].forEach.call(a.querySelectorAll('[data-o]'),function(x){var p=$(x.getAttribute('data-o'));x.appendChild(p);p.hidden=false});
+  var ag=$('ask').querySelector('.gn');if(ag)ag.textContent='You can change this later in Options, under Battle options.'}
 
 /* ---------- map and time ---------- */
 try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
@@ -3070,7 +3095,7 @@ on('zfit',function(){setFollow(false);setPreset(null);mv.jump(mv.cameraFor(base.
 (function(){var app=document.querySelector('.app'),b=$('zfull'); if(!b) return;   // full screen is not offered where the browser does not allow it (inside some embedded views)
   if(!document.fullscreenEnabled||!app.requestFullscreen){b.hidden=true;return}
   b.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else app.requestFullscreen()})})();
-on('binfo',function(){closeSummary();sel=null;rcSel=null;info=!info;panelKey='';if(info){sheet.open();pane.show()}mv.kick()});
+on('binfo',function(){closeSummary();sel=null;rcSel=null;info=(opts&&opts.shown())||!info;panelKey='';if(info){sheet.open();pane.show()}mv.kick()});
 /* phones: the text sheet under the map. It starts as a strip; a tap on the handle opens it to about half the screen and closes it
    again, and dragging the handle sets any height in between. Dragged right down, or with the map's hide-text button, it goes away
    and only the handle is left; a tap or a drag on the handle brings it back. Tapping a unit opens it so the unit's details can be read. */
@@ -3087,18 +3112,30 @@ var sheet=(function(){var st=document.querySelector('.stage'),bar=$('sheetbar'),
   bar.addEventListener('pointerup',function(){if(!drag)return;var m=drag.moved;drag=null;if(!m)toggle();else if(h<GONE){set(DEF,false);pane.hide()}else if(h<MIN)set(MIN,true)});
   bar.addEventListener('pointercancel',function(){drag=null;if(h<MIN&&!hidden())set(MIN,true)});
   $('grab').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
-  return {open:open,phone:phone,sync:function(){$('grab').setAttribute('aria-label',hidden()?'Show the text':'Show more of the text')}}})();
+  return {open:open,phone:phone,at:function(){return h},to:function(v){set(v,true)},sync:function(){$('grab').setAttribute('aria-label',hidden()?'Show the text':'Show more of the text')}}})();
 /* the text pane beside the map (under it on a phone) folds away and comes back; choosing a unit or the i panel brings it back */
 var pane=(function(){var st=document.querySelector('.stage'),b=$('bpane');
-  function set(hide){st.classList.remove('sheet-anim');st.classList.toggle('nopane',hide);b.setAttribute('aria-pressed',hide?'true':'false');var t=hide?'Show the text':'Hide the text';b.setAttribute('aria-label',t);b.title=t;remember('pane',!hide);sheet.sync();mv.kick()}
+  function set(hide){if(opts)opts.close();st.classList.remove('sheet-anim');st.classList.toggle('nopane',hide);b.setAttribute('aria-pressed',hide?'true':'false');var t=hide?'Show the text':'Hide the text';b.setAttribute('aria-label',t);b.title=t;remember('pane',!hide);sheet.sync();mv.kick()}
   b.addEventListener('click',function(){set(!st.classList.contains('nopane'))});
   try{if(localStorage.getItem('wm.'+B.id+'.pane')==='0')set(true)}catch(e){}
-  return {show:function(){if(st.classList.contains('nopane'))set(false)},hide:function(){if(!st.classList.contains('nopane'))set(true)}}})();
+  return {show:function(){if(opts)opts.close();if(st.classList.contains('nopane'))set(false)},hide:function(){if(!st.classList.contains('nopane'))set(true)},hidden:function(){return st.classList.contains('nopane')}}})();
+/* Options (Fix 17): the button opens the pane on the options, whatever it showed, and the text waits underneath. "Back to the text", the button again
+   or Escape closes them; the button and Escape also put the pane back as it was (folded away, or a strip on a phone). Whatever opens the pane on
+   something to read (a unit, the i button, a gate, a summary) closes them, since the pane shows one thing at a time. */
+if(OPT)opts=(function(){var b=$('bopt'),a=$('optpane'),was=null;
+  function show(v){panel.hidden=v;a.hidden=!v;b.setAttribute('aria-expanded',v?'true':'false')}
+  function close(){if(!a.hidden)show(false)}
+  function open(){was={hid:pane.hidden(),h:sheet.at()};pane.show();show(true);sheet.open();a.scrollTop=0;a.focus({preventScroll:true});mv.kick()}
+  function back(all){if(a.hidden)return;close();if(all&&was.hid)pane.hide();else if(all&&sheet.phone())sheet.to(was.h);b.focus({preventScroll:true});mv.kick()}
+  b.addEventListener('click',function(){if(a.hidden)open();else back(true)});
+  $('optback').addEventListener('click',function(){back(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!a.hidden){back(true);e.stopPropagation()}},true);
+  return {close:close,shown:function(){return !a.hidden}}})();
 /* the edge between the map and the text pane beside it: drag it to make the text wider or narrower; double-click, or Home, puts it
    back to the usual width. The width chosen is kept for every battle on this browser. */
 (function(){var st=document.querySelector('.stage'),s=$('split'),KEY='wm.panew',w=null,drag=null,raf=0;
   function lim(v){var W=st.getBoundingClientRect().width;return Math.round(Math.max(240,Math.min(W*0.7,W-320,v)))}
-  function now(){return Math.round(panel.getBoundingClientRect().width)}
+  function now(){return Math.round((panel.hidden?$('optpane'):panel).getBoundingClientRect().width)}
   function apply(){raf=0;if(w==null)st.style.removeProperty('--pane-w');else st.style.setProperty('--pane-w',lim(w)+'px');s.setAttribute('aria-valuenow',now())}
   function set(v,save){w=v==null?null:lim(v);if(!raf)raf=requestAnimationFrame(apply);
     if(save)try{if(w==null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,String(w))}catch(e){}}
@@ -3207,7 +3244,9 @@ function prWhat(){if(vwOn)return vwGateNow()?'the gate':vwWord(vwCur()).toLowerC
 function prPaint(){var p=$('prpill');if(!prOn){if(p)p.hidden=true;return}
   if(!p){p=document.createElement('div');p.id='prpill';p.className='prpill';p.innerHTML='<button class="prb" id="prback" aria-label="Back to the hold before">&#9664;</button><span class="prdot"></span><span id="prtx"></span><button class="prb" id="prgo" aria-label="Go on">&#9654;</button>';wrap.appendChild(p);
     $('prback').addEventListener('click',prBack);$('prgo').addEventListener('click',prAdvance)}
-  p.hidden=false;var tx='Presenter &middot; '+(clk&&clk.playing&&!prHeld?'playing':'holding at <b>'+prWhat()+'</b>');if(KS&&kbOpening()&&KS.phase!=='zoom')tx='Presenter &middot; holding at <b>the opening</b>';if($('prtx').innerHTML!==tx)$('prtx').innerHTML=tx}
+  p.hidden=false;var tx='Presenter &middot; '+(clk&&clk.playing&&!prHeld?'playing':'holding at <b>'+prWhat()+'</b>');if(KS&&kbOpening()&&KS.phase!=='zoom')tx='Presenter &middot; holding at <b>the opening</b>';if($('prtx').innerHTML!==tx)$('prtx').innerHTML=tx;
+  if(OPT){var bx=$('vwbox'),cd=$('vwcard'),W=wrap.clientWidth,l=bx&&!bx.hidden?bx.offsetLeft+bx.offsetWidth:0,r=W-60,m=Math.max(W/2,Math.min(l+p.offsetWidth/2+8,r-p.offsetWidth/2)),x=Math.round(m)+'px',y=(cd&&!cd.hidden?cd.offsetTop+cd.offsetHeight+6:12)+'px';   // Fix 17: the box and the card now reach the top, so the bar stands beside the one and under the other
+    if(l&&p.style.left!==x)p.style.left=x;if(p.style.top!==y)p.style.top=y}}
 if(PRS){window.addEventListener('keydown',function(e){if(!prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(k===' '||k==='ArrowRight'||k==='PageDown'){prAdvance();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){prBack();e.preventDefault();e.stopPropagation()}},true);
   setInterval(prPaint,250)}
@@ -3229,7 +3268,8 @@ var OPB_LAY={1:[[[.04,.05,.5,.8]],[[.46,.05,.5,.8]]],
 function opbObstacles(){var o=[],wr=wrap.getBoundingClientRect(),pd=4;(mv.hits||[]).forEach(function(q){if(q.r){var u=!/^[CP]:/.test(q.id);o.push({r:[q.r[0]-pd,q.r[1]-pd,q.r[2]+pd,q.r[3]+pd],w:u?8:2,unit:u,id:q.id})}
     else if(q.pts)for(var i=0;i<q.pts.length;i+=3){var p=q.pts[i];o.push({r:[p[0]-2,p[1]-2,p[0]+2,p[1]+2],w:0.3,id:q.id})}});
   [].slice.call(document.querySelectorAll('button,select,.orkey,#when,.scale,#prpill')).filter(function(el){return !el.closest('#opb')&&!el.closest('#panel')&&!el.closest('.tlbar')&&el.offsetParent!==null}).forEach(function(el){var r=el.getBoundingClientRect();
-    if(r.width&&r.height&&r.right>wr.left&&r.left<wr.right&&r.bottom>wr.top&&r.top<wr.bottom)o.push({r:[r.left-wr.left-pd,r.top-wr.top-pd,r.right-wr.left+pd,r.bottom-wr.top+pd],w:5,id:'ui'})});return o}
+    if(r.width&&r.height&&r.right>wr.left&&r.left<wr.right&&r.bottom>wr.top&&r.top<wr.bottom)o.push({r:[r.left-wr.left-pd,r.top-wr.top-pd,r.right-wr.left+pd,r.bottom-wr.top+pd],w:5,id:'ui'})});
+  optRow().forEach(function(r){o.push({r:[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],w:5,id:'ui'})});return o}
 function opbRects(){var wr=wrap.getBoundingClientRect();return [].slice.call(document.querySelectorAll('#opb .opbx')).map(function(el){var r=el.getBoundingClientRect();return [r.left-wr.left,r.top-wr.top,r.right-wr.left,r.bottom-wr.top]})}
 function rOver(a,b){return a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]}
 /* where the boxes go: each in turn, its width a share of the map's (three boxes: 42 per cent each, fewer: 46), at the place on a grid of
@@ -3317,7 +3357,7 @@ function vwLeadPick(l,list,L,z){if(!(list&&list.length&&Array.isArray(list[0])))
     if(!bad)return c}
   return list[list.length-1]}
 function vwLeadObs(L){var o=[],cr=mv.map.getContainer().getBoundingClientRect();   // the box and the map's own buttons and cards, and the names the loop has not placed yet (towns, places, and area names a view sets)
-  wrap.querySelectorAll('#vwbox,.bl,.ctl,.credit,.split').forEach(function(e){if(e.hidden)return;var b=e.getBoundingClientRect();if(b.width>2&&b.height>2)o.push([b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top])});
+  wrap.querySelectorAll('#vwbox,.bl,.ctl,.credit,.split,.optb').forEach(function(e){if(e.hidden)return;var b=e.getBoundingClientRect();if(b.width>2&&b.height>2)o.push([b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top])});
   B.labels.forEach(function(x){if(x.k!=='town'&&x.k!=='place'&&!(x.k==='area'&&vwNameAt(x)))return;if(x.k!=='area'&&(x.show||'current')!==(base.rc?'recon':'current'))return;var na=x.k==='area'?vwNameAt(x):null,q=S(na?B.fromLL(na):x.p);
     if(x.k==='area'){var aw=x.t.length*12.8/2;o.push([q[0]-aw,q[1]-9,q[0]+aw,q[1]+7])}else o.push([q[0]-3,q[1]-15,q[0]+8+x.t.length*5.9+4,q[1]+3])});
   return o}
@@ -3458,8 +3498,9 @@ function vwFit(){var bx=$('vwbox');if(!bx||bx.hidden)return;var wr=wrap.getBound
   bx.setAttribute('data-px',vwFontPx);bx.setAttribute('data-over',vwOverPx)}
 /* the camera: the view's ground fitted beside the box (fit), or its centre and zoom in the middle of the room beside the box */
 function vwPad(){var z=mv.size(),wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),cr=document.querySelector('.ctl.c-r'),R=cr?cr.getBoundingClientRect():null,ph=vwPhone();
-  var top=Math.round(c.bottom-wr.top+8),right=R?Math.round(wr.right-R.left+8):60;
-  if(ph){var cd=$('vwcard');return {t:cd&&!cd.hidden?Math.round(cd.getBoundingClientRect().bottom-wr.top+6):top,l:8,r:right,b:10}}
+  var top=OPT&&!ph?50:Math.round(c.bottom-wr.top+8),right=R?Math.round(wr.right-R.left+8):60;
+  if(ph){var cd=$('vwcard'),was=OPT?((P.follow||CAM)&&$('bFollow')&&!$('bFollow').hidden&&wr.width<465?71:35):0;   // Fix 17: the camera stands as it did under the row of menus (two rows of it where Follow made it wrap), though the card has moved up
+    return {t:cd&&!cd.hidden?Math.round(cd.getBoundingClientRect().bottom-wr.top+6)+was:top+was,l:8,r:right,b:10}}
   var bx=$('vwbox'),l=bx&&!bx.hidden?Math.round(bx.getBoundingClientRect().right-wr.left+14):20;return {t:top,l:l,r:right,b:12}}
 function vwMerc(ll){var s=Math.sin(ll[1]*Math.PI/180);return [(ll[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
 function vwUnmerc(m){return [m[0]*360-180,360/Math.PI*Math.atan(Math.exp((0.5-m[1])*2*Math.PI))-90]}
@@ -3610,7 +3651,7 @@ function vwPaneHtml(){var v=vwCur();if(!v)return '';var pv=vwPrevLink(),st=vwSta
   return h}
 function vwPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;var k=-1;VW.forEach(function(v,i){if(k<0&&e.t>=v.t0-1e-6&&e.t<=v.t1+1e-6)k=i});if(k<0)return;   // an event in the pane (Fix 11): its view, whole, and its clash's detail
   vwGo(k,'complete');var c=oClashOf(evid);if(c){orSel='C:'+c.id;panelKey=''}mv.kick()}
-function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb)fb.hidden=true;setOKey(false);
+function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb){fb.hidden=true;if(OPT)$('osFollow').hidden=true}setOKey(false);
   var m=/[#&]vw=(\d+)/.exec(String(location.hash||'')),i=m?Math.max(0,Math.min(VW.length,+m[1]-1)):0;
   vwBar();vwBox();vwGo(i,i?'complete':(VW[0].raw.run_on?'play':'instant'));   // a view that runs on (Fix 11) opens with the camera's ease from the page's opening view
   var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit();vwKeep($('vwbox'))})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
@@ -3780,7 +3821,7 @@ function kbAhead(){var out=[],key=gkey();for(var i=1;i<=14;i++){var tt=Math.min(
       var p=s.g.map(S),c=cen(p);if(plen(p)>7){var v=WM.along(p,0.5).v,q=S(cen(s.g));[1,-1].forEach(function(d){R.push([q[0]-v[1]*21*d-13,q[1]+v[0]*17*d-19,q[0]-v[1]*21*d+13,q[1]+v[0]*17*d+10])});
         for(var j=1;j<p.length;j++){var n=Math.max(1,Math.round(Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1])/12));for(var m=0;m<=n;m++){var x=p[j-1][0]+(p[j][0]-p[j-1][0])*m/n,y=p[j-1][1]+(p[j][1]-p[j-1][1])*m/n;R.push([x-4,y-4,x+4,y+4])}}}
       else R.push([c[0]-14,c[1]-21,c[0]+14,c[1]+11])});out.push(R)}return out}
-function kbUi(){var w=wrap.getBoundingClientRect(),o=[];[].forEach.call(wrap.querySelectorAll('#vwbox,#vwcard,.ctl,.bl'),function(e){if(e.hidden||!e.offsetParent)return;var r=e.getBoundingClientRect();if(r.width)o.push([r.left-w.left-4,r.top-w.top-4,r.right-w.left+4,r.bottom-w.top+4])});return o}
+function kbUi(){var w=wrap.getBoundingClientRect(),o=[];[].forEach.call(wrap.querySelectorAll('#vwbox,#vwcard,.ctl,.bl,.optb'),function(e){if(e.hidden||!e.offsetParent)return;var r=e.getBoundingClientRect();if(r.width)o.push([r.left-w.left-4,r.top-w.top-4,r.right-w.left+4,r.bottom-w.top+4])});return o}
 function kbSvg(L){KS.mk=[];if(kbOpening()||sNow<0.05)return '';var h='',z=mv.size(),now=Date.now(),R=null,UI=null,AH=null,put=[],r=KB_R+2,hitR=function(X,x,y){for(var i=0;i<X.length;i++){var q=X[i];if(x-r<q[2]&&x+r>q[0]&&y-r<q[3]&&y+r>q[1])return true}return false};
   var LN=KS.lines.filter(function(x){return x.spot&&x.m<=t+1e-6});if(!LN.length)return '';R=kbRects(L);
   LN.forEach(function(x){var p=S(x.spot),o=KS.off[x.key];if(p[0]<-60||p[1]<-60||p[0]>z.w+60||p[1]>z.h+60)return;
