@@ -508,3 +508,22 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
   .app.vwon .when .t,.app.vwon .when.date .t{font-size:20px;line-height:1.15}
 }
 @media (min-width:1700px){ .app.vwon .when .t,.app.vwon .when.date .t{font-size:22px} }
+/* ---------- one Options button (17 Dec 2026, Fix 17; the preset `all`): only a page that sets playback.controls.options has .opton ---------- */
+.app.opton .ctl.c-l{top:0}
+.sq.optb{width:44px;margin-left:-10px;height:36px;font:600 10.5px/1 var(--body);letter-spacing:-.01em;gap:2px;align-content:center;padding:0}   /* 10 px wider than its column, to the left, inside the room every page already keeps clear beside the column */
+/* seven buttons in the height six took (234 px; 220 on a phone), so none reaches down over a force that was clear of them */
+.opton .ctl.c-r{gap:3px} .opton .ctl.c-r .sq:not(.optb){height:30px}
+.sq.optb[aria-expanded="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.optp{outline:none}
+.optp section{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}
+.optp section>h3{margin:0 0 2px;font:700 15.5px/1.25 var(--display);letter-spacing:0;text-transform:none;color:var(--fg);justify-content:space-between}
+.optp section>h3 .cur{font:500 12px var(--body);color:var(--muted);text-align:right}
+.optp .pop{position:static;width:auto;max-width:none;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;padding:0;background:none}
+.optp .pop .grp{border-top:0;padding:5px 0}
+.optp .chipbtn{font-weight:600}
+@media (max-width:860px){
+  .app.opton .ctl.c-l{top:4px}
+  .sq.optb{width:42px;height:34px} .opton .ctl.c-r .sq:not(.optb){height:28px}
+  .optp .ck{padding:6px 0} .optp .opt,.optp .seg button{padding-block:9px}
+}
+@media (orientation:landscape) and (max-height:500px){ .opton .ctl.c-r .sq:not(.optb){height:28px} }
