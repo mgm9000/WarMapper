@@ -1,3 +1,5 @@
+/* Analytics (app/analytics.js, 19 Dec 2026): page view, map opened, time on the map. Loaded after the page, so it never delays a map; a missing file changes nothing. */
+(function(){try{var me=document.currentScript;if(!me||!me.src||/^file:/.test(location.protocol))return;var a=document.createElement('script');a.src=me.src.replace(/player\.js(\?.*)?$/,'analytics.js');a.async=true;document.head.appendChild(a)}catch(e){}})();
 /* WarMapper player: the playback itself, the same for every battle.
    WM.play(battleFile) reads the battle file (core.js: WM.battle) and runs the whole page from it:
    - where each unit is at a given time (the rules are below, one set for battles followed by the clock and one for battles followed by the day);
