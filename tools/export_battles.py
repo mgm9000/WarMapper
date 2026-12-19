@@ -1181,13 +1181,17 @@ def chapters(W, write=True):
                                    'from': b['time']['start'], 'to': b['time']['end'], 'unit': b['time']['unit']}
             if at: x['at'] = at
             return x
-        def sd(side_id):
+        def sd(side_id, mine=None):
             s = sides.get(side_id)
             if not s: bad.append('side %s is not on Sides' % side_id); return side_id, side_id
-            return s.get('code') or side_id, s.get('short') or s.get('name')
+            # Fix 20 (19 Dec 2026; Morgan: "Don't write 'Hessian and British', just write 'British'"): a gate's scorecard and plans name a side as the page does
+            # (the page's own sides.<code>.short, as its key, legend and pane do), not as the war's default Sides row, which Trenton alone still uses
+            m = (mine or {}).get(side_id) or {}
+            return s.get('code') or side_id, m.get('short') or s.get('short') or s.get('name')
         entries = []
         for i, p in enumerate(built):
             b = battle_of(p); e = {'page': p, 'file': b['id']}
+            pside = {x['id']: x for x in b.get('sides') or []}   # the page's own side names (Fix 20)
             L = []; VC = {}
             if i: L.append(link('previous', built[i - 1], at=battle_of(built[i - 1])['time']['end']))
             if i + 1 < len(built): L.append(link('next', built[i + 1]))
@@ -1259,7 +1263,7 @@ def chapters(W, write=True):
                     if st['gate_id'] != g['gate_id']: continue
                     o = objs.get(st['objective_id'])
                     if not o: bad.append('%s: objective %s is not on Objectives' % (st['status_id'], st['objective_id'])); continue
-                    code, name = sd(o['side_id']); S = ids(st.get('source_ids')); used.update(S)
+                    code, name = sd(o['side_id'], pside); S = ids(st.get('source_ids')); used.update(S)
                     if not S: bad.append('%s: a status with no source' % st['status_id'])
                     if st['status'] not in CHAPTER_STATUS: bad.append('%s: status %r' % (st['status_id'], st['status']))
                     sc.append({'side': code, 'side_name': name, 'objective': o['text'], 'status': st['status'], 'why': st['why'], 'sources': S})
@@ -1267,7 +1271,7 @@ def chapters(W, write=True):
                 pl = []
                 for r in W.get('Chapter plans', []):
                     if r['gate_id'] != g['gate_id']: continue
-                    code, name = sd(r['side_id']); S = ids(r.get('source_ids')); used.update(S)
+                    code, name = sd(r['side_id'], pside); S = ids(r.get('source_ids')); used.update(S)
                     if not S: bad.append('%s: a plan with no source' % r['plan_id'])
                     if r['kind'] in ('plan', 'hope') and blank(r.get('basis')): bad.append('%s: a %s names no letter or order (basis)' % (r['plan_id'], r['kind']))
                     pl.append({'side': code, 'side_name': name, 'kind': r['kind'], 'text': r['text'], 'basis': r.get('basis') or '', 'sources': S})

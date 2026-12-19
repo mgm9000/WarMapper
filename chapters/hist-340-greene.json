@@ -1448,7 +1448,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Carry the war into North Carolina and on toward Virginia",
        "status": "on track",
        "why": "Cornwallis, joined by Leslie, has begun the march into North Carolina.",
@@ -1458,7 +1458,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Destroy the American forces in the South, or force them to fight",
        "status": "at risk",
        "why": "Cowpens cost him about 600 men and his light troops; Morgan escaped.",
@@ -1469,7 +1469,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
        "status": "on track",
        "why": "Rawdon holds South Carolina on the defensive.",
@@ -1479,7 +1479,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Raise the Loyalists to restore royal government",
        "status": "at risk",
        "why": "Loyalist support discouraged by Hammond's Store and Cowpens.",
@@ -1503,7 +1503,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "kind": "plan",
        "text": "Cornwallis's plan: burn the baggage at Ramsour's Mill so the whole army can move light, then catch Greene and force him to fight south of the Dan, before Virginia can reinforce him.",
        "basis": "Cornwallis to Germain, 17 Mar 1781",
@@ -1938,7 +1938,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British",
        "objective": "Carry the war into North Carolina and on toward Virginia",
        "status": "at risk",
        "why": "He reached the Dan but Greene escaped; Guilford cost more than a quarter of his force.",
@@ -1949,7 +1949,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British",
        "objective": "Destroy the American forces in the South, or force them to fight",
        "status": "failed",
        "why": "Greene was not caught south of the Dan and was not destroyed at Guilford.",
@@ -1960,7 +1960,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British",
        "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
        "status": "at risk",
        "why": "The field army is far from South Carolina; Rawdon holds it alone.",
@@ -1971,7 +1971,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British",
        "objective": "Raise the Loyalists to restore royal government",
        "status": "at risk",
        "why": "The promised rising has not come.",
@@ -1994,7 +1994,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British",
        "kind": "plan",
        "text": "Cornwallis's plan: refit at Wilmington, then march north to join the British forces in Virginia, hoping that would draw Greene back. Rawdon is left to hold South Carolina's posts.",
        "basis": "Coakley and Conn's account; Johnson on Cornwallis's own avowal",
@@ -2094,7 +2094,7 @@
        "kind": "line",
        "text": "**Greene marches on Camden**, 7 to 19 Apr: about 130 miles, held four days at the Pee Dee for boats.",
        "tie": [
-        "route:GS-GR-02"
+        "GS-GR-02"
        ],
        "at": "1781-04-07",
        "sources": [
@@ -2290,7 +2290,7 @@
        "kind": "line",
        "text": "**Greene marches on Ninety Six**, 17 to 22 May: Granby, Motte, Orangeburg and Camden are to be levelled.",
        "tie": [
-        "GS-GR-04"
+        "place:GSP08"
        ],
        "at": "1781-05-17",
        "sources": [
@@ -2451,7 +2451,7 @@
        "kind": "line",
        "text": "**Greene lifts the siege**, 19 Jun: he crosses the Saluda and, on news of Rawdon, falls back to Tim's Ordinary.",
        "tie": [
-        "route:GS-GR-06"
+        "GS-GR-05"
        ],
        "at": "1781-06-19",
        "sources": [
@@ -2490,7 +2490,7 @@
        "order": 4,
        "number": 4,
        "kind": "line",
-       "text": "**Orangeburg**, 8 Jul: Rawdon and Stuart join; Rawdon holds the brick courthouse.",
+       "text": "**Orangeburg**, 8 Jul: Rawdon and Stewart join; Rawdon holds the brick courthouse.",
        "tie": [
         "GS-RW-11"
        ],
@@ -2568,7 +2568,7 @@
        "order": 1,
        "number": 1,
        "kind": "line",
-       "text": "**Biggin Church**, 16 Jul: Coates's sortie is beaten back; he burns his stores and leaves Monck's Corner.",
+       "text": "**Biggin Church**, 16 Jul: the British sortie from Monck's Corner is beaten back; they burn their stores and leave.",
        "tie": [
         "GSC09"
        ],
@@ -2582,7 +2582,7 @@
        "order": 2,
        "number": 2,
        "kind": "line",
-       "text": "**Quinby Bridge**, 17 Jul: Lee and Maham take Coates's rear guard, but the attack on him fails for want of ammunition.",
+       "text": "**Quinby Bridge**, 17 Jul: Lee and Maham take the British rear guard, but the attack on the main body fails for want of ammunition.",
        "tie": [
         "GSC10"
        ],
@@ -2642,7 +2642,7 @@
        "order": 2,
        "number": 2,
        "kind": "line",
-       "text": "**Rawdon sails**, 21 Aug: Stuart, now in the field, camps near the mouth of the Congaree.",
+       "text": "**Rawdon sails**, 21 Aug: Stewart, now in the field, camps near the mouth of the Congaree.",
        "tie": [
         "place:GSP10"
        ],
@@ -2706,9 +2706,9 @@
        "order": 2,
        "number": 2,
        "kind": "line",
-       "text": "**Stuart falls back**, 28 Aug to 4 Sep: about 40 miles by forced marches to Eutaw Springs.",
+       "text": "**Stewart falls back**, 28 Aug to 4 Sep: about 40 miles by forced marches to Eutaw Springs.",
        "tie": [
-        "GS-ST-02"
+        "GS-ST-03"
        ],
        "at": "1781-08-28",
        "sources": [
@@ -2764,7 +2764,7 @@
        "order": 6,
        "number": 6,
        "kind": "line",
-       "text": "**Stuart retreats to Wantoot**, 9 Sep: Greene follows briefly, then sends Marion and Lee, who are too late.",
+       "text": "**Stewart retreats to Wantoot**, 9 Sep: Greene follows briefly, then sends Marion and Lee, who are too late.",
        "tie": [
         "GS-ST-04"
        ],
@@ -2836,7 +2836,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Carry the war into North Carolina and on toward Virginia",
        "status": "met",
        "why": "Cornwallis marched into Virginia and took command of a force of about 7,200.",
@@ -2846,7 +2846,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Destroy the American forces in the South, or force them to fight",
        "status": "failed",
        "why": "Rawdon won at Hobkirk's Hill and relieved Ninety Six, but Greene's army survives.",
@@ -2856,7 +2856,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
        "status": "failed",
        "why": "Every interior post but Ninety Six has fallen or been abandoned.",
@@ -2866,7 +2866,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Raise the Loyalists to restore royal government",
        "status": "failed",
        "why": "At Augusta alone 334 Loyalists were captured.",
@@ -2888,7 +2888,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "kind": "plan",
        "text": "Rawdon's plan: draw the garrisons together. Ninety Six is to be evacuated, and the field army concentrated at Orangeburg with Stewart's detachment from Charleston.",
        "basis": "Johnson's account of Rawdon's orders",
@@ -2957,7 +2957,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Carry the war into North Carolina and on toward Virginia",
        "status": "met",
        "why": "Cornwallis holds Yorktown and Gloucester as his base in Virginia.",
@@ -2967,7 +2967,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Destroy the American forces in the South, or force them to fight",
        "status": "failed",
        "why": "Stewart held the field at Eutaw but lost 700 to 850 men.",
@@ -2977,7 +2977,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
        "status": "failed",
        "why": "The British are left only the country near Charleston.",
@@ -2987,7 +2987,7 @@
       },
       {
        "side": "CR",
-       "side_name": "Hessian and British",
+       "side_name": "British and Loyalist",
        "objective": "Raise the Loyalists to restore royal government",
        "status": "failed",
        "why": "The Loyalists of Ninety Six left with Cruger.",

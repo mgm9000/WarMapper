@@ -60,6 +60,9 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
   new tab (Morgan, 10 Dec 2026), so the chapter keeps its place.
 - A gate stops the clock at its moment and takes the pane: the scorecard, the verdict, the plans, the bridge, then Continue (a gate within the
   page) or Next and the full battle (a gate at its end).
+  The side names in the scorecard and the plans (`side_name`) are the page's own: the `short` name its `sides.<code>.short` playback setting gives, else the
+  war's Sides row (Fix 20, 19 Dec 2026). So a gate on Guilford says "British" and one on the campaign "British and Loyalist", as the key does; Trenton, which has no
+  setting, keeps the war's "Hessian and British".
 - Opening boxes: big boxes over most of the map when the page opens, each placed where it covers the fewest forces, then the map's own
   buttons and key, then clashes and places; they wait for Next (or Play), fade over about a second, and play begins. On a phone they are
   one card at a time, swiped. They stay in the pane, folded. In presenter mode they come up one at a time.
