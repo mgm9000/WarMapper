@@ -3115,9 +3115,11 @@ var sheet=(function(){var st=document.querySelector('.stage'),bar=$('sheetbar'),
   return {open:open,phone:phone,at:function(){return h},to:function(v){set(v,true)},sync:function(){$('grab').setAttribute('aria-label',hidden()?'Show the text':'Show more of the text')}}})();
 /* the text pane beside the map (under it on a phone) folds away and comes back; choosing a unit or the i panel brings it back */
 var pane=(function(){var st=document.querySelector('.stage'),b=$('bpane');
-  function set(hide){if(opts)opts.close();st.classList.remove('sheet-anim');st.classList.toggle('nopane',hide);b.setAttribute('aria-pressed',hide?'true':'false');var t=hide?'Show the text':'Hide the text';b.setAttribute('aria-label',t);b.title=t;remember('pane',!hide);sheet.sync();mv.kick()}
-  b.addEventListener('click',function(){set(!st.classList.contains('nopane'))});
-  try{if(localStorage.getItem('wm.'+B.id+'.pane')==='0')set(true)}catch(e){}
+  function set(hide,keep){if(opts)opts.close();st.classList.remove('sheet-anim');st.classList.toggle('nopane',hide);b.setAttribute('aria-pressed',hide?'true':'false');var t=hide?'Show the text':'Hide the text';b.setAttribute('aria-label',t);b.title=t;if(keep)remember('pane',!hide);sheet.sync();mv.kick()}   // only the button's own choice is kept (19 Dec 2026): opening the text for a unit or a summary does not make it the default
+  b.addEventListener('click',function(){set(!st.classList.contains('nopane'),true)});
+  /* every view opens with the text hidden, all map (Morgan, 19 Dec 2026); it is shown only if the reader chose to show it with the button */
+  var keepOpen=false;try{keepOpen=localStorage.getItem('wm.'+B.id+'.pane')==='1'}catch(e){}
+  if(!keepOpen)set(true)
   return {show:function(){if(opts)opts.close();if(st.classList.contains('nopane'))set(false)},hide:function(){if(!st.classList.contains('nopane'))set(true)},hidden:function(){return st.classList.contains('nopane')}}})();
 /* Options (Fix 17): the button opens the pane on the options, whatever it showed, and the text waits underneath. "Back to the text", the button again
    or Escape closes them; the button and Escape also put the pane back as it was (folded away, or a strip on a phone). Whatever opens the pane on
