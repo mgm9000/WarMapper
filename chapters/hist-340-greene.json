@@ -3015,123 +3015,217 @@
  "sources": {
   "S100": {
    "author": "Thomas Anderson; William Seymour",
-   "title": "Journals of the Delaware Regiment: Lt. Thomas Anderson and Sgt. Maj. William Seymour"
+   "title": "Journals of the Delaware Regiment: Lt. Thomas Anderson and Sgt. Maj. William Seymour",
+   "date": "1781",
+   "citation": "Thomas Anderson, journal, entry for 17 January 1781, and William Seymour, journal, the same day; as printed in Moncure (S95), appendix C, pp. 139-142.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
   },
   "S101": {
    "author": "Joseph McJunkin; Thomas Young; James Collins; John Thomas; William Neel; Henry Connally; John Baldwin; James Simmons; James Kelley",
-   "title": "Memoirs and pension statements of the militia and the dragoons at the Cowpens"
+   "title": "Memoirs and pension statements of the militia and the dragoons at the Cowpens",
+   "date": "1803 to the 1840s",
+   "citation": "As printed in Moncure (S95), appendix C: McJunkin, pp. 133-135; Young, pp. 135-138; Connally, pp. 138-139; Kelley, pp. 142-143; Simmons, pp. 143-144; Baldwin, p. 144; Neel, pp. 144-145; Thomas, p. 145; Collins, pp. 145-146.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
   },
   "S104": {
    "author": "Thomas J. Fleming",
-   "title": "Cowpens: \"Downright Fighting\", The Story of Cowpens (National Park Handbook 135)"
+   "title": "Cowpens: \"Downright Fighting\", The Story of Cowpens (National Park Handbook 135)",
+   "date": "1988",
+   "citation": "Thomas J. Fleming, Cowpens: \"Downright Fighting\" (Washington, D.C.: Division of Publications, National Park Service, 1988), 96 pp. ISBN 0-912627-33-6.",
+   "url": "https://archive.org/details/cowpens00nati"
   },
   "S105": {
    "author": "National Park Service; coordinates and transcriptions by Historical Marker Database contributors",
-   "title": "Wayside exhibits on the battlefield, Cowpens National Battlefield (as recorded in the Historical Marker Database)"
+   "title": "Wayside exhibits on the battlefield, Cowpens National Battlefield (as recorded in the Historical Marker Database)",
+   "date": "waysides about 2008; database pages read 2026-11-23",
+   "citation": "Historical Marker Database (hmdb.org), markers 13423 Form the Line of Battle; 13028 Skirmishers Retreat, British Advance; 13065 Sharpshooters at the Skirmish Line; 77693 Let 'em Get Within Killin' Distance; 13031 Colonel Howard's Misunderstood Order; 13029 A Race for the Grasshopper; 13030 Double Envelopment; 11357 The British Army; 13025 Sword Clash on Green River Road; 13064 The Continental Army at Cowpens; 11356 January 17, 1781; 13385 Washington Light Infantry Monument.",
+   "url": "https://www.hmdb.org/m.asp?m=13423"
   },
   "S122": {
    "author": "Historical Marker Database contributors",
-   "title": "Historical Marker Database (hmdb.org): marker pages"
+   "title": "Historical Marker Database (hmdb.org): marker pages",
+   "date": "n.d.",
+   "citation": "HMdb.org marker pages named in each row (marker numbers in the row).",
+   "url": "https://www.hmdb.org/"
   },
   "S132": {
    "author": "Edward McCrady",
-   "title": "The History of South Carolina in the Revolution, 1780-1783"
+   "title": "The History of South Carolina in the Revolution, 1780-1783",
+   "date": "1902",
+   "citation": "McCrady, The History of South Carolina in the Revolution, 1780-1783 (New York: Macmillan, 1902). Printed page numbers.",
+   "url": "https://archive.org/details/historyofsouthca00mccra"
   },
   "S137": {
    "author": "Nathanael Greene",
-   "title": "Nathanael Greene to George Washington, 28 December 1780"
+   "title": "Nathanael Greene to George Washington, 28 December 1780",
+   "date": "1780-12-28",
+   "citation": "Greene to Washington, 'Camp at the Cheraws on the east side of Pedee', 28 Dec 1780; Founders Online, The Papers of George Washington.",
+   "url": "https://founders.archives.gov/documents/Washington/03-29-02-0431"
   },
   "S138": {
    "author": "Charles E. Hatch, Jr.",
-   "title": "Guilford Courthouse National Military Park: The Battle of Guilford Courthouse"
+   "title": "Guilford Courthouse National Military Park: The Battle of Guilford Courthouse",
+   "date": "1971",
+   "citation": "Charles E. Hatch, Jr., The Battle of Guilford Courthouse (Washington: National Park Service, Office of History and Historic Architecture, Eastern Service Center, July 1971), ix + 163 pp., 15 plates and 5 battle plans. Report FNP-HH-72-106; NTIS PB-208 056.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
   },
   "S139": {
    "author": "Lt. Gen. Charles, Earl Cornwallis",
-   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (dispatch No. 8: report of the battle)"
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (dispatch No. 8: report of the battle)",
+   "date": "1781-03-17",
+   "citation": "Cornwallis to Germain, 17 March 1781; printed in Tarleton, History of the Campaigns of 1780 and 1781 (London, 1787), pp. 311-320, with the field return. Read as quoted in Hatch (S138), pp. 21, 30, 44, 55-56, 58-59, 73-74, 91-92, 96, and in Skinner (S144), pp. 119-120.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
   },
   "S140": {
    "author": "Maj. Gen. Nathanael Greene",
-   "title": "Greene to Samuel Huntington, President of Congress, camp at the iron works, 16 March 1781; and his letters of 16 to 20 March"
+   "title": "Greene to Samuel Huntington, President of Congress, camp at the iron works, 16 March 1781; and his letters of 16 to 20 March",
+   "date": "1781-03-16",
+   "citation": "Greene to Huntington, 16 March 1781 (printed in Tarleton, 1787, pp. 322 ff.); Greene to Jefferson, 16 March; to Nash and to Washington, 18 March; to Morgan, 20 March. Read as quoted in Hatch (S138), pp. 26 n. 15, 29-30, 35, 37, 47, 54-55, 57, 70, 74-75, 83-84.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
   },
   "S141": {
    "author": "Lt. Col. Henry Lee; Henry Lee, Jr.",
-   "title": "Memoirs of the War in the Southern Department (the Guilford passages); and The Campaign of 1781 in the Carolinas"
+   "title": "Memoirs of the War in the Southern Department (the Guilford passages); and The Campaign of 1781 in the Carolinas",
+   "date": "1812; 1824",
+   "citation": "Henry Lee, Memoirs of the War in the Southern Department of the United States (1812; New York, 1869 edition), pp. 270-285; Henry Lee [Jr.], The Campaign of 1781 in the Carolinas (Philadelphia, 1824), pp. 167-196. Read as quoted in Hatch (S138), pp. 22-28, 36-39, 41-43, 50, 59, 66, 75-76, 80, 85-89, 93, and in Skinner (S144), pp. 74-75.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
   },
   "S142": {
    "author": "Lt. Col. Banastre Tarleton",
-   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Guilford passages)"
+   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Guilford passages)",
+   "date": "1787",
+   "citation": "Banastre Tarleton, A History of the Campaigns of 1780 and 1781 (London: T. Cadell, 1787), pp. 277-286. Read as quoted in Hatch (S138), pp. 21-22, 26-27, 34-35, 38, 43, 45-46, 56, 77, 85, 87-88, and in Skinner (S144), p. 76.",
+   "url": "https://archive.org/details/bim_eighteenth-century_a-history-of-the-campaig_tarleton-lieutenant-gen_1787"
   },
   "S143": {
    "author": "William Seymour; Samuel Houston; St. George Tucker; Roger Lamb; Thomas Saumarez; Dugald Stuart; James Martin; Charles Magill; Charles Stedman; the British orderly book",
-   "title": "Eyewitness accounts of Guilford Courthouse printed in Hatch (1971)"
+   "title": "Eyewitness accounts of Guilford Courthouse printed in Hatch (1971)",
+   "date": "1781 to 1856",
+   "citation": "As quoted in Hatch (S138): Sgt. Maj. William Seymour, Journal of the Southern Expedition (pp. 23-24, 32, 43, 65-66); Samuel Houston, journal, in Foote, Sketches of Virginia, 2nd series, 1856 (pp. 33, 52, 62-63, 89); Lt. Col. St. George Tucker to his wife, 18 March 1781 (pp. 44, 61, 92); Sgt. Roger Lamb, 1809 (pp. 28, 51, 60); Lt. Thomas Saumarez, 23rd Foot (pp. 47-48, 58, 91); Capt. Dugald Stuart, 71st (p. 52); Col. James Martin (pp. 53, 70); Charles Magill to Jefferson, 16 March 1781 (pp. 43, 54, 93); Charles Stedman, History of the American War, 1794 (pp. 49, 59, 63-66, 87, 96-98); \"A British Orderly Book\", N.C. Historical Review 9 (p. 22).",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
   },
   "S144": {
    "author": "Harold Allen Skinner, Jr.",
-   "title": "A Game of Hare & Hounds: An Operational-level Command Study of the Guilford Courthouse Campaign, 18 January-15 March 1781"
+   "title": "A Game of Hare & Hounds: An Operational-level Command Study of the Guilford Courthouse Campaign, 18 January-15 March 1781",
+   "date": "2021",
+   "citation": "Harold Allen Skinner, Jr., A Game of Hare & Hounds (Quantico, Va.: Marine Corps University Press, 2021), xx + 160 pp., 24 maps. ISBN 978-1-7320031-6-3; LCCN 2020057234. Maps by Charles D. Collins, Jr., Army University Press.",
+   "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/Books-by-topic/MCUP-Titles-A-Z/A-Game-of-Hare-or-Hounds/"
   },
   "S148": {
    "author": "Robert W. Coakley and Stetson Conn",
-   "title": "The War of the American Revolution: Narrative, Chronology, and Bibliography"
+   "title": "The War of the American Revolution: Narrative, Chronology, and Bibliography",
+   "date": "1975",
+   "citation": "Robert W. Coakley and Stetson Conn, The War of the American Revolution: Narrative, Chronology, and Bibliography (Washington, D.C.: U.S. Army Center of Military History, CMH Pub 70-6-1, 1975; reprinted 2010)"
   },
   "S161": {
    "author": "Capt. Robert Kirkwood; ed. Joseph Brown Turner",
-   "title": "Journal of the southern campaign, 1780-1782 (in The Journal and Order Book of Captain Robert Kirkwood of the Delaware Regiment)"
+   "title": "Journal of the southern campaign, 1780-1782 (in The Journal and Order Book of Captain Robert Kirkwood of the Delaware Regiment)",
+   "date": "1781 (printed 1910)",
+   "citation": "Papers of the Historical Society of Delaware 56 (Wilmington, 1910), pp. 13-14; read in the American Battlefield Trust's reprint and the HathiTrust text (uc2.ark:/13960/t6154qn9j)"
   },
   "S162": {
    "author": "Maj. Gen. Nathanael Greene",
-   "title": "Greene to Washington, Camp Guilford Court House, 9 February 1781"
+   "title": "Greene to Washington, Camp Guilford Court House, 9 February 1781",
+   "date": "1781-02-09",
+   "citation": "Founders Online, Washington Papers 03-30-02-0366 (from The Papers of George Washington, Revolutionary War Series, vol. 30)"
   },
   "S163": {
    "author": "Maj. Gen. Nathanael Greene",
-   "title": "Greene to Washington, Irwin's Ferry, 15 February 1781; with Greene to Jefferson, Boyd's Ferry, 15 February 1781"
+   "title": "Greene to Washington, Irwin's Ferry, 15 February 1781; with Greene to Jefferson, Boyd's Ferry, 15 February 1781",
+   "date": "1781-02-15",
+   "citation": "Founders Online, Washington Papers 03-30-02-0413; Jefferson Papers"
   },
   "S166": {
    "author": "Lt. Gen. Charles, Earl Cornwallis",
-   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (the winter campaign)"
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (the winter campaign)",
+   "date": "1781-03-17",
+   "citation": "The Colonial and State Records of North Carolina, vol. 17, pp. 995-1008 (the acknowledgement, the winter-campaign letter pp. 995-1001, the Guilford letter pp. 1002-1007, the proclamation of 18 Mar p. 1007); read in full from Morgan's transcription"
   },
   "S173": {
    "author": "National Park Service (Cowpens National Battlefield)",
-   "title": "Forty-eight Hours Following the Battle of Cowpens"
+   "title": "Forty-eight Hours Following the Battle of Cowpens",
+   "date": "n.d.",
+   "citation": "nps.gov article"
   },
   "S174": {
    "author": "Michael C. Scoggins (York County Historical Center)",
-   "title": "Lacey's Fort"
+   "title": "Lacey's Fort",
+   "date": "2002",
+   "citation": "newacquisitionmilitia.com"
   },
   "S178": {
    "author": "The National Archives (Kew), PRO 30/11/5/43-46",
-   "title": "Cornwallis to Clinton, Camp on Turkey Creek, Broad River, 18 January 1781 (catalogue entry)"
+   "title": "Cornwallis to Clinton, Camp on Turkey Creek, Broad River, 18 January 1781 (catalogue entry)",
+   "date": "1781-01-18",
+   "citation": "TNA Discovery catalogue"
   },
   "S182": {
    "author": "William Johnson",
-   "title": "Sketches of the Life and Correspondence of Nathanael Greene, vol. II"
+   "title": "Sketches of the Life and Correspondence of Nathanael Greene, vol. II",
+   "date": "1822",
+   "citation": "William Johnson, Sketches of the Life and Correspondence of Nathanael Greene (Charleston: A. E. Miller, 1822), vol. II, pp. 3-4; Morgan's PDF is the Internet Archive scan (sketchesoflifeco0000john) of the Da Capo facsimile (1973)"
+  },
+  "S183": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Wilmington, 18 April 1781 (the march from Guilford)",
+   "date": "1781-04-18",
+   "citation": "The Colonial and State Records of North Carolina, vol. 17 (Documenting the American South, csr17-0314)",
+   "url": "https://docsouth.unc.edu/csr/index.php/document/csr17-0314"
+  },
+  "S184": {
+   "author": "North Carolina Department of Natural and Cultural Resources",
+   "title": "North Carolina Highway Historical Marker I-9, \"Cornwallis\" (Fayetteville)",
+   "date": "1938 (text online 2023)",
+   "citation": "NC Highway Historical Marker Program, I-9",
+   "url": "https://www.dncr.nc.gov/blog/2023/12/29/cornwallis-i-9"
   },
   "S244": {
    "author": "Richard K. Showman (ed.) and others",
-   "title": "The Papers of General Nathanael Greene, vol. VI: 1 June 1780 - 25 December 1780"
+   "title": "The Papers of General Nathanael Greene, vol. VI: 1 June 1780 - 25 December 1780",
+   "date": "1991",
+   "citation": "Richard K. Showman et al., eds., The Papers of General Nathanael Greene, vol. VI (Chapel Hill: University of North Carolina Press for the Rhode Island Historical Society, 1991). Printed page numbers."
   },
   "S245": {
    "author": "Maj. Gen. Nathanael Greene",
-   "title": "Greene to Washington, camp near Camden, 1 May 1781"
+   "title": "Greene to Washington, camp near Camden, 1 May 1781",
+   "date": "1781-05-01",
+   "citation": "Founders Online, Washington Papers 03-31-02-0422 (ALS, DLC:GW)",
+   "url": "https://founders.archives.gov/documents/Washington/03-31-02-0422"
   },
   "S257": {
    "author": "Edward Stevens",
-   "title": "Edward Stevens to Thomas Jefferson, 30 December 1780"
+   "title": "Edward Stevens to Thomas Jefferson, 30 December 1780",
+   "date": "1780-12-30",
+   "citation": "Stevens to Jefferson, \"Camp Hicks Creek, So. Carolina, East side Pee Dee\", 30 Dec 1780; Founders Online, The Papers of Thomas Jefferson 01-04-02-0317.",
+   "url": "https://founders.archives.gov/documents/Jefferson/01-04-02-0317"
   },
   "S95": {
    "author": "Lt. Col. John Moncure",
-   "title": "The Cowpens Staff Ride and Battlefield Tour"
+   "title": "The Cowpens Staff Ride and Battlefield Tour",
+   "date": "1996",
+   "citation": "John Moncure, The Cowpens Staff Ride and Battlefield Tour (Fort Leavenworth, Kans.: Combat Studies Institute, U.S. Army Command and General Staff College, 1996), x + 208 pp., 15 maps. DTIC ADA530379.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
   },
   "S96": {
    "author": "Brig. Gen. Daniel Morgan",
-   "title": "Morgan to Greene, camp near Cane Creek, 19 January 1781 (report of the action at the Cowpens)"
+   "title": "Morgan to Greene, camp near Cane Creek, 19 January 1781 (report of the action at the Cowpens)",
+   "date": "1781-01-19",
+   "citation": "Daniel Morgan to Nathanael Greene, 19 January 1781; as printed in Moncure (S95), appendix C, pp. 122-125. First printed widely in James Graham, The Life of General Daniel Morgan (New York, 1856).",
+   "url": "https://archive.org/details/DTIC_ADA530379"
   },
   "S97": {
    "author": "Lt. Col. Banastre Tarleton",
-   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Cowpens passages)"
+   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Cowpens passages)",
+   "date": "1787",
+   "citation": "Banastre Tarleton, A History of the Campaigns of 1780 and 1781 (London: T. Cadell, 1787); the Cowpens passages as printed in Moncure (S95), pp. 77-78, 81, 82, 84 and appendix C, pp. 148-151.",
+   "url": "https://archive.org/details/bim_eighteenth-century_a-history-of-the-campaig_tarleton-lieutenant-gen_1787"
   },
   "S98": {
    "author": "John Eager Howard",
-   "title": "Lt. Col. John Eager Howard: two accounts of the Cowpens"
+   "title": "Lt. Col. John Eager Howard: two accounts of the Cowpens",
+   "date": "after 1781 (the second about 1804)",
+   "citation": "John Eager Howard, notes on the battle and answers to questions about it; as printed in Moncure (S95), appendix C, pp. 126-131.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
   }
  }
 }

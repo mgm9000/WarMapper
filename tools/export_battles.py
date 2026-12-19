@@ -1233,6 +1233,7 @@ def chapters(W, write=True):
                     for k in ks[:-1]: d = d.setdefault(k, {})
                     d[ks[-1]] = v
             e['links'] = L
+            used.update(x for x in re.findall(r'"(S\d+)"', json.dumps(b.get('playback') or {})) if x not in (b.get('sources') or {}))   # a source only the page's settings cite (Guilford's routes after the battle) has no record in its battle file (Fix 21)
             if VC.get('from') == 'events':   # Fix 14 (16 Dec 2026): a battle on its own clock, with a wide opening and a box of its key events
                 try:
                     e['event_view'] = chapter_event_view(p, b, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p], battle_of)
@@ -1290,7 +1291,7 @@ def chapters(W, write=True):
             if s not in srcs: bad.append('source %s is not on Sources' % s)
         doc = {'format': 'warmapper-chapter/1', 'id': cid, 'title': ch['title'], 'course': ch.get('course_id') or '', 'noindex': yes(ch.get('noindex')),
                'order': built, 'playbacks': entries,
-               'sources': {s: {k: srcs[s][k] for k in ('author', 'title') if srcs[s].get(k)} for s in sorted(used) if s in srcs}}
+               'sources': {s: {k: text(srcs[s][k]) for k in ('author', 'title', 'date', 'citation', 'url') if not blank(srcs[s].get(k))} for s in sorted(used) if s in srcs}}   # date, citation, url: for "Sources for this page" under the i button (Fix 21, 19 Dec 2026)
         if write:
             os.makedirs(os.path.join(ROOT, 'chapters'), exist_ok=True)
             p = os.path.join(ROOT, 'chapters', cid + '.json'); txt = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'

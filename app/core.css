@@ -527,3 +527,15 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
   .optp .ck{padding:6px 0} .optp .opt,.optp .seg button{padding-block:9px}
 }
 @media (orientation:landscape) and (max-height:500px){ .opton .ctl.c-r .sq:not(.optb){height:28px} }
+/* ---------- sources and the reconstruction's words (19 Dec 2026, Fix 21) ---------- */
+/* the i button's "Sources for this page": a fold-away list for each kind of claim */
+.refs{margin:12px 0 18px;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.refs h2{margin:0 0 2px;font-size:17px}
+.refs>.meta{margin:0 0 6px}
+details.refg{margin:0;border-top:1px solid var(--line);padding:0}
+details.refg>summary{padding:9px 0;font-size:13.5px}
+details.refg .cnt{color:var(--muted);font-weight:400}
+details.refg .srcs{padding:0 0 12px;gap:9px;color:var(--fg)}
+.refp{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+/* small screens (the same two tests as smallScreen() in player.js): the words of a reconstruction are not shown over the map; they open the i button's panel */
+@media (max-width:860px),(orientation:landscape) and (max-height:500px){ .mapwrap.recon .credit{display:none} .vwpl .vwl{margin-bottom:9px} }   /* and the numbered lines, with no sources between them, keep a little air */
