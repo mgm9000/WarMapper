@@ -1997,7 +1997,7 @@
        "side_name": "British",
        "kind": "plan",
        "text": "Cornwallis's plan: refit at Wilmington, then march north to join the British forces in Virginia, hoping that would draw Greene back. Rawdon is left to hold South Carolina's posts.",
-       "basis": "Coakley and Conn's account; Johnson on Cornwallis's own avowal",
+       "basis": "One account (S148); another, on Cornwallis's own avowal (S182)",
        "sources": [
         "S148",
         "S182"
@@ -2122,7 +2122,7 @@
     {
      "n": 2,
      "title": "Hobkirk's Hill; Camden given up",
-     "text": "On 25 Apr Rawdon came out of Camden with about 900 and attacked Greene on Hobkirk's Hill. Greene's line gave way and he withdrew to Saunders' Creek and, on 27 Apr, to Rugeley's Mill; the British held the field and went back to Camden. The strengths are disputed. Watson's column of 500 to 600 got past Marion and reached Camden on 7 May (Johnson says 6 May). On the night of 9 to 10 May Rawdon left Camden, burning his stores, the jail and the courthouse, and marched for Nelson's Ferry.",
+     "text": "On 25 Apr Rawdon came out of Camden with about 900 and attacked Greene on Hobkirk's Hill. Greene's line gave way and he withdrew to Saunders' Creek and, on 27 Apr, to Rugeley's Mill; the British held the field and went back to Camden. The strengths are disputed. Watson's column of 500 to 600 got past Marion and reached Camden on 7 May (one account says 6 May). On the night of 9 to 10 May Rawdon left Camden, burning his stores, the jail and the courthouse, and marched for Nelson's Ferry.",
      "from": "1781-04-25",
      "to": "1781-05-10",
      "sources": [
@@ -2417,7 +2417,7 @@
     {
      "n": 5,
      "title": "Rawdon relieves Ninety Six; the British draw in",
-     "text": "Rawdon entered Ninety Six on 21 Jun at 14:00. Greene fell back over the Saluda, the Enoree, the Tyger and the Broad, to Tim's Ordinary by 25 Jun; Rawdon followed as far as the Enoree and turned back. He left Cruger to bring off the garrison of Ninety Six, which marched on 8 Jul (Johnson is the only source read for the day), and went to the Congarees and then Orangeburg, where Stewart joined him on 8 Jul. Greene, with Sumter and Marion, offered battle before the town, judged the courthouse too strong, and recrossed the Congaree on the night of 13 Jul.",
+     "text": "Rawdon entered Ninety Six on 21 Jun at 14:00. Greene fell back over the Saluda, the Enoree, the Tyger and the Broad, to Tim's Ordinary by 25 Jun; Rawdon followed as far as the Enoree and turned back. He left Cruger to bring off the garrison of Ninety Six, which marched on 8 Jul (one account is the only source read for the day), and went to the Congarees and then Orangeburg, where Stewart joined him on 8 Jul. Greene, with Sumter and Marion, offered battle before the town, judged the courthouse too strong, and recrossed the Congaree on the night of 13 Jul.",
      "from": "1781-06-19",
      "to": "1781-07-14",
      "sources": [
@@ -2881,7 +2881,7 @@
        "side_name": "American",
        "kind": "plan",
        "text": "Greene's plan, after the siege: \"oblige Lord Rawdon to move down into the lower country, and evacuate Ninety-Six\". Then, after a rest in the High Hills: \"seek the enemy wherever we can find them\" (14 Jul).",
-       "basis": "Greene to the president of Congress, June 1781; Greene's letters of 14 Jul 1781, as printed by Johnson. The 14 Jul words come after the gate's date: shown with their date (Morgan, 10 Dec 2026)",
+       "basis": "Greene to the president of Congress, June 1781; Greene's letters of 14 Jul 1781, as printed in one account (S182). The 14 Jul words come after the gate's date: shown with their date (Morgan, 10 Dec 2026)",
        "sources": [
         "S182"
        ]
@@ -2891,7 +2891,7 @@
        "side_name": "British and Loyalist",
        "kind": "plan",
        "text": "Rawdon's plan: draw the garrisons together. Ninety Six is to be evacuated, and the field army concentrated at Orangeburg with Stewart's detachment from Charleston.",
-       "basis": "Johnson's account of Rawdon's orders",
+       "basis": "One account (S182) of Rawdon's orders",
        "sources": [
         "S182"
        ]
@@ -2905,7 +2905,7 @@
      "title": "High Hills to Eutaw",
      "text": "Stewart held the field at Eutaw Springs but lost 700 to 850 men, and fell back toward Charleston.",
      "verdict": "Favors Greene",
-     "verdict_why": "The British are left only the country near Charleston. Johnson (1822) judged that Eutaw, though Greene left the field, broke British power in the South.",
+     "verdict_why": "The British are left only the country near Charleston. One account (1822) judged that Eutaw, though Greene left the field, broke British power in the South.",
      "plans_title": "What came next (Phase V)",
      "bridge": "Cornwallis surrenders at Yorktown on 19 Oct 1781. The British evacuate Charleston on 14 Dec 1782.",
      "verdict_sources": [
