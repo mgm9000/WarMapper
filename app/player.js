@@ -604,7 +604,7 @@ function oriPanel(){
   h+=altHtml();
   var dg=OC.some(function(c){return c.raw.disputed});
   return h+'<p class="meta" style="margin-top:14px">'+(smallScreen()?'Tap a symbol on the map for its result and how sure it is. The sources are under the i button.':'Tap a symbol on the map for its result, its sources and how sure it is.')+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
-function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
+function oFrame(c){if(!c||base.own)return;if(vwOn)vwMoved();var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
   mv.map.easeTo({center:cam.center,zoom:Math.max(mv.map.getZoom(),cam.zoom),duration:800})}
 function oPick(evid){if(vwOn){vwPick(evid);return}var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
   if(c){orSel='C:'+c.id;sel=null;info=false;panelKey='';oFrame(c)}mv.kick()}
@@ -1294,7 +1294,7 @@ function resumeFollow(){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=
 function zoomStep(f){ // the + and - buttons: while Follow is on they tighten or widen the Follow camera, which stays on the action
   if(follow&&(P.follow||CAM)){var W=WORLDS[worldOf(base)],n=mv.size().w<520?36:56,fit=(CAM&&!base.own)?camSpanView(camIdx(t)):(calmOn()?calmFit():mv.cameraFor(actionBox(),{t:n+34,b:n+26,l:n,r:n},followMax()));
     followK=Math.max(0.35,Math.min(followK*f,Math.pow(2,mv.zoomFor(W.maxScale)-fit.zoom)));if(Math.abs(followK-1)<0.05)followK=1;mv.kick();return}
-  setPreset(null);mv.zoomBy(f)}
+  if(vwOn)vwMoved();setPreset(null);mv.zoomBy(f)}
 /* The calm camera (SR-58, 5 Dec 2026; Morgan, for every map: "Maps should not pulse in and out over short periods of time. These small zoom
    changes are distracting. In general, maps should start centered on where the events and actions will occur zoomed out far enough to see all
    the units, where units might be coming from during the action, and where units might retreat to at the conclusion of the time covered ...
@@ -2907,8 +2907,8 @@ function optBuild(many,fol){document.querySelector('.app').classList.add('opton'
 /* ---------- map and time ---------- */
 try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
   onDraw:draw,onPick:select,
-  onUserMove:function(){if(KS)kbTouched();if(follow)pauseFollow();if(preset||goal)setPreset(null)},
-  onResize:function(){if(KS)kbFit();if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
+  onUserMove:function(){if(vwOn)vwMoved();if(KS)kbTouched();if(follow)pauseFollow();if(preset||goal)setPreset(null)},
+  onResize:function(){if(vwOn){vwResized();return}if(KS)kbFit();if(preset){mv.jump(landing?home():cameraOf(preset));goal=null}else if(follow&&!landing)mv.jump(target());else if(landing)mv.jump(home())},
   onStep:function(ts){if(vwOn)return vwStep();var kw=KS?kbStep():0;if(prOn)prFreeze();var more=(clk.playing&&(kw||Date.now()<holdUntil))?true:clk.step(ts);if(more)doSkip(ts);if(goal){if(mv.chase(goal,gapK(goalK)))more=true;else{goal=null;goalK=0.2}}else if(KS&&!base.own&&(followK===1||KS.phase!=='run')){if(KS.phase!=='run'){}else if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0;KS.sec=-1}if(kbCam())more=true}}else if(CAM&&follow&&!landing&&!base.own){if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(camStep())more=true}}else if(follow&&!landing&&calmOn()){if(Date.now()<fpause)more=true;else{if(fpause){if(!hoWait)resumeFollow();hoWait=false;fpause=0;cvAt=0}if(calmStep())more=true}}else if(follow&&!landing&&FHOLD!=null&&t<FHOLD){fHeld=true}else if(follow&&!landing){if(fHeld){fHeld=false;glide=Date.now()+FOL.glide_ms}if(Date.now()<fpause)more=true;else{if(fpause){resumeFollow();fpause=0}if(glide>Date.now()?mv.chase(target(),gapK(FOL.glide_rate)):mv.chase(calmTarget(),FOL.rate,FOL.zoom_rate))more=true}}return more}});
 }catch(err){WM.noMap(wrap,err);return null}
 S=mv.S;
@@ -3477,7 +3477,7 @@ function vwGateLabel(G,short){var e=String(G.g.eyebrow||'Gate').split(':')[0];re
 function vwGateGo(G){var mg=null;vwMidGates().forEach(function(x){if(x.G===G)mg=x});if(!mg)return;var k=mg.after,lv=VW[k],was=vwSt,bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;
   var stay=!!(was&&!was.gate&&was.i===k&&vwI===k);vwI=k;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
   vwSt={gate:true,G:G,i:k,phase:'end',mode:'complete'};
-  if(!stay){mv.map.stop();if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);mv.map.jumpTo(vwCamera(lv))}   // reached from another step: its view's picture, whole
+  if(!stay){mv.map.stop();if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);mv.map.jumpTo(vwAim(lv))}   // reached from another step: its view's picture, whole
   clk.setTime(lv.t1);vwBoxKey='';vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick()}
 /* the bar (D-161): Back, the steps (the views, then the gate), Next; a thin line for how far a view has played */
 function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.querySelector('.app').classList.add('vwon');var b=$('vwbar');
@@ -3528,7 +3528,19 @@ function vwKeep(bx){if(!bx||bx.hidden||bx.scrollHeight<=bx.clientHeight+1)return
   if(Math.abs(want-(vwScr?vwScr.to:y))>1){vwScr={from:y,to:want,t0:Date.now(),ms:600};mv.kick()}}
 var vwScr=null;   // the box's gentle scroll: from, to, start, length (ms); eased, stepped each frame by vwScrollStep
 function vwScrollStep(now){var bx=$('vwbox');if(!vwScr||!bx)return false;var f=Math.min(1,(now-vwScr.t0)/vwScr.ms);f=f*f*(3-2*f);bx.scrollTop=Math.round(vwScr.from+(vwScr.to-vwScr.from)*f);if(f>=1){vwScr=null;return false}return true}
-function vwFit(){var bx=$('vwbox');if(!bx||bx.hidden)return;var wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),bl=document.querySelector('.bl'),br=bl?bl.getBoundingClientRect():null,W=wrap.clientWidth;
+/* the map's width with the text beside it, whether the text is shown or not: the box takes its width from this, so it is no wider with the text
+   hidden and covers no more of the map (Fix 21c; Morgan, 19 Dec 2026, D-376) */
+function vwRoomW(){var st=document.querySelector('.stage');if(!st||!st.classList.contains('nopane'))return wrap.clientWidth;st.classList.remove('nopane');var w=wrap.clientWidth;st.classList.add('nopane');return w}
+/* the map has a new size (the text shown or hidden, or its edge dragged): the box is fitted again and the view's camera placed beside it, as at the
+   start. A map the reader has moved or zoomed stays where the reader put it. Not on a phone, which has no box. */
+var vwAimed=null;   // the last camera a view set: {v,end}; null once the reader has moved the map, by hand or with the zoom buttons
+function vwAim(v,end){var c=vwCamera(v,end);vwAimed={v:v,end:!!end};return c}
+function vwMoved(){vwAimed=null}
+function vwResized(){if(!vwOn||vwPhone())return;vwFit();vwKeep($('vwbox'));var A=vwAimed,s=vwSt,now=Date.now();if(!A)return;
+  var left=s&&s.phase==='ease'&&now<s.until?s.until-now:(s&&s.pan&&now<s.pan.until?s.pan.until-now:0),n=vwAim(A.v,A.end);   // a move under way goes on to the new place in the time it had left
+  if(s&&s.pan)s.pan.cam=n;else if(s&&s.cam)s.cam=n;
+  if(left)mv.map.easeTo({center:n.center,zoom:n.zoom,duration:left,easing:function(f){return f*f*(3-2*f)}});else mv.map.jumpTo(n)}
+function vwFit(){var bx=$('vwbox');if(!bx||bx.hidden)return;var wr=wrap.getBoundingClientRect(),c=$('ctl').getBoundingClientRect(),bl=document.querySelector('.bl'),br=bl?bl.getBoundingClientRect():null,W=vwRoomW();
   var top=Math.round(c.bottom-wr.top+10),bot=Math.round((br?br.top:wr.bottom)-wr.top-10),w=Math.round(Math.max(300,Math.min(470,W*0.32)));
   bx.style.top=top+'px';bx.style.width=w+'px';bx.style.maxHeight=Math.max(120,bot-top)+'px';bx.style.overflow='hidden';var best=null;
   for(var px=20;px>=16;px--){bx.style.fontSize=px+'px';if(bx.scrollHeight<=bx.clientHeight+1){best=px;break}}
@@ -3605,7 +3617,7 @@ function vwAt(pl,e){var P=pl.P;if(e<=0)return P[0][1];for(var j=1;j<P.length;j++
 function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)],bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;   // every step's box, the gate's too, starts at its top (Fix 7)
   vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
   if(i===n){vwSt={gate:true,phase:'end',mode:'complete'};
-    if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwCamera(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
+    if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwAim(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
     vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}
   var v=VW[i],now=Date.now();
   if(v.raw.base&&base.id!==v.raw.base){var c0=mv.map.getCenter(),z0=mv.map.getZoom();setBase(v.raw.base);mv.map.jumpTo({center:c0,zoom:z0})}
@@ -3613,7 +3625,7 @@ function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))retur
   mv.map.stop();
   if(prev!==i||mode!=='complete')Object.keys(VN).forEach(function(k){if(k.split(':')[0]===String(i))delete VN[k]});
   vwSt={i:i,mode:mode==='complete'?'complete':'play',phase:'ease',off:{}};vwBoxKey='';vwBar();vwBox();
-  var cam=vwCamera(v),dur=Math.max(0,1000*(v.raw.ease_seconds!=null?+v.raw.ease_seconds:2.5));
+  var cam=vwAim(v),dur=Math.max(0,1000*(v.raw.ease_seconds!=null?+v.raw.ease_seconds:2.5));
   if(mode==='instant'||!dur){mv.map.jumpTo(cam);dur=0}else mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}});
   vwSt.until=now+dur;vwSt.cam=cam;if(v.raw.run_on&&dur){vwSt.fadeIn=dur;vwSt.easeAt=now;vwBoxOp(0)}   // run_on (Fix 11): the box fades in while the camera eases
   clk.setTime(vwSt.mode==='complete'?v.t1:v.t0);mv.kick()}
@@ -3636,7 +3648,7 @@ function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)r
 function vwRunsOn(i){var v=VW[i];return !!(v&&v.raw.run_on&&i<VW.length-1)}
 function vwBoxOp(o){[$('vwbox'),$('vwcard')].forEach(function(el){if(!el)return;var x=o>=0.999?'':Math.max(0,o).toFixed(3);if(el.style.opacity!==x)el.style.opacity=x})}
 /* end_fit (Fix 5): the one slow move, after the last beat of a view played through (never on Back, which shows the view at its own camera) */
-function vwPan(v,s,now){if(!v.raw.end_fit||s.mode!=='play')return;var cam=vwCamera(v,true),dur=1000*(v.raw.end_seconds!=null?+v.raw.end_seconds:6);
+function vwPan(v,s,now){if(!v.raw.end_fit||s.mode!=='play')return;var cam=vwAim(v,true),dur=1000*(v.raw.end_seconds!=null?+v.raw.end_seconds:6);
   s.pan={until:now+dur,cam:cam};mv.map.easeTo({center:cam.center,zoom:cam.zoom,duration:dur,easing:function(f){return f*f*(3-2*f)}})}
 function vwFading(v,now){if(!v.fade&&!v.move)return false;var on=false;v.fixed.forEach(function(f){var x=VN[f.x.key];if(((v.fade&&v.fade[f.k.id])||f.move)&&x&&x.born&&now-x.born<(v.beat+(f.x.longer||0))*1000+50)on=true});return on}   // a fading line, or a force on its move (Fix 7), wants the next frame
 function vwAnim(now){var any=false;Object.keys(VN).forEach(function(k){var x=VN[k],b=x.born,g=(x.g||O_SC.grow||1.6)*1000,sh=(x.sh||O_SC.shrink||1.6)*1000;if(b&&now-b<g+sh)any=true});return any}
@@ -3692,12 +3704,13 @@ function vwPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];
   vwGo(k,'complete');var c=oClashOf(evid);if(c){orSel='C:'+c.id;panelKey=''}mv.kick()}
 function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFollow(false);goal=null;var fb=$('bFollow');if(fb){fb.hidden=true;if(OPT)$('osFollow').hidden=true}setOKey(false);
   var m=/[#&]vw=(\d+)/.exec(String(location.hash||'')),i=m?Math.max(0,Math.min(VW.length,+m[1]-1)):0;
+  ['zfit','z11'].forEach(function(k){var e=$(k);if(e)e.addEventListener('click',vwMoved)});
   vwBar();vwBox();vwGo(i,i?'complete':(VW[0].raw.run_on?'play':'instant'));   // a view that runs on (Fix 11) opens with the camera's ease from the page's opening view
   var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit();vwKeep($('vwbox'))})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
   window.addEventListener('keydown',function(e){if(!vwOn||prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(tg==='BUTTON'&&(k===' '||k==='Enter'))return;
     if(k===' '||k==='ArrowRight'||k==='PageDown'){vwNext();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){vwBack();e.preventDefault();e.stopPropagation()}},true);
-  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(!vwOn)return;vwBar();vwBoxKey='';vwBox();vwFit();var v=VW[Math.min(vwI,VW.length-1)];if(v&&vwSt&&!vwSt.gate){mv.map.jumpTo(vwCamera(v,!!vwSt.pan))}mv.kick()},200)})}
+  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(!vwOn)return;vwBar();vwBoxKey='';vwBox();vwFit();var v=VW[Math.min(vwI,VW.length-1)];if(v&&vwSt&&!vwSt.gate){mv.map.jumpTo(vwAim(v,!!vwSt.pan))}mv.kick()},200)})}
 
 /* ---------- a battle with a box of key events (Fix 14, 16 Dec 2026, the HIST 340 Greene chapter: Cowpens) ----------
    Morgan, 15 Dec: "Start the battle of Cowpens zoomed out like the previous map, with the other units on the map. Then zoom in quickly to Cowpens and

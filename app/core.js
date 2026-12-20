@@ -167,6 +167,10 @@ WM.mapView=function(opt){
     renderWorldCopies:false,maxPitch:0,fadeDuration:0,center:c0,zoom:12,
     style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#e6e9e0'}}]}});
   map.touchZoomRotate.disableRotation();
+  /* The library takes no notice of the first change in its box's size, so a page that gives the map more room while it opens (the text
+     pane hidden, the timeline put away) was drawn at the old size, with a blank strip beside it or under it. Once, before the first
+     picture, the map is set to the size its box has. Every later change the library sees for itself. (Fix 21c, 19 Dec 2026) */
+  if(global.ResizeObserver)(function(){var ro=new ResizeObserver(function(){ro.disconnect();var c=map.getContainer(),v=map.getCanvas();if(c.clientWidth&&c.clientHeight&&(c.clientWidth!==v.clientWidth||c.clientHeight!==v.clientHeight))map.resize()});ro.observe(map.getContainer())})();
   function css(name){return getComputedStyle(wrap).getPropertyValue(name).trim()}
   function size(){var c=map.getContainer();return {w:c.clientWidth,h:c.clientHeight}}
   function pxPerMeter(zoom,lat){return TILE*Math.pow(2,zoom)/(EARTH*Math.cos(lat*Math.PI/180))}

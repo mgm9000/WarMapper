@@ -34,6 +34,8 @@ ROOM = """()=>{const w=document.getElementById('mapwrap').getBoundingClientRect(
 CTL = """()=>{const o=[];['bFollow'].concat(['pType','layers','pBattle'].flatMap(p=>[...document.querySelectorAll('#'+p+' button,#'+p+' input')].map(e=>e.id))).forEach(id=>{const e=document.getElementById(id);if(!e||e.hidden)return;
  const l=e.closest('label');o.push([id,((l||e).textContent||e.getAttribute('aria-label')||'').trim(),e.type==='checkbox'?e.checked:e.type==='range'?e.value:e.getAttribute('aria-pressed')])});return o}"""
 STATE = "()=>({link:__wm.link(),ctl:(%s)(),box:__wm.boxMode(),body:document.getElementById('mapwrap').className})" % CTL
+# the text shown, as a reader may choose: pages open with it hidden since 19 Dec 2026, and opening Options then brings the pane back and narrows the map, which the old menus did not
+KEEP = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
 PANE = """()=>{const a=document.getElementById('optpane'),p=document.getElementById('panel'),r=a.getBoundingClientRect();return {open:!a.hidden,text:!p.hidden,hid:document.querySelector('.stage').classList.contains('nopane'),r:[r.left,r.top,r.right,r.bottom],
  exp:document.getElementById('bopt').getAttribute('aria-expanded'),sec:[...a.querySelectorAll('section')].filter(s=>!s.hidden).map(s=>s.id==='osFollow'?s.textContent.trim():s.querySelector('h3').firstChild.textContent.trim()),
  wide:a.scrollWidth-a.clientWidth,focus:(document.activeElement||{}).id,sheet:p.hidden?a.offsetHeight:p.offsetHeight}}"""
@@ -79,7 +81,7 @@ def browser(sizes):
                 last = c
 
         def open_(page, tail, w, h, old=False, hash_=''):
-            pg = b.new_page(viewport={'width': w, 'height': h}); W = '%s %dx%d' % (page, w, h); pg.on('pageerror', lambda e: bad.append('%s: page error: %s' % (W, e)))
+            pg = b.new_page(viewport={'width': w, 'height': h}); pg.add_init_script(KEEP); W = '%s %dx%d' % (page, w, h); pg.on('pageerror', lambda e: bad.append('%s: page error: %s' % (W, e)))
             def send(r):
                 if r.request.resource_type != 'document': return r.continue_() if '127.0.0.1' in r.request.url else r.abort()
                 x = r.fetch(); t = x.text(); assert len(SET.findall(t)) == 1, W; r.fulfill(response=x, body=SET.sub('', t) if old else t)
