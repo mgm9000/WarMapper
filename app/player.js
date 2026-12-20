@@ -3243,9 +3243,9 @@ function chSrc(ids){ids=ids||[];if(!ids.length||smallScreen())return '';var S=(C
 var GSTAT={'not yet tested':'nyt','on track':'ok','at risk':'risk','met':'met','failed':'fail'};
 function gateHtml(G){var g=G.g,end=G.t>=T1-1e-6,h='<div class="eyebrow">'+esc(g.eyebrow||'Gate')+'</div><h2 class="sumh">'+esc(g.title||'Is the plan working?')+'</h2>';
   if(g.text)h+='<p class="sumtx">'+esc(g.text)+'</p>';
-  var rows=g.scorecard||[];if(rows.length){h+='<table class="chsc"><thead><tr><th>Side</th><th>Objective</th><th>Status</th><th>Why</th></tr></thead><tbody>';
+  var rows=g.scorecard||[];if(rows.length){h+='<div class="chscw"><table class="chsc"><thead><tr><th>Side</th><th>Objective</th><th>Status</th><th>Why</th></tr></thead><tbody>';
     rows.forEach(function(r){var sd=SIDES[r.side]||{},col=sd.colour?'var(--m-'+String(sd.colour).toLowerCase()+')':'inherit';
-      h+='<tr><td class="chsd" style="color:'+col+'">'+esc(r.side_name||sd.short||r.side||'')+'</td><td>'+esc(r.objective||'')+'</td><td><span class="chst '+(GSTAT[r.status]||'nyt')+'">'+esc(r.status||'')+'</span></td><td>'+esc(r.why||'')+' '+chSrc(r.sources)+'</td></tr>'});h+='</tbody></table>'}
+      h+='<tr><td class="chsd" style="color:'+col+'">'+esc(r.side_name||sd.short||r.side||'')+'</td><td>'+esc(r.objective||'')+'</td><td><span class="chst '+(GSTAT[r.status]||'nyt')+'">'+esc(r.status||'')+'</span></td><td>'+esc(r.why||'')+' '+chSrc(r.sources)+'</td></tr>'});h+='</tbody></table></div>'}
   if(g.verdict)h+='<div class="chv"><b>'+esc(g.verdict)+'</b>'+(g.verdict_why?' '+esc(g.verdict_why):'')+' '+chSrc(g.verdict_sources)+'</div>';
   if((g.plans||[]).length){h+='<h3>'+esc(g.plans_title||'What each side intends next')+'</h3>';g.plans.forEach(function(p){var sd=SIDES[p.side]||{};
     h+='<p class="sumtx"><b>'+esc(p.side_name||sd.short||p.side||'')+':</b> '+esc(p.text||'')+' '+chSrc(p.sources)+'</p>'})}

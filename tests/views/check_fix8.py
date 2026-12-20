@@ -93,6 +93,10 @@ def browser(serve, sizes):
                 tag = '%dx%d %s' % (w, h, 'View %d' % vw)
                 pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
                 pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(5000)
+                # Fix 22 (SC-19): a page opened at #vw=3 stands at the view's finished picture, whose south edge sits 0.015 degrees
+                # north of the end of the Savannah line at 1920x1080 (and at a sliver at 1440x900). The ride and its slow move south are
+                # what a reader plays, so View 3 is played from its start, as the SECONDS note above says.
+                if vw == 3: pg.evaluate("__wm.viewGo(2,'play')"); pg.wait_for_timeout(1000)
                 recs = []
                 for k in range(max(1, SECONDS[vw] // 2)):
                     recs.append(pg.evaluate(NOW)); pg.wait_for_timeout(2000)
