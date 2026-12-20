@@ -79,6 +79,12 @@ var LINKS=(raw.links||[]).map(function(x){if(x.course)return {kind:x.kind,id:'co
 /* The chapter preview's state (see WM.applyChapter): none of it exists on a page opened without ?chapter=, or on a battle file with no gates,
    opening boxes or presenter setting, so every existing page plays as before. */
 var CH=(raw.__ch&&typeof raw.__ch==='object')?raw.__ch:null;
+/* Small screens (Fix 21, 19 Dec 2026; Morgan: "On small screens remove all sourcing in the description", every map): where the text is a sheet under
+   the map (860 px wide or less), and a phone on its side, the pane and the sheet draw no source lines (smallScreen() is asked wherever one is drawn).
+   Every source the page cites is under the i button at every size: "Sources for this page" (refsHtml). No row loses a source. */
+var SMQ=window.matchMedia?matchMedia('(max-width:860px),(orientation:landscape) and (max-height:500px)'):null;
+function smallScreen(){return !!(SMQ&&SMQ.matches)}
+if(SMQ&&SMQ.addEventListener)SMQ.addEventListener('change',function(){panelKey='';if(opbOn)opbRender();if(mv)mv.kick()});   // turned, or the window resized across the line: the text is drawn again
 var GATES=(raw.gates||[]).map(function(g,i){var v=B.time(g.at);return {i:i,id:g.id||('G'+i),g:g,t:isFinite(v)?Math.min(v,T1):T1}}).sort(function(a,b){return a.t-b.t}),gateHeld=null,chStopKind=null;
 var PRS=!!(P.presenter&&P.presenter.offer),prOn=false,prHeld=false,prTick=0,PRP=null;   // presenter mode (BP-51): offered where the playback (or its chapter) says so, off until the reader turns it on
 var VWR=(raw.views&&raw.views.length)?raw.views:null,VW=[],vwOn=false,vwI=-1,vwSt=null,VN={},CL_AT={},INT_PTS={},vwBoxKey='',vwFontPx=0,vwOverPx=0;   // a page in views (12 Dec 2026): see "a page in views" below; null on every other page
@@ -531,7 +537,7 @@ function oNote(off){var g=!landing&&oGapAt(t);if(g&&O_RV&&O_RV.etext&&oInRev(t)&
 /* the side pane of an orientation */
 function oSumOf(kind,y){var hit=null;SUMS.forEach(function(x){if(x.kind===kind&&(kind==='end'||(WM.ymd(WM.dpart(x.from))[0]<=y&&WM.ymd(WM.dpart(x.to))[0]>=y)))hit=x});return hit}
 function oResult(R){var w=oSide(R.won_by);if(R.ahead)return 'Battle ahead';if(R.kind==='storm')return 'Ships lost in a storm';if(R.kind==='aground')return 'Ships ran aground and got off';if(R.kind==='capture')return 'Captured by the '+w.name;return R.won_by==='indecisive'?'Indecisive':w.name+' victory'}
-function oSrc(ids){var sl=WM.srcList(B.sources,(ids||[]).join('; '));return sl?'<ul class="srcs">'+sl+'</ul>':''}
+function oSrc(ids){if(smallScreen())return '';var sl=WM.srcList(B.sources,(ids||[]).join('; '));return sl?'<ul class="srcs">'+sl+'</ul>':''}
 function oLoc(L){L=L||{};var g=L.precision_m?'good to about '+(L.precision_m>=1000?(L.precision_m/1000)+' km':L.precision_m+' m'):'';
   return (L.confidence?chip(L.confidence)+' ':'')+esc(L.basis||cap(found[L.source]||L.source||'Not recorded'))+(g?' ('+esc(g)+')':'')}
 function oKey(){return 'ori|'+base.id+'|'+(orSel||'')+'|'+(oHalt!=null?'H'+oHalt:'')+'|'+(landing?'L':'')+'|'+oMonth(t)+'|'+(t>=T1-1e-6?'E':'')+'|'+((curEvent()||{}).id||'')+'|'+LINKS.filter(linkNow).map(function(x){return x.id}).join(',')}
@@ -597,7 +603,7 @@ function oriPanel(){
   if(yl.length){h+='<details class="evs sums"'+(sumsOpen?' open':'')+'><summary>Year by year: summaries</summary><ul class="evl">';yl.forEach(function(x){h+='<li><button data-ory="'+esc(String(WM.ymd(WM.dpart(x.from))[0]))+'"><span class="tm">'+esc(WM.yr(WM.ymd(WM.dpart(x.from))[0]))+'</span><span>'+esc(x.title)+'</span></button></li>'});h+='</ul></details>'}
   h+=altHtml();
   var dg=OC.some(function(c){return c.raw.disputed});
-  return h+'<p class="meta" style="margin-top:14px">Tap a symbol on the map for its result, its sources and how sure it is.'+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
+  return h+'<p class="meta" style="margin-top:14px">'+(smallScreen()?'Tap a symbol on the map for its result and how sure it is. The sources are under the i button.':'Tap a symbol on the map for its result, its sources and how sure it is.')+(dg?' A dagger (†) beside a symbol means the sources disagree on its result or date; its pane gives both readings.':'')+'</p>'+about()}
 function oFrame(c){if(!c||base.own)return;var p=c.p,d=25000,cam=mv.cameraFor([p[0]-d,p[1]-d,p[0]+d,p[1]+d],{t:48,b:22,l:14,r:14});goal=null;setPreset(null);
   mv.map.easeTo({center:cam.center,zoom:Math.max(mv.map.getZoom(),cam.zoom),duration:800})}
 function oPick(evid){if(vwOn){vwPick(evid);return}var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;clk.setPlaying(false);clk.setTime(e.t);var c=oClashOf(evid);
@@ -838,7 +844,7 @@ function altHtml(){if(!ALTS.length)return '';var h='<details class="evs"><summar
   ALTS.forEach(function(a){h+='<h3 style="margin:10px 0 4px">'+esc(a.question||a.id)+'</h3><table class="alt" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Reading</th><th style="text-align:left">On the map</th></tr>';
     if(a.adopted)h+='<tr><td>'+esc(a.adopted)+'</td><td>Drawn (adopted)</td></tr>';
     (a.readings||[]).forEach(function(r){h+='<tr><td>'+esc(r.label||'Another reading')+'</td><td>'+(r.mark||(r.at&&r.at.length)?'† only':'Not on the map')+'</td></tr>'});
-    h+='</table>'+(a.sources&&a.sources.length?'<p class="meta">Sources: '+a.sources.map(function(id){var x=B.sources[id];return esc(x?(x.author?x.author.split(',')[0]+', ':'')+x.title:id)}).join('; ')+'.</p>':'')});
+    h+='</table>'+(a.sources&&a.sources.length&&!smallScreen()?'<p class="meta">Sources: '+a.sources.map(function(id){var x=B.sources[id];return esc(x?(x.author?x.author.split(',')[0]+', ':'')+x.title:id)}).join('; ')+'.</p>':'')});
   return h+'</details>'}
 var placeNames=true,lineNames=true,narrOn=false,symbols='standard',seenFrom='',opac=1,info=false,stepI=0,wheelAcc=0;   // the Layers menu's choices, the map-details view, the time step
 function gkey(){return base.own?base.map:'g'}
@@ -1923,7 +1929,7 @@ function summaryHtml(){var b=sumAt,m=sumMode,x=sumFor(b,m),d=isoDay(b),h='',n=da
   if(x)h+='<p class="sumtx">'+esc(x.text)+'</p>';else{var ev=B.events.filter(function(e){return e.t>b-DAYLEN*(m==='week'?7:1)+1e-6&&e.t<=b+1e-6});h+=ev.length?ev.map(function(e){return '<p class="sumtx">'+esc(e.text||e.full)+'</p>'}).join(''):'<p class="sumtx meta">No summary written for this '+(m==='week'?'week':'day')+' yet.</p>'}
   if(m==='week'&&x){var days=SUMS.filter(function(y){return y.kind==='day'&&WM.dk(y.from)>=WM.dk(x.from)&&WM.dk(y.from)<=WM.dk(x.to)});if(days.length){h+='<h3>Day by day</h3><ul class="evl">';days.forEach(function(y){var bb=dayEndOf(y.from);h+='<li><button data-day="'+bb+'"><span class="tm">'+esc(shortDay(y.from))+'</span><span>'+esc(y.title)+'</span></button></li>'});h+='</ul>'}}
   else{var mv0=dayMoves(b),seen={};if(mv0.length){h+='<h3>On record this day</h3><ul class="ulist">';mv0.forEach(function(o){if(seen[o.tr.id])return;seen[o.tr.id]=1;h+='<li><button data-pick="'+o.tr.id+'"><span class="sd" style="background:'+look(o.tr).ui+'"></span><span class="nm">'+esc(o.tr.name)+'</span><span class="st">'+esc(o.k.act||o.k.place||'')+'</span></button></li>'});h+='</ul>'}}
-  if(x&&x.sources&&x.sources.length)h+='<p class="meta" style="margin-top:12px">Drawn from: '+x.sources.map(function(id){var s=B.sources[id];return esc(s?(s.author?s.author.split(',')[0]+', ':'')+s.title:id)}).join('; ')+'.</p>';
+  if(x&&x.sources&&x.sources.length&&!smallScreen())h+='<p class="meta" style="margin-top:12px">Drawn from: '+x.sources.map(function(id){var s=B.sources[id];return esc(s?(s.author?s.author.split(',')[0]+', ':'')+s.title:id)}).join('; ')+'.</p>';
   h+=(b<T1-1e-6?'<p style="margin-top:14px"><button class="lnk" id="sumgo">&#9654; '+esc($('contTx').textContent)+'</button></p>':'');
   return h}
 function shortDay(iso){var p=WM.ymd(WM.dpart(iso));return p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]}
@@ -2534,11 +2540,11 @@ function featureHtml(){var x=RCF[rcSel],R=base.rc,L=R.layers.filter(function(l){
   var M={traced:'Traced: read point by point from the map',  'AI-extracted':'AI-extracted: separated from the scan by a program, then checked by eye',interpolated:'Interpolated: not on any map'};
   var h='<button class="back" id="back">&larr; All units</button><div class="eyebrow">On the reconstructed map</div><h2>'+esc(x.name||x.desc||L.title||x.kind)+'</h2>';
   if(x.name&&x.desc) h+='<p>'+esc(x.desc)+'</p>';
-  h+='<div class="state inferred"><b>A reconstruction</b>Drawn by WarMapper from the source below. It is not a line on a period map.</div>';
+  h+='<div class="state inferred"><b>A reconstruction</b>Drawn by WarMapper from the source '+(smallScreen()?'named in the map details (the i button)':'below')+'. It is not a line on a period map.</div>';
   h+='<h3>How sure</h3><dl>'+row('Layer',esc(L.title||x.layer))+row('How read',esc(M[x.method]||x.method))+row('Confidence',chip(x.confidence)+(x.precision_m?' good to about '+x.precision_m+' m':''))+row('As of',esc(x.phase&&PHS?(function(){var q=PHS.filter(function(p){return p.id===x.phase})[0];return q?'From phase '+q.n+': '+q.title+(q.date?' ('+B.dateTextOf(q.date)+')':''):spanText(x.from,x.to)})():spanText(x.from,x.to)))+row('Review',esc(x.review||''))+'</dl>';
   if(x.basis) h+='<h3>How it was read</h3><p>'+esc(x.basis)+'</p>';
-  var sl=WM.srcList(B.sources,[x.source]); if(sl) h+='<h3>Source</h3><ul class="srcs">'+sl+'</ul>';
-  if(L.link) h+='<p style="margin-top:10px"><a href="'+esc(L.link)+'" target="_blank" rel="noopener">Open the original map: '+esc(L.link_label||s.title||'the scan')+'</a></p>';
+  var sl=smallScreen()?'':WM.srcList(B.sources,[x.source]); if(sl) h+='<h3>Source</h3><ul class="srcs">'+sl+'</ul>';
+  if(L.link&&!smallScreen()) h+='<p style="margin-top:10px"><a href="'+esc(L.link)+'" target="_blank" rel="noopener">Open the original map: '+esc(L.link_label||s.title||'the scan')+'</a></p>';
   return h+'<p class="meta" style="margin-top:12px">Record '+esc(x.id)+' of '+esc(R.file||R.id)+'.</p>'}
 function spanText(a,b){var d=function(s,short){if(!s)return '';var p=WM.ymd(WM.dpart(s));return p[2]+(short?'':' '+WM.MONTHS[p[1]-1]+' '+WM.yr(p[0]))};if(!(a&&b&&a!==b))return d(a||b);var A=WM.ymd(WM.dpart(a)),Bq=WM.ymd(WM.dpart(b));return d(a,A[0]===Bq[0]&&A[1]===Bq[1])+' to '+d(b)}
 function terrainText(b){b=b||base;var X=b.rc&&TRN[b.rc.id],T=b.terrain,st=(X&&X.steps)||[];
@@ -2559,7 +2565,7 @@ function reconDetails(b){b=b||base;var R=b.rc,row=function(k,v){return v?'<dt>'+
     h+='<li><b>'+esc(l.title)+'</b><span class="meta">'+esc(l.method)+' &middot; '+chip(l.confidence)+(l.features?' &middot; '+l.features+(l.features===1?' feature':' features'):'')+'</span><span>'+esc(l.how||'')+'</span>'
       +(l.link?'<a href="'+esc(l.link)+'" target="_blank" rel="noopener">'+esc(l.link_label||'Open the original map')+'</a>':'')+'</li>'});
   h+='</ul><h3>Sources</h3><ul class="srcs">'+WM.srcList(B.sources,used)+'</ul>';
-  return h+'<p class="meta" style="margin-top:12px">Tap any line on the map for its own source, how it was read and how sure it is.'+(R.features.some(function(x){return x.kind==='shore'})?' Dashed shore lines are low confidence.':'')+' The lines are in '+esc(R.file||'the battle file')+'.</p>'}
+  return h+'<p class="meta" style="margin-top:12px">Tap any line on the map for '+(smallScreen()?'':'its own source, ')+'how it was read and how sure it is.'+(R.features.some(function(x){return x.kind==='shore'})?' Dashed shore lines are low confidence.':'')+' The lines are in '+esc(R.file||'the battle file')+'.</p>'}
 /* The period map can be turned down to let today's map show through it. Turned down, only a map's whole-sheet picture shows, so two pictures of one map do not add up. */
 /* A battlefield over its region (bases[].region, since 27 Nov 2026). The field's own lines and terrain fade in by the zoom: from nothing where
    its terrain covers a quarter of the window's width (RGZ[0]) to full where it just covers the window (RGZ[1]), the zoom at which the reader
@@ -2687,7 +2693,7 @@ function rowHtml(k,head){
   if(k.status) h+='<dt>Review</dt><dd>'+esc(k.status)+'</dd>';
   h+='</dl>';
   if(k.notes) h+='<h3>Notes</h3><p>'+esc(k.notes)+'</p>';
-  var sl=WM.srcList(B.sources,k.src); if(sl) h+='<h3>Sources</h3><ul class="srcs">'+sl+'</ul>';
+  var sl=smallScreen()?'':WM.srcList(B.sources,k.src); if(sl) h+='<h3>Sources</h3><ul class="srcs">'+sl+'</ul>';
   if(k.lat!=null){var zz=compact?14:16;h+='<p style="margin-top:10px"><a href="https://www.openstreetmap.org/?mlat='+k.lat+'&mlon='+k.lon+'#map='+zz+'/'+k.lat+'/'+k.lon+'" target="_blank" rel="noopener">Open this spot on OpenStreetMap</a></p>'}
   return h;
 }
@@ -2696,7 +2702,7 @@ function rowHtml(k,head){
 function phaseHtml(){var ph=phaseAt(Math.min(t,T1-0.01)),d=ph.date?B.dateTextOf(ph.date):B.dateText(),h='<div class="phs"><div class="eyebrow">Phase '+ph.n+' of '+PHS.length+(d?' &middot; '+esc(d):'')+'</div><h3>'+esc(ph.title)+'</h3>';
   if(ph.text)h+='<p>'+esc(ph.text)+'</p>';
   if(ph.basis)h+='<p class="meta"><b>What this rests on.</b> '+esc(ph.basis)+'</p>';
-  if(ph.sources.length&&WM.srcList)h+='<ul class="srcs">'+WM.srcList(B.sources,ph.sources.join('; '))+'</ul>';
+  if(ph.sources.length&&WM.srcList&&!smallScreen())h+='<ul class="srcs">'+WM.srcList(B.sources,ph.sources.join('; '))+'</ul>';
   h+='<p class="meta">The sources give the order of events and no hours, so the clock counts phases.'+(B.cal.note?' '+esc(B.cal.note):'')+'</p>';
   return h+'</div>'}
 function about(){return '<details><summary>About this prototype</summary>'+(P.about||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'<p>The map is drawn with MapLibre GL JS.</p></details>'}
@@ -2705,7 +2711,7 @@ function item(o,text){return '<li><button data-pick="'+o.tr.id+'"><span class="s
 var panelKey='';
 function renderPanel(sc){
   var me=sel?sc.filter(function(o){return o.tr.id===sel})[0]:null,ev=curEvent();
-  var gG=gateShown();if(gG){var gk='gate|'+gG.id;if(gk!==panelKey){panelKey=gk;panel.innerHTML=gateHtml(gG);panel.scrollTop=0}return}   // a chapter's gate (BP-47)
+  var gG=gateShown();if(gG&&!(info&&infoGate===gG.id)){var gk='gate|'+gG.id;if(gk!==panelKey){panelKey=gk;panel.innerHTML=gateHtml(gG);panel.scrollTop=0}return}   // a chapter's gate (BP-47)
   if(vwOn&&!sel&&!orSel&&!info&&!rcSel){var vk=vwPaneKey();if(vk!==panelKey){panelKey=vk;panel.innerHTML=vwPaneHtml();panel.scrollTop=0}return}   // a page in views: the view's text, its lines with their sources
   if(sumAt!=null){var sk='sum|'+sumAt+'|'+sumMode;if(sk!==panelKey){panelKey=sk;panel.innerHTML=summaryHtml();panel.scrollTop=0}return}
   if(rcSel&&!sel&&base.rc&&RCF[rcSel]){var rk2='rc|'+rcSel;if(rk2!==panelKey){panelKey=rk2;panel.innerHTML=featureHtml();panel.scrollTop=0}return}
@@ -2730,7 +2736,7 @@ function renderPanel(sc){
     /* the Now text and the lists of units share the pane: opening a list folds the Now text away, and closing every list opens it again */
     h+=linksHtml();
     var es=!landing&&t>=T1-1e-6?SUMS.filter(function(x){return x.kind==='end'})[0]:null;   // the end of the battle: its summary and the bridge to what came next (27 Nov 2026)
-    if(es)h+='<div class="endsum"><div class="eyebrow">The end of the battle &middot; '+esc(nowText())+'</div><h2>'+esc(es.title)+'</h2><p class="phase">'+esc(es.text)+'</p>'+(es.bridge?'<div class="bridge"><b>What came next.</b> '+esc(es.bridge)+'</div>':'')+(WM.srcList?'<ul class="srcs">'+WM.srcList(B.sources,(es.sources||[]).join('; '))+'</ul>':'')+'</div>';
+    if(es)h+='<div class="endsum"><div class="eyebrow">The end of the battle &middot; '+esc(nowText())+'</div><h2>'+esc(es.title)+'</h2><p class="phase">'+esc(es.text)+'</p>'+(es.bridge?'<div class="bridge"><b>What came next.</b> '+esc(es.bridge)+'</div>':'')+(WM.srcList&&!smallScreen()?'<ul class="srcs">'+WM.srcList(B.sources,(es.sources||[]).join('; '))+'</ul>':'')+'</div>';
     h+='<details class="nowd"'+(nowOpen?' open':'')+'><summary class="eyebrow">'+esc(ev?'Now: '+ev.name:B.opening.label)+'</summary><p class="phase">'+esc(ev?ev.text:B.opening.text)+'</p></details>';
     if(PHS&&!landing) h+=phaseHtml();   // the phase clock: which phase this is and what it rests on (SR-45: "the pane says what each phase rests on")
     if(landing) h+='<p class="meta start">Press play to begin. The units come onto the map as the battle starts.</p>';
@@ -2750,7 +2756,7 @@ function renderPanel(sc){
     var lo=sc.filter(function(o){return o.s.kind==='lost'});
     if(lo.length){U+='<details class="evs onmap" data-g="_lo"'+(grpOpen._lo?' open':'')+'><summary>No longer followed by the sources <span class="cnt">('+lo.length+')</span></summary><ul class="ulist">';lo.forEach(function(o){U+=item(o,'last placed '+o.s.k.te.split(' or later')[0].split(' to ').pop())});U+='</ul></details>'}
     if(U) h+='<details class="evs umd"'+(umdOpen?' open':'')+'><summary>Unit movement details</summary><div class="umdb">'+U+'</div></details>';
-    h+='<p class="meta" style="margin-top:14px">Tap a unit for its source and how sure the position is.</p>'+about();
+    h+='<p class="meta" style="margin-top:14px">'+(smallScreen()?'Tap a unit for how sure its position is. The sources are under the i button.':'Tap a unit for its source and how sure the position is.')+'</p>'+about();
   }
   panel.innerHTML=h; if(sel) panel.scrollTop=0;
 }
@@ -2779,7 +2785,35 @@ function otherMaps(){ var hid=bases.filter(function(b){return b.hidden&&!b.of});
     var rest=hid.filter(function(b){return b!==base}); if(rest.length) h+='<p class="meta">Also: </p><ul class="rcl">'+rest.map(item).join('')+'</ul>'; return h+'</div>' }
   var ext=(P.other_maps||[]).map(function(o){return '<li><b>'+esc(o.label)+'</b>'+(o.note?'<span>'+esc(o.note)+'</span>':'')+(o.link?' <a href="'+esc(o.link)+'" target="_blank" rel="noopener">'+esc(o.link_label||'The original')+'</a>':'')+'</li>'}).join('');   // playback.other_maps (10 Dec 2026, the Greene brief): maps linked, not hosted
   return '<div class="othermaps"><h3>Other maps of this ground</h3><ul class="rcl">'+hid.map(item).join('')+ext+'</ul></div>'}
-function mapDetails(){var h='<button class="back" id="back">&larr; All units</button><div class="eyebrow">The map on screen</div>',row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>':''};
+/* Sources for this page (Fix 21, 19 Dec 2026; Morgan: "Build out a reference section in the info button"): every source the page's own rows cite, by what
+   it stands behind, the most cited first; author, title, date and the pages the Sources sheet records, nothing quoted. At the top of the i button's panel
+   at every screen size, and on a small screen the only place sources are listed. A source with no record in the page's file is listed by its number. */
+var infoGate=null;   // the gate the reader pressed i at: until then a gate keeps the pane (Fix 21: without this the i button did nothing at a gate, and a gate's sources are there)
+var REFS=null,refOpen={},REF_G=[['events','Events and results'],['positions','Positions, moves and who held what'],['summaries','Summaries and scorecards'],['units','Units and commanders'],['other','Other readings'],['map','The maps']];
+function refOf(id){var S=(CH&&CH.chapter&&CH.chapter.sources)||{};return B.sources[id]||S[id]||null}
+function refsAll(){if(REFS)return REFS;REFS={};REF_G.forEach(function(g){REFS[g[0]]={}});
+  var add=function(g,id){REFS[g][id]=(REFS[g][id]||0)+1},
+    walk=function(o,g){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(function(x){walk(x,g)});return}
+      Object.keys(o).forEach(function(k){var v=o[k];
+        if((k==='sources'||k==='verdict_sources')&&Array.isArray(v))v.forEach(function(id){if(typeof id==='string')add(g,id)});
+        else if(k==='source'&&typeof v==='string')v.split(/;\s*/).forEach(function(id){if(refOf(id))add(g,id)});
+        else walk(v,k==='other'?'other':k==='opening'&&g==='events'?'positions':g)})};
+  var G={events:'events',clashes:'events',event_view:'events',views:'events',tracks:'positions',places:'positions',playback:'positions',summaries:'summaries',gates:'summaries',time:'summaries',units:'units',alternatives:'other',maps:'map',base:'map',reconstructions:'map'};
+  Object.keys(raw).forEach(function(k){if(k!=='sources'&&k!=='__ch')walk(raw[k],G[k]||'events')});return REFS}
+/* the pages a source's record gives: its citation from the page reference on, where it starts by repeating the title; whole where it names a larger work */
+function refPages(s){var c=String(s.citation||'').replace(/[;.]?\s*(?:[Rr]ead (?:in full )?from )?(?:scans supplied by Morgan|Morgan's (?:PDF|copy|page images|transcription))[^;]*/g,'').trim();
+  if(!/\bpp?\.\s?\d|\bcited by\b|\bchs?\.\s?\d|\bPages \d/.test(c))return '';
+  var n=function(x){return String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()},m=/(?:[Aa]s |\()?(?:printed|quoted) in |\bvol\. |\b(?:about )?pp?\.\s?\d|\bchs?\.\s?\d|\bcited by\b|\bPages \d/.exec(c);
+  if(m&&n(c.slice(0,m.index)).indexOf(n(s.title).slice(0,14))>=0){var k=m.index;while(k>0&&!/[;,(]/.test(c.charAt(k-1)))k--;c=c.slice(k).trim()}
+  return c.replace(/[;,.\s]+$/,'')}
+function refItem(id){var s=refOf(id);if(!s)return '<li><code>'+esc(id)+'</code> <span class="meta">This page\'s file holds no details of this source.</span></li>';
+  var t=esc(s.title||id),pg=refPages(s);return '<li><code>'+esc(id)+'</code> '+(s.author?esc(s.author)+', ':'')+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+t+'</a>':'<b>'+t+'</b>')+(s.date&&!/^(n\/a|not stated|modern)$/.test(s.date)?' ('+esc(s.date)+')':'')+(pg?'<span class="refp">'+esc(pg)+'</span>':'')+'</li>'}
+function refsHtml(){var R=refsAll(),all={},h='';REF_G.forEach(function(g){var ids=Object.keys(R[g[0]]);if(!ids.length)return;ids.forEach(function(id){all[id]=1});
+    ids.sort(function(a,b){return R[g[0]][b]-R[g[0]][a]||(+a.slice(1)||0)-(+b.slice(1)||0)});
+    h+='<details class="refg" data-ref="'+g[0]+'"'+(refOpen[g[0]]?' open':'')+'><summary>'+g[1]+' <span class="cnt">('+ids.length+')</span></summary><ul class="srcs">'+ids.map(refItem).join('')+'</ul></details>'});
+  var n=Object.keys(all).length;return n?'<section class="refs"><h2>Sources for this page</h2><p class="meta">'+n+(n===1?' source':' sources')+', by what each stands behind; the most cited first.</p>'+h+'</section>':''}
+panel.addEventListener('toggle',function(e){var d=e.target;if(d.classList&&d.classList.contains('refg'))refOpen[d.getAttribute('data-ref')]=d.open},true);
+function mapDetails(){var h='<button class="back" id="back">&larr; All units</button>'+(smallScreen()&&base.rc?'<div class="state inferred rcw"><b>This map is a reconstruction</b>'+esc(base.rc.credit||'A WarMapper reconstruction')+'</div>':'')+refsHtml()+'<div class="eyebrow">The map on screen</div>',row=function(k,v){return v?'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>':''};
   var cr='<p class="meta credits">Credits for what is on screen: '+lastCredit+'</p>';
   h+=otherMaps();
   if(base.rc&&base.rg&&base.region_lines==='keep') return h+reconDetails(base.rg)+reconDetails()+cr;   // "keep" (10 Dec 2026): two maps on screen as one, so both say what they are, the one round the other first
@@ -3097,7 +3131,7 @@ on('zfit',function(){setFollow(false);setPreset(null);mv.jump(mv.cameraFor(base.
 (function(){var app=document.querySelector('.app'),b=$('zfull'); if(!b) return;   // full screen is not offered where the browser does not allow it (inside some embedded views)
   if(!document.fullscreenEnabled||!app.requestFullscreen){b.hidden=true;return}
   b.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else app.requestFullscreen()})})();
-on('binfo',function(){closeSummary();sel=null;rcSel=null;info=(opts&&opts.shown())||!info;panelKey='';if(info){sheet.open();pane.show()}mv.kick()});
+on('binfo',function(){closeSummary();sel=null;rcSel=null;var gi=gateShown();info=(opts&&opts.shown())||!info||!!(gi&&infoGate!==gi.id);infoGate=info&&gi?gi.id:null;panelKey='';if(info){sheet.open();pane.show()}mv.kick()});
 /* phones: the text sheet under the map. It starts as a strip; a tap on the handle opens it to about half the screen and closes it
    again, and dragging the handle sets any height in between. Dragged right down, or with the map's hide-text button, it goes away
    and only the handle is left; a tap or a drag on the handle brings it back. Tapping a unit opens it so the unit's details can be read. */
@@ -3204,7 +3238,7 @@ function gateAt(v){for(var i=0;i<GATES.length;i++)if(Math.abs(GATES[i].t-v)<1e-6
 function gateEnd(){return GATES.filter(function(G){return G.t>=T1-1e-6})[0]||null}
 function gateShown(){if(vwOn)return vwGateNow();if(!GATES.length||landing||opbOn)return null;var pl=clk&&clk.playing;if(gateHeld&&Math.abs(t-gateHeld.t)<1e-6&&!pl)return gateHeld;
   var e=gateEnd();if(e&&t>=T1-1e-6&&!pl&&(!ORI||oHalt==null))return e;return null}
-function chSrc(ids){ids=ids||[];if(!ids.length)return '';var S=(CH&&CH.chapter&&CH.chapter.sources)||{};
+function chSrc(ids){ids=ids||[];if(!ids.length||smallScreen())return '';var S=(CH&&CH.chapter&&CH.chapter.sources)||{};
   return '<span class="chsrc">'+ids.map(function(id){var s=S[id]||B.sources[id];return esc(s?((s.author?String(s.author).split(',')[0]+', ':'')+(s.short||s.title||id)+(s.page?' '+s.page:'')):id)}).join('; ')+'</span>'}
 var GSTAT={'not yet tested':'nyt','on track':'ok','at risk':'risk','met':'met','failed':'fail'};
 function gateHtml(G){var g=G.g,end=G.t>=T1-1e-6,h='<div class="eyebrow">'+esc(g.eyebrow||'Gate')+'</div><h2 class="sumh">'+esc(g.title||'Is the plan working?')+'</h2>';
@@ -3258,7 +3292,7 @@ if(PRS){window.addEventListener('keydown',function(e){if(!prOn)return;var tg=(e.
 function opbPhone(){return wrap.clientWidth<560}
 function opbBoxHtml(x,i){var lines=String(x.text||'').split(/\n+/),h='<h2>'+esc(x.title||'')+'</h2>',inL=false;
   lines.forEach(function(l){l=l.trim();if(!l)return;if(/^[-•] /.test(l)){if(!inL){h+='<ul>';inL=true}h+='<li>'+esc(l.replace(/^[-•] /,''))+'</li>'}else{if(inL){h+='</ul>';inL=false}h+='<p>'+esc(l)+'</p>'}});if(inL)h+='</ul>';
-  var src=x.sources||x.source_ids||[];if(src.length)h+='<div class="opbs">'+chSrc(src)+'</div>';return h}
+  var src=x.sources||x.source_ids||[];if(src.length&&!smallScreen())h+='<div class="opbs">'+chSrc(src)+'</div>';return h}
 function opbRender(){var L=$('opb');if(!L)return;var ph=opbPhone(),n=OPB.length,one=ph||prOn,h='';
   OPB.forEach(function(x,i){if(one&&(ph?i!==opbI:i>opbI))return;h+='<section class="opbx" data-i="'+i+'">'+(ph?'<div class="opbc">'+(i+1)+' of '+n+(i<n-1?' &middot; swipe for the next':'')+'</div>':'')+opbBoxHtml(x,i)+'</section>'});
   var last=!one||opbI>=n-1;h+='<button class="opbn" id="opbn">'+(last?'Next: to the map &rarr;':'Next box &rarr;')+'</button>';
@@ -3640,18 +3674,19 @@ function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date
 function vwClock(){var v=vwCur();if(!v)return;var R=v.raw,a=R.clock||oDay(B.isoOf(Math.floor(t+1e-6))),b=R.clock?(R.clock_note||''):'',c=$('clock'),d=$('clockdate');if(c.textContent!==a)c.textContent=a;if(d.textContent!==b)d.textContent=b}
 function vwPaneKey(){var v=vwCur(),st=v?vwState(v):[];return 'vw|'+vwI+'|'+st.join(',')+'|'+vwPhone()}
 function vwPrevLink(){return LINKS.filter(function(x){return x.kind==='previous'})[0]||null}   // Fix 11: a page in views that has a page before it in the chapter (the campaign: Cowpens)
+function vwSrc(ids){return ids.length&&!smallScreen()?'<div class="vwsrc">'+chSrc(ids)+'</div>':''}
 function vwPaneHtml(){var v=vwCur();if(!v)return '';var pv=vwPrevLink(),st=vwState(v),h=(pv?'<div class="cbl"><span class="eyebrow">Before this, in the chapter</span><button data-lnk="'+esc(pv.id)+'">'+esc(pv.name)+' <span class="cbs">'+esc(lspan(pv))+'</span><span class="cbg">&larr; Open it '+(linkAt(pv)===pv.to?'where it ends':'at '+esc(lday(linkAt(pv).slice(0,10))))+'</span></button></div>':'')+'<div class="eyebrow">'+esc(vwWord(v))+' '+v.n+' of '+VW.length+(v.raw.dates?' &middot; '+esc(v.raw.dates):'')+'</div><h2>'+esc(v.title)+'</h2>',all={};
   v.sources.forEach(function(s){all[s]=1});
   if(v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(l)h+='<p class="sumtx">'+vwTx(l.replace(/^[-•] /,''))+'</p>'});
   if(v.lines.length){h+='<div class="vwpl">';v.lines.forEach(function(x,j){x.sources.forEach(function(s){all[s]=1});
-      h+=vwLineHtml(x,st[j])+(x.sources.length?'<div class="vwsrc">'+chSrc(x.sources)+'</div>':'');
+      h+=vwLineHtml(x,st[j])+vwSrc(x.sources);
       if(x.kind==='group'){var cs=x.ties.filter(function(T){return T.kind==='clash'}).map(function(T){return T.c}).sort(function(a,b){return a.t-b.t});
         if(cs.length){h+='<ul class="vwraids">';cs.forEach(function(c){var R=c.raw,e=OEVR[R.event]||{};(R.sources||[]).forEach(function(s){all[s]=1});
-          h+='<li><button data-orev="'+esc(R.event||'')+'">'+oIcon(c)+'<span><b>'+esc(e.name||R.place||c.id)+'</b>, '+esc(oWhen(e))+': '+esc(oResult(R))+'</span></button><div class="vwsrc">'+chSrc(R.sources||[])+'</div></li>'});h+='</ul>'}}});h+='</div>'}
+          h+='<li><button data-orev="'+esc(R.event||'')+'">'+oIcon(c)+'<span><b>'+esc(e.name||R.place||c.id)+'</b>, '+esc(oWhen(e))+': '+esc(oResult(R))+'</span></button>'+(smallScreen()?'':'<div class="vwsrc">'+chSrc(R.sources||[])+'</div>')+'</li>'});h+='</ul>'}}});h+='</div>'}
   if(v.raw.pane_events){var les=B.events.filter(function(e){return e.t>=v.t0-1e-6&&e.t<=v.t1+1e-6});   // pane_events (Fix 11): the view's every event, and all of the page's, each a button to its view
     h+='<h3>'+esc(v.raw.pane_events===true?'In this view':String(v.raw.pane_events))+'</h3>'+(les.length?'<ul class="evl">'+les.map(function(e){return oEvItem(e,false)}).join('')+'</ul>':'');
     if(B.events.length){h+='<details class="evs"'+(evOpen?' open':'')+'><summary>All events: jump to one</summary><ul class="evl">'+B.events.map(function(e){return oEvItem(e,false)}).join('')+'</ul></details>'}}
-  var ids=Object.keys(all);if(ids.length)h+='<details class="evs"><summary>Sources ('+ids.length+')</summary>'+oSrc(ids)+'</details>';
+  var ids=Object.keys(all);if(ids.length&&!smallScreen())h+='<details class="evs"><summary>Sources ('+ids.length+')</summary>'+oSrc(ids)+'</details>';
   return h}
 function vwPick(evid){var e=B.events.filter(function(x){return x.id===evid})[0];if(!e)return;var k=-1;VW.forEach(function(v,i){if(k<0&&e.t>=v.t0-1e-6&&e.t<=v.t1+1e-6)k=i});if(k<0)return;   // an event in the pane (Fix 11): its view, whole, and its clash's detail
   vwGo(k,'complete');var c=oClashOf(evid);if(c){orSel='C:'+c.id;panelKey=''}mv.kick()}
@@ -3853,9 +3888,9 @@ function kbFit(){KS.key='';kbBox();vwFit();if(KS.phase==='zoom')KS.c1=kbCamOf(KS
 function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(1);kbBox();vwFit();if(!landing){KS.phase='run';KS.lt=t;if(follow){KS.sec=kbSec(t);mv.map.jumpTo(kbCamOf(KS.cams[KS.sec].fit))}}else mv.map.jumpTo(kbView());
   var bl=document.querySelector('.bl'),rf=0;if(bl&&window.ResizeObserver)new ResizeObserver(function(){if(rf)return;rf=requestAnimationFrame(function(){rf=0;vwFit();vwKeep($('vwbox'))})}).observe(bl);mv.kick()}
 function kbPaneHtml(){var st=kbStates(),h='<details class="evs kbl"'+(vwPhone()?' open':'')+'><summary>The '+KS.lines.length+' numbered events</summary><div class="vwpl">';
-  KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j]==='pale'?'':st[j])+'<div class="vwsrc">'+chSrc(x.sources)+'</div>'});h+='</div></details>';
+  KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j]==='pale'?'':st[j])+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')});h+='</div></details>';
   if(!kbOpening())return h;h+='<details class="evs kbo"><summary>Where the opening map puts each force</summary><ul class="nd">';
-  KB.opening.forces.forEach(function(x){var a=lday(x.from),b=lday(x.to);h+='<li><b>'+esc(x.label)+'</b>: row '+esc(x.row)+', '+esc((a===b?a:a+' to '+b)+' '+WM.yr(WM.ymd(x.to)[0]))+' '+chip(x.confidence)+(x.precision_m?' good to about '+(x.precision_m>=1000?x.precision_m/1000+' km':x.precision_m+' m'):'')+'.'+(x.to<String(raw.time.start).slice(0,10)?' No row places it on 17 January: this is its last.':'')+'<div class="vwsrc">'+chSrc(x.sources)+'</div></li>'});
+  KB.opening.forces.forEach(function(x){var a=lday(x.from),b=lday(x.to);h+='<li><b>'+esc(x.label)+'</b>: row '+esc(x.row)+', '+esc((a===b?a:a+' to '+b)+' '+WM.yr(WM.ymd(x.to)[0]))+' '+chip(x.confidence)+(x.precision_m?' good to about '+(x.precision_m>=1000?x.precision_m/1000+' km':x.precision_m+' m'):'')+'.'+(x.to<String(raw.time.start).slice(0,10)?' No row places it on 17 January: this is its last.':'')+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')+'</li>'});
   return h+'</ul></details>'}
 function kbInfo(){var w=wrap.getBoundingClientRect(),bx=$('vwbox'),r=bx&&!bx.hidden?bx.getBoundingClientRect():null,st=kbStates();   // for tests
   return {phase:landing?'open':KS.phase,t:t,playing:clk.playing,moving:!!KS.mv||KS.phase==='zoom',sec:KS.sec,zoom:mv.map.getZoom(),center:mv.map.getCenter().toArray(),size:mv.size(),box:r?[r.left-w.left,r.top-w.top,r.right-w.left,r.bottom-w.top]:null,px:vwFontPx,over:vwOverPx,

@@ -321,6 +321,13 @@ leads on to the course page.
 A period map's details panel is made from the source its `source` names.
 Only sources the file cites are included, and every id cited anywhere in the file must be here.
 
+Where a reader sees them (Fix 21, 19 Dec 2026; Morgan: "Build out a reference section in the info button"): the i button's panel holds "Sources for
+this page" at every screen size: every source the page's rows cite, grouped by what it stands behind (events and results; positions, moves and
+who held what; summaries and scorecards; units and commanders; other readings; the maps), with its author, title, date and the pages its
+citation gives. An id with no entry here is listed by its number alone. On a small screen (860 px wide or less, or a phone on its side) that
+is the only place: the pane and the text sheet draw no source tags and no lists of sources, on any page. No row loses a source id. On a small screen
+the credit of a reconstructed map is not shown over the map either; its words open the i button's panel, above the sources.
+
 ### labels
 
 `{"text": "Chambersburg Road", "alt": "Chambersburg Pike", "at": [-77.279316, 39.850271], "angle": 29, "level": 0, "kind": "road"}`
@@ -536,7 +543,8 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
 - **The box** sits on the left under the map's own buttons and above the key (folded to one line), at the largest of 20 to 16 px that
   fits; a view that does not fit at 16 px is not made smaller (it scrolls, and the check reports it for Morgan to cut). Sources are never in
   the box: the pane gives the view's text, each line with its sources, the clashes of a group line with their dates and sources, and all the
-  view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane.
+  view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane, without its sources
+  (Fix 21: see `sources`).
 - **Presenter mode** holds once a view (and at the gate). Right, Space and Page Down go on; Left and Page Up go back, with presenter mode
   on or off. A link to a view carries `vw=N`.
 - **A number at several places** (Fix 18, 16 Dec 2026; Morgan: "Make 'Supply' number 6 and show number 6 on the map near Oliphant's Mill and Salisbury"). A numbered line whose ties are all `place:` ties, two or more, has its number at each of them, coming on together at its `at`. Any other numbered line still has exactly one tie that is drawn.

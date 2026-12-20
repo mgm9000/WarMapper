@@ -40,7 +40,7 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
 ```json
 {"format": "warmapper-chapter/1", "id": "hist-340-greene", "title": "...", "course": "hist-340", "noindex": true,
  "order": ["sc-orientation", "greene-carolina-campaign"],
- "sources": {"S1": {"author": "...", "title": "..."}},
+ "sources": {"S1": {"author": "...", "title": "...", "date": "...", "citation": "...", "url": "..."}},
  "playbacks": [{"page": "sc-orientation", "file": "sc-orientation-1775-1781",
    "opens_at": "1780-12-20", "clashes": {"from": "1780-01-01", "result": ["SCC39"]},
    "playback": {"key": {"standard": true, "side_words": true}, "presenter": {"offer": true}, "boxes": {"read": {}, "read_alone": true}},

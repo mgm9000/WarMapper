@@ -12,7 +12,8 @@ none of it is history):
   - the camera does not move inside a view: it changes only on Next (and Back);
   - Next and Back step view by view, then to the gate; presenter mode holds once a view (Right, Space, Page Down), and Left goes back;
   - the clock card shows the view's words in views 1 and 2, and a day in views 3 and 4;
-  - on a phone there is no box over the map: a one-line card names the view, and the list with its sources is in the pane;
+  - on a phone there is no box over the map: a one-line card names the view, and the list is in the pane without its sources, which are under the i
+    button (Fix 21, 19 Dec 2026);
   - a page without views (sc-orientation) shows none of it.
 """
 import json, os, sys
@@ -114,8 +115,10 @@ def browser(serve):
             if v['box'] is not None: fails.append('phone: a box over the map')
             if 'View 2 of 4' not in card: fails.append('phone: no card naming the view (%r)' % card)
             txt = pg.inner_text('#panel')
-            if 'Echo Fort' not in txt or 'Made-up source' not in txt: fails.append('phone: the list and its sources are not in the pane')
+            if 'Echo Fort' not in txt or 'Made-up source' in txt: fails.append('phone: the list is not in the pane, or its sources are')
             pg.screenshot(path=os.path.join(HERE, 'shot-phone.png'))
+            pg.evaluate("document.getElementById('binfo').click()"); pg.wait_for_timeout(400)
+            if 'Made-up source' not in pg.evaluate("(document.querySelector('#panel .refs')||{}).textContent||''"): fails.append('phone: the sources are not under the i button')
             if errs: fails.append('phone: page errors: %s' % '; '.join(errs[:3]))
             pg.close()
             # a page without views
