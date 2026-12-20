@@ -17,11 +17,11 @@ A small screen is the player's phone layout: 860 px wide or less (the text is a 
   - the i button: a reconstruction's words open it; then "Sources for this page", with every source the page's rows cite, each with its title; nothing of
     Morgan's own files is named; it opens at a gate too, and Back gives the gate again;
   - another map's credit still shows on a phone as it did (nothing but the reconstruction's box is gone), and the i button still ends with the credits;
-  - at 1024x768 and 1440x900 the same walk draws the same text, map and credit as main, letter for letter, and the same picture at the opening (no
-    pixel more than 6 levels of 255 off: main differs from itself by up to 4); the i button's panel is main's with the new section put in and nothing taken out;
+  - at 1024x768 and 1440x900 the same walk draws the same text and credit as main, letter for letter (the map was compared too until Fix 21c, which
+    draws it at its full size: check_fix21c.py); the i button's panel is main's with the new section put in and nothing taken out;
   - 861 px wide is not a small screen; 860 is; 844x390 is; turning the phone or resizing the window draws the text again.
 """
-import functools, http.server, io, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
+import functools, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = '?chapter=hist-340-greene'; PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781')
@@ -49,7 +49,7 @@ def cited(page, chapter):
 
 
 def formats():
-    bad = []; head = git('log', '--format=%H', '--grep=^Fix 21', '-1').decode().strip()
+    bad = []; head = git('log', '--format=%H', '--grep=^Fix 21:', '-1').decode().strip()
     now = (lambda f: git('show', '%s:%s' % (head, f))) if head else (lambda f: open(os.path.join(ROOT, f), 'rb').read() if os.path.exists(os.path.join(ROOT, f)) else b'')
     files = [f for f in git('ls-tree', '-r', '-z', '--name-only', BASE, '--', 'playbacks', 'courses', 'index.html', 'data').decode().split('\0') if f.endswith(('.json', '.html', '.csv'))]
     for f in files:
@@ -77,7 +77,6 @@ TABLE = "[...document.querySelectorAll('#panel table')].map(t=>{const p=document
 
 def browser(quick, alone):
     from playwright.sync_api import sync_playwright
-    from PIL import Image, ImageChops
     old = tempfile.mkdtemp(prefix='fix21-'); subprocess.run('git archive %s app chapters playbacks courses index.html | tar -x -C %s' % (BASE, old), shell=True, cwd=ROOT, check=True); bad = []; note = {'box': [], 'lines': []}
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -151,11 +150,9 @@ def browser(quick, alone):
             for w, h in ((1024, 768), (1440, 900)):
                 A, O = open_(NEW, page, tail, w, h), open_(OLD, page, tail, w, h); n = 0
                 for x in (A, O): do(x, "__wm.views&&__wm.views()&&__wm.viewGo(0,'complete')"); x.clock.run_for(6000); x.wait_for_timeout(900)   # the credit has faded
-                i1, i2 = (Image.open(io.BytesIO(x.screenshot())).convert('RGB') for x in (A, O)); d = ImageChops.difference(i1, i2); d = d.convert('L').point(lambda v: 255 if v > 6 else 0).getbbox()   # up to 4 levels of 255 here and there is the drawing's own rounding: main shows it against itself (pw1-africa, 19 Dec)
-                if d: bad.append('%s %d: the opening picture differs from main in %s' % (W, w, d))
                 for name, js in walk(A, most):
                     do(A, js); do(O, js); n += 1; a, o = A.evaluate(STATE), O.evaluate(STATE)
-                    for k in ('panel', 'credit', 'shown', 'ov'):
+                    for k in ('panel', 'credit', 'shown'):   # not the map: Fix 21c draws it at its full size, and checks it
                         if a[k] != o[k]:
                             j = next((q for q, (x, y) in enumerate(zip(str(a[k]), str(o[k]))) if x != y), 0); bad.append('%s %d, %s: the %s differs from main: ...%s... / ...%s...' % (W, w, name, k, str(a[k])[max(0, j - 30):j + 50], str(o[k])[max(0, j - 30):j + 50])); break
                 for x in (A, O): do(x, "__wm.select(null);document.getElementById('binfo').click()")
