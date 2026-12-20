@@ -60,6 +60,15 @@ def data_checks():
     return fails, notes
 
 
+def ready(pg, i=None, secs=1.5):
+    """Fix 22 (SC-19): wait for the page itself, not for a fixed time: the player is up, the wanted view is the one standing (when `i` is given),
+    and the camera has stopped. A fixed sleep failed now and then when the machine was busy."""
+    cond = "(function(){return window.__wm&&__wm.views&&__wm.views()&&__wm.mv&&__wm.mv.map&&!__wm.mv.map.isMoving()%s})()" % ('' if i is None else '&&__wm.views().i===%d' % i)
+    try: pg.wait_for_function(cond, timeout=90000, polling=250)
+    except Exception: pass   # the checks that follow say what is wrong
+    pg.wait_for_timeout(int(secs * 1000))
+
+
 def browser(serve):
     from playwright.sync_api import sync_playwright
     fails = []; notes = []
@@ -71,7 +80,7 @@ def browser(serve):
             tag = '%dx%d' % (w, h)
             # View 2's box
             pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.goto(url + '#vw=2'); pg.wait_for_timeout(8000)
+            pg.goto(url + '#vw=2'); ready(pg, 1, 3)
             b = pg.evaluate(BOXJS); over = b['sh'] - b['ch']
             if b['text'] != LINE5: fails.append('%s View 2 line 5 reads %r' % (tag, b['text']))
             if b['icons'] != 2: fails.append('%s View 2 line 5 draws %d icons (2 wanted)' % (tag, b['icons']))
@@ -80,7 +89,7 @@ def browser(serve):
             pg.close()
             # View 3: Next from View 2, the ride and the move
             pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.add_init_script(C5.PROBE); pg.goto(url + '#vw=2'); pg.wait_for_timeout(6000)
+            pg.add_init_script(C5.PROBE); pg.goto(url + '#vw=2'); ready(pg, 1, 2)
             pg.click('#vwnext'); t0 = time.time(); rec = []; names0 = None; own = None
             while time.time() - t0 < 80:
                 s = pg.evaluate(C5.NOW); s['s'] = time.time() - t0; rec.append(s)
@@ -113,9 +122,9 @@ def browser(serve):
             if not e8['r'] or not (0 <= e8['r'][0] and e8['r'][2] <= e8['w'] and 0 <= e8['r'][1] and e8['r'][3] <= e8['h']): fails.append('%s View 3 after the move: number 8 is not on the map (%s)' % (tag, e8['r']))
             if 8 not in rec[-1]['marks']: fails.append('%s View 3 after the move: number 8 is not drawn' % tag)
             # Next goes on to View 4, and Back from View 4 shows View 3 at its own camera
-            pg.click('#vwnext'); pg.wait_for_timeout(6000)
+            pg.click('#vwnext'); ready(pg, 3, 2)
             if pg.evaluate('__wm.views().i') != 3: fails.append('%s: Next from the end of View 3 did not reach View 4' % tag)
-            pg.click('#vwback'); pg.wait_for_timeout(5000)
+            pg.click('#vwback'); ready(pg, 2, 2)
             now = pg.evaluate(C5.NOW)
             if now['i'] != 2: fails.append('%s: Back from View 4 did not reach View 3' % tag)
             elif abs(now['c'][0] - own[0][0]) > 0.05 or abs(now['c'][1] - own[0][1]) > 0.05 or abs(now['z'] - own[1]) > 0.03:

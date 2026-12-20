@@ -334,7 +334,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 
 ## SR-24 Controls and layout on phones, tablets and desktops
 
-- **Decided:** 18 to 22 Nov 2026 (PRD, PR 29, 33, 34, 35, 37, 51). **Rule:** a Start over button; Type of map, Follow, Map options and Battle options menus; a text sheet on phones; a fold-away narrower pane on tablets; a draggable pane on desktops.
+- **Decided:** 18 to 22 Nov 2026 (PRD, PR 29, 33, 34, 35, 37, 51); the Rule reworded 19 Dec 2026 (Morgan's yes, SC-16, for the Options pane built in Fix 17). **Rule:** a Start over button; one Options button, the first of the buttons on the right of the map, which opens Type of map, Follow the action, Map options and Battle options together in the text pane; nothing but the key, the clock, the scale and a page's own box or card stands over the left of the map; a text sheet on phones; a fold-away narrower pane on tablets; a draggable pane on desktops. A new button never makes the stack taller.
 - **Scope:** all battles. **Built in:** shared player. **Check:** open each at three widths.
 - **Status:** all applied (shared; not re-tested in this session).
 - **Enforced by:** player; check: fails if a unit on the map has no name or label; screenshots at phone and desktop widths.
