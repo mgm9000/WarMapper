@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 BASE = os.environ.get('FIX17_BASE', '4e443c8')   # main as Fix 17 found it
 CH = '/?chapter=hist-340-greene'
 PAGES = [('cowpens', CH), ('guilford-courthouse', CH), ('greene-lead-up-1780', CH), ('greene-carolina-campaign', CH), ('greene-sc-1781', CH),   # the chapter's five
-         ('sc-orientation', '/'), ('mylae', '/'), ('pw1-sicily', '/'), ('gettysburg', '/')]   # an orientation, a Punic battle, a Punic campaign, a standard battle
+         ('greene-lead-up-1780', '/'), ('mylae', '/'), ('pw1-sicily', '/'), ('gettysburg', '/')]   # an orientation, a Punic battle, a Punic campaign, a standard battle
 SIZES = [(1440, 900), (1920, 1080), (1024, 768), (390, 844), (844, 390)]
 SET = re.compile(r'"controls": ?\{\s*"options": ?true\s*\},?\s*')
 ROOM = """()=>{const w=document.getElementById('mapwrap').getBoundingClientRect(),R=e=>{if(!e||e.hidden||!e.offsetParent)return null;const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null},q=s=>R(document.querySelector(s));

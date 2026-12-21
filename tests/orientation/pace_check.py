@@ -2,7 +2,7 @@
 its symbol crosses the screen. Written 30 Nov 2026 after three rounds of "too quick", "jerky" and "flashing": before changing the pace
 again, measure it.
 
-  python3 tests/orientation/pace_check.py                                  South Carolina, from April 1779 to the end (about 6 minutes)
+  python3 tests/orientation/pace_check.py                                  the lead-up, 1780 (greene-lead-up-1780; until 20 Dec 2026 South Carolina from April 1779)
   python3 tests/orientation/pace_check.py --from 1780-04-25 --to 1780-08-01  a stretch of it
   python3 tests/orientation/pace_check.py greene-carolina-campaign --from 1781-01-17 --to 1781-03-15
   python3 tests/orientation/pace_check.py --json out.json                  keep every frame (wall time, clock, each force's place and strength)
@@ -66,7 +66,7 @@ def speeds(rows, ix, iy, win=0.33):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('playback', nargs='?', default='sc-orientation'); ap.add_argument('--from', dest='start', default='1779-04-01'); ap.add_argument('--to', dest='end', default=None)
+    ap.add_argument('playback', nargs='?', default='greene-lead-up-1780'); ap.add_argument('--from', dest='start', default='1780-01-01')   # sc-orientation was retired on 20 Dec 2026 (SC-20): its address is a pointer now; ap.add_argument('--to', dest='end', default=None)
     ap.add_argument('--view', default='-80.95,33.70633,6.85'); ap.add_argument('--json', default=None); ap.add_argument('--least-seconds', type=float, default=2.0)
     ap.add_argument('--limit', type=float, default=1500, help='stop after this many seconds whatever the clock says')
     a = ap.parse_args(argv)

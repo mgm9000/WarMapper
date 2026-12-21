@@ -154,7 +154,8 @@ def browser(serve, sizes):
                 m0 = re.search(r'[#&]at=([^&]+)', s['hash']); start = battle(p)['time']['start']
                 if p in VIEWS:
                     if 'vw=1' not in s['hash'] and not (s.get('views') and s['views']['i'] == 0): fails.append('%s: %s did not open on View 1 (%s)' % (tag, p, s['hash']))
-                elif not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start: fails.append('%s: %s did not open at its own start %s (address %s)' % (tag, p, start, s['hash']))
+                # 20 Dec 2026 (SC-20): Cowpens has no hand-off now, so nothing writes an address at its opening; no address means its own start
+                elif not (m0 is None and p == 'cowpens') and (not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start): fails.append('%s: %s did not open at its own start %s (address %s)' % (tag, p, start, s['hash']))
                 want = (['previous:%s' % ORDER[i - 1]] if i else []) + (['next:%s' % ORDER[i + 1]] if i + 1 < len(ORDER) else ['next:course:hist-340-greene'])
                 if s['links'] != want: fails.append('%s: %s offers %s, not %s' % (tag, p, s['links'], want))
                 if not s['presenter']['offer']: fails.append('%s: %s does not offer presenter mode' % (tag, p))
@@ -210,7 +211,7 @@ def browser(serve, sizes):
             pg.close()
         # without ?chapter= the standard pages read no chapter file and keep their own links
         pg = br.new_page(viewport={'width': 1440, 'height': 900}); net = []; pg.on('request', lambda r: net.append(r.url))
-        own = {'cowpens': ['next:greene-carolina-campaign', 'previous:sc-orientation'], 'greene-carolina-campaign': ['next:guilford-courthouse', 'previous:cowpens'],
+        own = {'cowpens': ['next:greene-carolina-campaign'], 'greene-carolina-campaign': ['next:guilford-courthouse', 'previous:cowpens'],
                'guilford-courthouse': ['next:course:hist-340', 'previous:greene-carolina-campaign']}
         for p, want in own.items():
             net.clear(); pg.goto(base + '/playbacks/%s/' % p); settle(pg, 4500); s = pg.evaluate(STATE)

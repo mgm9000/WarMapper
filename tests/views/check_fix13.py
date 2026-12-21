@@ -39,7 +39,7 @@ def formats():
         P = b['playback']
         for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []):
             if x.get('echelon') in ('detachment', 'squadrons'): bad.append('%s: the symbol %s is drawn with %s' % (p, x['label'], x['echelon']))
-        if p == 'cowpens' and [x['echelon'] for x in P['groups'] + P['handoff']['units']] != ['corps'] * 4: bad.append('cowpens: a group or hand-off symbol is not a corps')
+        if p == 'cowpens' and [x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] != ['corps'] * 2: bad.append('cowpens: a group symbol is not a corps')   # 20 Dec 2026 (SC-20): Cowpens's hand-off from the orientation is gone, so its two hand-off symbols are too; the two groups remain
     f = 'data/WarMapper battle data/csv/Revolutionary War/Positions.csv'
     if subprocess.run(['git', 'show', 'origin/main:' + f], cwd=ROOT, capture_output=True).stdout != open(os.path.join(ROOT, f), 'rb').read(): print('  note: Positions differs from origin/main (a later fix may have changed it)')
     H = data_io.table('Revolutionary War', 'Hypotheses')

@@ -12,7 +12,7 @@
 (3) The chapter files: every page they name is built; every status, plan and verdict has a source; every plan or hope names its letter or
     order; every id is found (tools/export_battles.py, chapters); each start page carries noindex.
 (4) In a browser, with a made-up chapter (chapters/zz-preview-check.json, written for the test and removed after; none of it is history) laid
-    on real pages: an orientation (sc-orientation), a campaign in legs (greene-carolina-campaign), a battle (cowpens) and a phase-clock
+    on real pages: an orientation (a made-up page built from the retired South Carolina orientation's data, 20 Dec 2026, SC-20), a campaign in legs (greene-carolina-campaign), a battle (cowpens) and a phase-clock
     battle (mylae):
     - the opening boxes leave every force drawn visible, at 1440 by 900 and 1920 by 1080; on a phone they are one card at a time;
     - Next clears them and play begins;
@@ -163,6 +163,50 @@ def options_only(rev, name):
     return C.page_current(name)
 
 
+def retired_only(rev, name):
+    """Morgan, 20 Dec 2026 (SC-20: "Delete this map, its replaced by this one"; his answer to the question in the chat: remove the page and every link to
+    it, keep every data row; a pointer at the old address; Cowpens loses its Previous link and hand-off). The sixth exception to "every standard page
+    stays byte-identical to main", and each part is narrow:
+    - the retired page (tools/build.py RETIRED): its page is the pointer build.retired_page makes, and its battle file differs from main only in the
+      Next link it no longer has (every data row of it is main's);
+    - a page that led back to it (Cowpens): its battle file differs from main only in the Previous link to a retired page, the hand-off from one, and
+      the source entries that came in with that hand-off (none may be added);
+    and the page is what tools/build.py makes of it."""
+    import build, consistency_check as C
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if name in build.RETIRED:
+        a['links'] = [l for l in a.get('links', []) if l.get('kind') != 'next']
+    else:
+        a['links'] = [l for l in a.get('links', []) if not (l.get('kind') == 'previous' and l.get('playback') in build.RETIRED)]
+        pb = a.get('playback') or {}
+        if (pb.get('handoff') or {}).get('from') in build.RETIRED: pb.pop('handoff')
+        if set(b.get('sources', {})) <= set(a.get('sources', {})): a['sources'] = {k: v for k, v in a['sources'].items() if k in b['sources']}
+    if not a.get('links'): a.pop('links', None)   # a page with no link left has no `links` key
+    return a == b and C.page_current(name)
+
+
+def retired_course(rev):
+    """The course page and file of a course whose chapter held a retired page (SC-20): course.json is main's without the retired slot, without it in the
+    chapter's order, and with the chapter's title changed to say so ("from the orientation" goes); the page is what tools/build.py makes of it."""
+    import build
+    out = []
+    for f in ('courses/hist-340/course.json', 'courses/hist-340/index.html'):
+        out.append(f)
+    old = git_show(rev, 'courses/hist-340/course.json'); path = os.path.join(ROOT, 'courses', 'hist-340', 'course.json')
+    if old is None or not os.path.exists(path): return []
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for e, e2 in zip(a['sections'], b['sections']):
+        e['playbacks'] = [x for x in e.get('playbacks', []) if x['id'] not in build.RETIRED]
+        for ch, ch2 in zip(e.get('chapters', []), e2.get('chapters', [])):
+            ch['order'] = [k for k in ch['order'] if k not in build.RETIRED]
+            if ch['order'] != ch2['order']: return []
+            ch['title'] = ch2['title']
+    if a != b: return []
+    return out if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() == build.course_page(os.path.dirname(path)) else []
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -173,9 +217,11 @@ def preview_only():
 
 def unlinked(rev):
     files, _ = identical(rev); bad = []
+    import build
     for f in files + ['index.html']:
         p = os.path.join(ROOT, f)
         if not os.path.exists(p) or f.endswith('battle.json') and False: continue
+        if f.startswith('playbacks/') and f.split('/')[1] in build.RETIRED and f.endswith('index.html'): continue   # the pointer at a retired page's address leads to the lead-up on purpose (SC-20)
         t = open(p, encoding='utf-8', errors='replace').read()
         if 'chapters/' in t or '?chapter=' in t: bad.append(f)
     return bad
@@ -195,6 +241,15 @@ def chapter_files():
 
 
 TEST_ID = 'zz-preview-check'
+BED = 'zz-preview-orientation'   # a made-up page, built here from the retired orientation's data (20 Dec 2026, SC-20): the browser tests need one orientation on the clock, with gates, and no page of the site is one now. It is written before the browser tests and removed after them.
+
+
+def bed_make():
+    import build, shutil
+    d = os.path.join(ROOT, 'playbacks', BED); os.makedirs(d, exist_ok=True)
+    shutil.copy(os.path.join(ROOT, 'playbacks', 'sc-orientation', 'battle.json'), os.path.join(d, 'battle.json'))
+    open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(build.page(BED, '../../app'))
+    return d
 
 
 def made_up_chapter():
@@ -207,7 +262,7 @@ def made_up_chapter():
     return {'format': 'warmapper-chapter/1', 'id': TEST_ID, 'title': 'Made-up chapter for the preview check', 'noindex': True,
             'sources': {'T1': {'author': 'Test, A.', 'title': 'Made-up source (test data)'}},
             'playbacks': [
-                ent('sc-orientation', 'sc-orientation-1775-1781', opens_at='1780-12-20', clashes={'from': '1780-01-01', 'result': ['SCC39']}, opening_boxes=B(3),
+                ent(BED, 'sc-orientation-1775-1781', opens_at='1780-12-20', clashes={'from': '1780-01-01', 'result': ['SCC39']}, opening_boxes=B(3),
                     gates=[gate('G1', '1780-12-28', False), gate('G2', '1781-01-17', True)],
                     links=[{'kind': 'next', 'playback': 'greene-carolina-campaign', 'title': 'Next test page', 'label': 'Next test page', 'from': '1781-01-17', 'to': '1781-03-15', 'unit': 'day'},
                            {'kind': 'battle', 'full': True, 'playback': 'cowpens', 'title': 'Battle of Cowpens', 'label': 'Battle of Cowpens', 'from': '1781-01-17T06:00', 'to': '1781-01-17T08:30', 'unit': 'minute'}]),
@@ -226,8 +281,8 @@ def serve():
 def browser():
     from playwright.sync_api import sync_playwright
     fails = []; notes = []
-    fil = {}
-    for pb in ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae'):
+    fil = {}; bed = bed_make()
+    for pb in (BED, 'greene-carolina-campaign', 'cowpens', 'mylae'):
         fil[pb] = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))['id']
     ch = made_up_chapter()
     for e in ch['playbacks']: assert e['file'] == fil[e['page']], (e['page'], fil[e['page']])
@@ -245,9 +300,9 @@ def browser():
             C = lambda pg: pg.evaluate('__wm.chapter()')
             # opening boxes, two window sizes
             for w, h in ((1440, 900), (1920, 1080)):
-                pg, errs = open_('sc-orientation', w, h); c = C(pg)
-                if not c['opb']: fails.append('sc-orientation %dx%d: the opening boxes are not up' % (w, h))
-                if c['unitsUnder']: fails.append('sc-orientation %dx%d: %d of %d forces under an opening box' % (w, h, c['unitsUnder'], c['units']))
+                pg, errs = open_(BED, w, h); c = C(pg)
+                if not c['opb']: fails.append('greene-lead-up-1780 %dx%d: the opening boxes are not up' % (w, h))
+                if c['unitsUnder']: fails.append('greene-lead-up-1780 %dx%d: %d of %d forces under an opening box' % (w, h, c['unitsUnder'], c['units']))
                 notes.append('opening boxes %dx%d: %d forces drawn, %d under a box, placer score %s' % (w, h, c['units'], c['unitsUnder'], c['opbScore']))
                 if w == 1440:
                     if c['clashes'] != sum(1 for x in [0]) and False: pass
@@ -268,14 +323,14 @@ def browser():
                     if 'Open the full battle' not in txt: fails.append('the end gate does not offer the full battle')
                     if 'Next test page' not in txt: fails.append('the end gate does not offer Next')
                     pg.screenshot(path=os.path.join(HERE, 'shot-end-gate-1440.png'))
-                if errs: fails.append('sc-orientation %dx%d: page errors: %s' % (w, h, '; '.join(errs[:3])))
+                if errs: fails.append('greene-lead-up-1780 %dx%d: page errors: %s' % (w, h, '; '.join(errs[:3])))
                 pg.close()
-            pg, errs = open_('sc-orientation', 390, 844); c = C(pg)
+            pg, errs = open_(BED, 390, 844); c = C(pg)
             n = pg.evaluate("document.querySelectorAll('#opb .opbx').length")
             if n != 1: fails.append('phone: %d opening cards shown at once (want 1)' % n)
             pg.screenshot(path=os.path.join(HERE, 'shot-opening-phone.png')); pg.close()
             # presenter mode on four kinds of page
-            for pb in ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae'):
+            for pb in (BED, 'greene-carolina-campaign', 'cowpens', 'mylae'):
                 pg, errs = open_(pb)
                 if C(pg)['opb']: pg.click('#opbn'); pg.wait_for_timeout(1200)
                 pg.evaluate("__wm.presenter.set(true)"); pg.evaluate("document.documentElement.classList.contains('wm-playing')&&document.getElementById('play').click()")
@@ -294,14 +349,14 @@ def browser():
                 if not back < ts[-1]: fails.append('presenter on %s: back did not go back' % pb)
                 if errs: fails.append('%s: page errors: %s' % (pb, '; '.join(errs[:3])))
                 pg.close()
-            for pb in ('sc-orientation', 'cowpens'):
+            for pb in (BED, 'cowpens'):
                 pg, errs = open_(pb, chapter=False); c = C(pg)
                 if c['id'] or c['gates'] or c['presenter']['offer'] or c['opbN']: fails.append('%s opened without ?chapter= shows a chapter: %s' % (pb, c))
                 if errs: fails.append('%s (no chapter): page errors: %s' % (pb, '; '.join(errs[:3])))
                 pg.close()
             br.close()
     finally:
-        srv.shutdown(); os.remove(tp)
+        srv.shutdown(); os.remove(tp); import shutil; shutil.rmtree(bed, ignore_errors=True)
     return fails, notes
 
 
@@ -360,7 +415,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in sized and f.endswith(('battle.json', 'index.html')))]
     button = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and options_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in button and f.endswith(('battle.json', 'index.html')))]
+    gone = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and retired_only(rev, f.split('/')[1])})
+    ccourse = retired_course(rev)
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in gone and f.endswith(('battle.json', 'index.html'))) and f not in ccourse]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
     if button: print('    the fifth exception, ordered by Morgan on 17 Dec 2026 (Fix 17: one Options button on every map): %d pages differ from %s only in the setting controls.options: %s' % (len(button), rev, ', '.join(button)))
     if sized: print('    the fourth exception, ordered by Morgan on 16 Dec 2026 (Fix 13: size marks): %s differ%s from %s only in the size marks of their symbols' % (', '.join(sized), 's' if len(sized) == 1 else '', rev))
     if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was, and (Fix 18, 16 Dec 2026) in three notes that called such a line straight' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))

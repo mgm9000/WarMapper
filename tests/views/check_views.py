@@ -14,7 +14,7 @@ none of it is history):
   - the clock card shows the view's words in views 1 and 2, and a day in views 3 and 4;
   - on a phone there is no box over the map: a one-line card names the view, and the list is in the pane without its sources, which are under the i
     button (Fix 21, 19 Dec 2026);
-  - a page without views (sc-orientation) shows none of it.
+  - a page without views (greene-carolina-campaign opened without ?chapter=; the South Carolina orientation, retired on 20 Dec 2026, was this page before) shows none of it.
 """
 import json, os, sys
 
@@ -123,9 +123,9 @@ def browser(serve):
             pg.close()
             # a page without views
             pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.goto('http://127.0.0.1:%d/playbacks/sc-orientation/' % port); pg.wait_for_timeout(5000)
-            if pg.evaluate('__wm.views()') is not None or pg.evaluate("!!document.getElementById('vwbar')||!!document.getElementById('vwbox')"): fails.append('sc-orientation shows views')
-            if errs: fails.append('sc-orientation: page errors: %s' % '; '.join(errs[:3]))
+            pg.goto('http://127.0.0.1:%d/playbacks/greene-carolina-campaign/' % port); pg.wait_for_timeout(5000)
+            if pg.evaluate('__wm.views()') is not None or pg.evaluate("!!document.getElementById('vwbar')||!!document.getElementById('vwbox')"): fails.append('greene-carolina-campaign (no chapter) shows views')
+            if errs: fails.append('greene-carolina-campaign (no chapter): page errors: %s' % '; '.join(errs[:3]))
             pg.close(); br.close()
     finally:
         srv.shutdown(); os.remove(tp)

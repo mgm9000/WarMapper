@@ -294,13 +294,6 @@ greene-carolina-campaign,sides.CR.short,British and Loyalist,,
 greene-carolina-campaign,sides.CR.name,British Crown forces (British regulars and Loyalist militia),,
 greene-carolina-campaign,orientation.flags.sides,"{""CR"": ""union-1606"", ""US"": ""stars-stripes-1777""}",,
 greene-carolina-campaign,about,"[""Greene's campaign between the Cowpens and Guilford Courthouse, 17 January to 15 March 1781. Each step on the map comes from a letter, a journal or a history that cites them, and the pane names its sources. Where the sources differ the event carries a dagger (\u2020) and gives the other reading.""]",,
-cowpens,handoff.from,sc-orientation,,"Morgan, 29 Nov 2026: each map of the chapter starts where the one before ended, with its last symbols, which fade as this one's come on."
-cowpens,handoff.center,"[-81.8135, 35.1345]",,
-cowpens,handoff.zoom,7,,
-cowpens,handoff.units,"[{""track"": ""SC-M8-US"", ""label"": ""Morgan's detachment"", ""echelon"": ""corps""}, {""track"": ""SC-M8b-CR"", ""label"": ""Tarleton's detachment"", ""echelon"": ""corps""}]",,
-cowpens,handoff.hold_seconds,2.5,,
-cowpens,handoff.fade_seconds,1.5,,
-cowpens,handoff.settle_seconds,2,,
 greene-carolina-campaign,handoff.from,cowpens,,"Morgan, 29 Nov 2026: each map of the chapter starts where the one before ended, with its last symbols, which fade as this one's come on."
 greene-carolina-campaign,handoff.center,"[-81.8, 35.127]",,
 greene-carolina-campaign,handoff.zoom,10.6,,
