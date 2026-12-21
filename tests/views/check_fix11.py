@@ -20,7 +20,7 @@ layer (the standard page unchanged); the page's own pace; the lead-up's leg bar.
       waits with every force standing (two events on one day), that is reported;
     - every number of the leg comes on once, and its box line lights;
     - the box covers no force, number or clash at any moment (and no flag: the legs draw none);
-    - after the last number the box stays about 3 s, fades over about 1 s, and the next leg's camera move and box follow with no click; the
+    - after the last number the box stays about 2 s (3 before Fix 23), fades over about 0.5 s (1 before Fix 23), and the next leg's camera move and box follow with no click; the
       last leg keeps its box and offers Next page;
     - the time per leg and in all is reported;
   - Back from leg 3 shows leg 2 at its end: every line lit, every number on; on leg 1, Back (the bar's and the pane's) leads to Cowpens;
@@ -31,6 +31,9 @@ layer (the standard page unchanged); the page's own pace; the lead-up's leg bar.
 """
 import json, os, re, subprocess, sys, time, glob
 
+# Fix 23 (20 Dec 2026; Morgan, SC-13, choice A "Cut waiting first"): the box stays 2 s after the last number (was 3) and fades over 0.5 s (was 1);
+# the camera's move takes 2 s; the marches take PACE_S seconds in all at every size (pace_seconds). The rules are kept; only the figures follow the fix.
+HOLD, FADE, PACE_S = 2, 0.5, 74
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 
@@ -60,8 +63,8 @@ def formats():
     got = [len([l for l in v.get('lines', []) if l.get('number') is not None]) for v in V]
     if got != NUMS: fails.append('format: numbered lines by leg %s (%s wanted)' % (got, NUMS))
     for v in V:
-        if not (v.get('run_on') and v.get('pace') and v.get('steady') and v.get('space_seconds') == 2 and v.get('run_on_seconds') == 3 and v.get('fade_out_seconds') == 1):
-            fails.append('format: view %d is not steady at the page\'s pace, 2 s apart, 3 s then a 1 s fade' % v['n'])
+        if not (v.get('run_on') and v.get('pace') and v.get('steady') and v.get('space_seconds') == 2 and v.get('run_on_seconds') == HOLD and v.get('fade_out_seconds') == FADE and v.get('ease_seconds') == 2 and v.get('pace_seconds') == PACE_S):
+            fails.append('format: view %d is not steady at the page\'s pace, 2 s apart, 2 s then a 0.5 s fade (Fix 23)' % v['n'])
     camp = json.load(open(os.path.join(ROOT, 'playbacks', 'greene-carolina-campaign', 'battle.json'), encoding='utf-8'))
     if camp.get('views'): fails.append('format: the campaign\'s own battle file has views (the standard page must not change)')
     if 'boxes' in (e.get('playback') or {}) and (e['playback']['boxes'].get('read')): fails.append('format: the chapter still sets the campaign\'s reading-time rule (boxes.read)')
@@ -166,9 +169,10 @@ def judge(rec, tag, fails, notes, presenter=False):
             if not (endAt and fadeAt and easeAt): fails.append('%s: the box did not hold, fade and give way (end %s, fade %s, next %s)' % (tg, endAt, fadeAt, easeAt))
             else:
                 hold = (fadeAt - endAt) / 1000.0; fade = (easeAt - fadeAt) / 1000.0
-                if not presenter and not 2.9 < hold < 3.3: fails.append('%s: the box stayed %.2f s after the last number (3 wanted)' % (tg, hold))
-                if not 0.9 < fade < 1.3: fails.append('%s: the fade took %.2f s (1 wanted)' % (tg, fade))
-                if min([x[4] for x in F if x[6]] or [1]) > 0.2: fails.append('%s: the box never faded' % tg)
+                if not presenter and not HOLD - 0.1 < hold < HOLD + 0.3: fails.append('%s: the box stayed %.2f s after the last number (%s wanted)' % (tg, hold, HOLD))
+                if not FADE - 0.1 < fade < FADE + 0.35: fails.append('%s: the fade took %.2f s (%s wanted)' % (tg, fade, FADE))
+                fs = [x[4] for x in F if x[6]]   # the box's opacity in each frame drawn while it fades
+                if len(fs) >= 4 and min(fs) > 0.2: fails.append('%s: the box never faded' % tg)   # Fix 23: a 0.5 s fade on a busy machine may be drawn in two or three frames; its length is judged above
                 if not presenter and not hold < 3.3: pass
             lens.append(((easeAt or F[-1][0]) - (F[0][0] if F else 0)) / 1000.0)
         else:

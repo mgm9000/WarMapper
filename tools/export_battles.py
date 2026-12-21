@@ -681,7 +681,8 @@ def export(pb, W):
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
 VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side',
-             'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates')   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
+             'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates',   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
+             'pace_seconds')   # Fix 23 (20 Dec 2026): the marches of all the page's views in this many seconds, at every screen size
 
 
 def views(pb, W, stepper, rows=None, lines=None):
@@ -805,6 +806,13 @@ def views(pb, W, stepper, rows=None, lines=None):
         if c.get('pace') is not None:
             assert c['pace'] in (True, False), 'Playback settings: stepper.%d.pace is true or false, not %r' % (n, c['pace'])
             assert not c['pace'] or (c.get('steady') and not c.get('seconds')), 'Playback settings: stepper.%d.pace needs steady and no seconds (the ride is at the page\'s own speed)' % n
+        ps = c.get('pace_seconds')
+        if ps is not None:   # Fix 23 (20 Dec 2026; Morgan, SC-13: the chain in 10 minutes): one speed on the screen for the whole page, worked out from the map's size
+            assert num_ok(ps) and 10 <= ps <= 600, 'Playback settings: stepper.%d.pace_seconds is a number of seconds from 10 to 600, not %r' % (n, ps)
+            assert c.get('pace') is True and c.get('steady'), 'Playback settings: stepper.%d.pace_seconds needs pace and steady (it sets the speed of the one steady ride)' % n
+            allc = [(cfg.get(str(j + 1)) if isinstance(cfg, dict) else (cfg[j] if j < len(cfg) else None)) or {} for j in range(len(rows))]
+            others = {x.get('pace_seconds') for x in allc}
+            assert len(others) == 1, 'Playback settings: pace_seconds is one number set on every view of %s (the page has one speed), not %s' % (name, sorted(others, key=str))
         sp = c.get('space_seconds')
         if sp is not None:
             assert num_ok(sp) and 0 < sp <= 10, 'Playback settings: stepper.%d.space_seconds is a number of seconds above 0 and at most 10, not %r' % (n, sp)

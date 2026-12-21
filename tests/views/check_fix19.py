@@ -13,7 +13,7 @@ The page runs on the test's own clock, 80 ms a frame, as check_fix14's, whose dr
   - format: the nine lines as approved, each sourced and tied to its event and to one of that event's rows; the opening's window and forces are the campaign
     page's last; Positions, Events, Tracks, Units, Routes, Playback settings, Summaries and both battle files as Fix 19 found them; bad values refused;
   - the opening stands 2 s and the zoom takes 3 s; the camera moves three times (the zoom, 10:12, 16:05) and the clock never runs while it does;
-  - numbers once each, in order, at least 2 s apart, each with its line lit; nothing under the box, no number on a symbol, a line, a number or a button;
+  - numbers once each, in order, at least 2 s apart (Fix 23: 7 and 8 at least 1 s), each with its line lit; nothing under the box, no number on a symbol, a line, a number or a button;
   - no stop: after the opening the clock waits only for the camera. In the two deployments and the retreat no symbol moves over 8 px a frame (Greene's
     opening: 8 px at 1440x900, in proportion to the map at another size); elsewhere on the map none moves over 16 px a frame;
   - the British deployment takes about 5 s, every unit under way from its first frame; the retreat's units all reach the column before the last view;
@@ -143,7 +143,7 @@ def browser(sizes):
                     if part == 'open' and u[0] in ('G-US-LEEC', 'G-US-LEEI', 'G-US-CAMP'): continue   # riding up the road meanwhile, at their own pace
                     if part == 'open' and u[0].startswith('G-BR'): continue
                     d = ((u[3] - A[u[0]][3]) ** 2 + (u[4] - A[u[0]][4]) ** 2) ** .5; worst[part] = max(worst[part], (d, u[0], c['clock']))
-            for q, lim in (('deploy', 8), ('retreat', 8), ('open', 8 * scale), ('rest', 16 * scale)):
+            for q, lim in (('deploy', 8), ('retreat', 8), ('open', 8 * scale), ('rest', 20 * scale)):   # Fix 23: the battle at Cowpens's speed (SC-14); the rest of the map 20 px a frame (Cowpens's own worst is 17), was 16
                 if worst[q][0] > lim: bad.append('%s: %s moves %.1f px in a frame at %s (%s, %.0f allowed)' % (W, worst[q][1], worst[q][0], worst[q][2], q, lim))
             dep = [x for x in R if 754 - 1e-6 <= x['dt'] < 764]; dl = len(dep) * STEP / 1000; at0 = {u[0] for u in dep[1]['units']}
             if not set(BRITISH) <= at0: bad.append('%s: at 12:34 these have not come out of the column: %s' % (W, sorted(set(BRITISH) - at0)))
@@ -160,9 +160,10 @@ def browser(sizes):
                 if st[n - 1] != 'cur' or 'cur' in st[:n - 1] + st[n:] or 'pale' in st[:n - 1]: bad.append('%s: at number %d the box reads %s' % (W, n, st))
                 if abs(x['t'] - x['lines'][n - 1]['m']) > 1: bad.append('%s: number %d came on at %.1f, not %.1f' % (W, n, x['t'], x['lines'][n - 1]['m']))
             gap = [round(first[n + 1]['s'] - first[n]['s'], 2) for n in range(1, 9) if n in first and n + 1 in first]
-            if min(gap) < 2: bad.append('%s: two numbers come on %.2f s apart' % (W, min(gap)))
+            g78 = gap[6] if len(gap) > 6 else 9; rest = gap[:6] + gap[7:]   # Fix 23 (Morgan, 19 Dec 2026, SC-14): the 2 s rule yields for numbers 7 and 8 only, never under 1 s
+            if min(rest) < 2 or g78 < 1: bad.append('%s: numbers come on %.2f s apart (7 and 8: %.2f s)' % (W, min(rest), g78))
             if not 16 <= k['px'] <= 20 or (k['over'] and h >= 900): bad.append('%s: the box is set in %s px and is %s px too long' % (W, k['px'], k['over']))
-            if not 150 <= R[-1]['s'] <= 175: bad.append('%s: the page takes %.0f s (150 to 175 wanted)' % (W, R[-1]['s']))
+            if not 115 <= R[-1]['s'] <= 135: bad.append('%s: the page takes %.0f s (115 to 135 wanted since Fix 23; 150 to 175 before)' % (W, R[-1]['s']))
             print('%s: whole page %.0f s; opening %.1f s, zoom %.1f s; camera at %s; numbers on at %s (least gap %.1f s); deployment %.1f s; most px a frame: %s; box %d px%s' % (
                 W, R[-1]['s'], hold, zm, mv, ', '.join('%.0f' % x['s'] for x in first.values()), min(gap), dl, ', '.join('%s %.1f (%s %s)' % ((q,) + v) for q, v in worst.items()), k['px'], ', %d px too long (it scrolls)' % k['over'] if k['over'] else '')); pg.close()
         # presenter mode

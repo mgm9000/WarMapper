@@ -109,6 +109,13 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
       clock runs. `edge: true`: a force whose road runs behind the box fades out at the box's edge and comes on at the other side. `tight: true`: a little less room
       between the lines of the box, for a title of two rows; the type size is not changed.
     - Where the battle has `playback.after`, its routes grow once the camera stands still in the stretch it falls in; give that stretch in `views.each`.
+  - Fix 23 (20 Dec 2026; Morgan, SC-14: "Have it play faster, same as Cowpens"; SC-13: "shorten it to no more than 10 minutes", and his choice "A. Cut
+    waiting first"). Guilford's `views.pace` runs the battle from 12:44 at 4.5 minutes a second (was 2.4: its symbols now cross the screen at about
+    Cowpens's speed; numbers 7 and 8 come 1.1 s apart, the one pair under 2 s, by his choice), and `playback.after.grow_seconds` 4. Cowpens takes
+    `glide` in `views.all`, as Guilford: a symbol set aside slides there, and units that part from or join a higher unit do it while the clock runs (with
+    `glide` a unit's merge into a higher unit no longer stops the clock either); and `playback.pace.quiet` `{factor: 6, min_seconds: 1, ramp_seconds: 0.5}`.
+    The campaign and South Carolina 1781 take `pace_seconds` (docs/battle-file.md, views), `run_on_seconds` 2, `fade_out_seconds` 0.5 and `ease_seconds` 2.
+    The two `playback.*` rows are new allowed values of the sheet's `setting`.
   - `Chapter view lines` (view 1, kind `line`): one row a key event, numbered 1, 2, 3 in order of time. `tie` is the event and one of that event's position
     rows; the number stands beside that row, in the nearest place clear of every symbol and line, with a thin line to its spot from further out.
   - Presenter mode holds once, on the opening. A link to the battle's first moment opens on the opening; one to a later moment opens there.

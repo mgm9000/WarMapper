@@ -1,6 +1,6 @@
 column,type,required,allowed values,points to,notes
 chapter_id,text,yes,,Chapters.chapter_id,
 playback_id,text,yes,,Playbacks.playback_id,
-setting,text,yes,opens_at; clashes.from; clashes.result; battle_links; playback.key.standard; playback.key.side_words; playback.presenter.offer; playback.presenter.on; playback.boxes.read; playback.boxes.read_alone; playback.symbols.ship_scale; views.from; views.all; views.each; views.opening; views.approach; views.deploy; views.close; views.pace; gates.off; playback.symbols.marks; playback.symbols.split,,what the page does differently when opened from the chapter (docs/chapter-file.md)
+setting,text,yes,opens_at; clashes.from; clashes.result; battle_links; playback.key.standard; playback.key.side_words; playback.presenter.offer; playback.presenter.on; playback.boxes.read; playback.boxes.read_alone; playback.symbols.ship_scale; views.from; views.all; views.each; views.opening; views.approach; views.deploy; views.close; views.pace; gates.off; playback.symbols.marks; playback.symbols.split; playback.pace.quiet; playback.after.grow_seconds,,what the page does differently when opened from the chapter (docs/chapter-file.md)
 value,text,yes,,,"a date, an id, True/False, or a list in JSON"
 why,text,,,,

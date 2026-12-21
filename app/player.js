@@ -1519,7 +1519,7 @@ function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unpr
     var e=KS&&KB.glide?ease(f):1-Math.pow(1-f,3),q=mv.map.project(b.from),dx=(q.x-u.c[0])*(1-e),dy=(q.y-u.c[1])*(1-e);u.x+=dx;u.y+=dy;u.pts=u.pts.map(function(p){return [p[0]+dx,p[1]+dy]});mv.kick()});
   var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&!u.noSym&&!u.ghost&&!u.o.tr.lv){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
   if(ok&&!(KS&&KS.C))Object.keys(lastW.ids).forEach(function(id){if(ids[id]||mrg[id]||!lastW.items[id])return;var it=lastW.items[id],ps=parentsOf(it.u.o.tr.unit);
-    for(var i=0;i<ps.length;i++){var at=W[ps[i]]||hiddenAt(ps[i]);if(at){mrg[id]={it:it,to:ps[i],at:at,t0:now};holdUntil=now+BRK_MS;break}}});
+    for(var i=0;i<ps.length;i++){var at=W[ps[i]]||hiddenAt(ps[i]);if(at){mrg[id]={it:it,to:ps[i],at:at,t0:now};if(!(KS&&KB.glide))holdUntil=now+BRK_MS;break}}});   // Fix 23: with views.all glide, units join a higher unit while the clock runs on too
   Object.keys(mrg).forEach(function(id){var m=mrg[id],f=(now-m.t0)/BRK_MS;if(f>=1||ids[id]){delete mrg[id];return}
     var e=f*f*(3-2*f),to=mv.map.project(W[m.to]||m.at||m.it.c),a=mv.map.project(m.it.c),cx=a.x+(to.x-a.x)*e,cy=a.y+(to.y-a.y)*e,u=m.it.u,g={};
     for(var k in u)g[k]=u[k];g.ghost=true;g.fade=1-0.7*e;g.lab=null;g.c=[cx,cy];g.x=cx+(u.x-u.c[0]);g.y=cy+(u.y-u.c[1]);
@@ -3588,11 +3588,20 @@ function vwBeats(v){var Bt=v.beat,P=[],born=[],g=Math.min(O_SC.grow||1.6,Bt*0.45
 /* steady (13 Dec 2026, Morgan: "Have Greene move at a steady pace. Don't pause his movement along his route."): the force crosses the screen at one
    speed from its first move to its last, so that the whole ride takes `seconds`; a wait between two moves takes no time at all (the clock jumps over
    it), and nothing holds. Each numbered line comes on as the clock reaches it, while the force rides on. */
-function vwSteady(v){var a=v.t0,b=v.t1,R=v.raw,sec=+R.seconds,key=gkey(),N=3000,dt=(b-a)/N,trs=B.tracks.filter(function(tr){return vwTrackOk(tr)&&tr.k.length>1}),prev=null,D=0,ds=[];
+function vwRide(v){var a=v.t0,b=v.t1,key=gkey(),N=3000,dt=(b-a)/N,trs=B.tracks.filter(function(tr){return (!v.tracks||!!v.tracks[tr.id])&&tr.k.length>1}),prev=null,D=0,ds=[];   // how far the fastest force on the move goes in each slice of the view's clock, in pixels at the camera the map has now
   function at(tt){return trs.map(function(tr){var s=stateAt(tr,tt,key);return s&&s.g&&!s.hid&&s.kind!=='offmap'?S(cen(s.g)):null})}
   prev=at(a);for(var j=1;j<=N;j++){var cur=at(a+j*dt),d=0;cur.forEach(function(c,i){if(c&&prev[i])d=Math.max(d,Math.hypot(c[0]-prev[i][0],c[1]-prev[i][1]))});ds.push(d<0.02?0:d);D+=d<0.02?0:d;prev=cur}
+  return {D:D,ds:ds}}
+/* pace_seconds (Fix 23, 20 Dec 2026; Morgan, SC-13: "shorten it to no more than 10 minutes"): the marches of all the page's views together take this
+   many seconds, at one speed on the screen from the first view to the last, whatever the size of the map. At a fixed number of pixels a second (pace
+   alone) the same page took a quarter longer on a wide map than on a narrow one. The speed is worked out once for each size of the map: every view's
+   marches measured at that view's own camera, added up, and divided by the seconds. */
+var VWPX={};
+function vwPagePx(){var z=mv.size(),k=z.w+'x'+z.h,z0=mv.map.getZoom(),D=0,sec=0;if(VWPX[k])return VWPX[k];
+  VW.forEach(function(v){if(!(v.raw.pace&&+v.raw.pace_seconds>0))return;sec=+v.raw.pace_seconds;D+=vwRide(v).D*Math.pow(2,vwCamera(v).zoom-z0)});return (VWPX[k]=sec>0&&D>1?D/sec:0)}
+function vwSteady(v){var a=v.t0,b=v.t1,R=v.raw,sec=+R.seconds,N=3000,dt=(b-a)/N,q=vwRide(v),D=q.D,ds=q.ds;
   if(D<1)return null;
-  if(!(sec>0)&&R.pace)sec=D/Math.max(1,+(OR.march_px_second||60));   // pace (Fix 11): the fastest force on the move crosses the screen at the page's own speed (SR-65)
+  if(!(sec>0)&&R.pace)sec=D/Math.max(1,(+R.pace_seconds>0&&vwPagePx())||+(OR.march_px_second||60));   // pace (Fix 11): the fastest force on the move crosses the screen at the page's own speed (SR-65)
   var cost=ds.map(function(d){return sec*d/D}),hold={},stands=[],tight=[],gap=+R.space_seconds||0;   // the wall seconds of each slice of the clock (a wait: none)
   function jOf(m){return Math.max(0,Math.min(N,Math.round((m-a)/dt)))}
   function wAt(m){var j=jOf(m),w=0;for(var k=0;k<j;k++)w+=cost[k]+(hold[k]||0);return w+(hold[j]||0)}
