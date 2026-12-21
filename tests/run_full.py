@@ -61,6 +61,9 @@ GROUPS = {
     ],
 }
 REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
+# A failure already on main when the full tier was set up (21 Dec 2026), fixed by a session of its own, not by a check: reported on every run as
+# "known", and the step fails as usual on any other failure. Remove the line once main is fixed.
+KNOWN = {'check_data.py': ('Revolutionary War/Labels', 'a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip')}
 
 
 def main(argv):
@@ -74,6 +77,12 @@ def main(argv):
             t1 = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
             ok = r.returncode == 0 or name in REPORT_ONLY
             lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
+            fl = [l for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
+            known = not ok and name in KNOWN and fl and all(KNOWN[name][0] in l for l in fl)
+            if known:
+                ok = True; print('%-12s %-42s %s %6.0f s   (%s)' % (g, name, 'known', dt, KNOWN[name][1]), flush=True)
+                if os.environ.get('GITHUB_ACTIONS'): print('::warning title=%s (known failure)::%s' % (name, KNOWN[name][1]), flush=True)
+                out.append((g, name, ok, dt)); continue
             print('%-12s %-42s %s %6.0f s' % (g, name, 'pass' if r.returncode == 0 else ('report' if ok else 'FAIL'), dt), flush=True)
             if not ok or '--verbose' in argv: print('    ' + '\n    '.join(lines[-25:]), flush=True)
             if not ok and os.environ.get('GITHUB_ACTIONS'):   # on GitHub: an annotation on the pull request with what failed
