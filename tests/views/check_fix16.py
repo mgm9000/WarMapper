@@ -14,7 +14,7 @@ the major events of each leg, as Fix 11 did for the campaign. Morgan, 16 Dec 202
     and one tie drawn on the map, at Fix 11's settings; the page's own battle file has no views; Gates III and IV are the page's gates;
   - played through, presenter mode off (each size), as check_fix11: nothing drawn and nothing moving while the camera eases to a leg; no halt
     while a force moves; every number of the leg comes on once, in order, and its line lights; the box covers no force, number or clash; the box
-    stays about 3 s after the last number and fades over about 1 s;
+    stays about 2 s (3 before Fix 23) after the last number and fades over about 0.5 s (1 before Fix 23);
   - Gate III: after leg 4's fade the page shows Gate III by itself (the box gives way to the gate's, the pane to its scorecard and Continue), and
     waits; Continue plays leg 5; the bar reads 1 2 3 4 Gate III 5 6 7 8 Gate IV on one row;
   - the last leg keeps its box; Next shows Gate IV, which offers the next page;
@@ -27,6 +27,9 @@ the major events of each leg, as Fix 11 did for the campaign. Morgan, 16 Dec 202
 """
 import json, os, sys, time
 
+# Fix 23 (20 Dec 2026; Morgan, SC-13, choice A "Cut waiting first"): the box stays 2 s after the last number (was 3) and fades over 0.5 s (was 1);
+# the camera's move takes 2 s; the marches take PACE_S seconds in all at every size (pace_seconds). The rules are kept; only the figures follow the fix.
+HOLD, FADE, PACE_S = 2, 0.5, 88
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 
@@ -59,8 +62,8 @@ def formats():
     got = [len([l for l in v.get('lines', []) if l.get('number') is not None]) for v in V]
     if got != NUMS: fails.append('format: numbered lines by leg %s (%s wanted)' % (got, NUMS))
     for v in V:
-        if not (v.get('run_on') and v.get('pace') and v.get('steady') and v.get('space_seconds') == 2 and v.get('run_on_seconds') == 3 and v.get('fade_out_seconds') == 1 and v.get('word') == 'Leg'):
-            fails.append('format: view %d is not at Fix 11\'s settings' % v['n'])
+        if not (v.get('run_on') and v.get('pace') and v.get('steady') and v.get('space_seconds') == 2 and v.get('run_on_seconds') == HOLD and v.get('fade_out_seconds') == FADE and v.get('ease_seconds') == 2 and v.get('pace_seconds') == PACE_S and v.get('word') == 'Leg'):
+            fails.append('format: view %d is not at Fix 11\'s settings as Fix 23 left them' % v['n'])
         for l in v.get('lines', []):
             if not l.get('sources'): fails.append('format: leg %d line %s has no source' % (v['n'], l.get('number')))
             if '(S' in l['text'] or ' S1' in l['text'] or ' S2' in l['text']: fails.append('format: leg %d line %s names a source in the box' % (v['n'], l.get('number')))
@@ -179,8 +182,8 @@ def judge(rec, tag, fails, notes, presenter=False):
             if not (endAt and fadeAt and nxtAt): fails.append('%s: the box did not hold, fade and give way (end %s, fade %s, next %s)' % (tg, endAt, fadeAt, nxtAt))
             else:
                 hold = (fadeAt - endAt) / 1000.0; fade = (nxtAt - fadeAt) / 1000.0
-                if not presenter and not 2.9 < hold < 3.3: fails.append('%s: the box stayed %.2f s after the last number (3 wanted)' % (tg, hold))
-                if not 0.9 < fade < 1.35: fails.append('%s: the fade took %.2f s (1 wanted)' % (tg, fade))
+                if not presenter and not HOLD - 0.1 < hold < HOLD + 0.3: fails.append('%s: the box stayed %.2f s after the last number (%s wanted)' % (tg, hold, HOLD))
+                if not FADE - 0.1 < fade < FADE + 0.35: fails.append('%s: the fade took %.2f s (%s wanted)' % (tg, fade, FADE))
             lens.append(((nxtAt or F[-1][0]) - F[0][0]) / 1000.0)
         else:
             lens.append(((endAt or F[-1][0]) - F[0][0]) / 1000.0)

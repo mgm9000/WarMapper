@@ -524,7 +524,11 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   view opens with the camera's ease from the page's opening view), `pane_events` (true, or the list's heading, "In this leg": the pane lists
   every event of the view's stretch and, folded, every event of the page, each a button that opens its view at its end with its clash's
   detail), `word` (what a step is called in the pane, the phone's card and presenter mode: "Leg"; View unless set) and `dates` (words after
-  the box's heading: "17 to 25 Jan"). A line's `tie` may also be `place:<place id>` (the number stands beside that place's mark; the line
+  the box's heading: "17 to 25 Jan"). `pace_seconds` (Fix 23, 20 Dec 2026; Morgan, SC-13: the Greene chapter in no more than 10 minutes; with
+  `pace` and `steady`, one number set on every view of the page): the marches of all the page's views together take this many seconds, at one
+  speed on the screen from the first view to the last. The speed is worked out once for each size of the map, from every view's marches
+  measured at that view's own camera, so the page takes as long on a wide screen as on a narrow one (at `pace` alone it took a quarter longer
+  with the text pane hidden, and half as long on a phone). The campaign: 74; South Carolina 1781: 88. A line's `tie` may also be `place:<place id>` (the number stands beside that place's mark; the line
   needs `at`): Cheraw, where no force of the campaign stands. **In every view, since Fix 11:** where the steps' titles would take two rows of
   the bar, the steps show their numbers alone, the title on hover. The box is drawn after the clock's last step, so a view's
   last line lights when the view ends.
