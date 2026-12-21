@@ -296,7 +296,9 @@ def part(rep, name, *args, quiet=False):
         return r.returncode, out, time.time() - t0
     tag = 'part %s%s' % (name, (' ' + ' '.join(args)) if args else '')
     rc, out, dt = once()
-    def bad(out): return [l.strip() for l in out if 'FAIL' in l or 'Traceback' in l or 'Error' in l] or out[-6:]
+    def bad(out):
+        if 'FAIL' in [l.strip() for l in out]: return out[[l.strip() for l in out].index('FAIL') + 1:][:12]   # a part that prints FAIL, then its failures one a line
+        return [l.strip() for l in out if 'FAIL' in l or 'Traceback' in l or 'Error' in l] or out[-6:]
     if rc and name in REAL_CLOCK and '--format' not in args:
         first = bad(out); rc, out, dt2 = once(); dt += dt2
         if not rc: rep.note('%s: kept on its second run (%.0f s; the first, on the machine\'s clock, read: %s)' % (tag, dt, ' | '.join(first[:3])[:400])); return True
