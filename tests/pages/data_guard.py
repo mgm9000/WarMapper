@@ -1,0 +1,74 @@
+r"""What a fix changed in the battle data, against main (21 Dec 2026, the check diet). It replaces the part of each check_fixN that compared the
+data with "main as the fix found it" (check_fix12, 13, 14, 15, 19, 20, 21b, 23): those failed on main once a later fix moved on. This one asks the
+same of whatever branch it runs on, against origin/main, so it never goes out of date.
+
+  python3 tests/pages/data_guard.py                              report what changed; fail on a quoted text or a source's wording changed
+  python3 tests/pages/data_guard.py --frozen positions           and fail if a place, a time, a route, a method, a confidence or a precision moved
+  python3 tests/pages/data_guard.py --against <branch>           compare with another branch than origin/main
+
+Always (no fix may do these without Morgan's word, and the fix prompt then says so with --allow-quotes):
+  - the text between quotation marks in a cell that changed is the same as before, in the same order (the quotations are checked against the
+    sources by pipeline/checks/quote_check.py when the texts are at hand: Fix 20 and 21b, D-362, D-383);
+  - no `source_wording` (or other `*wording*` / `*quote*`) cell changed;
+  - no row was taken out of a sheet (a row only goes with Morgan's word: --allow-removed).
+With --frozen positions (a fix of words, pace, camera or boxes, Fix 20, 21b, 23):
+  - no cell of Positions but `label` and `time_basis`, and no cell of Tracks, Routes, Clashes or Units, changed; no Events date or time changed;
+  - no cell of a `confidence`, `method` or `precision_m` column changed in any sheet (SR-20, SR-21: a rating moves only with a source and the audit).
+"""
+import csv, io, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C
+
+DATA = 'data/WarMapper battle data/csv/'
+QUOTE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
+
+
+def rows(text):
+    r = list(csv.reader(io.StringIO(text)))
+    return (r[0], r[1:]) if r else ([], [])
+
+
+def key(head, row):
+    """a row's identity: its id (the first column, where it is one), or the playback and setting of a settings sheet, else its first cells"""
+    if 'setting' in head: return tuple(row[head.index(c)] for c in head if c in ('playback_id', 'chapter_id', 'view', 'setting') and head.index(c) < len(row))
+    if head and (head[0] == 'id' or head[0].endswith('_id')) and row and row[0]: return (row[0],)
+    return tuple(row[:3])
+
+
+def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False, rep=None):
+    rep = rep or C.Report('data guard')
+    files = [f for f in C.git('ls-files', DATA).decode().split('\n') if f.endswith('.csv')]
+    files += [f for f in C.git('ls-tree', '-r', '--name-only', rev, DATA).decode().split('\n') if f.endswith('.csv') and f not in files]
+    changed = 0; sheets = []
+    for f in files:
+        old = C.git('show', '%s:%s' % (rev, f)).decode('utf-8'); p = os.path.join(C.ROOT, f)
+        new = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+        if old == new: continue
+        sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)
+        O = {key(ho, r): r for r in ro}; N = {key(hn, r): r for r in rn}
+        gone = [k for k in O if k not in N]
+        if gone and not allow_removed: rep.fail('%s: %d row(s) taken out (%s)' % (sheet, len(gone), ', '.join('/'.join(k) for k in gone[:4])))
+        for k, b in N.items():
+            a = O.get(k)
+            if a is None: continue
+            for col in hn:
+                y = b[hn.index(col)] if hn.index(col) < len(b) else ''
+                x = a[ho.index(col)] if col in ho and ho.index(col) < len(a) else ''
+                if x == y: continue
+                changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
+                if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
+                elif not allow_quotes and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                if 'positions' in frozen:
+                    if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
+                    elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)
+                    elif sheet.endswith(('/Tracks.csv', '/Routes.csv', '/Clashes.csv', '/Units.csv')) and col not in ('notes', 'label', 'name', 'source_ids', 'route_basis'): rep.fail('%s: changed (positions are frozen for this fix)' % at)
+                    elif sheet.endswith('/Events.csv') and col in ('at', 'start', 'end', 'date', 'time', 'from', 'to'): rep.fail('%s: an event\'s time changed' % at)
+    rep.note('data against %s: %s' % (rev, ('%d cells changed in %s' % (changed, ', '.join(sheets))) if sheets else 'no CSV file changed'))
+    return rep
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    rev = a[a.index('--against') + 1] if '--against' in a else 'origin/main'
+    frozen = a[a.index('--frozen') + 1].split(',') if '--frozen' in a else ()
+    sys.exit(0 if guard(rev, frozen, '--allow-quotes' in a, '--allow-removed' in a).show() else 1)

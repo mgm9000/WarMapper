@@ -1,7 +1,10 @@
-"""Checks for the view options of Fix 5 (13 Dec 2026, the HIST 340 Greene lead-up; Fix 5 of claude/hist-340-greene-lead-up-fixes2-prompt.md).
+"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix5.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-  python3 tests/views/check_fix5.py           the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
-  python3 tests/views/check_fix5.py --times   also time every view and the whole page, presenter mode off and on (about four minutes more)
+Checks for the view options of Fix 5 (13 Dec 2026, the HIST 340 Greene lead-up; Fix 5 of claude/hist-340-greene-lead-up-fixes2-prompt.md).
+
+  python3 tests/pages/parts/lead_up_beats.py           the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+  python3 tests/pages/parts/lead_up_beats.py --times   also time every view and the whole page, presenter mode off and on (about four minutes more)
 
   - format: the exporter refuses a beat, fade or end time that is not a number above 0, fade_routes with no beat_seconds or naming a line
     not in fixed_routes, fade_seconds longer than the beat, end_fit that is not [west, south, east, north], end_seconds with no end_fit,
@@ -19,7 +22,7 @@
 """
 import glob, json, os, sys, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 BASE = '/playbacks/greene-lead-up-1780/?chapter=hist-340-greene'
@@ -119,7 +122,7 @@ def browser(serve, times=False):
                 if at5 and len([c for c in at5[-1]['clashes'] if c in RAIDS]) < 18: fails.append('%s View 2: %d of 18 raids at number 5' % (tag, len([c for c in at5[-1]['clashes'] if c in RAIDS])))
                 notes.append('%s View 2: beats %s s apart' % (tag, ', '.join('%.2f' % g for g in gaps)))
                 # Fix 7 (move_routes, Morgan's workbook row 3): Cornwallis moves to Winnsboro during number 6's 2-second beat with the line drawn behind
-                # him at full strength, then the line fades over 1 s, so number 6's beat is 3 s (tests/views/check_fix7.py checks the move itself)
+                # him at full strength, then the line fades over 1 s, so number 6's beat is 3 s (tests/pages/parts/lead_up_moves.py checks the move itself)
                 f6 = [s for s in play if first[6] <= s['s'] < first[6] + 3.6]
                 ops = [(round(s['s'] - first[6], 1), s['fix'][0] if s['fix'] else 0) for s in f6]
                 whole = [o for d, o in ops if 0.3 < d < 1.4]; mid = [o for d, o in ops if 2.0 < d < 2.6]; gone = [o for d, o in ops if d > 3.2]   # number 6 is seen up to a sample (~0.4 s at 1920x1080) late
@@ -216,6 +219,10 @@ def browser(serve, times=False):
 def main():
     import check_preview as CP
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     f2, n2 = browser(CP.serve, '--times' in sys.argv)
     fails += f2; notes += n2
     for n in notes: print('    ' + n)

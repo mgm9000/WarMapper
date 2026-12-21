@@ -1,12 +1,15 @@
-r"""Checks for Fix 17 of the HIST 340 Greene chapter (17 Dec 2026): one Options button on every map.
+r"""[A part of tests/pages/standard.py (21 Dec 2026, the check diet): until then tests/views/check_fix17.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 17 of the HIST 340 Greene chapter (17 Dec 2026): one Options button on every map.
 
 Morgan, 15 Dec 2026, 18:44 PT: "Move 'Type of Map', 'Follow the Action', 'Map Option' and 'Battle Options' all under a small button under the hide the text
 button on the right side of the map. Label the button 'Options'. When it is clicked open up the full range of options on the right side reading pane."
 17 Dec, on the mock: "put the option button at the top of the stack of buttons on the right hand side"; "Every page now".
 
-  python3 tests/views/check_fix17.py            format checks, then nine pages in headless Chrome at five sizes (about 12 minutes)
-  python3 tests/views/check_fix17.py --quick    1440x900 only
-  python3 tests/views/check_fix17.py --format   no browser
+  python3 tests/pages/parts/all_options.py            format checks, then nine pages in headless Chrome at five sizes (about 12 minutes)
+  python3 tests/pages/parts/all_options.py --quick    1440x900 only
+  python3 tests/pages/parts/all_options.py --format   no browser
 
 The reference is the same page with the setting taken out (the row of menus over the map, as before Fix 17), so every control is compared with itself:
   - format: every playback page has the setting, from the preset `all`; against main as Fix 17 found it, no battle file differs in anything else;
@@ -21,7 +24,7 @@ The reference is the same page with the setting taken out (the row of menus over
   - "Back to the text", the button and Escape close it; a unit, the i button and hiding the text close it; a pane folded away, or a phone's strip, is put back.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, threading
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 BASE = os.environ.get('FIX17_BASE', '4e443c8')   # main as Fix 17 found it
 CH = '/?chapter=hist-340-greene'
 PAGES = [('cowpens', CH), ('guilford-courthouse', CH), ('greene-lead-up-1780', CH), ('greene-carolina-campaign', CH), ('greene-sc-1781', CH),   # the chapter's five
@@ -51,13 +54,8 @@ def formats():
         if not os.path.exists(os.path.join(ROOT, f)): continue
         b = json.load(open(os.path.join(ROOT, f), encoding='utf-8')); n += 1
         if (b.get('playback') or {}).get('controls') != {'options': True}: bad.append('format: %s has no Options button' % p)
-        head = subprocess.run(['git', 'log', '--format=%H', '--grep=^Fix 17', '-1'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        old = subprocess.run(['git', 'show', '%s:%s' % (BASE, f)], cwd=ROOT, capture_output=True).stdout
-        new = subprocess.run(['git', 'show', '%s:%s' % (head, f)], cwd=ROOT, capture_output=True).stdout if head else json.dumps(b).encode()
-        if not old: print('format: %s is not in this clone (fetch more history): not compared' % BASE); continue
-        c = json.loads(new); c['playback'].pop('controls', None)
-        if c != json.loads(old): bad.append('format: %s differs from main in more than the setting' % p)
-    print('format: %d pages, each with the one setting and nothing else' % n if not bad else 'format: %d pages' % n); return bad
+        # 21 Dec 2026 (the check diet): the comparison with main as Fix 17 found it is cut (tests/preview/check_preview.py holds standard pages to origin/main)
+    print('format: %d pages, each with the Options setting' % n if not bad else 'format: %d pages' % n); return bad
 
 
 def browser(sizes):

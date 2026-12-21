@@ -1,6 +1,9 @@
-"""Checks for Fix 6 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 6 of claude/hist-340-greene-lead-up-fixes2-prompt.md).
+"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix6.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-  python3 tests/views/check_fix6.py      the data checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+Checks for Fix 6 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 6 of claude/hist-340-greene-lead-up-fixes2-prompt.md).
+
+  python3 tests/pages/parts/lead_up_view3.py      the data checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
 
   - workbook row 9: View 2's box line 5 is Morgan's words, the "DRAFT FOR MORGAN" mark is gone from the page's view lines, and "13 of 18"
     is true: of the 18 clashes tied to that line 13 are won_by US and 5 are won_by CR; the line keeps its two icons (red square, blue circle);
@@ -13,9 +16,9 @@
 """
 import json, os, sys, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tests', 'views')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import check_fix5 as C5
+sys.path.insert(0, HERE); import lead_up_beats as C5
 
 PB = 'greene-lead-up-1780'
 LINE5 = 'Numerous raids and skirmishes throughout this period. Americans win 13 of 18.'   # Morgan's own edit of 15 Dec 2026 (his upload of View lines, commit 0cc7f9b); Fix 11 follows his words
@@ -138,6 +141,10 @@ def browser(serve):
 def main():
     import check_preview as CP
     fails, notes = data_checks()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     f2, n2 = browser(CP.serve)
     fails += f2; notes += n2
     for n in notes: print('    ' + n)

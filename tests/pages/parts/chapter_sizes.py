@@ -1,11 +1,14 @@
-r"""Checks for Fix 13 of the HIST 340 Greene chapter (16 Dec 2026): unit sizes and the Militia mark.
+r"""[A part of tests/pages/chapter.py (21 Dec 2026, the check diet): until then tests/views/check_fix13.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 13 of the HIST 340 Greene chapter (16 Dec 2026): unit sizes and the Militia mark.
 
 Morgan: "XXXX = Army (Greene), XXX = Corps (Morgan), XX = Division, X = Brigade, II = Battalion (Marion). Militia and Partisans are not normal military units
 and can either have no symbol or use 'II'. For all Revolutionary War maps use this hierarchy." Morgan and Tarleton at Cowpens: both XXX. "Put 'Militia' inside
 the unit box." The Militia mark on all militia in this chapter; the standard pages keep their marks.
 
-  python3 tests/views/check_fix13.py            format checks, then the five pages in headless Chrome at 1440x900, 1920x1080 and 390x844
-  python3 tests/views/check_fix13.py --quick    1440x900 only
+  python3 tests/pages/parts/chapter_sizes.py            format checks, then the five pages in headless Chrome at 1440x900, 1920x1080 and 390x844
+  python3 tests/pages/parts/chapter_sizes.py --quick    1440x900 only
 
   - format: no force on the five pages has a dot (detachment) or a cavalry body two dots (squadrons); every militia unit has no mark or II; Morgan and Tarleton
     are corps in the units, the groups and the hand-off; Greene and Cornwallis are armies on every page that draws them; the chapter's marks name units of
@@ -15,7 +18,7 @@ the unit box." The Militia mark on all militia in this chapter; the standard pag
     lines where a page draws a key; no text of the word runs out of its frame.
 """
 import functools, http.server, json, os, socketserver, subprocess, sys, threading
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
 PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'
 
@@ -40,8 +43,6 @@ def formats():
         for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []):
             if x.get('echelon') in ('detachment', 'squadrons'): bad.append('%s: the symbol %s is drawn with %s' % (p, x['label'], x['echelon']))
         if p == 'cowpens' and [x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] != ['corps'] * 2: bad.append('cowpens: a group symbol is not a corps')   # 20 Dec 2026 (SC-20): Cowpens's hand-off from the orientation is gone, so its two hand-off symbols are too; the two groups remain
-    f = 'data/WarMapper battle data/csv/Revolutionary War/Positions.csv'
-    if subprocess.run(['git', 'show', 'origin/main:' + f], cwd=ROOT, capture_output=True).stdout != open(os.path.join(ROOT, f), 'rb').read(): print('  note: Positions differs from origin/main (a later fix may have changed it)')
     H = data_io.table('Revolutionary War', 'Hypotheses')
     for h in ('GRH44', 'GRH45', 'GRH46'):
         if not H.has(h): bad.append('no hypothesis %s' % h)

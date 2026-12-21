@@ -1,17 +1,20 @@
-r"""Checks for Fix 9 of the HIST 340 Greene lead-up (15 Dec 2026): SOUTH CAROLINA inside its borders and under the symbols, and Cornwallis's label.
+r"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix9.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 9 of the HIST 340 Greene lead-up (15 Dec 2026): SOUTH CAROLINA inside its borders and under the symbols, and Cornwallis's label.
 
 Morgan, 15 Dec 2026, 07:54 PT: "Place 'South Carolina' inside the borders of South Carolina. It should be underneath any unit, movement and event
 symbol. Remove the arrow that points to South Carolina from the label." "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not
 overlapping events."
 
-  python3 tests/views/check_fix9.py           format checks, then the lead-up page in headless Chrome at 1280x720, 1440x900 and 1920x1080
-  python3 tests/views/check_fix9.py --quick   1440x900 only
+  python3 tests/pages/parts/lead_up_sc_name.py           format checks, then the lead-up page in headless Chrome at 1280x720, 1440x900 and 1920x1080
+  python3 tests/pages/parts/lead_up_sc_name.py --quick   1440x900 only
 
   - format: only the Labels and Playback settings sheets of the war differ from origin/main (no position row, method, confidence or
     precision_m); no view uses name_leader; View 2's label_side names GL-CW with an offset;
   - each view is played from its start and sampled every 1.5 s to its end (the gate too, until Gate 0 went off in Fix 12); the name (SOUTH CAROLINA, or SC on View 1) is, at every
     sample once the camera has settled and at 1100 px and wider:
-    - drawn, wholly inside South Carolina's outline (the polygon of fix9_sc_polygon.json, five points of its box), with no leader line;
+    - drawn, wholly inside South Carolina's outline (the polygon of lead_up_sc_name_polygon.json, five points of its box), with no leader line;
     - clear of the box, the map's buttons and cards and the screen edge;
     - drawn before (under) every force, flag, number and clash mark of the overlay;
     - other names it touches are listed (a name may sit under a symbol; two names may not read over each other, so they are reported);
@@ -22,9 +25,9 @@ overlapping events."
 """
 import json, os, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, HERE)
-import fix9_probes as P
+sys.path.insert(0, HERE); import lead_up_sc_name_probes as P
 PB = 'greene-lead-up-1780'
 BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
 SIZES = ((1280, 720), (1440, 900), (1920, 1080))
@@ -37,22 +40,7 @@ ORDER = r"""(function(){var ov=document.getElementById('ov'),t=null;ov.querySele
 
 def formats():
     fails, notes = [], []
-    try:
-        ch = subprocess.run(['git', 'diff', '--name-only', '4c492cb^', '4c492cb', '--', DATA], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
-        # Fix 13 (16 Dec 2026): what this fix changed is read from its own commits, not from today's main, which later fixes have moved on from
-        def same_text(c):   # Fix 11: a file whose only change is its encoding (Morgan's Mac Roman upload of View lines, re-saved as UTF-8) is no change of rows
-            old = subprocess.run(['git', 'show', '4c492cb^:' + c], cwd=ROOT, capture_output=True).stdout
-            try: new = subprocess.run(['git', 'show', '4c492cb:' + c], cwd=ROOT, capture_output=True).stdout.decode('utf-8').replace('\r\n', '\n')
-            except (OSError, UnicodeDecodeError): return False
-            for enc in ('utf-8', 'mac_roman', 'cp1252'):
-                try:
-                    if old.decode(enc).replace('\r\n', '\n') == new: return True
-                except UnicodeDecodeError: pass
-            return False
-        bad = [c for c in ch if not c.endswith(('/Labels.csv', '/Playback settings.csv', '/Revolutionary War/Tracks.csv', '/Revolutionary War/View lines.csv')) and not same_text(c)]
-        if bad: fails.append('format: sheets other than Labels, Playback settings and (Fix 12, Greene View 4 track) Tracks and (Fix 12b, the plain first line) View lines differ from main: %s' % ', '.join(bad))
-        else: notes.append('format: the sheets that differ from main: %s' % (', '.join(os.path.basename(c) for c in ch) or 'none'))
-    except Exception as e: notes.append('format: git diff not run (%s)' % e)
+    # 21 Dec 2026 (the check diet): the comparison with "main as the fix found it" is cut; tests/pages/data_guard.py asks it of every branch against origin/main
     b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'playbacks', PB, 'battle.json')) else None
     if b is None:
         import re
@@ -133,6 +121,10 @@ def browser(serve, sizes):
 def main():
     import check_preview as CP
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     sizes = ((1440, 900),) if '--quick' in sys.argv else SIZES
     f2, n2 = browser(CP.serve, sizes); fails += f2; notes += n2
     for n in notes: print('    ' + n)

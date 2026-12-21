@@ -1,4 +1,7 @@
-"""Checks for Fix 11 of the HIST 340 Greene chapter (15 Dec 2026): a draft view of the campaign, one fading box a leg, from the chapter only.
+"""[A part of tests/pages/campaign.py (21 Dec 2026, the check diet): until then tests/views/check_fix11.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 11 of the HIST 340 Greene chapter (15 Dec 2026): a draft view of the campaign, one fading box a leg, from the chapter only.
 
 Morgan, 15 Dec 2026, 07:54 PT: "There is far too much delay between each movement." "Instead of having individual info boxes, build a draft view
 that is similar to this map [the lead-up]: major events are identified by #s and an info box on the left hand side describes the events briefly.
@@ -6,9 +9,9 @@ Show the consolidated info box for 3 seconds after the last event, fade out the 
 His answers the same day: the 28 major events and their wording as proposed (claude/greene-review4-fix11-proposal.md in the Project); a chapter
 layer (the standard page unchanged); the page's own pace; the lead-up's leg bar.
 
-  python3 tests/views/check_fix11.py           format checks, then the campaign from the chapter in headless Chrome: played through at 1440x900,
+  python3 tests/pages/parts/campaign_legs.py           format checks, then the campaign from the chapter in headless Chrome: played through at 1440x900,
                                                1920x1080 and 1280x720, presenter mode on at 1440x900, a phone at 390x844, and the page alone
-  python3 tests/views/check_fix11.py --quick   1440x900 only (about three minutes)
+  python3 tests/pages/parts/campaign_legs.py --quick   1440x900 only (about three minutes)
 
   - format (no browser): the chapter gives the campaign six views, one a leg, with 4, 4, 4, 5, 6 and 5 numbered lines, each with a source and
     one tie drawn on the map; the campaign's own battle file has no views; the exporter refuses pace with seconds or without steady,
@@ -34,7 +37,7 @@ import json, os, re, subprocess, sys, time, glob
 # Fix 23 (20 Dec 2026; Morgan, SC-13, choice A "Cut waiting first"): the box stays 2 s after the last number (was 3) and fades over 0.5 s (was 1);
 # the camera's move takes 2 s; the marches take PACE_S seconds in all at every size (pace_seconds). The rules are kept; only the figures follow the fix.
 HOLD, FADE, PACE_S = 2, 0.5, 74
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 
 PAGE = '/playbacks/greene-carolina-campaign/'
@@ -189,6 +192,10 @@ def main():
     import check_preview as CP
     from playwright.sync_api import sync_playwright
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     quick = '--quick' in sys.argv
     srv, port = CP.serve(); base = 'http://127.0.0.1:%d' % port
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)

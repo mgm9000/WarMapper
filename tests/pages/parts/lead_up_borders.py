@@ -1,9 +1,12 @@
-"""Checks for Fix 8 of the HIST 340 Greene lead-up (14 Dec 2026; Fix 8 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
+"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix8.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 8 of the HIST 340 Greene lead-up (14 Dec 2026; Fix 8 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
 
 Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lines on all these maps." (reading e: every view and Gate 0)
 
-  python3 tests/views/check_fix8.py           the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
-  python3 tests/views/check_fix8.py --quick   1440x900 and 390x844 only
+  python3 tests/pages/parts/lead_up_borders.py           the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+  python3 tests/pages/parts/lead_up_borders.py --quick   1440x900 and 390x844 only
 
   - format: tools/consistency_check.py refuses a borders that is not {dash, width, opacity} in range, and a lines_from that names no other
     reconstruction of the file; no other page carries playback.borders or bases[].lines_from; sc-1775.geojson and seaboard-1776.geojson are
@@ -21,7 +24,7 @@ Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lin
 """
 import json, os, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 PB = 'greene-lead-up-1780'
@@ -138,6 +141,10 @@ def browser(serve, sizes):
 def main():
     import check_preview as CP
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     sizes = ((1440, 900), (390, 844)) if '--quick' in sys.argv else SIZES
     f2, n2 = browser(CP.serve, sizes)
     fails += f2; notes += n2

@@ -1,0 +1,86 @@
+r"""The full tier: everything, at every size, once before a pull request is merged (21 Dec 2026, the check diet). It runs by itself on GitHub for
+every pull request and for main (.github/workflows/full-checks.yml), each group on a machine of its own, so no fix session waits for it.
+
+  python3 tests/run_full.py                     every group, one after another (several hours on a 2-core machine)
+  python3 tests/run_full.py --group chapter     one group: files, chapter, standard, orientation, punic
+  python3 tests/run_full.py --list              the groups and their steps
+
+Groups:
+  files        the quick tier's file checks; the data tools (check_data); the names index rules; the Punic chain's files; the made-up test pages
+               rebuilt (make_demo, make_punic_demo, make_views_demo) with their format checks
+  chapter      the five pages of the HIST 340 Greene chapter and the chapter itself, full tier (tests/pages/*.py --tier full: three sizes, presenter
+               mode, Back, reloads, the walks of the fixes that built them)
+  standard     every page as anyone opens it: Options, small screens, the map's room, frames against main when app/ changed; check_preview --browser
+               (a made-up chapter on four real pages, the views test page, the sea off the Carolinas)
+  orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles,
+               check_punic_siege, check_punic_ch1/ch2/ch3, check_punic_chain --browser, check_med_ancient)
+  punic        the long Punic runs: the unit lifecycle on every page (SR-55), the camera's pulse on every page (SR-58), the pace of the lead-up's
+               forces (SR-68), the side of every line unit's frame (SR-62), the sea battles' camera (SR-54); and, reported only, the info boxes and the
+               pace across the Punic pages (SR-65, SR-66)
+"""
+import os, subprocess, sys, tempfile, time
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = sys.executable
+SHOTS = os.environ.get('WM_SHOTS') or tempfile.mkdtemp(prefix='wm-shots-')
+
+GROUPS = {
+    'files': [
+        ('export_battles.py --check', [PY, 'tools/export_battles.py', '--check']),
+        ('consistency_check.py', [PY, 'tools/consistency_check.py', '--against', 'origin/main']),
+        ('check_preview.py (files)', [PY, 'tests/preview/check_preview.py', '--against', 'origin/main']),
+        ('data_guard.py', [PY, 'tests/pages/data_guard.py']),
+        ('check_data.py', [PY, 'tests/data/check_data.py']),
+        ('check_names_index_rules.py', [PY, 'tests/orientation/check_names_index_rules.py']),
+        ('check_punic_chain.py (files)', [PY, 'tests/orientation/check_punic_chain.py']),
+        ('make_views_demo.py', [PY, 'tests/views/make_views_demo.py']),
+    ],
+    'chapter': [('pages/%s.py --tier full' % m, [PY, 'tests/pages/%s.py' % m, '--tier', 'full']) for m in ('lead_up', 'cowpens', 'campaign', 'guilford', 'sc_1781', 'chapter')],
+    'standard': [
+        ('pages/standard.py --tier full', [PY, 'tests/pages/standard.py', '--tier', 'full']),
+        ('check_preview.py --browser', [PY, 'tests/preview/check_preview.py', '--browser', '--against', 'origin/main']),
+    ],
+    'orientation': [
+        ('make_demo.py + check_page.py', ['sh', '-c', '%s tests/orientation/make_demo.py && %s tests/orientation/check_page.py --out %s/orient' % (PY, PY, SHOTS)]),
+        ('make_punic_demo.py + check_punic_page.py', ['sh', '-c', '%s tests/orientation/make_punic_demo.py && %s tests/orientation/check_punic_page.py --out %s/punic-page' % (PY, PY, SHOTS)]),
+        ('check_punic_battles.py', [PY, 'tests/orientation/check_punic_battles.py', '--out', SHOTS + '/pb']),
+        ('check_punic_ch2_battles.py', [PY, 'tests/orientation/check_punic_ch2_battles.py', '--out', SHOTS + '/pb2']),
+        ('check_punic_siege.py', [PY, 'tests/orientation/check_punic_siege.py', '--out', SHOTS + '/siege']),
+        ('check_punic_ch1.py', [PY, 'tests/orientation/check_punic_ch1.py', '--out', SHOTS + '/ch1']),
+        ('check_punic_ch2.py', [PY, 'tests/orientation/check_punic_ch2.py', '--out', SHOTS + '/ch2']),
+        ('check_punic_ch3.py', [PY, 'tests/orientation/check_punic_ch3.py', '--out', SHOTS + '/ch3']),
+        ('check_punic_chain.py --browser', [PY, 'tests/orientation/check_punic_chain.py', '--browser', '--out', SHOTS + '/chain']),
+        ('check_med_ancient.py', ['sh', '-c', '%s tests/orientation/med_ancient_preview.py && %s tests/orientation/check_med_ancient.py --out %s/med shots' % (PY, PY, SHOTS)]),
+    ],
+    'punic': [
+        ('check_punic_lifecycle.py --all', [PY, 'tests/orientation/check_punic_lifecycle.py', '--all']),
+        ('pulse_check.py --all', [PY, 'tests/orientation/pulse_check.py', '--all']),
+        ('pace_check.py (the lead-up)', [PY, 'tests/orientation/pace_check.py']),
+        ('side_check.py --all', [PY, 'tests/orientation/side_check.py', '--all']),
+        ('camera_check.py (sea battles)', [PY, 'tests/orientation/camera_check.py', 'mylae', 'ecnomus', 'aegates']),
+        ('box_check.py (report)', [PY, 'tests/orientation/box_check.py']),
+        ('pace_report.py (report)', [PY, 'tests/orientation/pace_report.py']),
+    ],
+}
+REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
+
+
+def main(argv):
+    if '--list' in argv:
+        for g, steps in GROUPS.items(): print(g + ':\n  ' + '\n  '.join(' '.join(c) for _, c in steps))
+        return 0
+    groups = [argv[argv.index('--group') + 1]] if '--group' in argv else list(GROUPS)
+    t0 = time.time(); out = []
+    for g in groups:
+        for name, cmd in GROUPS[g]:
+            t1 = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
+            ok = r.returncode == 0 or name in REPORT_ONLY
+            lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
+            print('%-12s %-42s %s %6.0f s' % (g, name, 'pass' if r.returncode == 0 else ('report' if ok else 'FAIL'), dt), flush=True)
+            if not ok or '--verbose' in argv: print('    ' + '\n    '.join(lines[-25:]), flush=True)
+            out.append((g, name, ok, dt))
+    bad = [n for g, n, ok, _ in out if not ok]
+    print('\nfull tier (%s): %s in %.1f minutes' % (', '.join(groups), 'all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

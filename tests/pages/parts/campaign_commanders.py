@@ -1,8 +1,11 @@
-r"""Checks for Fix 18 of the HIST 340 Greene chapter (16 Dec 2026), Morgan's notes of 16 Dec, 17:38 PT.
+r"""[A part of tests/pages/campaign.py (21 Dec 2026, the check diet): until then tests/views/check_fix18.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-  python3 tests/views/check_fix18.py             the rows, the files and the two format checks (no browser)
-  python3 tests/views/check_fix18.py --diff      also, for the pull request: nothing else differs from origin/main (not to be used once it is merged)
-  python3 tests/views/check_fix18.py --browser   also the pages in headless Chrome at 1440x900, 1920x1080 and 390x844
+Checks for Fix 18 of the HIST 340 Greene chapter (16 Dec 2026), Morgan's notes of 16 Dec, 17:38 PT.
+
+  python3 tests/pages/parts/campaign_commanders.py             the rows, the files and the two format checks (no browser)
+  python3 tests/pages/parts/campaign_commanders.py --diff      also, for the pull request: nothing else differs from origin/main (not to be used once it is merged)
+  python3 tests/pages/parts/campaign_commanders.py --browser   also the pages in headless Chrome at 1440x900, 1920x1080 and 390x844
 
   - Cornwallis, Charlotte to Winnsboro: one inferred, low route, not straight, by the Nation Ford road, over the Catawba once and at Land's Ford; View 2's text says so;
   - the three notes of the campaign page no longer say "straight";
@@ -12,9 +15,9 @@ r"""Checks for Fix 18 of the HIST 340 Greene chapter (16 Dec 2026), Morgan's not
   - the exporter refuses a split that names an unknown track, row or size, or an id in use; the format check takes a number at several places and at nothing else.
 """
 import copy, json, os, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'pipeline'), os.path.join(ROOT, 'tests', 'preview')]
-from check_fix15 import km, length, seg_dist, cross, rows, REV
+from campaign_routes import km, length, seg_dist, cross, rows, REV
 CH = 'data/WarMapper battle data/csv/Sources and notes/'; LU = 'greene-lead-up-1780'; CA = 'greene-carolina-campaign'
 LAND = [-80.87861, 34.78861]
 NOW = """(function(){var v=__wm.views(),cr=__wm.mv.map.getContainer().getBoundingClientRect(),R=function(b){return [b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top]};
