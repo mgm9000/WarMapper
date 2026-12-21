@@ -134,11 +134,12 @@ def play(pg, page, most=9000, presenter=False):
                     if vi == n - 1: break
                     pg.evaluate('__wm.viewNext()')   # a view of the lead-up waits for Next once its camera stands
             elif vi == n - 1: break
-    R = pg.evaluate('window.R')
+    tick(pg, 6); pg.evaluate('REC()')   # the end as it settles (Next comes onto the map a few frames after the clock stops): judged, not counted
+    R = pg.evaluate('window.R'); R[-1]['tail'] = True
     return R, kb, gates
 
 
-def seconds(R): return len(R) * STEP / 1000
+def seconds(R): return sum(1 for r in R if not r.get('tail')) * STEP / 1000
 
 
 def clock_while_camera(R):
@@ -202,9 +203,9 @@ def halts(R, rep, tag, most=0.3):
         while j + 1 < len(R) and R[j + 1].get('ph') == 'play' and R[j + 1]['t'] == R[k]['t']: j += 1
         dur = (j - k) * STEP / 1000
         if dur > most and 0 < k and j + 1 < len(R):
-            A = {u[0]: u for u in R[k - 1]['u']}; Z = {u[0]: u for u in R[j + 1]['u']}; P = {u[0]: u for u in R[k]['u']}
-            before = {i for i in A if i in P and abs(A[i][1] - P[i][1]) + abs(A[i][2] - P[i][2]) > 0.5}
-            after = {i for i in Z if i in P and abs(Z[i][1] - P[i][1]) + abs(Z[i][2] - P[i][2]) > 0.5}
+            A = {u[0]: u for u in R[k - 1]['u']}; P = {u[0]: u for u in R[k]['u']}; Q = {u[0]: u for u in R[j]['u']}; Z = {u[0]: u for u in R[j + 1]['u']}
+            before = {i for i in A if i in P and abs(A[i][1] - P[i][1]) + abs(A[i][2] - P[i][2]) > 0.5}   # on the move as the clock stops
+            after = {i for i in Z if i in Q and abs(Z[i][1] - Q[i][1]) + abs(Z[i][2] - Q[i][2]) > 0.5}    # and on the move again as it starts
             if before & after and dur > worst[0]: worst = (dur, R[k].get('i'))
         k = j + 1
     if worst[0]: rep.fail('%s: the clock stood %.1f s in view %d while a force was on the move (SR-65: no halt)' % (tag, worst[0], (worst[1] or 0) + 1))
