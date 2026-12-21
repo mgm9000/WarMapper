@@ -47,7 +47,10 @@ def main(argv):
         chapter = bool(mods); br = C.Browser()
         try:
             for m in mods + ([__import__('chapter')] if chapter else []):
-                t1 = time.time(); rep = C.Report(m.__name__); m.formats(rep); m.quick(br, rep); ok = rep.show(); out.append((m.__name__, ok, time.time() - t1))
+                t1 = time.time(); rep = C.Report(m.__name__); m.formats(rep)
+                if m.__name__ == 'chapter': m.quick(br, rep, [p for p in pages if p in MODULES])
+                else: m.quick(br, rep)
+                ok = rep.show(); out.append((m.__name__, ok, time.time() - t1))
                 print('%-34s %s  %4.0f s' % ('pages/%s.py' % m.__name__, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
             if other:
                 import standard

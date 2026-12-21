@@ -276,7 +276,7 @@ def run(module, argv):
     module.formats(rep)
     br = Browser()
     try:
-        module.quick(br, rep)
+        module.quick(br, rep)   # chapter.py alone: the whole chain, every page played
         if tier == 'full': module.full(br, rep, argv)
     finally: br.close()
     return 0 if rep.show() else 1

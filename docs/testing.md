@@ -39,6 +39,10 @@ python3 tests/run_full.py --group chapter  # one group: files, chapter, standard
 
 Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its walks (presenter mode, Back, reloads, Start over, the pane, a tap, the page alone), the parts in `tests/pages/parts/` (the walks of the fixes that built each page, their snapshots of the day cut out), every page's Options, small screens and room, frames against main when `app/` changed, `check_preview.py --browser`, the orientation and Punic Wars checks and the long Punic runs. It runs by itself on GitHub for every pull request and for main (`.github/workflows/full-checks.yml`), each group on a machine of its own, and its results show on the pull request. Run it in a session only when asked.
 
+### If the repository goes private
+
+Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: drop `pull_request:` and keep `push: branches: [main]` (after each merge), or add a nightly `schedule:`, or run it on Morgan's Mac as a self-hosted runner.
+
 ## When a fix adds a check
 
 No `check_fixN.py` per fix any more. A fix adds its assertions to the page's regression check:
@@ -51,7 +55,9 @@ Never compare with "main as this fix found it": that fails as soon as the next f
 
 ## Before every pull request (the block for fix prompts)
 
-Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes) and report its last line; do not run the full tier, which runs on the pull request by itself (or nightly), and do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (`docs/testing.md`). Run browser checks one at a time. End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
+Paste this paragraph into every fix prompt, in place of the old list of checks:
+
+> **Before every pull request.** Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes; `--pages chapter` for all five pages of the Greene chapter), one browser check at a time, and report its last line. Do not run the full tier: it runs by itself on the pull request (GitHub Actions, "full checks"), and Morgan sees its result there. Do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (see `docs/testing.md`). End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
 
 ## Retired
 

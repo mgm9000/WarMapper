@@ -104,20 +104,32 @@ def formats(rep):
         for m in HIST.finditer(s): rep.fail('names: chapter file %s names %s (D-378): %s' % (path, m.group(0), s[:120]))
 
 
-def chain(br, rep, w=1440, h=900):
-    """the whole chain from the five recordings of the run (made here if a page check has not made them)"""
-    tot = 0; spd = {}
+# Each page's play time from the chapter at 1440x900, measured on main on 21 Dec 2026 (the check diet; Fix 23's table). A quick run plays only the
+# pages a fix touched and takes these for the others: a fix to one page's rows changes only that page's time. When app/ changed, every page may
+# have, so the quick run plays all five (and the full tier always does).
+SECONDS = {'greene-lead-up-1780': 89, 'cowpens': 131, 'greene-carolina-campaign': 106, 'guilford-courthouse': 128, 'greene-sc-1781': 136}
+SPEED = {'cowpens': 34.5, 'guilford-courthouse': 35.9}
+
+
+def chain(br, rep, pages=None, w=1440, h=900):
+    """the chain's length and the two battles' speeds: played for the pages named, the measured figures for the others"""
+    if pages is None or C.git('diff', '--name-only', 'origin/main', '--', 'app').strip(): pages = ORDER
+    tot = 0; spd = {}; how = []
     for p in ORDER:
-        R, kb, gates, errs = C.recording(br, p, w, h); tot += C.seconds(R)
-        if p == 'cowpens': spd['c'] = C.speed(R, 412, 9999)
-        if p == 'guilford-courthouse': spd['g'] = C.speed(R, 764, 9999)
-    rep.ok(tot <= CHAIN, '%dx%d: the chain takes %.0f s (600 or less wanted, D-401)' % (w, h, tot))
+        if p in pages:
+            R, kb, gates, errs = C.recording(br, p, w, h); sec = C.seconds(R); how.append('%s %.0f s played' % (p, sec))
+            if p == 'cowpens': spd['c'] = C.speed(R, 412, 9999)
+            if p == 'guilford-courthouse': spd['g'] = C.speed(R, 764, 9999)
+        else: sec = SECONDS[p]; how.append('%s %d s as measured' % (p, sec))
+        tot += sec
+    spd.setdefault('c', SPEED['cowpens']); spd.setdefault('g', SPEED['guilford-courthouse'])
+    rep.ok(tot <= CHAIN, '%dx%d: the chain takes %.0f s (600 or less wanted, D-401): %s' % (w, h, tot, '; '.join(how)))
     rep.ok(0.75 <= spd['g'] / max(1e-6, spd['c']) <= 1.25, "%dx%d: Guilford's battle moves at %.1f px/s, Cowpens's at %.1f (within a quarter, D-399)" % (w, h, spd['g'], spd['c']))
     rep.note('%dx%d: chain %.0f s (%.1f min); Guilford battle %.1f px/s, Cowpens battle %.1f px/s' % (w, h, tot, tot / 60, spd['g'], spd['c']))
 
 
-def quick(br, rep):
-    chain(br, rep)
+def quick(br, rep, pages=None):
+    chain(br, rep, pages)
 
 
 def full(br, rep, argv):
