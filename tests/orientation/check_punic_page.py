@@ -12,6 +12,11 @@ from check_page import serve, NET, SIZES
 CAMP, BAT = 'tests/orientation/demo-punic-campaign/index.html', 'tests/orientation/demo-punic-battle/index.html'
 
 
+
+# 21 Dec 2026 (the check diet): since pull request 220 (19 Dec) every page opens with the text pane hidden (Morgan's rule for every view). This
+# check reads the other readings in the pane, so it opens the page as a reader who keeps the text shown. The rule it checks is unchanged.
+KEEP_PANE = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
+
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.expanduser('~/punic-shots')); ap.add_argument('--chrome', default=None)
     a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
@@ -27,7 +32,7 @@ def main(argv):
             pg.on('console', lambda m, n=name: errs.append('%s: %s' % (n, m.text)) if m.type == 'error' and not NET.search(m.text) else None)
             pg.on('pageerror', lambda e, n=name: errs.append('%s: page error %s' % (n, e)))
             # the campaign
-            pg.goto(root + CAMP); pg.wait_for_function('window.__wm && window.__wm.orientation', timeout=30000); pg.wait_for_timeout(1500)
+            pg.add_init_script(KEEP_PANE); pg.goto(root + CAMP); pg.wait_for_function('window.__wm && window.__wm.orientation', timeout=30000); pg.wait_for_timeout(1500)
             pg.screenshot(path=os.path.join(a.out, '%s-campaign-1-opening.png' % name))
             pg.evaluate("__wm.setTime(__wm.battle.time('-0255-06-18'))"); pg.wait_for_timeout(800)
             clock = pg.inner_text('#clock')
