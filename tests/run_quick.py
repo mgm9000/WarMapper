@@ -1,5 +1,5 @@
 r"""The quick tier: what every fix session runs before its pull request (21 Dec 2026, the check diet). One command, one browser, one check at a
-time. Target: under 10 minutes for the pages a fix touched (the Greene chapter's five pages together take about 9).
+time. Target: under 10 minutes for the pages a fix touched (measured 21 Dec 2026: the Greene chapter's five pages together 6.9 minutes, one page about 2, the files alone about 1).
 
   python3 tests/run_quick.py --pages cowpens,guilford-courthouse
   python3 tests/run_quick.py --pages chapter                     the five pages of the HIST 340 Greene chapter, and the chain
