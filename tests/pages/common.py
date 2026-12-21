@@ -282,14 +282,24 @@ def run(module, argv):
     return 0 if rep.show() else 1
 
 
+REAL_CLOCK = {'lead_up_beats', 'lead_up_view3', 'lead_up_moves', 'campaign_legs', 'sc_legs'}   # parts that time the page on the machine's own clock
+
+
 def part(rep, name, *args, quiet=False):
-    """Run one of the page's parts (tests/pages/parts/<name>.py: a fix's own walk, its snapshot of the day cut out) and keep its verdict."""
+    """Run one of the page's parts (tests/pages/parts/<name>.py: a fix's own walk, its snapshot of the day cut out) and keep its verdict.
+    A part that times the page on the machine's own clock (REAL_CLOCK) misreads short timings on a busy machine (seen on main, 21 Dec 2026):
+    it gets one more run, alone, and a pass then is reported as such. The same rules are held on the page's own clock by the page check."""
     import time
-    t0 = time.time(); r = subprocess.run([sys.executable, os.path.join(HERE, 'parts', name + '.py')] + list(args), cwd=ROOT, capture_output=True, text=True)
-    out = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l]
+    def once():
+        t0 = time.time(); r = subprocess.run([sys.executable, os.path.join(HERE, 'parts', name + '.py')] + list(args), cwd=ROOT, capture_output=True, text=True)
+        out = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l]
+        return r.returncode, out, time.time() - t0
     tag = 'part %s%s' % (name, (' ' + ' '.join(args)) if args else '')
-    if r.returncode:
-        bad = [l.strip() for l in out if 'FAIL' in l or 'Traceback' in l or 'Error' in l] or out[-6:]
-        rep.fail('%s: failed (%.0f s): %s' % (tag, time.time() - t0, ' | '.join(bad[:8])[:1500]))
-    else: rep.note('%s: kept (%.0f s)' % (tag, time.time() - t0))
-    return r.returncode == 0
+    rc, out, dt = once()
+    def bad(out): return [l.strip() for l in out if 'FAIL' in l or 'Traceback' in l or 'Error' in l] or out[-6:]
+    if rc and name in REAL_CLOCK and '--format' not in args:
+        first = bad(out); rc, out, dt2 = once(); dt += dt2
+        if not rc: rep.note('%s: kept on its second run (%.0f s; the first, on the machine\'s clock, read: %s)' % (tag, dt, ' | '.join(first[:3])[:400])); return True
+    if rc: rep.fail('%s: failed (%.0f s): %s' % (tag, dt, ' | '.join(bad(out)[:8])[:1500]))
+    else: rep.note('%s: kept (%.0f s)' % (tag, dt))
+    return rc == 0

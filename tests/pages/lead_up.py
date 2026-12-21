@@ -58,6 +58,15 @@ def judge(R, rep, W):
         A = {u[0]: u for u in a['u']}; g = [u for u in c['u'] if u[0].startswith('GL-GR') and u[0] in A]
         still = still + 1 if g and all(abs(u[1] - A[u[0]][1]) + abs(u[2] - A[u[0]][2]) < 0.05 for u in g) else 0; worst = max(worst, still)
     rep.ok(worst * C.STEP / 1000 <= 0.3 + 1e-9, '%s View 3: Greene stands still %.1f s during his ride (no halt, D-236)' % (W, worst * C.STEP / 1000))
+    # grow_seconds (Lead-up Fix 7, D-237): in View 3 a number grows and shrinks over 2 x 1.33 s, so it stands above 1.02 of its size for about 2.47 s
+    grown = {}
+    for i, r in enumerate(L.get(2, [])):
+        for k, sc in zip(r.get('mk') or [], r.get('ms') or []):
+            if sc > 1.02: grown.setdefault(k, []).append(i)
+    for k, fr in sorted(grown.items()):
+        dur = (fr[-1] - fr[0] + 1) * C.STEP / 1000
+        rep.ok(2.1 <= dur <= 2.75, '%s View 3: number %s stands enlarged for %.2f s (about 2.47 wanted, D-237)' % (W, k, dur))
+    rep.ok(len(grown) >= 6, '%s View 3: only %d numbers grew as they came on' % (W, len(grown)))
     sec = C.seconds(R); rep.ok(LENGTH[0] <= sec <= LENGTH[1], '%s: the page takes %.0f s (%d to %d wanted)' % (W, sec, LENGTH[0], LENGTH[1]))
     rep.note('%s: page %.0f s; View 2 and 4 beats %s; ride %.0f s' % (W, sec, {v + 1: [round(b - a, 2) for a, b in zip(by.get(v, []), by.get(v, [])[1:])] for v in (1, 3)}, rs))
 

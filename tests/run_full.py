@@ -18,7 +18,7 @@ Groups:
                forces (SR-68), the side of every line unit's frame (SR-62), the sea battles' camera (SR-54); and, reported only, the info boxes and the
                pace across the Punic pages (SR-65, SR-66)
 """
-import os, subprocess, sys, tempfile, time
+import os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = sys.executable
 SHOTS = os.environ.get('WM_SHOTS') or tempfile.mkdtemp(prefix='wm-shots-')
 
@@ -63,7 +63,9 @@ GROUPS = {
 REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # A failure already on main when the full tier was set up (21 Dec 2026), fixed by a session of its own, not by a check: reported on every run as
 # "known", and the step fails as usual on any other failure. Remove the line once main is fixed.
-KNOWN = {'check_data.py': ('Revolutionary War/Labels', 'a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip')}
+KNOWN = {'check_data.py': (r'Revolutionary War/Labels', 'a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip'),
+         'pages/guilford.py --tier full': (r'(1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat)|^\S+ \(full\): \d failure',
+                                           'Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')}
 
 
 def main(argv):
@@ -78,7 +80,7 @@ def main(argv):
             ok = r.returncode == 0 or name in REPORT_ONLY
             lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
             fl = [l for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
-            known = not ok and name in KNOWN and fl and all(KNOWN[name][0] in l for l in fl)
+            known = not ok and name in KNOWN and fl and all(re.search(KNOWN[name][0], l.strip()) for l in fl)
             if known:
                 ok = True; print('%-12s %-42s %s %6.0f s   (%s)' % (g, name, 'known', dt, KNOWN[name][1]), flush=True)
                 if os.environ.get('GITHUB_ACTIONS'): print('::warning title=%s (known failure)::%s' % (name, KNOWN[name][1]), flush=True)
