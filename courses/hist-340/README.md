@@ -40,7 +40,7 @@ Only the Cowpens, Greene, Guilford and Atlanta slots were asked for and added. T
 
 ## The South Carolina chapter (25 Nov 2026)
 
-On 16 Jan the four slots form one chapter, "South Carolina: from the orientation to Guilford Courthouse": the orientation, Cowpens, Greene's campaign (built 29 Nov 2026, Session 5) and Guilford Courthouse, all built, with the day's two readings. The orientation's last frame leads on to Cowpens (the `Next links` sheet of the Revolutionary War workbook, row N01), Cowpens to the campaign (N02), the campaign to Guilford (N03), and Guilford back to this course page (N04); each leads back. The chapter is gated: the build stops if two built neighbours in the chapter do not link.
+On 16 Jan the four slots formed one chapter, "South Carolina: from the orientation to Guilford Courthouse": the orientation, Cowpens, Greene's campaign (built 29 Nov 2026, Session 5) and Guilford Courthouse. **The orientation was retired on 20 Dec 2026** (Morgan, SC-20: replaced by View 1 of the lead-up). The chapter is now "South Carolina: Cowpens to Guilford Courthouse": Cowpens leads to the campaign (`Next links` row N02), the campaign to Guilford (N03), and Guilford back to this course page (N04); each leads back. Row N01 (orientation to Cowpens) was removed, and Cowpens no longer opens on the orientation's last symbols (its `handoff` settings were removed). `playbacks/sc-orientation/` now holds only a pointer page to the lead-up; its data rows and `battle.json` stay, because the lead-up and the chapter read them. The chapter is gated: the build stops if two built neighbours in the chapter do not link.
 
 ## Guilford Courthouse (26 Nov 2026)
 

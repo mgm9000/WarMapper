@@ -24,7 +24,7 @@ The page runs on the test's own clock, 80 ms a frame, so the seconds below are t
   - Back from the next page shows the end: every line lit, every number on; a reload of the opening opens the opening; Start over goes back to it; after a
     drag the camera comes back; + and - keep working;
   - a phone has no box, a card that names the latest key event, and the lines in the pane;
-  - opened without the chapter: no box, no numbers, the hand-off's two symbols as before.
+  - opened without the chapter: no box, no numbers, and (since the orientation was retired, 20 Dec 2026, SC-20) no hand-off symbols, the battle's own zoom.
 """
 import copy, functools, http.server, json, os, socketserver, subprocess, sys, threading
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -266,7 +266,7 @@ def browser(sizes, quick):
         print('phone: card %r, then %r' % (k['card'], R[-1]['card'])); pg.close()
         # the page alone
         pg = open_(1440, 900, ''); k = pg.evaluate("({k:__wm.keyBox(),b:!!document.getElementById('vwbox'),l:[...document.querySelectorAll('#ov .ulab')].map(x=>x.textContent),z:__wm.mv.map.getZoom()})")
-        if k['k'] or k['b'] or sorted(k['l']) != ["Morgan's detachment", "Tarleton's detachment"] or abs(k['z'] - 7) > 0.01: bad.append('opened without the chapter: %s' % k)
+        if k['k'] or k['b'] or k['l'] or k['z'] < 10: bad.append('opened without the chapter: %s' % k)   # 20 Dec 2026 (SC-20): no hand-off from the orientation now, so no two detachment symbols and the battle's own close zoom
         pg.close(); b.close()
     s.shutdown(); return bad
 

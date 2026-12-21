@@ -15,10 +15,15 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
 import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'sc-orientation', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781']
+BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781']
 # Pages that belong only to a chapter preview (10 Dec 2026, the HIST 340 Greene preview): built like the rest, but each asks search engines to
 # leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list.
 PREVIEW_ONLY = {'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781'}
+# Retired pages (20 Dec 2026, SC-20: Morgan retired the South Carolina orientation): the page is no longer built, a one-line pointer stands at its
+# old address, and every row of its data stays (tools/export_battles.py still writes its battle file: the preview chapter's Cowpens opening view
+# reads two symbols from it). Each entry: the day it was retired and where the pointer sends the reader.
+RETIRED = {'sc-orientation': {'on': '20 Dec 2026', 'to': '../greene-lead-up-1780/?chapter=hist-340-greene#vw=1', 'to_name': 'the lead-up to Greene\u2019s campaign, View 1',
+                              'was': 'South Carolina, 1775 to the Battle of Cowpens January 1781'}}
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css']
 HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
@@ -46,6 +51,15 @@ def page(battle, app, home='../../', folder=None):
     title = re.search(r'<title>.*?</title>', out).group(0)
     head = HEAD.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1) if battle in PREVIEW_ONLY and not folder else HEAD
     return head % title + out.replace(title, '', 1) + '\n</body></html>\n'
+
+
+def retired_page(name):
+    """The pointer that stands where a retired page was (RETIRED): one line and a link, kept out of search results."""
+    r = RETIRED[name]
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+            '<title>%s (retired)</title><style>body{margin:0;font:16px/1.5 system-ui;padding:2rem;max-width:40rem}</style></head><body>\n'
+            '<p>This map (%s) was retired on %s. See <a href="%s">%s</a>.</p>\n</body></html>\n'
+            % (esc(r['was']), esc(r['was']), esc(r['on']), esc(r['to']), esc(r['to_name'])))
 
 
 def images(battle):
@@ -344,6 +358,7 @@ def main(argv):
             open(os.path.join(single_dir, b + '.html'), 'w', encoding='utf-8').write(html)
             print(b, 'single file', len(html.encode('utf-8')))
     if only_courses or not argv:
+        for name in RETIRED: open(os.path.join(ROOT, 'playbacks', name, 'index.html'), 'w', encoding='utf-8').write(retired_page(name))
         build_courses()
         build_chapters()
 

@@ -224,15 +224,6 @@
       "title": "American Revolutionary War",
       "playbacks": [
         {
-          "id": "sc-orientation",
-          "kind": "orientation",
-          "title": "South Carolina, 1775 to the Battle of Cowpens January 1781",
-          "dates": "April 1775 to 17 January 1781",
-          "amh": "American Military History, vol. 1, pp. 90-95 (map 10 on p. 91), from late 1778; the book does not cover the war in South Carolina before then",
-          "playback": "sc-orientation",
-          "parent": null
-        },
-        {
           "id": "cowpens",
           "kind": "battle",
           "title": "Battle of Cowpens",
@@ -267,9 +258,8 @@
         {
           "id": "hist-340-sc",
           "gate": true,
-          "title": "South Carolina: from the orientation to Guilford Courthouse",
+          "title": "South Carolina: Cowpens to Guilford Courthouse",
           "order": [
-            "sc-orientation",
             "cowpens",
             "greene-carolina-campaign",
             "guilford-courthouse"

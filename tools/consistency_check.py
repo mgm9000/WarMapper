@@ -58,10 +58,17 @@ def rebuild(W):
     return out
 
 
+def build_retired():
+    """The retired pages (tools/build.py RETIRED): their data stays, their page is a pointer."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools')); import build
+    return build.RETIRED
+
+
 def page_current(name):
     """Whether the page has the battle file the repo has (tools/build.py writes it in)."""
     sys.path.insert(0, os.path.join(ROOT, 'tools')); import build
     p = os.path.join(ROOT, 'playbacks', name, 'index.html')
+    if name in build.RETIRED: return os.path.exists(p) and open(p, encoding='utf-8').read() == build.retired_page(name)   # a retired page (20 Dec 2026, SC-20) is its pointer
     return os.path.exists(p) and open(p, encoding='utf-8').read() == build.page(name, '../../app')
 
 
@@ -778,7 +785,9 @@ def main(argv):
         if same: print('    repeat a preset and can go: %s' % ', '.join(same))
     print('\n(4) Rules')
     for name, (text, b) in R.items():
-        fail, warn = rules(b, W); failed += len(fail)
+        fail, warn = rules(b, W)
+        if name in build_retired(): fail = [f for f in fail if not (f.startswith('SR-60 battle ahead') and f.endswith('has no Next'))]   # a retired page leads on to nothing (20 Dec 2026, SC-20); its last clash keeps its row
+        failed += len(fail)
         print('  %s: %s' % (name, 'all checked rules kept' if not fail else '%d rule(s) broken' % len(fail)))
         for f in fail: print('    FAIL ' + f)
         for w in warn: print('    warn ' + w)

@@ -6,7 +6,7 @@
     it, the Key button and the box clear each other on a fresh load of every view (and of the gate, until Gate 0 went off in Fix 12);
   - name_at: a colony name the view places is drawn, at the place the view sets, clear of every force, flag, number, clash and the box,
     in every view, at both sizes, from the first frame to the last (View 1's SOUTH CAROLINA is the one name left out, and is reported);
-  - name_at is inert on a page with no views (sc-orientation draws its own names, unchanged: NORTH CAROLINA and GEORGIA are still its own).
+  - name_at is inert on a page with no views (greene-carolina-campaign opened without ?chapter=, an orientation, draws its own names; until 20 Dec 2026 this was sc-orientation, retired by SC-20).
 """
 import os, sys
 
@@ -94,9 +94,9 @@ def browser(serve):
                     pg.close()
             # a page with no views: its own names are untouched
             pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-            pg.goto('http://127.0.0.1:%d/playbacks/sc-orientation/' % port); pg.wait_for_timeout(5000)
-            if pg.evaluate('__wm.views()') is not None: fails.append('sc-orientation shows views')
-            if errs: fails.append('sc-orientation: page errors: %s' % '; '.join(errs[:3]))
+            pg.goto('http://127.0.0.1:%d/playbacks/greene-carolina-campaign/' % port); pg.wait_for_timeout(5000)
+            if pg.evaluate('__wm.views()') is not None: fails.append('greene-carolina-campaign (no chapter) shows views')
+            if errs: fails.append('greene-carolina-campaign (no chapter): page errors: %s' % '; '.join(errs[:3]))
             pg.close(); br.close()
     finally:
         srv.shutdown()
