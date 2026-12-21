@@ -28,7 +28,7 @@ jobs:
           python-version: '3.12'
       - name: Python packages and the browser
         run: |
-          pip install playwright openpyxl numpy scipy
+          pip install playwright openpyxl numpy scipy shapely
           python -m playwright install --with-deps chromium
       - name: origin/main
         run: git fetch origin main:refs/remotes/origin/main --force || true
