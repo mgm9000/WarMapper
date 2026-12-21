@@ -76,8 +76,14 @@ def main(argv):
             lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
             print('%-12s %-42s %s %6.0f s' % (g, name, 'pass' if r.returncode == 0 else ('report' if ok else 'FAIL'), dt), flush=True)
             if not ok or '--verbose' in argv: print('    ' + '\n    '.join(lines[-25:]), flush=True)
+            if not ok and os.environ.get('GITHUB_ACTIONS'):   # on GitHub: an annotation on the pull request with what failed
+                msg = ' | '.join(l.strip() for l in lines if 'FAIL' in l)[:1800] or ' | '.join(l.strip() for l in lines[-6:])[:1800]
+                print('::error title=%s (%s)::%s' % (name, g, msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')), flush=True)
             out.append((g, name, ok, dt))
     bad = [n for g, n, ok, _ in out if not ok]
+    if os.environ.get('GITHUB_STEP_SUMMARY'):   # the table on the run's page
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+            f.write('| Group | Check | Result | Seconds |\n|---|---|---|---|\n' + ''.join('| %s | %s | %s | %.0f |\n' % (g, n, 'pass' if ok else 'FAIL', dt) for g, n, ok, dt in out))
     print('\nfull tier (%s): %s in %.1f minutes' % (', '.join(groups), 'all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60))
     return 1 if bad else 0
 

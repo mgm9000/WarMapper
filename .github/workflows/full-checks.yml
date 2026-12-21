@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:                  # a newer push to the same pull request stops the run of the older one
+  group: full-checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   full:
     strategy:
