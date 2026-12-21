@@ -80,7 +80,7 @@ def run(b, port, page, w, h, tail=CH, most=6000, frames=None):
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.clock.install(); pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (port, page, tail))
     pg.wait_for_function('window.__wm&&document.getElementById("ov").innerHTML.length>50', timeout=60000); pg.wait_for_timeout(1500)
     kb = pg.evaluate('!!__wm.keyBox()'); vw = pg.evaluate('!!__wm.views()')
-    pg.clock.pause_at(pg.evaluate('Date.now()') + 1000); pg.evaluate(INIT if (kb or vw) else INIT.replace('const k=__wm.keyBox(),v=__wm.views();', 'const k=null,v={t:0,i:0,phase:"",gateId:null,marks:[]};'))
+    pg.clock.pause_at(pg.evaluate('Date.now()') + 1000); pg.evaluate(INIT if (kb or vw) else INIT.replace('k=__wm.keyBox(),v=__wm.views();', 'k=null,v={t:window.U?window.U.t:null,i:0,phase:"",gateId:null,marks:[]};'))   # a page opened without the chapter has neither
     pg.evaluate('__wm.mv.kick()')
     def tick(n=1):
         for _ in range(n): pg.clock.fast_forward(STEP)
@@ -142,7 +142,8 @@ def browser(sizes):
             for page in PAGES:
                 R, errs, kb, gates = run(b, s.server_address[1], page, w, h); sec = len(R) * STEP / 1000; tot += sec
                 if errs: bad.append('%s %s: page errors: %s' % (W, page, errs[:2]))
-                runcam = sum(1 for a, c in zip(R, R[1:]) if a['mv'] and c['mv'] and c['dt'] is not None and a['dt'] is not None and abs(c['dt'] - a['dt']) > 1e-9)
+                # the frame a camera move starts or ends on may also be the clock's last or first step: a move counts from the frame after it starts to the frame before it ends
+                runcam = sum(1 for z, a, c, d in zip(R, R[1:], R[2:], R[3:]) if z['mv'] and a['mv'] and c['mv'] and d['mv'] and c['dt'] is not None and a['dt'] is not None and abs(c['dt'] - a['dt']) > 1e-9)
                 if runcam: bad.append('%s %s: the clock runs while the camera moves (%d frames)' % (W, page, runcam))
                 first, pairs = numbers(R, kb); under = [(x, y, g) for x, y, g in pairs if g < 2 - 1e-6]
                 if page == 'guilford-courthouse':
