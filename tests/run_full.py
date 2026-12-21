@@ -65,7 +65,9 @@ REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # "known", and the step fails as usual on any other failure. Remove the line once main is fixed.
 KNOWN = {'check_data.py': (r'Revolutionary War/Labels', 'a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip'),
          'pages/guilford.py --tier full': (r'(1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat)|^\S+ \(full\): \d failure',
-                                           'Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')}
+                                           'Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix'),
+         'check_punic_siege.py': (r'carthage-siege phone, phase [89]: only 0 side\(s\) drawn \(SR-10\)',
+                                  'the Siege of Carthage on a phone draws no force in phases 8 and 9 (zoom 8.7; desktop draws both sides): on main on 21 Dec 2026, for a Punic fix')}
 
 
 def main(argv):
