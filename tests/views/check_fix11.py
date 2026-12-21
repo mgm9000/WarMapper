@@ -172,7 +172,7 @@ def judge(rec, tag, fails, notes, presenter=False):
                 if not presenter and not HOLD - 0.1 < hold < HOLD + 0.3: fails.append('%s: the box stayed %.2f s after the last number (%s wanted)' % (tg, hold, HOLD))
                 if not FADE - 0.1 < fade < FADE + 0.35: fails.append('%s: the fade took %.2f s (%s wanted)' % (tg, fade, FADE))
                 fs = [x[4] for x in F if x[6]]   # the box's opacity in each frame drawn while it fades
-                if len(fs) >= 4 and min(fs) > 0.2: fails.append('%s: the box never faded' % tg)   # Fix 23: a 0.5 s fade on a busy machine may be drawn in two or three frames; its length is judged above
+                if len(fs) >= 4 and min(fs) > 0.5: fails.append('%s: the box never faded' % tg)   # Fix 23: a 0.5 s fade may be drawn in only a few frames on this machine, the last before it reaches 0.2 (on the stepped clock it goes 1, 0.84 ... 0.04); its length is judged above
                 if not presenter and not hold < 3.3: pass
             lens.append(((easeAt or F[-1][0]) - (F[0][0] if F else 0)) / 1000.0)
         else:

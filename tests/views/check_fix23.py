@@ -170,6 +170,7 @@ def frames():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or None)
         for page, tail, n in (('greene-lead-up-1780', CH, None), ('cowpens', '', 1900), ('guilford-courthouse', '', 3750), ('greene-carolina-campaign', '', 1600), ('greene-sc-1781', '', 2050)):
+            if os.environ.get('FIX23_PAGES') and page not in os.environ['FIX23_PAGES'].split(','): continue   # a part of the comparison, to run it in pieces
             for w, h in ((1440, 900), (1920, 1080)):
                 A = run(b, s1.server_address[1], page, w, h, tail, frames=n)[0]; Z = run(b, s2.server_address[1], page, w, h, tail, frames=n)[0]
                 diff = sum(1 for x, y in zip(A, Z) if json.dumps([x['c'], x['u'], x['t']]) != json.dumps([y['c'], y['u'], y['t']]))
