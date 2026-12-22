@@ -44,6 +44,17 @@ PANE = """()=>{const a=document.getElementById('optpane'),p=document.getElementB
  wide:a.scrollWidth-a.clientWidth,focus:(document.activeElement||{}).id,sheet:p.hidden?a.offsetHeight:p.offsetHeight}}"""
 
 
+SLIDING = "()=>document.getAnimations().filter(a=>a instanceof CSSTransition&&a.playState==='running').length"
+
+
+def settle(pg, most=3.0):
+    """Wait, on the machine's own clock, until no CSS slide is running. The phone sheet opens over 0.25 s
+    (.stage.sheet-anim), and the stepped page clock does not move CSS transitions: a slow machine measured it mid-slide."""
+    import time
+    end = time.time() + most
+    while pg.evaluate(SLIDING) and time.time() < end: time.sleep(0.05)
+
+
 def over(a, b): return bool(a and b and a[0] < b[2] - .5 and b[0] < a[2] - .5 and a[1] < b[3] - .5 and b[1] < a[3] - .5)
 
 
@@ -103,6 +114,7 @@ def browser(sizes):
                 if over(k['b'], r): bad.append('%s: Options lies on %s' % (W, i))
 
         def opened(pg, W, want, yes=True):
+            settle(pg)
             k = pg.evaluate(PANE)
             if k['open'] != yes or k['text'] == yes or k['exp'] != ('true' if yes else 'false'): bad.append('%s: Options open %s, the text %s, the button says %s' % (W, k['open'], k['text'], k['exp']))
             if yes and (k['sec'] != want or k['wide'] > 0 or k['hid']): bad.append('%s: the pane holds %s (%d px too wide, folded away %s)' % (W, k['sec'], k['wide'], k['hid']))
