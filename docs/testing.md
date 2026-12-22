@@ -62,6 +62,18 @@ Never compare with "main as this fix found it": that fails as soon as the next f
 Paste this paragraph into every fix prompt, in place of the old list of checks:
 
 > **Before every pull request.** Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes; `--pages chapter` for all five pages of the Greene chapter), one browser check at a time, and report its last line. Do not run the full tier: it runs by itself on the pull request (GitHub Actions, "full checks"), and Morgan sees its result there. Do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (see `docs/testing.md`). End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
+>
+> **Do not open the PRD, the feature tracker or the Decision Register** (SR-52): the end-of-day close-out updates them. End the outcome note with a **For the close-out** section, filled in from the template below. Take the next free D id after the highest one in the register **and** in any outcome note written since the last close-out (reading the register for that is allowed; do not edit it).
+
+Template (write "none" where there is nothing; a planning or audit session that makes a decision leaves it too):
+
+```
+## For the close-out
+- PRD line: <date> <what was done, feature numbers, pull request, open or merged>
+- Tracker rows: <feature id>: What exists today: <change>; What is missing: <change>; Summary note: <change>
+- D ids: <D-nnn> | <decision or issue> | <status> | Morgan's words: "<exact words>"
+- Pull request: <PR number and link>
+```
 
 ## Retired
 
