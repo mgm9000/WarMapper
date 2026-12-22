@@ -15,6 +15,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WEEKDAY = re.compile(r'\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b')
 
 
+
+# 21 Dec 2026 (the check diet): since pull request 220 (19 Dec) every page opens with the text pane hidden (Morgan's rule for every view). These
+# checks read the closing summary, the bridge and the links in the pane, so they open the page as a reader who keeps the text shown (the same
+# setting the player remembers for that reader). The rule they check is unchanged.
+KEEP_PANE = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
+
 def chain():
     c = json.load(open(os.path.join(ROOT, 'courses', 'punic-wars', 'course.json'), encoding='utf-8'))
     return next(x for x in c['sections'][0]['chapters'] if x['id'] == 'punic-3')['order']
@@ -35,7 +41,7 @@ def main(argv):
             for name, (w, h) in (('desktop', (1440, 900)), ('phone', (390, 844))):
                 tag = '%s %s' % (pb, name)
                 pg = br.new_page(viewport={'width': w, 'height': h}); pg.on('pageerror', lambda e, t=tag: errs.append('%s: %s' % (t, e)))
-                pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
+                pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
                 pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % b['time']['end']); pg.wait_for_timeout(3500)
                 body = pg.inner_text('body'); end = [x for x in b.get('summaries', []) if x['kind'] == 'end']
                 if w > 700:
@@ -60,7 +66,7 @@ def main(argv):
                         elif r.get('label') and w > 700 and (r['label'].replace('&', '&amp;') not in ov): bad.append('%s: %s: the dagger has no name (%s)' % (tag, alt['id'], r['label']))
                         pg.screenshot(path=os.path.join(a.out, '%s-%s-alt-%s-%d.png' % (pb, name, alt['id'], i + 1))); alts += 1
                 if a.time and w > 700:
-                    pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.goto(root + 'playbacks/%s/index.html' % pb)
+                    pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb)
                     pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(5000)
                     end_t = pg.evaluate("__wm.battle.time('%s')" % b['time']['end'])
                     pg.evaluate('()=>{window.__T=[];window.__wmProbe=function(f){window.__T.push(f.t)}}')

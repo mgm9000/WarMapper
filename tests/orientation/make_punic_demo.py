@@ -139,7 +139,8 @@ def rows():
                              'coordinate_confidence': 'low', 'overall_confidence': 'medium', 'source_ids': 'TS1', 'notes': None, 'review_status': 'Test data'})
     for uid, label, side, branch, ech, hide, steps in C_MOVES:
         W['Units'].append({'unit_id': uid, 'unit_name': label, 'map_label': label, 'side_id': side, 'nation': None, 'branch': branch, 'echelon': ech, 'source_ids': 'TS1', 'notes': None})
-        W['Tracks'].append({'track_id': uid, 'playback_id': CPB, 'unit_id': uid, 'rows': '; '.join(x[0] for x in steps), 'hide_after_last_row': 'yes' if hide else None})
+        W['Tracks'].append({'track_id': uid, 'playback_id': CPB, 'unit_id': uid, 'rows': '; '.join(x[0] for x in steps), 'hide_after_last_row': 'yes' if hide else None,
+                            'end_state': 'leaves' if hide else 'stays', 'end_approved': 'made-up rows for the test' if hide else None})   # 21 Dec 2026 (the check diet): SR-55 asks every track's end state (made-up rows)
         for pid, d, lat, lon, place, callout, prec in steps: W['Positions'].append(pos(pid, 'TPW-C1', uid, d, d, lat, lon, place, callout, prec))
     for rid, a, b, kind, way in C_ROUTES:
         W['Routes'].append({'route_id': rid, 'campaign_id': 'TPW-C1', 'from_pos_id': a, 'to_pos_id': b, 'playback': 'yes', 'kind': kind, 'waypoints (lat, lon; ...)': way, 'along_recon': None})
@@ -176,7 +177,7 @@ def rows():
         W['Phases'].append({'phase_id': pid, 'battle_id': 'TPB', 'label': label, 'start': None, 'end': None, 'source_ids': 'TS1', 'notes': None, 'n': n, 'text': tx, 'basis': 'Made up'})
     for uid, name, side, br, ech in B_UNITS:
         W['Units'].append({'unit_id': uid, 'unit_name': name, 'map_label': name, 'side_id': side, 'nation': None, 'branch': br, 'echelon': ech, 'source_ids': 'TS1', 'notes': None})
-        W['Tracks'].append({'track_id': uid, 'playback_id': BPB, 'unit_id': uid, 'rows': None})
+        W['Tracks'].append({'track_id': uid, 'playback_id': BPB, 'unit_id': uid, 'rows': None, 'end_state': 'stays'})   # 21 Dec 2026: SR-55's end state
     for pid, uid, a, b, lat, lon, lat2, lon2 in B_POS:
         W['Positions'].append(pos(pid, 'TPW-C2', uid, None, None, lat, lon, 'The made-up field', None, 150, lat2, lon2, (a, b)))
     for i, ph, n, tx, ps in B_EVENTS:

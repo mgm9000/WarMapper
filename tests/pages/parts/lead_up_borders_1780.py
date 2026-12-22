@@ -1,11 +1,14 @@
-r"""Checks for Fix 8b of the HIST 340 Greene lead-up (14 Dec 2026): the colony lines of 1780, dashed and dotted, on every view; SOUTH CAROLINA
+r"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix8b.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 8b of the HIST 340 Greene lead-up (14 Dec 2026): the colony lines of 1780, dashed and dotted, on every view; SOUTH CAROLINA
 on View 1; the Opus audit of Fix 8 (claude/greene-lead-up-fix8-opus-audit.md, finding 6: the test it found too weak).
 
 Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders remain incomplete." "Continue to draw dotted lines west."
 "Place South Carolnia on the left hand side ... with a line pointing into it"; asked where it fits: "Left where it fits".
 
-  python3 tests/views/check_fix8b.py           format checks, then the lead-up preview page in headless Chrome at seven sizes
-  python3 tests/views/check_fix8b.py --quick   1440x900 and 390x844 only
+  python3 tests/pages/parts/lead_up_borders_1780.py           format checks, then the lead-up preview page in headless Chrome at seven sizes
+  python3 tests/pages/parts/lead_up_borders_1780.py --quick   1440x900 and 390x844 only
 
   - format: consistency_check.border_rules refuses bad values (booleans, a dash of 1e9, an unrun id that is no boundary, a lines_from that is
     the base's own region, a map with no boundary); every id in borders.unrun is a boundary of the page's reconstructions; sc-1775.geojson
@@ -26,7 +29,7 @@ Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders rema
 """
 import json, os, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 PB = 'greene-lead-up-1780'
 BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
@@ -175,6 +178,10 @@ def seam_check(serve):
 def main():
     import check_preview as CP
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     sizes = ((1440, 900), (390, 844)) if '--quick' in sys.argv else SIZES
     try:
         sm, ea, ec = seam_check(CP.serve)

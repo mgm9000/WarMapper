@@ -1,6 +1,9 @@
-"""Checks for Fix 7 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 7 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
+"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix7.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-  python3 tests/views/check_fix7.py      the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+Checks for Fix 7 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 7 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
+
+  python3 tests/pages/parts/lead_up_moves.py      the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
 
   - format: the exporter refuses move_routes that is not a list, names a line not in fixed_routes, or comes without beat_seconds or still_at;
     grow_seconds out of 0.2 to 5 or with beat_seconds; ahead_seconds that is not a number above 0 or comes without steady; name_leader that
@@ -21,9 +24,9 @@
 """
 import json, math, os, sys, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tests', 'views')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import check_fix5 as C5
+sys.path.insert(0, HERE); import lead_up_beats as C5
 
 PB = 'greene-lead-up-1780'
 OPTS = ('move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader')
@@ -114,7 +117,7 @@ def browser(serve):
             pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.add_init_script(PROBE); pg.goto(url + '#vw=1'); pg.wait_for_timeout(8000)
             # 15 Dec 2026, Fix 9 (Morgan: "Remove the arrow that points to South Carolina from the label"): no view sets name_leader now, so View 1 draws
-            # no leader line; the option itself stays in the code and its format checks below still run (tests/views/check_fix9.py measures the name)
+            # no leader line; the option itself stays in the code and its format checks below still run (tests/pages/parts/lead_up_sc_name.py measures the name)
             if pg.evaluate("!!document.querySelector('g.vwlead')"): fails.append('%s View 1: a leader line is drawn though no view sets name_leader' % tag)
             else: notes.append('%s View 1: no leader line (Fix 9: the option stays in the code, no view uses it)' % tag)
             # View 2: the beats, Cornwallis's move, the box; then View 3: the arrow, the pace, the numbers, the box; then View 4: the box
@@ -240,6 +243,10 @@ def browser(serve):
 def main():
     import check_preview as CP
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     f2, n2 = browser(CP.serve)
     fails += f2; notes += n2
     for n in notes: print('    ' + n)

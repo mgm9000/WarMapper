@@ -1,11 +1,14 @@
-r"""Checks for Fix 15b of the HIST 340 Greene chapter (16 Dec 2026): greene-sc-1781 and greene-lead-up-1780 follow period roads.
+r"""[A part of tests/pages/sc_1781.py (21 Dec 2026, the check diet): until then tests/views/check_fix15b.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 15b of the HIST 340 Greene chapter (16 Dec 2026): greene-sc-1781 and greene-lead-up-1780 follow period roads.
 
 Morgan, 16 Dec 2026, 13:32 PT: "Yes" to loading the 34 routes of greene-sc-1781, to moving Laurens's plantation and Burdell's Tavern to the south bank of the
 Santee, and to the lead-up's 15 routes afterwards.
 
-  python3 tests/views/check_fix15b.py             the rows and the two battle files (no browser)
-  python3 tests/views/check_fix15b.py --diff      also, for the pull request: nothing else differs from origin/main (not to be used once it is merged)
-  python3 tests/views/check_fix15b.py --browser   also the two pages from the chapter in headless Chrome at 1440x900
+  python3 tests/pages/parts/sc_routes.py             the rows and the two battle files (no browser)
+  python3 tests/pages/parts/sc_routes.py --diff      also, for the pull request: nothing else differs from origin/main (not to be used once it is merged)
+  python3 tests/pages/parts/sc_routes.py --browser   also the two pages from the chapter in headless Chrome at 1440x900
 
   - 49 Routes rows, each `low`, land, with a method and a basis, its ends on its two steps' own points; none of two points; none over 1.45 times the straight
     line plus 8 km;
@@ -18,9 +21,9 @@ Santee, and to the lead-up's 15 routes afterwards.
   - no text of the two pages says these lines are straight.
 """
 import datetime as dt, json, os, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tests', 'preview')]
-from check_fix15 import km, length, seg_dist, cross, rows, REV
+from campaign_routes import km, length, seg_dist, cross, rows, REV
 
 PAGES = {'greene-sc-1781': ('RT-GS-', 34), 'greene-lead-up-1780': ('RT-GL-', 15)}
 STRAIGHT = {('GS-ST-03', 'GS-ST-04'): 'Stewart to Wantoot: a Routes row of its own',

@@ -1,0 +1,39 @@
+# The full tier of WarMapper's checks (tests/run_full.py), 21 Dec 2026 (the check diet).
+# It runs by itself on every pull request and on main; no Claude session waits for it. Each group runs on a machine of its own, so the
+# browser checks never share a processor with another check, and the results show on the pull request ("Checks").
+# The repository is public, so GitHub's standard runners cost nothing.
+name: full checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:                  # a newer push to the same pull request stops the run of the older one
+  group: full-checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  full:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [files, chapter, standard, orientation, punic]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the checks compare with origin/main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python packages and the browser
+        run: |
+          pip install playwright openpyxl numpy scipy shapely
+          python -m playwright install --with-deps chromium
+      - name: origin/main
+        run: git fetch origin main:refs/remotes/origin/main --force || true
+      - name: run the ${{ matrix.group }} group
+        env:
+          WM_SHOTS: ${{ runner.temp }}/shots
+        run: python tests/run_full.py --group ${{ matrix.group }}
+      # The checks' pictures are not kept: they carry third-party map tiles, and anyone can download a public repository's artifacts (SR-22).

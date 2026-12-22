@@ -1,13 +1,16 @@
-"""Checks for Fix 16 of the HIST 340 Greene chapter (16 Dec 2026): South Carolina 1781 gets the numbered box a leg, from the chapter only.
+"""[A part of tests/pages/sc_1781.py (21 Dec 2026, the check diet): until then tests/views/check_fix16.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 16 of the HIST 340 Greene chapter (16 Dec 2026): South Carolina 1781 gets the numbered box a leg, from the chapter only.
 
 Morgan, 15 Dec 2026, 18:44 PT: "Build an info box for all the events on the left side of the map with numbers like previous maps." Reading f:
 the major events of each leg, as Fix 11 did for the campaign. Morgan, 16 Dec 2026, 13:56 PT: "Yes, i approve the 31 event list"
 (claude/greene-review5-fix16-proposal.md in the Project). The brief: keep Gates III and IV, the tap-a-symbol detail, the pane's list and
 "All events: jump to one".
 
-  python3 tests/views/check_fix16.py           format checks, then the page from the chapter in headless Chrome: played through at 1440x900,
+  python3 tests/pages/parts/sc_legs.py           format checks, then the page from the chapter in headless Chrome: played through at 1440x900,
                                                1920x1080 and 1280x720, presenter mode on at 1440x900, a phone at 390x844, and the page alone
-  python3 tests/views/check_fix16.py --quick   1440x900 only
+  python3 tests/pages/parts/sc_legs.py --quick   1440x900 only
   FIX16_SHOTS=<folder>                         also save pictures of each leg's start, box complete and fade, and of each gate
 
   - format (no browser): the chapter gives greene-sc-1781 eight views, one a leg, with 3, 3, 5, 4, 6, 2, 2 and 6 numbered lines, each with a source
@@ -30,7 +33,7 @@ import json, os, sys, time
 # Fix 23 (20 Dec 2026; Morgan, SC-13, choice A "Cut waiting first"): the box stays 2 s after the last number (was 3) and fades over 0.5 s (was 1);
 # the camera's move takes 2 s; the marches take PACE_S seconds in all at every size (pace_seconds). The rules are kept; only the figures follow the fix.
 HOLD, FADE, PACE_S = 2, 0.5, 88
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 
 PAGE = '/playbacks/greene-sc-1781/'
@@ -200,6 +203,10 @@ def main():
     import check_preview as CP
     from playwright.sync_api import sync_playwright
     fails, notes = formats()
+    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
+        for n in notes: print('    ' + n)
+        for x in fails: print('FAIL ' + x)
+        return 1 if fails else 0
     quick = '--quick' in sys.argv
     srv, port = CP.serve(); base = 'http://127.0.0.1:%d' % port
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)

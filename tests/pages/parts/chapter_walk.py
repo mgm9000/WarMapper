@@ -1,11 +1,14 @@
-r"""Checks for Fix 10 of the HIST 340 Greene chapter (15 Dec 2026): Cowpens and Guilford Courthouse join the chapter.
+r"""[A part of tests/pages/chapter.py (21 Dec 2026, the check diet): until then tests/views/check_fix10.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 10 of the HIST 340 Greene chapter (15 Dec 2026): Cowpens and Guilford Courthouse join the chapter.
 
 Morgan, 15 Dec 2026, 07:54 PT: "Add the other South Carolina Battle Maps into this sequence. Cowpens after 1. Guilford Courthouse."
 Read as: lead-up, cowpens, greene-carolina-campaign, guilford-courthouse, greene-sc-1781. His answers the same day: Gate II after Guilford; the
 campaign's two "Open the full battle" links go and Guilford is "battle ahead" there again.
 
-  python3 tests/views/check_fix10.py           format checks, then the walk in headless Chrome at 1440x900, 1920x1080 and 390x844
-  python3 tests/views/check_fix10.py --quick   1440x900 only
+  python3 tests/pages/parts/chapter_walk.py           format checks, then the walk in headless Chrome at 1440x900, 1920x1080 and 390x844
+  python3 tests/pages/parts/chapter_walk.py --quick   1440x900 only
 
   - format (no browser):
     - the chapter file lists the five pages in that order; each page's Back names the page before it, opening it at its end; each page's Next
@@ -28,7 +31,7 @@ campaign's two "Open the full battle" links go and Guilford is "battle ahead" th
 """
 import json, os, re, subprocess, sys, time
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = 'hist-340-greene'
 ORDER = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
@@ -41,7 +44,7 @@ LATER_OK = ('app/player.js', 'app/core.css',   # Fix 12b: the plain view-line ki
             'data/WarMapper battle data/csv/Revolutionary War/View lines.csv',                                              # re-encoded to UTF-8, no word changed (Fix 11, D-273)
             'data/WarMapper battle data/csv/Revolutionary War/Tracks.csv', 'data/WarMapper battle data/csv/Revolutionary War/Playback settings.csv',   # Fix 12: Greene's own track on View 4, and View 4's list of tracks
             'playbacks/greene-carolina-campaign/battle.json', 'playbacks/greene-carolina-campaign/index.html',             # Fix 15: the campaign's routes follow period roads, at Morgan's word
-            'data/WarMapper battle data/csv/Revolutionary War/Routes.csv')                                                  # (tests/preview/check_preview.py and tests/views/check_fix15.py say what may differ)
+            'data/WarMapper battle data/csv/Revolutionary War/Routes.csv')                                                  # (tests/preview/check_preview.py and tests/pages/parts/campaign_routes.py say what may differ)
 
 
 def battle(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
@@ -88,16 +91,7 @@ def formats():
         b = battle(p)
         if H.unescape(t).strip() != b['title'] or H.unescape(s).strip() != b.get('subtitle', ''):
             fails.append('format: the start page\'s entry for %s is not the page\'s own title and subtitle' % p)
-    # what differed from main (Fix 13 (16 Dec 2026): what this fix changed is read from its own commits, not from today's main, which later fixes have moved on from)
-    try:
-        d = [x for x in git('diff', '--name-only', 'a2512e1^', 'a2512e1', '--', 'playbacks', 'courses', 'app', 'index.html') if x not in LATER_OK]
-        if d: fails.append('format: files that should be as main differ: %s' % ', '.join(d[:6]))
-        else: notes.append('format: playbacks, courses, app and index.html are byte for byte as origin/main')
-        d = git('diff', '--name-only', 'a2512e1^', 'a2512e1', '--', 'data')
-        bad = [x for x in d if x not in LATER_OK and not x.startswith('data/WarMapper battle data/schema/') and (not x.startswith(DATA) or os.path.basename(x) not in SHEETS_OK)]   # schema: Fix 11's new sheet and settings
-        if bad: fails.append('format: data files other than the chapter sheets differ from main: %s' % ', '.join(bad))
-        else: notes.append('format: the data files that differ from main: %s' % ', '.join(os.path.basename(x) for x in d))
-    except Exception as e: notes.append('format: git diff not run (%s)' % e)
+    # 21 Dec 2026 (the check diet): what Fix 10's own commit changed (a2512e1) is cut: a snapshot of that fix
     return fails, notes
 
 

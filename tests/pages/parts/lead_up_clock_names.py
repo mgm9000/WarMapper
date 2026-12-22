@@ -1,6 +1,9 @@
-"""Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the HIST 340 Greene lead-up, claude/hist-340-greene-lead-up-fixes2-prompt.md).
+"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix4.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-  python3 tests/views/check_fix4.py        check the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the HIST 340 Greene lead-up, claude/hist-340-greene-lead-up-fixes2-prompt.md).
+
+  python3 tests/pages/parts/lead_up_clock_names.py        check the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
 
   - the clock card in a view is one line (no battle name, no day count, no second line), under 44 px tall at 1440 by 900 and 1920 by 1080, and
     it, the Key button and the box clear each other on a fresh load of every view (and of the gate, until Gate 0 went off in Fix 12);
@@ -10,7 +13,7 @@
 """
 import os, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))
 
 BASE = '/playbacks/greene-lead-up-1780/?chapter=hist-340-greene'
@@ -76,7 +79,7 @@ def browser(serve):
                             if n not in r: fails.append('%s: %s is not drawn at the end' % (tag, n)); continue
                             if seen[n] < samples: fails.append('%s: %s was missing from %d of %d samples of the play' % (tag, n, samples - seen[n], samples))
                             # 15 Dec 2026, Fix 9 (Morgan: SOUTH CAROLINA "should be underneath any unit, movement and event symbol"): the name is drawn under the
-                            # clash marks, so a clash mark over it is allowed; a force or a flag over it still is not (tests/views/check_fix9.py measures it)
+                            # clash marks, so a clash mark over it is allowed; a force or a flag over it still is not (tests/pages/parts/lead_up_sc_name.py measures it)
                             bad_n = [b for b in r[n]['bad'] if not (n == 'SOUTH CAROLINA' and b.startswith('C:'))]
                             if bad_n: fails.append('%s: %s sits over %s' % (tag, n, ', '.join(sorted(set(bad_n))[:4])))
                             if r[n]['edge']: fails.append('%s: %s runs off the map' % (tag, n))

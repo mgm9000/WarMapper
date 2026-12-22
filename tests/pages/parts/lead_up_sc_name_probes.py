@@ -1,7 +1,7 @@
-"""The probes of tests/views/check_fix9.py (15 Dec 2026): JS run in the page that measure where a name and a unit's label stand and what they overlap.
-fix9_sc_polygon.json is South Carolina's outline in 1780 (lon, lat): the boundary lines of data/recon/sc-1775.geojson with its shore segments."""
+"""The probes of tests/pages/parts/lead_up_sc_name.py (15 Dec 2026): JS run in the page that measure where a name and a unit's label stand and what they overlap.
+lead_up_sc_name_polygon.json is South Carolina's outline in 1780 (lon, lat): the boundary lines of data/recon/sc-1775.geojson with its shore segments."""
 import json, os
-POLY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix9_sc_polygon.json')))
+POLY = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lead_up_sc_name_polygon.json')))
 # JS helpers: overlay overlap finder, SC probe, Cornwallis probe
 HELP = """
 var POLY=%s;

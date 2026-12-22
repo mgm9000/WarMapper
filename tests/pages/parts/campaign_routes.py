@@ -1,11 +1,14 @@
-r"""Checks for Fix 15 of the HIST 340 Greene chapter (15 Dec 2026): the campaign's routes follow period roads.
+r"""[A part of tests/pages/campaign.py (21 Dec 2026, the check diet): until then tests/views/check_fix15.py. Its comparisons with "main as the fix found it"
+are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
+
+Checks for Fix 15 of the HIST 340 Greene chapter (15 Dec 2026): the campaign's routes follow period roads.
 
 Morgan, 15 Dec 2026, 19:30 PT: "Routes follow straight lines instead of inferred roads. Routes should follow inferred roads not straight lines whenever
 possible." Done in this fix: one Routes row for each of the 28 straight moves of `greene-carolina-campaign` (pipeline/route_infer_period.py: the period
 map's traced roads, else an inferred road over the ground), every one `low`, with `route_method` and `route_basis`.
 
-  python3 tests/views/check_fix15.py           the rows and the battle file (no browser)
-  python3 tests/views/check_fix15.py --browser also the page from the chapter in headless Chrome at 1440x900
+  python3 tests/pages/parts/campaign_routes.py           the rows and the battle file (no browser)
+  python3 tests/pages/parts/campaign_routes.py --browser also the page from the chapter in headless Chrome at 1440x900
 
   - no route of two points without a recorded reason: every move between two steps of the page that is more than 50 m long has a line of more than two
     points, or a Routes row whose `route_method` is `straight` with its reason;
@@ -24,7 +27,7 @@ map's traced roads, else an inferred road over the ground), every one `low`, wit
 """
 import csv, datetime as dt, io, json, math, os, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))
 
 PB = 'greene-carolina-campaign'; REV = 'data/WarMapper battle data/csv/Revolutionary War/'
@@ -99,20 +102,7 @@ def main(argv):
     ok(abs(total - sum(v[1] for v in LENGTHS.values())) <= 5, 'the 28 routes total %.0f km, not %.0f' % (total, sum(v[1] for v in LENGTHS.values())))
     g = drawn.get('RT-GC-GR-02-GC-GR-03') or []
     ok(g and min(seg_dist(RAMSOUR, u, v) for u, v in zip(g, g[1:])) <= 0.1, "Morgan's march to Sherrill's Ford does not pass Ramsour's Mill")
-    for sh in UNTOUCHED:
-        ok(git(REV + sh + '.csv') == subprocess.run(['git', 'show', '16bb8b6:' + REV + sh + '.csv'], cwd=ROOT, capture_output=True).stdout, 'the %s sheet differs from origin/main' % sh)
-    old = git(REV + 'Routes.csv')
-    if old is None: bad.append('origin/main has no Routes.csv')
-    else:
-        O = rows(old)
-        for r in O:
-            if r['route_id'] == 'RT-GL-CW-02': continue      # Fix 18 (16 Dec 2026, Morgan: "Yes follow road"): Cornwallis to Winnsboro, checked by tests/views/check_fix18.py
-            now = R.get(r['route_id'])
-            ok(now is not None and all(now.get(k) == v for k, v in r.items()) and not now.get('route_method') and not now.get('route_basis'), 'Routes %s: a row origin/main has is changed' % r['route_id'])
-        new = {i for i in set(R) - {r['route_id'] for r in O} if i.startswith('RT-GC-')}      # Fix 15b (16 Dec 2026): the other Greene pages' routes (RT-GS-, RT-GL-) are tests/views/check_fix15b.py's
-        ok(new == set(LENGTHS), 'the new Routes rows are not the 28 of this fix: %s' % sorted(new ^ set(LENGTHS))[:4])
-    diff = subprocess.run(['git', 'diff', '--name-only', '16bb8b6^', '16bb8b6', '--', 'playbacks', 'chapters', 'courses'], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    ok(set(diff) <= {'playbacks/%s/battle.json' % PB, 'playbacks/%s/index.html' % PB}, 'another page changed: %s' % [d for d in diff if PB not in d][:4])
+    # 21 Dec 2026 (the check diet): the comparisons with the commit of Fix 15 (16bb8b6) are cut: they ask what that fix changed, not a rule
     print('format: %d moves, 28 routes written (%.0f km), 2 kept; %s' % (n, total, 'all kept' if not bad else '%d FAILED' % len(bad)))
     if '--browser' in argv:
         import check_preview as CP

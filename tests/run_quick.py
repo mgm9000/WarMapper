@@ -1,0 +1,66 @@
+r"""The quick tier: what every fix session runs before its pull request (21 Dec 2026, the check diet). One command, one browser, one check at a
+time. Target: under 10 minutes for the pages a fix touched (measured 21 Dec 2026: the Greene chapter's five pages together 6.9 minutes, one page about 2, the files alone about 1).
+
+  python3 tests/run_quick.py --pages cowpens,guilford-courthouse
+  python3 tests/run_quick.py --pages chapter                     the five pages of the HIST 340 Greene chapter, and the chain
+  python3 tests/run_quick.py --pages cowpens --frozen positions  also fail if a place, a time, a route or a rating moved (a fix of words, pace,
+                                                                 camera or boxes)
+  python3 tests/run_quick.py --pages none                        the checks of the files only (no browser)
+
+In order, timed:
+  1. python3 tools/export_battles.py --check                     every battle file meets the format; the CSV files meet their schema (SR-23)
+  2. python3 tools/consistency_check.py --against origin/main    every battle rebuilt from the CSV files; the shared rules a program can check (SR-01..SR-67);
+                                                                 what changed since main, battle by battle
+  3. python3 tests/preview/check_preview.py --against origin/main  every page the fix did not touch is byte for byte main's; nothing links to a preview
+  4. tests/pages/data_guard.py                                   no quoted text or source wording changed; with --frozen positions, no place moved
+  5. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
+     page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named
+The full tier (tests/run_full.py) runs on the pull request: everything at every size, the walks, the frame-by-frame comparisons, the Punic Wars.
+"""
+import os, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(HERE, 'pages'))
+
+MODULES = {'greene-lead-up-1780': 'lead_up', 'cowpens': 'cowpens', 'greene-carolina-campaign': 'campaign', 'guilford-courthouse': 'guilford', 'greene-sc-1781': 'sc_1781'}
+
+
+def step(name, cmd, out):
+    t0 = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); dt = time.time() - t0
+    tail = [l for l in (r.stdout + r.stderr).strip().split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l][-4:]
+    print('%-34s %s  %4.0f s' % (name, 'pass' if r.returncode == 0 else 'FAIL', dt), flush=True)
+    if r.returncode: print('    ' + '\n    '.join(tail))
+    out.append((name, r.returncode == 0, dt)); return r.returncode == 0
+
+
+def main(argv):
+    pages = argv[argv.index('--pages') + 1] if '--pages' in argv else 'none'
+    pages = [] if pages == 'none' else list(MODULES) if pages == 'chapter' else pages.split(',')
+    frozen = ['--frozen', argv[argv.index('--frozen') + 1]] if '--frozen' in argv else []
+    t0 = time.time(); out = []; py = sys.executable
+    step('export_battles.py --check', [py, 'tools/export_battles.py', '--check'], out)
+    step('consistency_check.py', [py, 'tools/consistency_check.py', '--against', 'origin/main'], out)
+    step('check_preview.py (byte for byte)', [py, 'tests/preview/check_preview.py', '--against', 'origin/main'], out)
+    step('data_guard.py' + (' ' + ' '.join(frozen) if frozen else ''), [py, 'tests/pages/data_guard.py'] + frozen, out)
+    if pages:
+        import common as C
+        mods = [__import__(MODULES[p]) for p in pages if p in MODULES]; other = [p for p in pages if p not in MODULES]
+        chapter = bool(mods); br = C.Browser()
+        try:
+            for m in mods + ([__import__('chapter')] if chapter else []):
+                t1 = time.time(); rep = C.Report(m.__name__); m.formats(rep)
+                if m.__name__ == 'chapter': m.quick(br, rep, [p for p in pages if p in MODULES])
+                else: m.quick(br, rep)
+                ok = rep.show(); out.append((m.__name__, ok, time.time() - t1))
+                print('%-34s %s  %4.0f s' % ('pages/%s.py' % m.__name__, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
+            if other:
+                import standard
+                t1 = time.time(); rep = C.Report('standard'); standard.formats(rep); standard.quick(br, rep, other); ok = rep.show(); out.append(('standard', ok, time.time() - t1))
+                print('%-34s %s  %4.0f s' % ('pages/standard.py ' + ','.join(other), 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
+        finally: br.close()
+    bad = [n for n, ok, _ in out if not ok]
+    print('\nquick tier: %s in %.1f minutes (%d steps)' % ('all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60, len(out)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

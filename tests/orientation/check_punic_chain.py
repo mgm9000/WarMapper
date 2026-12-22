@@ -30,6 +30,12 @@ COURSE = os.path.join(ROOT, 'courses', 'punic-wars', 'course.json')
 WEEKDAY = re.compile(r'\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b')
 
 
+
+# 21 Dec 2026 (the check diet): since pull request 220 (19 Dec) every page opens with the text pane hidden (Morgan's rule for every view). These
+# checks read the closing summary, the bridge and the links in the pane, so they open the page as a reader who keeps the text shown (the same
+# setting the player remembers for that reader). The rule they check is unchanged.
+KEEP_PANE = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
+
 def year(s):
     m = re.match(r'(-?\d{4})', s or ''); return int(m.group(1)) if m else None
 
@@ -111,7 +117,7 @@ def browser(slots, files, out, do_time, mode='full'):
             pg = br.new_page(viewport={'width': 1440, 'height': 900})
             pg.on('console', lambda m, n=tag: errs.append('%s: %s' % (n, m.text)) if m.type == 'error' and not NET.search(m.text) else None)
             pg.on('pageerror', lambda e, n=tag: errs.append('%s: page error %s' % (n, e)))
-            pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
+            pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
             pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % b['time']['end']); pg.wait_for_timeout(3500)
             body = pg.inner_text('body'); end = [x for x in b.get('summaries', []) if x['kind'] == 'end']
             if not end or end[0]['title'] not in body: bad.append('%s: the closing summary is not in the pane at the end' % tag)
@@ -132,7 +138,7 @@ def browser(slots, files, out, do_time, mode='full'):
                 except Exception as e: bad.append('%s: clicking Next did not navigate (%s)' % (tag, str(e)[:80]))
             pg.close()
             if mode != 'full' and back and i and slots[i - 1][2].get('playback'):   # SR-68: Back carries the choice too
-                pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
+                pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=90000); pg.wait_for_timeout(3000)
                 pg.evaluate('__wm.begin&&__wm.begin()'); pg.evaluate("__wm.setTime(__wm.battle.time('%s'))" % b['time']['end']); pg.wait_for_timeout(3500)
                 bk = pg.query_selector_all('.cbl:not(.on) button[data-lnk]')
                 try:
@@ -142,7 +148,7 @@ def browser(slots, files, out, do_time, mode='full'):
                 pg.close()
             if do_time:
                 for tries in (1, 2):
-                    pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(root + 'playbacks/%s/index.html' % pb)
+                    pg = br.new_page(viewport={'width': 1440, 'height': 900}); pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb)
                     try: pg.wait_for_function('window.__wm', timeout=90000); break
                     except Exception:
                         pg.close()

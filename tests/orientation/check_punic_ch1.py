@@ -19,6 +19,12 @@ STORMS = {'pw1-africa', 'pw1-lilybaeum'}
 WEEKDAY = re.compile(r'\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b')
 
 
+
+# 21 Dec 2026 (the check diet): since pull request 220 (19 Dec) every page opens with the text pane hidden (Morgan's rule for every view). These
+# checks read the closing summary, the bridge and the links in the pane, so they open the page as a reader who keeps the text shown (the same
+# setting the player remembers for that reader). The rule they check is unchanged.
+KEEP_PANE = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
+
 def main(argv):
     ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.expanduser('~/punic-ch1-shots')); ap.add_argument('--time', action='store_true')
     ap.add_argument('--only', default=None); a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
@@ -36,7 +42,7 @@ def main(argv):
                 tag = '%s %s' % (pb, name); pg = br.new_page(viewport={'width': w, 'height': h})
                 pg.on('console', lambda m, n=tag: errs.append('%s: %s' % (n, m.text)) if m.type == 'error' and not NET.search(m.text) else None)
                 pg.on('pageerror', lambda e, n=tag: errs.append('%s: page error %s' % (n, e)))
-                pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(3000)
+                pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(3000)
                 if ori and pg.evaluate('__wm.orientation.shown().length'): bad.append('%s: clashes drawn before play (SR-02)' % tag)
                 pg.screenshot(path=os.path.join(a.out, '%s-%s-0-opening.png' % (pb, name)))
                 if ori:   # the middle: forces and clashes on the map, the names in all three settings
@@ -71,7 +77,7 @@ def main(argv):
                 pg.screenshot(path=os.path.join(a.out, '%s-%s-2-end.png' % (pb, name)))
                 if a.time and w > 700:   # play from the start to the end, and time it
                     for tries in (1, 2):   # a reload after a long session can miss the map's load event once
-                        pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.goto(root + 'playbacks/%s/index.html' % pb)
+                        pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb)
                         try: pg.wait_for_function('window.__wm', timeout=90000); break   # a battle's regional relief keeps loading tiles, so map.loaded() can stay false
                         except Exception:
                             if tries == 2: raise
