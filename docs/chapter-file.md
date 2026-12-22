@@ -5,6 +5,10 @@ reading order of pages that shows some of them differently from how they stand, 
 any battle file, built page or course page changes, and nothing links to the preview: it is reached from its own start page,
 `chapters/<id>/`, which asks search engines to leave it alone. Unlisted is not private: anyone with the address can open it.
 
+A chapter is **promoted** when its `noindex` is false in the `Chapters` sheet: its start page then carries no `noindex`, links back to its course
+page and drops the "preview" lines, and a course page may list it (`chapter_files` in `course.json`, see `courses/README.md`). `hist-340-greene`
+was promoted on 22 Dec 2026.
+
 ## How a page knows
 
 A page opened as `playbacks/<page>/?chapter=<id>` reads `chapters/<id>.json` before it starts (`WM.chapterId`, `WM.loadChapter`,

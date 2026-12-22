@@ -8,9 +8,13 @@
     must change nothing anyone can open today. One exception, ordered by Morgan on 12 Dec 2026: the naval rule applies to every battle
     map (SR-53), so a standard page may differ from main in its ships' berths and routes by water, and in nothing else (naval_only). The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
     page, each with noindex) are not compared, since building them is the preview's work; no existing page may link to one.
-(2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=.
+(2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=. One chapter is
+    promoted (PROMOTED, 22 Dec 2026, Morgan's Session 7 prompt): hist-340-greene, and only courses/hist-340/index.html may link to it, to its
+    start page and its pages in the chapter. For that change (1) also allows the course page and file (promoted_course) and the words "preview"
+    taken out of the lead-up and the 1781 page (promoted_words), and nothing else in them.
 (3) The chapter files: every page they name is built; every status, plan and verdict has a source; every plan or hope names its letter or
-    order; every id is found (tools/export_battles.py, chapters); each start page carries noindex.
+    order; every id is found (tools/export_battles.py, chapters); each preview's start page carries noindex; a promoted chapter's carries
+    none and links back to its course page.
 (4) In a browser, with a made-up chapter (chapters/zz-preview-check.json, written for the test and removed after; none of it is history) laid
     on real pages: an orientation (a made-up page built from the retired South Carolina orientation's data, 20 Dec 2026, SC-20), a campaign in legs (greene-carolina-campaign), a battle (cowpens) and a phase-clock
     battle (mylae):
@@ -26,7 +30,7 @@
 (6) Also with --browser (12 Dec 2026): the sea off the Carolinas is drawn as sea, pixel by pixel, on every base of the three chapter
     pages (sea_pixels): the theater map alone (thr), the regional map over it (rgn) and the Carolinas with terrain (r75t).
 """
-import json, os, subprocess, sys, threading, functools, http.server, socketserver
+import json, os, re, subprocess, sys, threading, functools, http.server, socketserver
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
@@ -229,6 +233,45 @@ def retired_course(rev):
     return out if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() == build.course_page(os.path.dirname(path)) else []
 
 
+PROMOTED = {'hist-340-greene': 'courses/hist-340/index.html'}   # chapter id: the one page that may link to it (22 Dec 2026, Session 7)
+PROMOTED_PAGES = ('greene-lead-up-1780', 'greene-sc-1781')       # the chapter's own pages that came off build.PREVIEW_ONLY that day
+
+
+def promoted_words(rev, name):
+    """Morgan, 22 Dec 2026 (the promotion, Session 7: 'Remove "preview" wording a visitor can see'): for PROMOTED_PAGES only, a battle file may
+    differ from main in " (preview)" leaving its subtitle and page title and ", as a preview for HIST 340" leaving its About text, and in nothing
+    else; and the page is what tools/build.py makes of it (so without noindex)."""
+    if name not in PROMOTED_PAGES: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    a['subtitle'] = a.get('subtitle', '').replace(' (preview)', '')
+    pb = a.get('playback') or {}
+    if 'page_title' in pb: pb['page_title'] = pb['page_title'].replace(' (preview)', '')
+    if 'about' in pb: pb['about'] = [x.replace(', as a preview for HIST 340', '') for x in pb['about']]
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
+def promoted_course(rev):
+    """The HIST 340 course file and page after the promotion: main's course.json with the American Revolutionary War section's three slots and the
+    chapter hist-340-sc replaced by the chapter file hist-340-greene, with the three slots' own reading lines, and nothing else; the page is what
+    tools/build.py makes of it."""
+    import build
+    old = git_show(rev, 'courses/hist-340/course.json'); path = os.path.join(ROOT, 'courses', 'hist-340', 'course.json')
+    if old is None or not os.path.exists(path): return []
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    three = ['cowpens', 'greene-carolina-campaign', 'guilford-courthouse']
+    e = next((x for x in a['sections'] if x['id'] == 'c04'), None)
+    if not e or [x['id'] for x in e.get('playbacks', [])] != three or [x['id'] for x in e.get('chapters', [])] != ['hist-340-sc']: return []
+    readings = {x['id']: x['amh'] for x in e.pop('playbacks')}; e.pop('chapters')
+    e['chapter_files'] = [{'id': 'hist-340-greene', 'old_ids': ['hist-340-sc'], 'readings': readings}]
+    if a != b: return []
+    if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() != build.course_page(os.path.dirname(path)): return []
+    return ['courses/hist-340/course.json', 'courses/hist-340/index.html']
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -245,6 +288,8 @@ def unlinked(rev):
         if not os.path.exists(p) or f.endswith('battle.json') and False: continue
         if f.startswith('playbacks/') and f.split('/')[1] in build.RETIRED and f.endswith('index.html'): continue   # the pointer at a retired page's address leads to the lead-up on purpose (SC-20)
         t = open(p, encoding='utf-8', errors='replace').read()
+        for cid, page in PROMOTED.items():   # the one page that lists a promoted chapter: its start page and ?chapter=<id> links, and no other chapter's
+            if f == page: t = re.sub(r'(\.\./\.\./chapters/%s/|\?chapter=%s)(?![A-Za-z0-9-])' % (cid, cid), '', t)
         if 'chapters/' in t or '?chapter=' in t: bad.append(f)
     return bad
 
@@ -255,7 +300,13 @@ def chapter_files():
     for cid, bad, doc in E.chapters(W, write=False):
         sp = os.path.join(ROOT, 'chapters', cid, 'index.html')
         if not os.path.exists(sp): bad.append('no start page chapters/%s/index.html (python3 tools/build.py)' % cid)
-        elif 'name="robots" content="noindex"' not in open(sp, encoding='utf-8').read(): bad.append('the start page carries no noindex')
+        else:
+            t = open(sp, encoding='utf-8').read(); hidden = 'name="robots" content="noindex"' in t
+            if cid not in PROMOTED:
+                if not hidden: bad.append('the start page carries no noindex')
+            else:
+                if hidden or doc.get('noindex'): bad.append('the promoted chapter still asks search engines to leave it alone (noindex)')
+                if 'href="../../courses/%s/"' % doc.get('course') not in t: bad.append('the promoted start page does not link back to its course page')
         for p in doc['order']:
             if not os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')): bad.append('page %s is not built' % p)
         out.append((cid, bad))
@@ -440,10 +491,14 @@ def main(argv):
     gone = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and retired_only(rev, f.split('/')[1])})
     ccourse = retired_course(rev)
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in gone and f.endswith(('battle.json', 'index.html'))) and f not in ccourse]
+    words = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and promoted_words(rev, f.split('/')[1])})
+    pcourse = promoted_course(rev)
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in words and f.endswith(('battle.json', 'index.html'))) and f not in pcourse]
     worded = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and text_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in worded and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
+    if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
     if button: print('    the fifth exception, ordered by Morgan on 17 Dec 2026 (Fix 17: one Options button on every map): %d pages differ from %s only in the setting controls.options: %s' % (len(button), rev, ', '.join(button)))
     if sized: print('    the fourth exception, ordered by Morgan on 16 Dec 2026 (Fix 13: size marks): %s differ%s from %s only in the size marks of their symbols' % (', '.join(sized), 's' if len(sized) == 1 else '', rev))
@@ -455,7 +510,7 @@ def main(argv):
     if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1
     failed += bool(bad)
     bad = unlinked(rev)
-    print('(2) unlinked: %s' % ('no existing page names a chapter' if not bad else 'named in ' + ', '.join(bad)))
+    print('(2) unlinked: %s' % ('no existing page names a chapter but the course page that lists the promoted one' if not bad else 'named in ' + ', '.join(bad)))
     failed += bool(bad)
     for cid, bad in chapter_files():
         print('(3) chapter %s: %s' % (cid, 'checks' if not bad else '; '.join(bad))); failed += bool(bad)

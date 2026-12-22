@@ -1,9 +1,9 @@
 {
  "format": "warmapper-chapter/1",
  "id": "hist-340-greene",
- "title": "Greene's southern campaign, 1780 to 1781 (preview)",
+ "title": "Greene's southern campaign, 1780 to 1781",
  "course": "hist-340",
- "noindex": true,
+ "noindex": false,
  "order": [
   "greene-lead-up-1780",
   "cowpens",
@@ -34,7 +34,8 @@
      "to": "1781-01-17T08:30",
      "unit": "minute"
     }
-   ]
+   ],
+   "noindex": false
   },
   {
    "page": "cowpens",
@@ -552,7 +553,8 @@
       ]
      }
     ]
-   }
+   },
+   "noindex": false
   },
   {
    "page": "greene-carolina-campaign",
@@ -1533,7 +1535,8 @@
       }
      ]
     }
-   ]
+   ],
+   "noindex": false
   },
   {
    "page": "guilford-courthouse",
@@ -2032,7 +2035,8 @@
       }
      ]
     }
-   ]
+   ],
+   "noindex": false
   },
   {
    "page": "greene-sc-1781",
@@ -2064,7 +2068,7 @@
      "course": "hist-340-greene",
      "url": "../../chapters/hist-340-greene/",
      "label": "Back to the start of the chapter",
-     "title": "Greene's southern campaign, 1780 to 1781 (preview)"
+     "title": "Greene's southern campaign, 1780 to 1781"
     }
    ],
    "views": [
@@ -3052,7 +3056,8 @@
       }
      ]
     }
-   ]
+   ],
+   "noindex": false
   }
  ],
  "sources": {

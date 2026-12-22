@@ -16,7 +16,10 @@ Rules and decisions held here:
   - D-377..D-383 (Fix 21b, SC-08): no historian's name in a sentence of the chapter file or its preview-only pages, but the listed exceptions;
   - D-397..D-405 (Fix 23, SC-13): the chain plays in 600 s or less at 1440x900 (gates' waits not counted); Guilford's battle moves within a quarter of
     Cowpens's speed (SC-14);
-  - D-387..D-396 (Fix 22, SC-11): every gate's scorecard fits its pane, 200 to 420 px wide and on the real pages at six widths and two phones (full tier).
+  - D-387..D-396 (Fix 22, SC-11): every gate's scorecard fits its pane, 200 to 420 px wide and on the real pages at six widths and two phones (full tier);
+  - the promotion (22 Dec 2026, Session 7): the HIST 340 course page lists the chapter's five events in order, each opening in the chapter, its
+    title opening the start page; no "preview" a visitor can read; the chapter's pages open to search engines; every link opens; Cowpens, the
+    campaign and Guilford still open on their own without ?chapter=.
 """
 import html as H, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -40,6 +43,7 @@ def strings(o, path=''):
 
 def formats(rep):
     import data_io
+    promoted(rep)
     ch = C.chapter(); by = {e['page']: e for e in ch['playbacks']}
     # Fix 10: order, links, gates, presenter, the start page
     rep.ok(ch['order'] == ORDER, 'format: the chapter lists %s, not the five pages in order' % ch['order'])
@@ -128,7 +132,77 @@ def chain(br, rep, pages=None, w=1440, h=900):
     rep.note('%dx%d: chain %.0f s (%.1f min); Guilford battle %.1f px/s, Cowpens battle %.1f px/s' % (w, h, tot, tot / 60, spd['g'], spd['c']))
 
 
+# The five events as Morgan's promotion prompt names them (22 Dec 2026): the course page takes them from the chapter file, the check from his words.
+NAMES = ['Greene takes command, 1780', 'Battle of Cowpens, 17 January 1781', "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+         'Battle of Guilford Courthouse, 15 March 1781', 'Greene in South Carolina, 29 March to 9 September 1781']
+TITLE = "Greene's southern campaign, 1780 to 1781"
+COURSE = os.path.join('courses', 'hist-340', 'index.html')
+ALONE = ('cowpens', 'greene-carolina-campaign', 'guilford-courthouse')   # opened without ?chapter= by the website's tiles
+
+
+def read_text(rel): return open(os.path.join(C.ROOT, rel), encoding='utf-8').read()
+
+
+def seen(page):
+    """the words of a plain HTML page as a visitor reads them"""
+    return H.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'(?s)<(style|script)[^>]*>.*?</\1>', ' ', page)))
+
+
+def promoted(rep):
+    page = read_text(COURSE); start = read_text(os.path.join('chapters', CHID, 'index.html'))
+    sec = re.search(r'(?s)<article class="day" id="c04">.*?</article>', page).group(0)
+    links = re.findall(r'href="([^"]+)"', sec)
+    want = ['../../chapters/%s/' % CHID] + ['../../playbacks/%s/?chapter=%s' % (p, CHID) for p in ORDER]
+    rep.ok(links == want, 'course page: the American Revolutionary War section links %s, not the chapter and its five events in order' % links)
+    got = [H.unescape(x) for x in re.findall(r'<p class="st">(.*?)</p>', sec)]
+    rep.ok([x.replace('\u2019', "'") for x in got] == NAMES, 'course page: the events are named %s' % got)
+    rep.ok(H.unescape(re.search(r'<h4 class="ct"><a [^>]*>(.*?)</a>', sec).group(1)) == TITLE, 'course page: the chapter is not titled "%s"' % TITLE)
+    read = {p: bool(re.search(r'id="slot-%s".*?Reading: American Military History' % p, sec.split('</li>')[i])) for i, p in enumerate(ORDER)}
+    rep.ok([p for p in ORDER if read[p]] == list(ALONE), 'course page: reading lines on %s, not on events 2 to 4' % [p for p in ORDER if read[p]])
+    for name, t in (('course page', page), ('chapter start page', start)):
+        rep.ok('preview' not in seen(t).lower(), '%s: still says "preview"' % name)
+    ch = C.chapter()
+    for name, o in [('chapter file', ch)] + [(p, C.battle(p)) for p in ORDER]:
+        for path, x in strings({k: v for k, v in o.items() if k != 'sources'}):
+            if not path.endswith(('.review', '.based_on')): rep.ok('preview' not in x.lower(), '%s%s: still says "preview": %s' % (name, path, x[:80]))
+    for rel in [os.path.join('chapters', CHID, 'index.html')] + [os.path.join('playbacks', p, 'index.html') for p in ORDER]:
+        rep.ok('name="robots" content="noindex"' not in read_text(rel)[:600], '%s: still carries noindex' % rel)
+    for p in ORDER: rep.ok(os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'index.html')), 'course page: %s is not built' % p)
+
+
+def course(br, rep):
+    """In the browser, desktop and phone: the course page reads without "preview" and every link of the section opens; and the three built pages
+    still open on their own, with the Next and Back they had."""
+    base = 'http://127.0.0.1:%d/' % C.serve()
+    for w, h in ((1440, 900), C.PHONE):
+        pg = br.b.new_page(viewport={'width': w, 'height': h}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(base + 'courses/hist-340/index.html')
+        rep.ok('preview' not in pg.inner_text('body').lower(), 'course page %d: "preview" is visible' % w)
+        rep.ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), 'course page %d: wider than the window' % w)
+        hrefs = pg.eval_on_selector_all('#c04 a[href]', 'a=>a.map(x=>x.href)')
+        rep.ok(len(hrefs) == 6, 'course page %d: %d links in the section, not 6' % (w, len(hrefs)))
+        for url in hrefs:
+            r = pg.goto(url); short = url.split(base)[1]
+            if not rep.ok(r is None or r.ok, '%d: %s does not open' % (w, short)): continue
+            if '/playbacks/' in url:
+                pg.wait_for_function('window.__wm&&__wm.chapter&&document.getElementById("panel").innerHTML.length>50', timeout=90000)
+                rep.ok(pg.evaluate('__wm.chapter().id') == CHID, '%d: %s did not open in the chapter' % (w, short))
+                rep.ok('preview' not in (pg.title() + pg.inner_text('body')).lower(), '%d: %s: "preview" is visible' % (w, short))
+            else: rep.ok('preview' not in pg.inner_text('body').lower(), '%d: %s: "preview" is visible' % (w, short))
+        for p in ALONE:
+            pg.goto(base + 'playbacks/%s/' % p)
+            pg.wait_for_function('window.__wm&&__wm.chapter&&document.getElementById("panel").innerHTML.length>50', timeout=90000)
+            rep.ok(not pg.evaluate('__wm.chapter().id'), '%d: %s without ?chapter= opened in a chapter' % (w, p))
+            for x in C.battle(p).get('links', []):   # its own Next and Back lead somewhere that is there
+                rel = x['url'].split('#')[0][6:] if x.get('url') else 'playbacks/%s/index.html' % x['playback']
+                rep.ok(os.path.exists(os.path.join(C.ROOT, rel)), '%s on its own: its %s link leads nowhere (%s)' % (p, x['kind'], rel))
+        rep.ok(not errs, 'course page and its links at %d: page errors: %s' % (w, errs[:3])); pg.close()
+    rep.note('course page: 6 links open at 1440x900 and 390x844; %s open on their own' % ', '.join(ALONE))
+
+
 def quick(br, rep, pages=None):
+    course(br, rep)
     chain(br, rep, pages)
 
 
