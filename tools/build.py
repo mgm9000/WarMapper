@@ -17,8 +17,9 @@ import os, re, sys, json, html, base64, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781']
 # Pages that belong only to a chapter preview (10 Dec 2026, the HIST 340 Greene preview): built like the rest, but each asks search engines to
-# leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list.
-PREVIEW_ONLY = {'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781'}
+# leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list:
+# greene-lead-up-1780 and greene-sc-1781 came off it on 22 Dec 2026.
+PREVIEW_ONLY = {'greene-operational-brief'}
 # Retired pages (20 Dec 2026, SC-20: Morgan retired the South Carolina orientation): the page is no longer built, a one-line pointer stands at its
 # old address, and every row of its data stays (tools/export_battles.py still writes its battle file: the preview chapter's Cowpens opening view
 # reads two symbols from it). Each entry: the day it was retired and where the pointer sends the reader.
@@ -111,6 +112,17 @@ def validate_course(c, cdir):
                 assert os.path.exists(os.path.join(ROOT, 'playbacks', slot['playback'], 'index.html')), '%s: playback %r is not built' % (slot['id'], slot['playback'])
             for k in slot.get('children', []) + ([slot['parent']] if slot.get('parent') else []):
                 assert k in slot_ids, '%s: %s is not a slot' % (slot['id'], k)
+    # chapter files listed on the page (since 22 Dec 2026): the chapter is this course's, open to search engines, every page built, and
+    # every reading names one of its pages
+    for e in c['sections']:
+        for cf in e.get('chapter_files', []):
+            ch, pages = chapter_listing(cf['id'])
+            assert ch.get('course') == c['id'], '%s: chapter %s belongs to course %r' % (e['id'], cf['id'], ch.get('course'))
+            assert not ch.get('noindex'), '%s: chapter %s is still a preview (noindex); a course page lists promoted chapters only' % (e['id'], cf['id'])
+            for p, _ in pages:
+                assert os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')), 'chapter %s: playback %r is not built' % (cf['id'], p)
+            extra = set(cf.get('readings') or {}) - {p for p, _ in pages}
+            assert not extra, 'chapter %s: readings for pages it does not have: %s' % (cf['id'], sorted(extra))
     # chapters (since 25 Nov 2026): an ordered group of a section's slots, e.g. orientation, battle, campaign, battle
     seen = set()
     for e in c['sections']:
@@ -159,6 +171,27 @@ def chapter_gate(ch, own, load, course, next_first=None):
     return bad
 
 
+def chapter_listing(cid):
+    """A chapter file (chapters/<id>.json) as a course page lists it (22 Dec 2026, the Greene chapter's promotion): the file, and its pages in
+    order, each with the name the chapter itself gives it (the label of the Next or Back that opens it). Nothing is typed a second time."""
+    ch = json.load(open(os.path.join(ROOT, 'chapters', cid + '.json'), encoding='utf-8'))
+    name = {x['playback']: x['label'] for e in ch['playbacks'] for x in e.get('links', []) if x.get('playback')}
+    return ch, [(p, name[p]) for p in ch['order']]
+
+
+def render_chapter_file(cf):
+    """A chapter file on the course page: its title, which opens its start page, and its pages in order, each opening in the chapter."""
+    ch, pages = chapter_listing(cf['id']); cid = esc(ch['id']); readings = cf.get('readings') or {}
+    out = ['<a id="chapter-%s"></a>' % esc(k) for k in cf.get('old_ids', [])]   # an address that led to what this replaced still lands here
+    out.append('<section class="chapter" id="chapter-%s"><h4 class="ct"><a href="../../chapters/%s/">%s</a></h4><ol class="chain">' % (cid, cid, esc(ch['title'])))
+    for p, name in pages:
+        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p>' % (esc(p), esc(p), esc(name)))
+        if readings.get(p): out.append('<p class="sd">Reading: %s.</p>' % esc(readings[p]))
+        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s">Open the playback</a></p></div></li>' % (esc(p), cid))
+    out.append('</ol></section>')
+    return ''.join(out)
+
+
 def render_slot(slot, titles):
     built = bool(slot.get('playback'))
     out = ['<div class="slot%s" id="slot-%s" data-slot="%s" data-kind="%s">' % (' built' if built else '', esc(slot['id']), esc(slot['id']), esc(slot['kind']))]
@@ -191,12 +224,13 @@ def italics(text):
 def render_section(e, titles, pg):
     """One section of the packet: its title and its maps (the chapters first, then any slots in no chapter)."""
     out = ['<article class="day" id="%s">' % esc(e['id']), '<h3>%s</h3>' % esc(e['title'])]
-    if e.get('playbacks'):
+    if e.get('playbacks') or e.get('chapter_files'):
         out.append('<h4>%s</h4>' % esc(pg['maps_heading']))
+        out += [render_chapter_file(cf) for cf in e.get('chapter_files', [])]
         for ch in e.get('chapters', []):
             out.append(render_chapter(ch, e, titles))
         inch = {k for ch in e.get('chapters', []) for k in ch['order']}
-        rest = [s for s in e['playbacks'] if s['id'] not in inch]
+        rest = [s for s in e.get('playbacks', []) if s['id'] not in inch]
         if rest:
             out.append('<div class="slots">' + ''.join(render_slot(s, titles) for s in rest) + '</div>')
     out.append('</article>')
@@ -281,20 +315,30 @@ def build_courses():
 
 
 CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>%(title)s</title><link rel="stylesheet" href="../../app/core.css">
+%(robots)s<title>%(title)s</title><link rel="stylesheet" href="../../app/core.css">
 <style>body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}main{max-width:760px;margin:0 auto;padding:32px 20px}
 h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var(--mono);color:var(--muted);letter-spacing:.05em}
 ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}
 li a:before{content:counter(s) ". ";color:var(--accent);font-weight:700}li a span{display:block;font-size:13px;color:var(--muted)}.note{font-size:13px;color:var(--muted)}</style></head>
-<body><main><div class="eyebrow">PREVIEW &middot; NOT LISTED ON THE COURSE PAGE</div><h1>%(title)s</h1>
+<body><main><div class="eyebrow">%(eyebrow)s</div><h1>%(title)s</h1>
 <p>Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).</p>
-<ol>%(items)s</ol><p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p></main></body></html>
+<ol>%(items)s</ol>%(note)s</main></body></html>
 '''
 
 
+def chapter_head(ch):
+    """What differs between a preview's start page and a promoted chapter's (the chapter file's noindex). A preview asks search engines to leave
+    it alone and says what it is; a promoted chapter links back to its course page (22 Dec 2026)."""
+    if ch.get('noindex'):
+        return {'robots': '<meta name="robots" content="noindex">', 'eyebrow': 'PREVIEW &middot; NOT LISTED ON THE COURSE PAGE',
+                'note': '<p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p>'}
+    cid = ch['course']; code = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8')).get('code') or cid
+    return {'robots': '', 'eyebrow': '<a href="../../courses/%s/">&larr; %s course page</a>' % (html.escape(cid), html.escape(code)), 'note': ''}
+
+
 def build_chapters():
-    """The start page of each chapter preview: chapters/<id>/index.html, from chapters/<id>.json (tools/export_battles.py writes it). It is
-    linked from nowhere and asks search engines to leave it alone; each entry opens the page with ?chapter=<id> (10 Dec 2026, Greene preview)."""
+    """The start page of each chapter: chapters/<id>/index.html, from chapters/<id>.json (tools/export_battles.py writes it). Each entry opens
+    the page with ?chapter=<id> (10 Dec 2026, Greene preview). A preview (noindex) is linked from nowhere; see chapter_head."""
     d = os.path.join(ROOT, 'chapters')
     if not os.path.isdir(d): return
     for f in sorted(os.listdir(d)):
@@ -304,7 +348,7 @@ def build_chapters():
         for p in ch['order']:
             b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
             items += '<li><a href="../../playbacks/%s/?chapter=%s">%s<span>%s</span></a></li>' % (p, cid, html.escape(b['title']), html.escape(b.get('subtitle', '')))
-        out = CHAPTER_PAGE % {'title': html.escape(ch['title']), 'items': items}
+        out = CHAPTER_PAGE % dict(chapter_head(ch), title=html.escape(ch['title']), items=items)
         os.makedirs(os.path.join(d, cid), exist_ok=True)
         open(os.path.join(d, cid, 'index.html'), 'w', encoding='utf-8').write(out)
         print('chapters/%s' % cid, 'index.html', len(out.encode('utf-8')))
