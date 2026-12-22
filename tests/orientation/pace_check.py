@@ -2,9 +2,8 @@
 its symbol crosses the screen. Written 30 Nov 2026 after three rounds of "too quick", "jerky" and "flashing": before changing the pace
 again, measure it.
 
-  python3 tests/orientation/pace_check.py                                  the lead-up, 1780 (greene-lead-up-1780; until 20 Dec 2026 South Carolina from April 1779)
-  python3 tests/orientation/pace_check.py --from 1780-04-25 --to 1780-08-01  a stretch of it
-  python3 tests/orientation/pace_check.py greene-carolina-campaign --from 1781-01-17 --to 1781-03-15
+  python3 tests/orientation/pace_check.py                                  the Carolinas campaign from 17 Jan 1781 (greene-carolina-campaign)
+  python3 tests/orientation/pace_check.py --from 1781-01-17 --to 1781-03-15  a stretch of it
   python3 tests/orientation/pace_check.py --json out.json                  keep every frame (wall time, clock, each force's place and strength)
 
 For each force it prints: seconds on the map; seconds at full strength (opacity 0.75 or more); how far its symbol travelled on the screen
@@ -16,6 +15,9 @@ a force with a route by sea; since 30 Nov 2026 march_px_second, as the page turn
 The speeds are for a 1440 x 900 window on the view in --view (South Carolina and its coast); the pace itself is set in km of ground a
 second, so it is the same share of the screen at every size. Headless Chrome draws about 10 frames a second, so speeds between two frames
 are noisy: that is why they are averaged over a third of a second. Needs playwright and a Chrome or Chromium.
+
+A page in views (the lead-up) has no Play button and sets its own pace, so this check does not measure it; tests/pages/lead_up.py does. The
+default page was South Carolina's orientation until it was retired on 20 Dec 2026, then the lead-up, which this check could not play.
 """
 import argparse, collections, functools, http.server, json, math, os, sys, threading, time
 
@@ -66,7 +68,7 @@ def speeds(rows, ix, iy, win=0.33):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('playback', nargs='?', default='greene-lead-up-1780'); ap.add_argument('--from', dest='start', default='1780-01-01')   # sc-orientation was retired on 20 Dec 2026 (SC-20): its address is a pointer now; ap.add_argument('--to', dest='end', default=None)
+    ap.add_argument('playback', nargs='?', default='greene-carolina-campaign'); ap.add_argument('--from', dest='start', default='1781-01-17'); ap.add_argument('--to', dest='end', default=None)
     ap.add_argument('--view', default='-80.95,33.70633,6.85'); ap.add_argument('--json', default=None); ap.add_argument('--least-seconds', type=float, default=2.0)
     ap.add_argument('--limit', type=float, default=1500, help='stop after this many seconds whatever the clock says')
     a = ap.parse_args(argv)

@@ -14,7 +14,7 @@ Groups:
                (a made-up chapter on four real pages, the views test page, the sea off the Carolinas)
   orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles,
                check_punic_siege, check_punic_ch1/ch2/ch3, check_punic_chain --browser, check_med_ancient)
-  punic        the long Punic runs: the unit lifecycle on every page (SR-55), the camera's pulse on every page (SR-58), the pace of the lead-up's
+  punic        the long Punic runs: the unit lifecycle on every page (SR-55), the camera's pulse on every page (SR-58), the pace of the Carolinas campaign's
                forces (SR-68), the side of every line unit's frame (SR-62), the sea battles' camera (SR-54); and, reported only, the info boxes and the
                pace across the Punic pages (SR-65, SR-66)
 """
@@ -53,7 +53,7 @@ GROUPS = {
     'punic': [
         ('check_punic_lifecycle.py --all', [PY, 'tests/orientation/check_punic_lifecycle.py', '--all']),
         ('pulse_check.py --all', [PY, 'tests/orientation/pulse_check.py', '--all']),
-        ('pace_check.py (the lead-up)', [PY, 'tests/orientation/pace_check.py']),
+        ('pace_check.py (the Carolinas campaign)', [PY, 'tests/orientation/pace_check.py']),
         ('side_check.py --all', [PY, 'tests/orientation/side_check.py', '--all']),
         ('camera_check.py (sea battles)', [PY, 'tests/orientation/camera_check.py', 'mylae', 'ecnomus', 'aegates']),
         ('box_check.py (report)', [PY, 'tests/orientation/box_check.py']),

@@ -16,6 +16,10 @@ Checks (exit 1 on a failure):
     a plan that follows one force lets the others leave the view, as pw1-lilybaeum does in 247 BCE).
 It also prints the scale bar's readings, the opening view, and how long the playback took.
 
+Two kinds of page are skipped, and named as skipped: a page retired to a pointer (tools/build.py RETIRED), which has no map; and a page in
+views (top-level `views` in its battle file, the lead-up), which has no Play button: its camera moves only on Next, and tests/pages/lead_up.py
+checks that it stands still while a view plays.
+
 Headless Chrome draws about 10 frames a second; the camera eases by time, so the record is the same as a reader's. Needs playwright and Chrome.
 """
 import argparse, json, os, sys, time
@@ -106,6 +110,15 @@ def judge(pb, data, a):
                         'pulses': sum(1 for p, q in zip(mv, mv[1:]) if p[0] != q[0] and q[1] - p[1] < a.gap), 'on_screen': round(on / float(drawn), 3) if drawn else None}
 
 
+def skip(pb):
+    """Why a playback cannot be played to the end with the Play button, or None."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from build import RETIRED
+    if pb in RETIRED: return 'retired on %s (its address is a pointer)' % RETIRED[pb]['on']
+    if json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'))).get('views'): return 'a page in views (tests/pages/lead_up.py checks its camera)'
+    return None
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('playbacks', nargs='*'); ap.add_argument('--all', action='store_true'); ap.add_argument('--json', default=None); ap.add_argument('--read', action='append', default=[])
@@ -117,6 +130,8 @@ def main(argv):
     for f in a.read: keep.update(json.load(open(f)))
     names = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json'))) if a.all else a.playbacks
     for pb in names:
+        why = skip(pb)
+        if why: print('\n== %s: skipped, %s' % (pb, why), flush=True); continue
         data, errs = record(pb, a.limit, size, a.chrome); keep[pb] = data
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     for pb in sorted(keep):
