@@ -43,6 +43,10 @@ Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its w
 
 Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: drop `pull_request:` and keep `push: branches: [main]` (after each merge), or add a nightly `schedule:`, or run it on Morgan's Mac as a self-hosted runner.
 
+### Known faults and old walks (21 Dec 2026)
+
+`tests/run_full.py` reports three faults already on main as "known" (`KNOWN`: a Labels cell the workbook round trip changes; Guilford at 1920x1080 and 1280x720; the Siege of Carthage on a phone, phases 8 and 9); any other failure in those steps still fails. Remove a line once its fault is fixed. The parts in `tests/pages/parts/` that time the page on the machine's clock (`common.REAL_CLOCK`) get one more run if they fail; on GitHub's machines they, and the label checks of `lead_up_borders*` (fonts), can still read differently. Their rules are held on the page's own clock by the page checks.
+
 ## When a fix adds a check
 
 No `check_fixN.py` per fix any more. A fix adds its assertions to the page's regression check:
