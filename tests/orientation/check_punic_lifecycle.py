@@ -23,7 +23,7 @@ where it crowds) and how long the page took to play. Run it in the background: C
 import argparse, json, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_page import serve, NET
+from check_page import serve, NET, graphics_lost
 from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -99,6 +99,7 @@ def main(argv):
         br = pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
         for pb in pages:
             b, e, took, crowd = play(br, root, pb, a.limit, a.boxes)
+            if graphics_lost(e): print('%-22s the machine\'s graphics gave out (%s): played once more' % (pb, e[0].strip()), flush=True); b, e, took, crowd = play(br, root, pb, a.limit, a.boxes)
             print('%-22s played in %4.0f s; at most %2d faded forces on screen at once; %d problem(s)' % (pb, took, crowd, len(b)), flush=True)
             bad += b; errs += ['%s: %s' % (pb, x) for x in e]
         br.close()

@@ -30,7 +30,7 @@ Headless Chrome draws about 10 frames a second; the camera eases by time, so the
 import argparse, json, math, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_page import serve, NET
+from check_page import serve, NET, graphics_lost
 from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -182,7 +182,9 @@ def main(argv):
     for pb in names:
         why = skip(pb); t0 = time.time()
         if why: print('\n== %s: skipped, %s' % (pb, why), flush=True); continue
-        data, errs = record(pb, a.limit, size, a.chrome); keep[pb] = data; print('%s: %.0f s' % (pb, time.time() - t0), flush=True)
+        data, errs = record(pb, a.limit, size, a.chrome)
+        if graphics_lost(errs): print('%s: the machine\'s graphics gave out (%s): played once more' % (pb, errs[0].strip()), flush=True); data, errs = record(pb, a.limit, size, a.chrome)
+        keep[pb] = data; print('%s: %.0f s' % (pb, time.time() - t0), flush=True)
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     for pb in sorted(keep):
         b, n, row = judge(pb, keep[pb], a); bad += b; notes += n; table.append(row)

@@ -6,7 +6,9 @@
     without a slide, still fails, and so does a zoom out and in again on the way;
   - on a page with a camera plan a force that stands faded may be off the screen, one that moves or stands on its current row may not; on a page without
     a plan every drawn force counts;
-  - a page not played to its end fails.
+  - a page not played to its end fails;
+  - a shader refused with no reason is the machine's graphics giving out (the page is played once more); one refused with its reason, or any other error
+    beside it, is the page's.
 """
 import argparse, contextlib, io, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -42,8 +44,12 @@ CASES = [   # what, the recording, the words its failures must hold (none: it pa
 ]
 
 
+NONE = 'page error Could not compile fragment shader: '
+ERRORS = [([NONE, NONE], True), (['Could not compile vertex shader: null'], True), ([NONE + "ERROR: 0:12: 'x' : undeclared identifier"], False), ([NONE, "page error TypeError: x is null"], False), ([], False)]
+
+
 def main():
-    bad = []
+    bad = ['graphics_lost(%s) is %s' % (e, not want) for e, want in ERRORS if P.graphics_lost(e) != want]
     for name, data, want in CASES:
         with contextlib.redirect_stdout(io.StringIO()): got, notes, row = P.judge('pw2-africa', data, A)
         if bool(got) != bool(want) or any(not any(w in g for g in got) for w in want): bad.append('%s: %s, not %s' % (name, got or 'passes', want or 'a pass'))
