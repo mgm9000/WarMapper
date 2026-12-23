@@ -7,9 +7,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        page: [greene-operational-brief, pw1-lilybaeum, pw2-africa, pw2-hannibal-march, pw2-spain-and-italy, pw2-the-long-war, trenton, ypres]
+        run:
+          - 'pulse_check.py --all --limit 2400 --lenient --part 1/6'
+          - 'pulse_check.py --all --limit 2400 --lenient --part 2/6'
+          - 'pulse_check.py --all --limit 2400 --lenient --part 3/6'
+          - 'pulse_check.py --all --limit 2400 --lenient --part 4/6'
+          - 'pulse_check.py --all --limit 2400 --lenient --part 5/6'
+          - 'pulse_check.py --all --limit 2400 --lenient --part 6/6'
+          - 'check_punic_lifecycle.py --all --part 1/4'
+          - 'check_punic_lifecycle.py --all --part 2/4'
+          - 'check_punic_lifecycle.py --all --part 3/4'
+          - 'check_punic_lifecycle.py --all --part 4/4'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,4 +27,4 @@ jobs:
       - run: |
           pip install playwright openpyxl numpy scipy shapely
           python -m playwright install --with-deps chromium
-      - run: python tests/orientation/pulse_check.py ${{ matrix.page }} --limit 2400 --lenient
+      - run: python tests/orientation/${{ matrix.run }}

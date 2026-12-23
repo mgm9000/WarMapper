@@ -22,17 +22,18 @@ checks that it stands still while a view plays.
 
 Headless Chrome draws about 10 frames a second; the camera eases by time, so the record is the same as a reader's. Needs playwright and Chrome.
 """
-import argparse, json, os, sys, time
+import argparse, json, math, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
+from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SAMPLER = '''()=>{window.__Z=[];var w=window.__wm,m=w.mv.map;setInterval(function(){var c=m.getCenter(),at=(/at=([^&]*)/.exec(w.link())||[])[1]||'';
   var F=window.__F||[],f=F.length?F[F.length-1]:null,u=f?f.units:[],cv=m.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,off=u.filter(function(q){return !(q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H)}),on=u.length-off.length;
   window.__Z.push([Math.round(performance.now()),+m.getZoom().toFixed(4),+c.lng.toFixed(4),+c.lat.toFixed(4),decodeURIComponent(at),document.documentElement.classList.contains('wm-playing')?1:0,u.length,on,
-    (document.querySelector('#scale .sb span')||{}).textContent||'',off.map(function(q){return [q.id,q.kind||'',Math.round(Math.max(-q.x,q.x-W,-q.y,q.y-H,0))]}),u.map(function(q){return q.id})])},200)}'''
+    (document.querySelector('#scale .sb span')||{}).textContent||'',off.map(function(q){return [q.id,q.kind||'',Math.round(Math.max(-q.x,q.x-W,-q.y,q.y-H,0))]}),u.map(function(q){return [q.id,q.kind||'']})])},200)}'''
 
 
 def record(pb, limit, size, chrome):
@@ -64,11 +65,18 @@ def record(pb, limit, size, chrome):
     return {'opening': opening, 'rows': rows, 'calm': bool(calm), 'calm_moves': (calm or {}).get('moves', []), 'plan': (plan or {}).get('keyframes', 0)}, errs
 
 
+def level(r):
+    """The scale on the ground, as a zoom level at the equator. The map's own zoom number is not it: at one zoom number a kilometre is drawn larger the
+    farther north the map is centred, so a camera that pans from Sicily to Liguria at one scale (the bar reads the same) changes its zoom number by
+    0.08 to 0.1 on the way. Until 23 Dec 2026 that was failed as a small change of scale (pw2-africa twice, pw2-hannibal-march)."""
+    return r[1] - math.log2(math.cos(math.radians(r[3])))
+
+
 def moves(rows, least):
-    """Stretches in which the zoom goes one way: [direction, start s, end s, zoom from, zoom to, clock from, clock to]. Samples taken while the
+    """Stretches in which the scale goes one way: [direction, start s, end s, level from, level to, clock from, clock to]. Samples taken while the
     clock stands (a stop, the end) count too: the camera may still be easing."""
     if not rows: return []
-    t0 = rows[0][0] / 1000.0; pts = [(r[0] / 1000.0 - t0, r[1], r[4]) for r in rows]; out = []; d = 0; start = prev = pts[0]; still = 0
+    t0 = rows[0][0] / 1000.0; pts = [(r[0] / 1000.0 - t0, level(r), r[4]) for r in rows]; out = []; d = 0; start = prev = pts[0]; still = 0
     for p in pts[1:]:
         dz = p[1] - prev[1]; s = 1 if dz > 0.0015 else (-1 if dz < -0.0015 else 0)
         if s == 0:
@@ -93,7 +101,7 @@ def off_screen(pb, rows):
     b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')); lab = {t['id']: t.get('label') or t['id'] for t in b['tracks']}
     t0 = rows[0][0]; O = {}; drawn = {}
     for r in rows:
-        for i in r[10]: drawn[i] = drawn.get(i, 0) + 1
+        for i, _ in r[10]: drawn[i] = drawn.get(i, 0) + 1
         for i, kind, px in r[9]:
             q = O.setdefault(i, {'n': 0, 'px': 0, 'kinds': {}, 'runs': []}); s = (r[0] - t0) / 1000.0
             q['n'] += 1; q['px'] = max(q['px'], px); q['kinds'][kind] = q['kinds'].get(kind, 0) + 1
@@ -128,7 +136,11 @@ def judge(pb, data, a):
         print('   drawn units on the screen: %.1f%% of all samples' % (100 * share))
         if share < a.on_screen or a.who:
             for x in off_screen(pb, rows): print('     ' + x)
-        if share < a.on_screen: (notes if a.lenient else bad).append('%s: only %.0f%% of the drawn units are on the screen' % (pb, 100 * share))
+        what = 'drawn units'
+        if data.get('plan') and len(rows[0]) > 10:   # a camera plan goes to where the action is; a force that stands faded elsewhere, its move over or not begun, may leave the view
+            acting = sum(1 for r in rows for q in r[10] if q[1] != 'after'); lost = sum(1 for r in rows for q in r[9] if q[1] != 'after')
+            if acting: share = 1 - lost / float(acting); what = 'units that are moving or in place on their current row'; print('   of those not standing faded (the page has a camera plan): %.1f%%' % (100 * share))
+        if share < a.on_screen: (notes if a.lenient else bad).append('%s: only %.0f%% of the %s are on the screen' % (pb, 100 * share, what))
     return bad, notes, {'playback': pb, 'kind': kind, 'opening_zoom': round(o['zoom'], 2), 'opening_bar': o['bar'], 'seconds': round(secs), 'moves': len(mv), 'bars': bars,
                         'pulses': sum(1 for p, q in zip(mv, mv[1:]) if p[0] != q[0] and q[1] - p[1] < a.gap), 'on_screen': round(on / float(drawn), 3) if drawn else None}
 
@@ -144,7 +156,7 @@ def skip(pb):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('playbacks', nargs='*'); ap.add_argument('--all', action='store_true'); ap.add_argument('--json', default=None); ap.add_argument('--read', action='append', default=[])
+    ap.add_argument('playbacks', nargs='*'); ap.add_argument('--all', action='store_true'); ap.add_argument('--part', default=None, help='with --all: 2/5 plays the second of five shares of the pages (tests/orientation/shares.py)'); ap.add_argument('--json', default=None); ap.add_argument('--read', action='append', default=[])
     ap.add_argument('--limit', type=float, default=900); ap.add_argument('--size', default='1440x900'); ap.add_argument('--chrome', default=None)
     ap.add_argument('--gap', type=float, default=12, help='two moves in opposite directions that begin less than this many seconds apart are a pulse')
     ap.add_argument('--move', type=float, default=0.05); ap.add_argument('--small', type=float, default=0.15); ap.add_argument('--on-screen', type=float, default=0.9)
@@ -153,10 +165,11 @@ def main(argv):
     a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []; table = []
     for f in a.read: keep.update(json.load(open(f)))
     names = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json'))) if a.all else a.playbacks
+    if a.part: names = share(names, a.part, 'camera')
     for pb in names:
-        why = skip(pb)
+        why = skip(pb); t0 = time.time()
         if why: print('\n== %s: skipped, %s' % (pb, why), flush=True); continue
-        data, errs = record(pb, a.limit, size, a.chrome); keep[pb] = data
+        data, errs = record(pb, a.limit, size, a.chrome); keep[pb] = data; print('%s: %.0f s' % (pb, time.time() - t0), flush=True)
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     for pb in sorted(keep):
         b, n, row = judge(pb, keep[pb], a); bad += b; notes += n; table.append(row)

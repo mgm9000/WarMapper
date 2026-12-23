@@ -23,6 +23,7 @@ import argparse, json, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
+from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH1 = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
@@ -81,12 +82,13 @@ def play(br, root, pb, limit, mode='full'):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--limit', type=float, default=900); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--part', help='with --all: 2/4 plays the second of four shares of the pages (tests/orientation/shares.py)'); ap.add_argument('--limit', type=float, default=900); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
     a = ap.parse_args(argv)
     if a.only: pages = a.only.split(',')
     elif a.all:
         pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_') and os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))   # N-8: a folder kept only to forward an old address has no battle file
     else: pages = CH1
+    if a.part: pages = share(pages, a.part, 'lifecycle')
     from playwright.sync_api import sync_playwright
     root = serve(); proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); bad = []; errs = []
     args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] + (['--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1;localhost'] if proxy else [])
