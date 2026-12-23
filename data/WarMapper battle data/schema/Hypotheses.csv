@@ -1,6 +1,6 @@
 column,type,required,allowed values,points to,notes
 hypothesis_id,text,yes,,,
-battle_id,text,,,Battles.battle_id (list) (warn),
+battle_id,text,,,Battles.battle_id or Playbacks.playback_id (list),"a battle, or the playback the row is about where that is a campaign or an orientation (22 Dec 2026)"
 question,text,,,,
 reading_a,text,,,,
 reading_b,text,,,,
@@ -18,7 +18,7 @@ rows,text,,,,
 source_ids,text,,,Sources.source_id (in text),
 next_step,text,,,,
 history,text,,,,
-alt_playback,text,,,Playbacks.playback_id (list) (warn),
+alt_playback,text,,,Playbacks.playback_id (list),
 alt_kind,text,,,,
 alt_side,text,,,,
 alt_readings,text,,,,

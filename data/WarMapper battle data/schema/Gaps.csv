@@ -1,6 +1,6 @@
 column,type,required,allowed values,points to,notes
 gap_id,text,yes,,,
-battle_id,text,,,Battles.battle_id (list) (warn),
+battle_id,text,,,Battles.battle_id or Playbacks.playback_id (list),"a battle, or the playback the row is about where that is a campaign or an orientation (22 Dec 2026)"
 gap,text,,,,
 effect on the data,text,,,,
 how to close it,text,,,,

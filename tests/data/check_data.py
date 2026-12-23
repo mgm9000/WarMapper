@@ -6,7 +6,7 @@
 2. Round trip: CSV files -> generated workbook -> CSV text gives the same files, character for character.
 3. A change through data_io touches only its own line of the file.
 4. The four mistakes the check exists for each fail it: a wrong type, a setting name that is not listed, a key used twice, an id that does
-   not exist. And the two traps of a `value` cell hold: "False" in a true/false setting is false (TR-45); "1899" as a base's short label is text.
+   not exist. (The five columns that only warned until 22 Dec 2026 are tried one by one.) And the two traps of a `value` cell hold: "False" in a true/false setting is false (TR-45); "1899" as a base's short label is text.
 5. Two branches that change one CSV file merge row by row: different rows, rows next to each other, new rows from both; the same cell
    changed by both is left as a conflict. Tried on rows in memory and in a real git repository with the merge tool set up.
 """
@@ -58,6 +58,9 @@ broken('a key used twice (a Units row copied)', 'Punic Wars', 'Units', lambda h,
 broken('an id that does not exist (Positions unit_id)', 'Punic Wars', 'Positions', lambda h, R: R[3].__setitem__(h.index('unit_id'), 'NO-SUCH-UNIT'), 'which is not in Units.unit_id')
 broken('a source id that does not exist, inside text', 'Punic Wars', 'Positions', lambda h, R: R[3].__setitem__(h.index('source_ids'), 'S196; S999 pp. 4-5'), 'names S999')
 broken('a value not on its allowed list (Positions position_method)', 'Punic Wars', 'Positions', lambda h, R: R[3].__setitem__(h.index('position_method'), 'guessed'), 'allows')
+for book, sheet, col in (('Revolutionary War', 'Events', 'battle_id'), ('Revolutionary War', 'Playbacks', 'record_battles'), ('Revolutionary War', 'Hypotheses', 'battle_id'),
+                         ('Punic Wars', 'Hypotheses', 'alt_playback'), ('Sources and notes', 'Gaps', 'battle_id')):   # 22 Dec 2026: these five only warned
+    broken('an id that does not exist (%s %s)' % (sheet, col), book, sheet, lambda h, R, col=col: R[3].__setitem__(h.index(col), 'NO-SUCH-ID'), '%s names NO-SUCH-ID' % col)
 data_io.use(copy)
 ok('"False" in a true/false setting is read as false (TR-45)', data_io.typed('Playback settings', ['playback_id', 'setting', 'value'], ['x', 'camera.fit', 'False'])[2] is False)
 ok('"1899" as a base\'s short label is read as text, and 1899 as a zoom as a number', data_io.typed('Playback settings', ['playback_id', 'setting', 'value'], ['x', 'bases.2.short', '1899'])[2] == '1899'
