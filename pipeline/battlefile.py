@@ -309,6 +309,15 @@ def validate(b, folder=None):
                 ex = tr.get('extent')
                 if ex is not None and not (isinstance(ex, list) and len(ex) == 4 and all(isinstance(v, (int, float)) for v in ex) and ex[0] < ex[2] and ex[1] < ex[3]):
                     bad.append('playback base %s: terrain.extent must be [west, south, east, north]' % bs.get('id'))
+                pc = tr.get('picture')   # the relief ready made (23 Dec 2026, tools/make_relief.py)
+                if pc is not None:
+                    if not (isinstance(pc, dict) and 'relief' in pc and set(pc) <= {'relief', 'heights'} and all(isinstance(v, str) for v in pc.values())): bad.append('playback base %s: terrain.picture must be {relief, heights?}, files' % bs.get('id'))
+                    elif folder: bad += ['playback base %s: terrain.picture: no file %s' % (bs.get('id'), v) for v in pc.values() if not os.path.exists(os.path.join(folder, v))]
+    sp = P.get('shade_pictures')   # the shading an opening view shows, ready made (23 Dec 2026)
+    if sp is not None:
+        if not (isinstance(sp, list) and all(isinstance(q, dict) and set(q) == {'file', 'level', 'box'} and isinstance(q['level'], int) and isinstance(q['box'], list) and len(q['box']) == 4 and q['box'][0] < q['box'][2] and q['box'][1] < q['box'][3] for q in sp)):
+            bad.append('playback.shade_pictures must be [{file, level, box: [west, south, east, north]}, ...]')
+        elif folder: bad += ['playback.shade_pictures: no file %s' % q['file'] for q in sp if not os.path.exists(os.path.join(folder, q['file']))]
     if P.get('surround') is not None: bad.append("playback.surround is now called playback.modern")
     su = P.get('modern')
     if su is not None:

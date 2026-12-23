@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 import battlefile as bf
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import data_io
+import data_io, make_relief
 
 WORKBOOK = os.path.join(ROOT, 'data', 'WarMapper battle data')   # the folder of the battle data; its name is the record's "workbook"
 SHARED = data_io.SHARED                                            # the book every war shares
@@ -676,6 +676,7 @@ def export(pb, W):
     resolve_camera(battle, W)   # 4 Dec 2026 (SR-54): the camera plan's moments and places
     resolve_marks(battle, W)   # 5 Dec 2026 (R-11): the daggers shown for a few seconds
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
+    make_relief.attach(battle, name)   # 23 Dec 2026: the ready-made relief pictures, while they are up to date
     return battle
 
 
@@ -1492,6 +1493,7 @@ def main(argv):
             for cid, bad, doc in chapters(W, write=False):   # the chapter previews (10 Dec 2026): every line sourced, every id found
                 print('chapter %s: %s' % (cid, 'its pages, gates and boxes check' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad))))
                 failed += bool(bad)
+            failed += make_relief.main(['--check'])   # 23 Dec 2026: every relief picture is there and no older than what it was made from
         return 1 if failed else 0
     W = load()
     for pb in W['Playbacks']:

@@ -50,7 +50,7 @@ bases.N.region_lines,text,"keep: the field's lines are drawn at every zoom, only
 bases.N.region_zooms,text,"[from, to] in zooms from where the field's terrain just covers the window; [-2, 0] unless set"
 bases.N.series,true/false,
 bases.N.short,text,
-bases.N.terrain,text,
+bases.N.terrain,text,"the terrain of a reconstructed map (docs/battle-file.md). Its picture, and playback.shade_pictures, are not settings: the exporter writes them from assets/relief/relief.json (tools/make_relief.py, 23 Dec 2026)"
 bases.N.title,text,
 bases.N.use,text,
 borders.dash,text,"a page's own dash for its colony and province lines, in line widths, e.g. [4, 2] (14 Dec 2026, Fix 8 of the Greene lead-up); the dot-dash [5, 2, 1, 2] unless set"

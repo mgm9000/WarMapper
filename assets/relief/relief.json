@@ -1,0 +1,742 @@
+{
+ "reliefs": {
+  "aegates-241-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     11.83,
+     37.66,
+     12.82,
+     38.3
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     11.93,
+     37.74,
+     12.72,
+     38.22
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    1472,
+    1212
+   ],
+   "files": {
+    "aegates-241-z10.avif": "f1b973ab78c50442",
+    "aegates-241-z10.heights": "3e98c29478f05b70"
+   }
+  },
+  "cannae-216-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     15.9,
+     41.11,
+     16.41,
+     41.46
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     15.95,
+     41.15,
+     16.36,
+     41.42
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    772,
+    708
+   ],
+   "files": {
+    "cannae-216-z10.avif": "38ec49d4f8f4be2b",
+    "cannae-216-z10.heights": "ba0456ef784fde15"
+   }
+  },
+  "carthage-146-z12": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     10.07,
+     36.53,
+     10.51,
+     37.0
+    ],
+    "open_m": 230,
+    "relief": 4,
+    "sheet": [
+     10.12,
+     36.57,
+     10.46,
+     36.96
+    ],
+    "smooth_m": 60,
+    "zoom": 12
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2612,
+    3468
+   ],
+   "files": {
+    "carthage-146-z12.avif": "22b65b5f765b8955",
+    "carthage-146-z12.heights": "40375a2ee9ed3f2f"
+   }
+  },
+  "cowpens-1781-z14": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -81.86,
+     35.095,
+     -81.75,
+     35.165
+    ],
+    "open_m": 20,
+    "relief": 3,
+    "sheet": [
+     -81.832,
+     35.112,
+     -81.778,
+     35.148
+    ],
+    "smooth_m": 20,
+    "zoom": 14
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2606,
+    2036
+   ],
+   "files": {
+    "cowpens-1781-z14.avif": "c781f19b14f5b473",
+    "cowpens-1781-z14.heights": "7dc7f07ba2b844d3"
+   }
+  },
+  "ecnomus-256-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     13.4,
+     36.78,
+     14.3,
+     37.42
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     13.5,
+     36.86,
+     14.2,
+     37.34
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    1340,
+    1198
+   ],
+   "files": {
+    "ecnomus-256-z10.avif": "f6410b3b9b3ea3d2",
+    "ecnomus-256-z10.heights": "674aa3e159b65461"
+   }
+  },
+  "guilford-1781-z14": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -79.925,
+     36.07,
+     -79.805,
+     36.155
+    ],
+    "open_m": 20,
+    "relief": 3,
+    "sheet": [
+     -79.905,
+     36.072,
+     -79.825,
+     36.142
+    ],
+    "smooth_m": 20,
+    "zoom": 14
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2838,
+    2494
+   ],
+   "files": {
+    "guilford-1781-z14.avif": "5119824278d602a4",
+    "guilford-1781-z14.heights": "ab71066494f48978"
+   }
+  },
+  "manila-1899-z12": {
+   "settings": {
+    "doubt": {
+     "across_m": 600,
+     "below_m": 9,
+     "rise_m": 2.5
+    },
+    "extent": [
+     120.82,
+     14.43,
+     121.19,
+     14.71
+    ],
+    "open_m": 230,
+    "relief": 4,
+    "sheet": [
+     120.93,
+     14.52,
+     121.057,
+     14.681
+    ],
+    "smooth_m": 60,
+    "zoom": 12
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2194,
+    1724
+   ],
+   "files": {
+    "manila-1899-z12.avif": "b152b8ff4d6cd8a6",
+    "manila-1899-z12.heights": "cbaa4a64fe933ab5"
+   }
+  },
+  "med-ancient-z6": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -7.5,
+     33.0,
+     23.5,
+     46.5
+    ],
+    "open_m": 300,
+    "relief": 6,
+    "sheet": [
+     -7.5,
+     33.0,
+     23.5,
+     46.5
+    ],
+    "smooth_m": 400,
+    "zoom": 6
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2852,
+    1638
+   ],
+   "files": {
+    "med-ancient-z6.avif": "389c81aa3d9776a6"
+   }
+  },
+  "med-ancient-z7": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -7.5,
+     33.0,
+     23.5,
+     46.5
+    ],
+    "open_m": 300,
+    "relief": 6,
+    "sheet": [
+     -7.5,
+     33.0,
+     23.5,
+     46.5
+    ],
+    "smooth_m": 400,
+    "zoom": 7
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2837,
+    1622
+   ],
+   "files": {
+    "med-ancient-z7.avif": "71131f67f80931b6",
+    "med-ancient-z7.heights": "805c519354d980ff"
+   }
+  },
+  "metaurus-207-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     12.71,
+     43.58,
+     13.33,
+     43.94
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     12.76,
+     43.62,
+     13.28,
+     43.9
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    932,
+    756
+   ],
+   "files": {
+    "metaurus-207-z10.avif": "0593a859232ed711",
+    "metaurus-207-z10.heights": "9b252ad7e2d3f925"
+   }
+  },
+  "mylae-260-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     14.8,
+     38.0,
+     15.82,
+     38.64
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     14.9,
+     38.08,
+     15.72,
+     38.56
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    1514,
+    1218
+   ],
+   "files": {
+    "mylae-260-z10.avif": "f3bc048ffb0888c2",
+    "mylae-260-z10.heights": "1c5bd5039cfa0797"
+   }
+  },
+  "sc-1775-z8": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -84.9,
+     30.9,
+     -75.5,
+     37.6
+    ],
+    "open_m": 300,
+    "relief": 6,
+    "sheet": [
+     -83.45,
+     31.95,
+     -77.0,
+     37.6
+    ],
+    "smooth_m": 400,
+    "zoom": 8
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    3452,
+    2984
+   ],
+   "files": {
+    "sc-1775-z8.avif": "07b1a960a6d863ba"
+   }
+  },
+  "sc-1775-z9": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -84.9,
+     30.9,
+     -75.5,
+     37.6
+    ],
+    "open_m": 300,
+    "relief": 6,
+    "sheet": [
+     -83.45,
+     31.95,
+     -77.0,
+     37.6
+    ],
+    "smooth_m": 400,
+    "zoom": 9
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    3438,
+    2969
+   ],
+   "files": {
+    "sc-1775-z9.avif": "1e3f7fe2995b382c",
+    "sc-1775-z9.heights": "649cef6d2aa867f2"
+   }
+  },
+  "seaboard-1776-z7": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -93.0,
+     27.0,
+     -61.5,
+     46.5
+    ],
+    "open_m": 800,
+    "relief": 7,
+    "sheet": [
+     -85.0,
+     30.8,
+     -69.8,
+     42.6
+    ],
+    "smooth_m": 900,
+    "zoom": 7
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2883,
+    2254
+   ],
+   "files": {
+    "seaboard-1776-z7.avif": "804b29b93267664e",
+    "seaboard-1776-z7.heights": "9fc20fac011d34ac"
+   }
+  },
+  "trasimene-217-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     11.91,
+     43.01,
+     12.37,
+     43.31
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     11.96,
+     43.05,
+     12.32,
+     43.27
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    700,
+    628
+   ],
+   "files": {
+    "trasimene-217-z10.avif": "caa3b9366ca34547",
+    "trasimene-217-z10.heights": "07aa144d923e7540"
+   }
+  },
+  "trebia-218-z10": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     9.35,
+     44.82,
+     9.85,
+     45.17
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     9.4,
+     44.86,
+     9.8,
+     45.13
+    ],
+    "smooth_m": 80,
+    "zoom": 10
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    758,
+    750
+   ],
+   "files": {
+    "trebia-218-z10.avif": "3f8370dea3e87d94",
+    "trebia-218-z10.heights": "5de039b264967bed"
+   }
+  },
+  "zama-202-z9": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     8.21,
+     35.94,
+     9.07,
+     36.44
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     8.26,
+     35.98,
+     9.02,
+     36.4
+    ],
+    "smooth_m": 80,
+    "zoom": 9
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    656,
+    482
+   ],
+   "files": {
+    "zama-202-z9.avif": "8e95a73519dc44b4",
+    "zama-202-z9.heights": "88d40e7e8e32e283"
+   }
+  }
+ },
+ "shades": {
+  "aegates": [
+   {
+    "file": "aegates-shade-10.avif",
+    "level": 10,
+    "box": [
+     10.24306,
+     37.014952,
+     14.15694,
+     38.717991
+    ],
+    "size": [
+     2850,
+     1571
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "1f4ec40154c1babe"
+   }
+  ],
+  "cannae": [
+   {
+    "file": "cannae-shade-11.avif",
+    "level": 11,
+    "box": [
+     15.722699,
+     41.061073,
+     16.545301,
+     41.555194
+    ],
+    "size": [
+     1198,
+     958
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "33777588a4cfab15"
+   }
+  ],
+  "carthage-siege": [
+   {
+    "file": "carthage-siege-shade-11.avif",
+    "level": 11,
+    "box": [
+     9.95114,
+     36.656091,
+     10.62886,
+     37.071406
+    ],
+    "size": [
+     987,
+     756
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "b3a8dd1c28780f56"
+   }
+  ],
+  "ecnomus": [
+   {
+    "file": "ecnomus-shade-10.avif",
+    "level": 10,
+    "box": [
+     11.68954,
+     36.370236,
+     15.57046,
+     38.072767
+    ],
+    "size": [
+     2826,
+     1557
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "05e164c1ff0617fe"
+   }
+  ],
+  "metaurus": [
+   {
+    "file": "metaurus-shade-9.avif",
+    "level": 9,
+    "box": [
+     12.655454,
+     43.153547,
+     13.586546,
+     44.38909
+    ],
+    "size": [
+     339,
+     623
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "26caeb53d59d393c"
+   },
+   {
+    "file": "metaurus-shade-10.avif",
+    "level": 10,
+    "box": [
+     12.660948,
+     43.341523,
+     13.581052,
+     44.193393
+    ],
+    "size": [
+     670,
+     859
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "c3bed7d5f37c025a"
+   },
+   {
+    "file": "metaurus-shade-11.avif",
+    "level": 11,
+    "box": [
+     12.051206,
+     43.380326,
+     14.190794,
+     44.152876
+    ],
+    "size": [
+     3116,
+     1558
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "734e483c0e94ef86"
+   }
+  ],
+  "mylae": [
+   {
+    "file": "mylae-shade-9.avif",
+    "level": 9,
+    "box": [
+     14.604053,
+     37.404607,
+     16.295947,
+     39.108296
+    ],
+    "size": [
+     616,
+     790
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "1b845792e90e4170"
+   },
+   {
+    "file": "mylae-shade-10.avif",
+    "level": 10,
+    "box": [
+     13.482074,
+     37.482266,
+     17.417926,
+     39.027502
+    ],
+    "size": [
+     2866,
+     1433
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "ae5344b96ec08217"
+   }
+  ],
+  "trebia": [
+   {
+    "file": "trebia-shade-9.avif",
+    "level": 9,
+    "box": [
+     9.104841,
+     44.343276,
+     10.055159,
+     45.577309
+    ],
+    "size": [
+     346,
+     635
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "227d46bc3060be5b"
+   },
+   {
+    "file": "trebia-shade-10.avif",
+    "level": 10,
+    "box": [
+     9.111021,
+     44.530808,
+     10.048979,
+     45.382082
+    ],
+    "size": [
+     683,
+     876
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "821a4e2599f5d078"
+   },
+   {
+    "file": "trebia-shade-11.avif",
+    "level": 11,
+    "box": [
+     8.488234,
+     44.569303,
+     10.671766,
+     45.341879
+    ],
+    "size": [
+     3180,
+     1590
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "8384a580c460a2b1"
+   }
+  ],
+  "zama": [
+   {
+    "file": "zama-shade-11.avif",
+    "level": 11,
+    "box": [
+     8.297195,
+     35.892013,
+     9.062805,
+     36.386094
+    ],
+    "size": [
+     1115,
+     891
+    ],
+    "code": "9771445fbfc9e4df",
+    "sha": "c56718e15239d2ed"
+   }
+  ]
+ }
+}
