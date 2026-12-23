@@ -211,21 +211,41 @@ WM.mapView=function(opt){
   function bg(token){bgToken=token;map.setPaintProperty('bg','background-color',css(token))}
   function geo(id,features){map.addSource(id,{type:'geojson',data:{type:'FeatureCollection',features:features},tolerance:0.2})}
   /* A period-map picture laid on the ground: box is where it sits, either a box in the frame or its four corners as longitude and latitude. The picture is loaded as an ordinary image
-     and handed to the map as a canvas, so it needs no web request of the map library's own and also works from a single-file page. */
-  var pics={};
-  function image(id,url,box,w){pics[id]={vis:true,op:1,want:null};map.addLayer({id:id+'-slot',type:'background',layout:{visibility:'none'}});moveImage(id,url,box,w)}   // the slot keeps the picture's place among the layers
-  function moveImage(id,url,box,w){var rec=pics[id],cs=corners(box,w),im=new Image();rec.want=url;
-    im.onload=function(){if(rec.want!==url)return;   // a later request overtook this one
-      var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);
-      if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id);
-      map.addSource(id,{type:'canvas',canvas:cv,coordinates:cs,animate:false});
-      layer({id:id,type:'raster',source:id,layout:{visibility:rec.vis?'visible':'none'},
-        paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':rec.op,'raster-brightness-max':function(c){return +c('--raster-max')||1}}},id+'-slot');  // a little dimmer in the dark theme
-      map.triggerRepaint()};
-    im.onerror=function(){if(global.console)console.warn('WarMapper: could not load the picture '+String(url).slice(0,80))};
-    im.src=url}
-  function show(id,on){if(pics[id])pics[id].vis=on;if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')}
-  function opacity(id,v){if(pics[id])pics[id].op=v;if(map.getLayer(id))map.setPaintProperty(id,'raster-opacity',v)}
+     and handed to the map as a canvas, so it needs no web request of the map library's own and also works from a single-file page.
+     Pictures on first use (23 Dec 2026, code review 2): image() only records the picture and holds its place among the layers. It is fetched the first
+     time it is on screen (shown, at an opacity above 0), or when the page asks ahead of a choice (load, prefetch). A picture hidden for a minute gives
+     its canvas back and is drawn again if it is wanted again. */
+  var pics={},coming={},HOLD_MS=60000;   // coming: pictures fetched or on their way and not yet drawn, by address
+  function image(id,url,box,w){pics[id]={vis:false,op:1,url:url,cs:corners(box,w),drawn:null,cv:null,timer:0};map.addLayer({id:id+'-slot',type:'background',layout:{visibility:'none'}})}   // the slot keeps the picture's place among the layers
+  function moveImage(id,url,box,w){var rec=pics[id];rec.url=url;rec.cs=corners(box,w);if(rec.vis&&rec.op>0)draw(id)}   // the old picture stays up until the new one has arrived
+  function fetchPic(url){var a=coming[url];if(a)return a;a=coming[url]={im:new Image(),ok:false,wait:[]};
+    a.im.onload=function(){a.ok=true;a.wait.splice(0).forEach(function(f){f(true)})};
+    a.im.onerror=function(){delete coming[url];if(global.console)console.warn('WarMapper: could not load the picture '+String(url).slice(0,80));a.wait.splice(0).forEach(function(f){f(false)})};   // forgotten, so a later choice asks again
+    a.im.src=url;return a}
+  function draw(id,done){var rec=pics[id],url=rec.url;
+    if(rec.drawn===url){if(done)done(true);return}
+    var a=fetchPic(url),go=function(ok){if(ok&&rec.url===url&&rec.drawn!==url)paint(id,rec,a.im);if(done)done(ok)};   // a later request may have overtaken this one
+    if(a.ok)go(true);else a.wait.push(go)}
+  function unpaint(id,rec){if(map.getLayer(id))map.removeLayer(id);if(map.getSource(id))map.removeSource(id);if(rec.cv){rec.cv.width=rec.cv.height=0;rec.cv=null}rec.drawn=null}
+  function paint(id,rec,im){var cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);
+    unpaint(id,rec);delete coming[rec.url];rec.cv=cv;rec.drawn=rec.url;
+    map.addSource(id,{type:'canvas',canvas:cv,coordinates:rec.cs,animate:false});
+    layer({id:id,type:'raster',source:id,layout:{visibility:rec.vis?'visible':'none'},
+      paint:{'raster-fade-duration':0,'raster-resampling':'linear','raster-opacity':rec.op,'raster-brightness-max':function(c){return +c('--raster-max')||1}}},id+'-slot');  // a little dimmer in the dark theme
+    if(!rec.vis)release(id,rec);   // drawn ahead of being shown: the minute starts now
+    map.triggerRepaint()}
+  function release(id,rec){if(!rec.timer)rec.timer=setTimeout(function(){rec.timer=0;if(!rec.vis)unpaint(id,rec)},HOLD_MS)}
+  function show(id,on){var rec=pics[id];
+    if(rec){rec.vis=on;if(on){clearTimeout(rec.timer);rec.timer=0}else if(rec.drawn)release(id,rec)}
+    if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none');
+    if(rec&&on&&rec.op>0)draw(id)}
+  function opacity(id,v){var rec=pics[id];if(rec)rec.op=v;if(map.getLayer(id))map.setPaintProperty(id,'raster-opacity',v);if(rec&&rec.vis&&v>0)draw(id)}
+  /* are these pictures all drawn; fetch and draw them, then done(true), or done(false) at the first that cannot be had */
+  function allDrawn(ids){return ids.every(function(id){return pics[id].drawn===pics[id].url})}
+  function load(ids,done){var left=ids.length,failed=false;if(!left)done(true);
+    ids.forEach(function(id){draw(id,function(ok){if(failed)return;if(!ok){failed=true;done(false)}else if(!--left)done(true)})})}
+  /* a head start: the file only, no canvas, for a picture the reader may choose next */
+  function prefetch(url){for(var id in pics)if(pics[id].drawn===url)return;fetchPic(url)}
 
   /* picking: the battle's drawing code lists what can be tapped, last drawn on top */
   function pick(pt){for(var i=hits.length-1;i>=0;i--){var h=hits[i];
@@ -253,7 +273,7 @@ WM.mapView=function(opt){
   if(global.MutationObserver) new MutationObserver(function(){setTimeout(retheme,0)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
 
   var mv={map:map,css:css,size:size,scale:scale,S:S,cameraFor:cameraFor,jump:jump,chase:chase,setWorld:setWorld,zoomBy:zoomBy,zoomFor:function(s){var e=cur.ext;return zoomFor(s,cur.toLL([(e[0]+e[2])/2,(e[1]+e[3])/2])[1])},
-    layer:layer,geo:geo,image:image,moveImage:moveImage,show:show,opacity:opacity,bg:bg,retheme:retheme,kick:kick,hits:hits,
+    layer:layer,geo:geo,image:image,moveImage:moveImage,show:show,opacity:opacity,allDrawn:allDrawn,load:load,prefetch:prefetch,bg:bg,retheme:retheme,kick:kick,hits:hits,
     get world(){return curName}, mPerPx:function(){return cur.mPerUnit/scale()},
     /* run fn once the map is ready for layers */
     start:function(fn){map.on('load',function(){limits();fn();ready=true;retheme();kick()})}};
