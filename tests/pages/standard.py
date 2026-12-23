@@ -71,7 +71,9 @@ def quick(br, rep, only=None):
 
 
 # How far two runs of the same code may differ in one drawn frame before it counts (tests/pages/standard.py --frames-main measures it).
-PX = 8        # px: a symbol's place
+# On 23 Dec 2026 on GitHub: pw2-hannibal-march drawn seven times and every page twice, 38 comparisons of 1,200 frames, not one of which differed by anything at
+# all. So no frame may differ; half a pixel is left for a symbol, less than anyone sees.
+PX = 0.5      # px: a symbol's place (it was 8)
 CAM = 1e-7    # the camera's centre (degrees) and zoom
 CLOCK = 1e-6  # the page's clock (its own unit)
 FEW = 0       # frames of a page's 1200 that may differ

@@ -25,11 +25,20 @@ CASES = [   # step, its lines, known?
     (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 2, name MD x SB76-BND-26 1'))], False),   # another name in the same line
     (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 12'))], False),                           # farther into the label
     (LU, [borders(BOX.replace('SB76-BND-26', 'SB76-BND-11'))], False),                                # another line
-    (LU, [borders(BOX.replace('View 1', 'View 3'))], False),                                          # another view
+    (LU, [borders(BOX, BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 3', PHONE)], True),
+    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 9')], False),
+    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name VIRGINIA x NC75-BND-VA 1')], False),
+    (LU, [borders(BOX.replace('View 1', 'View 2'))], False),                                          # another view
     (LU, [borders(BOX, PHONE, 'and 3 more')], False),                                                 # a failure not shown
     (LU, [borders(BOX), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
     (LU, [borders(BOX), 'Traceback (most recent call last):'], False),
     ('pages/chapter.py --tier full', [borders(BOX)], False),                                          # another step
+    ('pulse_check.py 3/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
+    ('pulse_check.py 3/5', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
+    ('pulse_check.py 1/5', ['  FAIL cowpens: only 85% of the drawn units are on the screen'], False),                             # another page
+    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 375 s: +0.13 of a zoom level (-0213-01-01)'], True),
+    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.13 of a zoom level (-0212-04-01)'], False),   # at another moment
+    ('pulse_check.py 1/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL trenton: a pulse: closer at 48 s (+0.40), then wider at 52 s (-0.40), 4 s apart (1776-12-26T07:00)'], False),
     ('check_data.py', ['  FAIL 174 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels'], True),
     ('check_data.py', ['  FAIL 173 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels, Punic Wars/Tracks'], False),
 ]

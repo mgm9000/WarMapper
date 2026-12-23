@@ -13,8 +13,9 @@ In order, timed:
                                                                  what changed since main, battle by battle
   3. python3 tests/preview/check_preview.py --against origin/main  every page the fix did not touch is byte for byte main's; nothing links to a preview
   4. tests/pages/data_guard.py                                   no quoted text or source wording changed; with --frozen positions, no place moved
-  5. tests/data/check_runner_reasons.py, check_full_tier.py and check_chapter_refusal.py: a failed check keeps its reason; the full tier leaves out no
-                                                                 group and no page, and only the faults on record pass as known; a broken chapter is not written
+  5. tests/data/: a failed check keeps its reason (check_runner_reasons); the full tier leaves out no group and no page, and only the faults on
+     record pass as known (check_full_tier); the camera check judges made-up recordings right (check_camera_judge); a broken chapter is not
+     written (check_chapter_refusal)
   6. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
      page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named
 The full tier (tests/run_full.py) runs on the pull request: everything at every size, the walks, the frame-by-frame comparisons, the Punic Wars.
@@ -48,6 +49,7 @@ def main(argv):
     step('data_guard.py' + (' ' + ' '.join(frozen) if frozen else ''), [py, 'tests/pages/data_guard.py'] + frozen, out)
     step('check_runner_reasons.py', [py, 'tests/data/check_runner_reasons.py'], out)
     step('check_full_tier.py', [py, 'tests/data/check_full_tier.py'], out)
+    step('check_camera_judge.py', [py, 'tests/data/check_camera_judge.py'], out)
     step('check_chapter_refusal.py', [py, 'tests/data/check_chapter_refusal.py'], out)
     if pages:
         import common as C

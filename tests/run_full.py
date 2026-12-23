@@ -44,6 +44,7 @@ GROUPS = {
         ('check_data.py', [PY, 'tests/data/check_data.py']),
         ('check_runner_reasons.py', [PY, 'tests/data/check_runner_reasons.py']),
         ('check_full_tier.py', [PY, 'tests/data/check_full_tier.py']),
+        ('check_camera_judge.py', [PY, 'tests/data/check_camera_judge.py']),
         ('check_chapter_refusal.py', [PY, 'tests/data/check_chapter_refusal.py']),
         ('check_names_index_rules.py', [PY, 'tests/orientation/check_names_index_rules.py']),
         ('check_punic_chain.py (files)', [PY, 'tests/orientation/check_punic_chain.py']),
@@ -81,13 +82,25 @@ for k in range(1, CAMERA + 1): GROUPS['camera-%d' % k] = [('pulse_check.py %d/%d
 REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # A failure already on main, fixed by a session of its own, not by a check: reported on every run as "known". Each reason a step gives for failing must be
 # one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. A step's name without its share ("3/5").
-DE = r'FAIL (1280x720 View 1: lines through colony names \(points of a line inside each\): name DE x SB76-BND-26 [12]|390x844 View 1: lines through colony names \(points of a line inside each\): name DE x SB76-BND-26 [1-5]|1366x768 View 1: colony lines through colony names: DE\|al x SB76-BND-26 \([1-9]\))'
+_IN = r'lines through colony names \(points of a line inside each\): '; _DE = r'name DE x SB76-BND-26 '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
+BORDERS = (r'FAIL (1280x720 View 1: ' + _IN + _DE + r'[12]|390x844 View 1: ' + _IN + _DE + r'[1-5]|1280x720 View 3: ' + _IN + '(' + _DE + r'[12]|' + _DE + r'[12], ' + _NC + '|' + _NC + ')'
+           r'|1366x768 View 1: colony lines through colony names: DE\|al x SB76-BND-26 \([1-9]\))')
 KNOWN = {'check_data.py': [(r'FAIL \d+ of \d+ CSV files come back identical from the generated workbooks: Revolutionary War/Labels', 'D-423: a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip')],
-         'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders(_1780)?: failed \(\d+ s\): %s( \| %s)*' % (DE, DE), 'D-431: the colony line SB76-BND-26 reaches up to 2 px into the "DE" label on View 1 (1280x720, 1366x768 and a phone); no deeper, and no other name or line')],
+         'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders(_1780)?: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS), 'D-431: the colony line SB76-BND-26 reaches up to 2 px into the "DE" label (View 1 at 1280x720, 1366x768 and on a phone; View 3 at 1280x720). '
+                                           'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends. No deeper, and no other name or line')],
          'pages/guilford.py --tier full': [(r'FAIL (1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy.*|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat.*)',
                                             'D-423: Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')],
          'check_punic_siege.py': [(r'FAIL carthage-siege phone, phase [89]: only 0 side\(s\) drawn \(SR-10\).*',
-                                   'D-423: the Siege of Carthage on a phone draws no force in phases 8 and 9 (zoom 8.7; desktop draws both sides): on main on 21 Dec 2026, for a Punic fix')]}
+                                   'D-423: the Siege of Carthage on a phone draws no force in phases 8 and 9 (zoom 8.7; desktop draws both sides): on main on 21 Dec 2026, for a Punic fix')],
+         # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
+         'pulse_check.py': [
+             (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),
+             (r'FAIL ypres: only 8[3-9]% of the drawn units are on the screen', 'D-435: First Ypres: the view closes in on the salient and loses the forces to the north: to be fixed, showing the whole front'),
+             (r'FAIL greene-operational-brief: only (6[6-9]|7\d|8\d)% of the units that are moving or in place on their current row are on the screen', 'D-426: the Greene brief closes in on the Carolinas and loses the North: waiting for Morgan (a page he plans to delete)'),
+             (r'FAIL pw2-hannibal-march: only 8[7-9]% of the units that are moving or in place on their current row are on the screen', "D-436: Hannibal's march: Sempronius's voyage from Sicily to Ariminum is off the screen: to be fixed"),
+             (r'FAIL pw2-the-long-war: only 8[6-9]% of the units that are moving or in place on their current row are on the screen', 'D-437: The long war: the Scipios and Hasdrubal march in Spain while the camera is on Italy: as Morgan intends'),
+             (r'FAIL pw2-the-long-war: a small change of scale at \d+ s: \+0\.1[1-4] of a zoom level \((-0213-01-|-0211-01-|-0210-01-|-0210-0[67]-)\d\d\)', 'D-438: The long war: the camera jumps a little closer, stops, then closes in (going from 200 to 100 km): to be fixed in the player'),
+             (r'FAIL pw2-spain-and-italy: a small change of scale at \d+ s: \+0\.1[1-4] of a zoom level \((-0209-04-|-0208-01-)\d\d\)', 'D-438: Spain and Italy: the same small jump (200 to 100 km): to be fixed in the player')]}
 
 
 def known(name, lines):

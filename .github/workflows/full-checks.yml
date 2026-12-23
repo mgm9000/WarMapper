@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: ['tests/pages/parts/lead_up_borders.py', 'tests/pages/parts/lead_up_borders.py ', 'tests/pages/campaign.py --tier full', 'tests/pages/sc_1781.py --tier full', 'tests/orientation/pulse_check.py pw2-africa pw2-hannibal-march', 'tests/orientation/pulse_check.py pw2-the-long-war', 'tests/orientation/pulse_check.py pw2-spain-and-italy', 'tests/orientation/check_punic_lifecycle.py --only pw2-the-long-war']
+        run: ['tests/run_quick.py --pages chapter']
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

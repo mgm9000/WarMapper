@@ -30,7 +30,6 @@ sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, o
 import common as K
 
 PB = 'greene-lead-up-1780'
-BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
 SIZES = ((1280, 720), (1440, 900), (1920, 1080), (390, 844))
 COLONIES = {'NEW HAMPSHIRE', 'MASSACHUSETTS', 'MA', 'RHODE ISLAND', 'RI', 'CONNECTICUT', 'CT', 'NEW YORK', 'NEW JERSEY', 'NJ', 'PENNSYLVANIA', 'DELAWARE', 'DE',
             'MARYLAND', 'MD', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
@@ -83,10 +82,9 @@ def formats():
     return fails, notes
 
 
-def browser(serve, sizes):
+def browser(sizes):
     from playwright.sync_api import sync_playwright
     fails = []; notes = []
-    srv, port = serve(); url = 'http://127.0.0.1:%d%s' % (port, BASE)
     D = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))['playback']['borders']
     want = (json.dumps(D['dash'], separators=(',', ':')), D['width'], D['opacity'])
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
@@ -141,14 +139,13 @@ def browser(serve, sizes):
 
 
 def main():
-    import check_preview as CP
     fails, notes = formats()
     if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
         for n in notes: print('    ' + n)
         for x in fails: print('FAIL ' + x)
         return 1 if fails else 0
     sizes = ((1440, 900), (390, 844)) if '--quick' in sys.argv else SIZES
-    f2, n2 = browser(CP.serve, sizes)
+    f2, n2 = browser(sizes)
     fails += f2; notes += n2
     for n in notes: print('    ' + n)
     if fails:
