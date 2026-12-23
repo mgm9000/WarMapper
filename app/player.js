@@ -819,9 +819,12 @@ function paintShade(onr){ if(!mv.map.getLayer('rc-hill')) return; var r=(RRL&&ba
   SHP.forEach(function(q){ if(q.st!==2) return; var on=q===s||(q.on&&live&&(Date.now()-shAt<350||!mv.map.isSourceLoaded('dem-rc')));   // the last picture stays till the tiles have come
     if(on!==q.on){q.on=on;mv.show(q.id,on)}
     if(on&&r&&q.r!==r[1]){q.r=r[1];mv.map.setLayerZoomRange(q.id,r[0],r[1])} }) }
+/* What arrives while the map cannot take it waits. A browser can take a page's graphics away and give them back a moment later (a phone short of memory, a
+   machine under load); in between the map has no layers to add to, and what was added then would be lost for good. */
+function whenMap(fn){ if(mv.map.style&&mv.map.getLayer('bg')) fn(); else setTimeout(function(){whenMap(fn)},200) }
 /* a picture fetched once: its address to hand the map, or `no` if it cannot be had or this browser cannot read it */
 function relPic(file,yes,no){ fetch(WM.asset(file)).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){ var u=URL.createObjectURL(b.type==='image/avif'?b:new Blob([b],{type:'image/avif'})),im=new Image();
-    im.onload=function(){yes(u)}; im.onerror=function(){URL.revokeObjectURL(u);no()}; im.src=u }).catch(no) }
+    im.onload=function(){whenMap(function(){yes(u)})}; im.onerror=function(){URL.revokeObjectURL(u);no()}; im.src=u }).catch(no) }
 function paintHill(){ if(!HS) return; var ok=hsOn&&hsFail<4,on=ok&&!base.rc&&!base.sat&&!!(modOn||base.current),onr=ok&&!!base.rc&&((!trnOf()&&!picWait())||!!(RRL&&base.rg));
   if(onr&&RRL&&base.rg&&RGZ&&mv.map.getLayer('rc-hill')){mv.map.setLayerZoomRange('rc-hill',+(RRL.from_zoom||8),RGZ[1]+0.5);var rq='rt-'+base.rg.rc.id+'-c3';if(mv.map.getLayer(rq)&&!RRL._up){RRL._up=1;mv.map.moveLayer('rc-hill',rq);SHP.forEach(function(q){if(q.st===2)mv.map.moveLayer(q.id,'rc-hill')})}}   // over the region's coarse relief, under its contours   // on a reconstructed map the relief is drawn in the map's own ink
   if(on!==hsVis||onr!==hsRc){hsVis=on;hsRc=onr;mv.show('hill',on);lastCredit=''}
@@ -2420,7 +2423,8 @@ function loadTerrain(R){ var X=TRN[R.id]; if(!X||X.state!=='idle'||!HS) return; 
   if(base.rc===R) trnHeights(X) }
 function trnFail(X){X.state='failed';panelKey='';paintFade();mv.kick()}
 /* the relief picture goes on the map, over the whole ground worked */
-function trnRelief(X,url){ var G=X.G,ll=function(x,y){return [(G.X0+x)/G.n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(G.Y0+y)/G.n)))*180/Math.PI]};
+function trnRelief(X,url){ if(!mv.map.style||!mv.map.getLayer('bg')){whenMap(function(){trnRelief(X,url)});return}
+  var G=X.G,ll=function(x,y){return [(G.X0+x)/G.n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(G.Y0+y)/G.n)))*180/Math.PI]};
   if(!mv.map.getLayer(X.src+'-relief')){
     mv.map.addSource(X.src+'-img',{type:'image',url:url,coordinates:[ll(0,0),ll(G.W,0),ll(G.W,G.H),ll(0,G.H)]});
     mv.layer({id:X.src+'-relief',type:'raster',source:X.src+'-img',layout:{visibility:'none'},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},X.src+'-c3');
@@ -2434,7 +2438,7 @@ function trnGot(X){ return function(m){
       else{var c2=document.createElement('canvas');c2.width=m.w;c2.height=m.h;c2.getContext('2d').putImageData(new ImageData(m.rgba,m.w,m.h),0,0);trnRelief(X,c2.toDataURL('image/png'))}
       return }
     if(m.t==='view'){ X.busy=false; if(m.id!==X.req) return;
-      X.cur={key:m.key,box:m.box,labs:m.labs,spots:m.spots,minor:m.st<=1}; mv.map.getSource(X.src).setData({type:'FeatureCollection',features:m.lines}); mv.kick() } } }
+      X.cur={key:m.key,box:m.box,labs:m.labs,spots:m.spots,minor:m.st<=1}; whenMap(function(){mv.map.getSource(X.src).setData({type:'FeatureCollection',features:m.lines}); mv.kick()}) } } }
 /* worked out by this page from the tiles: the relief, if it is not there already, and the surface for the contours */
 function trnLive(X){ if(X.live) return; X.live=true; X.eng=null;
   trnTiles(X.G,HS.tiles,HS.encoding!=='mapbox').then(function(g){ var m=trnInit(X.T,X.sheet,X.ext,X.G); m.g=g; X.busy=false; X.eng=terrainEngine(trnGot(X)); X.eng(m,[g.buffer]); mv.kick() }).catch(function(){if(X.state!=='ready')trnFail(X)}) }

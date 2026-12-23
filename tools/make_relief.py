@@ -95,6 +95,7 @@ def find(L, base, st):
 
 def attach(battle, page):
     """Name the pictures in a battle file (tools/export_battles.py calls this): bases[].terrain.picture and playback.shade_pictures, each only while it is up to date."""
+    if not os.path.isdir(os.path.join(ROOT, 'playbacks', page)): return battle   # a made-up page of the tests, in a folder of its own
     L = listed(); P = battle.get('playback') or {}; pr = relief_print() if L['reliefs'] else None
     for b in P.get('bases') or []:
         st = of_base(battle, b) if b else None

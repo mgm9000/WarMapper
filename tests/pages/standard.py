@@ -19,7 +19,7 @@ Rules and decisions:
     The quick tier asks it of every named page (run_quick.py), the full tier of every page;
   - the relief drawn once (23 Dec 2026, code review 2): a page with a ready-made relief opens, alone and from the chapter, on a desktop and a phone, with
     its relief and contours there and no elevation tile asked for before the reader zooms;
-    the tiles' credit still shows; and with the files out of reach it works the relief out from the tiles as before. Both tiers;
+    the tiles' credit still shows; it comes even where the browser takes the page's graphics away for a moment as it opens (a phone short of memory); and with the files out of reach it works the relief out from the tiles as before. Both tiers;
   - the fonts live in the repo (22 Dec 2026, app/vendor/fonts): no page asks Google for anything, and Zilla Slab is really there, so names and
     boxes are measured in the letters a reader sees. The quick tier opens the named pages, the main page and the course pages; the full tier
     every page;
@@ -203,6 +203,14 @@ def relief(br, rep, page):
             rep.ok(not tiles, '%s: %d elevation tiles asked for before the reader zooms: %s' % (tag, len(tiles), tiles[:2]))
             rep.ok(size == 'phone' or 'Terrain Tiles' in pg.evaluate("document.getElementById('credit').textContent"), '%s: the credit does not name the elevation tiles' % tag)
             rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
+    # the page's graphics taken away as it opens and given back a moment later: the relief is there all the same, and nothing breaks
+    pg = br.b.new_page(**desk); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+    pg.add_init_script("(()=>{const q=()=>{if(window.__wm&&__wm.relief&&Object.keys(__wm.relief().maps).length){const c=__wm.mv.map.getCanvas(),x=(c.getContext('webgl2')||c.getContext('webgl')).getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),1500)}else requestAnimationFrame(q)};q()})()")
+    pg.goto(url); want = "()=>{const m=window.__wm&&__wm.mv.map;if(!m||!m.style)return false;const v=Object.entries(__wm.relief().maps);return v.length>0&&v.every(([k,x])=>x.state==='ready'&&!!m.getLayer('rt-'+k+'-relief'))}"
+    pg.wait_for_timeout(2500)
+    try: pg.wait_for_function(want, timeout=30000)
+    except Exception: rep.fail('%s: the graphics taken away and given back as the page opens: the relief never comes: %s' % (page, pg.evaluate('__wm.relief().maps')))
+    rep.ok(not errs, '%s: page errors when the graphics are taken away and given back: %s' % (page, errs[:2])); pg.close()
     # the files out of reach: the tiles are asked for, as without a picture
     for what, block in (('the relief', '**/assets/relief/**'), ('the heights', '**/assets/relief/*.heights')):
         pg, tiles, errs = opened(desk, '', block, "()=>window.__wm&&__wm.mv.map.getLayer('iiif-slot')"); own = (info.get(pg.evaluate(ON_MAP)) or {}).get('terrain')
