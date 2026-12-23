@@ -163,7 +163,6 @@ def frames_main(br, rep, only=None, times=1):
 def full(br, rep, argv):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
-    frames(br, rep)
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
@@ -174,7 +173,8 @@ if __name__ == '__main__':
     only = a[a.index('--pages') + 1].split(',') if '--pages' in a else []
     rep = C.Report('standard (%s)' % tier); formats(rep); br = C.Browser()
     try:
-        if '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
+        if '--frames' in a: frames(br, rep)
+        elif '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
         else:
             quick(br, rep, only)
             if tier == 'full': full(br, rep, a)

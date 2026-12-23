@@ -99,7 +99,7 @@ def formats():
 STATE = """(function(){var c=__wm.chapter(),nb=document.getElementById('nextb'),pl=document.documentElement.classList.contains('wm-playing'),
  g=c.gate?c.gates.filter(function(x){return x.id===c.gate})[0]:null,pn=document.getElementById('panel'),v=null;
  try{v=__wm.views()}catch(e){}
- return {path:location.pathname,search:location.search,hash:location.hash,chapter:c.id,landing:__wm.landing,links:c.links.map(function(x){return x.kind+':'+x.id+(x.full?':full':'')}),
+ return {path:location.pathname,search:location.search,hash:location.hash,link:__wm.link(),chapter:c.id,landing:__wm.landing,links:c.links.map(function(x){return x.kind+':'+x.id+(x.full?':full':'')}),
   gates:c.gates.map(function(x){return x.id}),gate:c.gate,presenter:c.presenter,nextb:nb?(nb.hidden?'hidden':nb.textContent):null,playing:pl,
   views:v?{gate:!!v.gate,phase:v.phase,i:v.i}:null,pane:pn?pn.innerText.slice(0,2400):''}})()"""
 
@@ -145,12 +145,14 @@ def browser(serve, sizes):
                 s = pg.evaluate(STATE)
                 if page_of(s['path']) != p: fails.append('%s: Next led to %s, not %s' % (tag, page_of(s['path']), p)); break
                 if s['chapter'] != CH or 'chapter=' + CH not in s['search']: fails.append('%s: %s opened without the chapter (%s)' % (tag, p, s['search']))
-                # the player does not expose its opening state, so: the address names the page's own first moment, and the clock has not run on
-                m0 = re.search(r'[#&]at=([^&]+)', s['hash']); start = battle(p)['time']['start']
+                # where the clock stands and what the page is showing, from the page itself: its link to this view (__wm.link) names its own first moment.
+                # Until 23 Dec 2026 this read the address bar. The page writes its address only once it has drawn nothing for half a second, so while the
+                # map is still arriving the address is empty, though the page stands at its start (Guilford on GitHub at 1440x900 and 1920x1080; seen here too)
+                m0 = re.search(r'[#&]at=([^&]+)', s['link']); start = battle(p)['time']['start']
                 if p in VIEWS:
                     if 'vw=1' not in s['hash'] and not (s.get('views') and s['views']['i'] == 0): fails.append('%s: %s did not open on View 1 (%s)' % (tag, p, s['hash']))
-                # 20 Dec 2026 (SC-20): Cowpens has no hand-off now, so nothing writes an address at its opening; no address means its own start
-                elif not (m0 is None and p == 'cowpens') and (not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start): fails.append('%s: %s did not open at its own start %s (address %s)' % (tag, p, start, s['hash']))
+                elif not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start: fails.append('%s: %s did not open at its own start %s (its link to this view: %s)' % (tag, p, start, s['link']))
+                elif s['playing']: fails.append('%s: %s was playing when it opened' % (tag, p))
                 want = (['previous:%s' % ORDER[i - 1]] if i else []) + (['next:%s' % ORDER[i + 1]] if i + 1 < len(ORDER) else ['next:course:hist-340-greene'])
                 if s['links'] != want: fails.append('%s: %s offers %s, not %s' % (tag, p, s['links'], want))
                 if not s['presenter']['offer']: fails.append('%s: %s does not offer presenter mode' % (tag, p))

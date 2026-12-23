@@ -34,7 +34,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
-sys.path.insert(0, HERE); import lead_up_beats as C5
+sys.path.insert(0, os.path.dirname(HERE)); import common as C   # C.CLEAR
 
 CH = 'hist-340-greene'; LU = 'greene-lead-up-1780'
 REV = 'data/WarMapper battle data/csv/Revolutionary War/'; SN = 'data/WarMapper battle data/csv/Sources and notes/'
@@ -147,7 +147,7 @@ def browser(sizes):
                 for e in s['ech']:
                     if e is not empty[0] and over(empty[0][2], e[2]): fails.append('%s View 4: Greene\'s symbol covers another force (%s)' % (tag, e[0]))
             if len(s['marks']) != 7: fails.append('%s View 4: %d numbers on the map, not 7 (1 to 5, and 6 at two places)' % (tag, len(s['marks'])))
-            c = pg.evaluate(C5.CLEAR)
+            c = pg.evaluate(C.CLEAR)
             if c['under']: fails.append('%s View 4: under the box: %s' % (tag, c['under'][:5]))
             if s['n'] != 4 or s['gate'] or s['chGates']: fails.append('%s: the lead-up has %d views, gate %s, chapter gates %d (4, none, 0 wanted)' % (tag, s['n'], s['gate'], s['chGates']))
             nsteps = [x for x in s['steps']]
