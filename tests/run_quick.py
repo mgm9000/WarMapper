@@ -17,7 +17,8 @@ In order, timed:
      record pass as known (check_full_tier); the camera check judges made-up recordings right (check_camera_judge); a broken chapter is not
      written (check_chapter_refusal)
   6. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
-     page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named
+     page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named; and each named page's period-map
+     pictures: fetched on first use (standard.py)
 The full tier (tests/run_full.py) runs on the pull request: everything at every size, the walks, the frame-by-frame comparisons, the Punic Wars.
 """
 import os, subprocess, sys, time
@@ -62,6 +63,13 @@ def main(argv):
                 else: m.quick(br, rep)
                 ok = rep.show(); out.append((m.__name__, ok, time.time() - t1))
                 print('%-34s %s  %4.0f s' % ('pages/%s.py' % m.__name__, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
+            if mods:   # what every page inherits from standard.py and the chapter's own modules do not ask: pictures on first use
+                import standard
+                t1 = time.time(); rep = C.Report('pictures')
+                for p in pages:
+                    if p in MODULES: standard.pictures(br, rep, p)
+                ok = rep.show(); out.append(('pictures', ok, time.time() - t1))
+                print('%-34s %s  %4.0f s' % ('pages/standard.py pictures', 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
             if other:
                 import standard
                 t1 = time.time(); rep = C.Report('standard'); standard.formats(rep); standard.quick(br, rep, other); ok = rep.show(); out.append(('standard', ok, time.time() - t1))

@@ -13,6 +13,10 @@ Rules and decisions:
   - SR-09, SR-24 and D-367..D-386 (Fix 21, SC-06/07/08): on a small screen (860 px or less, or a phone on its side) no reconstruction box on the map
     and no source lines; the i button holds both, and "Sources for this page";
   - D-376 (Fix 21c): the map fills its room when a page opens, at four sizes;
+  - pictures on first use (23 Dec 2026, code review 2): a page asks only for the pictures of the map it opens on; every other map draws when chosen, at
+    its place among the layers; a link to a period map draws it; while a picture is on its way the map stays, and if it cannot be had the menu says so; a
+    head start when a list of maps is opened; a picture hidden for a minute is let go and drawn again when wanted. Both tiers, at 1440x900 and on a phone.
+    The quick tier asks it of every named page (run_quick.py), the full tier of every page;
   - the fonts live in the repo (22 Dec 2026, app/vendor/fonts): no page asks Google for anything, and Zilla Slab is really there, so names and
     boxes are measured in the letters a reader sees. The quick tier opens the named pages, the main page and the course pages; the full tier
     every page;
@@ -56,6 +60,115 @@ def fonts(br, rep, path, zilla=True):
     pg.close()
 
 
+# what is on the map of each picture layer: is it there, shown, and just under its slot (the slot holds its place among the layers)
+PIC_JS = """ids => { const m = __wm.mv.map, L = m.getStyle().layers.map(l => l.id);
+  return ids.map(i => [i, !!m.getLayer(i) && m.getLayoutProperty(i, 'visibility') !== 'none', L.indexOf(i) >= 0 && L.indexOf(i) + 1 === L.indexOf(i + '-slot')]) }"""
+SHOWN = "ids => ids.every(i => __wm.mv.map.getLayer(i) && __wm.mv.map.getLayoutProperty(i, 'visibility') !== 'none')"
+ON_MAP = "() => (/[#&]map=([^&]*)/.exec(__wm.link()) || [])[1]"   # the player's own word: a page that draws without pause never writes its address
+
+
+def picture_bases(page):
+    """{base id: (its pictures' layer ids, its files)} for every base of the page that has pictures, and the files of the dated series"""
+    bt = C.battle(page); maps = {m['id']: m for m in bt.get('maps') or []}; out = {}
+    series = [m['images'][0]['file'] for m in bt.get('maps') or [] if m.get('from') is not None]
+    for b in (bt.get('playback') or {}).get('bases') or []:
+        if b.get('series') and series: out[b['id']] = (['pic-series'], series)
+        elif b.get('map') in maps: f = [im['file'] for im in maps[b['map']]['images']]; out[b['id']] = (['pic-%s-%d' % (b['id'], i) for i in range(len(f))], f)
+    return out
+
+
+def pictures(br, rep, page):
+    """period-map pictures are fetched on first use, on a desktop and a phone"""
+    import build
+    B = picture_bases(page)
+    if not B or page in build.RETIRED: return   # a retired page is a notice and a link, with no map
+    every = {f for _, fs in B.values() for f in fs}; url = 'http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)
+    bases = (C.battle(page)['playback'] or {})['bases']; info = {b['id']: b for b in bases}
+
+    def opened(tag, kw, tail='', hold=None, fail=()):
+        pg = br.b.new_page(**kw); asked = []; errs = []; held = []
+        pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.split('/')[-1] in every else None)
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+        for f in fail: pg.route('**/' + f, lambda r: r.abort())
+        for f in hold or (): pg.route('**/' + f, lambda r: held.append(r))
+        pg.clock.install(); pg.goto(url + tail)
+        pg.wait_for_function('window.__wm && __wm.mv.map.getLayer("iiif-slot")', timeout=90000)
+        pg.wait_for_timeout(1500)
+        return pg, asked, errs, held
+
+    def drawn(pg, tag, b):
+        ids = B[b][0]
+        try: pg.wait_for_function(SHOWN, arg=ids, timeout=30000)
+        except Exception: pass
+        for i, up, placed in pg.evaluate(PIC_JS, ids):
+            rep.ok(up, '%s: map %s, picture %s is not drawn' % (tag, b, i)); rep.ok(placed, '%s: map %s, picture %s is not at its slot among the layers' % (tag, b, i))
+
+    def only(asked, b, tag, when):
+        fs = B[b][1] if b in B else []
+        extra = sorted(set(asked) - set(fs)); rep.ok(not extra, '%s: %s asks for pictures of other maps: %s' % (tag, when, extra[:4]))
+        if b in B and B[b][0] == ['pic-series']: rep.ok(len(set(asked)) <= 2, '%s: %s asks for %d days of the dated series (the day and the next only)' % (tag, when, len(set(asked))))
+
+    sizes = (('desktop', {'viewport': {'width': 1440, 'height': 900}}), ('phone', {'viewport': {'width': C.PHONE[0], 'height': C.PHONE[1]}, 'is_mobile': True, 'has_touch': True}))
+    for size, kw in sizes:
+        tag = '%s %s' % (page, size)
+        pg, asked, errs, _ = opened(tag, kw); first = pg.evaluate(ON_MAP); only(asked, first, tag, 'on open, before any click,')
+        if first in B: drawn(pg, tag, first)
+        others = [b for b in B if b != first]
+        for b in others:
+            pg.evaluate('b => __wm.setBase(b)', b); drawn(pg, tag, b)
+        rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
+        for b in others:   # a link that names a period map
+            pg, asked, errs, _ = opened(tag, kw, '#map=' + b); drawn(pg, tag + ' from a link', b); only(asked, b, tag, 'a link to %s' % b)
+            rep.ok(not errs, '%s from a link to %s: page errors: %s' % (tag, b, errs[:2])); pg.close()
+
+    # the rest is one behaviour of the shared player, asked on a desktop
+    tag = page; desk = sizes[0][1]
+    for d in [b for b in B if B[b][0] == ['pic-series']]:   # the map of the day, stepped through its days: the day on screen and the next one due
+        days = [m for m in C.battle(page)['maps'] if m.get('from') is not None]
+        pg, asked, errs, _ = opened(tag, desk, '#map=' + d)
+        for k, m in enumerate(days):
+            pg.evaluate('s => __wm.setTime(__wm.battle.time(s))', m['from']); pg.wait_for_timeout(700)
+            on = next(j for j, q in enumerate(days) if pg.evaluate('a => { const t = __wm.battle.time(a[0]); return t <= __wm.battle.time(a[1]) }', [m['from'], q['to']]))
+            drawn(pg, '%s day %d' % (tag, k + 1), d)
+            want = {q['images'][0]['file'] for q in days[on:on + 2]}
+            rep.ok(want <= set(asked), '%s: day %d of the dated series: %s not fetched' % (tag, k + 1, sorted(want - set(asked))))
+            early = set(asked) - {q['images'][0]['file'] for q in days[:on + 2]}
+            rep.ok(not early, '%s: day %d of the dated series: later days are fetched early: %s' % (tag, k + 1, sorted(early)[:3]))
+        rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
+    pg, asked, errs, _ = opened(tag, desk); first = pg.evaluate(ON_MAP); pg.close()
+    others = [b for b in B if b != first and not info[b].get('of')]
+    if not others: return
+    menu = [b for b in others if not info[b].get('hidden')]; under_i = [b for b in others if info[b].get('hidden')]
+    b = (menu or under_i)[0]; files = B[b][1][:1] if B[b][0] == ['pic-series'] else B[b][1]
+    # while the picture is on its way, the map on screen stays
+    pg, asked, errs, held = opened(tag, desk, hold=B[b][1]); pg.evaluate('b => __wm.setBase(b)', b); pg.wait_for_timeout(1200)
+    rep.ok(pg.evaluate(ON_MAP) == first and held, '%s: map %s came on before its picture arrived' % (tag, b))
+    for r in held: r.continue_()
+    pg.unroute_all(behavior='ignoreErrors'); drawn(pg, tag, b); pg.close()
+    # a picture that cannot be had: the reader stays, and the menu (or the i list) says so
+    pg, asked, errs, _ = opened(tag, desk, fail=B[b][1]); pg.evaluate('b => __wm.setBase(b)', b); pg.wait_for_timeout(1500)
+    said = pg.evaluate("(()=>{const n=document.getElementById('picnote')||document.querySelector('.picnote');return n&&!n.hidden&&n.offsetParent?n.textContent:''})()")
+    rep.ok(pg.evaluate(ON_MAP) == first, '%s: map %s cannot be loaded, yet the page left the map it was on' % (tag, b))
+    rep.ok('Could not load' in said, '%s: map %s cannot be loaded and nothing on screen says so' % (tag, b))
+    rep.ok(not errs, '%s: page errors with a missing picture: %s' % (tag, errs[:2])); pg.close()
+    # the head start: opening the list fetches what it offers, and draws nothing; choosing then asks for nothing more
+    for offered, button in ((menu, 'bopt'), (under_i, 'binfo')):
+        if not offered: continue
+        pg, asked, errs, _ = opened(tag, desk); pg.evaluate("i => document.getElementById(i).click()", button); pg.wait_for_timeout(1500)
+        c = offered[0]; want = set(B[c][1][:1] if B[c][0] == ['pic-series'] else B[c][1])
+        rep.ok(want <= set(asked), '%s: opening %s does not fetch %s ahead of a choice' % (tag, button, sorted(want - set(asked))[:3]))
+        rep.ok(not pg.evaluate('ids => ids.some(i => __wm.mv.map.getLayer(i))', B[c][0]), '%s: %s draws a picture before it is chosen' % (tag, button))
+        n = len(asked); pg.evaluate("s => document.querySelector(s).click()", '#b-%s' % c if button == 'bopt' else '[data-base="%s"]' % c); drawn(pg, tag + ' chosen from ' + button, c)
+        rep.ok(not (set(asked[n:]) & want), '%s: %s is fetched a second time when chosen' % (tag, c)); pg.close()
+    # a picture hidden for a minute is let go, and drawn again when wanted
+    pg, asked, errs, _ = opened(tag, desk); pg.evaluate('b => __wm.setBase(b)', b); drawn(pg, tag, b)
+    pg.evaluate('b => __wm.setBase(b)', first); pg.clock.fast_forward(61000); pg.wait_for_timeout(300)
+    rep.ok(not pg.evaluate('ids => ids.some(i => __wm.mv.map.getLayer(i))', B[b][0]), '%s: map %s, hidden for a minute, still holds its picture' % (tag, b))
+    pg.evaluate('b => __wm.setBase(b)', b); drawn(pg, tag + ' chosen again', b)
+    rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -63,6 +176,7 @@ def quick_page(br, rep, page):
     rep.ok(s[:2] == s[2:4], '%s 1440x900: the map has %dx%d px and is drawn at %dx%d (D-376)' % ((page,) + tuple(s[:4])))
     rep.ok(not errs, '%s 1440x900: page errors: %s' % (page, errs[:2])); pg.close()
     C.phone(br, page, rep, tail='', card=False, drawn=False)
+    pictures(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -168,9 +282,11 @@ def frames_main(br, rep, only=None, times=1):
     shutil.rmtree(other, ignore_errors=True)
 
 
-def full(br, rep, argv):
+def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
+    for p in pages():
+        if p not in (only or []): pictures(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
@@ -185,6 +301,6 @@ if __name__ == '__main__':
         elif '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
         else:
             quick(br, rep, only)
-            if tier == 'full': full(br, rep, a)
+            if tier == 'full': full(br, rep, only)
     finally: br.close()
     sys.exit(0 if rep.show() else 1)

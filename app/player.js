@@ -2141,7 +2141,7 @@ function mapNames(L,cover){
   return h}
 function seriesAt(){var d=Math.max(T0,stamp(t));for(var i=0;i<series.length;i++)if(d>=series[i].t0&&d<=series[i].t1)return series[i];return series[series.length-1]}
 var seriesShown=null,lastCredit='';
-function showSeries(H){ if(H===seriesShown) return; if(H){mv.moveImage('pic-series',WM.asset(H.images[0].file),H.images[0].ll);if(!seriesShown)mv.show('pic-series',true)} else mv.show('pic-series',false); seriesShown=H }
+function showSeries(H){ if(H===seriesShown) return; if(H){mv.moveImage('pic-series',WM.asset(H.images[0].file),H.images[0].ll);if(!seriesShown)mv.show('pic-series',true); var nx=series[series.indexOf(H)+1]; if(nx)mv.prefetch(WM.asset(nx.images[0].file))} else mv.show('pic-series',false); seriesShown=H }
 function paintCredit(H){var c,mc=MOD?(MOD.link?'<a href="'+esc(MOD.link)+'" target="_blank" rel="noopener">'+esc(MOD.credit)+'</a>':esc(MOD.credit)):'',now=topo()?mc:(raw.base&&raw.base.credit&&!/OpenStreetMap/.test(raw.base.credit)?'Map data: '+esc(raw.base.credit):WM.OSM_CREDIT);
   if(base.current) c=now;
   else if(base.sat){var im=base.imagery;c=(im.link?'<a href="'+esc(im.link)+'" target="_blank" rel="noopener">'+esc(im.credit)+'</a>':esc(im.credit))+' &middot; Names: '+WM.OSM_CREDIT}
@@ -2230,7 +2230,7 @@ function buildBase(){
   bases.forEach(function(b){PICS[b.id]=[];
     if(b.series){ if(series.length){mv.image('pic-series',WM.asset(series[0].images[0].file),series[0].images[0].ll);mv.show('pic-series',false)} return }
     if(!b.m) return;
-    b.m.images.forEach(function(im,i){var id='pic-'+b.id+'-'+i;PICS[b.id].push({id:id,detail:im.detail});
+    b.m.images.forEach(function(im,i){var id='pic-'+b.id+'-'+i;PICS[b.id].push({id:id,url:WM.asset(im.file),detail:im.detail});
       mv.image(id,WM.asset(im.file),b.own?[0,0,b.m.size[0],b.m.size[1]]:im.ll,b.own?WORLDS[worldOf(b)]:undefined);mv.show(id,false)})});
   mv.map.addLayer({id:'iiif-slot',type:'background',layout:{visibility:'none'}});   // full-detail tiles go in here, over the pictures
   for(var rk in RECON) buildRecon(RECON[rk],px);
@@ -2655,18 +2655,42 @@ function tileError(e){ // three failures and the library is left alone for the r
   if(e&&e.sourceId==='sur'){ if(++modFail>=4&&!modOff){modOff=true;modOn=null;mv.show('sur',false);paintFade();lastCredit='';panelKey='';flashCredit();mv.kick()} return }   // the modern map cannot be reached: fall back to the drawing
   var er=e&&e.error,txt=String((er&&(er.url||er.message))||''),mine=(e&&/^iiif-/.test(String(e.sourceId||'')))||/iiif/i.test(txt)||(Object.keys(TILES).length&&/fetch|network|load/i.test(txt));
   if(mine&&++tileFail>=3&&!tilesOff){tilesOff=true;updateTiles();panelKey='';mv.kick()}}
-function setBase(b,first){
+/* ---------- pictures on first use (23 Dec 2026, code review 2) ---------- */
+/* A period map's pictures are fetched when the map is first wanted. A reader's choice of a map whose pictures are not yet drawn leaves the map on screen
+   as it is until they are; if one cannot be had, the reader stays there and the menu says so. picWant: the map on its way; picTurn: a later choice wins. */
+var picWant=null,picTurn=0,picFail=null;
+function needPics(b){   // the pictures base b shows as it comes on screen
+  if(b.series){ if(!series.length) return []; var H=seriesAt(); mv.moveImage('pic-series',WM.asset(H.images[0].file),H.images[0].ll); return ['pic-series'] }
+  return (PICS[b.id]||[]).filter(function(p){return opac>=1||!p.detail}).map(function(p){return p.id})}
+function picText(){return 'Could not load \u201c'+picFail.label+'\u201d.'+(base!==picFail?' You are still on \u201c'+base.label+'\u201d.':'')+' Choose it again to retry.'}
+function picNote(){var n=$('picnote');if(n){n.hidden=!picFail;n.textContent=picFail?picText():''}
+  var om=panel.querySelector('.othermaps');if(!om)return;var p=om.querySelector('.picnote');
+  if(!picFail){if(p)p.remove();return} if(!p){p=document.createElement('p');p.className='meta picnote';p.setAttribute('role','status');om.insertBefore(p,om.querySelector('ul')||om.firstChild)} p.textContent=picText();p.scrollIntoView({block:'nearest'})}
+function picFailed(b){picFail=b;
+  if(!(info&&!sel)){if(opts){if(!opts.shown())opts.open()}else if($('pType'))openPop('pType',true)}   // the reader must be able to see it: the i panel's list is open, or else the menu is opened
+  picNote()}
+/* a head start on the maps a list offers: their files only, so a choice from it is not slower than before */
+function picAhead(list){list.forEach(function(b){if(b===base)return;
+  if(b.series){if(series.length)mv.prefetch(WM.asset(seriesAt().images[0].file))} else (PICS[b.id]||[]).forEach(function(p){mv.prefetch(p.url)})})}
+function aheadMenu(){picAhead(bases.filter(function(b){return !b.of&&!b.hidden}))}
+function aheadOther(){picAhead(bases.filter(function(b){return !b.of&&(b.hidden||(base.hidden&&b===mainBase()))}))}
+/* a link that names a map other than the opening one: if its picture cannot be had, the opening map comes on instead */
+function picLink(b,home0){var ids=needPics(b);if(!ids.length)return;mv.load(ids,function(ok){if(ok||base!==b)return;setBase(home0,false,function(){mv.jump(home())},true);picFailed(b)})}
+/* then: what the caller does once the map is on (it may wait for pictures). now: the playback's own change of map, which never waits. */
+function setBase(b,first,then,now){
   if(typeof b==='string') b=bases.filter(function(x){return x.id===b})[0]; if(!b) return;
+  var turn=++picTurn; picWant=null; if(picFail){picFail=null;picNote()}
+  if(!first&&!now&&b!==base){var ids=needPics(b); if(!mv.allDrawn(ids)){picWant=b;
+    mv.load(ids,function(ok){if(turn!==picTurn)return; if(ok)setBase(b,false,then);else{picWant=null;picFailed(b)}});return}}
   var moved=first||worldOf(b)!==worldOf(base); base=b; flashCredit(); if(b.terrain&&b.rc) loadTerrain(b.rc); if(b.rg) loadTerrain(b.rg.rc);
   var tc=$('typeCur');if(tc){var tb=b.of?bases.filter(function(x){return x.id===b.of})[0]||b:b;tc.textContent=tb.label}
   bases.forEach(function(x){if(!x.of)press('b-'+x.id,x===b||b.of===x.id);(PICS[x.id]||[]).forEach(function(p){mv.show(p.id,x===b)})});
   if(moved){mv.setWorld(worldOf(b));if(!first)calmReset()}   // another frame of reference: the calm camera starts again from the whole action
   if(!b.series&&series.length){mv.show('pic-series',false);seriesShown=null}
-  if(b.series) series.forEach(function(m){if(!m.pre){m.pre=new Image();m.pre.src=WM.asset(m.images[0].file)}});
   wrap.classList.toggle('paper',!b.current&&!b.sat); wrap.classList.toggle('sat',b.sat); wrap.classList.toggle('recon',!!b.rc); var go=$('gOpac'); if(go) go.hidden=!!(b.current||b.own||b.sat||b.rc); paintFade();
   rcSel=null;
   if(moved) mv.jump(home());
-  updateTiles(); panelKey=''; mv.retheme(); mv.kick()}
+  updateTiles(); panelKey=''; mv.retheme(); mv.kick(); if(then) then()}
 
 /* ---------- panel ---------- */
 function curEvent(){return B.eventAt(stamp(t))}
@@ -2777,8 +2801,9 @@ function aroundNote(){ if(!topo()||base.own||base.sat||base.current) return '';
 /* the map on screen: what it is, who made it, where it is held, how it was placed */
 /* Maps of this ground that are not on the Type of map menu (`hidden`), offered in the map details instead: each opens in the playback,
    with a link to the original where there is one. On a hidden map the panel offers the way back to the main one. */
+function mainBase(){return bases.filter(function(b){return !b.hidden&&!b.of&&b.id===P.start_base})[0]||bases.filter(function(b){return !b.hidden&&!b.of})[0]}
 function otherMaps(){ var hid=bases.filter(function(b){return b.hidden&&!b.of}); if(!hid.length) return '';
-  var main=bases.filter(function(b){return !b.hidden&&!b.of&&b.id===P.start_base})[0]||bases.filter(function(b){return !b.hidden&&!b.of})[0],h='';
+  var main=mainBase(),h='';
   var item=function(b){var url='';if(b.m){var s=B.sources[b.m.raw.source]||{};url=s.url||''}
     return '<li><button class="linkish" data-base="'+esc(b.id)+'">'+esc(b.label)+'</button>'+(b.note?'<span>'+esc(b.note)+'</span>':'')+(url?' <a href="'+esc(url)+'" target="_blank" rel="noopener">The original</a>':'')+'</li>'};
   if(base.hidden){ h+='<div class="othermaps"><p>This map is not on the Type of map menu.'+(main?' <button class="linkish" data-base="'+esc(main.id)+'">Back to '+esc(main.label)+'</button>':'')+'</p>';
@@ -2856,7 +2881,7 @@ var OPT=!!(P.controls&&P.controls.options),opts=null;
   var ck=function(id,label,on,key){return '<label class="ck"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+(key?'<kbd>'+key+'</kbd>':'')+'</span></label>'},
       sb=function(id,label,on){return '<button id="'+id+'" aria-pressed="'+(on?'true':'false')+'">'+esc(label)+'</button>'},T='',L='',G='';
   // Type of map
-  if(many){T+='<div class="grp"><div class="gh">Map</div>'+bases.filter(function(b){return !b.of&&!b.hidden}).map(function(b){return opt('b-'+b.id,b)}).join('')+'</div>';
+  if(many){T+='<div class="grp"><div class="gh">Map</div>'+bases.filter(function(b){return !b.of&&!b.hidden}).map(function(b){return opt('b-'+b.id,b)}).join('')+'<p class="gn" id="picnote" role="status" hidden></p></div>';
     if(P.views) T+='<div class="grp"><div class="gh">View</div>'+P.views.map(function(v){return opt('v-'+v.preset,v)}).join('')+'</div>';
     $('pType').innerHTML=T}
   // Map options
@@ -3060,7 +3085,7 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:chStopAt(ORI?oStopAt:stopAt),onStop:chOnS
   onKey:function(e){var k=e.key.toLowerCase();
     if(e.key==='['||e.key==='PageUp'){toEvent(-1);e.preventDefault()}else if(e.key===']'||e.key==='PageDown'){toEvent(1);e.preventDefault()}
     else if(e.key==='Escape')select(null);else if(k==='p'&&PRS)setPres(!prOn);else if(k==='n')setNames(!names);else if(k==='u')setUnits(!unitsOn);else if(k==='f'&&(P.follow||CAM))setFollow(!follow);
-    else if(k==='m'&&bases.length>1){var vis=bases.filter(function(x){return !x.of}),cb=base.of?bases.filter(function(x){return x.id===base.of})[0]:base;setBase(vis[(vis.indexOf(cb)+1)%vis.length])}}});
+    else if(k==='m'&&bases.length>1){var vis=bases.filter(function(x){return !x.of}),at=picWant||base,cb=at.of?bases.filter(function(x){return x.id===at.of})[0]:at;setBase(vis[(vis.indexOf(cb)+1)%vis.length])}}});
 
 /* timeline furniture: ticks, the part the data covers best, and the events */
 (function(){var tl=$('tl'),pc=function(m){return (t2u(m)*100)+'%'},h='',m,lg=!byDay&&(T1-TM)>360,fmt=function(v){return WM.fmtClock(v)};
@@ -3087,7 +3112,7 @@ clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:chStopAt(ORI?oStopAt:stopAt),onStop:chOnS
   tl.addEventListener('click',function(ev){var b=ev.target.closest('.ev,.cblb');if(b){clk.setPlaying(false);clk.setTime(+b.dataset.t)}});
 })();
 function on(id,fn){var e=$(id);if(e)e.addEventListener('click',fn)}
-bases.forEach(function(b){if(!b.of)on('b-'+b.id,function(){if(base.of===b.id){var p=sheetToGround(base,mv.map.getCenter());setBase(b);if(p)mv.map.jumpTo({center:p,zoom:mv.zoomFor(0.2)})}else setBase(b)})});
+bases.forEach(function(b){if(!b.of)on('b-'+b.id,function(){if(base.of===b.id){var p=sheetToGround(base,mv.map.getCenter());setBase(b,false,function(){if(p)mv.map.jumpTo({center:p,zoom:mv.zoomFor(0.2)})})}else setBase(b)})});
 (P.views||[]).forEach(function(v){on('v-'+v.preset,function(){setPreset(v.preset)})});
 on('bFollow',function(){setFollow(!follow)});
 document.addEventListener('keydown',function(e){var tg=(e.target&&e.target.tagName)||''; if(tg==='INPUT'||tg==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey) return;
@@ -3097,7 +3122,7 @@ document.addEventListener('keydown',function(e){var tg=(e.target&&e.target.tagNa
 /* the three menus over the map: one open at a time, each under its own button */
 var POPS=[['bType','pType'],['bLayers','layers'],['bBattle','pBattle']].filter(function(x){return $(x[0])&&$(x[1])});
 function openPop(id,v){POPS.forEach(function(x){var on=x[1]===id&&v,p=$(x[1]);p.hidden=!on;$(x[0]).setAttribute('aria-expanded',on?'true':'false');
-  if(on){var bt=$(x[0]),wl=wrap.getBoundingClientRect().left,l=bt.getBoundingClientRect().left-wl;p.style.left=Math.max(10,Math.min(l,wrap.clientWidth-p.offsetWidth-10))+'px'}})}
+  if(on){if(x[1]==='pType')aheadMenu();var bt=$(x[0]),wl=wrap.getBoundingClientRect().left,l=bt.getBoundingClientRect().left-wl;p.style.left=Math.max(10,Math.min(l,wrap.clientWidth-p.offsetWidth-10))+'px'}})}
 function openLayers(v){openPop('layers',v)}
 POPS.forEach(function(x){on(x[0],function(){openPop(x[1],$(x[1]).hidden)})});
 document.addEventListener('pointerdown',function(e){POPS.forEach(function(x){if(!$(x[1]).hidden&&!e.target.closest('#'+x[1])&&!e.target.closest('#'+x[0]))openPop(x[1],false)})});
@@ -3116,7 +3141,7 @@ on('fr-none',function(){setSeenFrom('')}); raw.sides.forEach(function(sd){on('fr
 var opr=$('opac'); if(opr) opr.addEventListener('input',function(){setOpacity(+opr.value/100)});
 on('zin',function(){zoomStep(1.45)}); on('zout',function(){zoomStep(1/1.45)});
 on('z11',function(){var sb=sheetOf(base);
-  if(sb){var c=mv.map.getCenter(),xy=groundToSheet(sb,[c.lng,c.lat]);setFollow(false);setPreset(null);setBase(sb);if(xy)mv.map.jumpTo({center:ownLL(xy)});var m2=scanOf();if(m2)mv.zoomBy(1/scanScale(m2));return}
+  if(sb){var c=mv.map.getCenter(),xy=groundToSheet(sb,[c.lng,c.lat]);setFollow(false);setPreset(null);setBase(sb,false,function(){if(xy)mv.map.jumpTo({center:ownLL(xy)});var m2=scanOf();if(m2)mv.zoomBy(1/scanScale(m2))});return}
   var m=scanOf();if(!m)return;setFollow(false);setPreset(null);mv.zoomBy(1/scanScale(m))});
 /* A fitted map that is stretched to lie on the ground can have its engraving shown as printed (a base with `of` naming the fitted one):
    1:1 opens it at full detail where the reader is looking, and its own button brings the fitted map back. A table laid over the ground
@@ -3131,7 +3156,7 @@ on('zfit',function(){setFollow(false);setPreset(null);mv.jump(mv.cameraFor(base.
 (function(){var app=document.querySelector('.app'),b=$('zfull'); if(!b) return;   // full screen is not offered where the browser does not allow it (inside some embedded views)
   if(!document.fullscreenEnabled||!app.requestFullscreen){b.hidden=true;return}
   b.addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else app.requestFullscreen()})})();
-on('binfo',function(){closeSummary();sel=null;rcSel=null;var gi=gateShown();info=(opts&&opts.shown())||!info||!!(gi&&infoGate!==gi.id);infoGate=info&&gi?gi.id:null;panelKey='';if(info){sheet.open();pane.show()}mv.kick()});
+on('binfo',function(){closeSummary();sel=null;rcSel=null;var gi=gateShown();info=(opts&&opts.shown())||!info||!!(gi&&infoGate!==gi.id);infoGate=info&&gi?gi.id:null;panelKey='';if(info){sheet.open();pane.show();aheadOther()}mv.kick()});
 /* phones: the text sheet under the map. It starts as a strip; a tap on the handle opens it to about half the screen and closes it
    again, and dragging the handle sets any height in between. Dragged right down, or with the map's hide-text button, it goes away
    and only the handle is left; a tap or a drag on the handle brings it back. Tapping a unit opens it so the unit's details can be read. */
@@ -3163,12 +3188,12 @@ var pane=(function(){var st=document.querySelector('.stage'),b=$('bpane');
 if(OPT)opts=(function(){var b=$('bopt'),a=$('optpane'),was=null;
   function show(v){panel.hidden=v;a.hidden=!v;b.setAttribute('aria-expanded',v?'true':'false')}
   function close(){if(!a.hidden)show(false)}
-  function open(){was={hid:pane.hidden(),h:sheet.at()};pane.show();show(true);sheet.open();a.scrollTop=0;a.focus({preventScroll:true});mv.kick()}
+  function open(){was={hid:pane.hidden(),h:sheet.at()};if($('pType'))aheadMenu();pane.show();show(true);sheet.open();a.scrollTop=0;a.focus({preventScroll:true});mv.kick()}
   function back(all){if(a.hidden)return;close();if(all&&was.hid)pane.hide();else if(all&&sheet.phone())sheet.to(was.h);b.focus({preventScroll:true});mv.kick()}
   b.addEventListener('click',function(){if(a.hidden)open();else back(true)});
   $('optback').addEventListener('click',function(){back(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!a.hidden){back(true);e.stopPropagation()}},true);
-  return {close:close,shown:function(){return !a.hidden}}})();
+  return {open:open,close:close,shown:function(){return !a.hidden}}})();
 /* the edge between the map and the text pane beside it: drag it to make the text wider or narrower; double-click, or Home, puts it
    back to the usual width. The width chosen is kept for every battle on this browser. */
 (function(){var st=document.querySelector('.stage'),s=$('split'),KEY='wm.panew',w=null,drag=null,raf=0;
@@ -3191,7 +3216,7 @@ if(OPT)opts=(function(){var b=$('bopt'),a=$('optpane'),was=null;
 // back and forward one step; [ and ] jump between key events
 on('restart',restart);   // start over: the first moment, the opening map and view, no unit picked
 function restart(){closeSummary();orSel=null;if(ORI){oHalt=null;$('cont').hidden=true;oRev=null;oStopKind=null;if(O_RV)O_RV.halted=false}$('ask').hidden=true;clk.setPlaying(false);select(null);setPreset(null);fpause=0;followK=1;glide=0;calmReset();skipAcc=0;brk={};mrg={};lastW=null;holdUntil=0;
-  if(P.follow||CAM){follow=true;press('bFollow',true)} landing=true;camAt=null;panelKey='';clk.setTime(T0);if(KS)kbReset();setBase(startBase(),true);mv.jump(home());mv.kick()}
+  if(P.follow||CAM){follow=true;press('bFollow',true)} landing=true;camAt=null;panelKey='';clk.setTime(T0);if(KS)kbReset();setBase(startBase(),false,function(){mv.jump(home());mv.kick()})}
 on('evprev',function(){clk.setPlaying(false);clk.setTime(stepBy(-1,t))}); on('evnext',function(){clk.setPlaying(false);clk.setTime(stepBy(1,t))}); on('step',function(){setStep(stepI+1)});
 WM.panelClicks(panel,select);
 panel.addEventListener('click',function(e){var b=e.target.closest('[data-ev]');if(!b)return;var ev=B.events.filter(function(x){return x.id===b.getAttribute('data-ev')})[0];if(ev){clk.setPlaying(false);if(b.hasAttribute('data-evu')){sel=null;panelKey=''}clk.setTime(ev.t);frameEvent(ev)}});
@@ -3477,7 +3502,7 @@ function vwGateLabel(G,short){var e=String(G.g.eyebrow||'Gate').split(':')[0];re
 function vwGateGo(G){var mg=null;vwMidGates().forEach(function(x){if(x.G===G)mg=x});if(!mg)return;var k=mg.after,lv=VW[k],was=vwSt,bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;
   var stay=!!(was&&!was.gate&&was.i===k&&vwI===k);vwI=k;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
   vwSt={gate:true,G:G,i:k,phase:'end',mode:'complete'};
-  if(!stay){mv.map.stop();if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);mv.map.jumpTo(vwAim(lv))}   // reached from another step: its view's picture, whole
+  if(!stay){mv.map.stop();if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base,false,null,true);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);mv.map.jumpTo(vwAim(lv))}   // reached from another step: its view's picture, whole
   clk.setTime(lv.t1);vwBoxKey='';vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick()}
 /* the bar (D-161): Back, the steps (the views, then the gate), Next; a thin line for how far a view has played */
 function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.querySelector('.app').classList.add('vwon');var b=$('vwbar');
@@ -3626,10 +3651,10 @@ function vwAt(pl,e){var P=pl.P;if(e<=0)return P[0][1];for(var j=1;j<P.length;j++
 function vwGo(i,mode){var n=VW.length,G=gateEnd();if(i<0||i>n||(i===n&&!G))return;var prev=vwI,old=VW[Math.min(Math.max(prev,0),n-1)],bx0=$('vwbox');vwScr=null;if(bx0)bx0.scrollTop=0;   // every step's box, the gate's too, starts at its top (Fix 7)
   vwI=i;panelKey='';orSel=null;sel=null;closeSummary();gateHeld=null;clk.setPlaying(false);prHeld=false;vwBoxOp(1);
   if(i===n){vwSt={gate:true,phase:'end',mode:'complete'};
-    if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwAim(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
+    if(prev!==n-1){var lv=VW[n-1];if(lv.raw.base&&base.id!==lv.raw.base){var c1=mv.map.getCenter(),z1=mv.map.getZoom();setBase(lv.raw.base,false,null,true);mv.map.jumpTo({center:c1,zoom:z1})}vwWorld(lv);vwBoxKey='';vwBar();vwBox();mv.map.jumpTo(vwAim(lv));clk.setTime(lv.t1)}   // the gate holds the last view's picture, from whichever step it is reached (13 Dec 2026)
     vwBar();vwBox();if(sheet)sheet.open();if(pane)pane.show();mv.kick();return}
   var v=VW[i],now=Date.now();
-  if(v.raw.base&&base.id!==v.raw.base){var c0=mv.map.getCenter(),z0=mv.map.getZoom();setBase(v.raw.base);mv.map.jumpTo({center:c0,zoom:z0})}
+  if(v.raw.base&&base.id!==v.raw.base){var c0=mv.map.getCenter(),z0=mv.map.getZoom();setBase(v.raw.base,false,null,true);mv.map.jumpTo({center:c0,zoom:z0})}
   vwWorld(v);   // past_edge (Fix 5): this view's map is not stopped at its period map's edge; every other view keeps the edge
   mv.map.stop();
   if(prev!==i||mode!=='complete')Object.keys(VN).forEach(function(k){if(k.split(':')[0]===String(i))delete VN[k]});
@@ -3943,7 +3968,8 @@ setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
 if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera opens on the whole action (SR-58)
    // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)
 base=startBase();if(KB)kbInit();
-mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});setBase(base,true);clk.setTime(T0);readLink();WM.hint(mv);chStart();if(VWR)vwStart();if(KS)kbStart()});
+mv.start(function(){buildBase();paintTime(T0);(P.views||[]).forEach(function(v){press('v-'+v.preset,preset===v.preset)});
+  var lm=(/[#&]map=([^&]*)/.exec(String(location.hash||''))||[])[1],lb=bases.filter(function(x){return x.id===lm})[0],ob=base;setBase(lb||ob,true);if(lb&&lb!==ob)picLink(lb,ob);clk.setTime(T0);readLink();WM.hint(mv);chStart();if(VWR)vwStart();if(KS)kbStart()});
 var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:setBase,setNames:setNames,setUnits:setUnits,setBoxes:setBoxes,boxMode:function(){return BXM},setFold:setFold,setPreset:setPreset,mv:mv,
   focus:function(){var f=focusPoint();return f?WORLDS[worldOf(base)].toLL(f):null},setNarrative:setNarr,setSymbols:setSymbols,setSeenFrom:setSeenFrom,setOpacity:setOpacity,setStep:setStep,link:linkHash,
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
