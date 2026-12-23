@@ -11,8 +11,8 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-03 Current map is a modern topo map | consistency | | that it reads well under the units |
 | SR-04 Open wide, ease in slowly | consistency (Follow's ease); pages/chapter; pages/cowpens, pages/guilford (2 s, then a 3 s zoom) | parts/chapter_walk | the first 10 s of the other battles |
 | SR-05 Day pauses and summaries | consistency | | |
-| SR-06 Arrows ahead of long moves | consistency | parts/lead_up_moves (the arrow ahead of Greene) | |
-| SR-07 Arrows just ahead of their unit | consistency | parts/lead_up_moves | |
+| SR-06 Arrows ahead of long moves | consistency; pages/lead_up (the arrow ahead of Greene) | the same at three sizes | |
+| SR-07 Arrows just ahead of their unit | consistency; pages/lead_up (its length, no gap between legs) | the same at three sizes | |
 | SR-08 Ships | consistency (naval) | | which ships a battle needs |
 | SR-09 Credits behind the i button | consistency (every map credited); phone opened on each named page (no reconstruction box) | parts/all_small_screens (the i button ends with the credits) | |
 | SR-10 Units move; the enemy shown | consistency (both sides on the map) | orientation/check_punic_battles, check_punic_siege | how well they move |
@@ -72,7 +72,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-64 The closing stop before a battle | | | yes |
 | SR-65 One movement rate; quiet stretches faster | the five chapter pages (no halt, lengths); pages/chapter (Guilford within a quarter of Cowpens) | orientation/pace_report (reported only) | the Punic pages' pace (pace_report only reports) |
 | SR-66 Info boxes clear of what they point at | the five chapter pages (nothing under the box, no number on anything, every frame) | orientation/box_check (Punic pages: reported only) | the Punic pages' boxes (box_check only reports) |
-| SR-67 Lines grow and go | consistency; pages/guilford (grow 4 s) | parts/lead_up_beats, lead_up_moves; orientation/check_punic_lifecycle | |
+| SR-67 Lines grow and go | consistency; pages/guilford (grow 4 s); pages/lead_up (Cornwallis's and Gates's lines grow, then fade in 1 s) | the same at three sizes; orientation/check_punic_lifecycle | |
 | SR-68 Boxes: Full / Headlines / Off | | orientation/check_punic_chain --browser, check_punic_lifecycle | |
 | SR-69 Levels follow the zoom | export --check | orientation/check_punic_battles, check_punic_siege | |
 | SR-70 One key; the front line | | | yes |
@@ -83,16 +83,16 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 
 | Decisions | Fix | Held by |
 |---|---|---|
-| D-180..D-259 | Lead-up Fixes 1 to 9 | pages/lead_up (quick: beats, ease, ride, box, length; full: parts/lead_up_*), bytes (naval_only) |
+| D-180..D-259 | Lead-up Fixes 1 to 9 | pages/lead_up (quick: beats, raids, marches, ease, ride, arrow, slow moves, box, length; full: three sizes, Back, parts/lead_up_*), parts/lead_up_files (files, quick), bytes (naval_only) |
 | D-260..D-264 | Chapter Fix 10 | pages/chapter (formats), parts/chapter_walk |
-| D-265..D-274 | Fix 11 | pages/campaign (quick and parts/campaign_legs) |
+| D-265..D-274 | Fix 11 | pages/campaign and pages/legs (quick; legs.walk, full), parts/campaign_views (files, quick) |
 | D-275..D-282 | Fix 12, 12b | lead-up formats (parts/lead_up_view4 --format), parts/lead_up_view4 |
 | D-283..D-290 | Fix 15 | parts/campaign_routes (files, quick) |
 | D-291..D-300 | Fix 13 | pages/chapter (formats), parts/chapter_sizes |
 | D-301..D-308 | Fix 14 | pages/cowpens |
 | D-309..D-315 | Fix 15b | parts/sc_routes (files, quick) |
-| D-316..D-324 | Fix 16 | pages/sc_1781 (quick and parts/sc_legs) |
-| D-325..D-332 | Fix 18 | parts/campaign_commanders (files, quick; browser, full) |
+| D-316..D-324 | Fix 16 | pages/sc_1781 and pages/legs (quick; legs.walk and gates_walk, full), parts/sc_views (files, quick) |
+| D-325..D-332 | Fix 18 | pages/campaign who() (Morgan, then Greene), pages/lead_up supply() (the two numbers 6), parts/campaign_commanders (files, quick) |
 | D-333..D-341 | Fix 19 | pages/guilford |
 | D-342..D-348 | Fix 17 | pages/standard (formats, quick; parts/all_options, full) |
 | D-349..D-362 | Fix 20 | parts/sc_numbers (quick and full), pages/chapter (side names, Stewart), guard (quoted text) |

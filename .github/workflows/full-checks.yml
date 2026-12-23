@@ -7,18 +7,47 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:            # by hand: the full tier, or (runs above 0) only main's pages drawn against themselves
+    inputs:
+      main_against_main:
+        description: 'How many times to draw main against main (0: run the full tier instead)'
+        default: '0'
 concurrency:                  # a newer push to the same pull request stops the run of the older one
   group: full-checks-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # How much two runs of the same code differ on GitHub's machines (tests/pages/standard.py --frames-main): the tolerance of the frame comparison is
+  # set from it. Only when asked for by hand; it reports and never fails.
+  main-against-main:
+    if: github.event_name == 'workflow_dispatch' && inputs.main_against_main != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright openpyxl numpy scipy shapely
+          python -m playwright install --with-deps chromium
+      - run: git fetch origin main:refs/remotes/origin/main --force || true
+      - name: pw2-hannibal-march, ${{ inputs.main_against_main }} times
+        env:
+          TIMES: ${{ inputs.main_against_main }}
+        run: python tests/pages/standard.py --frames-main "$TIMES" --pages pw2-hannibal-march
+      - name: every page, once
+        run: python tests/pages/standard.py --frames-main 1
   full:
+    if: github.event_name != 'workflow_dispatch' || inputs.main_against_main == '0'
     strategy:
       fail-fast: false
       matrix:
-        group: [files, chapter, standard, orientation, punic]
+        group: [files, lead-up, chapter, standard, frames, orientation, lifecycle-1, lifecycle-2, lifecycle-3, lifecycle-4,
+                camera-1, camera-2, camera-3, camera-4, camera-5, punic]   # tests/data/check_full_tier.py fails if a group is missing here
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 90          # no group should take an hour; the longest took 5 h 37 min before the split of 23 Dec 2026
     steps:
       - uses: actions/checkout@v4
         with:

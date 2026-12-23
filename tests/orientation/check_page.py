@@ -13,6 +13,16 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 PAGE = 'tests/orientation/demo/index.html'
 NET = re.compile(r'Failed to load resource|Failed to fetch|CORS policy|net::ERR|AJAXError|NetworkError', re.I)   # tiles out of reach: not the page's fault
+LOST = re.compile(r'Could not compile (fragment|vertex) shader:\s*(null)?\s*$')   # and no reason after the colon
+
+
+def graphics_lost(errs):
+    """Whether all a page's errors are the machine's graphics giving out as the map was set up: a shader refused with no reason given. A shader that is
+    wrong comes with its reason, and is wrong every time. Seen once, on GitHub, 23 Dec 2026 (carthage-siege, the first page of its share). The long
+    runs then play the page once more, and what it does the second time stands."""
+    return bool(errs) and all(LOST.search(e.rstrip()) for e in errs)
+
+
 SIZES = [('phone', 390, 844), ('desktop', 1440, 900)]
 
 

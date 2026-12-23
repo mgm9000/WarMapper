@@ -34,20 +34,39 @@ Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapt
 
 ```
 python3 tests/run_full.py                  # every group, one after another
-python3 tests/run_full.py --group chapter  # one group: files, chapter, standard, orientation, punic
+python3 tests/run_full.py --group chapter  # one group (python3 tests/run_full.py --list names them)
 ```
 
-Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its walks (presenter mode, Back, reloads, Start over, the pane, a tap, the page alone), the parts in `tests/pages/parts/` (the walks of the fixes that built each page, their snapshots of the day cut out), every page's Options, small screens and room, frames against main when `app/` changed, `check_preview.py --browser`, the orientation and Punic Wars checks and the long Punic runs. It runs by itself on GitHub for every pull request and for main (`.github/workflows/full-checks.yml`), each group on a machine of its own, and its results show on the pull request. Run it in a session only when asked.
+Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its walks (presenter mode, Back, reloads, Start over, the pane, a tap, the page alone), the parts in `tests/pages/parts/` (the walks of the fixes that built each page, their snapshots of the day cut out), every page's Options, small screens and room, frames against main when `app/` changed, `check_preview.py --browser`, the orientation and Punic Wars checks and the long runs that play every page. It runs by itself on GitHub for every pull request and for main (`.github/workflows/full-checks.yml`), each group on a machine of its own, and its results show on the pull request. Run it in a session only when asked.
 
 ### If the repository goes private
 
 Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: drop `pull_request:` and keep `push: branches: [main]` (after each merge), or add a nightly `schedule:`, or run it on Morgan's Mac as a self-hosted runner.
 
-### Known faults and old walks (21 Dec 2026)
+### What a red full tier means (23 Dec 2026)
 
-`tests/run_full.py` reports three faults already on main as "known" (`KNOWN`: a Labels cell the workbook round trip changes; Guilford at 1920x1080 and 1280x720; the Siege of Carthage on a phone, phases 8 and 9); any other failure in those steps still fails. Remove a line once its fault is fixed. The parts in `tests/pages/parts/` that time the page on the machine's clock (`common.REAL_CLOCK`) get one more run if they fail; on GitHub's machines they can still read differently. Their rules are held on the page's own clock by the page checks.
+A new fault. Every fault already on main is on the list `KNOWN` in `tests/run_full.py`, with its D id: the run reports it as "known" and stays green. The list takes a fault by its exact words, so the same step with any other failure beside it, or a worse one, still fails (`tests/data/check_full_tier.py`). Remove a line once its fault is fixed.
 
-The two `lead_up_borders*` parts fail on the lead-up: in the real font a colony line reaches 1 to 2 px into the "DE" label (1280x720, 1366x768 and a phone). Readers see it; it waits for a fix (22 Dec 2026).
+No part of the chapter's checks times the page on the machine's clock any more. The six old walks that did are in `tests/retired/`; what they asked is asked by the page checks, on the page's own clock. Some parts still open a page and wait a fixed time before they look; they measure places, not seconds.
+
+### The groups
+
+| Group | What it runs |
+|---|---|
+| `files` | the file checks and the data tools |
+| `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself |
+| `standard` | every page's Options, small screens and room; `check_preview.py --browser` |
+| `frames` | every page's drawn frames against main's, when `app/` changed |
+| `orientation` | the orientation and Punic Wars page checks |
+| `lifecycle-1` to `-4` | every Punic page played through: forces enter and leave with a reason (SR-55) |
+| `camera-1` to `-5` | every page played through: the camera does not pulse, and the forces are on the screen (SR-58) |
+| `punic` | the sides of the lines' frames, the sea battles' camera, the pace of the Carolinas campaign, two reports |
+
+The `lifecycle` and `camera` groups play the pages at a reader's speed, so they take as long as the pages do; `tests/orientation/shares.py` deals the pages out. A new page is dealt out by itself.
+
+### How much two runs of the same page differ
+
+Not at all. On 23 Dec 2026 GitHub drew `pw2-hannibal-march` seven times and every page twice from the same code: 38 comparisons of 1,200 frames each, and no symbol, camera or clock differed by anything. So the comparison with main (`frames`) allows no differing frame, and half a pixel for a symbol's place. It names the frames that differ, the moment, and each symbol that moved with its distance. A page that differs is drawn a second time, both copies: a change to the player draws the same difference every time and fails; what comes once and not again is noted. To measure again: GitHub, Actions, "full checks", Run workflow, and give the number of runs (`tests/pages/standard.py --frames-main`).
 
 ## Fonts (22 Dec 2026)
 
@@ -83,4 +102,4 @@ Template (write "none" where there is nothing; a planning or audit session that 
 
 ## Retired
 
-`tests/retired/` keeps the checks that were retired on 21 Dec 2026, with a line each on what guards their rules now. No run starts them.
+`tests/retired/` keeps the checks that were retired on 21 and 23 Dec 2026, with a line each on what guards their rules now. No run starts them.
