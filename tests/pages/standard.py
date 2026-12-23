@@ -76,7 +76,7 @@ def frames(br, rep, sizes=((1440, 900),), n=1200):
     other = tempfile.mkdtemp(prefix='wm-main-')
     subprocess.run('git archive origin/main app chapters playbacks courses index.html | tar -x -C %s' % other, shell=True, cwd=C.ROOT, check=True)
     def run(root, page, w, h, tail):
-        pg, errs = C.open_stepped(br, page, w, h, tail, root=root)
+        pg, errs = C.open_stepped(br, page, w, h, tail, root=root, drawn=False)   # Gettysburg and Trenton show no symbol until play is pressed
         pg.evaluate("document.getElementById('play').click()") if not pg.evaluate('!!__wm.views()') else pg.evaluate("__wm.viewGo(0,'play')")
         for _ in range(n): C.tick(pg); pg.evaluate('REC()')
         R = pg.evaluate('window.R'); pg.close(); return R
