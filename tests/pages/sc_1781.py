@@ -69,7 +69,7 @@ def gates_walk(br, rep):
 
 def quick(br, rep):
     R, kb, gates, errs = C.recording(br, PAGE); rep.ok(not errs, '1440x900: page errors: %s' % errs[:2])
-    legs.judge(R, rep, '1440x900', NUMS, LENGTH)
+    legs.judge(R, rep, '1440x900', NUMS, LENGTH, after='Next')
     rep.ok('GRG3' in gates, '1440x900: Gate III never came (gates %s)' % gates)
     g3 = [i for i, r in enumerate(R) if r.get('gate') == 'GRG3']
     if g3: rep.ok(R[g3[0]].get('i') == 3, '1440x900: Gate III comes after leg %d, not leg 4' % ((R[g3[0]].get('i') or 0) + 1))
@@ -78,8 +78,8 @@ def quick(br, rep):
 
 def full(br, rep, argv):
     for w, h in C.FULL_SIZES[1:]:
-        W = '%dx%d' % (w, h); R, kb, gates, errs = C.recording(br, PAGE, w, h); legs.judge(R, rep, W, NUMS, LENGTH); rep.ok('GRG3' in gates, '%s: Gate III never came (gates %s)' % (W, gates)); rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
-    legs.walk(br, rep, PAGE, NUMS, 'guilford-courthouse', 'GSE31', 5, 'Shubrick')
+        W = '%dx%d' % (w, h); R, kb, gates, errs = C.recording(br, PAGE, w, h); legs.judge(R, rep, W, NUMS, LENGTH, after='Next'); rep.ok('GRG3' in gates, '%s: Gate III never came (gates %s)' % (W, gates)); rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
+    legs.walk(br, rep, PAGE, NUMS, 'guilford-courthouse', 'GSE31', 5, 'Shubrick', after='Next')
     gates_walk(br, rep)
     C.part(rep, 'sc_numbers')                 # Fix 20's walk: the numbers drawn near their places at three sizes
     C.part(rep, 'sc_routes', '--browser')

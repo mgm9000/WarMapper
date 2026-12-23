@@ -59,8 +59,12 @@ def full(br, rep, argv):
     legs.walk(br, rep, PAGE, NUMS, 'cowpens', 'CGE25', 4, 'Pyle')
     pg, errs = C.open_stepped(br, PAGE, C.PHONE[0], C.PHONE[1]); pg.evaluate('q=>{window.__more=q}', C.MORE[PAGE]); R, kb, gates = C.play(pg, PAGE, stop_at=2); who(R, rep, '390x844', (0, 1)); rep.ok(not errs, '390x844: page errors: %s' % errs[:2]); pg.close()
     drawn = 'window.U?U.u.map(u=>u[0]):[]'
-    for vw, want in ((1, 'GC-MO'), (2, 'GC-GR'), (3, 'GC-GR'), (6, 'GC-GR')):   # a link to a leg shows the leg's end
-        pg, errs = C.open_stepped(br, PAGE, 1440, 900, C.CH + '#vw=%d' % vw); C.tick(pg, 45); g = set(pg.evaluate(drawn)) & AMERICANS; rep.ok(g == {want} and not errs, 'a link to leg %d: the Americans shown are %s, not %s %s' % (vw, sorted(g), want, errs[:1])); pg.close()
+    for vw, want in ((1, 'GC-MO'), (2, 'GC-GR'), (3, 'GC-GR'), (6, 'GC-GR')):   # a link to a leg shows the leg's end; a link to leg 1 plays it
+        pg, errs = C.open_stepped(br, PAGE, 1440, 900, C.CH + '#vw=%d' % vw)
+        for _ in range(60):
+            if pg.evaluate(drawn): break
+            C.tick(pg)
+        g = set(pg.evaluate(drawn)) & AMERICANS; rep.ok(g == {want} and not errs, 'a link to leg %d: the Americans shown are %s, not %s %s' % (vw, sorted(g), want, errs[:1])); pg.close()
     for day in ('1781-01-18', '1781-01-28', '1781-01-30', '1781-02-02'):   # the standard page shows Greene throughout
         pg, errs = C.open_stepped(br, PAGE, 1440, 900, '#at=' + day); C.tick(pg, 10); u = set(pg.evaluate(drawn)); rep.ok('GC-GR' in u and 'GC-MO' not in u and not errs, '%s without the chapter: %s %s' % (day, sorted(u), errs[:1])); pg.close()
     C.part(rep, 'campaign_routes', '--browser')

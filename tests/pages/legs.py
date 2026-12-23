@@ -13,7 +13,7 @@ Until 23 Dec 2026 the walks campaign_legs and sc_legs asked these on the machine
 import common as C
 
 
-def judge(R, rep, W, nums, length, presenter=False):
+def judge(R, rep, W, nums, length, presenter=False, after='Next page'):
     C.covered(R, rep, W, skip=lambda r: r.get('gate') is not None)
     C.eased_drawn(R, rep, W)
     C.halts(R, rep, W)
@@ -29,7 +29,7 @@ def judge(R, rep, W, nums, length, presenter=False):
         rep.ok(len(lit) >= n - sum(1 for a, c, g in pairs if a[0] == i and g < 0.05), '%s leg %d: %d of %d lines lit' % (W, i + 1, len(lit), n))
     C.box_after_last(R, rep, W, hold=None if presenter else 2.0)
     last = R[-1]; rep.ok((last.get('op') or 0) >= 0.99 and last.get('i') == len(nums) - 1, '%s: the last leg does not keep its box (leg %s, %s)' % (W, (last.get('i') or 0) + 1, last.get('op')))
-    rep.ok('Next page' in (last.get('nx') or ''), '%s: the last leg does not offer Next page (%r)' % (W, last.get('nx')))
+    rep.ok(after in (last.get('nx') or ''), '%s: the bar on the last leg reads %r, not %s' % (W, last.get('nx'), after))   # South Carolina 1781 goes on to Gate IV first
     if presenter: rep.ok(last['holds'] == list(range(len(nums) - 1)) and all(last['waited']), '%s: held at legs %s (once a leg but the last), waited for Right: %s' % (W, [k + 1 for k in last['holds']], last['waited'])); return first, pairs
     sec = C.seconds(R); rep.ok(length[0] <= sec <= length[1], '%s: the page takes %.0f s (%d to %d wanted)' % (W, sec, length[0], length[1]))
     under = [(a, c, g) for a, c, g in pairs if g < 2 - 1e-6]
@@ -51,9 +51,9 @@ def whole(s, i, n):
     return s['i'] == i and s['phase'] == 'end' and not s['gate'] and s['marks'] == list(range(1, n + 1)) and 'pale' not in s['lines'] and s['op'] > 0.99
 
 
-def walk(br, rep, page, nums, before, event, leg, words):
+def walk(br, rep, page, nums, before, event, leg, words, after='Next page'):
     """at 1440x900: presenter mode played through; Back; an event of the pane (its id, its leg, a word of its detail); then a phone and the page alone"""
-    R, kb, gates, errs = C.recording(br, page, presenter=True); judge(R, rep, '1440x900 presenter', nums, None, presenter=True); rep.ok(not errs, 'presenter: page errors: %s' % errs[:2])
+    R, kb, gates, errs = C.recording(br, page, presenter=True); judge(R, rep, '1440x900 presenter', nums, None, presenter=True, after=after); rep.ok(not errs, 'presenter: page errors: %s' % errs[:2])
     pg, errs = C.open_stepped(br, page, 1440, 900); pg.evaluate("__wm.viewGo(2,'complete')"); C.tick(pg, 45); pg.evaluate("document.getElementById('vwback').click()"); s = state(pg, 45)
     rep.ok(whole(s, 1, nums[1]), 'Back from leg 3: not leg 2 whole (leg %d, %s, numbers %s, lines %s, box %.2f)' % (s['i'] + 1, s['phase'], s['marks'], s['lines'], s['op']))
     pg.evaluate("__wm.viewGo(0,'complete')"); C.tick(pg, 45); bk = pg.evaluate("p=>[!document.getElementById('vwback').disabled,!!document.querySelector('#panel [data-lnk=\"'+p+'\"]')]", before)

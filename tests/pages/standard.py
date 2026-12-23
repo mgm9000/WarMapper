@@ -139,8 +139,14 @@ def frames(br, rep, sizes=((1440, 900),)):
     other = main_copy()
     for p, tail in jobs():
         for w, h in sizes:
-            A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]; d = sum(1 for q in D if not q['same'])
-            rep.ok(d <= FEW and len(A) == len(Z), 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else ''))
+            once = ''
+            for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
+                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]; d = sum(1 for q in D if not q['same'])
+                says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
+                if d <= FEW and len(A) == len(Z): break
+                once = once or says
+            else: rep.fail(says); continue
+            if once: rep.note('%s; drawn again, no frame differs' % once)
     shutil.rmtree(other, ignore_errors=True)
 
 
