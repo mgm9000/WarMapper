@@ -25,7 +25,9 @@ PREVIEW_ONLY = {'greene-operational-brief'}
 # reads two symbols from it). Each entry: the day it was retired and where the pointer sends the reader.
 RETIRED = {'sc-orientation': {'on': '20 Dec 2026', 'to': '../greene-lead-up-1780/?chapter=hist-340-greene#vw=1', 'to_name': 'the lead-up to Greene\u2019s campaign, View 1',
                               'was': 'South Carolina, 1775 to the Battle of Cowpens January 1781'}}
-APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css']
+FONT_DIR = 'vendor/fonts'   # the five font families (22 Dec 2026): fonts.css, its .woff2 files and their licences
+APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css'] + [
+    FONT_DIR + '/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'app', FONT_DIR)))]
 HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
 MIME = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
@@ -68,10 +70,25 @@ def images(battle):
     return sorted(f for f in os.listdir(d) if os.path.splitext(f)[1].lower() in MIME)
 
 
+def fonts_inline():
+    """app/vendor/fonts/fonts.css with every font file written into it as data, so an offline copy draws the same letters as the site. The
+    licences go in too, as a comment: the fonts are copied with the page (OFL-1.1)."""
+    d = os.path.join(ROOT, 'app', FONT_DIR)
+    css, n = re.subn(r'url\(([\w.-]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,%s)' % base64.b64encode(open(os.path.join(d, m.group(1)), 'rb').read()).decode('ascii'),
+                     read(os.path.join(d, 'fonts.css')))
+    assert n == len([f for f in os.listdir(d) if f.endswith('.woff2')]), 'fonts.css and the files beside it differ'
+    notices = '\n\n'.join(read(os.path.join(d, f)) for f in sorted(os.listdir(d)) if f.startswith('LICENSE'))
+    assert '*/' not in notices and '</style' not in notices + css
+    return css + '/*\n' + notices + '\n*/\n'
+
+
 def single(battle):
-    """One self-contained file: the shared styles and scripts are written into the page and the images become data URIs."""
+    """One self-contained file: the shared styles, fonts and scripts are written into the page and the images become data URIs."""
     out = page(battle, '__APP__', SITE).replace('<a class="home" href="%s">' % SITE, '<a class="home" href="%s" target="_blank" rel="noopener">' % SITE, 1)   # from an offline copy or an artifact, the site opens in a new tab
     app = os.path.join(ROOT, 'app')
+    tag = '<link rel="stylesheet" href="__APP__/%s/fonts.css">' % FONT_DIR
+    assert tag in out, 'fonts.css'
+    out = out.replace(tag, '<style>\n' + fonts_inline() + '</style>')
     for name in ('vendor/maplibre-gl.css', 'core.css'):
         tag = '<link rel="stylesheet" href="__APP__/%s">' % name
         assert tag in out, name

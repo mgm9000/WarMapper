@@ -25,6 +25,7 @@ A small screen is the player's phone layout: 860 px wide or less (the text is a 
   - 861 px wide is not a small screen; 860 is; 844x390 is; turning the phone or resizing the window draws the text again.
 """
 import functools, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = '?chapter=hist-340-greene'; PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781')

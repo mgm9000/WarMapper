@@ -31,6 +31,7 @@ Headless Chrome draws 6 to 16 frames a second and the page's clock moves at most
 them (each frame's step at most 100 ms), as in pace_report.py. A full run of the twenty pages takes about an hour; run it in the background.
 """
 import argparse, json, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
 

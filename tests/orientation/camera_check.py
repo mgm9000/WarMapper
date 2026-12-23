@@ -28,6 +28,7 @@ year or phase where the plan follows one force and the others may leave the view
 Headless Chrome draws about 10 frames a second; the clock plays as it would for a reader. Needs playwright and a Chrome or Chromium.
 """
 import argparse, json, math, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
 

@@ -21,6 +21,7 @@ fault. (SC-19, "Fix it") the page checks that failed: check_fix8, check_fix11 an
   - the standard pages open as before (no scorecard rule reaches them): `table.chsc` is on no page opened without the chapter.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 CH = '?chapter=hist-340-greene'
 SIZES = ((1024, 768), (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1920, 1080), (390, 844), (844, 390))

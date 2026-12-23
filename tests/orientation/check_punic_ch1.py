@@ -8,6 +8,7 @@ button (SR-35), and a way back to the section before; the place names in all thr
 icon in the key where a section has a storm; no hour and no weekday anywhere; no page errors.
 """
 import argparse, json, os, re, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET, SIZES
 

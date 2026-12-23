@@ -23,6 +23,7 @@ Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lin
   - at 1280x720, 1440x900, 1920x1080 and on a phone (390x844), the same.
 """
 import json, os, subprocess, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))

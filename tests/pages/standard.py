@@ -12,10 +12,13 @@ Rules and decisions:
   - SR-09, SR-24 and D-367..D-386 (Fix 21, SC-06/07/08): on a small screen (860 px or less, or a phone on its side) no reconstruction box on the map
     and no source lines; the i button holds both, and "Sources for this page";
   - D-376 (Fix 21c): the map fills its room when a page opens, at four sizes;
+  - the fonts live in the repo (22 Dec 2026, app/vendor/fonts): no page asks Google for anything, and Zilla Slab is really there, so names and
+    boxes are measured in the letters a reader sees. The quick tier opens the named pages, the main page and the course pages; the full tier
+    every page;
   - SR-27 and the standing rule that a change to the shared playback rules must show the other battles unchanged: tests/preview/check_preview.py
     (byte for byte, every run) and the frames here (full tier, when app/ changed).
 """
-import json, os, shutil, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
@@ -29,15 +32,40 @@ def formats(rep):
     C.part(rep, 'all_options', '--format')
 
 
+GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
+COURSE_PAGES = ['', 'courses/hist-340/', 'courses/punic-wars/']                                # the main page and the course pages
+PLAIN_PAGES = ['courses/punic-wars/names.html', 'chapters/hist-340-greene/']                   # these declare no Zilla Slab: asked only about Google
+# check() alone is true for a family no page declares, so a face that has really loaded is asked for as well
+ZILLA = ("() => [document.fonts.check('600 12px \"Zilla Slab\"'),"
+         " Array.from(document.fonts).some(f => f.family.replace(/[\"']/g, '') === 'Zilla Slab' && f.weight === '600' && f.status === 'loaded')]")
+
+
+def fonts(br, rep, path, zilla=True):
+    """one page opened: it asks Google for no font, and (zilla) Zilla Slab 600 has arrived"""
+    pg = br.b.new_page(); asked = []
+    pg.on('request', lambda r: asked.append(r.url) if urllib.parse.urlsplit(r.url).hostname in GOOGLE else None)
+    pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+    pg.goto('http://127.0.0.1:%d/%s' % (C.serve(), path))   # waits for the fonts (tests/fonts_ready.py)
+    name = path or 'index.html'
+    if zilla:
+        ok, loaded = pg.evaluate(ZILLA)
+        rep.ok(ok and loaded, '%s: Zilla Slab 600 is not loaded (document.fonts.check %s, a loaded face %s)' % (name, ok, loaded))
+    pg.wait_for_timeout(300)
+    rep.ok(not asked, '%s: asks Google for a font: %s' % (name, asked[:2]))
+    pg.close()
+
+
 def quick_page(br, rep, page):
-    errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs); C.tick(pg, 10)
+    fonts(br, rep, 'playbacks/%s/' % page)
+    errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
     s = pg.evaluate("(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight,!!document.getElementById('bopts')]})()")
     rep.ok(s[:2] == s[2:4], '%s 1440x900: the map has %dx%d px and is drawn at %dx%d (D-376)' % ((page,) + tuple(s[:4])))
     rep.ok(not errs, '%s 1440x900: page errors: %s' % (page, errs[:2])); pg.close()
-    C.phone(br, page, rep, tail='', card=False)
+    C.phone(br, page, rep, tail='', card=False, drawn=False)
 
 
 def quick(br, rep, only=None):
+    for path in COURSE_PAGES: fonts(br, rep, path)
     for p in only or []: quick_page(br, rep, p)
 
 
@@ -65,6 +93,8 @@ def frames(br, rep, sizes=((1440, 900),), n=1200):
 
 
 def full(br, rep, argv):
+    for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
+    for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     frames(br, rep)
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')

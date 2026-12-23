@@ -23,6 +23,7 @@ Morgan, 19 Dec 2026, 11:18 PT: the number of Event 2 ("Greene marches on Camden"
 quote_check.py (pipeline/checks) needs the source texts, which are not in the repository, and could not be run; the quoted-text test above stands in for it.
 """
 import csv, functools, http.server, io, json, math, os, re, socketserver, subprocess, sys, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 PAGE = 'greene-sc-1781'; CHP = 'hist-340-greene'; CH = '?chapter=hist-340-greene'; STEP = 80

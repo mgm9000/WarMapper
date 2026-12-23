@@ -33,6 +33,7 @@ layer (the standard page unchanged); the page's own pace; the lead-up's leg bar.
   - the campaign opened without ?chapter= is not in views and keeps its legs and stops.
 """
 import json, os, re, subprocess, sys, time, glob
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 # Fix 23 (20 Dec 2026; Morgan, SC-13, choice A "Cut waiting first"): the box stays 2 s after the last number (was 3) and fades over 0.5 s (was 1);
 # the camera's move takes 2 s; the marches take PACE_S seconds in all at every size (pace_seconds). The rules are kept; only the figures follow the fix.

@@ -20,6 +20,7 @@ and in Headlines the first rule holds as before.
 It also reports, for each page, the most faded forces standing on screen at once (Morgan's question of crowding: R-12 proposes merges and exits
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
 import argparse, json, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
 

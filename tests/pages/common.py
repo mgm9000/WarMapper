@@ -8,6 +8,7 @@ base map under the symbols) is switched off while the clock is stepped: the symb
 costs about a third. What the base map itself draws is checked in the full tier (check_preview.py's sea, frames, the pictures).
 """
 import functools, http.server, json, os, re, socketserver, statistics, subprocess, sys, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 for _p in ('tools', 'pipeline', os.path.join('tests', 'preview'), os.path.join('tests', 'pages')):
@@ -93,13 +94,15 @@ INIT = r"""()=>{window.U=null;window.R=[];window.__mvWas=false;
   window.R.push(r);return [r.t,r.ph,r.i,r.gate,r.mv,r.pl]}}"""
 
 
-def open_stepped(br, page, w, h, tail=CH, hide=True, errs=None, root=ROOT):
-    """A page on the test's own clock, its map not drawn (hide), the recorder in place, four frames on."""
+def open_stepped(br, page, w, h, tail=CH, hide=True, errs=None, root=ROOT, drawn=True):
+    """A page on the test's own clock, its map not drawn (hide), the recorder in place, four frames on. `drawn` False: do not wait for symbols on the map (a page
+    that shows none until play is pressed, Gettysburg and Trenton)."""
     pg = br.b.new_page(viewport={'width': w, 'height': h}); errs = errs if errs is not None else []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())   # the relief takes most of a frame's time and decides nothing here
     pg.clock.install(); pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (serve(root), page, tail))
-    pg.wait_for_function('window.__wm&&document.getElementById("ov").innerHTML.length>50', timeout=90000); pg.wait_for_timeout(1500)
+    pg.wait_for_function('window.__wm&&' + ('document.getElementById("ov").innerHTML.length>50' if drawn else '__wm.mv&&document.getElementById("panel").innerHTML.length>50'), timeout=90000)
+    pg.wait_for_timeout(1500)
     pg.clock.pause_at(pg.evaluate('Date.now()') + 1000)
     if hide: pg.evaluate(HIDE)
     pg.evaluate(INIT); pg.evaluate('__wm.mv.kick()'); tick(pg, 4)
@@ -242,10 +245,10 @@ PHONE_JS = r"""(()=>{const p=document.getElementById('panel'),o=[],c=document.ge
    canvas:(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight]})()}})()"""
 
 
-def phone(br, page, rep, tail=CH, card=True, pane_lines=None):
+def phone(br, page, rep, tail=CH, card=True, pane_lines=None, drawn=True):
     """A phone (390x844), opened, not played: no box over the map, the card (Fix 11, 14, 16, 19), the lines in the pane, no source line and no
     reconstruction box on the map (Fix 21, SC-06/07), the map the size of its room (Fix 21c)."""
-    errs = []; pg, errs = open_stepped(br, page, PHONE[0], PHONE[1], tail, hide=True, errs=errs)
+    errs = []; pg, errs = open_stepped(br, page, PHONE[0], PHONE[1], tail, hide=True, errs=errs, drawn=drawn)
     if pg.evaluate("document.querySelector('.stage').classList.contains('nopane')"): pg.evaluate("document.getElementById('bpane').click()"); tick(pg, 5)
     s = pg.evaluate(PHONE_JS); W = '%s phone' % page
     rep.ok(not s['box'], '%s: a box is drawn over the map (%s)' % (W, s['box']))

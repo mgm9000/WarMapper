@@ -20,6 +20,7 @@ A page in views (the lead-up) has no Play button and sets its own pace, so this 
 default page was South Carolina's orientation until it was retired on 20 Dec 2026, then the lead-up, which this check could not play.
 """
 import argparse, collections, functools, http.server, json, math, os, sys, threading, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 

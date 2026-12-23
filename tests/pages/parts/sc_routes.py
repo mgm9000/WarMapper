@@ -21,6 +21,7 @@ Santee, and to the lead-up's 15 routes afterwards.
   - no text of the two pages says these lines are straight.
 """
 import datetime as dt, json, os, subprocess, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tests', 'preview')]
 from campaign_routes import km, length, seg_dist, cross, rows, REV
