@@ -1509,8 +1509,15 @@ def main(argv):
             import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()): bf.write(export(pb, W), f)
     if not args:
-        for cid, bad, doc in chapters(W):   # the chapter previews, from the battle files just written (10 Dec 2026)
-            print('chapter %s: %d page(s)%s' % (cid, len(doc['order']), '' if not bad else '; problems: ' + '; '.join(bad)))
+        # the chapter previews, from the battle files just written (10 Dec 2026). Every chapter is checked before any is written (22 Dec 2026):
+        # one problem, and no chapter file is touched and the exporter fails
+        broken = [(cid, bad) for cid, bad, doc in chapters(W, write=False) if bad]
+        if broken:
+            for cid, bad in broken: print('chapter %s: %d problem(s)\n  %s' % (cid, len(bad), '\n  '.join(bad)))
+            print('no chapter file written')
+            return 1
+        for cid, bad, doc in chapters(W):
+            print('chapter %s: %d page(s)' % (cid, len(doc['order'])))
     return 0
 
 

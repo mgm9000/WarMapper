@@ -77,7 +77,7 @@ def main(argv):
             if m < '1801-05': bad.append('%s: after 4 s of event-by-event play the clock is still at %s' % (name, m))
             pg.screenshot(path=os.path.join(a.out, '%s-5-playing.png' % name)); pg.close()
         br.close()
-    for e in errs: print('  console', e)
+    for e in errs: print('  FAIL console', e)
     for b in bad: print('  FAIL', b)
     print('orientation page: %s; pictures in %s' % ('as designed' if not bad and not errs else '%d problem(s)' % (len(bad) + len(errs)), a.out))
     return 1 if bad or errs else 0

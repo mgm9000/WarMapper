@@ -497,6 +497,7 @@ def main(argv):
     worded = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and text_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in worded and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
+    for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
@@ -510,10 +511,10 @@ def main(argv):
     if named: print('    FAIL: an existing page links to a preview-only page: %s' % ', '.join(sorted(set(named)))); failed += 1
     failed += bool(bad)
     bad = unlinked(rev)
-    print('(2) unlinked: %s' % ('no existing page names a chapter but the course page that lists the promoted one' if not bad else 'named in ' + ', '.join(bad)))
+    print('(2) unlinked: %s' % ('no existing page names a chapter but the course page that lists the promoted one' if not bad else 'FAIL, named in ' + ', '.join(bad)))
     failed += bool(bad)
     for cid, bad in chapter_files():
-        print('(3) chapter %s: %s' % (cid, 'checks' if not bad else '; '.join(bad))); failed += bool(bad)
+        print('(3) chapter %s: %s' % (cid, 'checks' if not bad else 'FAIL, ' + '; '.join(bad))); failed += bool(bad)
     if '--browser' in argv:
         fails, notes = browser()
         sys.path.insert(0, os.path.join(ROOT, 'tests', 'views'))   # a page in views (12 Dec 2026): tests/views/check_views.py on its made-up page

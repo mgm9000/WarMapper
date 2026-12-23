@@ -79,7 +79,7 @@ def main(argv):
     if a.json: json.dump({'frames': frames, 'info': info}, open(a.json, 'w'))
     if ori.get('march_px_second') and (info.get('pace') or {}).get('march'):   # since 30 Nov 2026 the pace is set on the screen: the page says what it came to in km
         march, voyage = info['pace']['march'], info['pace']['voyage']
-    if not frames: print('nothing was drawn'); return 1
+    if not frames: print('FAIL nothing was drawn'); return 1
     w0 = frames[0]['w']; by = collections.defaultdict(list)
     for f in frames:
         for u in f['units']: by[u['id']].append(((f['w'] - w0) / 1000, u['x'], u['y'], u['cx'], u['cy'], u['op'], u['lab']))
@@ -96,7 +96,7 @@ def main(argv):
         cap = (voyage if tid in by_sea else march)
         if cap and mx2 > cap * k * 1.2: bad.append('%s crosses the screen at up to %.0f px a second; its pace allows %.0f' % (tid, mx2, cap * k))
     for e in errs: bad.append('page error: ' + e)
-    print('\n'.join(['', 'NOT AS SET:'] + ['  ' + b for b in bad]) if bad else '\nall as set')
+    print('\n'.join(['', 'NOT AS SET:'] + ['  FAIL ' + b for b in bad]) if bad else '\nall as set')
     return 1 if bad else 0
 
 

@@ -13,22 +13,26 @@ In order, timed:
                                                                  what changed since main, battle by battle
   3. python3 tests/preview/check_preview.py --against origin/main  every page the fix did not touch is byte for byte main's; nothing links to a preview
   4. tests/pages/data_guard.py                                   no quoted text or source wording changed; with --frozen positions, no place moved
-  5. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
+  5. tests/data/check_runner_reasons.py and check_chapter_refusal.py: a failed check keeps its reason; a broken chapter is not written
+  6. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
      page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named
 The full tier (tests/run_full.py) runs on the pull request: everything at every size, the walks, the frame-by-frame comparisons, the Punic Wars.
 """
 import os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'pages'))
+from common import reasons
 
 MODULES = {'greene-lead-up-1780': 'lead_up', 'cowpens': 'cowpens', 'greene-carolina-campaign': 'campaign', 'guilford-courthouse': 'guilford', 'greene-sc-1781': 'sc_1781'}
 
 
 def step(name, cmd, out):
     t0 = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); dt = time.time() - t0
-    tail = [l for l in (r.stdout + r.stderr).strip().split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l][-4:]
+    lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l]
     print('%-34s %s  %4.0f s' % (name, 'pass' if r.returncode == 0 else 'FAIL', dt), flush=True)
-    if r.returncode: print('    ' + '\n    '.join(tail))
+    if r.returncode:   # why it failed, then how it ended
+        why = reasons(lines); why = why[:20] + (['and %d more' % (len(why) - 20)] if len(why) > 20 else [])
+        print('    ' + '\n    '.join(why + [l for l in lines[-2:] if l.strip() not in why]))
     out.append((name, r.returncode == 0, dt)); return r.returncode == 0
 
 
@@ -41,6 +45,8 @@ def main(argv):
     step('consistency_check.py', [py, 'tools/consistency_check.py', '--against', 'origin/main'], out)
     step('check_preview.py (byte for byte)', [py, 'tests/preview/check_preview.py', '--against', 'origin/main'], out)
     step('data_guard.py' + (' ' + ' '.join(frozen) if frozen else ''), [py, 'tests/pages/data_guard.py'] + frozen, out)
+    step('check_runner_reasons.py', [py, 'tests/data/check_runner_reasons.py'], out)
+    step('check_chapter_refusal.py', [py, 'tests/data/check_chapter_refusal.py'], out)
     if pages:
         import common as C
         mods = [__import__(MODULES[p]) for p in pages if p in MODULES]; other = [p for p in pages if p not in MODULES]

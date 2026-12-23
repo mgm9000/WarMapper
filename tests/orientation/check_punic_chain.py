@@ -181,7 +181,7 @@ def main(argv):
     errs = []; times = {}
     if a.browser or a.time:
         b2, errs, times = browser(slots, files, a.out, a.time, a.boxes); bad += b2
-    for e in errs: print('  page error', e)
+    for e in errs: print('  FAIL page error', e)
     for x in bad: print('  FAIL', x)
     if times:
         tot = 0

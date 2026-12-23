@@ -7,7 +7,7 @@ base map under the symbols) is switched off while the clock is stepped: the symb
 (tried on Cowpens, the campaign and the lead-up, 21 Dec 2026: no frame differs beyond what two runs of the same page differ by), and a frame
 costs about a third. What the base map itself draws is checked in the full tier (check_preview.py's sea, frames, the pictures).
 """
-import functools, http.server, json, os, socketserver, statistics, subprocess, sys, threading
+import functools, http.server, json, os, re, socketserver, statistics, subprocess, sys, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 for _p in ('tools', 'pipeline', os.path.join('tests', 'preview'), os.path.join('tests', 'pages')):
@@ -282,6 +282,28 @@ def run(module, argv):
     return 0 if rep.show() else 1
 
 
+def reasons(out):
+    """The lines of a check's output that say why it failed (22 Dec 2026; tests/data/check_runner_reasons.py). In order:
+    every line after a heading that is only FAIL or FAILED:; else every line with FAIL, Traceback or Error in it and the indented
+    lines under a line ending "N problem(s)" (export_battles.py --check); else the last six lines. A check prints FAIL on each failure.
+    The local web server's request lines are never reasons."""
+    out = [l for l in out if l.strip() and not l.startswith('127.0.0.1 - - [')]
+    s = [l.strip() for l in out]
+    for i, l in enumerate(s):
+        if l in ('FAIL', 'FAILED:') and s[i + 1:]: return s[i + 1:]
+    got = []; under = False
+    for raw, l in zip(out, s):
+        under = under and raw[:1].isspace()
+        if under or 'FAIL' in l or 'Traceback' in l or 'Error' in l: got.append(l)
+        if re.search(r'\d+ problem\(s\)$', l): under = True
+    return got or s[-6:]
+
+
+def told(why, most=8, room=1500):
+    """The reasons on one line, saying how many are left out."""
+    return ' | '.join(why[:most])[:room] + (' | and %d more' % (len(why) - most) if len(why) > most else '')
+
+
 REAL_CLOCK = {'lead_up_beats', 'lead_up_view3', 'lead_up_moves', 'campaign_legs', 'sc_legs'}   # parts that time the page on the machine's own clock
 
 
@@ -296,12 +318,9 @@ def part(rep, name, *args, quiet=False):
         return r.returncode, out, time.time() - t0
     tag = 'part %s%s' % (name, (' ' + ' '.join(args)) if args else '')
     rc, out, dt = once()
-    def bad(out):
-        if 'FAIL' in [l.strip() for l in out]: return out[[l.strip() for l in out].index('FAIL') + 1:][:12]   # a part that prints FAIL, then its failures one a line
-        return [l.strip() for l in out if 'FAIL' in l or 'Traceback' in l or 'Error' in l] or out[-6:]
     if rc and name in REAL_CLOCK and '--format' not in args:
-        first = bad(out); rc, out, dt2 = once(); dt += dt2
+        first = reasons(out); rc, out, dt2 = once(); dt += dt2
         if not rc: rep.note('%s: kept on its second run (%.0f s; the first, on the machine\'s clock, read: %s)' % (tag, dt, ' | '.join(first[:3])[:400])); return True
-    if rc: rep.fail('%s: failed (%.0f s): %s' % (tag, dt, ' | '.join(bad(out)[:8])[:1500]))
+    if rc: rep.fail('%s: failed (%.0f s): %s' % (tag, dt, told(reasons(out))))
     else: rep.note('%s: kept (%.0f s)' % (tag, dt))
     return rc == 0

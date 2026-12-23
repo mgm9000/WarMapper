@@ -80,7 +80,7 @@ def main(argv):
                     times[pb] = round(time.time() - t0); print('  played %-20s %4d s' % (pb, times[pb]), flush=True)
                 pg.close()
         br.close()
-    for e in errs: print('  page error', e)
+    for e in errs: print('  FAIL page error', e)
     for x in bad: print('  FAIL', x)
     print('  disputed readings pictured: %d' % alts)
     if skipped: print('  not built yet: %s' % ', '.join(skipped))
