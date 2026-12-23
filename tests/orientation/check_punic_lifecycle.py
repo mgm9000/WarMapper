@@ -2,7 +2,8 @@
 
   python3 tests/orientation/check_punic_lifecycle.py                      the seven sections of Chapter 1, played from start to end
   python3 tests/orientation/check_punic_lifecycle.py --only pw1-sicily    one or more (comma-separated)
-  python3 tests/orientation/check_punic_lifecycle.py --all                every built Punic playback (about an hour)
+  python3 tests/orientation/check_punic_lifecycle.py --all                every built Punic playback (over two hours on GitHub)
+  python3 tests/orientation/check_punic_lifecycle.py --all --part 2/4     the second of four shares of them (tests/orientation/shares.py)
   python3 tests/orientation/check_punic_lifecycle.py --boxes off          (N-2b, SR-68) open the page on &boxes=off (full, short or off)
 
 Each page is played at its own speed, as a reader sees it, and sampled four times a second. It fails if:
@@ -23,6 +24,7 @@ import argparse, json, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
+from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH1 = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
@@ -39,7 +41,7 @@ def play(br, root, pb, limit, mode='full'):
     pg.on('pageerror', lambda e: errs.append('page error %s' % e))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
     pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
-    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''; lastw = None
+    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''; lastw = None; ended = False
     while time.time() - t0 < limit:
         s = pg.evaluate(SAMPLE); now = time.time()
         for m in s['boxes']:
@@ -74,19 +76,21 @@ def play(br, root, pb, limit, mode='full'):
             if k in full_since and now - full_since[k] > 10:
                 bad.append('%s: the route line of %s to %s is still at full strength %.0f s after its force stopped (at %s)' % (pb, tid, step, now - full_since[k], s['t'])); full_since[k] = 1e18
         last = ids; prev_t = s['t']
-        if not s['playing'] and now - t0 > 3: break
+        if not s['playing'] and now - t0 > 3: ended = True; break
         time.sleep(0.25)
     took = time.time() - t0; pg.close()
+    if not ended: bad.append('%s: not played to its end in %.0f s (--limit): the clock stood at %s, and the rest was not judged' % (pb, took, prev_t))
     return bad, errs, took, crowd
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--limit', type=float, default=900); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
+    ap = argparse.ArgumentParser(); ap.add_argument('--only'); ap.add_argument('--all', action='store_true'); ap.add_argument('--part', help='with --all: 2/4 plays the second of four shares of the pages (tests/orientation/shares.py)'); ap.add_argument('--limit', type=float, default=2400); ap.add_argument('--boxes', default='full', choices=['full', 'short', 'off'])
     a = ap.parse_args(argv)
     if a.only: pages = a.only.split(',')
     elif a.all:
         pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_') and os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))   # N-8: a folder kept only to forward an old address has no battle file
     else: pages = CH1
+    if a.part: pages = share(pages, a.part, 'lifecycle')
     from playwright.sync_api import sync_playwright
     root = serve(); proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); bad = []; errs = []
     args = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] + (['--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1;localhost'] if proxy else [])

@@ -16,22 +16,21 @@ Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lin
   - the lines: Views 1 and 3 (the theater map alone, base thr) draw sc-1775's North Carolina-South Carolina lines, the Savannah, and Virginia
     and North Carolina west of 77 W, besides seaboard-1776's own; nothing is drawn twice in View 2 (both maps on screen);
   - the seam: where seaboard-1776's Virginia-North Carolina line meets sc-1775's at 77 W the two ends are within 1 px on screen, both drawn;
-  - clear: sampled every 2 s through each view (the camera's end moves included), no line on screen runs through a colony name (the names of
+  - clear: read every 2 s through each view and at every frame of the camera's end moves, on the page's own clock, no line on screen runs through a colony name (the names of
     COLONIES, among the map's area names). The box and the numbers are drawn over the map and hide what is under them (the box is checked to
     be on top at its middle, a number's disc to be filled): lines under them are counted, not failed. Other area names (a precinct) that a
     line crosses are listed, not failed: the rule is the colony names;
   - at 1280x720, 1440x900, 1920x1080 and on a phone (390x844), the same.
 """
-import json, os, subprocess, sys
+import json, os, subprocess, sys, types
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(HERE))
+import common as K
 
 PB = 'greene-lead-up-1780'
-BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
 SIZES = ((1280, 720), (1440, 900), (1920, 1080), (390, 844))
-SECONDS = {1: 6, 2: 26, 3: 50, 4: 16, 5: 6}     # how long each view is watched; View 3's ride is 39 s, then its slow move to Savannah
 COLONIES = {'NEW HAMPSHIRE', 'MASSACHUSETTS', 'MA', 'RHODE ISLAND', 'RI', 'CONNECTICUT', 'CT', 'NEW YORK', 'NEW JERSEY', 'NJ', 'PENNSYLVANIA', 'DELAWARE', 'DE',
             'MARYLAND', 'MD', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
 SOUTH = ('PROV-SC-GA-SAVANNAH', 'NC75-BND-VA', 'SC75-BND-NC-1764E', 'PROV-NC-SC-WEST')   # sc-1775 lines a view of the whole south must draw
@@ -83,27 +82,27 @@ def formats():
     return fails, notes
 
 
-def browser(serve, sizes):
+def browser(sizes):
     from playwright.sync_api import sync_playwright
     fails = []; notes = []
-    srv, port = serve(); url = 'http://127.0.0.1:%d%s' % (port, BASE)
     D = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))['playback']['borders']
     want = (json.dumps(D['dash'], separators=(',', ':')), D['width'], D['opacity'])
     exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=exe, args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']) if exe else pw.chromium.launch()
+        one = types.SimpleNamespace(b=br)
         for w, h in sizes:
             for vw in (1, 2, 3, 4):   # Fix 12 (15 Dec 2026): Gate 0, the fifth step, is off
                 tag = '%dx%d %s' % (w, h, 'View %d' % vw)
-                pg = br.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-                pg.goto(url + '#vw=%d' % vw); pg.wait_for_timeout(5000)
-                # Fix 22 (SC-19): a page opened at #vw=3 stands at the view's finished picture, whose south edge sits 0.015 degrees
-                # north of the end of the Savannah line at 1920x1080 (and at a sliver at 1440x900). The ride and its slow move south are
-                # what a reader plays, so View 3 is played from its start, as the SECONDS note above says.
-                if vw == 3: pg.evaluate("__wm.viewGo(2,'play')"); pg.wait_for_timeout(1000)
-                recs = []
-                for k in range(max(1, SECONDS[vw] // 2)):
-                    recs.append(pg.evaluate(NOW)); pg.wait_for_timeout(2000)
+                # On the page's own clock (23 Dec 2026): each view is played from its start and read every 2 s, and at every frame of the slow move that ends
+                # Views 2 and 3. Read every 2 s of the machine's clock, a touch that lasts three frames was seen on one run and not on the next.
+                pg, errs = K.open_stepped(one, PB, w, h, K.CH + '#vw=%d' % vw, hide=False); pg.evaluate("i=>__wm.viewGo(i,'play')", vw - 1); recs = []; rest = 0
+                for k in range(1200):
+                    K.tick(pg); ph, moving = pg.evaluate('(()=>[__wm.views().phase,__wm.mv.map.isMoving()])()')
+                    if ph == 'ease': continue   # the names are laid again when the camera stops
+                    if k % 25 == 0 or ph == 'end': recs.append(pg.evaluate(NOW))
+                    rest = rest + 1 if ph == 'end' and not moving else 0
+                    if rest > 12: break
                 pg.close()
                 if errs: fails.append('%s: page errors %s' % (tag, errs[:2]))
                 styles = set(); feats = {}; bad = {}; under = 0
@@ -140,14 +139,13 @@ def browser(serve, sizes):
 
 
 def main():
-    import check_preview as CP
     fails, notes = formats()
     if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
         for n in notes: print('    ' + n)
         for x in fails: print('FAIL ' + x)
         return 1 if fails else 0
     sizes = ((1440, 900), (390, 844)) if '--quick' in sys.argv else SIZES
-    f2, n2 = browser(CP.serve, sizes)
+    f2, n2 = browser(sizes)
     fails += f2; notes += n2
     for n in notes: print('    ' + n)
     if fails:

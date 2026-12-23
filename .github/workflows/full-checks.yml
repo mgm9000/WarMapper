@@ -44,9 +44,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [files, chapter, standard, orientation, punic]
+        group: [files, lead-up, chapter, standard, frames, orientation, lifecycle-1, lifecycle-2, lifecycle-3, lifecycle-4,
+                camera-1, camera-2, camera-3, camera-4, camera-5, punic]   # tests/data/check_full_tier.py fails if a group is missing here
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 90          # no group should take an hour; the longest took 5 h 37 min before the split of 23 Dec 2026
     steps:
       - uses: actions/checkout@v4
         with:

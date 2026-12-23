@@ -72,6 +72,17 @@ HIDE = "(()=>{const m=__wm.mv.map;for(const l of m.getStyle().layers){try{m.setL
 INIT = r"""()=>{window.U=null;window.R=[];window.__mvWas=false;
  window.__wmProbe=o=>{window.U={t:o.t,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.pts,u.op])}};
  const over=(a,b,p)=>a[0]<b[2]-p&&b[0]<a[2]-p&&a[1]<b[3]-p&&b[1]<a[3]-p;
+ window.MORE=(m,v)=>{const x={fx:{},at:{},pt:[],nm:[]},b=document.getElementById('vwbox'),c=b&&!b.hidden?b.querySelector('.cur'):null,z=m.getContainer().getBoundingClientRect();   // what the walks of the lead-up and the legs read (23 Dec 2026)
+  document.querySelectorAll('g.vwfix').forEach(g=>{x.fx[g.getAttribute('data-route')]=[+g.getAttribute('opacity'),Math.round(g.querySelector('path').getTotalLength())]});
+  x.it=document.querySelectorAll('g.intent').length;x.cl=v.hits.filter(h=>/^C:/.test(h.id)).map(h=>h.id.slice(2));
+  const A=__wm.arrows();x.na=A.length;const a=A.filter(q=>q.ahead)[0];x.ar=a?[a.px,a.want,a.step]:null;
+  x.sh=[].map.call(document.querySelectorAll('g.vwahead'),g=>Math.round(g.querySelectorAll('path')[2].getTotalLength()));
+  x.ld=!!document.querySelector('g.vwlead');x.st=b?b.scrollTop:0;x.cn=v.lines.map(l=>l.state).indexOf('cur');
+  if(c){const p=b.getBoundingClientRect(),q=c.getBoundingClientRect();x.cur=[q.top-p.top,q.bottom-p.top,p.height]}
+  (window.U?U.u:[]).forEach(u=>{x.at[u[0]]=[u[3],u[4]]});
+  (window.__more.points||[]).forEach(q=>{const p=m.project(q);x.pt.push([p.x,p.y])});
+  const W=window.__more.names||[];if(W.length)document.querySelectorAll('svg text').forEach(t=>{if(W.indexOf(t.textContent)>=0){const q=t.getBoundingClientRect();if(q.width)x.nm.push([t.textContent,[q.left-z.left,q.top-z.top,q.right-z.left,q.bottom-z.top]])}});
+  return x};
  window.REC=()=>{const m=__wm.mv.map,c=m.getCenter(),k=__wm.keyBox(),v=__wm.views(),U=window.U;
   const r={c:[c.lng,c.lat,m.getZoom()],u:U?U.u.map(x=>[x[0],x[1],x[2],x[6]]):[],dt:U?U.t:null,bad:[]};
   if(k){r.kb=1;r.t=k.t;r.ph=k.phase;r.mv=k.moving;r.pl=k.playing;r.sec=k.sec;r.box=k.box;r.card=k.card;r.held=k.held;
@@ -87,11 +98,24 @@ INIT = r"""()=>{window.U=null;window.R=[];window.__mvWas=false;
    window.__mvWas=k.moving}
   else if(v){r.t=v.t;r.i=v.i;r.ph=v.phase;r.mv=m.isMoving()||v.phase==='ease';r.gate=v.gateId;r.op=v.op;r.box=v.box;r.held=v.held;
    r.mk=v.marks.map(x=>x.key);r.ms=v.marks.map(x=>x.s);r.ln=v.lines.map(x=>x.state);r.clock=v.clock;
+   r.fd=v.fading;const nb=document.getElementById('vwnext');r.nx=nb?nb.textContent:'';
+   if(window.__more)r.x=MORE(m,v);
    const bx=v.box,B=r.bad;if(bx&&v.op>0.05){const ov=q=>q[0]<bx[2]&&q[2]>bx[0]&&q[1]<bx[3]&&q[3]>bx[1];
     v.hits.forEach(h=>{if((/^(C|N):/.test(h.id)||h.id.indexOf(':')<0)&&ov(h.r))B.push(h.id+' is under the box')});
     (U?U.u:[]).forEach(u=>{if(ov([u[1]-12,u[2]-9,u[1]+12,u[2]+9]))B.push(u[0]+' is under the box')})}}
   else{r.t=U?U.t:null}
-  window.R.push(r);return [r.t,r.ph,r.i,r.gate,r.mv,r.pl]}}"""
+  window.R.push(r);return [r.t,r.ph,r.i,r.gate,r.mv,r.pl,r.held]}}"""
+
+
+# What lies under the box of a page in views now (symbols, clashes, numbers, plan arrows, fixed lines, place names), the colony names drawn, and where
+# Savannah is (Lead-up Fix 5). Run on a page that stands still.
+CLEAR = """(function(){var v=__wm.views(),z=__wm.mv.map.getContainer().getBoundingClientRect(),bx=v.box,o=[];
+ function ov(r){return bx&&r[0]<bx[2]&&r[2]>bx[0]&&r[1]<bx[3]&&r[3]>bx[1]}
+ v.hits.forEach(function(h){if(ov(h.r))o.push(h.id)});
+ document.querySelectorAll('g.intent, g.vwfix, text.lm, g.vwmk').forEach(function(g){var b=g.getBoundingClientRect(),r=[b.left-z.left,b.top-z.top,b.right-z.left,b.bottom-z.top];if(ov(r))o.push(g.tagName+' '+(g.getAttribute('class')||'')+' '+(g.textContent||'').slice(0,30))});
+ var names={};document.querySelectorAll('text.al').forEach(function(t){names[t.textContent]=1});
+ var s=__wm.mv.map.project([-81.0911,32.0806]),sav=[].some.call(document.querySelectorAll('text'),function(t){return t.textContent==='Savannah'});
+ return {under:o,names:Object.keys(names),sav:[s.x,s.y],savName:sav,box:bx,w:z.width,h:z.height}})()"""
 
 
 def open_stepped(br, page, w, h, tail=CH, hide=True, errs=None, root=ROOT, drawn=True):
@@ -113,32 +137,40 @@ def tick(pg, n=1):
     for _ in range(n): pg.clock.fast_forward(STEP)
 
 
-def play(pg, page, most=9000, presenter=False):
+def play(pg, page, most=9000, presenter=False, at_end=None, stop_at=None):
     """Play the page from the chapter to its end, as a reader who clicks on at every gate and every view's end (the lead-up), and return one
-    record a frame. A gate's wait for a click is not counted: the click comes at once (fix 23's run)."""
-    kb = pg.evaluate('!!__wm.keyBox()'); vw = pg.evaluate('!!__wm.views()'); gates = []
+    record a frame. A gate's wait for a click is not counted: the click comes at once (fix 23's run). `at_end` (script): what the lead-up's page
+    shows as each view starts to play and as it ends, its camera at rest: R[-1]['starts'] and R[-1]['ends'], by view. In presenter mode the legs hold once each: R[-1]['holds'],
+    and whether each hold (1.2 s) and each gate (3 s) waited for Right: R[-1]['waited']. `stop_at`: play no further than this view."""
+    kb = pg.evaluate('!!__wm.keyBox()'); vw = pg.evaluate('!!__wm.views()'); gates = []; starts = {}; ends = {}; holds = []; waited = []
     if presenter: pg.evaluate('__wm.presenter.set(true)')
     if kb or not vw: pg.evaluate("document.getElementById('play').click()")
     else: pg.evaluate("__wm.viewGo(0,'play')")
     n = pg.evaluate('__wm.views()?__wm.views().n:0'); lastgate = None
     for i in range(most):
-        tick(pg); t, ph, vi, gate, mv, pl = pg.evaluate('REC()')
+        tick(pg); t, ph, vi, gate, mv, pl, held = pg.evaluate('REC()')
+        if stop_at is not None and vi == stop_at: break
+        if at_end and ph == 'play' and vi not in starts: starts[vi] = pg.evaluate(at_end)
         if kb:
             if presenter and ph == 'hold' and i > 3: pg.keyboard.press('ArrowRight'); continue
             if i > 50 and not pl: break
         elif gate:
             if vi >= n - 1: break
             if gate != lastgate: gates.append(gate); lastgate = gate
-            pg.evaluate('__wm.viewNext()')
+            if presenter: tick(pg, 37); waited.append(pg.evaluate('__wm.views().gateId') == gate); pg.keyboard.press('ArrowRight')   # the gate waits for the presenter too
+            else: pg.evaluate('__wm.viewNext()')
+        elif presenter and held:
+            holds.append(vi); tick(pg, 15); q = pg.evaluate('(()=>{const v=__wm.views();return [v.held,v.i]})()'); waited.append(q == [True, vi]); pg.keyboard.press('ArrowRight')
         elif ph == 'end':
             lastgate = None
             if page == 'greene-lead-up-1780':
                 if not mv:
+                    if at_end: ends[vi] = pg.evaluate(at_end)
                     if vi == n - 1: break
                     pg.evaluate('__wm.viewNext()')   # a view of the lead-up waits for Next once its camera stands
             elif vi == n - 1: break
     tick(pg, 6); pg.evaluate('REC()')   # the end as it settles (Next comes onto the map a few frames after the clock stops): judged, not counted
-    R = pg.evaluate('window.R'); R[-1]['tail'] = True
+    R = pg.evaluate('window.R'); R[-1].update(tail=True, starts=starts, ends=ends, holds=holds, waited=waited)
     return R, kb, gates
 
 
@@ -187,13 +219,16 @@ def covered(R, rep, tag, skip=lambda r: False):
 
 
 def eased_drawn(R, rep, tag):
-    """views pages: no force drawn while the camera eases to a view (fix 5, 11, 16); the first 0.25 s is the fade of the last"""
+    """views pages: no force drawn while the camera eases to a view (fix 5, 11, 16); the first 0.25 s is the fade of the last. Where the recording
+    reads them (the lead-up), no number, plan arrow or fixed line either (Lead-up Fix 5)."""
     run = 0
     for r in R:
         if r.get('ph') == 'ease' and not r.get('gate'):
             run += 1
             if run * STEP / 1000 > 0.25 and any(u[3] is None or u[3] > 0.02 for u in r['u']):
                 rep.fail('%s view %d: forces drawn while the camera eases' % (tag, (r.get('i') or 0) + 1)); return
+            if run * STEP / 1000 > 0.25 and r.get('x') and (r.get('mk') or r['x']['it'] or r['x']['fx']):
+                rep.fail('%s view %d: drawn while the camera eases: numbers %s, %d plan arrows, lines %s' % (tag, (r.get('i') or 0) + 1, r['mk'], r['x']['it'], sorted(r['x']['fx']))); return
         else: run = 0
 
 
@@ -223,7 +258,8 @@ def legs(R):
 
 
 def box_after_last(R, rep, tag, hold=2.0, fade=0.5, skip_last=True):
-    """views pages in legs (the campaign, South Carolina 1781): after a leg's last number the box stays `hold` s and fades over `fade` s (Fix 11, Fix 23)"""
+    """views pages in legs (the campaign, South Carolina 1781): after a leg's last number the box stays `hold` s and fades over `fade` s, and is gone
+    (Fix 11, Fix 23). `hold` None: not judged (presenter mode waits for Right)."""
     L = legs(R); ks = sorted(L)
     for i in ks[:-1] if skip_last else ks:
         F = L[i]; last = max((j for j, r in enumerate(F) if r.get('mk') and any(k.split(':')[0] == str(i) for k in r['mk'])), default=None)
@@ -231,8 +267,9 @@ def box_after_last(R, rep, tag, hold=2.0, fade=0.5, skip_last=True):
         full = [r for r in F if r.get('ph') == 'end' and (r.get('op') or 0) >= 0.99]
         fading = [r for r in F if r.get('ph') == 'end' and 0.01 < (r.get('op') or 0) < 0.99]
         h = len(full) * STEP / 1000; f = len(fading) * STEP / 1000
-        if not (hold - 0.45 <= h <= hold + 0.45) or not (fade - 0.25 <= f <= fade + 0.3):
-            rep.fail('%s leg %d: the box stays %.1f s after the leg and fades over %.1f s (%.1f and %.1f wanted)' % (tag, i + 1, h, f, hold, fade))
+        if (hold is not None and not hold - 0.1 <= h <= hold + 0.3) or not fade - 0.1 <= f + STEP / 1000 <= fade + 0.35:   # the frame a fade begins or ends on is drawn whole or gone
+            rep.fail('%s leg %d: the box stays %.2f s after the leg and fades over %.2f s (%s and %.1f wanted)' % (tag, i + 1, h, f, hold, fade))
+        rep.ok(fading and min(r['op'] for r in fading) <= 0.2, '%s leg %d: the box never faded' % (tag, i + 1))
 
 
 PHONE_JS = r"""(()=>{const p=document.getElementById('panel'),o=[],c=document.getElementById('credit');
@@ -263,12 +300,14 @@ def phone(br, page, rep, tail=CH, card=True, pane_lines=None, drawn=True):
 
 
 _RECORDINGS = {}
-def recording(br, page, w=1440, h=900, tail=CH):
+MORE = {}   # page: what its recording reads besides (points and names on the map, the script run at each view's start and end); set by the page's check
+def recording(br, page, w=1440, h=900, tail=CH, presenter=False):
     """one play-through of the page from the chapter, shared by every check of the run that reads it"""
-    key = (page, w, h, tail)
+    key = (page, w, h, tail, presenter)
     if key not in _RECORDINGS:
-        errs = []; pg, errs = open_stepped(br, page, w, h, tail, errs=errs)
-        R, kb, gates = play(pg, page); pg.close(); _RECORDINGS[key] = (R, kb, gates, errs)
+        errs = []; pg, errs = open_stepped(br, page, w, h, tail, errs=errs); more = MORE.get(page) or {}
+        if more: pg.evaluate('q=>{window.__more=q}', {'points': more.get('points', []), 'names': more.get('names', [])})
+        R, kb, gates = play(pg, page, presenter=presenter, at_end=more.get('at_end')); pg.close(); _RECORDINGS[key] = (R, kb, gates, errs)
     return _RECORDINGS[key]
 
 
@@ -307,23 +346,13 @@ def told(why, most=8, room=1500):
     return ' | '.join(why[:most])[:room] + (' | and %d more' % (len(why) - most) if len(why) > most else '')
 
 
-REAL_CLOCK = {'lead_up_beats', 'lead_up_view3', 'lead_up_moves', 'campaign_legs', 'sc_legs'}   # parts that time the page on the machine's own clock
-
-
 def part(rep, name, *args, quiet=False):
-    """Run one of the page's parts (tests/pages/parts/<name>.py: a fix's own walk, its snapshot of the day cut out) and keep its verdict.
-    A part that times the page on the machine's own clock (REAL_CLOCK) misreads short timings on a busy machine (seen on main, 21 Dec 2026):
-    it gets one more run, alone, and a pass then is reported as such. The same rules are held on the page's own clock by the page check."""
+    """Run one of the page's parts (tests/pages/parts/<name>.py: a fix's own walk, its snapshot of the day cut out) and keep its verdict. No part times
+    the page on the machine's clock: the six that did are in tests/retired/ (23 Dec 2026), and none gets a second run."""
     import time
-    def once():
-        t0 = time.time(); r = subprocess.run([sys.executable, os.path.join(HERE, 'parts', name + '.py')] + list(args), cwd=ROOT, capture_output=True, text=True)
-        out = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l]
-        return r.returncode, out, time.time() - t0
+    t0 = time.time(); r = subprocess.run([sys.executable, os.path.join(HERE, 'parts', name + '.py')] + list(args), cwd=ROOT, capture_output=True, text=True); dt = time.time() - t0
+    out = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l]
     tag = 'part %s%s' % (name, (' ' + ' '.join(args)) if args else '')
-    rc, out, dt = once()
-    if rc and name in REAL_CLOCK and '--format' not in args:
-        first = reasons(out); rc, out, dt2 = once(); dt += dt2
-        if not rc: rep.note('%s: kept on its second run (%.0f s; the first, on the machine\'s clock, read: %s)' % (tag, dt, ' | '.join(first[:3])[:400])); return True
-    if rc: rep.fail('%s: failed (%.0f s): %s' % (tag, dt, told(reasons(out))))
+    if r.returncode: rep.fail('%s: failed (%.0f s): %s' % (tag, dt, told(reasons(out))))
     else: rep.note('%s: kept (%.0f s)' % (tag, dt))
-    return rc == 0
+    return r.returncode == 0

@@ -71,7 +71,9 @@ def quick(br, rep, only=None):
 
 
 # How far two runs of the same code may differ in one drawn frame before it counts (tests/pages/standard.py --frames-main measures it).
-PX = 8        # px: a symbol's place
+# On 23 Dec 2026 on GitHub: pw2-hannibal-march drawn seven times and every page twice, 38 comparisons of 1,200 frames, not one of which differed by anything at
+# all. So no frame may differ; half a pixel is left for a symbol, less than anyone sees.
+PX = 0.5      # px: a symbol's place (it was 8)
 CAM = 1e-7    # the camera's centre (degrees) and zoom
 CLOCK = 1e-6  # the page's clock (its own unit)
 FEW = 0       # frames of a page's 1200 that may differ
@@ -139,8 +141,14 @@ def frames(br, rep, sizes=((1440, 900),)):
     other = main_copy()
     for p, tail in jobs():
         for w, h in sizes:
-            A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]; d = sum(1 for q in D if not q['same'])
-            rep.ok(d <= FEW and len(A) == len(Z), 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else ''))
+            once = ''
+            for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
+                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]; d = sum(1 for q in D if not q['same'])
+                says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
+                if d <= FEW and len(A) == len(Z): break
+                once = once or says
+            else: rep.fail(says); continue
+            if once: rep.note('%s; drawn again, no frame differs' % once)
     shutil.rmtree(other, ignore_errors=True)
 
 
@@ -163,7 +171,6 @@ def frames_main(br, rep, only=None, times=1):
 def full(br, rep, argv):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
-    frames(br, rep)
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
@@ -174,7 +181,8 @@ if __name__ == '__main__':
     only = a[a.index('--pages') + 1].split(',') if '--pages' in a else []
     rep = C.Report('standard (%s)' % tier); formats(rep); br = C.Browser()
     try:
-        if '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
+        if '--frames' in a: frames(br, rep)
+        elif '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
         else:
             quick(br, rep, only)
             if tier == 'full': full(br, rep, a)

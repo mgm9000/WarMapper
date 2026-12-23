@@ -10,3 +10,14 @@ Kept so that nothing is lost. No run starts them (`tests/run_quick.py` and `test
 - `check_fix21c.py` (failed on main for the same reason: pages drawn as `0ad4b00` drew them). Its rules are kept: the map fills its room at four sizes, the box as wide with the text hidden, nothing under it (`tests/pages/parts/all_map_room.py`, full tier; the room on a phone in every quick run).
 - `check_fix22.py` (failed on main: it asked that the lead-up's file differ from main's in exactly one number). Its rules are kept: every scorecard fits its pane (`tests/pages/parts/chapter_scorecards.py`, full tier).
 - `check_fix23.py` (the chain in 10 minutes, Guilford at Cowpens's speed; D-397..D-405): merged into `tests/pages/chapter.py` (the chain, the speeds) and the five page checks (their lengths, number gaps, the clock and the camera); its frame-by-frame comparison with main is `tests/pages/standard.py` frames(), full tier, run when `app/` changed.
+
+## Retired 23 Dec 2026: six walks that timed the page on the machine's clock
+
+They read short timings (a 2 s beat, a 0.5 s fade) off the clock on the wall, so on GitHub's machines they failed on `main`, on other legs and beats from run to run. What each asked is asked now on the page's own clock, 80 ms a frame; what each asked of the files is a part of its own, run in the quick tier. They were written for `tests/pages/parts/` and look for their neighbours there.
+
+- `lead_up_beats.py` (Lead-up Fix 5; D-222..D-229): `tests/pages/lead_up.py`, `judge()` (beats, camera), `moves()` (raids, the line to Winnsboro, plan arrows, slow moves), `ends()` (nothing under the box, Savannah, the colony names, no gate), `back()` (Back; View 4 dragged); files: `parts/lead_up_files.py`.
+- `lead_up_view3.py` (Lead-up Fix 6; D-230..D-234): `tests/pages/lead_up.py`, `judge()` (the ride), `moves()` (the slow move), `ends()` (View 2's box and line 5, number 8, the names kept), `back()`; files: `parts/lead_up_files.py`.
+- `lead_up_moves.py` (Lead-up Fixes 7, 7b; D-235..D-250): `tests/pages/lead_up.py`, `moves()` (Cornwallis's and Gates's marches and lines, the arrow ahead of Greene, the lit line in view), `judge()` (no halt, the numbers' size), `back()`; files: `parts/lead_up_files.py`.
+- `campaign_legs.py` (Fix 11; D-265..D-274): `tests/pages/legs.py`, `judge()` and `walk()`; files: `parts/campaign_views.py`.
+- `sc_legs.py` (Fix 16; D-316..D-324): `tests/pages/legs.py`, `judge()` and `walk()`; `tests/pages/sc_1781.py`, `gates_walk()` and `bar()`; files: `parts/sc_views.py`.
+- `campaign_commanders.py`, its browser walk (Fix 18; D-325..D-332): `tests/pages/campaign.py`, `who()` and `full()`; `tests/pages/lead_up.py`, `supply()`; its file checks stay in `parts/campaign_commanders.py`.
