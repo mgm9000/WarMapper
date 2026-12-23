@@ -47,7 +47,7 @@ Nothing in the checks changes. GitHub then counts the minutes: a private reposit
 
 A new fault. Every fault already on main is on the list `KNOWN` in `tests/run_full.py`, with its D id: the run reports it as "known" and stays green. The list takes a fault by its exact words, so the same step with any other failure beside it, or a worse one, still fails (`tests/data/check_full_tier.py`). Remove a line once its fault is fixed.
 
-No part of the chapter's checks times the page on the machine's clock any more. The six old walks that did are in `tests/retired/`; what they asked is asked by the page checks, on the page's own clock.
+No part of the chapter's checks times the page on the machine's clock any more. The six old walks that did are in `tests/retired/`; what they asked is asked by the page checks, on the page's own clock. Some parts still open a page and wait a fixed time before they look; they measure places, not seconds.
 
 ### The groups
 
