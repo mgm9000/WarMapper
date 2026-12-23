@@ -23,6 +23,7 @@ Checks for Fix 7 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 7 of claude/hi
   - name_leader (View 1): SOUTH CAROLINA is drawn with its line, and the name and its line lie over no force, flag, clash, name or the box.
 """
 import json, math, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tests', 'views')); sys.path.insert(0, os.path.join(ROOT, 'tools'))

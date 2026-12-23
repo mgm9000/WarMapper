@@ -18,6 +18,7 @@ and the cameras were aimed for the full size, so the ground stood too far left, 
   - a map the reader has moved stays where it was put when the text is shown; the text shown while the camera is on its way: it arrives at the right place.
 """
 import functools, http.server, os, shutil, socketserver, subprocess, sys, tempfile, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = '?chapter=hist-340-greene'; PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); BASE = '0ad4b00'
 SIZE = "(()=>{const m=document.getElementById('map'),c=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,c.clientWidth,c.clientHeight]})()"

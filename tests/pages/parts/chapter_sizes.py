@@ -18,6 +18,7 @@ the unit box." The Militia mark on all militia in this chapter; the standard pag
     lines where a page draws a key; no text of the word runs out of its frame.
 """
 import functools, http.server, json, os, socketserver, subprocess, sys, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
 PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'

@@ -17,6 +17,7 @@ none of it is history):
   - a page without views (greene-carolina-campaign opened without ?chapter=; the South Carolina orientation, retired on 20 Dec 2026, was this page before) shows none of it.
 """
 import json, os, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))

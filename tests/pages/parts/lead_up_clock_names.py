@@ -12,6 +12,7 @@ Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the HI
   - name_at is inert on a page with no views (greene-carolina-campaign opened without ?chapter=, an orientation, draws its own names; until 20 Dec 2026 this was sc-orientation, retired by SC-20).
 """
 import os, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))

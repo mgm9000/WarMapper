@@ -21,6 +21,7 @@ Checks for the view options of Fix 5 (13 Dec 2026, the HIST 340 Greene lead-up; 
   - the options are inert elsewhere: no other page's battle file carries them (the made-up page of check_views.py is checked there).
 """
 import glob, json, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))

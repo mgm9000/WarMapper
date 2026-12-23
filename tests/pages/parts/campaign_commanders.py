@@ -15,6 +15,7 @@ Checks for Fix 18 of the HIST 340 Greene chapter (16 Dec 2026), Morgan's notes o
   - the exporter refuses a split that names an unknown track, row or size, or an id in use; the format check takes a number at several places and at nothing else.
 """
 import copy, json, os, subprocess, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'pipeline'), os.path.join(ROOT, 'tests', 'preview')]
 from campaign_routes import km, length, seg_dist, cross, rows, REV

@@ -31,6 +31,7 @@
     pages (sea_pixels): the theater map alone (thr), the regional map over it (rgn) and the Carolinas with terrain (r75t).
 """
 import json, os, re, subprocess, sys, threading, functools, http.server, socketserver
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
@@ -272,6 +273,26 @@ def promoted_course(rev):
     return ['courses/hist-340/course.json', 'courses/hist-340/index.html']
 
 
+# Morgan, 22 Dec 2026 (the fonts live in the repo: "no page asks Google for anything"; "Every playbacks/*/index.html may differ from origin/main
+# only in its font lines"): the ninth exception. The Google lines, exactly as they were, give way to the one link to app/vendor/fonts/fonts.css.
+GOOGLE_PLAYBACK = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600'
+                   '&family=IBM+Plex+Mono:wght@400;500&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">')
+GOOGLE_PACKET = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                 '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;600&display=swap">')
+
+
+def font_lines_only(rev, f):
+    """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
+    else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
+    if not f.endswith('index.html'): return False
+    if f.startswith('playbacks/'): google, href = GOOGLE_PLAYBACK, '../../app/vendor/fonts/fonts.css'
+    elif f.startswith('courses/'): google, href = GOOGLE_PACKET, '../../app/vendor/fonts/fonts.css'
+    else: google, href = GOOGLE_PACKET, 'app/vendor/fonts/fonts.css'
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path) or old.count(google.encode()) != 1: return False
+    return open(path, 'rb').read() == old.replace(google.encode(), ('<link rel="stylesheet" href="%s">' % href).encode())
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -478,6 +499,8 @@ def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
+    fonted = [f for f in bad if font_lines_only(rev, f)]
+    bad = [f for f in bad if f not in fonted]
     ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
@@ -499,6 +522,7 @@ def main(argv):
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
+    if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
     if button: print('    the fifth exception, ordered by Morgan on 17 Dec 2026 (Fix 17: one Options button on every map): %d pages differ from %s only in the setting controls.options: %s' % (len(button), rev, ', '.join(button)))

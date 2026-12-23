@@ -30,6 +30,7 @@ infantry cross and keeps the HQ; View 4's first line is kind plain (no dash, no 
     - presenter mode: Right steps view by view to the end of View 4 (no gate), and a Right there opens Cowpens.
 """
 import csv, io, json, os, subprocess, sys, functools, http.server, socketserver, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))

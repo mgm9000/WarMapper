@@ -20,6 +20,7 @@ camera is not counted as a march). Four times a second it also notes whether a b
 A full run of the twenty pages takes about an hour. Needs playwright and a Chrome or Chromium.
 """
 import argparse, glob, json, math, os, statistics, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'pipeline'))
 from check_page import serve, NET

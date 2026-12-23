@@ -10,6 +10,7 @@ claude/punic-wars-prompt.md, 30 Nov 2026).
 Pictures go outside the repo (they carry tiles from the internet). The checks print FAIL lines; the load prints one line per run.
 """
 import argparse, json, os, re, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET, SIZES
 

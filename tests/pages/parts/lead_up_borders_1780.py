@@ -28,6 +28,7 @@ Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders rema
       the name over no colony line; which of its places is used is reported; at sea, its line's least distance to a colony line is reported.
 """
 import json, os, subprocess, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))

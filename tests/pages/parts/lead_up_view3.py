@@ -15,6 +15,7 @@ Checks for Fix 6 of the HIST 340 Greene lead-up (13 Dec 2026; Fix 6 of claude/hi
     Charlotte is still on the map; Back from View 4 shows View 3 at its own camera; Next from the end of View 3 goes on to View 4.
 """
 import json, os, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tests', 'views')); sys.path.insert(0, os.path.join(ROOT, 'tools'))

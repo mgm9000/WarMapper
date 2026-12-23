@@ -8,6 +8,7 @@ no page errors. For each disputed reading (SR-48): the map zoomed out to show th
 and its name on the map, the reading in the pane's table, and a picture of it. The sections not built yet are skipped and listed.
 """
 import argparse, json, os, re, sys, time
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve
 

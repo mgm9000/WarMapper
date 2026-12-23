@@ -24,6 +24,7 @@ The reference is the same page with the setting taken out (the row of menus over
   - "Back to the text", the button and Escape close it; a unit, the i button and hiding the text close it; a pane folded away, or a phone's strip, is put back.
 """
 import functools, http.server, json, os, re, socketserver, subprocess, sys, threading
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 BASE = os.environ.get('FIX17_BASE', '4e443c8')   # main as Fix 17 found it
 CH = '/?chapter=hist-340-greene'

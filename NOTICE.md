@@ -38,6 +38,7 @@ WarMapper's own code, data and documentation are covered by [LICENSE](LICENSE) (
 | Package | Licence | Where |
 |---|---|---|
 | MapLibre GL JS | BSD 3-Clause, text in `app/vendor/MAPLIBRE-LICENSE.txt` | `app/vendor/` |
+| Zilla Slab, Inter, IBM Plex Mono, IM Fell English and IM Fell English SC (the fonts), copied from the `@fontsource` packages on npm | SIL Open Font License 1.1, one file a family: `app/vendor/fonts/LICENSE-*.txt` | `app/vendor/fonts/`, and written into offline copies |
 
 ## Written sources
 

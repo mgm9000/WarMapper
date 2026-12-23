@@ -15,6 +15,7 @@ Exit 1 when a frame flips with no row of its own saying the body faced about (wi
 Needs playwright and a Chrome or Chromium.
 """
 import argparse, json, math, os, sys
+import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
 

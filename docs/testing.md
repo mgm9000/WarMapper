@@ -45,7 +45,13 @@ Nothing in the checks changes. GitHub then counts the minutes: a private reposit
 
 ### Known faults and old walks (21 Dec 2026)
 
-`tests/run_full.py` reports three faults already on main as "known" (`KNOWN`: a Labels cell the workbook round trip changes; Guilford at 1920x1080 and 1280x720; the Siege of Carthage on a phone, phases 8 and 9); any other failure in those steps still fails. Remove a line once its fault is fixed. The parts in `tests/pages/parts/` that time the page on the machine's clock (`common.REAL_CLOCK`) get one more run if they fail; on GitHub's machines they, and the label checks of `lead_up_borders*` (fonts), can still read differently. Their rules are held on the page's own clock by the page checks.
+`tests/run_full.py` reports three faults already on main as "known" (`KNOWN`: a Labels cell the workbook round trip changes; Guilford at 1920x1080 and 1280x720; the Siege of Carthage on a phone, phases 8 and 9); any other failure in those steps still fails. Remove a line once its fault is fixed. The parts in `tests/pages/parts/` that time the page on the machine's clock (`common.REAL_CLOCK`) get one more run if they fail; on GitHub's machines they can still read differently. Their rules are held on the page's own clock by the page checks.
+
+The two `lead_up_borders*` parts fail on the lead-up: in the real font a colony line reaches 1 to 2 px into the "DE" label (1280x720, 1366x768 and a phone). Readers see it; it waits for a fix (22 Dec 2026).
+
+## Fonts (22 Dec 2026)
+
+The five font families are in `app/vendor/fonts/`, so a session, GitHub's machines, readers and the offline copy draw the same letters. A check that opens a page imports `tests/fonts_ready.py`, which makes every `goto` and `reload` wait until the page's fonts have arrived; a new check file that opens pages needs that one line too. `tests/pages/standard.py` fails a page that asks Google for a font or has no Zilla Slab.
 
 ## When a fix adds a check
 
