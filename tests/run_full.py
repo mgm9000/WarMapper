@@ -20,6 +20,8 @@ Groups:
 """
 import os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = sys.executable
+sys.path.insert(0, os.path.join(HERE, 'pages'))
+from common import reasons
 SHOTS = os.environ.get('WM_SHOTS') or tempfile.mkdtemp(prefix='wm-shots-')
 
 GROUPS = {
@@ -29,6 +31,8 @@ GROUPS = {
         ('check_preview.py (files)', [PY, 'tests/preview/check_preview.py', '--against', 'origin/main']),
         ('data_guard.py', [PY, 'tests/pages/data_guard.py']),
         ('check_data.py', [PY, 'tests/data/check_data.py']),
+        ('check_runner_reasons.py', [PY, 'tests/data/check_runner_reasons.py']),
+        ('check_chapter_refusal.py', [PY, 'tests/data/check_chapter_refusal.py']),
         ('check_names_index_rules.py', [PY, 'tests/orientation/check_names_index_rules.py']),
         ('check_punic_chain.py (files)', [PY, 'tests/orientation/check_punic_chain.py']),
         ('make_views_demo.py', [PY, 'tests/views/make_views_demo.py']),
@@ -88,9 +92,12 @@ def main(argv):
                 if os.environ.get('GITHUB_ACTIONS'): print('::warning title=%s (known failure)::%s' % (name, KNOWN[name][1]), flush=True)
                 out.append((g, name, ok, dt)); continue
             print('%-12s %-42s %s %6.0f s' % (g, name, 'pass' if r.returncode == 0 else ('report' if ok else 'FAIL'), dt), flush=True)
+            if not ok:   # the reasons that the last lines would not show
+                early = [l for l in reasons(lines) if l not in [x.strip() for x in lines[-25:]]]
+                if early: print('    ' + '\n    '.join(early[:40] + (['and %d more' % (len(early) - 40)] if len(early) > 40 else [])), flush=True)
             if not ok or '--verbose' in argv: print('    ' + '\n    '.join(lines[-25:]), flush=True)
             if not ok and os.environ.get('GITHUB_ACTIONS'):   # on GitHub: an annotation on the pull request with what failed
-                msg = ' | '.join(l.strip() for l in lines if 'FAIL' in l)[:1800] or ' | '.join(l.strip() for l in lines[-6:])[:1800]
+                msg = ' | '.join(reasons(lines))[:1800]
                 print('::error title=%s (%s)::%s' % (name, g, msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')), flush=True)
             out.append((g, name, ok, dt))
     bad = [n for g, n, ok, _ in out if not ok]

@@ -159,4 +159,4 @@ def browser(sizes):
 if __name__ == '__main__':
     bad = formats()
     if '--format' not in sys.argv: bad += browser([(1440, 900)] if '--quick' in sys.argv else [(1920, 1080), (1440, 900), (390, 844)])
-    print('\n'.join(bad) if bad else 'Fix 20: all kept'); sys.exit(1 if bad else 0)
+    print('\n'.join('FAIL ' + x for x in bad) if bad else 'Fix 20: all kept'); sys.exit(1 if bad else 0)

@@ -289,13 +289,13 @@ def main():
     import tempfile
     with contextlib.redirect_stdout(io.StringIO()), tempfile.TemporaryDirectory() as td: b2 = bf.write(E.export([p for p in W2['Playbacks'] if p['playback_id'] == PB][0], W2), os.path.join(td, 'battle.json'))
     f2, _ = CC.rules(b2, W2); hit = [f for f in f2 if f.startswith('Connection rule') and 'TP03' in f]
-    print('connection rule on a movement that misses its event: %s' % ('caught: ' + hit[0] if hit else 'NOT CAUGHT')); bad += not hit
+    print('%sconnection rule on a movement that misses its event: %s' % ('' if hit else 'FAIL ', 'caught: ' + hit[0] if hit else 'NOT CAUGHT')); bad += not hit
     # the storyline gate: the made-up chapter passes, and fails once a bridge is gone
     own = {'o': {'playback': PB}, 'c': {'playback': CPB}, 'b': {'playback': BPB}}; ch = {'id': 'test-chapter', 'order': ['o', 'c', 'b'], 'gate': True}
     g1 = build.chapter_gate(ch, own, lambda n: files[n], 'hist-340')
     nb = copy.deepcopy(files); [x.pop('bridge', None) for x in nb[CPB]['summaries'] if x['kind'] == 'end']
     g2 = build.chapter_gate(ch, own, lambda n: nb[n], 'hist-340')
-    print('storyline gate on the made-up chapter: %s; with the campaign\'s bridge taken away: %s' % ('passes' if not g1 else 'FAILS: ' + '; '.join(g1), ('fails as it should (%s)' % g2[0]) if g2 else 'PASSES (wrong)'))
+    print('%sstoryline gate on the made-up chapter: %s; with the campaign\'s bridge taken away: %s' % ('FAIL ' if g1 or not g2 else '', 'passes' if not g1 else 'FAILS: ' + '; '.join(g1), ('fails as it should (%s)' % g2[0]) if g2 else 'PASSES (wrong)'))
     bad += bool(g1) + (not g2)
     return 1 if bad else 0
 

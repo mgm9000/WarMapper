@@ -194,7 +194,7 @@ def main():
     if 'views' in battle.get('playback', {}) or 'stepper' in battle.get('playback', {}): print('  FAIL the stepper settings are left in playback'); bad += 1
     for why, got in bad_rows():
         ok = got is not None and not str(got).startswith('wrong message')
-        print('  format check, %s: %s' % (why, ('accepted' if got == 'accepted' else 'caught') if ok else ('NOT CAUGHT' if got is None else got))); bad += not ok
+        print('  %sformat check, %s: %s' % ('' if ok else 'FAIL ', why, ('accepted' if got == 'accepted' else 'caught') if ok else ('NOT CAUGHT' if got is None else got))); bad += not ok
     return 1 if bad else 0
 
 

@@ -207,7 +207,7 @@ def main(argv):
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     if a.json: json.dump(keep, open(a.json, 'w'))
     if notes: print('\n'.join(['', 'REPORTED, not failed (no camera plan yet, or a quiet year, or --expect-off):'] + ['  ' + x for x in notes]))
-    print('\n'.join(['', 'NOT AS SET:'] + ['  ' + x for x in bad]) if bad else '\ncamera as set')
+    print('\n'.join(['', 'NOT AS SET:'] + ['  FAIL ' + x for x in bad]) if bad else '\ncamera as set')
     return 1 if bad else 0
 
 

@@ -76,7 +76,7 @@ def main(argv):
                 if re.search(r'\b%s\b' % bad_date, pg.inner_text('body')): bad.append('%s: %r on the page (a date closer than the sources give, or a weekday)' % (tag, bad_date))
             pg.close()
         br.close()
-    for e in errs: print('  page error', e)
+    for e in errs: print('  FAIL page error', e)
     for x in bad: print('  FAIL', x)
     print('The Siege of Carthage in the browser: %s' % ('all kept' if not bad and not errs else '%d failed' % (len(bad) + len(errs))))
     return 1 if bad or errs else 0

@@ -96,7 +96,7 @@ def main(argv):
                     pg.screenshot(path=os.path.join(a.out, '%s-%s-3-played.png' % (pb, name)))
                 pg.close()
         br.close()
-    for e in errs: print('  page error', e)
+    for e in errs: print('  FAIL page error', e)
     for x in bad: print('  FAIL', x)
     if times:
         for k, v in times.items(): print('  play time %-15s %4d s' % (k, v))

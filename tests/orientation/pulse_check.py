@@ -139,7 +139,7 @@ def main(argv):
     if a.json: json.dump(keep, open(a.json, 'w'))
     if a.summary: json.dump(table, open(a.summary, 'w'), indent=1)
     if notes: print('\n'.join(['', 'REPORTED, not failed:'] + ['  ' + x for x in notes]))
-    print('\n'.join(['', 'THE CAMERA PULSES OR LOSES ITS UNITS:'] + ['  ' + x for x in bad]) if bad else '\nno pulse: every change of scale stands alone')
+    print('\n'.join(['', 'THE CAMERA PULSES OR LOSES ITS UNITS:'] + ['  FAIL ' + x for x in bad]) if bad else '\nno pulse: every change of scale stands alone')
     return 1 if bad else 0
 
 

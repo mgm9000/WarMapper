@@ -7,7 +7,8 @@ import export_battles as E
 
 W = E.load()
 fail, warn = E.names_index_rules(W)
-assert not fail, 'the real index breaks a rule:\n' + '\n'.join(fail)
+for x in fail: print('  FAIL ' + x)
+assert not fail, 'the real index breaks a rule'
 print('real index: %d places, %d forms, all rules kept (%d warnings)' % (len(W['Gazetteer']), len(W['Name forms']), len(warn)))
 
 good = {'place_id': 'PN-TEST', 'kind': 'town', 'lat': 41.0, 'lon': 12.0, 'precision_m': 1000, 'ident_status': 'probable', 'modern_name': 'Testa',
