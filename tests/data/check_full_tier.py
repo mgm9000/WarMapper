@@ -25,7 +25,10 @@ CASES = [   # step, its lines, known?
     (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 2, name MD x SB76-BND-26 1'))], False),   # another name in the same line
     (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 12'))], False),                           # farther into the label
     (LU, [borders(BOX.replace('SB76-BND-26', 'SB76-BND-11'))], False),                                # another line
-    (LU, [borders(BOX.replace('View 1', 'View 3'))], False),                                          # another view
+    (LU, [borders(BOX, BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 3', PHONE)], True),
+    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 9')], False),
+    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name VIRGINIA x NC75-BND-VA 1')], False),
+    (LU, [borders(BOX.replace('View 1', 'View 2'))], False),                                          # another view
     (LU, [borders(BOX, PHONE, 'and 3 more')], False),                                                 # a failure not shown
     (LU, [borders(BOX), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
     (LU, [borders(BOX), 'Traceback (most recent call last):'], False),
