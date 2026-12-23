@@ -1,67 +1,20 @@
-# The full tier of WarMapper's checks (tests/run_full.py), 21 Dec 2026 (the check diet).
-# It runs by itself on every pull request and on main; no Claude session waits for it. Each group runs on a machine of its own, so the
-# browser checks never share a processor with another check, and the results show on the pull request ("Checks").
-# The repository is public, so GitHub's standard runners cost nothing.
 name: full checks
 on:
-  pull_request:
   push:
-    branches: [main]
-  workflow_dispatch:            # by hand: the full tier, or (runs above 0) only main's pages drawn against themselves
-    inputs:
-      main_against_main:
-        description: 'How many times to draw main against main (0: run the full tier instead)'
-        default: '0'
-concurrency:                  # a newer push to the same pull request stops the run of the older one
-  group: full-checks-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [claude/full-tier-measure]
 jobs:
-  # How much two runs of the same code differ on GitHub's machines (tests/pages/standard.py --frames-main): the tolerance of the frame comparison is
-  # set from it. Only when asked for by hand; it reports and never fails.
-  main-against-main:
-    if: github.event_name == 'workflow_dispatch' && inputs.main_against_main != '0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: |
-          pip install playwright openpyxl numpy scipy shapely
-          python -m playwright install --with-deps chromium
-      - run: git fetch origin main:refs/remotes/origin/main --force || true
-      - name: pw2-hannibal-march, ${{ inputs.main_against_main }} times
-        env:
-          TIMES: ${{ inputs.main_against_main }}
-        run: python tests/pages/standard.py --frames-main "$TIMES" --pages pw2-hannibal-march
-      - name: every page, once
-        run: python tests/pages/standard.py --frames-main 1
-  full:
-    if: github.event_name != 'workflow_dispatch' || inputs.main_against_main == '0'
+  camera:
     strategy:
       fail-fast: false
       matrix:
-        group: [files, chapter, standard, orientation, punic]
+        page: [greene-operational-brief, pw1-lilybaeum, pw2-africa, pw2-hannibal-march, pw2-spain-and-italy, pw2-the-long-war, trenton, ypres]
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0          # the checks compare with origin/main
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Python packages and the browser
-        run: |
+        with: {python-version: '3.12'}
+      - run: |
           pip install playwright openpyxl numpy scipy shapely
           python -m playwright install --with-deps chromium
-      - name: origin/main
-        run: git fetch origin main:refs/remotes/origin/main --force || true
-      - name: run the ${{ matrix.group }} group
-        env:
-          WM_SHOTS: ${{ runner.temp }}/shots
-        run: python tests/run_full.py --group ${{ matrix.group }}
-      # The checks' pictures are not kept: they carry third-party map tiles, and anyone can download a public repository's artifacts (SR-22).
+      - run: python tests/orientation/pulse_check.py ${{ matrix.page }} --limit 2400 --lenient

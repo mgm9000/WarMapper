@@ -30,9 +30,9 @@ from check_page import serve, NET
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SAMPLER = '''()=>{window.__Z=[];var w=window.__wm,m=w.mv.map;setInterval(function(){var c=m.getCenter(),at=(/at=([^&]*)/.exec(w.link())||[])[1]||'';
-  var F=window.__F||[],f=F.length?F[F.length-1]:null,u=f?f.units:[],cv=m.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,on=u.filter(function(q){return q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H}).length;
+  var F=window.__F||[],f=F.length?F[F.length-1]:null,u=f?f.units:[],cv=m.getCanvas(),W=cv.clientWidth,H=cv.clientHeight,off=u.filter(function(q){return !(q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H)}),on=u.length-off.length;
   window.__Z.push([Math.round(performance.now()),+m.getZoom().toFixed(4),+c.lng.toFixed(4),+c.lat.toFixed(4),decodeURIComponent(at),document.documentElement.classList.contains('wm-playing')?1:0,u.length,on,
-    (document.querySelector('#scale .sb span')||{}).textContent||''])},200)}'''
+    (document.querySelector('#scale .sb span')||{}).textContent||'',off.map(function(q){return [q.id,q.kind||'',Math.round(Math.max(-q.x,q.x-W,-q.y,q.y-H,0))]}),u.map(function(q){return q.id})])},200)}'''
 
 
 def record(pb, limit, size, chrome):
@@ -86,6 +86,26 @@ def moves(rows, least):
     return [[m[0], m[1][0], m[2][0], m[1][1], m[2][1], m[1][2], m[2][2]] for m in out if abs(m[2][1] - m[1][1]) >= least]
 
 
+def off_screen(pb, rows):
+    """Which forces leave the screen, when, and by how far: one line a force, the most often gone first (23 Dec 2026). A stretch is named by the
+    page's clock; a gap of under two seconds does not end it."""
+    if not rows or len(rows[0]) < 11: return []
+    b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')); lab = {t['id']: t.get('label') or t['id'] for t in b['tracks']}
+    t0 = rows[0][0]; O = {}; drawn = {}
+    for r in rows:
+        for i in r[10]: drawn[i] = drawn.get(i, 0) + 1
+        for i, kind, px in r[9]:
+            q = O.setdefault(i, {'n': 0, 'px': 0, 'kinds': {}, 'runs': []}); s = (r[0] - t0) / 1000.0
+            q['n'] += 1; q['px'] = max(q['px'], px); q['kinds'][kind] = q['kinds'].get(kind, 0) + 1
+            if q['runs'] and s - q['runs'][-1][1] < 2: q['runs'][-1][1] = s; q['runs'][-1][3] = r[4]
+            else: q['runs'].append([s, s, r[4], r[4]])
+    every = sum(q['n'] for q in O.values()); out = []
+    for i, q in sorted(O.items(), key=lambda x: -x[1]['n']):
+        out.append('%s (%s): off for %.0f s of the %.0f s it is drawn (%.0f%% of all that is off), up to %d px, %s; %s' % (i, lab.get(i, '?'), q['n'] / 5.0, drawn.get(i, 0) / 5.0, 100.0 * q['n'] / every, q['px'],
+                   ', '.join('%s %.0f s' % (k or '-', v / 5.0) for k, v in sorted(q['kinds'].items(), key=lambda z: -z[1])), '; '.join('%.0f to %.0f s (%s to %s)' % tuple(x) for x in q['runs'][:6]) + (' and %d more' % (len(q['runs']) - 6) if len(q['runs']) > 6 else '')))
+    return out
+
+
 def judge(pb, data, a):
     rows = data['rows']; mv = moves(rows, a.move); bad = []; notes = []; o = data['opening']
     kind = 'a camera plan (%d keyframes)' % data['plan'] if data.get('plan') else ('the calm camera' if data.get('calm') else 'one view')
@@ -106,6 +126,8 @@ def judge(pb, data, a):
     if drawn:
         share = on / float(drawn)
         print('   drawn units on the screen: %.1f%% of all samples' % (100 * share))
+        if share < a.on_screen or a.who:
+            for x in off_screen(pb, rows): print('     ' + x)
         if share < a.on_screen: (notes if a.lenient else bad).append('%s: only %.0f%% of the drawn units are on the screen' % (pb, 100 * share))
     return bad, notes, {'playback': pb, 'kind': kind, 'opening_zoom': round(o['zoom'], 2), 'opening_bar': o['bar'], 'seconds': round(secs), 'moves': len(mv), 'bars': bars,
                         'pulses': sum(1 for p, q in zip(mv, mv[1:]) if p[0] != q[0] and q[1] - p[1] < a.gap), 'on_screen': round(on / float(drawn), 3) if drawn else None}
@@ -126,6 +148,7 @@ def main(argv):
     ap.add_argument('--limit', type=float, default=900); ap.add_argument('--size', default='1440x900'); ap.add_argument('--chrome', default=None)
     ap.add_argument('--gap', type=float, default=12, help='two moves in opposite directions that begin less than this many seconds apart are a pulse')
     ap.add_argument('--move', type=float, default=0.05); ap.add_argument('--small', type=float, default=0.15); ap.add_argument('--on-screen', type=float, default=0.9)
+    ap.add_argument('--who', action='store_true', help='name the forces off the screen, and when, on every page (without it: on a page below --on-screen)')
     ap.add_argument('--lenient', action='store_true', help='report units off the screen, do not fail on them'); ap.add_argument('--summary', default=None, help='write one line a playback as JSON')
     a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []; table = []
     for f in a.read: keep.update(json.load(open(f)))
