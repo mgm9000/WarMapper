@@ -16,14 +16,29 @@ Rules and decisions:
   - D-387..D-396 (Fix 22): Gates III and IV fit the pane (full tier, chapter.py);
   - SR-24 and D-367..D-386 (Fix 21): a phone has no box, a card that names the leg, no source lines.
 """
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C, legs
 
 PAGE = 'greene-sc-1781'; NUMS = [3, 3, 5, 4, 6, 2, 2, 6]; LENGTH = (126, 146)
 
 
+def text_rows(rep):
+    """24 Dec 2026 (D-141, D-356, D-358, D-359, D-447..D-449): the words and the one date Morgan approved, as built"""
+    e = C.entry(PAGE); lines = [x for v in e['views'] for x in v['lines']]; text = json.dumps(C.battle(PAGE), ensure_ascii=False)
+    rep.ok('he has not read its texts' not in text and 'Morgan has not read its texts' not in text, 'D-141: the draft line is back on the page')
+    rep.ok(e['views'][0]['lines'][1]['at'] == '1781-04-19', "D-356: line 1.2 lights on %s (1781-04-19 wanted)" % e['views'][0]['lines'][1]['at'])
+    for want in ("they burn their stores and leave Monck's Corner by night.", '**Rawdon sails from Charleston**, 21 Aug: Stewart'):
+        rep.ok(any(want in x['text'] for x in lines), 'D-358, D-359: no line reads %r' % want)
+    gates = {g['id']: g for g in e['gates']}
+    rep.ok(any(x['why'].startswith('Marion, Sumter and Lee took Fort Watson') for x in gates['GRG3']['scorecard']), 'D-448: Gate III does not name Marion, Sumter and Lee')
+    rep.ok([p['basis'] for p in gates['GRG4']['plans'] if 'Phase V' in p['text']] == ['One account (S148 p. 76)'], "D-447: Gate IV's Phase V line has no basis")
+    rc = [r for r in C.battle(PAGE)['reconstructions'] if r['id'] == 'sc-1775'][0]
+    rep.ok("today's state lines" in rc['about'] and "today's state lines" in rc['credit'], "D-449: the colony lines' credit still gives every line to Mouzon")
+
+
 def formats(rep):
+    text_rows(rep)
     for v in C.entry(PAGE)['views']:
         want = {'pace_seconds': 88, 'run_on_seconds': 2, 'fade_out_seconds': 0.5, 'ease_seconds': 2}
         rep.ok({k: v.get(k) for k in want} == want, 'format: view %d has %s, not %s (D-401)' % (v['n'], {k: v.get(k) for k in want}, want))
