@@ -482,6 +482,35 @@
     "trebia-218-z10.heights": "5de039b264967bed"
    }
   },
+  "trenton-1776-z13": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -75.03,
+     40.075,
+     -74.6,
+     40.435
+    ],
+    "open_m": 60,
+    "relief": 3,
+    "sheet": [
+     -74.965,
+     40.195,
+     -74.7,
+     40.335
+    ],
+    "smooth_m": 50,
+    "zoom": 13
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2534,
+    2777
+   ],
+   "files": {
+    "trenton-1776-z13.avif": "d46e0c34f81a26c4"
+   }
+  },
   "zama-202-z9": {
    "settings": {
     "doubt": false,

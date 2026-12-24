@@ -350,6 +350,27 @@ def fitted_map_only(rev, name):
     return C.page_current(name)
 
 
+def trial_map_only(rev, name):
+    """Morgan, 24 Dec 2026 (claude/trenton-recon-map-prompt.md: a reconstructed 1776 map for Trenton, on trial). The sixteenth exception to "every
+    standard page stays byte-identical to main", for Trenton only: its battle file may differ from main in one new reconstruction, one new hidden
+    base that shows it, the names read for it, and the sources only it cites, and in nothing else: no unit, track, event, map or setting; and the
+    page is what tools/build.py makes of it."""
+    if name != 'trenton': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); rid = 'trenton-1776'
+    if any(r['id'] == rid for r in a.get('reconstructions') or []): return False          # on main already: nothing to except
+    if [r['id'] for r in b.pop('reconstructions', [])] != [rid]: return False
+    new = [q for q in b['playback']['bases'] if q.get('recon') == rid]
+    if len(new) != 1 or new[0].get('hidden') is not True: return False
+    b['playback']['bases'].remove(new[0])
+    b['labels'] = [l for l in b['labels'] if l.get('recon') != rid]
+    for s in ('S271', 'S272', 'S273', 'S274'): b['sources'].pop(s, None)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -682,9 +703,12 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fitted and f.endswith(('battle.json', 'index.html')))]
     rowed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and rows_24dec(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rowed and f.endswith(('battle.json', 'index.html')))]
+    trial = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trial_map_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
+    if trial: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map on trial): %s differs from %s only in the new hidden map, its names and its sources (trial_map_only())' % (', '.join(trial), rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
