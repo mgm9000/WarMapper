@@ -20,7 +20,8 @@ Rules and decisions (Lead-up Fixes 1 to 9 and Chapter Fix 12, D-180..D-259, D-27
   - D-275..D-282 (Fix 12, 12b): Greene an army (XXXX, the cross and HQ) on View 4; Gate 0 off; View 4's first line plain; D-325..D-332 (Fix 18):
     the supply line number 6 at two places;
   - SR-66: the box covers no force, flag, number or clash at any frame; the page from the chapter about 89 s (D-403);
-  - SR-24 and D-367..D-386 (Fix 21): a phone has no box over the map, a card, no source lines.
+  - SR-24 and D-367..D-386 (Fix 21): a phone has no box over the map, a card, no source lines;
+  - 23 Dec 2026: "MD" and "DE" on Views 1 and 3 at every screen size, with a short line to the state on phones only (lead_up_md_de).
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -120,7 +121,7 @@ def moves(R, L, rep, W):
     got = [got[k] for k in sorted(got, key=int)]; rep.ok(got == [0, 1, 2, 3, 3, 3], '%s View 4: plan arrows by beat %s (0, 1, 2, 3, 3, 3 wanted: each with its number)' % (W, got))
     d = [slow_move(L.get(v, []), rep, '%s View %d' % (W, v + 1)) for v in (1, 2)]
     for v in (1, 2, 3): lit_line(L.get(v, []), rep, '%s View %d' % (W, v + 1))
-    rep.ok(not any(r['x']['ld'] for r in R if r.get('x')), '%s: a leader line is drawn though no view sets name_leader (Lead-up Fix 9)' % W)
+    rep.ok(not any(r['x']['ld'] for r in R if r.get('x')), '%s: a leader line is drawn on a wide screen (only MD and DE have one, only on phones: 23 Dec 2026)' % W)
     rep.note('%s: raids and number 6 at %s s; slow moves %s s; plan arrows %s' % (W, on.get('raids') and [round((on[k] - on[nums[0]]) * s, 2) for k in ('raids', nums[-1])], d, got))
 
 
@@ -224,6 +225,7 @@ def quick(br, rep):
     R, kb, gates, errs = C.recording(br, PAGE); rep.ok(not errs, '1440x900: page errors: %s' % errs[:2])
     judge(R, rep, '1440x900')
     C.phone(br, PAGE, rep)
+    C.part(rep, 'lead_up_md_de', '--quick')        # 23 Dec 2026: MD and DE on Views 1 and 3, a phone and 1280x720, as each view starts and ends
 
 
 def full(br, rep, argv):
@@ -232,7 +234,7 @@ def full(br, rep, argv):
         if (w, h) != C.FULL_SIZES[0]: rep.ok(not errs, '%dx%d: page errors: %s' % (w, h, errs[:2])); judge(R, rep, '%dx%d' % (w, h))   # 1440x900: judged by quick()
         back(br, rep, w, h, R)
     pg, errs = C.open_stepped(br, PAGE, C.PHONE[0], C.PHONE[1], C.CH + '#vw=4'); C.tick(pg, 45); supply(pg.evaluate(STANDS), rep, '390x844 View 4'); rep.ok(not errs, '390x844: page errors: %s' % errs[:2]); pg.close()
-    for name in ('lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4'):
+    for name in ('lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de'):
         C.part(rep, name)
 
 

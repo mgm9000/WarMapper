@@ -3461,8 +3461,15 @@ function vwSkipName(l){var v=vwCur(),k=v&&v.raw.skip_names;return !!(k&&(k.index
 function vwLabSide(id){var v=vwOn&&id?vwCur():null,k=v&&v.raw.label_side,s=k&&k[id];if(Array.isArray(s))s=s[0];return s?['right','left','below','above'].indexOf(s):-1}
 function vwLabOff(id){var v=vwOn&&id?vwCur():null,k=v&&v.raw.label_side,s=k&&k[id];return Array.isArray(s)?[+s[1]||0,+s[2]||0]:[0,0]}   // label_side (15 Dec 2026, Fix 9): {"GL-CW": "left"}: the side of its symbol a force's name is drawn on in this view (the other sides follow only if it would run off the map); on no other page
 function labTie(u,x,y){if(!u.labOff)return '';var l=u.lab,cx=Math.min(Math.max(x,l[0]),l[2]),cy=Math.min(Math.max(y,l[1]+1),l[1]+15),dx=cx-x,dy=cy-y,k=Math.max(Math.abs(dx)/15,Math.abs(dy)/12)||1,sx=x+dx/k,sy=y+dy/k;return '<line class="ltie" x1="'+f1(cx)+'" y1="'+f1(cy)+'" x2="'+f1(sx)+'" y2="'+f1(sy)+'" stroke="var(--u-ink)" stroke-width=".8"/>'}   // a thin tie from a label a view moved off its symbol (Fix 9)
-function vwNameAt(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_at,a=k&&k[l.t];return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
-function vwLeader(l){if((window.innerWidth||wrap.clientWidth)<1100)return null;var v=vwCur(),k=v&&v.raw.name_leader,a=k&&k[l.t];return a&&(a.length===4||Array.isArray(a[0]))?a:null}
+/* name_small (23 Dec 2026, MD and DE; Morgan: "on small screens i dont see "DE" or "MD" for those states"): {"MD": {"at": [lon, lat], "lead":
+   [[lon, lat, point lon, point lat], ...]}} gives one name its place on a small screen. A phone (under 768 px wide or under 600 px high) takes
+   `lead`, the name at a clear spot with a thin line to its state, as name_leader; a wider screen under 1100 px takes `at`, as name_at. From 1100 px
+   up name_at and name_leader rule as before. A name the setting does not list is drawn as before. */
+function vwWide(){return (window.innerWidth||wrap.clientWidth)>=1100}
+function vwSmall(l){var v=vwCur(),k=v&&v.raw.name_small;return (k&&k[l.t])||null}
+function vwPhoneName(){return (window.innerWidth||wrap.clientWidth)<768||(window.innerHeight||wrap.clientHeight)<600}
+function vwNameAt(l){var s=vwSmall(l),ph=s&&vwPhoneName();if(ph&&s.lead)return null;var v=vwCur(),k=v&&v.raw.name_at,a=vwWide()?k&&k[l.t]:s&&!ph&&s.at;return a&&a.length>1?a:null}   // 13 Dec 2026: the places were chosen at 1280 px and wider; narrower, the map's own crowding rule decides (the audit found names over forces on a phone)   // name_at: {"NORTH CAROLINA": [lon, lat]}
+function vwLeader(l){var s=vwSmall(l),v=vwCur(),k=v&&v.raw.name_leader,a=s&&s.lead&&vwPhoneName()?s.lead:vwWide()&&k&&k[l.t];return a&&(a.length===4||Array.isArray(a[0]))?a:null}
 /* name_leader as a list of places (14 Dec 2026, Fix 8b; Morgan: "Place South Carolnia on the left hand side ... with a line pointing into it", and
    "Left where it fits"): {"SOUTH CAROLINA": [[lon, lat, point lon, point lat], ...]}. The first place whose name and line are clear of the box, the
    map's buttons and cards, the forces, flags, clashes and numbers, the other names and the colony lines is used; if none is, the last. One place

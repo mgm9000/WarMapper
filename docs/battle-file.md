@@ -511,6 +511,12 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   chain's rows are in `fade_routes`; the box keeps its last line lit; one move a force in the view (View 2: Gates, Hillsborough by Salisbury
   to Charlotte). `label_side` (15 Dec 2026, Fix 9; Morgan: "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not overlapping events."): `{"GL-CW": "left"}` or `{"GL-CW": ["above", -20, -24]}`, a track id and the side of its symbol its name is drawn on in this view (`right`, `left`, `below` or `above`, taken even if another force is there, unless it would run off the map), with, if wanted, how far it is moved from there in pixels (dx, dy, each within 60: a thin tie then joins the name to its symbol); a page that is not in views never reads it (View 2: Cornwallis, above and 20 px left, 24 px up). **In every view, since Fix 7:** a box too long for its room at 16 px scrolls gently (0.6 s, eased) so that its current
   line stays in view, and starts each step at its top, the gate's box too; a box that fits never scrolls.
+  Option added 23 Dec 2026 (Morgan: "on small screens i dont see "DE" or "MD" for those states"), off unless a view asks for it: `name_small`
+  (`{"MD": {"at": [lon, lat], "lead": [[label lon, lat, point lon, lat], ...]}}`, either key or both, 1 to 8 places in `lead`) gives one area
+  name its place on small screens. On a phone (under 768 px wide, or under 600 px high) `lead` is used: the name at the first clear place of the
+  list, with a thin line to a point inside its area, as `name_leader`. On a screen 768 px wide and up and under 1100 (and at least 600 px high)
+  `at` is used, as `name_at`. From 1100 px wide up `name_at` rules as before, so a name that needs a place there is listed in both. A name the
+  setting does not list, and a view without the setting, are drawn as before. Views 1 and 3 of the Greene lead-up set it for MD and DE.
   Options added 15 Dec 2026 (Fix 11, the campaign's legs as views from the chapter; Morgan: "There is far too much delay between each movement",
   "Show the consolidated info box for 3 seconds after the last event, fade out the info box, then transition to the new info box for the next
   section"), each off unless a view asks for it: `pace` (true, with `steady` and no `seconds`: the ride is at the page's own speed,
