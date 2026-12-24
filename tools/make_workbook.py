@@ -18,7 +18,8 @@ give it to tools/import_workbook.py, which lists every change row by row and wri
 
 What the workbook adds to the CSV files: the helper columns the schema calls `generated` (a unit's name and side beside its id on Positions,
 a map link, the counts on Source uses), the dropdown lists of the schema's allowed values, a frozen heading row and filters. Cells keep
-their types: text stays text ("1899", "-0215-08-02"), numbers are numbers, a true/false setting is true or false.
+their types: text stays text ("1899", "-0215-08-02"), numbers are numbers, a true/false setting is true or false. The one exception: a number
+that would come back written differently ("38.0" as "38") is put in as text, so the round trip gives the file back character for character.
 """
 import datetime, os, subprocess, sys
 
@@ -84,6 +85,8 @@ def make(book, folder, when, sha, dirty):
         ws.append([c['column'] for c in cols])
         for r in rows[1:]:
             d = dict(zip(head, r)); t = dict(zip(head, data_io.typed(sheet, head, r)))
+            for k, v in t.items():                       # a number written another way than Excel would give it back ("38.0") goes in as its text (D-423)
+                if type(v) in (int, float) and data_io.cell_text(v) != d[k]: t[k] = d[k]
             ws.append([generated(book, sheet, c['column'], d, tables) if c['type'] == 'generated' else t.get(c['column']) for c in cols])
         for i, c in enumerate(cols, 1):
             L = get_column_letter(i); cell = ws.cell(1, i); cell.font = Font(bold=True, italic=c['type'] == 'generated'); cell.alignment = Alignment(vertical='top')
