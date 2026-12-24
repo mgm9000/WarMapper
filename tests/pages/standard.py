@@ -197,7 +197,6 @@ def relief(br, rep, page):
     import build
     P = C.battle(page)['playback'] or {}; info = {b['id']: b for b in P.get('bases') or []}
     if page in build.RETIRED or page in build.PREVIEW_ONLY or not any((b.get('terrain') or {}).get('picture') for b in info.values()): return
-    if page in TRIALS: return   # it opens on a map with no relief of its own; the one on trial is asked by trial_map()
     url = 'http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)
     READY = "()=>{if(!window.__wm||!__wm.relief)return false;const v=Object.values(__wm.relief().maps);return v.length>0&&v.every(x=>x.state==='ready')}"
 
@@ -266,27 +265,38 @@ def dragoons(br, rep, page):
             rep.ok(not x['on'], '%s: the frame of %s lies on its own line (SR-73)' % (tag, x['name']))
 
 
-# SR-02, SR-15 (24 Dec 2026, claude/trenton-recon-map-prompt.md): a reconstruction on trial. The page opens on its first map; the other is offered from the i button only.
-TRIALS = {'trenton': ('fd', 'r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'))}
+MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs')}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed
 
 
-def trial_map(br, rep, page):
-    """a page with a map on trial opens on the map it always has; the i button offers the other, which draws its own lines and names and gives the way back"""
-    if page not in TRIALS: return
-    first, new, recon, names = TRIALS[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+def main_map(br, rep, page):
+    """Trenton opens on its 1776 reconstruction (Morgan, 24 Dec 2026: "A", D-459; SR-02), which draws its own lines and names; Faden's plan is off the menu and
+    in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it"""
+    if page not in MAIN_MAP: return
+    main, recon, names, old, sheet = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
-    shown = "id => window.__wm && (/[#&]map=([^&]*)/.exec(location.hash) || [])[1] === id"
-    try: pg.wait_for_function(shown, arg=first, timeout=30000)
-    except Exception: rep.fail('%s: it does not open on %s: %s (SR-02)' % (page, first, pg.evaluate('location.hash'))); pg.close(); return
-    rep.ok(pg.locator('#b-%s' % new).count() == 0, '%s: %s is on the Type of map menu, and it is a trial (SR-15)' % (page, new))
-    pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % new, timeout=15000)
-    try: pg.wait_for_function(shown, arg=new, timeout=30000)
-    except Exception: rep.fail('%s: the i button does not open %s' % (page, new)); pg.close(); return
-    lay = pg.evaluate("r => ['road', 'river', 'bank', 'stream', 'detail', 'bound'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return k !== 'river' && !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
-    rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, new, lay))
-    pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, new, names))
-    rep.ok(pg.locator('#b-%s' % first).count() == 1, '%s: %s is not on the Type of map menu, so there is no way back from %s' % (page, first, new))
-    rep.ok(not errs, '%s: page errors on %s: %s' % (page, new, errs[:2])); pg.close()
+
+    def shows(want, why):
+        try: pg.wait_for_function("id => window.__wm && (/[#&]map=([^&]*)/.exec(location.hash) || [])[1] === id", arg=want, timeout=30000); return True
+        except Exception: rep.fail('%s: %s: %s' % (page, why, pg.evaluate('location.hash'))); return False
+
+    def go():
+        if not shows(main, 'it does not open on %s (SR-02)' % main): return
+        rep.ok(pg.locator('#b-%s' % main).count() == 1 and pg.locator('#b-%s' % old).count() == 0, '%s: the Type of map menu should offer %s and not %s (SR-15)' % (page, main, old))
+        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', 'bound'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
+        rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
+        pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
+        pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
+        if not shows(old, 'the i button does not open %s (SR-15)' % old): return
+        rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
+        pg.click('#z11')
+        if not shows(sheet, 'the 1:1 button on %s does not open the sheet as printed' % old): return
+        if not pg.locator('#panel [data-base="%s"]' % old).count(): pg.click('#binfo')
+        pg.click('#panel [data-base="%s"]' % old, timeout=15000)
+        if not shows(old, 'the sheet as printed gives no way back to %s' % old): return
+        pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s does not lead back to %s' % (old, main))
+    try: go()
+    except Exception as e: rep.fail('%s: main map: %s' % (page, str(e).splitlines()[0]))
+    rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
 def quick_page(br, rep, page):
@@ -299,7 +309,7 @@ def quick_page(br, rep, page):
     pictures(br, rep, page)
     relief(br, rep, page)
     dragoons(br, rep, page)
-    trial_map(br, rep, page)
+    main_map(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -422,7 +432,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); main_map(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
