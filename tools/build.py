@@ -70,6 +70,18 @@ def images(battle):
     return sorted(f for f in os.listdir(d) if os.path.splitext(f)[1].lower() in MIME)
 
 
+RELIEF_AT = '../../assets/relief/'   # where a page finds the ready-made relief (tools/make_relief.py), which several pages share
+MIME_RELIEF = {'.avif': 'image/avif', '.heights': 'application/octet-stream'}
+
+
+def relief_files(battle):
+    """The ready-made relief files a battle's page names (23 Dec 2026), without their folder."""
+    P = json.loads(read(os.path.join(ROOT, 'playbacks', battle, 'battle.json'))).get('playback') or {}
+    out = [f for b in P.get('bases') or [] for f in ((b.get('terrain') or {}).get('picture') or {}).values()] + [q['file'] for q in P.get('shade_pictures') or []]
+    assert all(f.startswith(RELIEF_AT) for f in out), battle
+    return sorted({f[len(RELIEF_AT):] for f in out})
+
+
 def fonts_inline():
     """app/vendor/fonts/fonts.css with every font file written into it as data, so an offline copy draws the same letters as the site. The
     licences go in too, as a comment: the fonts are copied with the page (OFL-1.1)."""
@@ -103,6 +115,8 @@ def single(battle):
     for f in images(battle):
         b = base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode('ascii')
         assets.append('"%s":"data:%s;base64,%s"' % (f, MIME[os.path.splitext(f)[1].lower()], b))
+    for f in relief_files(battle):   # an offline copy has its relief without the internet
+        assets.append('"%s":"data:%s;base64,%s"' % (RELIEF_AT + f, MIME_RELIEF[os.path.splitext(f)[1]], base64.b64encode(open(os.path.join(ROOT, 'assets', 'relief', f), 'rb').read()).decode('ascii')))
     marker = '<script id="data"'
     assert out.count(marker) == 1
     return out.replace(marker, '<script>window.WM_ASSETS={' + ','.join(assets) + '};</script>\n' + marker)
@@ -389,6 +403,7 @@ def preview_copy(cid, out):
         od = os.path.join(out, 'playbacks', p); os.makedirs(od, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, 'playbacks', p, 'index.html'), os.path.join(od, 'index.html'))
         for f in images(p): shutil.copyfile(os.path.join(ROOT, 'playbacks', p, f), os.path.join(od, f))
+        for f in relief_files(p): os.makedirs(os.path.join(out, 'assets', 'relief'), exist_ok=True); shutil.copyfile(os.path.join(ROOT, 'assets', 'relief', f), os.path.join(out, 'assets', 'relief', f))
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=chapters/%s/"><a href="chapters/%s/">%s</a>\n' % (cid, cid, html.escape(ch['title'])))
     print('preview copy of %s in %s: %d pages' % (cid, out, len(pages)))
 
@@ -412,7 +427,8 @@ def main(argv):
                 os.makedirs(os.path.dirname(os.path.join(out, 'app', f)), exist_ok=True)
                 shutil.copyfile(os.path.join(ROOT, 'app', f), os.path.join(out, 'app', f))
             for f in images(b): shutil.copyfile(os.path.join(ROOT, 'playbacks', b, f), os.path.join(out, f))
-            open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(b, 'app', SITE))
+            for f in relief_files(b): os.makedirs(os.path.join(out, 'relief'), exist_ok=True); shutil.copyfile(os.path.join(ROOT, 'assets', 'relief', f), os.path.join(out, 'relief', f))
+            open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(page(b, 'app', SITE).replace('"' + RELIEF_AT, '"relief/'))
         if single_dir:
             os.makedirs(single_dir, exist_ok=True)
             html = single(b)

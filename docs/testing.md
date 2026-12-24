@@ -12,7 +12,7 @@ python3 tests/run_quick.py --pages cowpens --frozen positions   # a fix of words
 
 One command, one browser, one check at a time. It runs:
 
-1. `tools/export_battles.py --check`: every battle file meets the format and every CSV file its schema (SR-23).
+1. `tools/export_battles.py --check`: every battle file meets the format and every CSV file its schema (SR-23); every reconstructed map has its ready-made relief, no older than its settings and the relief code (`tools/make_relief.py --check`).
 2. `tools/consistency_check.py --against origin/main`: every battle rebuilt from the CSV files; the shared rules a program can check; what changed since main.
 3. `tests/preview/check_preview.py --against origin/main`: every page the fix did not touch is byte for byte main's, and nothing links to a preview.
 4. `tests/pages/data_guard.py`: no quoted text and no source's wording changed; with `--frozen positions`, no place, time, route, method, confidence or precision moved.
@@ -67,6 +67,19 @@ The `lifecycle` and `camera` groups play the pages at a reader's speed, so they 
 ### How much two runs of the same page differ
 
 Not at all. On 23 Dec 2026 GitHub drew `pw2-hannibal-march` seven times and every page twice from the same code: 38 comparisons of 1,200 frames each, and no symbol, camera or clock differed by anything. So the comparison with main (`frames`) allows no differing frame, and half a pixel for a symbol's place. It names the frames that differ, the moment, and each symbol that moved with its distance. A page that differs is drawn a second time, both copies: a change to the player draws the same difference every time and fails; what comes once and not again is noted. To measure again: GitHub, Actions, "full checks", Run workflow, and give the number of runs (`tests/pages/standard.py --frames-main`).
+
+## Ready-made relief (23 Dec 2026)
+
+The ground of every reconstructed map (`assets/relief/`) is made once by `tools/make_relief.py`, with the player's own code. A check fails, and names the map, when a map has no picture or when its picture is older than what it was made from: the map's extent, sheet, tile zoom, cleaning or shading settings, or the relief code in `app/player.js`. Then:
+
+```
+python3 tools/export_battles.py      # the new map or settings into the battle files (without a picture for now)
+python3 tools/make_relief.py         # makes only what is missing or out of date; needs the network, Chromium, Pillow and scipy
+python3 tools/export_battles.py      # names the pictures in the battle files
+python3 tools/build.py
+```
+
+`tests/pages/standard.py` opens the pages and fails one that asks for an elevation tile before the reader zooms. That is also what fails when a page's opening view has moved off its shading picture: run `python3 tools/make_relief.py --pages <page>`.
 
 ## Fonts (22 Dec 2026)
 

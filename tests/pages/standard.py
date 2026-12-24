@@ -17,6 +17,9 @@ Rules and decisions:
     its place among the layers; a link to a period map draws it; while a picture is on its way the map stays, and if it cannot be had the menu says so; a
     head start when a list of maps is opened; a picture hidden for a minute is let go and drawn again when wanted. Both tiers, at 1440x900 and on a phone.
     The quick tier asks it of every named page (run_quick.py), the full tier of every page;
+  - the relief drawn once (23 Dec 2026, code review 2): a page with a ready-made relief opens, alone and from the chapter, on a desktop and a phone, with
+    its relief and contours there and no elevation tile asked for before the reader zooms;
+    the tiles' credit still shows; it comes even where the browser takes the page's graphics away for a moment as it opens (a phone short of memory); and with the files out of reach it works the relief out from the tiles as before. Both tiers;
   - the fonts live in the repo (22 Dec 2026, app/vendor/fonts): no page asks Google for anything, and Zilla Slab is really there, so names and
     boxes are measured in the letters a reader sees. The quick tier opens the named pages, the main page and the course pages; the full tier
     every page;
@@ -169,6 +172,52 @@ def pictures(br, rep, page):
     rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
 
 
+def relief(br, rep, page):
+    """a page whose relief is ready made opens with it, and asks for no elevation tile"""
+    import build
+    P = C.battle(page)['playback'] or {}; info = {b['id']: b for b in P.get('bases') or []}
+    if page in build.RETIRED or page in build.PREVIEW_ONLY or not any((b.get('terrain') or {}).get('picture') for b in info.values()): return
+    url = 'http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)
+    READY = "()=>{if(!window.__wm||!__wm.relief)return false;const v=Object.values(__wm.relief().maps);return v.length>0&&v.every(x=>x.state==='ready')}"
+
+    def opened(kw, tail='', block=None, wait=READY):
+        pg = br.b.new_page(**kw); tiles = []; errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/elevation-tiles-prod/**', lambda r: (tiles.append(r.request.url), r.abort()))
+        if block: pg.route(block, lambda r: r.abort())
+        pg.goto(url + tail)
+        try: pg.wait_for_function(wait, timeout=60000)
+        except Exception: pass
+        pg.wait_for_timeout(1500); return pg, tiles, errs
+
+    desk = {'viewport': {'width': 1440, 'height': 900}}; phone = {'viewport': {'width': C.PHONE[0], 'height': C.PHONE[1]}, 'is_mobile': True, 'has_touch': True}
+    for tail in [''] + ([C.CH] if page in C.CHAPTER_PAGES else []):
+        for size, kw in (('desktop', desk), ('phone', phone)):
+            tag = '%s %s%s' % (page, size, ' (chapter)' if tail else ''); pg, tiles, errs = opened(kw, tail); on = pg.evaluate(ON_MAP); own = (((info.get(on) or {}).get('terrain') or {}).get('picture') or {}).get('heights')
+            if own:   # the contours come a moment after the picture
+                try: pg.wait_for_function("k => (__wm.relief().maps[k] || {}).contours", arg=info[on]['recon'], timeout=30000)
+                except Exception: pass
+            r = pg.evaluate('__wm.relief()')
+            rep.ok(r['maps'] and all(m['state'] == 'ready' and m['picture'] for m in r['maps'].values()), '%s: the relief is not the ready-made picture: %s' % (tag, r['maps']))
+            if own: rep.ok((r['maps'].get(info[on]['recon']) or {}).get('contours'), '%s: no contours drawn from the heights file: %s' % (tag, r['maps']))
+            rep.ok(not tiles, '%s: %d elevation tiles asked for before the reader zooms: %s' % (tag, len(tiles), tiles[:2]))
+            rep.ok(size == 'phone' or 'Terrain Tiles' in pg.evaluate("document.getElementById('credit').textContent"), '%s: the credit does not name the elevation tiles' % tag)
+            rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
+    # the page's graphics taken away as it opens and given back a moment later: the relief is there all the same, and nothing breaks
+    pg = br.b.new_page(**desk); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+    pg.add_init_script("(()=>{const q=()=>{if(window.__wm&&__wm.relief&&Object.keys(__wm.relief().maps).length){const c=__wm.mv.map.getCanvas(),x=(c.getContext('webgl2')||c.getContext('webgl')).getExtension('WEBGL_lose_context');x.loseContext();setTimeout(()=>x.restoreContext(),1500)}else requestAnimationFrame(q)};q()})()")
+    pg.goto(url); want = "()=>{const m=window.__wm&&__wm.mv.map;if(!m||!m.style)return false;const v=Object.entries(__wm.relief().maps);return v.length>0&&v.every(([k,x])=>x.state==='ready'&&!!m.getLayer('rt-'+k+'-relief'))}"
+    pg.wait_for_timeout(2500)
+    try: pg.wait_for_function(want, timeout=30000)
+    except Exception: rep.fail('%s: the graphics taken away and given back as the page opens: the relief never comes: %s' % (page, pg.evaluate('__wm.relief().maps')))
+    rep.ok(not errs, '%s: page errors when the graphics are taken away and given back: %s' % (page, errs[:2])); pg.close()
+    # the files out of reach: the tiles are asked for, as without a picture
+    for what, block in (('the relief', '**/assets/relief/**'), ('the heights', '**/assets/relief/*.heights')):
+        pg, tiles, errs = opened(desk, '', block, "()=>window.__wm&&__wm.mv.map.getLayer('iiif-slot')"); own = (info.get(pg.evaluate(ON_MAP)) or {}).get('terrain')
+        rep.ok(tiles or (what == 'the heights' and not own), '%s: with %s out of reach the page does not turn to the elevation tiles' % (page, what))
+        rep.ok(not errs, '%s: page errors with %s out of reach: %s' % (page, what, errs[:2])); pg.close()
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -177,6 +226,7 @@ def quick_page(br, rep, page):
     rep.ok(not errs, '%s 1440x900: page errors: %s' % (page, errs[:2])); pg.close()
     C.phone(br, page, rep, tail='', card=False, drawn=False)
     pictures(br, rep, page)
+    relief(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -286,7 +336,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')

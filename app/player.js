@@ -803,9 +803,32 @@ var HS=(function(){if(P.hillshade===false)return null;var h={tiles:'https://s3.a
    round wherever the camera is. playback.opening_ease_gap {factor, from?, to?}: the camera eases through that band this many times faster. */
 var RRL=P.region_relief||null;
 function gapK(r){var G=P.opening_ease_gap;if(!G||!base.rg||!RGZ)return r;var z=mv.map.getZoom(),a=G.from!=null?+G.from:((base.rg.terrain&&base.rg.terrain.zoom)||7)+1,b=G.to!=null?+G.to:RGZ[0];return (z>a&&z<b)?Math.min(0.35,r*(+G.factor||4)):r}
-function paintHill(){ if(!HS) return; var ok=hsOn&&hsFail<4,on=ok&&!base.rc&&!base.sat&&!!(modOn||base.current),onr=ok&&!!base.rc&&(!trnOf()||!!(RRL&&base.rg));
-  if(onr&&RRL&&base.rg&&RGZ&&mv.map.getLayer('rc-hill')){mv.map.setLayerZoomRange('rc-hill',+(RRL.from_zoom||8),RGZ[1]+0.5);var rq='rt-'+base.rg.rc.id+'-c3';if(mv.map.getLayer(rq)&&!RRL._up){RRL._up=1;mv.map.moveLayer('rc-hill',rq)}}   // over the region's coarse relief, under its contours   // on a reconstructed map the relief is drawn in the map's own ink
-  if(on!==hsVis||onr!==hsRc){hsVis=on;hsRc=onr;mv.show('hill',on);if(mv.map.getLayer('rc-hill'))mv.show('rc-hill',onr);lastCredit=''} }
+/* The same shading, drawn once (23 Dec 2026): playback.shade_pictures [{file, level, box}] are pictures of it over the ground a page opens on, one for
+   each level of the elevation tiles an opening view uses. While one holds all of the screen it stands in for the live shading and no tile is asked
+   for; past its edge, or at another level, the live shading comes on, and the picture stays until the tiles are there. (tools/make_relief.py) */
+var SHP=(P.shade_pictures||[]).map(function(q,i){return {q:q,id:'rc-shade-'+i,st:0,on:false}}),shLive=null,shAt=0,rcTop=11;   // rcTop: the deepest level the live shading reads (set with its source)
+function shadeFor(){ var z=mv.map.getZoom(),lv=Math.min(rcTop,Math.round(z+1)),b=mv.map.getBounds();
+  return SHP.filter(function(s){var x=s.q.box;return s.st>=0&&s.q.level===lv&&b.getWest()>=x[0]&&b.getSouth()>=x[1]&&b.getEast()<=x[2]&&b.getNorth()<=x[3]})[0]||null}
+function shadeAsk(s){ s.st=1; relPic(s.q.file,function(url){ var x=s.q.box;
+    mv.map.addSource(s.id,{type:'image',url:url,coordinates:[[x[0],x[3]],[x[2],x[3]],[x[2],x[1]],[x[0],x[1]]]});
+    mv.layer({id:s.id,type:'raster',source:s.id,layout:{visibility:'none'},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},'rc-hill'); s.st=2; mv.kick()},
+  function(){s.st=-1; mv.kick()}) }
+function paintShade(onr){ if(!mv.map.getLayer('rc-hill')) return; var r=(RRL&&base.rg&&RGZ)?[+(RRL.from_zoom||8),RGZ[1]+0.5]:null,z=mv.map.getZoom(),inr=!r||(z>=r[0]&&z<r[1]),s=onr&&inr&&SHP.length?shadeFor():null,live=onr&&!s;
+  if(s&&!s.st) shadeAsk(s);
+  if(live!==shLive){shLive=live;shAt=Date.now();mv.show('rc-hill',live);if(live&&SHP.length)setTimeout(mv.kick,400)}
+  SHP.forEach(function(q){ if(q.st!==2) return; var on=q===s||(q.on&&live&&(Date.now()-shAt<350||!mv.map.isSourceLoaded('dem-rc')));   // the last picture stays till the tiles have come
+    if(on!==q.on){q.on=on;mv.show(q.id,on)}
+    if(on&&r&&q.r!==r[1]){q.r=r[1];mv.map.setLayerZoomRange(q.id,r[0],r[1])} }) }
+/* What arrives while the map cannot take it waits. A browser can take a page's graphics away and give them back a moment later (a phone short of memory, a
+   machine under load); in between the map has no layers to add to, and what was added then would be lost for good. */
+function whenMap(fn){ if(mv.map.style&&mv.map.getLayer('bg')) fn(); else setTimeout(function(){whenMap(fn)},200) }
+/* a picture fetched once: its address to hand the map, or `no` if it cannot be had or this browser cannot read it */
+function relPic(file,yes,no){ fetch(WM.asset(file)).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){ var u=URL.createObjectURL(b.type==='image/avif'?b:new Blob([b],{type:'image/avif'})),im=new Image();
+    im.onload=function(){whenMap(function(){yes(u)})}; im.onerror=function(){URL.revokeObjectURL(u);no()}; im.src=u }).catch(no) }
+function paintHill(){ if(!HS) return; var ok=hsOn&&hsFail<4,on=ok&&!base.rc&&!base.sat&&!!(modOn||base.current),onr=ok&&!!base.rc&&((!trnOf()&&!picWait())||!!(RRL&&base.rg));
+  if(onr&&RRL&&base.rg&&RGZ&&mv.map.getLayer('rc-hill')){mv.map.setLayerZoomRange('rc-hill',+(RRL.from_zoom||8),RGZ[1]+0.5);var rq='rt-'+base.rg.rc.id+'-c3';if(mv.map.getLayer(rq)&&!RRL._up){RRL._up=1;mv.map.moveLayer('rc-hill',rq);SHP.forEach(function(q){if(q.st===2)mv.map.moveLayer(q.id,'rc-hill')})}}   // over the region's coarse relief, under its contours   // on a reconstructed map the relief is drawn in the map's own ink
+  if(on!==hsVis||onr!==hsRc){hsVis=on;hsRc=onr;mv.show('hill',on);lastCredit=''}
+  paintShade(onr) }
 if(MOD){(function(){var f=(+MOD.reach||(bm?4:2))/2,cx=(EXT[0]+EXT[2])/2,cy=(EXT[1]+EXT[3])/2,hw=Math.abs(EXT[2]-EXT[0])*f,hh=Math.abs(EXT[3]-EXT[1])*f;var r=[cx-hw,cy-hh,cx+hw,cy+hh];
   B.mapList.forEach(function(m){if(m.own)return;m.images.forEach(function(im){var b=im.box;if(!b)return;b=[Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])];var mx=(b[2]-b[0])*0.3,my=(b[3]-b[1])*0.3;   // room to zoom out past every period map, so the modern map is seen around it
     r=[Math.min(r[0],b[0]-mx),Math.min(r[1],b[1]-my),Math.max(r[2],b[2]+mx),Math.max(r[3],b[3]+my)]})});
@@ -2287,7 +2310,7 @@ function buildRecon(R,px){
   add({id:src+'-paper',type:'background',paint:{'background-pattern':'rc-grain','background-opacity':0.5}});
   /* Relief on a reconstructed map comes from coarser elevation tiles than today's map uses (zoom 11, about 75 m a pixel, enlarged smoothly), so the
      shading shows the lie of the land and not today's buildings, which the fine tiles pick up as bumps on flat ground. */
-  if(HS&&!mv.map.getSource('dem-rc')) mv.map.addSource('dem-rc',{type:'raster-dem',tiles:[HS.tiles],encoding:HS.encoding,tileSize:HS.tile_size||256,maxzoom:Math.min(HS.max_zoom||11,R.relief_zoom||11)});
+  if(HS&&!mv.map.getSource('dem-rc')) mv.map.addSource('dem-rc',{type:'raster-dem',tiles:[HS.tiles],encoding:HS.encoding,tileSize:HS.tile_size||256,maxzoom:rcTop=Math.min(HS.max_zoom||11,R.relief_zoom||11)});
   if(HS&&!mv.map.getLayer('rc-hill')) add({id:'rc-hill',type:'hillshade',source:'dem-rc',paint:{'hillshade-exaggeration':1,'hillshade-illumination-direction':315,'hillshade-shadow-color':'var(--rc-shade)','hillshade-highlight-color':'var(--rc-light)','hillshade-accent-color':'var(--rc-shade)'}},true);
   addTerrainLayers(R);   // a terrain version of this map: its contours go here, under the water and the lines
   /* regions (30 Nov 2026, Morgan: "sourced lines plus shaded regions" for a war with no period map): an approximate area in a side's colour,
@@ -2351,12 +2374,18 @@ function buildRecon(R,px){
      - spot heights: the summits on screen, more of them the closer the reader looks.
    Where `extent` is wider than the sheet the terrain runs on past the sheet's edge and fills the screen at any shape of window; a thin
    dotted line marks where the traced maps stop, and the reader cannot move past the extent. */
+/* Drawn once (23 Dec 2026, code review 2, item 3): the relief is the same for every reader, so `terrain.picture` {relief, heights} may name it ready
+   made (tools/make_relief.py makes both with the functions below, so they are what the page would have worked out). `relief` is the picture. `heights`
+   is the cleaned surface in one small file, from which the worker draws contours and spot heights as before, at any zoom; it is fetched only for a map
+   shown in its own right (a region under a field has no contours). With them the page asks for no elevation tile. If either cannot be had, or the
+   browser cannot read it, the page works the relief out from the tiles as it does without them. */
 var TRN={};
+function picWait(){var X=base.terrain&&base.rc&&TRN[base.rc.id];return !!(X&&X.pic&&X.state!=='ready'&&X.state!=='failed')}   // its picture is on its way: no live shading meanwhile, which would fetch tiles
 function trnOf(b){b=b||base;var X=b&&b.terrain&&b.rc&&TRN[b.rc.id];return X&&X.state==='ready'?X:null}
 function trnWide(b){b=b||base;return !!(b&&b.terrain&&b.terrain.extent&&b.rc)}
 var TRN_STEPS=[[0,20,100],[11.2,10,50],[12.4,5,25],[13.4,2,10],[14.4,1,5],[15.6,0.5,5]];
 function addTerrainLayers(R){ var T=bases.filter(function(b){return b.terrain&&b.recon===R.id})[0]; if(!T||TRN[R.id]) return;
-  var tc=T.terrain,src='rt-'+R.id,X=TRN[R.id]={state:'idle',src:src,T:tc,layers:[],top:[],z:tc.zoom||12,ext:tc.extent||R.sheet,sheet:R.sheet,req:0,busy:false,dirty:false,cur:null,
+  var tc=T.terrain,src='rt-'+R.id,X=TRN[R.id]={state:'idle',src:src,T:tc,layers:[],top:[],z:tc.zoom||12,ext:tc.extent||R.sheet,sheet:R.sheet,req:0,busy:false,dirty:false,cur:null,pic:tc.picture&&HS?tc.picture:null,
     steps:(tc.steps||TRN_STEPS).map(function(s){return [s[0],s[1],s[2]||s[1]*5]})};
   mv.geo(src,[]);
   var cls=function(c){return ['==',['get','c'],c]},add=function(spec){spec.source=src;spec.layout={visibility:'none','line-join':'round'};mv.layer(spec);X.layers.push(spec.id)};
@@ -2369,35 +2398,56 @@ function addTerrainLayers(R){ var T=bases.filter(function(b){return b.terrain&&b
 function addTerrainTop(R){ var X=TRN[R.id]; if(!X||!X.T.extent||!R.sheet) return; var sh=R.sheet;   // where the traced maps stop
   mv.geo(X.src+'-lim',[{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[sh[0],sh[1]],[sh[0],sh[3]],[sh[2],sh[3]],[sh[2],sh[1]],[sh[0],sh[1]]]}}]);
   mv.layer({id:X.src+'-limit',type:'line',source:X.src+'-lim',layout:{visibility:'none'},paint:{'line-color':'var(--rc-ink)','line-width':1,'line-dasharray':[0.6,3.2],'line-opacity':0.55}}); X.top.push(X.src+'-limit')}
-function loadTerrain(R){ var X=TRN[R.id]; if(!X||X.state!=='idle'||!HS) return; X.state='loading';
-  var tc=X.T,z=X.z,e=X.ext,n=256*Math.pow(2,z),wx=function(l){return (l+180)/360*n},wy=function(a){var r=a*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};
-  var lat0=(e[1]+e[3])/2,px=EARTH*Math.cos(lat0*Math.PI/180)/n,ro=Math.max(1,Math.round(((tc.open_m||230)/px-1)/2)),rs=Math.max(1,Math.round((tc.smooth_m||60)/px/1.1)),pad=ro+3*rs+3;
-  var X0=Math.floor(wx(e[0]))-pad,X1=Math.ceil(wx(e[2]))+pad,Y0=Math.floor(wy(e[3]))-pad,Y1=Math.ceil(wy(e[1]))+pad,W=X1-X0,H=Y1-Y0,g=new Float32Array(W*H),jobs=[];
-  var cv=document.createElement('canvas');cv.width=cv.height=256;var cx=cv.getContext('2d',{willReadFrequently:true}),terr=HS.encoding!=='mapbox';
-  for(var ty=Math.floor(Y0/256);ty<=Math.floor((Y1-1)/256);ty++)for(var tx=Math.floor(X0/256);tx<=Math.floor((X1-1)/256);tx++)(function(tx,ty){
-    var u=HS.tiles.replace('{z}',z).replace('{x}',tx).replace('{y}',ty);
+/* where the heights lie: `tc` is the base's terrain, `ext` the ground worked. W x H cells of tile zoom z, the first at (X0, Y0) of that zoom's n x n; px metres
+   a cell; ro and rs, the reach of the cleaning and of the smoothing in cells. It stands alone: tools/make_relief.py runs it too. */
+function trnGrid(tc,ext){ var z=tc.zoom||12,e=ext,n=256*Math.pow(2,z),wx=function(l){return (l+180)/360*n},wy=function(a){var r=a*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};
+  var lat0=(e[1]+e[3])/2,px=40075016.686*Math.cos(lat0*Math.PI/180)/n,ro=Math.max(1,Math.round(((tc.open_m||230)/px-1)/2)),rs=Math.max(1,Math.round((tc.smooth_m||60)/px/1.1)),pad=ro+3*rs+3;
+  var X0=Math.floor(wx(e[0]))-pad,X1=Math.ceil(wx(e[2]))+pad,Y0=Math.floor(wy(e[3]))-pad,Y1=Math.ceil(wy(e[1]))+pad;
+  return {z:z,n:n,px:px,ro:ro,rs:rs,X0:X0,Y0:Y0,W:X1-X0,H:Y1-Y0} }
+/* what the worker is told besides the heights themselves */
+function trnInit(tc,sheet,ext,G){ return {t:'init',W:G.W,H:G.H,X0:G.X0,Y0:G.Y0,n:G.n,px:G.px,ro:G.ro,rs:G.rs,ex:tc.relief||4,sheet:sheet,ext:ext,wide:!!tc.extent,tint:tc.tint!==false,
+  doubt:tc.doubt===false?null:{below:(tc.doubt&&tc.doubt.below_m)||9,rise:(tc.doubt&&tc.doubt.rise_m)||2.5,r:Math.max(1,Math.round((((tc.doubt&&tc.doubt.across_m)||600)/G.px-1)/2))}} }
+/* the heights off the tiles, asked for all at once; each is asked for once more if it does not come. `tiles` is the service's address. */
+function trnTiles(G,tiles,terr){ var g=new Float32Array(G.W*G.H),jobs=[],z=G.z,X0=G.X0,Y0=G.Y0,W=G.W,H=G.H;
+  var cv=document.createElement('canvas');cv.width=cv.height=256;var cx=cv.getContext('2d',{willReadFrequently:true});
+  for(var ty=Math.floor(Y0/256);ty<=Math.floor((Y0+H-1)/256);ty++)for(var tx=Math.floor(X0/256);tx<=Math.floor((X0+W-1)/256);tx++)(function(tx,ty){
+    var u=tiles.replace('{z}',z).replace('{x}',tx).replace('{y}',ty);
     jobs.push(fetch(u).catch(function(){return fetch(u,{cache:'reload'})}).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(createImageBitmap).then(function(im){
       cx.clearRect(0,0,256,256);cx.drawImage(im,0,0);var d=cx.getImageData(0,0,256,256).data;
       for(var j=0;j<256;j++){var y=ty*256+j-Y0;if(y<0||y>=H)continue;for(var i=0;i<256;i++){var x=tx*256+i-X0;if(x<0||x>=W)continue;var k=(j*256+i)*4;
         g[y*W+x]=terr?d[k]*256+d[k+1]+d[k+2]/256-32768:-10000+(d[k]*65536+d[k+1]*256+d[k+2])*0.1}}}))})(tx,ty);
-  var ll=function(x,y){return [(X0+x)/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(Y0+y)/n)))*180/Math.PI]},fail=function(){X.state='failed';panelKey='';paintFade();mv.kick()};
-  function got(m){
-    if(m.t==='fail'){ if(X.state!=='ready') fail(); X.busy=false; return }
-    if(m.t==='ready'){ var done=function(url){
-        mv.map.addSource(X.src+'-img',{type:'image',url:url,coordinates:[ll(0,0),ll(W,0),ll(W,H),ll(0,H)]});
-        mv.layer({id:X.src+'-relief',type:'raster',source:X.src+'-img',layout:{visibility:'none'},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},X.src+'-c3');
-        X.layers.unshift(X.src+'-relief'); X.range=[m.lo,m.hi]; X.state='ready'; paintHill(); paintFade(); lastCredit=''; panelKey=''; mv.kick()};
-      if(m.blob) done(URL.createObjectURL(m.blob));
-      else{var c2=document.createElement('canvas');c2.width=m.w;c2.height=m.h;c2.getContext('2d').putImageData(new ImageData(m.rgba,m.w,m.h),0,0);done(c2.toDataURL('image/png'))}
+  return Promise.all(jobs).then(function(){return g}) }
+function loadTerrain(R){ var X=TRN[R.id]; if(!X||X.state!=='idle'||!HS) return; X.state='loading'; X.G=trnGrid(X.T,X.ext);
+  if(!X.pic){trnLive(X);return}
+  relPic(X.pic.relief,function(url){trnRelief(X,url)},function(){X.pic=null;trnLive(X)});
+  if(base.rc===R) trnHeights(X) }
+function trnFail(X){X.state='failed';panelKey='';paintFade();mv.kick()}
+/* the relief picture goes on the map, over the whole ground worked */
+function trnRelief(X,url){ if(!mv.map.style||!mv.map.getLayer('bg')){whenMap(function(){trnRelief(X,url)});return}
+  var G=X.G,ll=function(x,y){return [(G.X0+x)/G.n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(G.Y0+y)/G.n)))*180/Math.PI]};
+  if(!mv.map.getLayer(X.src+'-relief')){
+    mv.map.addSource(X.src+'-img',{type:'image',url:url,coordinates:[ll(0,0),ll(G.W,0),ll(G.W,G.H),ll(0,G.H)]});
+    mv.layer({id:X.src+'-relief',type:'raster',source:X.src+'-img',layout:{visibility:'none'},paint:{'raster-fade-duration':0,'raster-resampling':'linear'}},X.src+'-c3');
+    X.layers.unshift(X.src+'-relief')}
+  X.state='ready'; paintHill(); paintFade(); lastCredit=''; panelKey=''; mv.kick() }
+/* what comes back from the worker */
+function trnGot(X){ return function(m){
+    if(m.t==='fail'){ X.busy=false; if(X.state!=='ready') trnFail(X); else if(X.eng&&X.eng.file) trnLive(X); return }   // a heights file that does not fit its map: the tiles instead
+    if(m.t==='ready'){
+      if(m.blob) trnRelief(X,URL.createObjectURL(m.blob));
+      else{var c2=document.createElement('canvas');c2.width=m.w;c2.height=m.h;c2.getContext('2d').putImageData(new ImageData(m.rgba,m.w,m.h),0,0);trnRelief(X,c2.toDataURL('image/png'))}
       return }
     if(m.t==='view'){ X.busy=false; if(m.id!==X.req) return;
-      X.cur={key:m.key,box:m.box,labs:m.labs,spots:m.spots,minor:m.st<=1}; mv.map.getSource(X.src).setData({type:'FeatureCollection',features:m.lines}); mv.kick() } }
-  Promise.all(jobs).then(function(){ X.eng=terrainEngine(got);
-    X.eng({t:'init',g:g,W:W,H:H,X0:X0,Y0:Y0,n:n,px:px,ro:ro,rs:rs,ex:tc.relief||4,sheet:X.sheet,ext:X.ext,wide:!!tc.extent,tint:tc.tint!==false,
-      doubt:tc.doubt===false?null:{below:(tc.doubt&&tc.doubt.below_m)||9,rise:(tc.doubt&&tc.doubt.rise_m)||2.5,r:Math.max(1,Math.round((((tc.doubt&&tc.doubt.across_m)||600)/px-1)/2))}},[g.buffer]) }).catch(fail);
-}
+      X.cur={key:m.key,box:m.box,labs:m.labs,spots:m.spots,minor:m.st<=1}; whenMap(function(){mv.map.getSource(X.src).setData({type:'FeatureCollection',features:m.lines}); mv.kick()}) } } }
+/* worked out by this page from the tiles: the relief, if it is not there already, and the surface for the contours */
+function trnLive(X){ if(X.live) return; X.live=true; X.eng=null;
+  trnTiles(X.G,HS.tiles,HS.encoding!=='mapbox').then(function(g){ var m=trnInit(X.T,X.sheet,X.ext,X.G); m.g=g; X.busy=false; X.eng=terrainEngine(trnGot(X)); X.eng(m,[g.buffer]); mv.kick() }).catch(function(){if(X.state!=='ready')trnFail(X)}) }
+/* the surface from its file: asked for once, when the map is shown in its own right */
+function trnHeights(X){ if(X.eng||X.asked||X.live) return; X.asked=true; if(!X.pic.heights){trnLive(X);return}   // a region the reader chose to see alone: no file is kept for it
+  fetch(WM.asset(X.pic.heights)).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(b){return new Response(b.stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()}).then(function(b){
+    var m=trnInit(X.T,X.sheet,X.ext,X.G); m.t='heights'; m.b=b; var E=terrainEngine(trnGot(X)); E.file=true; E(m,[b]); X.eng=E; mv.kick() }).catch(function(){trnLive(X)}) }
 /* asked on every drawing of the map: contours and spot heights for what is on screen, if what the worker last sent no longer covers it */
-function trnTick(){ var X=trnOf(); if(!X) return; var zm=mv.map.getZoom(),b=mv.map.getBounds(),w=b.getWest(),s=b.getSouth(),e=b.getEast(),n=b.getNorth(),st=X.steps[0];
+function trnTick(){ var X=trnOf(); if(!X) return; if(!X.eng){if(X.pic)trnHeights(X);return} var zm=mv.map.getZoom(),b=mv.map.getBounds(),w=b.getWest(),s=b.getSouth(),e=b.getEast(),n=b.getNorth(),st=X.steps[0];
   X.steps.forEach(function(q){if(zm>=q[0])st=q});
   var c=Math.pow(2,zm+1-X.z),cell=Math.max(1/16,Math.min(2,Math.pow(2,Math.round(Math.log2(3.5/c))))),key=st[1]+'|'+st[2]+'|'+cell,cur=X.cur;   // c: screen pixels to a cell of the heights; samples are taken 2.5 to 5 pixels apart
   if(cur&&cur.key===key&&w>=cur.box[0]&&e<=cur.box[2]&&s>=cur.box[1]&&n<=cur.box[3]) return;
@@ -2498,7 +2548,13 @@ function terrainCore(post){
         var top=true,low=v,yy,xx; for(yy=Math.max(0,y-R);top&&yy<=Math.min(H-1,y+R);yy++)for(xx=Math.max(0,x-R);xx<=Math.min(W-1,x+R);xx++){var u=S[yy*W+xx]; if(u>v||(u===v&&yy*W+xx<o)){top=false;break} if(u<low)low=u}
         if(top&&v-low>=Math.max(1.5,v*0.06)) out.spots.push([r6(lonOf(x)),r6(latOf(y)),Math.round(v)]) } }
     post(out) }
-  return function(m){ if(m.t==='init') init(m); else if(m.t==='view'&&G) view(m) }
+  /* the surface as its file holds it (tools/make_relief.py): 'WMH1', the step of a height in mm, the height of the first cell in m, W, H; then the high bytes, the low bytes and the marks, one of
+     each a cell. A height is stored as its difference from what the three cells before it lead one to expect. Marks: 1 water, 2 rough, 4 to 60 the doubt in ninths. */
+  function heights(m){ var W=m.W,H=m.H,N=W*H,v=new DataView(m.b),a=new Uint8Array(m.b,16),q=v.getUint16(4,true)/1000,at=v.getInt16(6,true),Q=new Int32Array(N),S=new Float32Array(N),M=new Float32Array(N),D=new Float32Array(N),R=new Float32Array(N),x,y,o=0;
+    if(v.getUint32(0,false)!==0x574D4831||v.getUint32(8,true)!==W||v.getUint32(12,true)!==H||a.length!==3*N) throw new Error('not the heights of this map');
+    for(y=0;y<H;y++)for(x=0;x<W;x++,o++){ var z=a[o]*256+a[N+o],f=a[2*N+o]; Q[o]=((z&1)?-((z+1)>>1):z>>1)+(x&&y?Q[o-1]+Q[o-W]-Q[o-W-1]:x?Q[o-1]:y?Q[o-W]:0); S[o]=at+Q[o]*q; M[o]=f&1; R[o]=f&2?9:0; D[o]=(f>>2)/9 }
+    G={S:S,M:M,D:D,B:R,W:W,H:H,X0:m.X0,Y0:m.Y0,n:m.n,px:m.px,sheet:m.sheet,wide:m.wide} }
+  return function(m){ if(m.t==='init') init(m); else if(m.t==='heights') heights(m); else if(m.t==='view'&&G) view(m); else if(m.t==='dump'&&G) post({t:'dump',S:G.S,M:G.M,D:G.D,B:G.B}) }   // dump: for the tool that writes the file
 }
 /* the heights written along the contour lines, and the spot heights: drawn with the names, where there is room */
 function contourNames(L){ var X=trnOf(); if(!X||!X.cur) return ''; if(base.rg&&base.region_lines==='keep'&&RGZ&&mv.map.getZoom()<RGZ[1]) return ''; var z=mv.size(),h='',n=0,C=X.cur;   // "keep" (10 Dec 2026): the field's heights are named only once its relief has faded in
@@ -2651,7 +2707,7 @@ function updateTiles(){
 }
 function queueTiles(){clearTimeout(tileTimer);tileTimer=setTimeout(updateTiles,160)}
 function tileError(e){ // three failures and the library is left alone for the rest of the visit
-  if(e&&(e.sourceId==='dem'||e.sourceId==='dem-rc')){ if(++hsFail>=4){hsVis=null;hsRc=null;mv.show('hill',false);if(mv.map.getLayer('rc-hill'))mv.show('rc-hill',false);lastCredit='';panelKey='';mv.kick()} return }
+  if(e&&(e.sourceId==='dem'||e.sourceId==='dem-rc')){ if(++hsFail>=4){hsVis=null;hsRc=null;mv.show('hill',false);if(mv.map.getLayer('rc-hill'))mv.show('rc-hill',false);shLive=null;lastCredit='';panelKey='';mv.kick()} return }
   if(e&&e.sourceId==='sur'){ if(++modFail>=4&&!modOff){modOff=true;modOn=null;mv.show('sur',false);paintFade();lastCredit='';panelKey='';flashCredit();mv.kick()} return }   // the modern map cannot be reached: fall back to the drawing
   var er=e&&e.error,txt=String((er&&(er.url||er.message))||''),mine=(e&&/^iiif-/.test(String(e.sourceId||'')))||/iiif/i.test(txt)||(Object.keys(TILES).length&&/fetch|network|load/i.test(txt));
   if(mine&&++tileFail>=3&&!tilesOff){tilesOff=true;updateTiles();panelKey='';mv.kick()}}
@@ -3974,6 +4030,9 @@ var api={battle:B,setTime:clk.setTime,select:select,setFollow:setFollow,setBase:
   focus:function(){var f=focusPoint();return f?WORLDS[worldOf(base)].toLL(f):null},setNarrative:setNarr,setSymbols:setSymbols,setSeenFrom:setSeenFrom,setOpacity:setOpacity,setStep:setStep,link:linkHash,
   begin:function(){landing=false;panelKey='';mv.kick()},setFormations:setFormations,setMute:setMute,setHill:setHill,
   scene:function(){var f=evFocus();return scene().map(function(o){return {id:o.tr.id,kind:o.s.kind,row:o.s.k.id,drawn:o.drawn,c:o.s.g?cen(o.s.g):null,dim:!!(f&&!f[o.tr.id])}})}};   // c: where it stands, in the frame's metres; dim: faded by the event focus (BP-32)
+api.relief=function(){ var z=mv.map.getZoom(),b=mv.map.getBounds(),r=(RRL&&base.rg&&RGZ)?[+(RRL.from_zoom||8),RGZ[1]+0.5]:null,T={};   // for tests and tools/make_relief.py: where the relief on screen comes from
+  for(var k in TRN){var X=TRN[k];if(X.state!=='idle')T[k]={state:X.state,picture:!!X.pic&&!X.live,heights:!!(X.eng&&X.eng.file),contours:!!X.cur}}
+  return {maps:T,shading:!!hsRc&&(!r||(z>=r[0]&&z<r[1])),level:Math.round(z+1),live:!!shLive,shade:SHP.filter(function(q){return q.on}).map(function(q){return q.q.file}),shadeFailed:SHP.some(function(q){return q.st<0}),box:[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()]}};
 Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Object.defineProperty(api,'terrain',{get:function(){var o={};for(var k in TRN)o[k]=TRN[k].state;return o}});   // terrain: each reconstruction's terrain state (the load test, 30 Nov 2026)  Object.defineProperty(api,'base',{get:function(){return base.id}}); Object.defineProperty(api,'landing',{get:function(){return landing}}); Object.defineProperty(api,'summary',{get:function(){return sumAt==null?null:{at:sumAt,mode:sumMode}}});
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
 api.chapter=function(){var u=0,obs=opbOn?opbObstacles():[],rs=opbOn?opbRects():[];obs.forEach(function(o){if(o.unit&&rs.some(function(q){return rOver(q,o.r)}))u++});   // the chapter preview, for tests (10 Dec 2026)
