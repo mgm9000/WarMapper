@@ -24,7 +24,7 @@ Rules and decisions (Lead-up Fixes 1 to 9 and Chapter Fix 12, D-180..D-259, D-27
   - 23 Dec 2026: "MD" and "DE" on Views 1 and 3 at every screen size, with a short line to the state on phones only (lead_up_md_de);
   - 23 Dec 2026 (D-426, D-258): the fitted 1776 map opens from the i button, at 1440x900 and on a phone; the brief that had it is retired.
 """
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
@@ -44,7 +44,18 @@ STANDS = """(()=>{const c=%s,v=__wm.views(),b=document.getElementById('vwbox'),l
 C.MORE[PAGE] = {'points': [CHARLOTTE, WINNSBORO, HILLSBOROUGH], 'at_end': STANDS}
 
 
+def text_rows(rep):
+    """24 Dec 2026 (D-445, D-446): the dates and the one rating of the audit rows, as built"""
+    tr = {t['id']: t for t in C.battle(PAGE)['tracks']}; st = {s['id']: s for s in tr['GL-SA']['steps']}
+    rep.ok(st['GL-SA-01']['end'] == ['1780-11-05'] * 2 and st['GL-SA-03']['start'] == ['1780-11-28'] * 2, 'D-445: GL-SA-01 ends %s, GL-SA-03 starts %s' % (st['GL-SA-01']['end'], st['GL-SA-03']['start']))
+    rep.ok(st['GL-SA-01']['time_basis'].startswith('Both days are inferred'), 'D-446: GL-SA-01 does not say both its days are inferred')
+    p2 = [i for t in tr.values() for i in t.get('intents', []) if i['id'] == 'GL-GR-P2']
+    rep.ok(p2 and all(i['confidence'] == 'low' and i['location']['confidence'] == 'low' for i in p2), 'D-446: GL-GR-P2 is not rated low')
+    rep.ok('(10 to 25 Nov)' not in json.dumps(C.battle(PAGE), ensure_ascii=False), "D-445: View 2's panel still dates Gates's march 10 to 25 Nov")
+
+
 def formats(rep):
+    text_rows(rep)
     fitted_formats(rep)
     C.part(rep, 'lead_up_files')                   # Fixes 5, 6 and 7: the exporter refuses bad beats, fades, fits and moves; no other page carries them; View 2's line 5 is Morgan's words and true; View 3's seconds and end_fit
     C.part(rep, 'lead_up_borders', '--format')     # Fix 8: borders and lines_from

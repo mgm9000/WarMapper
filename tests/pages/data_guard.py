@@ -25,10 +25,11 @@ QUOTE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 # Morgan, 22 Dec 2026 (the promotion of hist-340-greene, Session 7: 'Remove "preview" wording a visitor can see ... "as a preview" in their text').
 # This cell is a list of paragraphs, so the marks that wrap each paragraph read as quotation marks. Only this cell, and only these words taken out.
-ORDERED = {('greene-sc-1781', 'about'): ', as a preview for HIST 340'}
+# Morgan, 24 Dec 2026 (D-141, the text residue: "per your recommendations"): the draft line comes off the same cell, and nothing else.
+ORDERED = {('greene-sc-1781', 'about'): (', as a preview for HIST 340', 'A draft, placed on 11 Dec 2026 from the event list Morgan approved that day; he has not read its texts. ')}
 
 
-def ordered(k, x, y): return k in ORDERED and x.replace(ORDERED[k], '') == y
+def ordered(k, x, y): return any(x.replace(w, '') == y for w in ORDERED.get(k, ()))
 
 
 # Morgan, 23 Dec 2026 ("MD" and "DE" on the lead-up). These four cells are lists of map names in JSON, so the marks round each name read as

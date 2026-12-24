@@ -1483,7 +1483,7 @@
        "side_name": "British and Loyalist",
        "objective": "Destroy the American forces in the South, or force them to fight",
        "status": "at risk",
-       "why": "Cowpens cost him about 600 men and his light troops; Morgan escaped.",
+       "why": "Cowpens cost him over 900 men, 600 of them taken, and his light troops; Morgan escaped.",
        "sources": [
         "S166",
         "S148"
@@ -2611,7 +2611,7 @@
        "order": 1,
        "number": 1,
        "kind": "line",
-       "text": "**Biggin Church**, 16 Jul: the British sortie from Monck's Corner is beaten back; they burn their stores and leave.",
+       "text": "**Biggin Church**, 16 Jul: the British sortie is beaten back; they burn their stores and leave Monck's Corner by night.",
        "tie": [
         "GSC09"
        ],
@@ -2687,7 +2687,7 @@
        "order": 2,
        "number": 2,
        "kind": "line",
-       "text": "**Rawdon sails**, 21 Aug: Stewart, now in the field, camps near the mouth of the Congaree.",
+       "text": "**Rawdon sails from Charleston**, 21 Aug: Stewart, now in the field, camps near the mouth of the Congaree.",
        "tie": [
         "place:GSP10"
        ],
@@ -2856,7 +2856,7 @@
        "side_name": "American",
        "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
        "status": "met",
-       "why": "Partisans took Fort Watson, Orangeburg, Fort Motte and Fort Granby.",
+       "why": "Marion, Sumter and Lee took Fort Watson, Orangeburg, Fort Motte and Fort Granby.",
        "sources": [
         "S148"
        ]
@@ -3049,7 +3049,7 @@
        "side_name": "American",
        "kind": "intent",
        "text": "Phase V, in one line: Greene pens the British in Charleston while the state restores its government; Yorktown follows on 19 Oct 1781.",
-       "basis": "",
+       "basis": "One account (S148 p. 76)",
        "sources": [
         "S148"
        ]
