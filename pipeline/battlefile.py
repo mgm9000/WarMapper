@@ -7,7 +7,7 @@ import json, os, re
 
 FORMAT = 'warmapper-battle/1'
 ECHELONS = ['army', 'corps', 'division', 'brigade', 'regiment', 'battalion', 'squadrons', 'battery', 'company', 'section', 'detachment', 'headquarters', 'fleet', 'squadron', 'unstated']   # fleet, squadron (30 Nov 2026): ships, which carry no echelon mark; unstated (Fix 13, 16 Dec 2026): a militia body whose size no source states, no mark
-BRANCHES = ['infantry', 'cavalry', 'artillery', 'naval', 'dragoons', 'elephants', 'militia']      # naval (ships: transports, gunboats) added 21 Nov 2026; elephants (1 Dec 2026, the land battles of the Second Punic War: war elephants, an arched back and trunk in the frame); dragoons (mounted riflemen who fought on foot: the infantry cross with a horseshoe inside) 27 Nov 2026; militia (the word Militia in a wider frame) Fix 13, 16 Dec 2026
+BRANCHES = ['infantry', 'cavalry', 'artillery', 'naval', 'dragoons', 'elephants', 'militia']      # naval (ships: transports, gunboats) added 21 Nov 2026; elephants (1 Dec 2026, the land battles of the Second Punic War: war elephants, an arched back and trunk in the frame); dragoons (27 Nov 2026; since 24 Dec 2026, SR-73, a unit the sources call dragoons: the cavalry's one diagonal line and the word Dragoon in a wider frame); militia (the word Militia in a wider frame) Fix 13, 16 Dec 2026
 METHODS = ['stated', 'inferred', 'interpolated']
 LEVELS = ['high', 'medium', 'low']
 LABEL_KINDS = ['road', 'water', 'area', 'town', 'place', 'wood', 'landmark', 'ridge', 'hill']

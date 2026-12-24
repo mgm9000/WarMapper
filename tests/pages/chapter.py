@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
 CHID = 'hist-340-greene'; ORDER = C.CHAPTER_PAGES
+DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (D-452, 24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
 PREVIEW = ('greene-lead-up-1780', 'greene-sc-1781')   # the brief was retired on 23 Dec 2026: tools/consistency_check.py compares its page with the pointer the build writes
 HIST = re.compile(r"\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|Burke Davis|Davis|Hatch|Babits|Joshua Howard|Bearss|Fleming|Skinner|Moncure|Lipscomb|Saberton|Stryker|Draper|Lumpkin|Wickwire|Bellesiles|Lossing)\b")
 EXCEPT = [('greene-sc-1781', "Johnson's spelling; McCrady writes Stuart"), ('greene-lead-up-1780', "Ward 1952; Wilson 2005")]
@@ -81,7 +82,7 @@ def formats(rep):
             if u['branch'] == 'naval': continue
             rep.ok(e not in ('detachment', 'squadrons'), '%s: %s is drawn with %s (D-292)' % (p, tid, e))
             rep.ok(not (u['branch'] == 'militia' and e not in ('unstated', 'battalion')), '%s: militia %s has size %s (D-293)' % (p, tid, e))
-            rep.ok(u['branch'] != 'dragoons', '%s: %s still has the horseshoe' % (p, tid))
+            rep.ok((u['branch'] == 'dragoons') == (tid in DRAGOONS), '%s: %s is %s (SR-73, D-452)' % (p, tid, u['branch']))
             rep.ok(not (tid in ('GL-GR4', 'GL-CW', 'GC-GR', 'GC-CW', 'G-US-ARMY', 'G-BR-ARMY', 'GS-GR') and e != 'army'), '%s: %s is %s, not an army' % (p, tid, e))
             rep.ok(not (tid in ('GL-MO', 'C-US-MORGAN', 'C-BR-TARL') and e != 'corps'), '%s: %s is %s, not a corps' % (p, tid, e))
         P = b['playback']

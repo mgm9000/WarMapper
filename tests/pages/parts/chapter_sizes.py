@@ -22,6 +22,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
 PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'
+DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
 
 
 def formats():
@@ -37,7 +38,7 @@ def formats():
             if u['branch'] == 'naval': continue
             if e in ('detachment', 'squadrons'): bad.append('%s: %s is drawn with %s' % (p, tid, e))
             if u['branch'] == 'militia' and e not in ('unstated', 'battalion'): bad.append('%s: militia %s has size %s' % (p, tid, e))
-            if u['branch'] == 'dragoons': bad.append('%s: %s still has the horseshoe' % (p, tid))
+            if (u['branch'] == 'dragoons') != (tid in DRAGOONS): bad.append('%s: %s is %s (SR-73)' % (p, tid, u['branch']))
             if tid in ('GL-GR4', 'GL-CW', 'GC-GR', 'GC-CW', 'G-US-ARMY', 'G-BR-ARMY', 'GS-GR') and e != 'army': bad.append('%s: %s is %s, not an army' % (p, tid, e))
             if tid in ('GL-MO', 'C-US-MORGAN', 'C-BR-TARL') and e != 'corps': bad.append('%s: %s is %s, not a corps' % (p, tid, e))
         P = b['playback']
