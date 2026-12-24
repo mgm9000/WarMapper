@@ -81,7 +81,7 @@ def browser(serve, sizes):
                     fails.append('%s: the South Carolina name is not drawn at %d of %d samples' % (tag, sum(1 for r in rs if not r.get('drawn')), len(rs))); continue
                 for r in rs:
                     if not r['insideAll']: fails.append('%s: the name is not wholly inside South Carolina (%s of 5 points, rect %s)' % (tag, r['inside'], r['rect'])); break
-                if any(r['leader'] for r in rs): fails.append('%s: a leader line is drawn' % tag)
+                if any(r['leader'] for r in rs): fails.append('%s: a leader line is drawn on a wide screen (only MD and DE have one, only on phones)' % tag)
                 if any(r['edge'] for r in rs): fails.append('%s: the name runs off the map' % tag)
                 if any(r.get('ui') for r in rs): fails.append('%s: the name is under the box or a button: %s' % (tag, sorted({u for r in rs for u in r['ui']})))
                 if any((r['order'] or {}).get('symbolsBefore') for r in rs): fails.append('%s: a symbol is drawn before (under) the name' % tag)

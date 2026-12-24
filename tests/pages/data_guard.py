@@ -15,7 +15,7 @@ With --frozen positions (a fix of words, pace, camera or boxes, Fix 20, 21b, 23)
   - no cell of Positions but `label` and `time_basis`, and no cell of Tracks, Routes, Clashes or Units, changed; no Events date or time changed;
   - no cell of a `confidence`, `method` or `precision_m` column changed in any sheet (SR-20, SR-21: a rating moves only with a source and the audit).
 """
-import csv, io, os, re, sys
+import csv, io, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
@@ -29,6 +29,18 @@ ORDERED = {('greene-sc-1781', 'about'): ', as a preview for HIST 340'}
 
 
 def ordered(k, x, y): return k in ORDERED and x.replace(ORDERED[k], '') == y
+
+
+# Morgan, 23 Dec 2026 ("MD" and "DE" on the lead-up). These four cells are lists of map names in JSON, so the marks round each name read as
+# quotation marks; no quotation is in them. Only these cells, and only the change asked: the MD and DE places, "Delaware Bay" added.
+LEAD_UP_NAMES = {('greene-lead-up-1780', 'stepper.%d.%s' % (n, s)) for n in (1, 3) for s in ('name_at', 'skip_names')}
+
+
+def names_asked(k, col, x, y):
+    if col != 'value' or k not in LEAD_UP_NAMES: return False
+    a, b = json.loads(x), json.loads(y)
+    if k[1].endswith('.skip_names'): return b == a + ['Delaware Bay']
+    return {n: v for n, v in a.items() if n not in ('MD', 'DE')} == {n: v for n, v in b.items() if n not in ('MD', 'DE')}
 
 
 def rows(text):
@@ -65,7 +77,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)

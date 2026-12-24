@@ -13,26 +13,25 @@ sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orient
 import run_full as F
 from shares import shares
 
-BOX = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 2'
-PHONE = 'FAIL 390x844 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 5'
-B1780 = 'FAIL 1366x768 View 1: colony lines through colony names: DE|al x SB76-BND-26 (9)'
+NC = 'FAIL 1280x720 View 3: lines through colony names (points of a line inside each): name NORTH CAROLINA x NC75-BND-VA 3'
+DE = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 1'
 LU = 'pages/lead_up.py --tier full'
 borders = lambda *w: '  FAIL part lead_up_borders: failed (512 s): ' + ' | '.join(w)
 CASES = [   # step, its lines, known?
-    (LU, [borders(BOX, PHONE), '  FAIL part lead_up_borders_1780: failed (707 s): ' + B1780, 'lead_up (full): 2 failure(s)'], True),
-    (LU, [borders(BOX)], True),
-    (LU, [borders(BOX, PHONE.replace('DE x', 'NJ x'))], False),                                       # another name
-    (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 2, name MD x SB76-BND-26 1'))], False),   # another name in the same line
-    (LU, [borders(BOX.replace('SB76-BND-26 2', 'SB76-BND-26 12'))], False),                           # farther into the label
-    (LU, [borders(BOX.replace('SB76-BND-26', 'SB76-BND-11'))], False),                                # another line
-    (LU, [borders(BOX, BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 3', PHONE)], True),
-    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name NORTH CAROLINA x NC75-BND-VA 9')], False),
-    (LU, [borders(BOX.replace('View 1', 'View 3') + ', name VIRGINIA x NC75-BND-VA 1')], False),
-    (LU, [borders(BOX.replace('View 1', 'View 2'))], False),                                          # another view
-    (LU, [borders(BOX, PHONE, 'and 3 more')], False),                                                 # a failure not shown
-    (LU, [borders(BOX), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
-    (LU, [borders(BOX), 'Traceback (most recent call last):'], False),
-    ('pages/chapter.py --tier full', [borders(BOX)], False),                                          # another step
+    (LU, [borders(NC), 'lead_up (full): 1 failure(s)'], True),
+    (LU, [borders(NC, NC.replace('VA 3', 'VA 1'))], True),
+    (LU, [borders(DE)], False),                                                                       # "DE" is fixed (D-431): a line through it fails again
+    (LU, [borders(NC, DE)], False),
+    (LU, [borders(NC.replace('NORTH CAROLINA', 'VIRGINIA'))], False),                                 # another name
+    (LU, [borders(NC + ', name MD x SB76-BND-26 1')], False),                                         # another name in the same line
+    (LU, [borders(NC.replace('VA 3', 'VA 9'))], False),                                               # farther into the label
+    (LU, [borders(NC.replace('NC75-BND-VA', 'SB76-BND-11'))], False),                                 # another line
+    (LU, [borders(NC.replace('View 3', 'View 2'))], False),                                           # another view
+    (LU, [borders(NC, 'and 3 more')], False),                                                         # a failure not shown
+    (LU, [borders(NC), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
+    (LU, [borders(NC), 'Traceback (most recent call last):'], False),
+    (LU, ['  FAIL part lead_up_borders_1780: failed (707 s): FAIL 1366x768 View 1: colony lines through colony names: DE|al x SB76-BND-26 (9)'], False),
+    ('pages/chapter.py --tier full', [borders(NC)], False),                                          # another step
     ('pulse_check.py 3/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
     ('pulse_check.py 3/5', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
     ('pulse_check.py 1/5', ['  FAIL cowpens: only 85% of the drawn units are on the screen'], False),                             # another page

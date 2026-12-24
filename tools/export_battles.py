@@ -681,7 +681,7 @@ def export(pb, W):
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
-VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'end_moves', 'label_side',
+VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'name_small', 'end_moves', 'label_side',
              'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates',   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
              'pace_seconds')   # Fix 23 (20 Dec 2026): the marches of all the page's views in this many seconds, at every screen size
 
@@ -794,6 +794,20 @@ def views(pb, W, stepper, rows=None, lines=None):
                 assert one(q) or (isinstance(q, list) and 2 <= len(q) <= 8 and all(one(x) for x in q)), 'Playback settings: stepper.%d.name_leader %r is [label lon, lat, point lon, lat], or a list of 2 to 8 of those, not %r' % (n, k, q)
                 assert k not in (c.get('name_at') or {}), 'Playback settings: stepper.%d sets %r in both name_at and name_leader' % (n, k)
                 assert k not in (c.get('skip_names') or []), 'Playback settings: stepper.%d leaves %r off (skip_names) and names it with name_leader' % (n, k)
+        # 23 Dec 2026 (MD and DE): name_small gives a name its place on small screens: `at` [lon, lat] (a tablet), `lead` places with a line (a phone)
+        ns = c.get('name_small')
+        if ns is not None:
+            areas = {x['text'] for x in W.get('Labels', []) if x.get('kind') == 'area'}
+            assert isinstance(ns, dict) and ns, 'Playback settings: stepper.%d.name_small is {area name: {"at": [lon, lat], "lead": [[label lon, lat, point lon, lat], ...]}}, not %r' % (n, ns)
+            ll = lambda q, i: num_ok(q[i]) and num_ok(q[i + 1]) and -180 <= q[i] <= 180 and -90 <= q[i + 1] <= 90
+            for k, q in ns.items():
+                assert k in areas, 'Playback settings: stepper.%d.name_small names %r, which is no area label of the Labels sheet' % (n, k)
+                assert isinstance(q, dict) and q and set(q) <= {'at', 'lead'}, 'Playback settings: stepper.%d.name_small %r is {"at": [lon, lat], "lead": [...]} (either or both), not %r' % (n, k, q)
+                at, ld = q.get('at'), q.get('lead')
+                assert at is None or (isinstance(at, list) and len(at) == 2 and ll(at, 0)), 'Playback settings: stepper.%d.name_small %r "at" is [lon, lat] (lon first), not %r' % (n, k, at)
+                assert ld is None or (isinstance(ld, list) and 1 <= len(ld) <= 8 and all(isinstance(x, list) and len(x) == 4 and ll(x, 0) and ll(x, 2) for x in ld)), 'Playback settings: stepper.%d.name_small %r "lead" is a list of 1 to 8 of [label lon, lat, point lon, lat], not %r' % (n, k, ld)
+                assert k not in (c.get('skip_names') or []), 'Playback settings: stepper.%d leaves %r off (skip_names) and names it with name_small' % (n, k)
+                assert k not in (c.get('name_leader') or {}), 'Playback settings: stepper.%d sets %r in both name_leader and name_small' % (n, k)
         ls = c.get('label_side')
         if ls is not None:   # Fix 9 (15 Dec 2026): the side of its symbol a force's name is tried on first in this view
             tids = {text(x['track_id']) for x in W.get('Tracks', []) if x.get('playback_id') == name}

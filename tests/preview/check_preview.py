@@ -281,6 +281,32 @@ GOOGLE_PACKET = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n<
                  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;600&display=swap">')
 
 
+def md_de_only(rev, name):
+    """Morgan, 23 Dec 2026 ("MD" and "DE" on the Greene lead-up at every screen size). The eleventh exception to "every standard page stays
+    byte-identical to main", for the lead-up only: on Views 1 and 3 its battle file may differ from main in the MD and DE places of `name_at`,
+    in `name_small` for those two, in "Delaware Bay" added to `skip_names`, and in one spelling in View 1's box ("recieves" to "receives"), and
+    in nothing else; and the page is what tools/build.py makes of it."""
+    if name != 'greene-lead-up-1780': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for va, vb in zip(a.get('views') or [], b.get('views') or []):
+        if va.get('n') not in (1, 3): continue
+        if 'name_small' in vb and 'name_small' not in va and set(vb['name_small']) == {'MD', 'DE'}: del vb['name_small']
+        at, was = vb.get('name_at') or {}, va.get('name_at') or {}
+        for k in ('MD', 'DE'):
+            if k in was: at[k] = was[k]
+            else: at.pop(k, None)
+        if 'Delaware Bay' not in (va.get('skip_names') or []) and 'Delaware Bay' in (vb.get('skip_names') or []):
+            vb['skip_names'].remove('Delaware Bay')
+            if not vb['skip_names'] and 'skip_names' not in va: del vb['skip_names']
+        if va.get('n') == 1:
+            s = json.dumps(vb).replace('receives a letter from Washington', 'recieves a letter from Washington'); vb.clear(); vb.update(json.loads(s))
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -537,9 +563,12 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in worded and f.endswith(('battle.json', 'index.html')))]
     drawn = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and relief_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in drawn and f.endswith(('battle.json', 'index.html')))]
+    spelled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and md_de_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spelled and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
+    if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))

@@ -82,12 +82,11 @@ for k in range(1, CAMERA + 1): GROUPS['camera-%d' % k] = [('pulse_check.py %d/%d
 REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # A failure already on main, fixed by a session of its own, not by a check: reported on every run as "known". Each reason a step gives for failing must be
 # one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. A step's name without its share ("3/5").
-_IN = r'lines through colony names \(points of a line inside each\): '; _DE = r'name DE x SB76-BND-26 '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
-BORDERS = (r'FAIL (1280x720 View 1: ' + _IN + _DE + r'[12]|390x844 View 1: ' + _IN + _DE + r'[1-5]|1280x720 View 3: ' + _IN + '(' + _DE + r'[12]|' + _DE + r'[12], ' + _NC + '|' + _NC + ')'
-           r'|1366x768 View 1: colony lines through colony names: DE\|al x SB76-BND-26 \([1-9]\))')
+_IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
+BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
 KNOWN = {'check_data.py': [(r'FAIL \d+ of \d+ CSV files come back identical from the generated workbooks: Revolutionary War/Labels', 'D-423: a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip')],
-         'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders(_1780)?: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS), 'D-431: the colony line SB76-BND-26 reaches up to 2 px into the "DE" label (View 1 at 1280x720, 1366x768 and on a phone; View 3 at 1280x720). '
-                                           'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends. No deeper, and no other name or line')],
+         'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
+                                           'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
          'pages/guilford.py --tier full': [(r'FAIL (1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy.*|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat.*)',
                                             'D-423: Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')],
          'check_punic_siege.py': [(r'FAIL carthage-siege phone, phase [89]: only 0 side\(s\) drawn \(SR-10\).*',
