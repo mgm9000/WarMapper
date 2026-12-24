@@ -529,6 +529,34 @@ SEA_JS = """async (a) => { const m = __wm.mv.map; __wm.setBase(a.base); m.jumpTo
       res({want: want, got: out}); }); m.triggerRepaint(); }); }"""
 
 
+# Morgan, 14 Dec 2026 (D-85: "Draw it clearer with units falling back.") and 9 Dec 2026 (D-99: "Agree", a longer fade on 2f only). Built 24 Dec
+# 2026. The fourteenth exception to "every standard page stays byte-identical to main", for the Trebia and 2f only.
+def punic_24dec_only(rev, name):
+    """On the Trebia the battle file may differ from main in the ten rows that take the Carthaginians back to camp (PW-TR82 to PW-TR91) and in the
+    end of the row each one follows (06:30 for 07:00); on 2f in the one setting trails.gone_seconds (1.5 to 6). Nothing else, and the page is
+    what tools/build.py makes of it."""
+    if name not in ('trebia', 'pw2-spain-and-italy'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if name == 'pw2-spain-and-italy':
+        was, now = a['playback']['trails'], b['playback']['trails']
+        if (was.get('gone_seconds'), now.get('gone_seconds')) != (1.5, 6): return False
+        now['gone_seconds'] = 1.5
+    else:
+        camp = {'PW-TR%d' % i for i in range(82, 92)}
+        before = {k['id']: k for t in a['tracks'] for k in t['steps']}
+        if camp & set(before): return False
+        for t in b['tracks']:
+            if any(k['id'] in camp for k in t['steps']):
+                t['steps'] = [k for k in t['steps'] if k['id'] not in camp]
+                last = t['steps'][-1]; o = before.get(last['id'])
+                if o and (o['show'][1][-5:], last['show'][1][-5:]) == ('07:00', '06:30'): last['show'][1] = o['show'][1]
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def sea_pixels():
     """12 Dec 2026 (Fix 1 of Morgan's review of the Greene lead-up: "a large amount of land jutting out into the Atlantic ocean that isn't
     real"). On every base of the three chapter pages, three points of open sea off the Carolinas (consistency_check.SEA_POINTS: 33.0 N
@@ -586,6 +614,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in drawn and f.endswith(('battle.json', 'index.html')))]
     spelled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and md_de_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spelled and f.endswith(('battle.json', 'index.html')))]
+    punic = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and punic_24dec_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in punic and f.endswith(('battle.json', 'index.html')))]
     fitted = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and fitted_map_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fitted and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
@@ -593,6 +623,7 @@ def main(argv):
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
+    if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))

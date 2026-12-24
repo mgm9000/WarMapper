@@ -36,8 +36,24 @@ def pages():
     return sorted(build.BATTLES)
 
 
+def rows_and_settings(rep):
+    """D-85 and D-99 (24 Dec 2026), from the built files"""
+    camp = {k['id']: k for t in C.battle('trebia')['tracks'] for k in t['steps'] if 'PW-TR82' <= k['id'] <= 'PW-TR91'}
+    rep.ok(len(camp) == 10, 'trebia: %d of the 10 rows that take the Carthaginians back to camp (D-85)' % len(camp))
+    for i, k in sorted(camp.items()):
+        rep.ok((k['method'], k['confidence']) == ('inferred', 'low') and k['quote'].startswith('Polybius 3.74.9') and k['show'][0].endswith('T06:30'),
+               'trebia %s: must be inferred, low, cite Polybius 3.74.9 and start at 06:30: %s %s %s' % (i, k['method'], k['confidence'], k['show']))
+    import build
+    for p in sorted(build.BATTLES):
+        gone = ((C.battle(p).get('playback') or {}).get('trails') or {}).get('gone_seconds')
+        if p.startswith(('pw1-', 'pw2-', 'pw3-')) and gone is not None:
+            want = 6 if p == 'pw2-spain-and-italy' else 1.5
+            rep.ok(gone == want, '%s: route lines fade over %s s, not %s (D-99: only 2f is longer)' % (p, gone, want))
+
+
 def formats(rep):
     C.part(rep, 'all_options', '--format')
+    rows_and_settings(rep)
 
 
 GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
