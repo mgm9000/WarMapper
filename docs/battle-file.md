@@ -845,13 +845,18 @@ Everything below is optional; a file without it reads as before, and the format 
   as the highest unit above them by their assignments, one mark with its name, or named by its parts when only some of them are in it
   (D-110), their lines kept) and `swap_seconds` (0.7: the slide in and out, on the wall clock; the clock is never held). Unset, nothing folds but by `groups`
   and SR-40, as before. A part a box is about, and the part picked, stay out. No battle-file field: Playback presets rows `levels.overlap`,
-  `levels.swap_seconds`. **Workbook:** two optional Positions columns, `phase_from_share` and `phase_to_share` (0 to 1), for a row on the phase
+  `levels.swap_seconds`. Since 24 Dec 2026 (D-111, on trial at Gettysburg) an optional `to`: "nearest" folds the marks into the nearest unit
+  above them all, for a war whose units stand more than one level under their highest (corps, divisions, brigades); only marks that share
+  their highest unit fold together; unset, the highest unit, as built (Playback settings row `levels.to`). **Workbook:** two optional Positions columns, `phase_from_share` and `phase_to_share` (0 to 1), for a row on the phase
   clock that begins or ends part of the way through its phase; the exporter writes the row's `show` from them (the Trebia's columns, N-5).
 - **One key, and the front line (SR-70, 9 Dec 2026, N-1 of Morgan's second map review; the Punic Wars, by the preset `punic-wars`).**
   Optional `playback.key.standard` (true: the standard key, in groups, for the chapter maps and the phase-clock battles alike; remembered for
   the visit only) and `playback.flot` (`on`; `gap_m`, the most metres between two sides' facing edges for a front line to be drawn, 1200;
   `strips`, 14): on a battle on the phase clock, a front line worked out midway between the lines that face each other. No battle-file field
-  beyond these settings; no workbook column (Playback presets rows).
+  beyond these settings; no workbook column (Playback presets rows). Since 24 Dec 2026 (D-114, on trial at Gettysburg): a battle followed by
+  the clock takes the standard key too where `key.standard` is set (it had no key), in the words of the wars since gunpowder, and draws the
+  front line where `flot.on` is set; `key.side_words` (true: the key names each side in the war's own words and reads the size marks as ranks
+  of command), until then set only from a chapter, may be a battle's own setting. Not yet when the page is opened from a chapter.
 - **Reconstruction feature kind `lane`** (30 Nov 2026, Session 2: `med-ancient`): a sea lane the fleets kept to. Not drawn (Morgan: "Keep sea
   lanes hidden"); a Routes row of kind `sea` can follow one (`along_recon`). Its record says what the lane rests on; never a course a source gives.
 - **Playback setting `routes.voyage_dots`** (preset `ancient`): a fleet's route (a step by sea, `via_basis` `voyage`) is drawn in dots, not

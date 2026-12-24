@@ -46,6 +46,7 @@ battle before it.
 | Manila | arrow limit 0.7 km; routes fade 120 and 60 minutes | The 21 Nov trial; kept as set while reviewing Manila (Morgan, 24 Nov) |
 | Cowpens | arrow limit 0.25 km; Follow's deepest 2.4; routes 6 and 6 minutes, opacity 0.5; the modern map's and the aerial photograph's About text | A field half a mile long; a small field; kept as set while reviewing Cowpens (Morgan, 24 Nov); the text says what is particular to this ground |
 | Luzon 1899 | the modern map's About text | Says "campaign" for "battle" |
+| Gettysburg | since 24 Dec 2026: the standard key, the worked-out front line and the levels that follow the zoom (`key.standard`, `key.side_words`, `flot.*`, `levels.*`) | The trial of D-114 and D-111 on one battle before the roll-out (Morgan: "a standard key should be used for all wars"; "Build out for all wars"); at the roll-out these rows move to the preset `all` |
 
 `python3 tools/consistency_check.py` prints this list from the data as it stands. A new setting, in a preset or on a battle, also needs a line in `data/WarMapper battle data/schema/settings.csv` giving its type (number, true/false or text): the check fails on a setting name it does not know, so a misspelt one is caught.
 

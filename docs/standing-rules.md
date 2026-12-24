@@ -92,8 +92,8 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-66 Info boxes: up from the start to the end of what they tell and long enough to read; never over each other, a unit, a line or an objective; long moves get one (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`boxes.read`, `boxes.long`); player (`bxSpan`, `bxCap`, `bxTick`, `bxEnv`, `bxPlace`, `lcSvg`, `oBubbles`); workbook (Positions `callout` on 84 long moves); measure (`tests/orientation/box_check.py`) |
 | SR-67 Lines grow and go: an arrow ahead is drawn into place; a route line is gone once its force has finished (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`arrows.grow`, `trails.gone_seconds`); player (`arrowsSvg`, `trailsSvg`; test API `arrows`, `trails`); workbook (Routes `retreat` on RPW-TR4, RPW-TR5) |
 | SR-68 Info boxes: a reader's switch, Full / Headlines / Off (every war's pages that have boxes) | N | N | N | N | N | N | N | preset `all` (`boxes.switch`); player (`BXSW`, `BXM`, `bxN`, `setBoxes`; test API `setBoxes`, `boxMode`); measure (`tests/orientation/box_check.py --boxes`); check (`check_punic_lifecycle.py --boxes`). The seven columns have no boxes, so none shows the switch |
-| SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles) | N | N | N | N | N | N | N | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
-| SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
+| SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles; since 24 Dec 2026, D-111, on trial at Gettysburg, into the nearest unit above them) | A* | A* | A* | A* | A* | A* | A* | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
+| SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (Punic Wars; since 24 Dec 2026, D-114, on trial at Gettysburg) | A* | A* | A* | A* | A* | A* | A* | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
 | SR-71 A page that opens on a sea battle opens wide on where the fleets set out, brings them up in column and deploys them into the drawn lines as the camera eases in (Punic Wars: Ecnomus, Mylae, the Aegates) | N | N | N | N | N | N | N | data only: a first phase (or the day before), its rows `inferred`, `low`, `phase_from_share` and `phase_to_share` (SR-69), camera keyframes (SR-54); exporter, player and format unchanged |
 | SR-73 All cavalry and dragoons are drawn with the cavalry's one diagonal line; a unit the sources call dragoons has the word "Dragoon" in its frame, militia the word "Militia"; no horseshoe on any map (every battle) | N | A | N | N | N | A | A | player (`unitSvg`, `drgWord`, `milWord`, `symHW`); Units `branch`; check (`branch_rules`) |
 
@@ -1948,6 +1948,22 @@ BCE"**, the month and not a day.
 
 ## SR-69 Levels follow the zoom: same-side marks that overlap fold into their army's mark
 
+- **D-111, the other wars: on trial at Gettysburg (24 Dec 2026, Session F; Morgan, 24 Dec 2026: "Build out for all wars"; the brief: show on
+  one other war first; `pipeline/key_levels_all_wars_trial_2026_12_24.py`).** Measured first: the Punic armies are one level deep (an army and
+  its bodies; the siege of Carthage has two tracks a level lower), so "their army's mark" was also the nearest unit above them. The other
+  wars are two or three deep (Gettysburg: brigade, division, corps), and folding two brigades into the mark of the highest unit would name
+  the wrong thing. So a new optional setting, `levels.to` "nearest": marks fold into **the nearest unit above them all** (two brigades of one
+  division into that division; brigades of two divisions of one corps into the corps), only marks that share their highest unit fold
+  together, and a unit counts as under itself (a brigade's own mark takes in its regiments' and keeps its name). Unset, the highest unit, as
+  built: no Punic page changes. A mark folded this way still counts as on the map for SR-40's breakouts and merges (rule 2 says they ignore
+  the fold; with higher units that have marks of their own, as Trenton's divisions do, each fold was taken for units ending their records and
+  held the clock 2.5 s). Gettysburg takes `levels.overlap` 0.33, `levels.swap_seconds` 0.7 and `levels.to` "nearest" as its own rows; the
+  preset `all` is not touched until Morgan has seen it. Played through at 1440 by 900 (1,835 frames): the clock and the camera are the same
+  in every frame as on `main`; marks are folded in 724 frames, at most six marks holding 18 units; marks standing against a neighbour of
+  their side fall from 7.0 a frame to 4.7 (most at once: 21 to 19). One zoom step closer than the page plays at, the marks overlap by less
+  than a third and stand as a block, as on `main`. The other six battles followed by the clock are measured, not changed, in the outcome note
+  (`claude/session-f-key-levels-outcome.md`).
+
 - **N-8 (10 Dec 2026, Morgan: "Combine pw2-to-trasimene and trasimene into one map and timeline"; `pipeline/punic_n8_trasimene_merge_2026_12_10.py`):
   the march to the lake and the battle are one page, `trasimene`, on one phase clock.** Morgan's Step 0: "One page, one timeline"; "Keep
   'trasimene'; old page redirects"; "Boxes on the map". No change to `warmapper-battle/1` or to a column: the march is the first four phases,
@@ -2000,6 +2016,24 @@ BCE"**, the month and not a day.
   drawn). Outcome: `claude/punic-wars-map-review-n5-outcome.md`.
 
 ## SR-70 One key in the shared player; the front line worked out
+
+- **D-114, the other wars: on trial at Gettysburg (24 Dec 2026, Session F; Morgan, 14 Dec 2026: "Yes a standard key should be used for all
+  wars. If unique or specific symbols are needed for a certain war then add them for that war only"; the brief: try it on one other battle
+  first, show Morgan, then roll out; `pipeline/key_levels_all_wars_trial_2026_12_24.py`).** Measured first: a battle followed by the clock
+  (Gettysburg, Trenton, Manila, Cowpens, Guilford Courthouse, First Ypres, Luzon 1899) had no key at all; only the chapter maps and the
+  phase-clock battles did. The Greene chapter told Cowpens and Guilford to take the standard key (Fix 10), which drew nothing there.
+  **Built in the shared player:** such a battle takes the standard key where `key.standard` is set (not yet when opened from a chapter:
+  Cowpens and Guilford there are for Morgan to see first). Its rows are in the words of the wars since gunpowder, and only what the page
+  has: each side by name (`key.side_words`, now a battle's setting too), Infantry, Cavalry, Dragoons, Militia, Artillery, Headquarters,
+  Ships; the size marks as ranks, the highest the page draws in the picture; the dashed frame; several units drawn as the unit above them
+  (`levels`, `groups`, the fold); Faded, not in the event being told; a unit's line and the dashed line; the routes; the arrow; the front
+  line, where two sides have lines. The Punic pages' and the chapter maps' keys are as they were, word for word ("Foot (light troops too)",
+  "Horse", "this phase"). **The front line** is drawn on a battle followed by the clock too where `flot.on` is set (every battle that had it
+  was on the phase clock). Gettysburg takes `key.standard`, `key.side_words`, `flot.on`, `flot.gap_m` 1200 and `flot.strips` 14 as its own
+  rows; the preset `all` is not touched until Morgan has seen it. At 1440 by 900 the open key covers no unit in any of the 1,835 frames; a
+  front line is drawn in 650 of them. **Not named by the key:** what only an Options switch draws (the Divisions marks, the diamond frames
+  of the other side, the day's first and last places); the thin line from a mark pushed off its place; First Ypres's nations by colour and
+  Guilford's routes after the battle (extras for those wars, to add at the roll-out).
 
 - **Decided:** 9 Dec 2026 (N-1 of Morgan's second map review of the Punic Wars). His list ("WarMapper Wide" and pw1-sicily): a standard
   legend, expandable and collapsible; NATO-standard unit symbols; battle icons by side; icons for occupied cities; advance and retreat lines; a

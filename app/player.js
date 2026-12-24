@@ -632,7 +632,7 @@ function oKeyHtml(){if(KEYS)return stdKeyHtml();var used={},caps=false,ship=fals
    the key"; TR-07, every mark on the map is in the key or a box, the Punic Wars). How unitSvg draws a body's line: solid where it stands in
    its place for the phase, dashed while it moves or after its last record, dotted where it is strung out in no order (a loose track); a
    retreat (R-2) is dashed with an arrowhead; the arrow ahead (SR-06) is dashed until the body sets off. Only the rows a page uses. */
-var BKEY=!ORI&&!!PHS;
+var BKEY=!ORI&&(!!PHS||(!!(P.key&&P.key.standard)&&!CH));   // D-114 (24 Dec 2026): a battle followed by the clock takes the standard key too, where key.standard is set; not yet when opened from a chapter (Cowpens and Guilford there are for Morgan to see first)
 function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},rows='',ln=function(da,cap){return '<path d="M-9 0H9" stroke="var(--u-ink)" stroke-width="3"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'};
   var lines=B.tracks.some(function(tr){return tr.k.some(function(k){return k.g&&k.g.length>1})}),loose=B.tracks.some(function(tr){return tr.loose}),ret=B.tracks.some(function(tr){return tr.k.some(function(k){return k.ret})});
   if(lines){rows+=sv(ln(''))+'<span>A line in its place this phase</span>';rows+=sv(ln('4 3'))+'<span>On the move, or after its last record</span>'}
@@ -649,13 +649,17 @@ function bKeyHtml(){if(KEYS)return stdKeyHtml();var sv=function(inner,vb){return
    (reversing 29 Nov); the front line worked out (flot); the "Comes in" line kept and named; unit marks, route lines, the exceptions, the dagger
    and the boxes all keyed. "Battle ahead" is not keyed (Morgan: "Don't worry about Battle Ahead"). Open or shut is remembered for the visit
    only (no browser storage). */
-var KEYS=!!(P.key&&P.key.standard),KEYW=!!(KEYS&&P.key.side_words);var KEY_OPEN={};   // which groups of the standard key the reader has opened or shut, this visit only
+var KEYS=!!(P.key&&P.key.standard),KEYW=!!(KEYS&&P.key.side_words),KEYC=KEYS&&!ORI&&!PHS;var KEY_OPEN={};   // KEYC (D-114): a battle followed by the clock, which had no key before; its rows are in the words of the wars since gunpowder (infantry, cavalry, artillery)   // which groups of the standard key the reader has opened or shut, this visit only
 function sideAdj(code){var s=SIDES[code]||{},n=NAT[s.short];if(n&&n.short)return n.short;return KEYW?(s.short||null):null}   // key.side_words (the Greene preview, 10 Dec 2026): a war with no nation adjectives names the side itself   // "Roman", "Carthaginian", "Syracusan"; none for the peoples acting for themselves
 /* Size marks in this war's key (Fix 13, 16 Dec 2026; Morgan: "XXXX = Army, XXX = Corps, XX = Division, X = Brigade, II = Battalion ... For all
    Revolutionary War maps use this hierarchy"): they are ranks of command, not numbers of men, and the key says so; only the marks the page draws. */
+var RANK_TOP='XXX';   // the mark the key's picture of a size mark carries: on a battle followed by the clock, the highest this page draws (D-114)
 function rankWords(land){var has={};land.forEach(function(tr){has[tr.ech]=1});[].concat(P.groups||[]).forEach(function(g){if(g&&g.echelon)has[g.echelon]=1});
-  return 'Size marks show rank, not head-count: '+[['army','an army'],['corps','a corps'],['division','a division'],['brigade','a brigade'],['regiment','a regiment'],['battalion','a battalion'],['company','a company'],['section','one or two guns']]
-    .filter(function(x){return has[x[0]]}).map(function(x){return ECH[x[0]]+' '+x[1]}).join(', ')}
+  if(KEYC&&(LV_NEAR||FM)){var up=function(id,d){var u=B.units[id];if(!u||d>6)return;(u.assignments||[]).forEach(function(a){var q=a.parent&&B.units[a.parent];if(q){has[String(q.echelon||'').toLowerCase()]=1;up(a.parent,d+1)}})};land.forEach(function(tr){up(tr.unit,0)})}   // D-111, and the Divisions switch: the units above them may be drawn too
+  var W=[['army','an army'],['corps','a corps'],['division','a division'],['brigade','a brigade'],['regiment','a regiment'],['battalion','a battalion'],['battery','a battery'],['company','a company'],['section','one or two guns'],['detachment','a detachment']].filter(function(x){return has[x[0]]});
+  if(has.battery&&has.company)W=W.filter(function(x){return x[0]!=='company'}).map(function(x){return x[0]==='battery'?['battery','a battery or a company']:x});   // one mark for both
+  if(KEYC&&W.length)RANK_TOP=ECH[W[0][0]];
+  return 'Size marks show rank, not head-count: '+W.map(function(x){return ECH[x[0]]+' '+x[1]}).join(', ')}
 function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg width="18" height="18" viewBox="'+(vb||'-10 -10 20 20')+'" aria-hidden="true">'+inner+'</svg>'},
     row=function(pic,word){grp+=pic+'<span>'+word+'</span>'},head=function(h){if(grp)G.push(grp);grp='';G.push('<b class="okh">'+h+'</b>')},
     ink='var(--u-ink)',ln=function(da,w,cap,col){return '<path d="M-9 0H9" stroke="'+(col||ink)+'" stroke-width="'+(w||3)+'"'+(cap?' stroke-linecap="round"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>'},
@@ -683,14 +687,19 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
   /* forces: the simpler NATO set (Morgan, 9 Dec: side frame, type glyph, size mark) and the pictures that are not NATO symbols */
   if(B.tracks.length){head('Forces');
     raw.sides.forEach(function(sd){if(!sides[sd.code])return;var o=oSide(sd.code),a=sideAdj(sd.code);row(sv(frame(o.col,'var(--m-'+String((SIDES[sd.code]||{}).colour||'blue').toLowerCase()+'-fill)')),(a?esc(a):'Independent')+' force')});
-    if(br.inf) row(sv(frame(ink,null,X)),'Foot (light troops too)');
+    if(br.inf) row(sv(frame(ink,null,X)),KEYC?'Infantry':'Foot (light troops too)');
     if(br.mil) row('<svg width="22" height="18" viewBox="-14.2 -11 28.4 22" aria-hidden="true"><rect x="-13.5" y="-6" width="27" height="12" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.4"/><text text-anchor="middle" y="2.5" font-size="7.2" font-weight="700" fill="'+ink+'">Militia</text></svg>','Militia: no size mark unless one is known');   // Fix 13
-    if(br.cav) row(sv(frame(ink,null,DG)),'Horse');
+    if(br.cav) row(sv(frame(ink,null,DG)),KEYC?'Cavalry':'Horse');
     if(br.drg) row('<svg width="26" height="18" viewBox="-17 -11 34 22" aria-hidden="true"><rect x="-16.2" y="-6" width="32.4" height="12" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.4"/><path d="M-16.2 6L16.2 -6" stroke="'+ink+'" stroke-width="1.1"/><text text-anchor="middle" y="2.5" font-size="7.2" font-weight="700" fill="'+ink+'" stroke="var(--surface)" stroke-width="1.1" paint-order="stroke">Dragoon</text></svg>','Dragoons: horse the sources call dragoons');   // D-452
-    if(ech&&KEYW) row(sv(frame(ink,null,'','','XXX'),'-10 -13 20 20'),rankWords(land));   // Fix 13 (16 Dec 2026, Morgan's hierarchy for the Revolutionary War maps)
+    if(KEYC&&br.art) row(sv(frame(ink,null,'<circle r="2.6" fill="'+ink+'"/>')),'Artillery');   // D-114: what a battle followed by the clock draws and the Punic pages do not
+    if(KEYC&&land.some(function(tr){return tr.ech==='headquarters'})) row(sv('<path d="M-8 -5V9" stroke="'+ink+'" stroke-width="1.4"/>'+frame(ink,null,'<text text-anchor="middle" y="2.4" font-size="6.4" font-weight="700" fill="'+ink+'">HQ</text>')),'Headquarters');
+    if(ech&&KEYW){var rw=rankWords(land);row(sv(frame(ink,null,'','',RANK_TOP),'-10 -13 20 20'),rw)}   // Fix 13 (16 Dec 2026, Morgan's hierarchy for the Revolutionary War maps)
     else if(ech) row(sv(frame(ink,null,'','','XX'),'-10 -13 20 20'),'Size by rank: XXXX the army, XX a main body, X a wing, • a detachment');
     if(low) row(sv(frame(ink,null,'','2.4 2')),'Dashed: place inferred or uncertain (? after the name)');
     if(P.levels&&!ORI&&PHS) row(sv(frame(ink,null,X,'','XXXX'),'-10 -13 20 20'),'Several bodies drawn as one: zoom in to part them');
+    if(KEYC&&(LVL||(P.groups||[]).length||(P.fold&&P.fold.label))) row(sv(frame(ink,null,X,'','XX'),'-10 -13 20 20'),'Several units drawn as the unit above them: zoom in to part them');
+    if(KEYC&&EVH_OK&&EVDIM<1) row('<svg width="18" height="18" viewBox="-10 -10 20 20" aria-hidden="true" opacity="'+Math.max(0.35,EVDIM*0.6)+'">'+frame(ink,null,X)+'</svg>','Faded: not in the event being told');
+    if(KEYC&&!GALLEY&&B.tracks.some(function(tr){return tr.branch==='nav'})) row(sv('<path d="M-9 1H9L6.5 6H-6.5ZM-4 1V-2.5H3.5V1ZM-1.3 -2.5V-6.5H1.3V-2.5Z" fill="'+ink+'" stroke="var(--u-halo)" stroke-width=".8"/>'),'Ships');
     if(TUSKS&&B.tracks.some(function(tr){return tr.branch==='ele'})) row(sv('<g transform="scale(0.62)"><path d="'+TUSKER+'" fill="'+ink+'"/></g>'),'War elephants');
     if(GALLEY&&B.tracks.some(function(tr){return tr.branch==='nav'})) row(sv('<path d="'+galleyPath(5.5,5)+'" fill="'+ink+'" stroke="var(--u-halo)" stroke-width="1"/>','-10 -8 20 16'),'War galleys');
     if(ORI&&GALLEY&&B.tracks.some(function(tr){return tr.branch!=='nav'&&tr.k.some(function(k){return k.vb==='voyage'})})) row(sv('<g transform="translate(0 3) scale(1.1)">'+oShip(ink)+'</g>','-10 -10 20 18'),'Armies aboard ship')}
@@ -698,7 +707,8 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
   var vb={},ret=false,from=false;B.tracks.forEach(function(tr){if(tr.origin&&tr.origin.kind==='edge'&&tr.origin.at)from=true;tr.k.forEach(function(k,i){if(k.ret)ret=true;if(i&&k.via&&k.via.length>1)vb[k.vb==='voyage'?(P.routes&&P.routes.voyage_dots?'v':'d'):k.vb==='straight'?'d':'r']=1})});
   var lines=!ORI&&B.tracks.some(function(tr){return tr.k.some(function(k){return k.g&&k.g.length>1})}),loose=!ORI&&B.tracks.some(function(tr){return tr.loose});
   head('Lines');
-  if(lines){row(sv(ln('')),'A body in its place this phase');row(sv(ln('4 3')),'A body on the move, or after its last record')}
+  if(lines&&KEYC){row(sv(ln('')),'A unit\u2019s line, where it stands');row(sv(ln('4 3')),'Dashed: on the move, or after its last record')}
+  else if(lines){row(sv(ln('')),'A body in its place this phase');row(sv(ln('4 3')),'A body on the move, or after its last record')}
   if(loose) row(sv(ln('0.5 4.5',3,1)),'Strung out, in no order');
   if(TRL&&vb.r) row(sv(ln('',2.6)),'Route taken, by the ground or a road');
   if(TRL&&vb.d) row(sv(ln('4.5 3.5',2.6)),'Route taken, straight: no road on record');
@@ -706,7 +716,8 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
   if(arrowsAny()) row(sv('<path d="M-9 0H3" stroke="'+ink+'" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M9 0L2 -4.5L2 4.5Z" fill="'+ink+'"/>'),'Where it goes next: dashed until it sets off');
   if(ret) row(sv('<path d="M-9 0H4" stroke="'+ink+'" stroke-width="2" stroke-dasharray="3.5 2.5"/><path d="M9 0L3 -4L3 4Z" fill="'+ink+'"/>'),'Retreat');
   if(ORI&&LC&&from) row(sv(ln('3.5 3',1.6)),'Came from (not the route)');
-  if(FLOT) row(sv(flotPic()),'Front line (FLOT), worked out midway between the lines');
+  var fl2={};if(KEYC)B.tracks.forEach(function(tr){if(!tr.loose&&tr.k.some(function(k){return k.g&&k.g.length>1}))fl2[tr.side]=1});   // D-114: named only where two sides have lines to draw it between
+  if(FLOT&&(!KEYC||Object.keys(fl2).length>1)) row(sv(flotPic(KEYC?Object.keys(fl2):null)),'Front line (FLOT), worked out midway between the lines');
   /* other */
   var dag=OC.some(function(c){return c.raw.disputed})||(raw.alternatives||[]).length>0;
   if(dag||LC){head('Other');
@@ -724,8 +735,9 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
    the two sides' lines are cut into strips across the way from one army to the other; in each strip the nearer edge of each side is taken
    and the middle point kept; runs of three strips or more are drawn, smoothed. It comes from the drawn positions (most of them inferred),
    not from a source, and the key says so. Drawn in the two sides' colours, alternating. */
-var FLOT=(!ORI&&PHS&&P.flot&&P.flot.on)?{gap:+(P.flot.gap_m||1200),strips:+(P.flot.strips||14)}:null,FLOT_SEEN=[];
-function flotPic(){return '<path d="M-9 0H9" stroke="var(--u-halo)" stroke-width="5"/><path d="M-9 0H9" stroke="var(--m-red)" stroke-width="2.6" stroke-dasharray="4 4"/><path d="M-5 0H9" stroke="var(--m-purple)" stroke-width="2.6" stroke-dasharray="4 4"/>'}
+var FLOT=(!ORI&&P.flot&&P.flot.on)?{gap:+(P.flot.gap_m||1200),strips:+(P.flot.strips||14)}:null,FLOT_SEEN=[];   // D-114 (24 Dec 2026): on a battle followed by the clock too, where flot.on is set (every battle that had it was on the phase clock)
+function flotPic(sd){var a='var(--m-red)',b='var(--m-purple)';if(sd&&sd.length>1){a=look({side:sd[0]}).col;b=look({side:sd[1]}).col}   // D-114: on another war's page, in that page's two colours
+  return '<path d="M-9 0H9" stroke="var(--u-halo)" stroke-width="5"/><path d="M-9 0H9" style="stroke:'+a+'" stroke-width="2.6" stroke-dasharray="4 4"/><path d="M-5 0H9" style="stroke:'+b+'" stroke-width="2.6" stroke-dasharray="4 4"/>'}
 function flotLines(sc){var by={};sc.forEach(function(o){var s=o.s,g=s&&s.g;if(!g||g.length<2||o.hidden||o.tr.loose||/^(lost|offmap|unplaced|early)$/.test(s.kind||''))return;(by[o.tr.side]=by[o.tr.side]||[]).push(g)});
   var sd=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length});if(sd.length<2)return [];var A=by[sd[0]],Bq=by[sd[1]];
   var dens=function(L){var o=[];L.forEach(function(g){for(var i=1;i<g.length;i++){var a=g[i-1],b=g[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(FLOT.gap/8)));for(var j=0;j<=n;j++)o.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n])}});return o};
@@ -1535,12 +1547,12 @@ function hiddenAt(uid){var tr=null;B.tracks.forEach(function(x){if(x.unit===uid&
   var x=0,y=0;st.g.forEach(function(p){var q=S(p);x+=q[0];y+=q[1]});var ll=mv.map.unproject([x/st.g.length,y/st.g.length]);return [ll.lng,ll.lat]}
 function zoomSig(){return [FM&&(fmForced()||(fmOn&&!base.own&&sNow<FM.below)),sNow<(Z.fold||0)].concat((P.groups||[]).map(function(G){return sNow<G.below})).join()}
 function breakouts(L){var now=Date.now(),W={},inv=function(q){return mv.map.unproject(q)},sig=zoomSig(),ok=clk&&clk.playing&&lastW&&lastT!=null&&t>=lastT&&t-lastT<(byDay?2:30)&&lastW.sig===sig&&!(KS&&(kbDeploys()||kbOpens())),born={};
-  L.forEach(function(u){var tr=u.o.tr;if(!tr.id||u.noSym||tr.lv)return;var ll=inv([u.c[0],u.c[1]]);W[tr.unit]=W[tr.unit]||[ll.lng,ll.lat];
+  L.forEach(function(u){var tr=u.o.tr;if(!tr.id||(u.noSym&&!u.lvIn)||tr.lv)return;var ll=inv([u.c[0],u.c[1]]);W[tr.unit]=W[tr.unit]||[ll.lng,ll.lat];   // D-111 (levels.to "nearest"): a mark folded into the unit above it has not left the map; with higher units that have marks of their own (Trenton's divisions), SR-40 took each fold for units ending their records and held the clock 2.5 s
     if(ok&&!lastW.ids[tr.id]&&!brk[tr.id]){var ps=parentsOf(tr.unit);for(var i=0;i<ps.length;i++){if(lastW.pos[ps[i]]){(born[ps[i]]=born[ps[i]]||[]).push(tr.id);break}}}});
   Object.keys(born).forEach(function(p){if(born[p].length<2)return;born[p].forEach(function(id){brk[id]={from:lastW.pos[p],t0:now}});if(!(KS&&KB.glide))holdUntil=now+BRK_MS});   // Fix 19: with views.all glide, they come out of it while the clock runs on
   L.forEach(function(u){var tr=u.o.tr,b=tr.id&&brk[tr.id];if(!b)return;var f=(now-b.t0)/BRK_MS;if(f>=1){delete brk[tr.id];return}
     var e=KS&&KB.glide?ease(f):1-Math.pow(1-f,3),q=mv.map.project(b.from),dx=(q.x-u.c[0])*(1-e),dy=(q.y-u.c[1])*(1-e);u.x+=dx;u.y+=dy;u.pts=u.pts.map(function(p){return [p[0]+dx,p[1]+dy]});mv.kick()});
-  var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&!u.noSym&&!u.ghost&&!u.o.tr.lv){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
+  var ids={},items={};L.forEach(function(u){if(u.o.tr.id&&(!u.noSym||u.lvIn)&&!u.ghost&&!u.o.tr.lv){ids[u.o.tr.id]=1;items[u.o.tr.id]={u:u,c:inv([u.c[0],u.c[1]]),pts:u.pts.map(function(q){return inv(q)})}}});
   if(ok&&!(KS&&KS.C))Object.keys(lastW.ids).forEach(function(id){if(ids[id]||mrg[id]||!lastW.items[id])return;var it=lastW.items[id],ps=parentsOf(it.u.o.tr.unit);
     for(var i=0;i<ps.length;i++){var at=W[ps[i]]||hiddenAt(ps[i]);if(at){mrg[id]={it:it,to:ps[i],at:at,t0:now};if(!(KS&&KB.glide))holdUntil=now+BRK_MS;break}}});   // Fix 23: with views.all glide, units join a higher unit while the clock runs on too
   Object.keys(mrg).forEach(function(id){var m=mrg[id],f=(now-m.t0)/BRK_MS;if(f>=1||ids[id]){delete mrg[id];return}
@@ -1647,7 +1659,11 @@ function stackFold(L){if(base.own)return;var P2=L.filter(function(u){return u.o.
    half the share, so a mark at the edge does not flicker. A part that a box is about (its own box: a retreat, a merge, an exit, a callout),
    and the part picked, stay out while that box shows (a phase's box points at its rows' places, folded or not). Tapping the mark zooms in
    on it until it opens. Before this a battle folded only by groups (a whole side, below a fixed zoom) and SR-40 (parts on one row). */
-var LVL=(!ORI&&P.levels&&+P.levels.overlap>0)?P.levels:null,LV_SW=LVL?(+LVL.swap_seconds||0.7)*1000:700,LV_F={},LV_K={},LV_M={},LV_TS=0;
+/* D-111 (24 Dec 2026; Morgan: "Build out for all wars"): levels.to "nearest". The Punic armies are one level deep (an army and its bodies), so
+   "their army's mark" was also the nearest unit above them. A war with corps, divisions and brigades folds marks into the nearest unit above
+   them all (two brigades of one division into that division, not into the army), and only marks that share their highest unit fold together
+   (a unit counts as under itself, so a brigade's own mark takes in its regiments'). Unset: the highest unit, as built. */
+var LVL=(!ORI&&P.levels&&+P.levels.overlap>0)?P.levels:null,LV_SW=LVL?(+LVL.swap_seconds||0.7)*1000:700,LV_NEAR=!!(LVL&&LVL.to==='nearest'),LV_F={},LV_K={},LV_M={},LV_TS=0;
 function lvShare(a,b){var ox=Math.max(0,28-Math.abs(a.x-b.x)),oy=Math.max(0,21-Math.abs(a.y-b.y));return ox*oy/(28*21)}
 function lvBoxed(){var o={};LC_MOM.forEach(function(m){if(!m.on||m.ev||m.clash||!m.tr||m.kind==='mark'||lcOp(m)<=0)return;o[m.tr.id]=1});return o}
 function lvEvOp(u){var v=0;(u.lvKids||[]).forEach(function(id){v=Math.max(v,evOp(id))});return v||1}
@@ -1657,7 +1673,7 @@ function lvParts(g){   // D-110 (Morgan, 9 Dec 2026: "Name each group by its par
   return nm.length<=3?nm.join(', '):nm.slice(0,2).join(', ')+' and '+(nm.length-2)+' more'}
 function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.min(250,now-LV_TS):0;LV_TS=now;
   var bx=lvBoxed(),C=L.filter(function(u){var tr=u.o.tr;return tr.id&&tr.unit&&!u.noSym&&!u.ghost&&!tr.formation&&!tr.loose&&!tr.lv&&tr.id!==sel&&!bx[tr.id]&&!u.port}),top={};
-  C.forEach(function(u){var ps=parentsOf(u.o.tr.unit);top[u.o.tr.id]=ps.length?ps[ps.length-1]:null});
+  C.forEach(function(u){var ps=parentsOf(u.o.tr.unit);top[u.o.tr.id]=ps.length?ps[ps.length-1]:(LV_NEAR?u.o.tr.unit:null)});
   // the marks as nodes: a part, or a group already folded; two nodes of one army whose marks overlap by more than the share become one,
   // at the middle of their parts, until no two do (so a folded group also takes in a part its own mark now covers). Nodes holding parts that
   // were folded together in the frame before join at half the share (no flicker at the edge). A folded group's mark takes in any mark of its
@@ -1669,16 +1685,19 @@ function levelFold(L){if(!LVL||base.own)return;var now=Date.now(),dt=LV_TS?Math.
     for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i],b=N[j];if(a.sd!==b.sd||!a.tp||a.tp!==b.tp)continue;var both=a.g.length>1&&b.g.length>1,sh=both?(Math.abs(a.x-b.x)<42&&Math.abs(a.y-b.y)<40?1:0):lvShare(a,b),need=both?0.5:(a.g.length>1||b.g.length>1)?0.02:tied(a,b)?S0*0.5:S0;if(sh>need&&sh-need>bs){bs=sh-need;bi=i;bj=j}}
     if(bi>=0){var A=N[bi],Bn=N[bj],g=A.g.concat(Bn.g),x=0,y=0;g.forEach(function(u){x+=u.x;y+=u.y});N[bi]={g:g,x:x/g.length,y:y/g.length,tp:A.tp,sd:A.sd};N.splice(bj,1);go=true}}
   var G={},want={},inL={};N.forEach(function(n,i){G[i]=n.g});
-  Object.keys(G).forEach(function(r){var g=G[r];if(g.length<2)return;var tp=top[g[0].o.tr.id],ids=g.map(function(u){return u.o.tr.id}).sort(),key='LV:'+tp+':'+ids[0],x=0,y=0;
+  Object.keys(G).forEach(function(r){var g=G[r];if(g.length<2)return;var tp=top[g[0].o.tr.id],own=false;
+    if(LV_NEAR){var chains=g.map(function(u){return [u.o.tr.unit].concat(parentsOf(u.o.tr.unit))});for(var ci=0;ci<chains[0].length;ci++){var ca=chains[0][ci];if(B.units[ca]&&chains.every(function(c){return c.indexOf(ca)>=0})){tp=ca;break}}
+      own=g.some(function(u){return u.o.tr.unit===tp})}   // the nearest unit above them all; `own`: its own mark is one of them, so the group takes its name
+    var ids=g.map(function(u){return u.o.tr.id}).sort(),key='LV:'+tp+':'+ids[0],x=0,y=0;
     g.forEach(function(u){x+=u.x;y+=u.y;want[u.o.tr.id]=key});x/=g.length;y/=g.length;var ll=mv.map.unproject([x,y]),tu=B.units[tp]||{},all=0;
-    B.tracks.forEach(function(tr){if(tr.side===g[0].o.tr.side&&!tr.loose){var p=parentsOf(tr.unit);if(p.length&&p[p.length-1]===tp&&stateAt(tr,t,gkey()))all++}});   // the army's parts on the map now
-    var nm=tu.label||tu.name||tp,lab=g.length>=all?nm:lvParts(g),mov=g.filter(function(u){return u.o.s.kind==='moving'}).length,br={};g.forEach(function(u){br[u.o.tr.branch]=1});
+    B.tracks.forEach(function(tr){if(tr.side===g[0].o.tr.side&&!tr.loose){var p=parentsOf(tr.unit);if((LV_NEAR?[tr.unit].concat(p).indexOf(tp)>=0:(p.length&&p[p.length-1]===tp))&&stateAt(tr,t,gkey()))all++}});   // the army's parts on the map now
+    var nm=tu.label||tu.name||tp,lab=(own||g.length>=all)?nm:lvParts(g),mov=g.filter(function(u){return u.o.s.kind==='moving'}).length,br={};g.forEach(function(u){br[u.o.tr.branch]=1});
     LV_M[key]={ll:[ll.lng,ll.lat],top:tp,lab:lab,low:g.every(function(u){return u.low}),kind:mov===g.length?'moving':'stated',side:g[0].o.tr.side,nation:g[0].o.tr.nation,
       ech:String(tu.echelon||'army').toLowerCase(),branch:Object.keys(br).length===1?Object.keys(br)[0]:'inf',kids:ids}});
   L.forEach(function(u){var id=u.o.tr.id;if(!id||u.o.tr.lv)return;inL[id]=1;if(want[id])LV_K[id]=want[id];if(!want[id]&&!LV_F[id])return;
     var f=LV_F[id]||0,goal=want[id]?1:0,st=dt/LV_SW;f=goal>f?Math.min(goal,f+st):Math.max(goal,f-st);if(dt===0&&goal===1&&!f)f=1;   // the first frame drawn (a link, a jump) opens on the fold, not on a slide
     LV_F[id]=f;if(f>0&&f<1)mv.kick();if(f<=0){delete LV_F[id];return}
-    var m=LV_M[LV_K[id]];if(!m)return;var q=mv.map.project(m.ll),e=ease(f);u.x+=(q.x-u.x)*e;u.y+=(q.y-u.y)*e;u.lvFade=1-e;u.lvF=f;if(f>=1)u.noSym=true});   // N-6 (9 Dec 2026): the mark fades into the army's, its line stays (SR-69 rule 1: "Their lines stay drawn, as the army's front"); before, the line faded with the mark, so at Ecnomus the wedge's base and rear vanished once folded
+    var m=LV_M[LV_K[id]];if(!m)return;var q=mv.map.project(m.ll),e=ease(f);u.x+=(q.x-u.x)*e;u.y+=(q.y-u.y)*e;u.lvFade=1-e;u.lvF=f;if(f>=1){u.noSym=true;u.lvIn=LV_NEAR}});   // lvIn (D-111): folded by its level, so still on the map for SR-40's breakouts and merges   // N-6 (9 Dec 2026): the mark fades into the army's, its line stays (SR-69 rule 1: "Their lines stay drawn, as the army's front"); before, the line faded with the mark, so at Ecnomus the wedge's base and rear vanished once folded
   Object.keys(LV_F).forEach(function(id){if(!inL[id])delete LV_F[id]});
   var op={};Object.keys(LV_F).forEach(function(id){var k=LV_K[id];if(k)op[k]=Math.max(op[k]||0,ease(LV_F[id]))});
   Object.keys(op).forEach(function(key){var m=LV_M[key];if(!m||op[key]<=0.01)return;var q=mv.map.project(m.ll),tx=m.lab+(m.low&&!compact?' ?':'');

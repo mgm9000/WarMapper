@@ -674,6 +674,26 @@ def spur_and_siege(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+# Morgan, 14 Dec 2026 (D-114: "Yes a standard key should be used for all wars") and 24 Dec 2026 (D-111: "Build out for all wars"); both briefs:
+# try it on one other battle first. A further exception to "every standard page stays byte-identical to main", for the trial page only.
+KEY_TRIAL = {'gettysburg': {'key': {'standard': True, 'side_words': True}, 'flot': {'on': True, 'gap_m': 1200, 'strips': 14},
+                            'levels': {'overlap': 0.33, 'swap_seconds': 0.7, 'to': 'nearest'}}}
+
+
+def key_levels_trial(rev, name):
+    """The trial page may differ from main in three playback settings and nothing else: the standard key, the worked-out front line and the levels
+    that follow the zoom, none of which it had. The page is what tools/build.py makes of it."""
+    if name not in KEY_TRIAL: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if any(k in a['playback'] for k in KEY_TRIAL[name]): return False
+    a['playback'].update(KEY_TRIAL[name])
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -712,8 +732,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rowed and f.endswith(('battle.json', 'index.html')))]
     spurred = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and spur_and_siege(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spurred and f.endswith(('battle.json', 'index.html')))]
+    trial = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_trial(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if trial: print('    the exception for the trial of D-114 and D-111 (Morgan, 14 and 24 Dec 2026; one battle first): %s differ%s from %s only in the settings key, flot and levels (key_levels_trial())' % (', '.join(trial), 's' if len(trial) == 1 else '', rev))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
