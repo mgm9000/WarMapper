@@ -558,6 +558,44 @@ def sea_pixels():
     return fails, notes
 
 
+# Morgan, 24 Dec 2026 (D-141 "per your recommendations"; D-251 to D-259 (audit, now D-445 to D-449), D-358 "approved"; D-359
+# "approved unless changes something newer"). The thirteenth exception to "every standard page stays byte-identical to main".
+ABOUT_1775 = ('and the main roads and boundary lines carried with them.',
+              "and the main roads and boundary lines carried with them. The boundary lines are Mouzon's where he draws them; elsewhere they are "
+              "today's state lines (Natural Earth): the Savannah, the Tugaloo, and the lines west of the 1772 line and of 81.7 W.")
+CREDIT_1775 = ('fitted with Natural Earth;', "fitted with Natural Earth; boundary lines he does not draw are today's state lines (Natural Earth);")
+BASIS_GL_SA_01 = ('Both days are inferred. Gates sent the troops from Hillsborough toward the fords of the Yadkin in early November (S244 p. 545 '
+                  'n. 2, the editors, after Rankin); the day they marched is not in the sources read: shown to 5 Nov. The first draft had them '
+                  'here until 20 Nov, which the audit found wrong')
+
+
+def rows_24dec(rev, name):
+    """A battle file may differ from main only as the rows of 24 Dec 2026 say: the two sentences on the lines of sc-1775 (every page that shows
+    it); on the lead-up also View 2's panel date, GL-SA-01's end and time basis, GL-SA-03's start and note, and GL-GR-P2's rating; on the 1781
+    page also the draft line off the opening text and the About. Nothing else, and the page is what tools/build.py makes of it."""
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for rc in a.get('reconstructions') or []:
+        if rc.get('id') == 'sc-1775':
+            rc['about'] = rc['about'].replace(*ABOUT_1775); rc['credit'] = rc['credit'].replace(*CREDIT_1775)
+    if name == 'greene-lead-up-1780':
+        for v in a['views']:
+            if 'text' in v: v['text'] = v['text'].replace('(10 to 25 Nov)', '(early to late November)')
+        for t in a['tracks']:
+            for i in t.get('intents') or []:
+                if i['id'] == 'GL-GR-P2': i['confidence'] = 'low'; i['location']['confidence'] = 'low'
+            for s in t.get('steps') or []:
+                if s.get('id') == 'GL-SA-01': s['end'] = ['1780-11-05'] * 2; s['time_basis'] = BASIS_GL_SA_01
+                if s.get('id') == 'GL-SA-03': s['start'] = ['1780-11-28'] * 2; s['notes'] = s['notes'].replace('Start 25 Nov is inferred', 'Start 28 Nov is inferred')
+    if name == 'greene-sc-1781':
+        a['opening']['text'] = a['opening']['text'].replace(' A draft: Morgan has not read its texts.', '')
+        a['playback']['about'] = [x.replace('A draft, placed on 11 Dec 2026 from the event list Morgan approved that day; he has not read its texts. ', '') for x in a['playback']['about']]
+    if a != b: return False
+    import build, consistency_check as C
+    return name in build.RETIRED or C.page_current(name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -588,8 +626,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spelled and f.endswith(('battle.json', 'index.html')))]
     fitted = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and fitted_map_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fitted and f.endswith(('battle.json', 'index.html')))]
+    rowed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and rows_24dec(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rowed and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
