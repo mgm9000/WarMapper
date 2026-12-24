@@ -1,7 +1,8 @@
 """HIST 340 Greene: text and data rows from the Decision Register (24 Dec 2026).
 
 Morgan, 24 Dec 2026: D-141 "per your recommendations"; the Session 6 audit rows and D-356, D-358 "approved"; D-359 "approved unless changes
-something newer" (the newer change to line 7.2 is Fix 20's "Stewart", which is kept). Prompt: claude/decision-register-24dec-prompts.md,
+something newer" (the newer change to line 7.2 is Fix 20's "Stewart", which is kept). D-356 is NOT built: with line 1.2 lit from 19 Apr its number rests
+on Rawdon's name in a played view, so the line stays on 7 Apr and the row stays open. Prompt: claude/decision-register-24dec-prompts.md,
 session A. The audit rows' old ids clashed with Fix 8b, 9 and 11, so they are renumbered: D-251..D-254, D-259 (audit) are now D-445..D-449,
 and D-265 (audit) is D-450 (a record only: no row here).
 
@@ -75,12 +76,9 @@ swap(R, 'sc-1775', 'about', 'and the main roads and boundary lines carried with 
      "state lines (Natural Earth): the Savannah, the Tugaloo, and the lines west of the 1772 line and of 81.7 W.")
 swap(R, 'sc-1775', 'credit', 'fitted with Natural Earth;', "fitted with Natural Earth; boundary lines he does not draw are today's state lines (Natural Earth);")
 
-# ---- D-356, D-358, D-359: three lines of the 1781 page's boxes
+# ---- D-358, D-359: two lines of the 1781 page's boxes
 V = data_io.table(SN, 'Chapter view lines')
 k = lambda v, o: ('hist-340-greene', 'greene-sc-1781', v, o)
-assert V.get(k(1, 2), 'at') == '1781-04-07'
-V.set(k(1, 2), at='1781-04-19')
-note(V, k(1, 2), 'how written', "%s (D-356): lit from 19 Apr, when Greene is before Camden, so the number stays off Rawdon's name." % TODAY)
 assert 'Monck' in V.get(k(6, 1), 'text')
 V.set(k(6, 1), text="**Biggin Church**, 16 Jul: the British sortie is beaten back; they burn their stores and leave Monck's Corner by night.")
 note(V, k(6, 1), 'how written', '%s (D-358): the British left Monck\'s Corner; the sortie did not come from it.' % TODAY)

@@ -558,7 +558,7 @@ def sea_pixels():
     return fails, notes
 
 
-# Morgan, 24 Dec 2026 (D-141 "per your recommendations"; D-251 to D-259 (audit, now D-445 to D-449), D-356 and D-358 "approved"; D-359
+# Morgan, 24 Dec 2026 (D-141 "per your recommendations"; D-251 to D-259 (audit, now D-445 to D-449), D-358 "approved"; D-359
 # "approved unless changes something newer"). The thirteenth exception to "every standard page stays byte-identical to main".
 ABOUT_1775 = ('and the main roads and boundary lines carried with them.',
               "and the main roads and boundary lines carried with them. The boundary lines are Mouzon's where he draws them; elsewhere they are "

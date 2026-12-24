@@ -24,10 +24,9 @@ PAGE = 'greene-sc-1781'; NUMS = [3, 3, 5, 4, 6, 2, 2, 6]; LENGTH = (126, 146)
 
 
 def text_rows(rep):
-    """24 Dec 2026 (D-141, D-356, D-358, D-359, D-447..D-449): the words and the one date Morgan approved, as built"""
+    """24 Dec 2026 (D-141, D-358, D-359, D-447..D-449): the words Morgan approved, as built"""
     e = C.entry(PAGE); lines = [x for v in e['views'] for x in v['lines']]; text = json.dumps(C.battle(PAGE), ensure_ascii=False)
     rep.ok('he has not read its texts' not in text and 'Morgan has not read its texts' not in text, 'D-141: the draft line is back on the page')
-    rep.ok(e['views'][0]['lines'][1]['at'] == '1781-04-19', "D-356: line 1.2 lights on %s (1781-04-19 wanted)" % e['views'][0]['lines'][1]['at'])
     for want in ("they burn their stores and leave Monck's Corner by night.", '**Rawdon sails from Charleston**, 21 Aug: Stewart'):
         rep.ok(any(want in x['text'] for x in lines), 'D-358, D-359: no line reads %r' % want)
     gates = {g['id']: g for g in e['gates']}
