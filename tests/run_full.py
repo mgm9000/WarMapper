@@ -89,8 +89,6 @@ KNOWN = {'check_data.py': [(r'FAIL \d+ of \d+ CSV files come back identical from
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
          'pages/guilford.py --tier full': [(r'FAIL (1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy.*|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat.*)',
                                             'D-423: Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')],
-         'check_punic_siege.py': [(r'FAIL carthage-siege phone, phase [89]: only 0 side\(s\) drawn \(SR-10\).*',
-                                   'D-423: the Siege of Carthage on a phone draws no force in phases 8 and 9 (zoom 8.7; desktop draws both sides): on main on 21 Dec 2026, for a Punic fix')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
          'pulse_check.py': [
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),

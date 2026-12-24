@@ -88,7 +88,8 @@ def formats():
         O = {f['properties']['id']: f for f in old['features']}; N = {f['properties']['id']: f for f in new['features']}
         changed = [k for k in O if O[k] != N.get(k)]; added = [k for k in N if k not in O]
         if changed: fails.append('format: seaboard-1776 lines changed that are not Fix 8b\'s: %s' % changed[:5])
-        if any(not k.startswith('SB76-BND-X-') for k in added): fails.append('format: seaboard-1776 gained features that are not SB76-BND-X: %s' % [k for k in added if not k.startswith('SB76-BND-X-')])
+        other = [k for k in added if not k.startswith('SB76-BND-X-') and k != 'SB76-ROAD-RICHMOND-SPUR']   # the spur: D-457, 24 Dec 2026
+        if other: fails.append('format: seaboard-1776 gained features that are not SB76-BND-X: %s' % other)
         notes.append('format: seaboard-1776 keeps its %d features and adds %d lines (%d not run)' % (len(O), len(added), sum(1 for k in added if N[k]['properties'].get('run') == 'no')))
     except subprocess.CalledProcessError: notes.append('format: origin/main not reachable; the seaboard-1776 comparison was skipped')
     return fails, notes
