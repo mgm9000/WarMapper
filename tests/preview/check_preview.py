@@ -351,7 +351,7 @@ def fitted_map_only(rev, name):
 
 
 def trial_map_only(rev, name):
-    """Morgan, 24 Dec 2026 (claude/trenton-recon-map-prompt.md: a reconstructed 1776 map for Trenton, on trial). The sixteenth exception to "every
+    """Morgan, 24 Dec 2026 (claude/trenton-recon-map-prompt.md: a reconstructed 1776 map for Trenton, on trial). The seventeenth exception (pull request 243 holds the sixteenth) to "every
     standard page stays byte-identical to main", for Trenton only: its battle file may differ from main in one new reconstruction, one new hidden
     base that shows it, the names read for it, and the sources only it cites, and in nothing else: no unit, track, event, map or setting; and the
     page is what tools/build.py makes of it."""
@@ -708,7 +708,7 @@ def main(argv):
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
-    if trial: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map on trial): %s differs from %s only in the new hidden map, its names and its sources (trial_map_only())' % (', '.join(trial), rev))
+    if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map on trial): %s differs from %s only in the new hidden map, its names and its sources (trial_map_only())' % (', '.join(trial), rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
