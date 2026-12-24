@@ -43,6 +43,8 @@ def rows_and_settings(rep):
     for i, k in sorted(camp.items()):
         rep.ok((k['method'], k['confidence']) == ('inferred', 'low') and k['quote'].startswith('Polybius 3.74.9') and k['show'][0].endswith('T06:30'),
                'trebia %s: must be inferred, low, cite Polybius 3.74.9 and start at 06:30: %s %s %s' % (i, k['method'], k['confidence'], k['show']))
+    below = {g['side']: g['below'] for g in C.battle('carthage-siege')['playback']['groups']}   # D-423 (c): a phone at 5 km draws the bodies, not one mark a side
+    rep.ok(below == {'ROM': 0.004, 'CAR': 0.004}, 'carthage-siege: a side is one mark below %s pixels a metre, not 0.004 (D-423)' % below)
     import build
     for p in sorted(build.BATTLES):
         gone = ((C.battle(p).get('playback') or {}).get('trails') or {}).get('gone_seconds')

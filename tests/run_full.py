@@ -86,8 +86,6 @@ _IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'
 BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
 KNOWN = {'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
-         'check_punic_siege.py': [(r'FAIL carthage-siege phone, phase [89]: only 0 side\(s\) drawn \(SR-10\).*',
-                                   'D-423: the Siege of Carthage on a phone draws no force in phases 8 and 9 (zoom 8.7; desktop draws both sides): on main on 21 Dec 2026, for a Punic fix')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
          'pulse_check.py': [
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),

@@ -54,8 +54,21 @@ def text_rows(rep):
     rep.ok('(10 to 25 Nov)' not in json.dumps(C.battle(PAGE), ensure_ascii=False), "D-445: View 2's panel still dates Gates's march 10 to 25 Nov")
 
 
+def spur(rep):
+    """24 Dec 2026 (D-457): the spur to Richmond joins the Falmouth to Petersburg road, says it is inferred and low, and Greene's ride lies on it both ways"""
+    G = {f['properties']['id']: f for f in json.load(open(os.path.join(C.ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))['features']}
+    s = G.get('SB76-ROAD-RICHMOND-SPUR'); road = G['SB76-ROAD-FALMOUTH-PETERSBURG']['geometry']['coordinates']
+    if not rep.ok(s, 'D-457: no spur to Richmond on seaboard-1776'): return
+    p, (a, z) = s['properties'], s['geometry']['coordinates']
+    rep.ok((p['method'], p['confidence']) == ('interpolated', 'low') and p['basis'].startswith('Inferred: ') and 'Method: ' in p['basis'], 'D-457: the spur does not say it is inferred, low, and how it was drawn')
+    st = {k['id']: k for t in C.battle(PAGE)['tracks'] if t['id'] == 'GL-GR' for k in t['steps']}
+    rep.ok(a in road and z == st['GL-GR-07']['at'][0], 'D-457: the spur does not run from the road to Richmond: %s to %s' % (a, z))
+    rep.ok(st['GL-GR-07']['via'][-2:] == [a, z] and st['GL-GR-08']['via'][:2] == [z, a], "D-457: Greene's ride leaves the spur: %s, %s" % (st['GL-GR-07']['via'][-2:], st['GL-GR-08']['via'][:2]))
+
+
 def formats(rep):
     text_rows(rep)
+    spur(rep)
     fitted_formats(rep)
     C.part(rep, 'lead_up_files')                   # Fixes 5, 6 and 7: the exporter refuses bad beats, fades, fits and moves; no other page carries them; View 2's line 5 is Morgan's words and true; View 3's seconds and end_fit
     C.part(rep, 'lead_up_borders', '--format')     # Fix 8: borders and lines_from

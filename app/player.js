@@ -4008,7 +4008,8 @@ function kbBox(){var bx=$('vwbox'),card=$('vwcard'),ph=vwPhone();if(!bx){bx=docu
   var h='<h2>'+esc(KB.tight?KB.title.replace(/(\d+) (\w+) (\d{4})$/,'$1\u00a0$2\u00a0$3'):KB.title)+'</h2>';KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh){vwFit();bx.scrollTop=0}else if(bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
 function kbFit(){KS.key='';kbBox();vwFit();if(KS.phase==='zoom')KS.c1=kbCamOf(KS.cams[0].fit);KS.mv=null;if(KS.phase==='run')KS.sec=kbSec(t)}   // the window or the pane has changed size: the box is fitted again, and the camera after it
 function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(1);kbBox();vwFit();if(!landing){KS.phase='run';KS.lt=t;if(follow){KS.sec=kbSec(t);mv.map.jumpTo(kbCamOf(KS.cams[KS.sec].fit))}}else mv.map.jumpTo(kbView());
-  var bl=document.querySelector('.bl'),rf=0;if(bl&&window.ResizeObserver)new ResizeObserver(function(){if(rf)return;rf=requestAnimationFrame(function(){rf=0;vwFit();vwKeep($('vwbox'))})}).observe(bl);mv.kick()}
+  var bl=document.querySelector('.bl'),rf=0;if(bl&&window.ResizeObserver)new ResizeObserver(function(){if(rf)return;rf=requestAnimationFrame(function(){rf=0;var bx=$('vwbox'),w0=bx&&bx.offsetWidth;vwFit();vwKeep(bx);
+    if(landing&&bx&&bx.offsetWidth!==w0)mv.map.jumpTo(kbView())})}).observe(bl);mv.kick()}   // D-423: the box can widen after the page has opened (a tight box's width follows its height): the camera is aimed clear of it again
 function kbPaneHtml(){var st=kbStates(),h='<details class="evs kbl"'+(vwPhone()?' open':'')+'><summary>The '+KS.lines.length+' numbered events</summary><div class="vwpl">';
   KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j]==='pale'?'':st[j])+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')});h+='</div></details>';
   if(!kbOpening())return h;h+='<details class="evs kbo"><summary>Where the opening map puts each force</summary><ul class="nd">';
