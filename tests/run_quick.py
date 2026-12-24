@@ -67,7 +67,7 @@ def main(argv):
                 import standard
                 t1 = time.time(); rep = C.Report('pictures and relief')
                 for p in pages:
-                    if p in MODULES: standard.pictures(br, rep, p); standard.relief(br, rep, p)
+                    if p in MODULES: standard.pictures(br, rep, p); standard.relief(br, rep, p); standard.dragoons(br, rep, p)
                 ok = rep.show(); out.append(('pictures and relief', ok, time.time() - t1))
                 print('%-34s %s  %4.0f s' % ('pages/standard.py pictures, relief', 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
             if other:

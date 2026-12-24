@@ -222,6 +222,33 @@ def relief(br, rep, page):
         rep.ok(not errs, '%s: page errors with %s out of reach: %s' % (page, what, errs[:2])); pg.close()
 
 
+# SR-73 (D-452, 24 Dec 2026): a moment and a view of each page that draws dragoons, and the names on the map of those it draws there
+DRAGOONS = {'trenton': [('', '#at=1776-12-26T08:00&view=-74.7665,40.2195,15.3', ['16 LD'])],
+            'cowpens': [(t, '#at=1781-01-17T07:05&view=-81.8125,35.1345,15.6', ['17th Light Dragoons', 'Legion cavalry', 'Ogilvie', 'Washington']) for t in ('', C.CH)],
+            'guilford-courthouse': [(t, '#at=1781-03-15T13:10&view=-79.846,36.1325,14.9', ['Lee (cavalry)', 'Tarleton', 'Washington']) for t in ('', C.CH)],
+            'greene-carolina-campaign': [('', '', ['Washington'])]}   # the symbols the page opens on, from Cowpens
+DRG = r"""()=>[].map.call(document.querySelectorAll('.drgw'),w=>{const g=w.parentNode,r=g.querySelectorAll('rect'),f=r[r.length-1].getBoundingClientRect(),q=w.getBoundingClientRect(),L=g.parentNode.querySelector('.ulab'),
+ p=[].map.call(g.querySelectorAll(':scope > path'),x=>x.getAttribute('d'));
+ let on=0;document.querySelectorAll('#ov path').forEach(x=>{const W=+x.getAttribute('stroke-width');if(on||x.getAttribute('stroke')!==w.style.fill||!(W>=4&&W<=6.5)||x.parentNode.getAttribute('fill')!=='none')return;
+  const n=x.getTotalLength(),m=x.getScreenCTM();for(let i=0;i<=40;i++){const a=x.getPointAtLength(n*i/40).matrixTransform(m);if(a.x>f.left+4&&a.x<f.right-4&&a.y>f.top+4&&a.y<f.bottom-4){on=1;return}}});
+ return {name:L?L.textContent.replace(/ \?$/,''):'',word:w.textContent,fits:q.left>=f.left+1&&q.right<=f.right-1,lines:p.length===1&&(p[0].match(/M/g)||[]).length===1&&(p[0].match(/L/g)||[]).length===1,on:on}})"""
+
+
+def dragoons(br, rep, page):
+    """SR-73: the dragoons of a page are drawn with the cavalry's one diagonal line and the word Dragoon inside their frame, each clear of its own line"""
+    for tail, hash_, want in DRAGOONS.get(page, []):
+        tag = '%s%s' % (page, ' (chapter)' if tail else ''); pg = br.b.new_page(viewport={'width': 1440, 'height': 900})
+        pg.goto('http://127.0.0.1:%d/playbacks/%s/%s%s' % (C.serve(), page, tail, hash_))
+        try: pg.wait_for_function("n => document.querySelectorAll('.drgw').length >= n", arg=len(want), timeout=30000)
+        except Exception: pass
+        got = pg.evaluate(DRG); pg.close()
+        rep.ok(sorted(x['name'] for x in got) == want, '%s: the dragoons drawn are %s, not %s (SR-73)' % (tag, sorted(x['name'] for x in got), want))
+        for x in got:
+            rep.ok(x['word'] == 'Dragoon' and x['fits'], '%s: %s: the word %r does not fit its frame (SR-73)' % (tag, x['name'], x['word']))
+            rep.ok(x['lines'], '%s: %s is not drawn with one diagonal line (SR-73)' % (tag, x['name']))
+            rep.ok(not x['on'], '%s: the frame of %s lies on its own line (SR-73)' % (tag, x['name']))
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -231,6 +258,7 @@ def quick_page(br, rep, page):
     C.phone(br, page, rep, tail='', card=False, drawn=False)
     pictures(br, rep, page)
     relief(br, rep, page)
+    dragoons(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -299,6 +327,14 @@ def drawn_frames(br, root, page, w, h, tail, n=1200):
     R = pg.evaluate('window.R'); pg.close(); return R
 
 
+def widened(root, page):
+    """the units of a page whose mark has a wider or a narrower frame here than on main (`branch` to or from militia or dragoons: SR-73, D-452). Such a frame
+    stands further from its line and pushes its neighbours aside, so the page's symbols may lie elsewhere; the clock, the camera and who is drawn may not change."""
+    U = [{u['id']: u['branch'] for u in json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8'))['units']} for r in (C.ROOT, root)]
+    wide = lambda b: b if b in ('militia', 'dragoons') else ''
+    return sorted(k for k in U[0] if k in U[1] and wide(U[0][k]) != wide(U[1][k]))
+
+
 def jobs(): return [(p, '') for p in pages()] + [('greene-lead-up-1780', C.CH)]
 
 
@@ -309,13 +345,18 @@ def frames(br, rep, sizes=((1440, 900),)):
     other = main_copy()
     for p, tail in jobs():
         for w, h in sizes:
-            once = ''
+            once = ''; asked = ''; wide = widened(other, p)
             for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
-                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]; d = sum(1 for q in D if not q['same'])
+                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]
+                if wide:
+                    mv = {k: max(q['moved'].get(k, 0) for q in D) for k in sorted({k for q in D for k in q['moved']})}; asked = 'frames: %s: the marks of %s have another width here (SR-73); symbols set aside by it: %s' % (p, ', '.join(wide), ', '.join('%s %.0f px' % x for x in mv.items()) or 'none')
+                    for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
+                d = sum(1 for q in D if not q['same'])
                 says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
                 if d <= FEW and len(A) == len(Z): break
                 once = once or says
             else: rep.fail(says); continue
+            if asked: rep.note(asked)
             if once: rep.note('%s; drawn again, no frame differs' % once)
     shutil.rmtree(other, ignore_errors=True)
 
@@ -340,7 +381,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
