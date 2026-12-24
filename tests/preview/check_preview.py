@@ -125,6 +125,28 @@ def sizes_only(rev, name):
     return C.page_current(name)
 
 
+# Morgan, 24 Dec 2026 (D-452): "Use the calvary symbol (one diagonal line) for all cavalry and dragoons. If the unit is specified as Dragoon in the sources put
+# "Dragoon" inside the unit box." The fifteenth exception to "every standard page stays byte-identical to main" (the fourteenth is pull request 241's).
+TO_DRAGOONS = ('T-GB-16LD', 'C-US-WASH', 'C-US-3LD', 'C-US-MCCM', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL', 'SC-M7-SCE36-US', 'SC-M7-SCE38-US')
+TO_MILITIA = ('SC-M4-US', 'SC-M6-US', 'SC-M7-SCE28-US', 'SC-M7-SCE29-US', 'SC-M7-SCE30-US', 'SC-M7-SCE31-US', 'SC-M7-SCE33-US', 'SC-M7-SCE34-US', 'SC-M7-SCE35-US', 'SC-M7-SCE37-US',
+              'GB-SU', 'GB-MA')
+
+
+def branches_only(rev, name):
+    """A battle file may differ from main only in the branch of the units named above (cavalry to dragoons, dragoons to militia) and of the same units among
+    the symbols a page opens on (`handoff`); and the page is what tools/build.py makes of it."""
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    for u in a.get('units', []) + (((a.get('playback') or {}).get('handoff') or {}).get('units') or []):
+        k = u.get('id') or u.get('track')
+        if k in TO_DRAGOONS and u['branch'] == 'cavalry': u['branch'] = 'dragoons'
+        elif k in TO_MILITIA and u['branch'] == 'dragoons': u['branch'] = 'militia'
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 ROUTES_ASKED = ('greene-carolina-campaign',)   # Fix 15 (15 Dec 2026): the pages whose routes Morgan asked to follow period roads
 
 
@@ -636,6 +658,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in asked and f.endswith(('battle.json', 'index.html')))]
     routed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and routes_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in routed and f.endswith(('battle.json', 'index.html')))]
+    marked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and branches_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in marked and f.endswith(('battle.json', 'index.html')))]
     sized = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and sizes_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in sized and f.endswith(('battle.json', 'index.html')))]
     button = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and options_only(rev, f.split('/')[1])})
@@ -670,6 +694,7 @@ def main(argv):
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
     if button: print('    the fifth exception, ordered by Morgan on 17 Dec 2026 (Fix 17: one Options button on every map): %d pages differ from %s only in the setting controls.options: %s' % (len(button), rev, ', '.join(button)))
+    if marked: print('    the fifteenth exception, ordered by Morgan on 24 Dec 2026 (D-452, SR-73: dragoons and militia): %s differ%s from %s only in the branch of the units it names (branches_only())' % (', '.join(marked), 's' if len(marked) == 1 else '', rev))
     if sized: print('    the fourth exception, ordered by Morgan on 16 Dec 2026 (Fix 13: size marks): %s differ%s from %s only in the size marks of their symbols' % (', '.join(sized), 's' if len(sized) == 1 else '', rev))
     if routed: print('    the third exception, ordered by Morgan on 15 Dec 2026 (Fix 15: routes follow period roads): %s differ%s from %s only in the lines of moves by land between steps, every end where it was, and (Fix 18, 16 Dec 2026) in three notes that called such a line straight' % (', '.join(routed), 's' if len(routed) == 1 else '', rev))
     if ships: print('    the exception Morgan ordered on 12 Dec 2026 (the naval rule on every battle map, SR-53): %s differ%s from %s only in ships\' berths and routes by water, and rivers added under a river flotilla' % (', '.join(ships), 's' if len(ships) == 1 else '', rev))

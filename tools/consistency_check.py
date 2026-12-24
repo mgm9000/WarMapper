@@ -233,6 +233,15 @@ def naval_rules(b, fail, warn, force=False):
     return bad
 
 
+def branch_rules(b, fail):
+    """SR-73 (Morgan, 24 Dec 2026, D-452; every war): a unit named dragoons is of branch dragoons, and a militia body never is. Headquarters show HQ. Whether the
+    sources call a unit dragoons whose name does not say so is a person's to read (docs/standing-rules.md SR-73)."""
+    for u in b.get('units', []):
+        dr = 'dragoon' in (u['name'] + ' ' + (u.get('label') or '')).lower(); mi = 'militia' in (u['name'] + ' ' + (u.get('label') or '')).lower()
+        if dr and u['branch'] != 'dragoons' and u['echelon'] != 'headquarters': fail.append('SR-73: %s (%s) is named dragoons and its branch is %s' % (u['id'], u['name'], u['branch']))
+        if mi and not dr and u['branch'] == 'dragoons': fail.append('SR-73: %s (%s) is militia and its branch is dragoons' % (u['id'], u['name']))
+
+
 def naval_rules_all(b, fail, warn, as_placed=False):
     """SR-53 for every war (12 Dec 2026, Morgan: "Naval units must either be in the ocean or a fresh body of water like a river or lake";
     "this must apply to ALL battle maps"). Every battle but the Punic Wars' (naval_rules above, playback.naval.offshore). It needs no
@@ -571,6 +580,7 @@ def _rules(b, W):
     n = (span(b['time']['end']) - span(b['time']['start'])).total_seconds() / 86400   # the days this playback covers
     sea_land_rules(b, fail, warn)   # 30 Nov 2026: fleets keep to the sea, armies to the land
     naval_rules(b, fail, warn)      # 4 Dec 2026, SR-53: no fleet drawn on land (Punic Wars: playback.naval.offshore)
+    branch_rules(b, fail)   # 24 Dec 2026, SR-73: dragoons and militia, on any battle map
     naval_rules_all(b, fail, warn)  # 12 Dec 2026, SR-53 for every war: no ship drawn on land, on any battle map
     sea_drawn_rules(b, fail, warn)  # 12 Dec 2026: the sea off the Carolinas is drawn on every base
     border_rules(b, fail, warn)  # 14 Dec 2026: lines_from and a page's border style

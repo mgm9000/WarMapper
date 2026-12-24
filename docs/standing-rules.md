@@ -95,6 +95,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-69 Levels follow the zoom: same-side marks that overlap by more than a third fold into their army's mark; a camp is an assembly area (Punic Wars battles) | N | N | N | N | N | N | N | preset `punic-wars` (`levels.overlap`, `levels.swap_seconds`); player (`levelFold`, `lvShare`, `lvBoxed`; the probe's `lv`); exporter (Positions `phase_from_share`, `phase_to_share`); check (`check_punic_battles.py` counts a side folded into its army's mark as drawn) |
 | SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (Punic Wars) | N | N | N | N | N | N | N | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
 | SR-71 A page that opens on a sea battle opens wide on where the fleets set out, brings them up in column and deploys them into the drawn lines as the camera eases in (Punic Wars: Ecnomus, Mylae, the Aegates) | N | N | N | N | N | N | N | data only: a first phase (or the day before), its rows `inferred`, `low`, `phase_from_share` and `phase_to_share` (SR-69), camera keyframes (SR-54); exporter, player and format unchanged |
+| SR-73 All cavalry and dragoons are drawn with the cavalry's one diagonal line; a unit the sources call dragoons has the word "Dragoon" in its frame, militia the word "Militia"; no horseshoe on any map (every battle) | N | A | N | N | N | A | A | player (`unitSvg`, `drgWord`, `milWord`, `symHW`); Units `branch`; check (`branch_rules`) |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -464,8 +465,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   for each of the movements/engagements"; 27 Nov, Session 1 of `claude/sc-storyline-prompt.md`, the design approved the same day).
 - **Rule:** a movement in an orientation is one symbol per side, the force as the sources name it, its commander as the label: the battles'
   unit frame in the side's colour with its branch mark and an army or detachment mark, so it is never taken for a clash. Mounted riflemen who
-  fought on foot are **Militia** from 28 Nov 2026 (was **Dragoons**; the horseshoe stays; Morgan's first words: "use the word 'Dragoons'. Use a infantry cross and inside the rectangle a small horse
-  shoe"). While a force moves the clock runs a day at a time (0.3 s a day) and the date shows; months again once no force moves (five more
+  fought on foot are **Militia** (28 Nov 2026), shown since 24 Dec 2026 by the word "Militia" in the frame (SR-73; the horseshoe of 27 Nov 2026 is dropped). While a force moves the clock runs a day at a time (0.3 s a day) and the date shows; months again once no force moves (five more
   days first, so the route can fade). All forces on the move are drawn **at full strength** (not the battles' 70%, SR-11). The route follows
   Mouzon's road where a source names the road, otherwise a straight dashed line; both `inferred` and `low` unless a source describes the
   road. When a movement reaches its fight in 1a the symbol leaves, the route fades and the clash stays; in a campaign (1c) the armies stay on
@@ -1515,7 +1515,7 @@ Session 1 of `claude/sc-storyline-prompt.md` (branch `sc-storyline-design`). Fou
   Courthouse); the transitions are the bridge, Next and the next page's opening. Scope: this chapter.
 - 1a's movements: M1, M2, M4, M5, M6 and M8 moving; M3 Waxhaws with a route if the sources give one; M7 as standing pairs. Scope: this chapter.
 - Pacing: a day at a time inside a movement, 0.3 s a day. When it ends: the symbol leaves, the route fades, the clash stays. The symbol:
-  the unit frame with an army or detachment mark. The Overmountain Men: "Dragoons", the infantry cross with a horseshoe inside. Routes:
+  the unit frame with an army or detachment mark. The Overmountain Men: "Dragoons", the infantry cross with a horseshoe inside (replaced: militia 28 Nov 2026, no horseshoe 24 Dec 2026, SR-73). Routes:
   along Mouzon's road where named. Overlaps: all at full strength. Entering: from the edge, with where they came from. Scope: every
   orientation ("Every orientation", asked for these together) (SR-32).
 - 1c: Greene's army (Morgan's detachment until 30 Jan) and Cornwallis's army; Williams's light corps a second symbol, 8 to 14 Feb; the six
@@ -1667,6 +1667,7 @@ Batch 1 (four questions) and a follow-up (three questions), both answered the sa
 ## Answers from Morgan (28 and 29 Nov 2026): the storyline loaded (Session 5)
 
 - **All militia are labelled as such on every map** (28 Nov 2026, "all maps"). The word "Dragoons" becomes "Militia"; the horseshoe on the infantry cross stays.
+  (**The horseshoe is dropped, 24 Dec 2026: SR-73.** Militia is the word "Militia" in the frame, branch `militia`; the branch `dragoons` is for dragoons only.)
   The player prints no branch word, so the word lives in the unit names (Sumter's brigade (mostly militia), Overmountain Men (militia), the M7 pairs);
   the branch value `dragoons` stays in the data because it draws the horseshoe. **Proposed by Claude in Session 5, not yet confirmed by Morgan:** the two
   names above and which M7 units get the horseshoe.
@@ -2154,3 +2155,23 @@ review (none is a standing rule until he says so):
   paraphrase"); Orangeburg's flag stays British at the page's end, as the record has it (D-131); the three opening boxes are kept as they are for
   now (D-133); "Stewart", Johnson's spelling (D-134). On the roads ("there are no historical roads that can be used?"): eight of the 1781 marches
   follow roads traced from Mouzon 1775, each inferred and low; the rest stay straight lines until more of Mouzon's roads are traced.
+
+## SR-73 Cavalry and dragoons: one diagonal line, and the word "Dragoon" where the sources say so
+
+- **Decided:** 24 Dec 2026 (D-452, settling D-300). Morgan first wrote: "Drop standing rule that a horseshoe indicated militia. Make a rule that a horseshoe
+  inside a cross line infantry unit symbol represents a dragoon. Apply to all battles when dragoons were a military unit." Asked which units those are, he
+  changed the mark: "Use the calvary symbol (one diagonal line) for all cavalry and dragoons. If the unit is specified as Dragoon in the sources put "Dragoon"
+  inside the unit box." Lee's Legion on `greene-sc-1781`, horse and foot in one symbol: "Stay cavalry".
+- **Rule:**
+  1. Every body of cavalry or dragoons is drawn with the cavalry's one diagonal line, never the infantry cross.
+  2. A unit that a cited source calls dragoons (by its name, or in the words on its own rows) is branch `dragoons`: the same line, with the word "Dragoon"
+     in a wider frame. A unit no source on its rows calls dragoons stays `cavalry`. A symbol that covers horse and foot together stays as its row has it.
+  3. Militia is branch `militia`, the word "Militia" in the frame (Fix 13, 16 Dec 2026), never `dragoons`.
+  4. **No horseshoe on any map.** This replaces the horseshoe of 27 and 28 Nov 2026 (SR-32).
+- **Scope:** every battle of every war. Units so marked on 24 Dec 2026: Trenton, the 16th Light Dragoons; Cowpens, Washington, the 17th Light Dragoons,
+  Ogilvie and the Legion cavalry; Guilford Courthouse, Washington, Lee's cavalry and Tarleton; Washington again among the symbols
+  `greene-carolina-campaign` opens on. Headquarters keep "HQ". Each unit's source is in `pipeline/dragoon_rule_2026_12_24.py`. No unit of the Civil War,
+  First Ypres, the Philippine War or the Punic Wars is called dragoons in its rows.
+- **Built in:** player (`unitSvg`, `drgWord`, `symHW`; the key's row "Dragoons"); a march at the cavalry's pace (`paceOf`, `tools/export_battles.py`).
+  The battle file format is unchanged (`dragoons` has been a branch since 27 Nov 2026; what it draws has changed).
+- **Checked by:** `tools/consistency_check.py` (`branch_rules`), `tests/pages/standard.py` (`dragoons`: drawn on the map, the word inside its frame).

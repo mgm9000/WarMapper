@@ -1130,7 +1130,7 @@ def contacts(battle, near=50):
     units = {u['id']: u for u in battle['units']}; tracks = []
     for tr in battle['tracks']:
         if tr.get('off_map'): continue
-        u = units[tr['unit']]; p = (pace if isinstance(pace, (int, float)) else pace.get(u['branch']) or pace.get('infantry')) if pace else 0
+        u = units[tr['unit']]; p = (pace if isinstance(pace, (int, float)) else pace.get('cavalry' if u['branch'] == 'dragoons' else u['branch']) or pace.get('infantry')) if pace else 0
         ks = [{'id': s['id'], 't0': T(s['show'][0]), 't1': T(s['show'][1]), 'g': [xy(q) for q in s['at']] if s.get('at') else None, 'virtual': s.get('virtual'), 'via': bool(s.get('via')), 'march': s.get('march')} for s in tr['steps']]
         tracks.append({'id': tr['id'], 'side': u['side'], 'ks': ks, 'hide': tr.get('hide_after'), 'hold': T(tr['hold_until']) if tr.get('hold_until') else 0, 'pace': p or 0})
     def at(tr, t):
