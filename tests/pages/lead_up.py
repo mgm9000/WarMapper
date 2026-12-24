@@ -21,7 +21,8 @@ Rules and decisions (Lead-up Fixes 1 to 9 and Chapter Fix 12, D-180..D-259, D-27
     the supply line number 6 at two places;
   - SR-66: the box covers no force, flag, number or clash at any frame; the page from the chapter about 89 s (D-403);
   - SR-24 and D-367..D-386 (Fix 21): a phone has no box over the map, a card, no source lines;
-  - 23 Dec 2026: "MD" and "DE" on Views 1 and 3 at every screen size, with a short line to the state on phones only (lead_up_md_de).
+  - 23 Dec 2026: "MD" and "DE" on Views 1 and 3 at every screen size, with a short line to the state on phones only (lead_up_md_de);
+  - 23 Dec 2026 (D-426, D-258): the fitted 1776 map opens from the i button, at 1440x900 and on a phone; the brief that had it is retired.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -44,6 +45,7 @@ C.MORE[PAGE] = {'points': [CHARLOTTE, WINNSBORO, HILLSBOROUGH], 'at_end': STANDS
 
 
 def formats(rep):
+    fitted_formats(rep)
     C.part(rep, 'lead_up_files')                   # Fixes 5, 6 and 7: the exporter refuses bad beats, fades, fits and moves; no other page carries them; View 2's line 5 is Morgan's words and true; View 3's seconds and end_fit
     C.part(rep, 'lead_up_borders', '--format')     # Fix 8: borders and lines_from
     C.part(rep, 'lead_up_borders_1780', '--format')  # Fix 8b: border_rules
@@ -221,10 +223,50 @@ def judge(R, rep, W):
     rep.note('%s: page %.0f s; View 2 and 4 beats %s; ride %.0f s' % (W, sec, {v + 1: [round(b - a, 2) for a, b in zip(by.get(v, []), by.get(v, [])[1:])] for v in (1, 3)}, rs))
 
 
+FITTED = 'sayer-bennett-1776-fitted.webp'; OPENS_ON = ['thr', 'rgn', 'thr', 'r75t']   # the four views' maps, as before the fitted map came
+
+
+def fitted_formats(rep):
+    """D-426, D-258 (audit), 23 Dec 2026: the fitted 1776 map is on the lead-up, off the Type of map menu, and no view opens on it"""
+    b = C.battle(PAGE); q = [x for x in b['playback']['bases'] if x.get('id') == 'sb76']; m = [x for x in b.get('maps') or [] if x['id'] == 'sayer-bennett-1776-lead-up']
+    rep.ok(len(q) == 1 and q[0].get('hidden') is True and q[0].get('map') == 'sayer-bennett-1776-lead-up', 'format: the fitted 1776 map is not one hidden map of the lead-up (%s)' % q)
+    rep.ok(len(m) == 1 and [i['file'] for i in m[0]['images']] == [FITTED] and os.path.exists(os.path.join(C.ROOT, 'playbacks', PAGE, FITTED)), 'format: the fitted 1776 map has no picture in the page\'s folder')
+    got = [v.get('base') for v in b.get('views') or []]; rep.ok(got == OPENS_ON, 'format: the four views open on %s (%s wanted)' % (got, OPENS_ON))
+
+
+def fitted_map(br, rep, w, h):
+    """from the i button: the picture is not asked for until then, the map comes on with its picture, and the page leads back to 1776 (reconstructed)"""
+    W = '%dx%d the fitted 1776 map' % (w, h); phone = w < 500
+    pg = br.b.new_page(viewport={'width': w, 'height': h}, is_mobile=phone, has_touch=phone); asked = []; errs = []
+    pg.on('request', lambda r: asked.append(r.url) if r.url.endswith(FITTED) else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+    on = lambda: pg.evaluate("(/[#&]map=([^&]*)/.exec(__wm.link())||[])[1]")
+    pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (C.serve(), PAGE, C.CH))
+    pg.wait_for_function('window.__wm&&__wm.views()&&__wm.mv.map.getLayer("iiif-slot")', timeout=90000); pg.wait_for_timeout(1500)
+    seen = []
+    for i in range(4):
+        pg.evaluate("i=>__wm.viewGo(i,'complete')", i); pg.wait_for_timeout(1500); seen.append(on())
+    rep.ok(seen == OPENS_ON, '%s: the views are on %s (%s wanted)' % (W, seen, OPENS_ON))
+    rep.ok(not asked, '%s: the picture is downloaded before the reader asks for it' % W)
+    pg.evaluate("__wm.viewGo(0,'complete')"); pg.wait_for_timeout(1500)
+    pg.click('#binfo'); pg.click('#panel [data-base="sb76"]', timeout=15000)
+    try: pg.wait_for_function("()=>{const m=__wm.mv.map;return !!m.getLayer('pic-sb76-0')&&m.getLayoutProperty('pic-sb76-0','visibility')!=='none'&&m.isSourceLoaded('pic-sb76-0')}", timeout=30000)
+    except Exception: rep.fail('%s: chosen from the i button, its picture is not drawn' % W)
+    rep.ok(on() == 'sb76' and asked, '%s: the page is on %s and asked for the picture %d times' % (W, on(), len(asked)))
+    if os.environ.get('WM_SHOTS'):
+        pg.wait_for_timeout(2500); pg.screenshot(path=os.path.join(os.environ['WM_SHOTS'], 'fitted-%dx%d.png' % (w, h)))
+    back = pg.locator('#panel .othermaps button[data-base="rgn"]')
+    if rep.ok(back.count() == 1 and '1776 (reconstructed)' in back.inner_text(), '%s: no way back to 1776 (reconstructed)' % W):
+        back.click(); pg.wait_for_timeout(1500); rep.ok(on() == 'rgn', '%s: Back leaves the page on %s' % (W, on()))
+    rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2])); pg.close()
+
+
 def quick(br, rep):
     R, kb, gates, errs = C.recording(br, PAGE); rep.ok(not errs, '1440x900: page errors: %s' % errs[:2])
     judge(R, rep, '1440x900')
     C.phone(br, PAGE, rep)
+    for w, h in ((1440, 900), C.PHONE): fitted_map(br, rep, w, h)
     C.part(rep, 'lead_up_md_de', '--quick')        # 23 Dec 2026: MD and DE on Views 1 and 3, a phone and 1280x720, as each view starts and ends
 
 

@@ -307,6 +307,27 @@ def md_de_only(rev, name):
     return C.page_current(name)
 
 
+def fitted_map_only(rev, name):
+    """Morgan, 23 Dec 2026 (D-426, the Greene brief retired: the lead-up takes the fitted 1776 map only the brief opened). The twelfth exception to
+    "every standard page stays byte-identical to main", for the lead-up only: its battle file may differ from main in one new map, which is the
+    brief's under another id, and one new hidden base, which is the brief's naming that map, and in nothing else; and the page is what
+    tools/build.py makes of it."""
+    if name != 'greene-lead-up-1780': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); brief = git_show(rev, 'playbacks/greene-operational-brief/battle.json')
+    path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or brief is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); c = json.loads(brief)
+    new = 'sayer-bennett-1776-lead-up'
+    maps = [m for m in b.get('maps') or [] if m.get('id') == new]; bases = [q for q in (b.get('playback') or {}).get('bases') or [] if q.get('map') == new]
+    was_map = [m for m in c.get('maps') or [] if m.get('id') == 'sayer-bennett-1776-fitted']; was_base = [q for q in c['playback']['bases'] if q.get('id') == 'sb76']
+    if not (len(maps) == len(bases) == len(was_map) == len(was_base) == 1): return False
+    if maps[0] != dict(was_map[0], id=new) or bases[0] != dict(was_base[0], map=new) or bases[0].get('hidden') is not True: return False
+    b['maps'].remove(maps[0]); b['playback']['bases'].remove(bases[0])
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -565,9 +586,12 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in drawn and f.endswith(('battle.json', 'index.html')))]
     spelled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and md_de_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spelled and f.endswith(('battle.json', 'index.html')))]
+    fitted = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and fitted_map_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fitted and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
+    if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
