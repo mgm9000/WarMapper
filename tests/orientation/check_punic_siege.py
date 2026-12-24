@@ -7,6 +7,9 @@ what each phase rests on, both sides are on the map in every phase, no page erro
   - the works of the siege come onto the map in their phases (SR-31 on a phase clock): none in phase 2, Scipio's lines by the end of phase 3,
     the mole growing through phase 4 and whole in phase 6, the new channel from phase 5, the brick wall from phase 8.
 
+  - in phase 8 both sides have a mark at Nepheris, where it is fought, at every width (D-423 (c), 24 Dec 2026: a phone drew one mark a side at the
+    middle of its bodies, by the lake and in the gulf). A side drawn as its one group mark (playback.groups) is not counted as drawn here.
+
 Pictures at phone and desktop widths go to --out (outside the repo: they carry map tiles).
 
   python3 tests/orientation/check_punic_siege.py --out DIR
@@ -66,6 +69,11 @@ def main(argv):
                 if tip != date: bad.append('%s, phase %d: the clock\'s tooltip reads %r (want %r)' % (tag, i + 1, tip, date))
                 drawn = {sides.get(t['unit']) for t in b['tracks'] for u in (seen[-1]['units'] if seen else []) if u['id'] == t['id'] or t['id'] in (u.get('lv') or [])}   # SR-69: a side folded into its army's mark is drawn
                 if len(drawn) < 2: bad.append('%s, phase %d: only %d side(s) drawn (SR-10)' % (tag, i + 1, len(drawn)))
+                if i + 1 == 8:
+                    at = next(k['at'][0] for t in b['tracks'] for k in t['steps'] if t['unit'] == 'PW-CA-DI' and k.get('at') and k['show'][0] <= ph['to'] and k['show'][1] >= ph['from'])
+                    q = pg.evaluate('(p) => { const c = __wm.mv.map.project(p); return [c.x, c.y]; }', at)
+                    by = {u['side'] for u in (seen[-1]['units'] if seen else []) if abs(u['x'] - q[0]) < 60 and abs(u['y'] - q[1]) < 60}
+                    if by != {'ROM', 'CAR'}: bad.append('%s, phase 8: at Nepheris only %s drawn' % (tag, sorted(by) or 'nobody'))
                 if i + 1 in WORKS:
                     up = set(pg.evaluate(SHOWN)); yes, no = WORKS[i + 1]
                     for f in yes:

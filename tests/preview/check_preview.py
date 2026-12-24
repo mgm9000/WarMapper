@@ -646,6 +646,34 @@ def rows_24dec(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+# Morgan, 24 Dec 2026 (D-257 (audit), now D-457: "approved", a short spur to Richmond; D-423 (c): "fix this, what is needed?", the Siege of
+# Carthage on a phone). The sixteenth exception to "every standard page stays byte-identical to main".
+SPUR = 'SB76-ROAD-RICHMOND-SPUR'
+SPUR_HOW = ' The 2.4 km spur to Richmond (24 Dec 2026) is not from their map: it is inferred, low.'
+
+
+def spur_and_siege(rev, name):
+    """The lead-up and the retired brief may differ from main in the one road SPUR on seaboard-1776 and its layer's count and note; the Siege of
+    Carthage in the zoom below which a side is one mark (0.008 to 0.004). Nothing else, and the page is what tools/build.py makes of it."""
+    if name not in ('greene-lead-up-1780', 'greene-operational-brief', 'carthage-siege'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if name == 'carthage-siege':
+        for g in a['playback']['groups']:
+            if g['below'] != 0.008: return False
+            g['below'] = 0.004
+    else:
+        x = next(r for r in a['reconstructions'] if r['id'] == 'seaboard-1776'); y = next(r for r in b['reconstructions'] if r['id'] == 'seaboard-1776')
+        if [f['id'] for f in y['features'] if f['id'] == SPUR] != [SPUR] or any(f['id'] == SPUR for f in x['features']): return False
+        y['features'] = [f for f in y['features'] if f['id'] != SPUR]
+        for l in x['layers']:
+            if l['id'] == 'roads': l['features'] += 1; l['how'] += SPUR_HOW
+    if a != b: return False
+    import build, consistency_check as C
+    return name in build.RETIRED or C.page_current(name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -682,8 +710,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fitted and f.endswith(('battle.json', 'index.html')))]
     rowed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and rows_24dec(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rowed and f.endswith(('battle.json', 'index.html')))]
+    spurred = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and spur_and_siege(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spurred and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
