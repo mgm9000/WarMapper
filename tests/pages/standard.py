@@ -122,7 +122,11 @@ def pictures(br, rep, page):
             pg.evaluate('b => __wm.setBase(b)', b); drawn(pg, tag, b)
         rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2])); pg.close()
         for b in others:   # a link that names a period map
-            pg, asked, errs, _ = opened(tag, kw, '#map=' + b); drawn(pg, tag + ' from a link', b); only(asked, b, tag, 'a link to %s' % b)
+            pg, asked, errs, _ = opened(tag, kw, '#map=' + b)
+            if C.battle(page).get('views'):   # a page in views puts each view on its own map, whatever a link names (the shared player; first met on 23 Dec 2026, when the lead-up got a period map)
+                rep.ok(pg.evaluate(ON_MAP) == first, '%s: a link to %s takes the first view off its own map %s' % (tag, b, first))
+            else: drawn(pg, tag + ' from a link', b)
+            only(asked, b, tag, 'a link to %s' % b)
             rep.ok(not errs, '%s from a link to %s: page errors: %s' % (tag, b, errs[:2])); pg.close()
 
     # the rest is one behaviour of the shared player, asked on a desktop

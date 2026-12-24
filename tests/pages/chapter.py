@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
 CHID = 'hist-340-greene'; ORDER = C.CHAPTER_PAGES
-PREVIEW = ('greene-lead-up-1780', 'greene-operational-brief', 'greene-sc-1781')
+PREVIEW = ('greene-lead-up-1780', 'greene-sc-1781')   # the brief was retired on 23 Dec 2026: tools/consistency_check.py compares its page with the pointer the build writes
 HIST = re.compile(r"\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|Burke Davis|Davis|Hatch|Babits|Joshua Howard|Bearss|Fleming|Skinner|Moncure|Lipscomb|Saberton|Stryker|Draper|Lumpkin|Wickwire|Bellesiles|Lossing)\b")
 EXCEPT = [('greene-sc-1781', "Johnson's spelling; McCrady writes Stuart"), ('greene-lead-up-1780', "Ward 1952; Wilson 2005")]
 OTHERMEN = re.compile(r"James Stuart|Dugald Stuart|Lt\. Col\. Stuart|Stuart in |Stuart, Moffett|S143 Stuart|John Stuart|McCrady writes Stuart|Stuart's report|Stuart \(71st\)")

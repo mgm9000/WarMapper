@@ -15,16 +15,18 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
 import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-operational-brief', 'greene-lead-up-1780', 'greene-sc-1781']
+BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-lead-up-1780', 'greene-sc-1781']
 # Pages that belong only to a chapter preview (10 Dec 2026, the HIST 340 Greene preview): built like the rest, but each asks search engines to
 # leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list:
 # greene-lead-up-1780 and greene-sc-1781 came off it on 22 Dec 2026.
-PREVIEW_ONLY = {'greene-operational-brief'}
+PREVIEW_ONLY = set()
 # Retired pages (20 Dec 2026, SC-20: Morgan retired the South Carolina orientation): the page is no longer built, a one-line pointer stands at its
 # old address, and every row of its data stays (tools/export_battles.py still writes its battle file: the preview chapter's Cowpens opening view
 # reads two symbols from it). Each entry: the day it was retired and where the pointer sends the reader.
 RETIRED = {'sc-orientation': {'on': '20 Dec 2026', 'to': '../greene-lead-up-1780/?chapter=hist-340-greene#vw=1', 'to_name': 'the lead-up to Greene\u2019s campaign, View 1',
-                              'was': 'South Carolina, 1775 to the Battle of Cowpens January 1781'}}
+                              'was': 'South Carolina, 1775 to the Battle of Cowpens January 1781'},
+           'greene-operational-brief': {'on': '23 Dec 2026', 'to': '../greene-lead-up-1780/?chapter=hist-340-greene#vw=1', 'to_name': 'the lead-up to Greene\u2019s campaign, View 1',
+                                        'was': 'Greene takes command, 22 October to 19 December 1780'}}
 FONT_DIR = 'vendor/fonts'   # the five font families (22 Dec 2026): fonts.css, its .woff2 files and their licences
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css'] + [
     FONT_DIR + '/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'app', FONT_DIR)))]

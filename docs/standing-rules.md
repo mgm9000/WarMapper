@@ -2116,16 +2116,16 @@ Built on branch `hist-340-greene-seaboard`; Morgan looks before Session 3. Choic
   West Indies, the Ohio country west of 85 W. Relief and sea run on beyond it to 93 W to 61.5 W, 27 N to 46.5 N so the view fills any window.
 - **Towns of the brief** (`Control places` CBP01-27): at their sites, Natural Earth or the chapter's own rows, each with its source, precision and
   confidence; a town may have no holder yet (`control` empty: a plain town mark; `battlefile.py` relaxed to allow it).
-- **Other maps:** the fitted Sayer & Bennett scan is in the map details; Bonne 1781 and Lattré 1784 are linked there, not hosted (`other_maps`).
+- **Other maps:** the fitted Sayer & Bennett scan is in the map details; Bonne 1781 and Lattré 1784 are linked there, not hosted (`other_maps`). (Since 23 Dec 2026 the scan is in the lead-up's map details; the brief is retired.)
 - **The brief page** (`greene-operational-brief`) exists for now with its maps only, a camera plan from the theater (200 km bar, Savannah and Newport
   in view) to the regional window (100 km, Savannah to Petersburg; a placeholder moment, 22 Nov 1780, for Session 3 to set), `noindex` always
-  (`tools/build.py PREVIEW_ONLY`), and no link from any existing page.
+  (`tools/build.py PREVIEW_ONLY`), and no link from any existing page. (Retired on 23 Dec 2026, replaced by the lead-up, `greene-lead-up-1780`, View 1; D-426.)
 
 Morgan's answers to Session 2 (10 Dec 2026, evening):
 - **Host the fitted Sayer & Bennett scan** ("Yes. comfortable hosting"), with the credit to Mount Vernon's Richard H. Brown collection (S241
   `may_host` updated). Scope: this map.
 - **A names index for the brief** ("Yes. names index"), so the Period / Modern / Both place-names switch shows there; the switch reads
-  "Period" for this war, not "Ancient". To be built in Session 3 with the journey's places. Scope: this chapter's new pages.
+  "Period" for this war, not "Ancient". To be built in Session 3 with the journey's places. Scope: this chapter's new pages. (Retired on 23 Dec 2026, replaced by the lead-up, `greene-lead-up-1780`, View 1; D-426.)
 
 ## The HIST 340 Greene preview, Session 5b (11 Dec 2026, Fable): plans and hopes, the brief's forces, the 1781 page
 
@@ -2135,15 +2135,15 @@ review (none is a standing rule until he says so):
   its track's `intents` in the battle file, not to its steps: no force moves along it, no route line is left, and no check of marches sees it.
   The page draws the standard dashed arrow ahead from the force to the place, with "plan" or "hope" at its head and a box headed "A plan, not
   a move" (`docs/battle-file.md`). `tools/data_io.py` and the format check fail one with no basis, no source, or a `stated` or `high` rating.
-  Scope: any playback; used first on `greene-operational-brief`. Every battle file without such rows is unchanged.
+  Scope: any playback; used first on `greene-operational-brief` (retired on 23 Dec 2026, replaced by the lead-up). Every battle file without such rows is unchanged.
 - **The preview's two new pages share a preset, `greene-preview`:** the camera plan, end states, lines that grow and go, one movement rate and
   the reading boxes (SR-54, SR-55, SR-65, SR-66, SR-67; Morgan, 10 Dec 2026, A3), without the Punic Wars' naval and ancient parts.
 - **A preview's own pages are not held byte for byte to `main`** (`tools/build.py`, `PREVIEW_ONLY`; `tests/preview/check_preview.py`): building
   them is the preview's work. Every other battle file and page still is, and no existing page may link to a preview-only page.
-- **The brief opens on 20 Oct 1780** (Greene at West Point, the day before he left), not 22 Oct, so that his first stop is on the map.
+- **The brief opens on 20 Oct 1780** (Greene at West Point, the day before he left), not 22 Oct, so that his first stop is on the map. (Retired on 23 Dec 2026, replaced by the lead-up, `greene-lead-up-1780`, View 1; D-426.)
 - **Static forces on the brief are tied to the map as SR-33 asks** by a record of who held the place they stand at (Clinton at New York, the
   French at Newport, Cornwallis at Winnsboro, the Southern Army at Charlotte), and the partisans by four clashes of those weeks copied from
-  `sc-orientation` with their sources (Tearcoat Swamp, Fish Dam Ford, Blackstock's, Halfway Swamp).
+  `sc-orientation` with their sources (Tearcoat Swamp, Fish Dam Ford, Blackstock's, Halfway Swamp). (Retired on 23 Dec 2026, replaced by the lead-up, `greene-lead-up-1780`, View 1; D-426.)
 - **On `greene-sc-1781` a camp, ferry or tavern the sources name but do not place** is drawn from a stated distance or from the traced rivers
   and roads of `sc-1775`, always `inferred` and `low` with a wide `precision_m`; no march has a named road, so each is a straight dashed line.
   Watson's column, Cruger's garrison, Pickens and Clarke are told in boxes and clashes, not drawn as symbols (one symbol a force, SR-32).
