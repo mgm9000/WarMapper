@@ -47,7 +47,7 @@ def beats():
     except AssertionError: pass
     others = []
     for f in glob.glob(os.path.join(ROOT, 'playbacks', '*', 'battle.json')):
-        if 'greene-lead-up-1780' in f: continue
+        if 'greene-lead-up-1780' in f or 'trenton-lead-up-1776' in f or 'trenton-aftermath-1777' in f: continue   # built from this page's settings (Prompt 4, 25 Dec 2026)
         b = json.load(open(f, encoding='utf-8'))
         for v in b.get('views') or []:
             if isinstance(v, dict) and any(k in v for k in BEAT_OPTS): others.append(os.path.basename(os.path.dirname(f)))
@@ -111,7 +111,7 @@ def moves():
         except AssertionError: pass
     others = []
     for f in glob.glob(os.path.join(ROOT, 'playbacks', '*', 'battle.json')):
-        if PB in f: continue
+        if PB in f or 'trenton-lead-up-1776' in f or 'trenton-aftermath-1777' in f: continue   # built from this page's settings (Prompt 4, 25 Dec 2026)
         for v in json.load(open(f, encoding='utf-8')).get('views') or []:
             if isinstance(v, dict) and any(k in v for k in MOVE_OPTS): others.append(os.path.basename(os.path.dirname(f)))
     if others: fails.append('inert: other pages carry the new options: %s' % ', '.join(sorted(set(others))))

@@ -705,6 +705,12 @@ def metres(p, q):
     return math.hypot((p[0] - q[0]) * 111320 * k, (p[1] - q[1]) * 110574)
 
 
+def standing_purpose(step):
+    """The operational or tactical purpose a standing force's note opens with, where a source the row cites follows it in brackets; else None"""
+    m = re.match(r'Purpose: (\S.{9,}?) \((S\d+)\b[^)]*\)\.', step.get('notes') or '')
+    return m.group(1) if m and m.group(2) in (step.get('sources') or []) else None
+
+
 def movement_rules(b, fail, warn):
     """The connection rule (27 Nov 2026, Morgan: "each movement should connect in timing and location with the actions/events currently on
     the map"). In an orientation every force's symbol (a track) is a movement or a standing pair at a clash, and:
@@ -712,8 +718,9 @@ def movement_rules(b, fail, warn):
       - that waypoint is at the event's clash, or at the place whose change of hands the event is: no further from it than the larger of
         the two precision_m;
       - and the waypoint's dates overlap the event's (compared by the day).
-    On a page in views, a force with one waypoint, which never moves, needs no event (25 Dec 2026, proposed): the rule is for "every force on the
-    move". One that does name an event is still held to its place and dates, and a force with two waypoints or more still needs its event.
+    On a page in views, a force with one waypoint, which never moves, needs no event but must say why it stood there (Morgan, 25 Dec 2026: "only if
+    the stationary unit is at a location for some verified operational or tactical purpose"): its note opens "Purpose: ... (S59 p. 30)", with a source
+    the row cites. One that does name an event is still held to its place and dates; a force with two waypoints or more still needs its event.
     A waypoint at a place with a record of who held it, held then by the force's enemy with no event tying the two, is a warning: the
     arrival must not contradict the Control row (show Morgan; change neither quietly)."""
     steps = {s['id']: (tr, s) for tr in b.get('tracks', []) for s in tr['steps']}
@@ -740,8 +747,10 @@ def movement_rules(b, fail, warn):
         # holds no waypoint of its own; the track it repeats carries the tie
         twin = [o for o in b.get('tracks', []) if o['id'] != tr['id'] and o['unit'] == tr['unit'] and o['id'] in tied
                 and tr['steps'] and {s['id'] for s in tr['steps']} <= {s['id'] for s in o['steps']}]
-        # a page in views (25 Dec 2026): a force that never moves is a picture of who stood where, and the box's numbered lines, not events, tell the reader of it
+        # a page in views (25 Dec 2026): a force that never moves is a picture of who stood where; its purpose there, not an event, earns it its place
         stands = bool(b.get('views')) and len(tr['steps']) == 1 and tr['steps'][0].get('at')
+        if tr['id'] not in tied and not twin and stands and not standing_purpose(tr['steps'][0]):
+            fail.append('Standing force: %s (%s) has no event and does not say why it stood there: its note must open "Purpose: ... (S59 p. 30)", with a source the row cites' % (tr['id'], tr.get('label') or tr['unit']))
         if tr['id'] not in tied and not twin and not stands: fail.append('Connection rule: %s (%s) is tied to no event on the map (Events pos_ids)' % (tr['id'], tr.get('label') or tr['unit']))
         me = code.get(side.get(tr['unit']))
         for st in tr['steps']:

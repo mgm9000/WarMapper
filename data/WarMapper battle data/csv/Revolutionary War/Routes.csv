@@ -182,3 +182,4 @@ RT-TA-LS-01-TA-LS-02,ARW-TA,,TA-LS,march,,,TA-LS-01,TA-LS-02,"40.3487, -74.6593;
 RT-TA-LS-02-TA-LS-03,ARW-TA,,TA-LS,march,,,TA-LS-02,TA-LS-03,"40.29733, -74.7296; 40.3487, -74.6593",S21,,low,"The post road (S59 p. 19). Straight between named places until the New Jersey map of Prompt 3 gives the road: inferred, low.",yes,,,,
 RT-TA-MA-01-TA-MA-02,ARW-TA,,TA-MA,march,,,TA-MA-01,TA-MA-02,"40.3487, -74.6593; 40.3325, -74.679",S59; S21,,low,Out by the post road towards Maidenhead,yes,,,,
 RT-TA-MA-02-TA-MA-03,ARW-TA,,TA-MA,retreat,,,TA-MA-02,TA-MA-03,"40.3325, -74.679; 40.29733, -74.7296",S59; S21,,low,By the post road,yes,,,,
+RT-TL-42-01-TL-42-02,ARW-TL,,TL-42,march,,,TL-42-01,TL-42-02,"40.0725, -74.72083; 39.99289, -74.78766",S21; S275,,low,"With Donop, on 23 Dec. Straight between named places: inferred, low.",yes,,,,

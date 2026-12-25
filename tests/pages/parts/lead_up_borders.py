@@ -69,9 +69,10 @@ def formats():
         x = json.loads(json.dumps(b)); [y.__setitem__('lines_from', lf) for y in x['playback']['bases'] if y and y.get('id') == 'thr']; ff = []; C.border_rules(x, ff, [])
         if not ff: fails.append('format: lines_from %r was not refused' % lf)
     import glob
+    TRENTON = ('trenton-lead-up-1776', 'trenton-aftermath-1777')   # built from this page's settings (Prompt 4, 25 Dec 2026)
     others = []
     for f in glob.glob(os.path.join(ROOT, 'playbacks', '*', 'battle.json')):
-        if os.path.basename(os.path.dirname(f)) == PB: continue
+        if os.path.basename(os.path.dirname(f)) in (PB,) + TRENTON: continue
         P = json.load(open(f, encoding='utf-8')).get('playback') or {}
         if 'borders' in P or any(x and 'lines_from' in x for x in P.get('bases') or []): others.append(os.path.basename(os.path.dirname(f)))
     if others: fails.append('inert: other pages carry the new options: %s' % ', '.join(sorted(others)))

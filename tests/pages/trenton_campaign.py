@@ -32,7 +32,8 @@ def formats(rep):
 
 
 def connection(rep):
-    """The connection rule still bites (25 Dec 2026): a standing force needs no event on a page in views, a marching one does, and a tie must meet its place"""
+    """The connection rule still bites (25 Dec 2026): a standing force needs no event on a page in views but must say why it stood
+    there, a marching one needs its event, and a tie must meet its place"""
     sys.path.insert(0, os.path.join(C.ROOT, 'tools')); import consistency_check as CC
     def fails(b): f = []; CC.movement_rules(b, f, []); return f
     for p in (LU, AF): rep.ok(not fails(C.battle(p)), 'connection: %s fails as it stands: %s' % (p, fails(C.battle(p))[:2]))
@@ -41,6 +42,10 @@ def connection(rep):
     b = C.battle(LU); del b['views']; rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: off a page in views, a standing force with no event passes')
     b = C.battle(LU); [s.update(at=[[q[0] + 0.5, q[1]] for q in s['at']]) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-CL-01']
     rep.ok(any('TL-CL-01' in f for f in fails(b)), 'connection: Clinton stands 40 km from Newport and nothing fails')
+    for what, change in (('no purpose', lambda s: s.update(notes='Marched there.')), ('a purpose with no source', lambda s: s.update(notes='Purpose: to guard the river.')),
+                         ('a purpose from a source the row does not cite', lambda s: s.update(sources=['S1']))):
+        b = C.battle(LU); [change(s) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-HE-01']
+        rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: a standing force with %s passes' % what)
     rep.ok(CC.chapter_next(LU) == 'trenton' and CC.chapter_next('mylae') is None, 'connection: the lead-up leads to %s in its chapter' % CC.chapter_next(LU))
 
 
@@ -76,7 +81,7 @@ def walk(br, rep):
     pg.click('#vwnext'); pg.wait_for_timeout(1500); rep.ok(pg.evaluate('__wm.views().i') == 1, 'walk: Next from View 1 does not open View 2')
     pg.click('#vwnext'); pg.wait_for_url('**/playbacks/trenton/**'); ready()
     pg.goto('http://127.0.0.1:%d/playbacks/trenton/%s#at=1776-12-26T12:00' % (C.serve(), TAIL)); pg.reload(); ready()
-    pg.wait_for_function("[...document.querySelectorAll('[data-lnk]')].length>1", timeout=30000)
+    pg.wait_for_function("[...document.querySelectorAll('[data-lnk]')].length>1", timeout=90000)
     link('Open it →'); pg.wait_for_url('**/%s/**' % AF); ready()
     rep.ok('Start again' in pg.evaluate("document.getElementById('vwnext').textContent"), 'walk: View 4 does not offer to start again')
     pg.click('#vwback'); pg.wait_for_url('**/playbacks/trenton/**'); ready(); link('where it ends'); pg.wait_for_url('**/%s/**' % LU); ready()

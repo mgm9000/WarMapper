@@ -102,7 +102,7 @@ def formats():
     if not (l4[0]['number'] == '' and l4[0]['kind'] == 'plain' and l4[0]['text'].startswith('Greene moved')): fails.append('format: View 4 line 1 is not Morgan\'s unnumbered "Greene moved..." line of kind plain')
     if not (l4[-1]['number'] == '6' and l4[-1]['tie'] == 'place:GLP36; place:GLP37' and l4[-1]['kind'] == 'line' and 'Supply' in l4[-1]['text']): fails.append('format: View 4\'s supply line is not number 6 at Salisbury and Oliphant\'s Mill (Fix 18)')
     for r in Z[1:]:
-        if r[H.index('kind')] == 'plain' and (r[0], r[1], r[2]) != (LU, '4', '1'): fails.append('format: another line is kind plain: %s' % r[:3])
+        if r[H.index('kind')] == 'plain' and (r[0], r[1], r[2]) not in ((LU, '4', '1'), ('trenton-lead-up-1776', '1', '1')): fails.append('format: another line is kind plain: %s' % r[:3])
     notes.append('format: the first "Greene..." line is kind plain (no dash, no indent); the supply line is number 6 at two places (held here, built in Fix 18)')
     return fails, notes
 
