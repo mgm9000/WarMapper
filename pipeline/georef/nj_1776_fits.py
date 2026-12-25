@@ -4,11 +4,11 @@
 
 Every fit is tested by leaving out each point in turn: the point is then found from the others, and the distance to its real place is the error.
 
-1. The province map: Faden, "The Province of New Jersey, divided into East and West" (London, 1 Dec 1777), from Ratzer's survey of 1769 (S281). Pixels of the Library of Congress scan, 6,836 by 9,502.
+1. The province map: Faden, "The Province of New Jersey, divided into East and West" (London, 1 Dec 1777), from Ratzer's survey of 1769 (S284). Pixels of the Library of Congress scan, 6,836 by 9,502.
    The town marks were read on the full scan; today's towns are GeoNames' points (S279), so a town that has moved its middle by a few hundred metres counts as an error of the map.
-2. Erskine 106 A (S282): "Contraction in the Jerseys, 1 mile an inch", the army surveyors' own fair copy of their road surveys, Morristown to Brunswick, Amboy and Newark. In parts of its width and height, times 2,800 and 2,046.
-3. Erskine 87 G (S283), 1779: Black Horse, Crosswicks, Allentown. Two drawings on one sheet, each fitted by itself. Pixels of the library's image, 6,962 by 5,159.
-4. Erskine 121 A (S284), 1780 to 1781: Princeton to near Brunswick. In parts of its width and height, times 2,400 and 2,070.
+2. Erskine 106 A (S285): "Contraction in the Jerseys, 1 mile an inch", the army surveyors' own fair copy of their road surveys, Morristown to Brunswick, Amboy and Newark. In parts of its width and height, times 2,800 and 2,046.
+3. Erskine 87 G (S286), 1779: Black Horse, Crosswicks, Allentown. Two drawings on one sheet, each fitted by itself. Pixels of the library's image, 6,962 by 5,159.
+4. Erskine 121 A (S287), 1780 to 1781: Princeton to near Brunswick. In parts of its width and height, times 2,400 and 2,070.
 The army's sheets were read in the New-York Historical's viewer and are cited, not hosted. A measured sheet gets one shift, turn and scale, with no stretching.
 Sheets 3 and 4 have no towns to leave out: each survey is laid along today's road (`lay`), and how far each of its stations then lies from the road is the check. The roads are the ones traced in pipeline/recon/nj_1776_roads.json; each fit begins from two places the surveyors name.
 """
