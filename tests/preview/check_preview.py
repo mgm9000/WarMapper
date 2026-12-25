@@ -701,6 +701,34 @@ def spur_and_siege(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+# Morgan, 14 Dec 2026 (D-114: "Yes a standard key should be used for all wars. If unique or specific symbols are needed for a certain war then add
+# them for that war only") and 24 Dec 2026 (D-111: "Build out for all wars"; after the trial on Gettysburg: "Roll this out to the other 6 battles",
+# "Roll them out all at once"). A further exception to "every standard page stays byte-identical to main": the preset `all` now gives every page
+# the standard key, the worked-out front line and the levels that follow the zoom.
+FLOT_STD = {'on': True, 'gap_m': 1200, 'strips': 14}
+KEY_SHUT = ('cowpens',)   # the pages whose key starts shut
+FLOT_GAP = {'cowpens': 200, 'guilford-courthouse': 200, 'trenton': 300}   # small fields: the front line's gap is the battle's own
+
+
+def key_levels_rollout(rev, name):
+    """A page may differ from main in three playback settings and nothing else. A Punic Wars page had all three and gains only the two fields that
+    keep it as it was (key.side_words false, levels.to "army"). Every other page takes key {standard, side_words}, the standard flot (a page in FLOT_GAP with its own gap) and levels
+    {0.33, 0.7, "nearest"}; a page in KEY_SHUT also key.shut. The page is what tools/build.py makes of it."""
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); A = a['playback']; B = b['playback']
+    if 'punic-wars' in (A.get('based_on') or []) or (A.get('symbols') or {}).get('ship') == 'galley':
+        want = {'key': dict(A.get('key') or {}, side_words=False), 'flot': A.get('flot'), 'levels': dict(A.get('levels') or {}, to='army')}
+        if not (A.get('key') or {}).get('standard') or A.get('flot') != FLOT_STD or 'to' in (A.get('levels') or {}): return False
+    else:
+        want = {'key': dict({'standard': True, 'side_words': True}, **({'shut': True} if name in KEY_SHUT else {})), 'flot': dict(FLOT_STD, gap_m=FLOT_GAP.get(name, 1200)), 'levels': {'overlap': 0.33, 'swap_seconds': 0.7, 'to': 'nearest'}}
+        if any(k in A and A[k] not in (want[k], {'standard': True}) for k in want): return False   # only the 1781 page had one of them (key.standard, from its preset)
+    A.update(want)
+    if a != b: return False
+    import build, consistency_check as C
+    return name in build.RETIRED or C.page_current(name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -741,8 +769,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spurred and f.endswith(('battle.json', 'index.html')))]
     trial = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_1776_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
+    rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rolled and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))

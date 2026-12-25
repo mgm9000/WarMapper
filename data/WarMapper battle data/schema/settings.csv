@@ -133,6 +133,8 @@ handoff.hold_seconds,number,
 handoff.settle_seconds,number,
 handoff.units,text,
 handoff.zoom,number,
+key.shut,true/false,"SR-70: the standard key starts shut on this page (open, it would lie over its units); the reader opens it with a tap"
+key.side_words,true/false,"SR-70: the key names each side in the war's own words (""Union force""), and the size marks as ranks of command"
 key.standard,true/false,
 lead.rate,number,
 lead.share,number,
@@ -140,6 +142,7 @@ lead.step,number,
 lead.until,text,
 levels.overlap,number,
 levels.swap_seconds,number,
+levels.to,text,"SR-69: ""nearest"" folds overlapping marks into the nearest unit above them all (a war with corps, divisions and brigades); unset, into the highest (the Punic armies)"
 lifecycle.close_clear,true/false,
 lifecycle.on,true/false,
 lifecycle.stay_dim,number,
