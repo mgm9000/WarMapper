@@ -84,11 +84,8 @@ REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. A step's name without its share ("3/5").
 _IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
 BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
-KNOWN = {'check_data.py': [(r'FAIL \d+ of \d+ CSV files come back identical from the generated workbooks: Revolutionary War/Labels', 'D-423: a Labels cell written "38.0" comes back from the workbook as "38" (lead-up VIRGINIA label): fix the cell or the round trip')],
-         'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
+KNOWN = {'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
-         'pages/guilford.py --tier full': [(r'FAIL (1920x1080|1280x720)( at 1[56]:\d\d: numbers 7 and 8 lie on each other|: G-BR-GLI moves 1[6-9]\.\d px in a frame at 12:3\d \(deploy.*|: G-US-LEEI moves [89]\.\d px in a frame at 16:0\d \(retreat.*)',
-                                            'D-423: Guilford at 1920x1080 and 1280x720: numbers 7 and 8 touch as 8 grows, G-BR-GLI 17 px and G-US-LEEI 8.7 px in a frame (on main since Fix 21c; Fix 23 note): for a Guilford fix')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
          'pulse_check.py': [
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),

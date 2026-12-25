@@ -289,7 +289,8 @@ def main(argv):
             for f in L['reliefs'].pop(n)['files']: os.path.exists(os.path.join(DIR, f)) and os.remove(os.path.join(DIR, f))
         if gone: save(L); print('no longer used, removed:', ', '.join(gone))
     todo = {k: v for k, v in every.items() if (not pages or set(v) & set(pages)) and (again or stale(L, k, pr, con))}
-    maps = [p for p, b in battles(pages) if p in build.BATTLES and p not in build.PREVIEW_ONLY and b.get('reconstructions')]   # a page nobody is sent to keeps the live shading
+    maps = [p for p, b in battles(pages) if p in build.BATTLES and p not in build.PREVIEW_ONLY and b.get('reconstructions')   # a page nobody is sent to keeps the live shading
+            and any(alone(b, p, x) for x in (b.get('playback') or {}).get('bases') or [] if x and x.get('recon'))]   # nor one whose reconstructions are all kept for the i button (Trenton, 24 Dec 2026): it opens on another map, so no shading shows
     with Shop() as shop:
         make_reliefs(shop, todo)
         make_shades(shop, [p for p in maps if again or pages or p not in L['shades'] or any(x['code'] != ps for x in L['shades'][p])])

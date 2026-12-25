@@ -136,7 +136,9 @@ def judge_play(R, rep, W, size):
 def opening(br, rep, w, h):
     pg, errs = C.open_stepped(br, PAGE, w, h); k = pg.evaluate('__wm.keyBox()'); W = '%dx%d' % (w, h)
     rep.ok(k['phase'] == 'open' and sorted(f['label'] for f in k['forces']) == ['Cornwallis', 'Greene'], '%s: opens in phase %s with %s' % (W, k['phase'], [f['label'] for f in k['forces']]))
-    rep.ok(16 <= k['px'] <= 20 and not (k['over'] and h >= 900), '%s: the box is set in %s px and is %s px too long' % (W, k['px'], k['over']))
+    rep.ok(16 <= k['px'] <= 20 and not k['over'], '%s: the box is set in %s px and is %s px too long' % (W, k['px'], k['over']))
+    bw, snug = pg.evaluate("(()=>{const b=document.getElementById('vwbox');return [b.offsetWidth,b.classList.contains('snug')]})()")   # D-423 (b): set closer and wider only where it would scroll
+    rep.ok(bw <= 470 and snug == (h < 900), '%s: the box is %s px wide, set closer: %s' % (W, bw, snug))
     pg.close()
 
 

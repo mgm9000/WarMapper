@@ -551,7 +551,8 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   `route:<position id>`, on the route, or a plan, on its arrow). When the clock reaches the line its number comes on, grows and shrinks once
   while the clock waits (the year reveal's timing), and stays. A line is current from `at`, or from its tie's moment; lines to come are pale.
 - **The box** sits on the left under the map's own buttons and above the key (folded to one line), at the largest of 20 to 16 px that
-  fits; a view that does not fit at 16 px is not made smaller (it scrolls, and the check reports it for Morgan to cut). Sources are never in
+  fits; a view that does not fit at 16 px is not made smaller (it scrolls, and the check reports it for Morgan to cut). One exception (D-423, 24 Dec
+  2026): a `tight` box (Guilford) that would scroll is first set closer and made only as much wider as it needs, never past 470 px. Sources are never in
   the box: the pane gives the view's text, each line with its sources, the clashes of a group line with their dates and sources, and all the
   view's sources. On a phone (860 px wide or less) there is no box: a one-line card names the view and the list is in the pane, without its sources
   (Fix 21: see `sources`).

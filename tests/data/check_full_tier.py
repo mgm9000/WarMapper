@@ -39,8 +39,7 @@ CASES = [   # step, its lines, known?
     ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.13 of a zoom level (-0212-04-01)'], False),   # at another moment
     ('pulse_check.py 1/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL trenton: a pulse: closer at 48 s (+0.40), then wider at 52 s (-0.40), 4 s apart (1776-12-26T07:00)'], False),
     ('check_punic_siege.py', ['  FAIL carthage-siege phone, phase 8: only 0 side(s) drawn (SR-10)'], False),   # the siege on a phone is fixed (D-423 (c), 24 Dec 2026): it fails again
-    ('check_data.py', ['  FAIL 174 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels'], True),
-    ('check_data.py', ['  FAIL 173 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels, Punic Wars/Tracks'], False),
+    ('check_data.py', ['  FAIL 174 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels'], False),   # fixed (D-423 a): fails again
 ]
 
 
