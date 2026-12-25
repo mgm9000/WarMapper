@@ -84,7 +84,7 @@ def browser(sizes):
             W = '%dx%d ' % (w, h)
             S, o, key = at('greene-lead-up-1780/%s#at=1780-12-31&map=r75t&vw=4' % CH)
             for lab, m, mil in (('Greene', 'XXXX', False), ('Cornwallis', 'XXXX', False), ('Morgan', 'XXX', False), ('Marion', 'II', True)): want(S, lab, m, mil, W + 'View 4')
-            if key is None or 'Size marks show rank, not head-count' not in key or 'Militia: no size mark unless one is known' not in key or 'horseshoe' in key: bad.append(W + 'View 4: the key reads %r' % key)
+            if key is None or 'XXXXArmyXXXCorpsXXDivisionXBrigadeIIIRegimentIIBattalionICompany / Battery' not in key or 'Militia: no size mark unless one is known' not in key or 'horseshoe' in key or 'head-count' in key:   # the size marks as a list (Morgan, 24 Dec 2026) bad.append(W + 'View 4: the key reads %r' % key)
             S, o, key = at('cowpens/' + CH)
             if sorted(x['m'] for x in S) != ['II', 'XXX', 'XXX', 'XXXX', 'XXXX']:   # Fix 14 (16 Dec 2026): the opening draws Cornwallis, Greene and Marion too
                 bad.append(W + 'Cowpens opens with %s' % S)
@@ -98,7 +98,7 @@ def browser(sizes):
                 if any(x['mil'] for x in S): bad.append(W + '%s without the chapter: a Militia frame is drawn' % where)
             for lab, vw in (('Marion', 6), ('Sumter', 3)):   # Fix 16 (16 Dec 2026): from the chapter the page is in views and a link names its leg, shown at its end; Sumter leaves the map after 17 Jul (D-130), so he is looked for on leg 3
                 S, o, key = at('greene-sc-1781/%s#vw=%d' % (CH, vw)); want(S, lab, 'II', True, W + 'South Carolina 1781, leg %d' % vw)
-            if key is None or 'rank, not head-count' not in key: bad.append(W + 'South Carolina 1781: the key reads %r' % key)
+            if key is None or 'XXXXArmyXXXCorps' not in key or 'Infantry' not in key or 'Foot (light' in key:   # the list, and Infantry for Foot (Morgan, 24 Dec 2026) bad.append(W + 'South Carolina 1781: the key reads %r' % key)
         b.close()
     s.shutdown(); return bad
 

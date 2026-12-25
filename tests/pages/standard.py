@@ -23,9 +23,9 @@ Rules and decisions:
   - the fonts live in the repo (22 Dec 2026, app/vendor/fonts): no page asks Google for anything, and Zilla Slab is really there, so names and
     boxes are measured in the letters a reader sees. The quick tier opens the named pages, the main page and the course pages; the full tier
     every page;
-  - D-114 and D-111 on a battle followed by the clock (24 Dec 2026, Session F; the trial is Gettysburg): where such a page sets key.standard it
-    shows the standard key (SR-70), open on a desktop and shut on a phone, naming its sides, its arms and its lines in this war's words and
-    nothing the page has not got; where it sets levels.overlap, marks that overlap fold into the nearest unit above them all (SR-69,
+  - D-114 and D-111 on a battle followed by the clock (24 Dec 2026, Session F; tried on Gettysburg, then every war by the preset `all`): such a
+    page shows the standard key (SR-70), open on a desktop and shut on a phone (and where key.shut is set), naming its sides, its arms and its
+    lines in this war's words and nothing the page has not got, with the size marks as the list Morgan gave (XXXX Army to I Company / Battery); where it sets levels.overlap, marks that overlap fold into the nearest unit above them all (SR-69,
     levels.to "nearest"), never into a unit further up; where it sets flot.on, a front line is drawn where the two sides' lines face. Both tiers;
   - SR-27 and the standing rule that a change to the shared playback rules must show the other battles unchanged: tests/preview/check_preview.py
     (byte for byte, every run) and the frames here (full tier, when app/ changed).
@@ -321,13 +321,17 @@ def standard_key(br, rep, page):
         pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)); pg.wait_for_function('window.__wm&&__wm.mv&&document.getElementById("panel").innerHTML.length>50', timeout=60000)
         k = pg.evaluate(KEY_JS); pg.close()
         if not rep.ok(bool(k) and k['std'] and k['opt'], '%s: no standard key on the map, or no Key switch under Options (D-114)' % tag): continue
-        rep.ok(k['shut'] == want_shut, '%s: the key is %s; it opens shut on a phone and open on a desktop (SR-70)' % (tag, 'shut' if k['shut'] else 'open'))
+        want_shut = want_shut or bool(P['key'].get('shut'))   # key.shut: a page whose open key would lie over its units
+        rep.ok(k['shut'] == want_shut, '%s: the key is %s; it opens shut on a phone (and where key.shut is set) and open on a desktop (SR-70)' % (tag, 'shut' if k['shut'] else 'open'))
         rows = k['rows']; text = ' | '.join(rows)
         for sh in shorts: rep.ok('%s force' % sh in rows, '%s: the key does not name the %s side (D-114): %s' % (tag, sh, rows[:3]))
         for arm, word in (('infantry', 'Infantry'), ('cavalry', 'Cavalry'), ('artillery', 'Artillery')):
             rep.ok((word in rows) == (arm in arms), '%s: the key %s %r but the page has %s such unit (D-114)' % (tag, 'names' if word in rows else 'does not name', word, 'a' if arm in arms else 'no'))
         rep.ok(not any(x in text for x in ('Foot (light', 'Horse', 'this phase', 'Independent force', 'galleys', 'elephants')), '%s: the key speaks of another war or of phases (D-114): %s' % (tag, text[:200]))
-        rep.ok(('Front line' in text) == bool((P.get('flot') or {}).get('on')), '%s: the key and flot.on disagree about the front line (D-114)' % tag)
+        rep.ok(rows[rows.index('Army'):][:7] == ['Army', 'Corps', 'Division', 'Brigade', 'Regiment', 'Battalion', 'Company / Battery'] if 'Army' in rows else False, '%s: the size marks are not the list from XXXX Army to I Company / Battery (Morgan, 24 Dec 2026): %s' % (tag, text[:300]))
+        rep.ok('head-count' not in text, '%s: the key still explains the size marks in a sentence (Morgan, 24 Dec 2026)' % tag)
+        lined = {U[t['unit']].get('side') for t in tracks if not t.get('loose') and any(len(k.get('at') or []) > 1 for k in t['steps'])}   # the sides with a line to draw it between
+        rep.ok(('Front line' in text) == (bool((P.get('flot') or {}).get('on')) and len(lined) > 1), '%s: the key names a front line only where flot.on is set and two sides have lines (D-114): %s sides with lines' % (tag, len(lined)))
         rep.ok(not errs, '%s: page errors: %s' % (tag, errs[:2]))
     ch = chains(b)
     for name, where in (('fold', LEVELS_AT.get(page)), ('front', FRONT_AT.get(page))):
@@ -434,9 +438,18 @@ def widened(root, page):
 
 def refolded(root, page):
     """whether the page folds its marks by another rule here than on main (playback.levels: SR-69, D-111). Then marks go into the unit above them and
-    come out of it, so which symbols are drawn and where may differ; the clock and the camera may not."""
-    L = [(json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8')).get('playback') or {}).get('levels') for r in (C.ROOT, root)]
-    return L[0] != L[1]
+    come out of it, so which symbols are drawn and where may differ; the clock and the camera are still compared (a page whose length the fold
+    changes fails here, and is named in KNOWN_LENGTH below with Morgan's word). An orientation folds nothing; no `to` is the highest unit ("army")."""
+    def rule(r):
+        b = json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8')); L = (b.get('playback') or {}).get('levels') or {}
+        return (L.get('overlap'), L.get('to') or 'army') if clock_battle(b) or (b.get('time') or {}).get('phases') else None
+    return rule(C.ROOT) != rule(root)
+
+
+# Morgan, 24 Dec 2026 ("Roll them out all at once"), told beforehand that the fold changes how long these three play when opened alone: a fold
+# hides a break-out the page used to wait 2.5 s for, or adds one (Trenton about 3 s longer, Cowpens 5 s and Guilford 3 s shorter). Their clock and
+# camera are not compared with main's while main has no fold; the entry comes out once the roll-out is on main.
+KNOWN_LENGTH = ('trenton', 'cowpens', 'guilford-courthouse')
 
 
 def jobs(): return [(p, '') for p in pages()] + [('greene-lead-up-1780', C.CH)]
@@ -457,7 +470,7 @@ def frames(br, rep, sizes=((1440, 900),)):
                     for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
                 if fold:
                     n = sum(1 for q in D if q['gone'] or q['came'] or q['moved']); asked = 'frames: %s: its marks fold by another rule here (playback.levels, D-111); frames whose symbols differ for it: %d of %d; the clock and the camera are compared as ever' % (p, n, len(D))
-                    for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM
+                    for q in D: q['moved'] = {}; q['same'] = (p in KNOWN_LENGTH and not tail) or (q['clock'] <= CLOCK and q['camera'] <= CAM)
                 d = sum(1 for q in D if not q['same'])
                 says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
                 if d <= FEW and len(A) == len(Z): break
