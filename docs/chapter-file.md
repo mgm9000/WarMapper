@@ -33,6 +33,20 @@ page never reads the file.
 | `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
 | `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines; and, since 16 Dec 2026 (Fix 14), a battle's one box of key events |
 
+Two settings of `Chapter display` added 25 Dec 2026 for the Trenton chapter (D-475). A chapter that uses neither has the file it had.
+
+- `step`: one bar of steps across the chapter's pages (Morgan: "One 1 to 4 bar across the pages"). Set it on every page of the chapter or on none: `views`
+  on a page in views (each of its views is a step, by its own title), or the title of the one step that any other page is ("The battle"). The file
+  then carries `steps`: `[{n, page, view?, title}]`. A page in views numbers its bar, its pane and its phone card through the whole chapter; a step
+  of another page opens that page at that view; Back from a page into a page in views opens its last view; the button on the last view is "Start
+  again"; `#vw=4` opens the chapter's view 4 on the page that holds it; the start page lists the steps. A page not in views (a battle) keeps
+  its time bar.
+- `regional`: a regional map under a battle, from the chapter only (Morgan: "New Jersey map only from the chapter"): `{"page": "trenton-lead-up-1776",
+  "base": "nj76", "under": "r76t"}`, with `zooms` (`[from, to]`, as `bases[].region_zooms`) and `skip` (names to leave off) if wanted. The base `base`
+  of another page of the chapter goes under this page's base `under`, as `bases[].region` does in a battle's own file (SR-36), with its lines, names and
+  sources. Only these words are in the chapter file: the page reads the map from the other page's `battle.json` (`WM.addRegional`), so there is one copy
+  of it, and a battle whose region cannot be read opens on its own map alone. The heights of the field are named only once its relief has come up.
+
 `playback.symbols.split` (Fix 18, 16 Dec 2026; Morgan: "The info box states that Morgan marches north east, but the unit symbol on the map shows Greene"): `{"GC-GR": {"until": "GC-GR-03", "id": "GC-MO", "label": "Morgan", "echelon": "corps"}}`. One track of a standard page that stands for a force under two commanders is shown from the chapter as two symbols: its rows up to and with `until` under the new id, name and size, and the rest as before; the first gives way to the second when the second comes on. No position is changed, and the page opened without the chapter is as it was. The export refuses an unknown track, a row that is not in it or is its last, an id in use, and an unknown echelon.
 
 `python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an

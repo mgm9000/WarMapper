@@ -60,7 +60,7 @@ VIEWS = [('1804-10-10', '1804-10-10', 'The situation, fall 1804 (test)', '- A ma
          ('1804-11-16', '1804-12-31', 'How the plan took shape (test)', 'Made-up letters, one numbered plan.')]
 SETTINGS = [('based_on', '["orientation", "us-maps"]'), ('page_title', 'Views test (made-up)'), ('clock_title', 'Views test'),
             ('bases.1.id', 'rgn'), ('bases.1.label', '1800 (made-up)'), ('bases.1.short', '1800'), ('bases.1.recon', 'test-region'),
-            ('bases.2.use', 'current'), ('bases.2.id', 'mod'), ('orientation.flags.sides', '{"RD": "union-1606", "BL": "stars-stripes-1777"}'),
+            ('bases.2.use', 'current'), ('bases.2.id', 'mod'), ('orientation.flags.sides', '{"RD": "union-1606", "BL": "grand-union-1776"}'),
             ('symbols.ship_scale', 1.45), ('trails.keep_allowed', True), ('presenter.offer', True),
             ('stepper.1.base', 'mod'), ('stepper.1.fit', '[-82.2, 32.5, -79.4, 36.2]'), ('stepper.1.clock', 'Fall 1804'),
             ('stepper.1.clashes', '["VC1", "VC3", "VC5"]'), ('stepper.1.flags', '["VP1", "VP2"]'),
@@ -68,6 +68,7 @@ SETTINGS = [('based_on', '["orientation", "us-maps"]'), ('page_title', 'Views te
             ('stepper.2.tracks', '["VU-RD", "VU-BL"]'), ('stepper.2.seconds', 14),
             ('stepper.3.base', 'mod'), ('stepper.3.fit', '[-82.0, 34.0, -79.8, 36.2]'), ('stepper.3.tracks', '["VU-HQ"]'), ('stepper.3.places', '["VP2"]'),
             ('stepper.4.base', 'rgn'), ('stepper.4.fit', '[-82.2, 33.6, -79.6, 35.6]'), ('stepper.4.tracks', '["VU-HQ", "VU-RD"]'), ('stepper.4.clashes', '["VC7"]'),
+            ('stepper.4.side_colours', True), ('stepper.4.plan_marks', True),   # 25 Dec 2026 (D-475): the number in the force's colour and beside it, "plan" on the arrow
             ('about', '["A test of a page in views, with made-up rows. None of it is history."]')]
 # view, order, number, kind, text, tie, at
 LINES = [(2, 1, 1, 'line', '**Echo Fort**, 15 Mar: a made-up Red win', 'VC1', None),
@@ -91,6 +92,7 @@ GATE = {'id': 'VG0', 'at': '1804-12-31', 'eyebrow': 'Gate 0: test', 'title': 'Is
         'scorecard': [{'side': 'BL', 'side_name': 'Blue', 'objective': 'A made-up objective', 'status': 'at risk', 'why': 'Test words.', 'sources': ['T1']}],
         'plans': [{'side': 'RD', 'side_name': 'Red', 'kind': 'plan', 'text': 'A made-up plan.', 'basis': 'a made-up letter', 'sources': ['T1']}], 'bridge': 'Test bridge.'}
 CHAPTER_ID = 'zz-views-check'
+STEPS_ID = 'zz-views-steps'   # 25 Dec 2026 (D-475): a second made-up chapter, whose bar counts its views across two pages and which hands a battle a regional map
 
 
 def pos(pid, uid, a, b, lat, lon, place, label=None, **more):
@@ -150,6 +152,30 @@ def chapter():
                            'links': [{'kind': 'next', 'course': 'hist-340', 'url': '../../../courses/hist-340/', 'label': 'Back to the course page (test)', 'title': 'Test'}]}]}
 
 
+def steps_chapter():
+    """A made-up chapter of two pages: a real battle (Trenton) as step 1, given the seaboard of 1776 as its regional map, then the views test as steps 2 to 5."""
+    fid = json.load(open(os.path.join(OUT, 'battle.json'), encoding='utf-8'))
+    prev = {'kind': 'previous', 'playback': 'trenton', 'title': 'Trenton', 'label': 'Trenton', 'from': '1776-12-25T18:00', 'to': '1776-12-26T11:30', 'unit': 'minute'}
+    back = {'kind': 'previous', 'playback': 'views-test', 'title': 'Views test', 'label': 'Views test', 'from': '1804-01-01', 'to': '1804-12-31', 'unit': 'day'}
+    return {'format': 'warmapper-chapter/1', 'id': STEPS_ID, 'title': 'Made-up chapter for the steps check', 'noindex': True, 'sources': {},
+            'steps': [{'n': 1, 'page': 'trenton', 'title': 'A battle (test)'}] + [{'n': i + 2, 'page': 'views-test', 'view': i + 1, 'title': v['title']} for i, v in enumerate(fid['views'])],
+            'playbacks': [{'page': 'trenton', 'file': 'trenton-1776', 'links': [back], 'regional': {'page': 'greene-lead-up-1780', 'base': 'thr', 'under': 'r76t'}},
+                          {'page': 'views-test', 'file': fid['id'], 'links': [prev, {'kind': 'next', 'course': 'hist-340', 'url': '../../../courses/hist-340/', 'label': 'Back to the start (test)', 'title': 'Test'}]}]}
+
+
+def bad_regional():
+    """What a chapter may not hand a battle as its regional map: each must be refused, with its own message."""
+    b = lambda p: json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8')); ok = {'page': 'greene-lead-up-1780', 'base': 'thr', 'under': 'r76t'}; built = ['greene-lead-up-1780', 'trenton', 'cowpens']; out = []
+    for why, p, v, want in (('a regional map the page can take', 'trenton', ok, None), ('a page not in the chapter', 'trenton', dict(ok, page='mylae'), 'is not another built page'),
+                            ('a base with no reconstructed map', 'trenton', dict(ok, base='mod'), 'has no base'), ('no such base to lay it under', 'trenton', dict(ok, under='nope'), 'the page has no base'),
+                            ('a base that has a region', 'cowpens', dict(ok, under='r81t'), 'has a region of its own'), ('a name to skip that is not there', 'trenton', dict(ok, skip=['Nowhere']), 'is no name of the map'),
+                            ('a setting not known', 'trenton', dict(ok, zoom=3), 'the last two if wanted')):
+        try: E.chapter_regional(p, b(p), v, built, b); got = None
+        except AssertionError as e: got = str(e)
+        out.append((why, 'accepted' if want is None and got is None else want if want and got and want in got else None if got is None else 'wrong message: ' + got[:300]))
+    return out
+
+
 def export(W, name=VPB):
     with contextlib.redirect_stdout(io.StringIO()), tempfile.TemporaryDirectory() as td:
         return bf.write(E.export([p for p in W['Playbacks'] if p['playback_id'] == name][0], W), os.path.join(td, 'battle.json'))
@@ -177,6 +203,11 @@ def bad_rows():
     case('a group line tied to a force', lambda W: line(W, 2, 8).update(tie='VQ2'), 'a group line names clashes only')
     case('a view setting not known', lambda W: W['Playback settings'].append({'playback_id': VPB, 'setting': 'stepper.2.zoomz', 'value': 3}), 'is not a view setting')
     case('a view naming a track the page lacks', lambda W: [s.update(value='["VU-HQ", "NOPE"]') for s in W['Playback settings'] if s['playback_id'] == VPB and s['setting'] == 'stepper.3.tracks'], "tracks names 'NOPE'")
+    # 25 Dec 2026 (D-475): the two plans in their sides' colours, a plan's number beside its force, and the flags the player knows
+    def setting(k, v): return lambda W: W['Playback settings'].append({'playback_id': VPB, 'setting': k, 'value': v})
+    case('side_colours on a line tied to a clash', setting('stepper.2.side_colours', True), 'is tied to no force')
+    case('plan_marks on a view with no plan', setting('stepper.3.plan_marks', True), 'is tied to a plan or a hope')
+    case('a flag the player does not know', lambda W: [s.update(value='{"RD": "union-1606", "BL": "grand-union-1775"}') for s in W['Playback settings'] if s['playback_id'] == VPB and s['setting'] == 'orientation.flags.sides'], 'is no flag the player draws')
     W = rows(); group_numbered(W)   # the accepted case: ties and `at` given, the numbers running on
     try: export(W); cases.append(('a numbered group line with its ties and `at`, accepted', 'accepted'))
     except (SystemExit, AssertionError) as e: cases.append(('a numbered group line with its ties and `at`, accepted', 'wrong message: ' + str(e)[:300]))
@@ -192,7 +223,7 @@ def main():
                                                            sum(1 for v in V for L in v.get('lines', []) if L.get('number') is not None)))
     bad = 0
     if 'views' in battle.get('playback', {}) or 'stepper' in battle.get('playback', {}): print('  FAIL the stepper settings are left in playback'); bad += 1
-    for why, got in bad_rows():
+    for why, got in bad_rows() + bad_regional():
         ok = got is not None and not str(got).startswith('wrong message')
         print('  %sformat check, %s: %s' % ('' if ok else 'FAIL ', why, ('accepted' if got == 'accepted' else 'caught') if ok else ('NOT CAUGHT' if got is None else got))); bad += not ok
     return 1 if bad else 0
