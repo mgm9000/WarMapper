@@ -503,6 +503,10 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **1 Dec 2026, Session 7:** the sea-and-land check (`sea_land_rules`) no longer tests a leg of kind sea or land within 3 km of either end, or
   the end's own precision up to 10 km: a port the sources name is a town's point, often a little inland (the rule Session 5's rows were made to).
   The older `voyage` routes (South Carolina) are unchanged.
+- **25 Dec 2026 (Trenton chapter; proposed by Claude, Morgan to confirm):** on a page in views, a force with one waypoint, which never moves, needs no
+  event: the rule is for "every force on the move", and such a page tells the reader of a standing force by the box's numbered lines. A force that marches
+  still needs its event, a tie is still held to its place and dates, and pages without views are unchanged. **Enforced by:** `movement_rules`; tested in
+  `tests/pages/trenton_campaign.py`.
 
 ## SR-34 Campaign orientations play in legs
 
@@ -1222,6 +1226,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Found while building:** before this, a clash at the very end of an orientation never showed its box at all (the clock reaches that moment
   only after the last stop, when it is no longer playing). Now a battle ahead's box shows at that stop. Other clashes at a page's very end, if
   any, are unchanged.
+- **25 Dec 2026 (Trenton chapter):** the check looks for a page's Next in its chapter's file too (`chapters/<id>.json`), where a chapter page's Next now
+  stands. The rule is unchanged.
 
 ## SR-61 A march may keep its line until a set point
 

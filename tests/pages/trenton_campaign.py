@@ -28,6 +28,20 @@ def formats(rep):
         if p in (LU, AF) or not os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'battle.json')): continue
         got = sorted(u['id'] for u in C.battle(p)['units'] if u['id'] in ours and u['id'].startswith(('TL-', 'TA-')))
         rep.ok(not got, "files: %s carries the chapter's forces: %s" % (p, got[:4]))
+    connection(rep)
+
+
+def connection(rep):
+    """The connection rule still bites (25 Dec 2026): a standing force needs no event on a page in views, a marching one does, and a tie must meet its place"""
+    sys.path.insert(0, os.path.join(C.ROOT, 'tools')); import consistency_check as CC
+    def fails(b): f = []; CC.movement_rules(b, f, []); return f
+    for p in (LU, AF): rep.ok(not fails(C.battle(p)), 'connection: %s fails as it stands: %s' % (p, fails(C.battle(p))[:2]))
+    cut = lambda b, e: [x.update(steps=[]) for x in b['events'] if x['id'] == e]
+    b = C.battle(LU); cut(b, 'TLE07'); rep.ok(any('TL-DO' in f for f in fails(b)), 'connection: Donop marches with no event and nothing fails')
+    b = C.battle(LU); del b['views']; rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: off a page in views, a standing force with no event passes')
+    b = C.battle(LU); [s.update(at=[[q[0] + 0.5, q[1]] for q in s['at']]) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-CL-01']
+    rep.ok(any('TL-CL-01' in f for f in fails(b)), 'connection: Clinton stands 40 km from Newport and nothing fails')
+    rep.ok(CC.chapter_next(LU) == 'trenton' and CC.chapter_next('mylae') is None, 'connection: the lead-up leads to %s in its chapter' % CC.chapter_next(LU))
 
 
 def view(br, rep, page, k, lines, w, h):
