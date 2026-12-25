@@ -50,3 +50,13 @@ hist-340-greene,guilford-courthouse,views.close,"{""track"": ""G-US-COLUMN"", ""
 hist-340-greene,guilford-courthouse,views.pace,"[{""from"": ""1781-03-15T08:00"", ""rate"": 12}, {""from"": ""1781-03-15T08:22"", ""rate"": 4}, {""from"": ""1781-03-15T09:38"", ""rate"": 12}, {""from"": ""1781-03-15T10:12"", ""rate"": 4}, {""from"": ""1781-03-15T11:15"", ""rate"": 15}, {""from"": ""1781-03-15T11:48"", ""rate"": 5.5}, {""from"": ""1781-03-15T12:30"", ""rate"": 2}, {""from"": ""1781-03-15T12:44"", ""rate"": 4.5}, {""from"": ""1781-03-15T15:33"", ""rate"": 2.2}, {""from"": ""1781-03-15T15:50"", ""rate"": 1.9}, {""from"": ""1781-03-15T15:57"", ""rate"": 1.35}, {""from"": ""1781-03-15T16:05"", ""rate"": 3}]","Fix 19 (D-336); Fix 23 (Morgan, 19 Dec 2026, SC-14: ""Have it play faster, same as Cowpens""): the battle from 12:44 at 4.5 minutes a second (was 2.4), numbers 7 and 8 then 1.1 s apart (he chose this knowing they would be under 2 s); the morning's empty stretches faster; the retreat as Fix 19 had it (8 px a frame at most); D-423, 24 Dec 2026: from 15:33 at 2.2 (was 2.4), from 15:50 at 1.9 (was 2) and from 15:57 at 1.35 (was 1.5), for the same 8 px limit at 1920x1080"
 hist-340-greene,guilford-courthouse,playback.after.grow_seconds,4,"Fix 23 (SC-13, choice A): the two routes after the battle grow in 4 s (the page's own setting is 6)"
 hist-340-greene,cowpens,playback.pace.quiet,"{""factor"": 6, ""min_seconds"": 1, ""ramp_seconds"": 0.5}","Fix 23 (SC-13, choice A): stretches where nothing moves pass at 6 times the pace (the page's own: 4) and from 1 s of play (its own: 2)"
+trenton-campaign,trenton-lead-up-1776,step,views,One 1 to 4 bar across the pages (D-475)
+trenton-campaign,trenton-aftermath-1777,step,views,One 1 to 4 bar across the pages (D-475)
+trenton-campaign,trenton,step,The battle,One 1 to 4 bar across the pages (D-475)
+trenton-campaign,trenton,regional,"{""page"": ""trenton-lead-up-1776"", ""base"": ""nj76"", ""under"": ""r76t""}","The New Jersey map under the battle, from the chapter only (D-475)"
+trenton-campaign,trenton-lead-up-1776,playback.presenter.offer,True,As the Greene chapter's lead-up
+trenton-campaign,trenton-lead-up-1776,playback.key.standard,True,As the Greene chapter's lead-up
+trenton-campaign,trenton-lead-up-1776,playback.key.side_words,True,As the Greene chapter's lead-up
+trenton-campaign,trenton-aftermath-1777,playback.presenter.offer,True,As the Greene chapter's lead-up
+trenton-campaign,trenton-aftermath-1777,playback.key.standard,True,As the Greene chapter's lead-up
+trenton-campaign,trenton-aftermath-1777,playback.key.side_words,True,As the Greene chapter's lead-up

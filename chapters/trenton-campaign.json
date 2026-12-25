@@ -1,0 +1,126 @@
+{
+ "format": "warmapper-chapter/1",
+ "id": "trenton-campaign",
+ "title": "The Trenton campaign, 1776 to 1777",
+ "course": "",
+ "noindex": true,
+ "order": [
+  "trenton-lead-up-1776",
+  "trenton",
+  "trenton-aftermath-1777"
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "page": "trenton-lead-up-1776",
+   "view": 1,
+   "title": "The situation"
+  },
+  {
+   "n": 2,
+   "page": "trenton-lead-up-1776",
+   "view": 2,
+   "title": "The two plans"
+  },
+  {
+   "n": 3,
+   "page": "trenton",
+   "title": "The battle"
+  },
+  {
+   "n": 4,
+   "page": "trenton-aftermath-1777",
+   "view": 1,
+   "title": "What followed"
+  }
+ ],
+ "playbacks": [
+  {
+   "page": "trenton-lead-up-1776",
+   "file": "trenton-lead-up-1776",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "standard": true,
+     "side_words": true
+    }
+   },
+   "links": [
+    {
+     "kind": "next",
+     "playback": "trenton",
+     "title": "First Battle of Trenton, 26 December 1776",
+     "label": "First Battle of Trenton, 26 December 1776",
+     "from": "1776-12-25T18:00",
+     "to": "1776-12-26T11:30",
+     "unit": "minute"
+    }
+   ]
+  },
+  {
+   "page": "trenton",
+   "file": "trenton-1776",
+   "regional": {
+    "page": "trenton-lead-up-1776",
+    "base": "nj76",
+    "under": "r76t"
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "trenton-lead-up-1776",
+     "title": "The Trenton campaign, 1776 to 1777",
+     "label": "The Trenton campaign, 1776 to 1777",
+     "from": "1776-09-01",
+     "to": "1776-12-26",
+     "unit": "day",
+     "at": "1776-12-26"
+    },
+    {
+     "kind": "next",
+     "playback": "trenton-aftermath-1777",
+     "title": "The Trenton campaign, 1776 to 1777",
+     "label": "The Trenton campaign, 1776 to 1777",
+     "from": "1776-12-26T12:00",
+     "to": "1777-01-07T12:00",
+     "unit": "minute"
+    }
+   ]
+  },
+  {
+   "page": "trenton-aftermath-1777",
+   "file": "trenton-aftermath-1777",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "standard": true,
+     "side_words": true
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "trenton",
+     "title": "First Battle of Trenton, 26 December 1776",
+     "label": "First Battle of Trenton, 26 December 1776",
+     "from": "1776-12-25T18:00",
+     "to": "1776-12-26T11:30",
+     "unit": "minute",
+     "at": "1776-12-26T11:30"
+    },
+    {
+     "kind": "next",
+     "course": "trenton-campaign",
+     "url": "../../chapters/trenton-campaign/",
+     "label": "Back to the start of the chapter",
+     "title": "The Trenton campaign, 1776 to 1777"
+    }
+   ]
+  }
+ ],
+ "sources": {}
+}

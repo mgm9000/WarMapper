@@ -247,3 +247,73 @@ trenton,bridge,,40.21806,-74.76413,,1,landmark,recon,,trenton-1776
 trenton,orchard,,40.2217,-74.7624,,1,area,recon,yes,trenton-1776
 trenton,NEW JERSEY,,40.287,-74.806,,0,area,recon,yes,trenton-1776
 trenton,PENNSYLVANIA,,40.247,-74.868,,0,area,recon,yes,trenton-1776
+trenton-lead-up-1776,Trenton,,40.2203,-74.765,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Princeton,,40.3487,-74.6593,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Brunswick,,40.4962,-74.4449,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Bordentown,,40.14622,-74.71183,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Burlington,,40.0772,-74.859,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Bristol,,40.0995,-74.8535,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Philadelphia,,39.95,-75.148,,0,town,recon,,nj-1776
+trenton-lead-up-1776,New York,,40.7075,-74.0113,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Morristown,,40.7968,-74.4815,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Amboy,,40.506,-74.269,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Newark,,40.73566,-74.17237,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Elizabethtown,,40.66399,-74.2107,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Mount Holly,,39.9945,-74.7877,,0,town,recon,,nj-1776
+trenton-lead-up-1776,Maidenhead,,40.29733,-74.7296,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Kingston,,40.37538,-74.61349,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Pennington,,40.3286,-74.7905,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Newtown,,40.22928,-74.93683,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Crosswicks,,40.1543,-74.648,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Allentown,,40.178,-74.585,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Black Horse,,40.073,-74.7207,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Somerset Court House,,40.4999,-74.5877,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Pluckemin,,40.6465,-74.6402,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Bound Brook,,40.56,-74.531,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Vealtown,,40.7187,-74.5693,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Springfield,,40.7095,-74.308,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Woodbridge,,40.5576,-74.28459,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Bonhamtown,,40.5229,-74.356,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Chatham,,40.74,-74.379,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Hackensack,,40.8859,-74.0435,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Slabtown,,40.0495,-74.7605,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Frankford,,40.0165,-75.084,,1,town,recon,,nj-1776
+trenton-lead-up-1776,Quibbletown,,40.58,-74.45,,1,town,recon,,nj-1776
+trenton-lead-up-1776,McKonkey's Ferry,,40.29672,-74.86753,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Trenton Ferry,,40.2089,-74.7658,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Birmingham,,40.26672,-74.81906,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Rising Sun,,40.1165,-74.7075,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Quaker Bridge,,40.2705,-74.6715,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Stony Brook bridge,,40.333,-74.6815,,1,place,recon,,nj-1776
+trenton-lead-up-1776,Van Veghten's bridge,,40.556,-74.5835,,1,place,recon,,nj-1776
+trenton-lead-up-1776,the Landing,,40.5088,-74.464,,1,place,recon,,nj-1776
+trenton-lead-up-1776,NEW JERSEY,,40.415,-74.365,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,PENNSYLVANIA,,40.36,-75.22,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,NEW YORK,,41.13,-74.25,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,ATLANTIC OCEAN,,40.1,-73.62,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,DE,,39.62,-75.68,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,CT,,41.25,-73.36,,0,area,recon,yes,nj-1776
+trenton-lead-up-1776,Delaware River,,40.36,-74.95,48,0,water,recon,,nj-1776
+trenton-lead-up-1776,Delaware River,,40.035,-74.99,-28,0,water,recon,,nj-1776
+trenton-lead-up-1776,Delaware River,,40.66,-75.19,72,0,water,recon,,nj-1776
+trenton-lead-up-1776,Raritan River,,40.55056,-74.590477,13,1,water,recon,,nj-1776
+trenton-lead-up-1776,Millstone River,,40.453615,-74.595937,-51,1,water,recon,,nj-1776
+trenton-lead-up-1776,Stony Brook,,40.328393,-74.680166,83,1,water,recon,,nj-1776
+trenton-lead-up-1776,Assunpink Creek,,40.26007,-74.619976,32,1,water,recon,,nj-1776
+trenton-lead-up-1776,Crosswicks Creek,,40.165986,-74.672099,44,1,water,recon,,nj-1776
+trenton-lead-up-1776,Ancocus Creek,,39.997776,-74.819461,8,1,water,recon,,nj-1776
+trenton-lead-up-1776,Neshaminy Creek,,40.139384,-74.905938,51,1,water,recon,,nj-1776
+trenton-lead-up-1776,Schuylkill River,,40.037714,-75.245677,45,1,water,recon,,nj-1776
+trenton-lead-up-1776,Passaic River,,40.905591,-74.198413,-44,1,water,recon,,nj-1776
+trenton-lead-up-1776,Hackensack River,,40.919581,-74.033175,86,1,water,recon,,nj-1776
+trenton-lead-up-1776,Miry Run,,40.241733,-74.651658,14,1,water,recon,,nj-1776
+trenton-lead-up-1776,Hudson River,,40.86,-73.945,-62,1,water,recon,,nj-1776
+trenton-lead-up-1776,Raritan Bay,,40.472,-74.165,-8,1,water,recon,,nj-1776
+trenton-lead-up-1776,post road,,40.322009,-74.698376,-51,1,road,recon,,nj-1776
+trenton-lead-up-1776,post road,,40.443232,-74.528627,-39,1,road,recon,,nj-1776
+trenton-lead-up-1776,back road,,40.269782,-74.671605,-80,1,road,recon,,nj-1776
+trenton-lead-up-1776,road to Amboy,,40.52462,-74.344325,-32,1,road,recon,,nj-1776
+trenton-lead-up-1776,road to Morristown,,40.753697,-74.408109,39,1,road,recon,,nj-1776
+trenton-lead-up-1776,High Road to New York,,40.068538,-74.966308,-28,1,road,recon,,nj-1776
+trenton-lead-up-1776,road to Burlington,,40.110378,-74.77471,-28,1,road,recon,,nj-1776
+trenton-lead-up-1776,road to Morristown,,40.758126,-74.523106,-53,1,road,recon,,nj-1776

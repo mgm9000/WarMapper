@@ -183,3 +183,25 @@ GL-LE,Leslie's expedition,Leslie,ARW-CR,Great Britain,Infantry,Brigade,,,S148; S
 GL-MA,Marion's men (militia),Marion (militia),ARW-US,United States,Militia,Battalion,,,S148; S244,yes,"About 50 at Black Mingo in September (S148 p. 124) Copy of GB-MA for the lead-up page (Session 3 (Sonnet), 12 Dec 2026)."
 GL-FR-S,Ternay's French squadron at Newport,French ships,ARW-US,France,Naval,Squadron,,,S148; S244,yes,"Strength not stated in the sources read Copy of GB-AR for the lead-up page (Session 3 (Sonnet), 12 Dec 2026)."
 GL-MO,Morgan's detachment,Morgan,ARW-US,United States,Infantry,Corps,,,S244; S100; S92,yes,"320 light infantry, 200 Virginia militia and about 80 horse when it marched (S244 p. 590 n. 2; S92 p. 755): GRH33. Its size mark: GRH44"
+TL-WA,Washington's army behind the Delaware,Washington,ARW-US,United States,Infantry,Army,,,S59; S21,yes,"No strength on the map. S59 p. 28: 3,400 effectives on 1 Dec, after 2,600 enlistments ran out."
+TL-LE,Lee's division (Sullivan's from 13 Dec),Lee,ARW-US,United States,Infantry,Division,,,S59; S276,yes,"2,500 crossed the Hudson (S59 p. 28). The size mark is ours: the sources say ""force"" or ""contingent""."
+TL-HE,Heath's division,Heath,ARW-US,United States,Infantry,Division,,,S281; S59; S273,yes,"3,000 men at Peekskill in November (S59 p. 25); 4,089 effectives (S273, PDF 187). Lee calls it a division (letter of 9 Dec, S281 p. 90). He took only part of it over the river: Parsons's brigade and two regiments."
+TL-HO,Howe's army: New York,Howe,ARW-CR,Great Britain,Infantry,Army,,,S59; S276,yes,Headquarters in the city.
+TL-CO,Cornwallis's field force in New Jersey,Cornwallis,ARW-CR,Great Britain,Infantry,Corps,,,S21; S59,yes,"The general orders of 14 Dec speak of his ""Corps"" (S21 p. 48)."
+TL-CL,Clinton's force at Newport,Clinton,ARW-CR,Great Britain,Infantry,Corps,,,S59; S276,yes,"7,100 (S59 p. 29); 7,000 (S276, PDF 624). The size mark is ours."
+TL-PK,Commodore Sir Peter Parker's squadron,British ships,ARW-CR,Great Britain,Naval,Squadron,,,S276,yes,
+TL-LH,Admiral Lord Howe's fleet at New York,British ships,ARW-CR,Great Britain,Naval,Squadron,,,S276,yes,"Lord Howe aboard the Eagle (S276, PDF 625)."
+TL-LS,"Leslie's brigade (2nd British brigade, with light infantry and dragoons)",Leslie,ARW-CR,Great Britain,Infantry,Brigade,,,S59; S21,yes,
+TL-RA,"Rall's brigade (regiments Rall, Lossberg and Knyphausen)",Rall,ARW-CR,Hesse-Cassel,Infantry,Brigade,,,S21; S59,yes,"1,382 effectives (S59 p. 42); about 1,400 (S21 p. 40). Also 50 jägers, 20 dragoons, six 3-pounders (S21 p. 316)."
+TL-DO,Donop's brigade (Hessian grenadiers),Donop,ARW-CR,Hesse-Cassel,Infantry,Brigade,,,S59; S21; S275,yes,
+TL-42,42nd Foot and Block's grenadier battalion (Lt. Col. Stirling),42nd Foot,ARW-CR,Great Britain,Infantry,Battalion,,,S21; S275,yes,Two battalions. The British officer is not the American Lord Stirling.
+TL-LB,Linsing's grenadier battalion,Linsing,ARW-CR,Hesse-Cassel,Infantry,Battalion,,,S275,yes,For the pane.
+TL-GR,Grant's command at Brunswick,Grant,ARW-CR,Great Britain,Infantry,Brigade,,,S59; S21,yes,For the pane: outside the frame of View 2.
+TL-EW,Ewing's brigade (Pennsylvania militia),Ewing,ARW-US,United States,Militia,Detachment,,,S59; S20,yes,826 Pennsylvania Associators (S59 p. 37).
+TL-CA,Cadwalader's force (Philadelphia Associators and Hitchcock's Continentals),Cadwalader,ARW-US,United States,Militia,Detachment,,,S59; S20,yes,"1,500 Associators and 822 New England Continentals (S59 pp. 37-38): mostly militia, so the frame says Militia. See TLH11."
+TA-WA,Washington's army,Washington,ARW-US,United States,Infantry,Army,,,S59; S21,yes,"About 3,300 Continentals after 1 Jan (S59 p. 53); about 5,000 with the militia at Trenton on 2 Jan (S21 p. 460: Washington counts Cadwalader and Mifflin at 3,600)."
+TA-CA,Cadwalader's force,Cadwalader,ARW-US,United States,Militia,Detachment,,,S59; S21,yes,"1,800 (S59 p. 52)."
+TA-DO,Donop's Hessians,Donop,ARW-CR,Hesse-Cassel,Infantry,Brigade,,,S275; S21; S59,yes,
+TA-CO,Cornwallis's force,Cornwallis,ARW-CR,Great Britain,Infantry,Corps,,,S59; S21,yes,"About 8,000 marched on Trenton: 10,000 in the whole force (S59 p. 55), 8,000 (S21 p. 248), 9,000 (S276, PDF 661). See TAH05."
+TA-LS,Leslie's brigade,Leslie,ARW-CR,Great Britain,Infantry,Brigade,,,S59; S21,yes,
+TA-MA,"Mawhood's brigade (17th, 40th and 55th Foot)",Mawhood,ARW-CR,Great Britain,Infantry,Brigade,,,S59; S21,yes,

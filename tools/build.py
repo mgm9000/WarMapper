@@ -15,7 +15,7 @@ all battles share: docs/battle-file.md; tools/export_battles.py writes them). Th
 import os, re, sys, json, html, base64, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-lead-up-1780', 'greene-sc-1781']
+BATTLES = ['gettysburg', 'trenton', 'trenton-lead-up-1776', 'trenton-aftermath-1777', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse', 'greene-carolina-campaign', 'mylae', 'ecnomus', 'aegates', 'pw1-sicily', 'pw1-fleets', 'pw1-africa', 'pw1-lilybaeum', 'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-the-long-war', 'pw2-spain-and-italy', 'metaurus', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege', 'greene-lead-up-1780', 'greene-sc-1781']
 # Pages that belong only to a chapter preview (10 Dec 2026, the HIST 340 Greene preview): built like the rest, but each asks search engines to
 # leave it alone, however it is opened, and nothing links to it but the preview's start page. Promotion (Session 7) takes a page off this list:
 # greene-lead-up-1780 and greene-sc-1781 came off it on 22 Dec 2026.

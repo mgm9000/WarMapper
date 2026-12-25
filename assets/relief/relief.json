@@ -333,6 +333,36 @@
     "mylae-260-z10.heights": "1c5bd5039cfa0797"
    }
   },
+  "nj-1776-z9": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -76.0,
+     39.45,
+     -73.2,
+     41.4
+    ],
+    "open_m": 300,
+    "relief": 4,
+    "sheet": [
+     -75.4,
+     39.85,
+     -73.9,
+     41.0
+    ],
+    "smooth_m": 300,
+    "zoom": 9
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    2068,
+    1896
+   ],
+   "files": {
+    "nj-1776-z9.avif": "f39afe72b4221285",
+    "nj-1776-z9.heights": "92c746fec816b1b7"
+   }
+  },
   "sc-1775-z8": {
    "settings": {
     "doubt": false,
