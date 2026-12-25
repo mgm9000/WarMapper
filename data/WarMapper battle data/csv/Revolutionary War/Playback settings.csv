@@ -12,7 +12,7 @@ trenton,follow.empty,march,The view shown while no unit is placed (a preset),
 trenton,bases.1.id,mod,A map the reader can put under the units; the first is the opening one,
 trenton,bases.1.use,current,A standard map from the presets (base.current): its rows below are only where this battle differs,
 trenton,bases.2.id,sk,A map the reader can put under the units; the first is the opening one,
-trenton,bases.2.hidden,True,"Kept off the Type of map menu: the map details offer it, with the note","SR-15: one main map on the Type of map menu (Morgan, 24 Nov 2026); the main map here is fd."
+trenton,bases.2.hidden,True,"Kept off the Type of map menu: the map details offer it, with the note","SR-15: one main map on the Type of map menu (Morgan, 24 Nov 2026); the main map here is r76t since 24 Dec 2026 (D-459)."
 trenton,bases.2.note,"Lt. Wiederhold's sketch of the fight in the town (1776), drawn by a Hessian officer who was there; not to scale.",,
 trenton,bases.2.label,1776 sketch,A map the reader can put under the units; the first is the opening one,
 trenton,bases.2.short,1776,A map the reader can put under the units; the first is the opening one,
@@ -23,6 +23,8 @@ trenton,bases.3.short,1777,A map the reader can put under the units; the first i
 trenton,bases.3.title,"Faden's 1777 plan of Washington's operations, warped to fit the ground (M switches maps)",A map the reader can put under the units; the first is the opening one,
 trenton,bases.3.map,faden-1777,A map the reader can put under the units; the first is the opening one,
 trenton,bases.3.backdrop,current,A map the reader can put under the units; the first is the opening one,
+trenton,bases.3.hidden,True,"Kept off the Type of map menu: the map details offer it, with the note","SR-15: one main map on the Type of map menu; the main map here is r76t (Morgan, 24 Dec 2026: ""A"", D-459)."
+trenton,bases.3.note,"William Faden's plan of the campaign (London, 1777), stretched to fit the ground. Places between the towns can be 2 km out. The 1:1 button on it shows the sheet as he printed it.",,
 trenton,zoom.labels,0.12,"From this zoom, level 1 names show",
 trenton,zoom.towns_until,0.09,Town names hide above this zoom,
 trenton,groups.1.label,Rall's brigade (garrison),Units drawn as one symbol when zoomed right out,
@@ -497,3 +499,8 @@ greene-lead-up-1780,bases.5.map,sayer-bennett-1776-lead-up,,"Morgan, 23 Dec 2026
 greene-lead-up-1780,bases.5.backdrop,current,,"Morgan, 23 Dec 2026 (D-426, the brief retired): copied from the brief, so the fitted 1776 map still opens from the i button (audit of 14 Dec 2026, D-258; D-126)"
 greene-lead-up-1780,bases.5.hidden,True,,"Morgan, 23 Dec 2026 (D-426, the brief retired): copied from the brief, so the fitted 1776 map still opens from the i button (audit of 14 Dec 2026, D-258; D-126)"
 greene-lead-up-1780,bases.5.note,"Sayer & Bennett's Theatre of War in North America (London, 1776), which the seaboard is traced from, resampled onto the ground. It is out by a median 16 km where the fit holds it, and by up to 70 km in the mountains and the Ohio country.",,"Morgan, 23 Dec 2026 (D-426, the brief retired): copied from the brief, so the fitted 1776 map still opens from the i button (audit of 14 Dec 2026, D-258; D-126)"
+trenton,bases.6.id,r76t,,
+trenton,bases.6.label,1776 with terrain,,
+trenton,bases.6.short,1776,,
+trenton,bases.6.recon,trenton-1776,,
+trenton,bases.6.terrain,"{""zoom"": 13, ""extent"": [-75.03, 40.075, -74.6, 40.435], ""open_m"": 60, ""smooth_m"": 50, ""relief"": 3, ""spots_from"": 13.6, ""doubt"": false, ""about"": ""In the United States these tiles come from the USGS's National Elevation Dataset, a survey of the bare ground with no buildings or trees in it. Bumps narrower than about 60 m are taken off and the rest smoothed over about 50 m. Heights are in metres, good to a metre or two. This is today's ground, not that of 1776: Trenton is built over, the river bank there is filled out, and the airport, the quarries, the wide cuts of the highways and the two canals still show here and there in the shading."", ""beyond"": ""Beyond the dotted line the roads of 1776 stop: only the river and today's relief and contours are drawn there, so the map fills the window.""}",,

@@ -1,0 +1,483 @@
+{
+ "note": "Written by pipeline/georef/trenton_1776_fits.py. a_b_c_d: x = a u + b v + c, y = -a v + b u + d, metres east and north of lat 40.26, lon -74.8.",
+ "erskine_87b": {
+  "method": "one shift, turn and scale (least squares)",
+  "a_b_c_d": [
+   2.09843,
+   0.116058,
+   -7314.140717,
+   9518.996621
+  ],
+  "m_per_px": 2.1016,
+  "turn_deg": 3.17,
+  "points": [
+   {
+    "name": "Pennington crossroads",
+    "px": [
+     3800,
+     1120
+    ],
+    "lat": 40.3286,
+    "lon": -74.7905,
+    "fit_m": 24,
+    "left_out_m": 38
+   },
+   {
+    "name": "River road and the ferry road (Bear Tavern)",
+    "px": [
+     1400,
+     1992
+    ],
+    "lat": 40.30918,
+    "lon": -74.84857,
+    "fit_m": 41,
+    "left_out_m": 60
+   },
+   {
+    "name": "Jacobs Creek crossing",
+    "px": [
+     1692,
+     3010
+    ],
+    "lat": 40.2908,
+    "lon": -74.84043,
+    "fit_m": 31,
+    "left_out_m": 39
+   },
+   {
+    "name": "Everett's Tavern crossroads (Birmingham)",
+    "px": [
+     2485,
+     4360
+    ],
+    "lat": 40.26605,
+    "lon": -74.81902,
+    "fit_m": 25,
+    "left_out_m": 29
+   },
+   {
+    "name": "John Yard's (Sullivan Way and Lower Ferry Road)",
+    "px": [
+     2702,
+     5250
+    ],
+    "lat": 40.24886,
+    "lon": -74.81219,
+    "fit_m": 55,
+    "left_out_m": 62
+   },
+   {
+    "name": "King and Second Streets",
+    "px": [
+     4480,
+     6885
+    ],
+    "lat": 40.2203,
+    "lon": -74.76589,
+    "fit_m": 10,
+    "left_out_m": 13
+   },
+   {
+    "name": "Queen and Second Streets",
+    "px": [
+     4545,
+     6895
+    ],
+    "lat": 40.22015,
+    "lon": -74.76421,
+    "fit_m": 16,
+    "left_out_m": 21
+   },
+   {
+    "name": "Head of King Street",
+    "px": [
+     4552,
+     6600
+    ],
+    "lat": 40.2261,
+    "lon": -74.76491,
+    "fit_m": 42,
+    "left_out_m": 52
+   },
+   {
+    "name": "Queen Street bridge",
+    "px": [
+     4548,
+     7010
+    ],
+    "lat": 40.21816,
+    "lon": -74.76413,
+    "fit_m": 11,
+    "left_out_m": 14
+   }
+  ],
+  "rms_m": 32,
+  "left_out_median_m": 38,
+  "left_out_worst_m": 62,
+  "checks": [
+   {
+    "name": "Slack's alias McKonkey's Ferry, New Jersey landing",
+    "px": [
+     600,
+     2640
+    ],
+    "lat": 40.29672,
+    "lon": -74.86753,
+    "place_from": "the marker of the crossing (S27)",
+    "off_m": 39
+   },
+   {
+    "name": "Trenton Ferry, New Jersey landing",
+    "px": [
+     4455,
+     7490
+    ],
+    "lat": 40.2086,
+    "lon": -74.7659,
+    "place_from": "the foot of Ferry Street on the USGS map",
+    "off_m": 36
+   },
+   {
+    "name": "Bear Tavern Road and Pennington-Titusville Road",
+    "px": [
+     1313,
+     1640
+    ],
+    "lat": 40.3165,
+    "lon": -74.8517,
+    "place_from": "the USGS map",
+    "off_m": 56
+   },
+   {
+    "name": "Second Street, west end",
+    "px": [
+     4395,
+     6880
+    ],
+    "lat": 40.22052,
+    "lon": -74.7681,
+    "place_from": "State and Willow Streets (S39; S21, p. 91)",
+    "off_m": 18
+   }
+  ]
+ },
+ "erskine_121b": {
+  "method": "one shift, turn and scale (least squares)",
+  "a_b_c_d": [
+   2.565086,
+   0.093023,
+   -4659.805234,
+   9675.33508
+  ],
+  "m_per_px": 2.5668,
+  "turn_deg": 2.08,
+  "points": [
+   {
+    "name": "Head of the streets",
+    "px": [
+     2790,
+     5360
+    ],
+    "lat": 40.2257,
+    "lon": -74.7647,
+    "fit_m": 0
+   },
+   {
+    "name": "Little Shabakunk brook",
+    "px": [
+     3915,
+     3255
+    ],
+    "lat": 40.2752,
+    "lon": -74.733,
+    "fit_m": 0
+   }
+  ],
+  "rms_m": 0
+ },
+ "yard": {
+  "method": "one shift, turn and scale (least squares)",
+  "a_b_c_d": [
+   1.573191,
+   0.319505,
+   631.129735,
+   -1927.777032
+  ],
+  "m_per_px": 1.6053,
+  "turn_deg": 11.48,
+  "points": [
+   {
+    "name": "King and Second",
+    "px": [
+     1070,
+     1796
+    ],
+    "lat": 40.2203,
+    "lon": -74.76589,
+    "fit_m": 7,
+    "left_out_m": 8
+   },
+   {
+    "name": "Queen and Second",
+    "px": [
+     1160,
+     1831
+    ],
+    "lat": 40.22015,
+    "lon": -74.76421,
+    "fit_m": 8,
+    "left_out_m": 8
+   },
+   {
+    "name": "King and Third",
+    "px": [
+     1092,
+     1758
+    ],
+    "lat": 40.22104,
+    "lon": -74.76577,
+    "fit_m": 14,
+    "left_out_m": 15
+   },
+   {
+    "name": "Queen and Third",
+    "px": [
+     1170,
+     1774
+    ],
+    "lat": 40.22096,
+    "lon": -74.76425,
+    "fit_m": 6,
+    "left_out_m": 7
+   },
+   {
+    "name": "Head of the streets",
+    "px": [
+     1207,
+     1425
+    ],
+    "lat": 40.2257,
+    "lon": -74.76456,
+    "fit_m": 37,
+    "left_out_m": 45
+   },
+   {
+    "name": "Queen Street bridge",
+    "px": [
+     1139,
+     1975
+    ],
+    "lat": 40.21816,
+    "lon": -74.76413,
+    "fit_m": 21,
+    "left_out_m": 25
+   },
+   {
+    "name": "Second Street and the barracks lane",
+    "px": [
+     965,
+     1752
+    ],
+    "lat": 40.22052,
+    "lon": -74.7681,
+    "fit_m": 14,
+    "left_out_m": 16
+   },
+   {
+    "name": "Quaker Lane and Second",
+    "px": [
+     1288,
+     1842
+    ],
+    "lat": 40.22033,
+    "lon": -74.76186,
+    "fit_m": 10,
+    "left_out_m": 11
+   },
+   {
+    "name": "Pennington road and Beatty's Ferry road",
+    "px": [
+     1068,
+     1190
+    ],
+    "lat": 40.22906,
+    "lon": -74.76852,
+    "fit_m": 27,
+    "left_out_m": 43
+   },
+   {
+    "name": "Brunswick road and Quaker Lane",
+    "px": [
+     1300,
+     1392
+    ],
+    "lat": 40.22668,
+    "lon": -74.76324,
+    "fit_m": 3,
+    "left_out_m": 4
+   },
+   {
+    "name": "Bordentown road and Ferry Street",
+    "px": [
+     1303,
+     2340
+    ],
+    "lat": 40.2133,
+    "lon": -74.75958,
+    "fit_m": 1,
+    "left_out_m": 2
+   },
+   {
+    "name": "Friends' Meeting House",
+    "px": [
+     1268,
+     1764
+    ],
+    "lat": 40.22124,
+    "lon": -74.76206,
+    "fit_m": 32,
+    "left_out_m": 36
+   }
+  ],
+  "rms_m": 19,
+  "left_out_median_m": 13,
+  "left_out_worst_m": 45
+ },
+ "wiederhold": {
+  "method": "one shift, turn and scale (least squares)",
+  "a_b_c_d": [
+   0.687415,
+   0.05233,
+   1403.10915,
+   -3758.352354
+  ],
+  "m_per_px": 0.6894,
+  "turn_deg": 4.35,
+  "points": [
+   {
+    "name": "Queen and Second",
+    "px": [
+     2290,
+     1125
+    ],
+    "lat": 40.22015,
+    "lon": -74.76421,
+    "fit_m": 19,
+    "left_out_m": 24
+   },
+   {
+    "name": "King and Second",
+    "px": [
+     2095,
+     1125
+    ],
+    "lat": 40.2203,
+    "lon": -74.76589,
+    "fit_m": 11,
+    "left_out_m": 14
+   },
+   {
+    "name": "Queen and Third",
+    "px": [
+     2290,
+     990
+    ],
+    "lat": 40.22096,
+    "lon": -74.76425,
+    "fit_m": 22,
+    "left_out_m": 29
+   },
+   {
+    "name": "King and Third",
+    "px": [
+     2095,
+     990
+    ],
+    "lat": 40.22104,
+    "lon": -74.76577,
+    "fit_m": 10,
+    "left_out_m": 13
+   },
+   {
+    "name": "English Church",
+    "px": [
+     2190,
+     850
+    ],
+    "lat": 40.2222,
+    "lon": -74.76535,
+    "fit_m": 28,
+    "left_out_m": 45
+   },
+   {
+    "name": "Queen Street bridge",
+    "px": [
+     2265,
+     1490
+    ],
+    "lat": 40.21816,
+    "lon": -74.76413,
+    "fit_m": 13,
+    "left_out_m": 48
+   }
+  ],
+  "rms_m": 18,
+  "left_out_median_m": 27,
+  "left_out_worst_m": 48
+ },
+ "faden": {
+  "method": "rubber sheet (trenton_faden.py), each point left out in turn",
+  "points": [
+   {
+    "name": "Trenton",
+    "left_out_m": 936
+   },
+   {
+    "name": "McKonkey's Ferry (Pennsylvania side)",
+    "left_out_m": 2230
+   },
+   {
+    "name": "Pennington",
+    "left_out_m": 3739
+   },
+   {
+    "name": "Princeton",
+    "left_out_m": 2095
+   },
+   {
+    "name": "Kingston",
+    "left_out_m": 3290
+   },
+   {
+    "name": "Maidenhead (Lawrenceville)",
+    "left_out_m": 2867
+   },
+   {
+    "name": "Newtown",
+    "left_out_m": 1607
+   },
+   {
+    "name": "Bordentown",
+    "left_out_m": 649
+   },
+   {
+    "name": "Crosswicks",
+    "left_out_m": 2313
+   },
+   {
+    "name": "Middletown (Langhorne)",
+    "left_out_m": 981
+   },
+   {
+    "name": "Bristol",
+    "left_out_m": 586
+   },
+   {
+    "name": "Trenton Ferry (Pennsylvania side)",
+    "left_out_m": 633
+   }
+  ],
+  "left_out_median_m": 1851,
+  "left_out_worst_m": 3739
+ }
+}

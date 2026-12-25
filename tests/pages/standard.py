@@ -267,6 +267,40 @@ def dragoons(br, rep, page):
             rep.ok(not x['on'], '%s: the frame of %s lies on its own line (SR-73)' % (tag, x['name']))
 
 
+MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs')}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed
+
+
+def main_map(br, rep, page):
+    """Trenton opens on its 1776 reconstruction (Morgan, 24 Dec 2026: "A", D-459; SR-02), which draws its own lines and names; Faden's plan is off the menu and
+    in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it"""
+    if page not in MAIN_MAP: return
+    main, recon, names, old, sheet = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
+
+    def shows(want, why):
+        try: pg.wait_for_function("id => window.__wm && (/[#&]map=([^&]*)/.exec(location.hash) || [])[1] === id", arg=want, timeout=30000); return True
+        except Exception: rep.fail('%s: %s: %s' % (page, why, pg.evaluate('location.hash'))); return False
+
+    def go():
+        if not shows(main, 'it does not open on %s (SR-02)' % main): return
+        rep.ok(pg.locator('#b-%s' % main).count() == 1 and pg.locator('#b-%s' % old).count() == 0, '%s: the Type of map menu should offer %s and not %s (SR-15)' % (page, main, old))
+        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', 'bound'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
+        rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
+        pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
+        pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
+        if not shows(old, 'the i button does not open %s (SR-15)' % old): return
+        rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
+        pg.click('#z11')
+        if not shows(sheet, 'the 1:1 button on %s does not open the sheet as printed' % old): return
+        if not pg.locator('#panel [data-base="%s"]' % old).count(): pg.click('#binfo')
+        pg.click('#panel [data-base="%s"]' % old, timeout=15000)
+        if not shows(old, 'the sheet as printed gives no way back to %s' % old): return
+        pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s does not lead back to %s' % (old, main))
+    try: go()
+    except Exception as e: rep.fail('%s: main map: %s' % (page, str(e).splitlines()[0]))
+    rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -277,6 +311,7 @@ def quick_page(br, rep, page):
     pictures(br, rep, page)
     relief(br, rep, page)
     dragoons(br, rep, page)
+    main_map(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -399,7 +434,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); main_map(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')

@@ -184,3 +184,66 @@ greene-lead-up-1780,NJ,,40.2,-74.3,,0,area,recon,,seaboard-1776
 greene-lead-up-1780,DE,,39.05,-75.3,,0,area,recon,,seaboard-1776
 greene-carolina-campaign,SOUTH CAROLINA,,34.75,-80.6,,0,area,recon,,
 greene-lead-up-1780,SC,,34.7,-81.9,,0,area,recon,,
+trenton,River road,,40.277928,-74.829974,41,0,road,recon,,trenton-1776
+trenton,River road,,40.25633,-74.815839,82,0,road,recon,,trenton-1776
+trenton,River road,,40.233838,-74.793173,31,0,road,recon,,trenton-1776
+trenton,River road,,40.225244,-74.774975,30,1,road,recon,,trenton-1776
+trenton,Pennington road,,40.26995,-74.783429,-80,0,road,recon,,trenton-1776
+trenton,Pennington road,,40.23381,-74.770711,63,0,road,recon,,trenton-1776
+trenton,Scotch road,,40.253002,-74.790394,55,0,road,recon,,trenton-1776
+trenton,road to Princeton,,40.244599,-74.743176,-65,0,road,recon,,trenton-1776
+trenton,road to Princeton,,40.229073,-74.759633,-42,1,road,recon,,trenton-1776
+trenton,road to Bordentown,,40.204028,-74.743015,29,0,road,recon,,trenton-1776
+trenton,Queen Street,,40.215328,-74.761576,52,1,road,recon,,trenton-1776
+trenton,road to Pennington,,40.324577,-74.818781,-26,0,road,recon,,trenton-1776
+trenton,road to Howell's Ferry,,40.259834,-74.831141,-26,1,road,recon,,trenton-1776
+trenton,road to Yardley's Ferry,,40.246105,-74.816863,-35,1,road,recon,,trenton-1776
+trenton,road to Newtown,,40.262133,-74.910101,-33,0,road,recon,,trenton-1776
+trenton,road to Wrightstown,,40.278182,-74.928651,-17,0,road,recon,,trenton-1776
+trenton,road to Beatty's Ferry,,40.225984,-74.771492,-54,1,road,recon,,trenton-1776
+trenton,ferry road,,40.211102,-74.762678,-43,1,road,recon,,trenton-1776
+trenton,King Street,,40.224487,-74.765183,-83,1,road,recon,,trenton-1776
+trenton,King Street,,40.221529,-74.765682,-83,1,road,recon,,trenton-1776
+trenton,Queen Street,,40.223438,-74.764417,87,1,road,recon,,trenton-1776
+trenton,Queen Street,,40.220121,-74.764209,88,1,road,recon,,trenton-1776
+trenton,Second Street,,40.220219,-74.764984,7,1,road,recon,,trenton-1776
+trenton,Third Street,,40.221108,-74.763094,-10,1,road,recon,,trenton-1776
+trenton,Front Street,,40.21945,-74.766383,16,1,road,recon,,trenton-1776
+trenton,Quaker Lane,,40.224791,-74.762723,80,1,road,recon,,trenton-1776
+trenton,Beakes's lane,,40.229322,-74.762827,-65,1,road,recon,,trenton-1776
+trenton,Jacobs Creek,,40.281783,-74.849125,-59,0,water,recon,,trenton-1776
+trenton,Jacobs Creek,,40.296407,-74.836867,-65,0,water,recon,,trenton-1776
+trenton,Assunpink Creek,,40.232964,-74.73807,-56,0,water,recon,,trenton-1776
+trenton,Assunpink Creek,,40.217416,-74.766912,-12,1,water,recon,,trenton-1776
+trenton,Shabakunk Creek,,40.254876,-74.73918,-29,0,water,recon,,trenton-1776
+trenton,Petty's Run,,40.22467,-74.760883,-31,1,water,recon,,trenton-1776
+trenton,Delaware River,,40.243128,-74.827741,40,0,water,recon,,trenton-1776
+trenton,Delaware River,,40.188105,-74.756424,54,0,water,recon,,trenton-1776
+trenton,Delaware River,,40.154461,-74.721124,-84,1,water,recon,,trenton-1776
+trenton,Trenton,,40.2203,-74.765,,0,town,recon,,trenton-1776
+trenton,Pennington,,40.3286,-74.7905,,0,town,recon,,trenton-1776
+trenton,Newtown,,40.2293,-74.9368,,0,town,recon,,trenton-1776
+trenton,Maidenhead,,40.297,-74.7295,,0,town,recon,,trenton-1776
+trenton,McKonkey's Ferry,,40.29672,-74.86753,,0,place,recon,,trenton-1776
+trenton,Bear Tavern,,40.30918,-74.84857,,0,place,recon,,trenton-1776
+trenton,Birmingham,,40.26672,-74.81906,,0,place,recon,,trenton-1776
+trenton,Trenton Ferry,,40.2089,-74.7658,,0,place,recon,,trenton-1776
+trenton,Yardley's Ferry,,40.2447,-74.8236,,0,place,recon,,trenton-1776
+trenton,Howell's Ferry,,40.25217,-74.84155,,0,place,recon,,trenton-1776
+trenton,Beatty's Ferry,,40.22161,-74.77645,,1,place,recon,,trenton-1776
+trenton,Rall's headquarters,,40.22248,-74.76607,,1,landmark,recon,,trenton-1776
+trenton,English Church,,40.2222,-74.76535,,1,landmark,recon,,trenton-1776
+trenton,barracks,,40.219478,-74.768489,,1,landmark,recon,,trenton-1776
+trenton,Friends' Meeting House,,40.22136,-74.76206,,1,landmark,recon,,trenton-1776
+trenton,The Hermitage,,40.2277,-74.7834,,1,landmark,recon,,trenton-1776
+trenton,mill,,40.21804,-74.76391,,1,landmark,recon,,trenton-1776
+trenton,Benjamin Moore's,,40.277712,-74.830003,,1,landmark,recon,,trenton-1776
+trenton,Everett's Tavern,,40.265819,-74.818474,,1,landmark,recon,,trenton-1776
+trenton,John Yard's,,40.249308,-74.812317,,1,landmark,recon,,trenton-1776
+trenton,Colonel Cadwalader's,,40.23255,-74.789571,,1,landmark,recon,,trenton-1776
+trenton,Edward Hunt's,,40.31136,-74.787147,,1,landmark,recon,,trenton-1776
+trenton,mill pond,,40.21822,-74.7625,8,1,water,recon,yes,trenton-1776
+trenton,bridge,,40.21806,-74.76413,,1,landmark,recon,,trenton-1776
+trenton,orchard,,40.2217,-74.7624,,1,area,recon,yes,trenton-1776
+trenton,NEW JERSEY,,40.287,-74.806,,0,area,recon,yes,trenton-1776
+trenton,PENNSYLVANIA,,40.247,-74.868,,0,area,recon,yes,trenton-1776

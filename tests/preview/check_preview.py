@@ -350,6 +350,33 @@ def fitted_map_only(rev, name):
     return C.page_current(name)
 
 
+def trenton_1776_only(rev, name):
+    """Morgan, 24 Dec 2026 (claude/trenton-recon-map-prompt.md; asked whether the reconstructed 1776 map should be Trenton's main map: "A", D-459). The
+    seventeenth exception (pull request 243 holds the sixteenth), for Trenton only: its battle file may differ from main in one new reconstruction, the
+    base that shows it and opens the page, the names read for it, the sources only it cites, Faden's base going off the menu with a note, and two map
+    texts that say where to press; and in nothing else: no unit, track, event or other setting. The page is what tools/build.py makes of it."""
+    if name != 'trenton': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); rid = 'trenton-1776'
+    if any(r['id'] == rid for r in a.get('reconstructions') or []): return False          # on main already: nothing to except
+    if [r['id'] for r in b.pop('reconstructions', [])] != [rid]: return False
+    if b['playback'].pop('start_base', None) != 'r76t': return False
+    was = a['playback'].pop('bases'); now = b['playback'].pop('bases')
+    new = [q for q in now if q['id'] == 'r76t']; now = [q for q in now if q['id'] != 'r76t']; fd = [q for q in now if q['id'] == 'fd']
+    if len(new) != 1 or new[0].get('recon') != rid or new[0].get('hidden') or len(fd) != 1: return False
+    if fd[0].pop('hidden', None) is not True or not fd[0].pop('note', None) or was != now: return False
+    b['labels'] = [l for l in b['labels'] if l.get('recon') != rid]
+    for s in ('S271', 'S272', 'S273', 'S274'): b['sources'].pop(s, None)
+    text = json.dumps(b, sort_keys=True, ensure_ascii=False)
+    for x, y in (('Switch to the 1776 map with terrain or', 'Switch to the 1777 map or'), ('To go back, press the i button and choose 1777 map.', 'Press 1777 map to go back.')):
+        if text.count(x) != 1: return False
+        text = text.replace(x, y)
+    if text != json.dumps(a, sort_keys=True, ensure_ascii=False): return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -712,10 +739,13 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rowed and f.endswith(('battle.json', 'index.html')))]
     spurred = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and spur_and_siege(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spurred and f.endswith(('battle.json', 'index.html')))]
+    trial = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_1776_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
+    if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
