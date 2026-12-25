@@ -354,7 +354,7 @@ h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var
 ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}
 li a:before{content:counter(s) ". ";color:var(--accent);font-weight:700}li a span{display:block;font-size:13px;color:var(--muted)}.note{font-size:13px;color:var(--muted)}</style></head>
 <body><main><div class="eyebrow">%(eyebrow)s</div><h1>%(title)s</h1>
-<p>Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).</p>
+<p>%(how)s</p>
 <ol>%(items)s</ol>%(note)s</main></body></html>
 '''
 
@@ -377,11 +377,14 @@ def build_chapters():
     for f in sorted(os.listdir(d)):
         if not f.endswith('.json'): continue
         ch = json.load(open(os.path.join(d, f), encoding='utf-8')); cid = ch['id']
-        items = ''
-        for p in ch['order']:
+        items = ''; how = 'Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).'
+        if ch.get('steps'):   # 25 Dec 2026 (D-475): a chapter whose bar counts its views across the pages lists those views, not the pages
+            how = 'Press Next to go from one view to the next. Presenter mode is in Battle options (key P).'
+            for x in ch['steps']: items += '<li><a href="../../playbacks/%s/?chapter=%s%s">%s</a></li>' % (x['page'], cid, '#vw=%d' % x['view'] if x.get('view') else '', html.escape(x['title']))
+        for p in ([] if ch.get('steps') else ch['order']):
             b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
             items += '<li><a href="../../playbacks/%s/?chapter=%s">%s<span>%s</span></a></li>' % (p, cid, html.escape(b['title']), html.escape(b.get('subtitle', '')))
-        out = CHAPTER_PAGE % dict(chapter_head(ch), title=html.escape(ch['title']), items=items)
+        out = CHAPTER_PAGE % dict(chapter_head(ch), title=html.escape(ch['title']), items=items, how=how)
         os.makedirs(os.path.join(d, cid), exist_ok=True)
         open(os.path.join(d, cid, 'index.html'), 'w', encoding='utf-8').write(out)
         print('chapters/%s' % cid, 'index.html', len(out.encode('utf-8')))
@@ -405,6 +408,7 @@ def preview_copy(cid, out):
         od = os.path.join(out, 'playbacks', p); os.makedirs(od, exist_ok=True)
         shutil.copyfile(os.path.join(ROOT, 'playbacks', p, 'index.html'), os.path.join(od, 'index.html'))
         for f in images(p): shutil.copyfile(os.path.join(ROOT, 'playbacks', p, f), os.path.join(od, f))
+        if any((e.get('regional') or {}).get('page') == p for e in ch['playbacks']): shutil.copyfile(os.path.join(ROOT, 'playbacks', p, 'battle.json'), os.path.join(od, 'battle.json'))   # a battle of the chapter reads its regional map from here (D-475)
         for f in relief_files(p): os.makedirs(os.path.join(out, 'assets', 'relief'), exist_ok=True); shutil.copyfile(os.path.join(ROOT, 'assets', 'relief', f), os.path.join(out, 'assets', 'relief', f))
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=chapters/%s/"><a href="chapters/%s/">%s</a>\n' % (cid, cid, html.escape(ch['title'])))
     print('preview copy of %s in %s: %d pages' % (cid, out, len(pages)))

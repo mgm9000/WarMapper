@@ -122,6 +122,42 @@ def browser(serve):
             if 'Made-up source' not in pg.evaluate("(document.querySelector('#panel .refs')||{}).textContent||''"): fails.append('phone: the sources are not under the i button')
             if errs: fails.append('phone: page errors: %s' % '; '.join(errs[:3]))
             pg.close()
+            # 25 Dec 2026 (D-475): a plan's number beside its force in its side's colour, the word on its arrow, and the 1776 flag
+            pg, errs = open_(1440, 900, '#vw=4'); pg.wait_for_timeout(3000); pg.evaluate('__wm.mv.kick()'); pg.wait_for_timeout(500)   # a plan in a view not in beats takes its word at the first drawing after 1.2 s; nothing else asks for one on a view shown whole
+            q = pg.evaluate("""(()=>{const v=__wm.views(),r=v.marks[0]&&v.marks[0].r,u=v.hits.filter(h=>h.id==='VU-HQ')[0],c=s=>getComputedStyle(document.querySelector(s));
+              const w=[...document.querySelectorAll('text.vwplan')].map(t=>t.textContent),old=[...document.querySelectorAll('svg text')].filter(t=>/: plan$/.test(t.textContent)).length;
+              const n=v.hits.filter(h=>/^N:/.test(h.id))[0].r,m=a=>[(a[0]+a[2])/2,(a[1]+a[3])/2],a=m(n),b=m(u.r);
+              return {w,old,d:Math.hypot(a[0]-b[0],a[1]-b[1]),box:c('.vwbox .vwn:not(.dash)').backgroundColor,map:c('g.vwmk circle:nth-of-type(2)').fill,blue:getComputedStyle(document.documentElement).getPropertyValue('--m-blue')}})()""")
+            if q['w'] != ['plan'] or q['old']: fails.append('plan_marks: the arrow carries %r, and %d old words at its head' % (q['w'], q['old']))
+            if q['d'] > 50: fails.append("plan_marks: the plan's number stands %.0f px from its force" % q['d'])
+            if q['box'] != 'rgb(18, 79, 147)' or q['map'] != 'rgb(18, 79, 147)': fails.append('side_colours: the number is %s in the box and %s on the map, not the blue of its side' % (q['box'], q['map']))
+            pg.evaluate('__wm.viewGo(0,"complete")'); pg.wait_for_timeout(3500)
+            if not pg.evaluate("[...document.querySelectorAll('#ov g')].some(g=>{const f=[...g.children].map(x=>x.getAttribute&&x.getAttribute('fill'));return f.includes('#b22234')&&f.includes('#012169')&&f.includes('#c8102e')})"): fails.append('the 1776 flag is not drawn (thirteen stripes with the Union in the corner)')
+            if errs: fails.append('the plan view: page errors: %s' % '; '.join(errs[:3]))
+            pg.close()
+            # one bar of steps across two pages, and a battle's regional map from the chapter only
+            tq = os.path.join(ROOT, 'chapters', MV.STEPS_ID + '.json'); json.dump(MV.steps_chapter(), open(tq, 'w', encoding='utf-8'))
+            try:
+                pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); at = 'http://127.0.0.1:%d/' % port; ch = '?chapter=' + MV.STEPS_ID
+                bar = lambda: pg.evaluate("[...document.querySelectorAll('.vwsteps button')].map(b=>(b.classList.contains('on')?'*':'')+parseInt(b.textContent))")
+                lay = lambda: pg.evaluate("__wm.mv.map.getStyle().layers.filter(l=>/seaboard-1776/.test(l.id)).length")
+                pg.goto(at + 'tests/views/demo/' + ch + '#vw=5'); pg.wait_for_timeout(5000); v = V(pg)   # step 5 is this page's view 4
+                if v['i'] != 3 or bar() != [1, 2, 3, 4, '*5'] and bar() != ['1', '2', '3', '4', '*5']: fails.append('steps: #vw=5 opened view %d with the bar %s' % (v['i'] + 1, bar()))
+                if 'VIEW 5 OF 5' not in pg.evaluate("document.getElementById('panel').textContent").upper(): fails.append('steps: the pane does not call it View 5 of 5')
+                if 'Start again' not in pg.evaluate("document.getElementById('vwnext').textContent"): fails.append('steps: the last view offers no way back to the start')
+                pg.click('.vwsteps button[data-vw="1"]'); pg.wait_for_timeout(600)
+                if V(pg)['i'] != 1: fails.append('steps: step 3 did not go to view 2 of the page')
+                with pg.expect_navigation(): pg.click('.vwsteps button[data-vs="0"]')
+                pg.wait_for_timeout(5000)
+                if '/playbacks/trenton/' + ch not in pg.url: fails.append('steps: step 1 opened %s' % pg.url)
+                if not lay(): fails.append('regional: Trenton from the chapter has no regional map under it')
+                if not pg.evaluate("[...document.querySelectorAll('[data-lnk]')].length"): fails.append('steps: no way back in the pane')
+                pg.goto(at + 'playbacks/trenton/'); pg.wait_for_timeout(5000)
+                if lay(): fails.append('regional: Trenton opened by itself draws the regional map of the chapter')
+                if errs: fails.append('steps: page errors: %s' % '; '.join(errs[:3]))
+                pg.close()
+            finally:
+                os.remove(tq)
             # a page without views
             pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             pg.goto('http://127.0.0.1:%d/playbacks/greene-carolina-campaign/' % port); pg.wait_for_timeout(5000)

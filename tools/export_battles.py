@@ -634,6 +634,8 @@ def export(pb, W):
         if blank(m.get('xy_from')) or maps[m['map_id']].get('lookup'): continue
         sheet_positions(maps[m['map_id']], json.load(open(os.path.join(ROOT, m['xy_from']))), tracks)
     presets = S.pop('preset', None)
+    for sd, fl in (((S.get('orientation') or {}).get('flags') or {}).get('sides') or {}).items():   # 25 Dec 2026: an unknown name was drawn as the Stars and Stripes
+        assert fl in FLAGS or str(fl).startswith('pennant-'), 'Playback settings: %s orientation.flags.sides %s: %r is no flag the player draws (%s, pennant-<colour>)' % (name, sd, fl, ', '.join(FLAGS))
     stepper = S.pop('stepper', None)   # the views' maps, cameras and clock words (12 Dec 2026): they go to the file's `views`, not its playback
     own = S.pop('sides', None) or {}                  # a playback's own names for the sides (sides.<code>.short, sides.<code>.name): a war's sides are shared by its playbacks
     for sd in sides: sd.update({k: v for k, v in (own.get(sd['code']) or {}).items() if k in ('short', 'name')})
@@ -683,7 +685,9 @@ def export(pb, W):
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
 VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'name_small', 'end_moves', 'label_side',
              'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates',   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
-             'pace_seconds')   # Fix 23 (20 Dec 2026): the marches of all the page's views in this many seconds, at every screen size
+             'pace_seconds',   # Fix 23 (20 Dec 2026): the marches of all the page's views in this many seconds, at every screen size
+             'side_colours', 'plan_marks')   # 25 Dec 2026 (the Trenton chapter, D-475): two plans told apart by their sides' colours; a plan's number beside its force and the word on its arrow
+FLAGS = ('union-1606', 'stars-stripes-1777', 'grand-union-1776')   # the flags the player can draw (oFlag), beside a plain pennant-<colour>
 
 
 def views(pb, W, stepper, rows=None, lines=None):
@@ -837,6 +841,16 @@ def views(pb, W, stepper, rows=None, lines=None):
             if c.get(k) is not None:
                 assert num_ok(c[k]) and 0 <= c[k] <= 10, 'Playback settings: stepper.%d.%s is a number of seconds from 0 to 10, not %r' % (n, k, c[k])
                 assert c.get('run_on'), 'Playback settings: stepper.%d.%s is set with no run_on' % (n, k)
+        for k in ('side_colours', 'plan_marks'):   # 25 Dec 2026 (the Trenton chapter, D-475)
+            assert c.get(k) in (None, True, False), 'Playback settings: stepper.%d.%s is true or false, not %r' % (n, k, c.get(k))
+        here = [x for x in lines if int(x['view']) == n and not blank(x.get('number'))]
+        if c.get('side_colours'):   # a number takes its force's side: a line tied to a clash or a place has none
+            rows_ = {x['pos_id'] for x in W.get('Positions', []) if x.get('pos_id')}
+            for x in here:
+                assert any(re.sub('^route:', '', q) in rows_ for q in bf.ids(x.get('tie'))), 'Playback settings: stepper.%d.side_colours: number %s is tied to no force (a position, a move or a plan), so it has no side' % (n, x['number'])
+        if c.get('plan_marks'):
+            plans = {x['pos_id'] for x in W.get('Positions', []) if x.get('pos_id') and not blank(x.get('intent'))}
+            assert any(q in plans for x in here for q in bf.ids(x.get('tie'))), 'Playback settings: stepper.%d.plan_marks is set, but no numbered line of the view is tied to a plan or a hope' % n
         pe = c.get('pane_events')
         assert pe is None or pe is True or pe is False or (isinstance(pe, str) and pe.strip()), 'Playback settings: stepper.%d.pane_events is true or the heading of the list, not %r' % (n, pe)
         for k in ('word', 'dates'):
@@ -1211,7 +1225,7 @@ def chapters(W, write=True):
             # (the page's own sides.<code>.short, as its key, legend and pane do), not as the war's default Sides row, which Trenton alone still uses
             m = (mine or {}).get(side_id) or {}
             return s.get('code') or side_id, m.get('short') or s.get('short') or s.get('name')
-        entries = []
+        entries = []; STEP = {}
         for i, p in enumerate(built):
             b = battle_of(p); e = {'page': p, 'file': b['id']}
             pside = {x['id']: x for x in b.get('sides') or []}   # the page's own side names (Fix 20)
@@ -1234,6 +1248,10 @@ def chapters(W, write=True):
                         if q in pbs and os.path.exists(os.path.join(ROOT, 'playbacks', q, 'battle.json')): x = link('battle', q); x['full'] = True; L.append(x)
                         else: bad.append('%s: battle_links names %s, which is not built' % (p, q))
                 elif s in ('views.from', 'views.all', 'views.each', 'views.opening', 'views.approach', 'views.deploy', 'views.close', 'views.pace'): VC[s[6:]] = v   # Fix 11: the page in views from the chapter (chapter_views); Fix 14: or a battle with a box of key events (chapter_event_view)
+                elif s == 'step': STEP[p] = str(v)   # 25 Dec 2026 (D-475): one bar of steps across the chapter's pages: "views", or the page's title as one step
+                elif s == 'regional':   # 25 Dec 2026 (D-475): the regional map under a battle, from the chapter only; read from the page that has it
+                    try: e['regional'] = chapter_regional(p, b, v, built, battle_of)
+                    except AssertionError as x: bad.append('%s: regional: %s' % (p, x))
                 elif s == 'playback.symbols.marks':   # Fix 13 (16 Dec 2026): how units of a standard page are marked from the chapter ({unit id: {branch, echelon}})
                     us = {u['id'] for u in b['units']}
                     for u, m in (v.items() if isinstance(v, dict) else [('(the value)', None)]):
@@ -1310,10 +1328,18 @@ def chapters(W, write=True):
             if OB: e['opening_boxes'] = OB
             if ch.get('noindex') is not None and not yes(ch.get('noindex')): e['noindex'] = False
             entries.append(e)
+        steps = []
+        if STEP:   # every page has its step, or none has
+            for e in entries:
+                V = e.get('views') or battle_of(e['page']).get('views') or []; w = STEP.get(e['page'])
+                if w is None: bad.append('%s: no step, but %s has one: the bar counts every page of the chapter' % (e['page'], ', '.join(sorted(STEP))))
+                elif w == 'views' and not V: bad.append('%s: step is "views", but the page has none: give the step a title' % e['page'])
+                elif w != 'views' and V: bad.append('%s: step is %r, but the page is in views: "views" counts each of them' % (e['page'], w))
+                for k in (range(1, len(V) + 1) if V else [0]): steps.append(dict({'n': len(steps) + 1, 'page': e['page']}, **({'view': k, 'title': V[k - 1]['title']} if k else {'title': w or ''})))
         for s in sorted(used):
             if s not in srcs: bad.append('source %s is not on Sources' % s)
         doc = {'format': 'warmapper-chapter/1', 'id': cid, 'title': ch['title'], 'course': ch.get('course_id') or '', 'noindex': yes(ch.get('noindex')),
-               'order': built, 'playbacks': entries,
+               'order': built, **({'steps': steps} if steps else {}), 'playbacks': entries,
                'sources': {s: {k: text(srcs[s][k]) for k in ('author', 'title', 'date', 'citation', 'url') if not blank(srcs[s].get(k))} for s in sorted(used) if s in srcs}}   # date, citation, url: for "Sources for this page" under the i button (Fix 21, 19 Dec 2026)
         if write:
             os.makedirs(os.path.join(ROOT, 'chapters'), exist_ok=True)
@@ -1331,6 +1357,25 @@ def span_words(a, b):
     ya, ma, da = (int(x) for x in str(a)[:10].split('-')); yb, mb, db = (int(x) for x in str(b)[:10].split('-'))
     if (ya, ma) == (yb, mb): return '%d to %d %s' % (da, db, SHORT_MONTHS[ma - 1]) if da != db else '%d %s' % (da, SHORT_MONTHS[ma - 1])
     return '%d %s to %d %s' % (da, SHORT_MONTHS[ma - 1], db, SHORT_MONTHS[mb - 1])
+
+
+def chapter_regional(p, b, v, built, battle_of):
+    """A battle's regional map, handed to it by the chapter (25 Dec 2026, the Trenton chapter, D-475; Morgan: "New Jersey map only from the chapter").
+    Until now a regional map lay in the battle's own file (bases[].region, SR-36), so a reader who opened the battle alone could zoom out to it too.
+    Chapter display `regional`: {page, base, under, zooms?, skip?}: the base `base` of another page of the chapter goes under this page's base `under`.
+    Only these words go into the chapter file; the player reads the map from that page's battle file (WM.addRegional)."""
+    assert isinstance(v, dict) and {'page', 'base', 'under'} <= set(v) <= {'page', 'base', 'under', 'zooms', 'skip'}, 'it is {page, base, under, zooms, skip}, the last two if wanted, not %r' % (v,)
+    assert v['page'] in built and v['page'] != p, '%r is not another built page of the chapter' % v['page']
+    o = battle_of(v['page']); by = lambda d: {x['id']: x for x in d['playback'].get('bases') or []}
+    m = by(o).get(v['base']); u = by(b).get(v['under']); rc = {r['id'] for r in o.get('reconstructions') or []}
+    assert m and m.get('recon') in rc and (m.get('terrain') or {}).get('extent'), '%s has no base %r with a reconstructed map and its terrain' % (v['page'], v['base'])
+    assert u and u.get('recon'), 'the page has no base %r with a reconstructed map to lay it under' % v['under']
+    assert not u.get('region'), 'base %r has a region of its own already (%s)' % (v['under'], u['region'])
+    assert m['recon'] not in {r['id'] for r in b.get('reconstructions') or []}, 'the page has the map %s in its own file already' % m['recon']
+    z = v.get('zooms'); assert z is None or (isinstance(z, list) and len(z) == 2 and all(isinstance(q, (int, float)) and not isinstance(q, bool) for q in z) and z[0] < z[1]), 'zooms is [from, to], not %r' % (z,)
+    names = {l['text'] for l in o.get('labels') or [] if l.get('recon') == m['recon']}
+    for q in v.get('skip') or []: assert q in names, 'skip names %r, which is no name of the map %s' % (q, m['recon'])
+    return v
 
 
 def chapter_views(p, battle, W, VC, lines):

@@ -266,11 +266,13 @@ stepper.N.no_trails,true/false,"view N: no route lines of any force are drawn or
 stepper.N.pace,true/false,"view N, with steady and no seconds: the fastest force on the move crosses the screen at the page's own speed, orientation.march_px_second (SR-65; Fix 11, 15 Dec 2026)"
 stepper.N.pane_events,text,"view N: the pane lists the view's every event and all of the page's, each a button to its view; true, or the list's heading (""In this leg"")"
 stepper.N.past_edge,true/false,"view N: the map may go past the edge of its period map, which otherwise stops the camera and the reader's drag there (View 4, Fix 5)"
+stepper.N.plan_marks,true/false,"view N: the number of a line tied to a plan or a hope stands beside its force's symbol, and its arrow carries the one word (plan) on its line, with no name at the head (25 Dec 2026, D-475: the Trenton chapter, View 2)"
 stepper.N.places,text,"view N: the places it shows, a list of ids; blank: all"
 stepper.N.progress,true/false,view N: the thin progress line on the bar (default: on where the clock card shows dates)
 stepper.N.run_on,true/false,"view N: after its last number it holds run_on_seconds, its box fades over fade_out_seconds, and the next view comes by itself (never past the last view); presenter mode holds there until Right (Fix 11)"
 stepper.N.run_on_seconds,number,"view N, with run_on: how long the box stays after the last number (3)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
+stepper.N.side_colours,true/false,"view N: each number, in the box and on the map, takes the colour of the side of the force its line is tied to, and a heading that of the lines under it (25 Dec 2026, D-475: the Trenton chapter, View 2, two plans)"
 stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
 stepper.N.solid,true/false,"view N: every route line is drawn solid, the straight legs with no road on record too (View 3, 13 Dec 2026)"
 stepper.N.space_seconds,number,"view N, with steady: each numbered line comes on at least this long after the one before; the time comes from the waits between them (the clock runs through them); only with no wait between does the clock hold (Fix 11: 2, D-222)"

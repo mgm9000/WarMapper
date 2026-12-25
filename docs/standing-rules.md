@@ -540,6 +540,9 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   side ("Morgan's detachment" and "Tarleton's detachment"; "Greene's army" and "Cornwallis's army"), `opening_zoom_out` 4. 1a's terrain covers
   the same window at zoom 9. Measured on an emulated phone: 1a 30.8 s and 17 MB to the relief (main: 22.5 s, 12 MB); Cowpens 15.4 s, 10 MB.
 
+- **Since 25 Dec 2026 (D-475; Morgan: "New Jersey map only from the chapter"):** a chapter may hand a battle its regional map (`regional`,
+  docs/chapter-file.md). The battle's own file is not changed, so a reader who opens the battle by itself does not see it. For the Trenton chapter;
+  Cowpens and Guilford Courthouse keep the region in their own files.
 - **Since 5 Dec 2026 (SR-58):** arriving from Next the battle still opens on the last map's view (the hand-off, SR-41), then goes to its whole
   action and closes in from there; it no longer glides in from the region. The regional map is still under the battle for a reader who zooms out.
 
