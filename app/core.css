@@ -492,6 +492,8 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
 .vwbox h2{margin:0 0 .45em;font:700 1.25em/1.18 var(--display);color:var(--accent)}
 .vwbox.kb.tight h2{margin-bottom:.35em}
 .vwbox.kb.tight .vwl{margin-bottom:.3em}
+.vwbox.kb.tight.snug{line-height:1.25;padding-top:.6em;padding-bottom:.6em}   /* D-405: only where the box would otherwise scroll (vwFit) */
+.vwbox.kb.tight.snug .vwl{margin-bottom:.22em}
 .vwbox p{margin:0 0 .5em}
 .vwl{display:flex;gap:.55em;align-items:flex-start;margin:0 0 .4em;border-radius:5px;transition:color .4s,background-color .4s}
 .vwl .vwn{flex:none;width:1.25em;height:1.25em;margin-top:.08em;border-radius:50%;background:#2b2724;color:#fff;font-size:.8em;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
