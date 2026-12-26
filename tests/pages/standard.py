@@ -514,6 +514,19 @@ def refolded(root, page):
 KNOWN_LENGTH = ('trenton', 'cowpens', 'guilford-courthouse')
 
 
+# Morgan, 25 Dec 2026 ("FIx these issues", D-490): these pages' marches were moved onto the map's roads, so their symbols cannot lie where main has them. What
+# these frames ask is whether the PLAYER draws anything differently, so both players are given this branch's rows for them, and no frame may differ. The rows
+# themselves are held to the approved list by check_preview.py (trenton_audit_only()). Once the rows are on main this does nothing, and the entry can come out.
+ROWS_MOVED = ('trenton-aftermath-1777',)
+
+
+def same_rows(rep, other):
+    for p in ROWS_MOVED:
+        mine, main = os.path.join(C.ROOT, 'playbacks', p), os.path.join(other, 'playbacks', p)
+        if open(os.path.join(mine, 'battle.json'), 'rb').read() == open(os.path.join(main, 'battle.json'), 'rb').read(): continue
+        shutil.rmtree(main); shutil.copytree(mine, main); rep.note("frames: %s: its rows changed with Morgan's word (D-490); both players draw this branch's rows" % p)
+
+
 def jobs(): return [(p, '') for p in pages()] + [('greene-lead-up-1780', C.CH)]
 
 
@@ -521,7 +534,7 @@ def frames(br, rep, sizes=((1440, 900),)):
     """every drawn frame of every page alone (and the lead-up from the chapter) against origin/main's: each symbol's place, the camera and the clock"""
     if not C.git('diff', '--name-only', 'origin/main', '--', 'app').strip():
         rep.note('frames: app/ is as on origin/main, so every page draws as main draws it (byte for byte: check_preview.py); not played'); return
-    other = main_copy()
+    other = main_copy(); same_rows(rep, other)
     for p, tail in jobs():
         for w, h in sizes:
             once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p)

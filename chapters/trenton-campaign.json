@@ -207,7 +207,8 @@
        "precision_m": 300,
        "sources": [
         "S59",
-        "S21"
+        "S21",
+        "S273"
        ]
       }
      ],
@@ -479,6 +480,12 @@
    "date": "1898",
    "citation": "Boston: Houghton, Mifflin, 1898. Pages 84-233 read",
    "url": "https://archive.org/details/BattlesOfTrentonAndPrinceton"
+  },
+  "S273": {
+   "author": "David Hackett Fischer",
+   "title": "Washington's Crossing",
+   "date": "2004",
+   "citation": "New York: Oxford University Press, 2004. The march and its notes; the appendix on the distances and times of the march (pp. 403-404)"
   },
   "S275": {
    "author": "Johann Ewald; tr. and ed. Joseph P. Tustin",

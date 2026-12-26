@@ -23,6 +23,9 @@ DATA = 'data/WarMapper battle data/csv/'
 QUOTE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 
+# Morgan, 25 Dec 2026 (the audit of the Trenton chapter, B4: "FIx these issues"): the routes to three plan arrows were stored as marches that never took place.
+ORDERED_OUT = {('RT-TL-WA-02-TL-WA-P1',), ('RT-TL-EW-01-TL-EW-P1',), ('RT-TL-CA-01-TL-CA-P1',)}
+
 # Morgan, 22 Dec 2026 (the promotion of hist-340-greene, Session 7: 'Remove "preview" wording a visitor can see ... "as a preview" in their text').
 # This cell is a list of paragraphs, so the marks that wrap each paragraph read as quotation marks. Only this cell, and only these words taken out.
 # Morgan, 24 Dec 2026 (D-141, the text residue: "per your recommendations"): the draft line comes off the same cell, and nothing else.
@@ -75,7 +78,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
         if old == new: continue
         sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)
         O = {key(ho, r): r for r in ro}; N = {key(hn, r): r for r in rn}
-        gone = [k for k in O if k not in N]
+        gone = [k for k in O if k not in N and k not in ORDERED_OUT]
         if gone and not allow_removed: rep.fail('%s: %d row(s) taken out (%s)' % (sheet, len(gone), ', '.join('/'.join(k) for k in gone[:4])))
         for k, b in N.items():
             a = O.get(k)

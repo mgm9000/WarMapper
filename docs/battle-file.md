@@ -532,6 +532,8 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   numbers beside the force"): the number of a line tied to a plan or a hope stands beside its force's symbol, not halfway along its arrow, and the
   arrow carries the one word "plan" (or "hope") on its line, with no name at its head. An arrow too short for the word has it beside the line; a
   word keeps its place once it is drawn. In a view in beats, tie the line to the plan and not to the force's position: the arrow then comes on with its number.
+  A force may have two plans at once (D-492, Washington's two columns): tie the line to one, and the other, tied to no line, comes on with it;
+  with `plan_marks` the two carry the word once.
   The bends of a plan's arrow are the `via` column of its Positions row; a Routes row is not read for a plan.
   Options added 15 Dec 2026 (Fix 11, the campaign's legs as views from the chapter; Morgan: "There is far too much delay between each movement",
   "Show the consolidated info box for 3 seconds after the last event, fade out the info box, then transition to the new info box for the next
