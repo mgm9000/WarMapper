@@ -1198,7 +1198,11 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   regional map is still under the battle for a reader who zooms out, and the hand-off, SR-41, still opens on the last map's view); SR-54's
   auto-fit "between keyframes it widens slowly" (now: one view for each keyframe's stretch) and its "pans before it closes in" where the
   next view is no closer.
-
+- **Changing the map keeps the view (26 Dec 2026, D-519; Morgan, shown the jump on Gettysburg and Trenton: "Yes make the change"; every war).** Going from a
+  terrain map to today's map, the photographs or a period map, or back, used to throw a reader who had zoomed in out to the whole action. Now the view stays,
+  as near as the new map's own limits let it; while Follow or a camera plan steers, the camera goes on from where it is. A page left alone still goes to its own
+  view of the new map. A map that is not to scale (Wiederhold's sketch, Faden's sheet as printed) still opens on its own whole sheet. Built in: player
+  (`keepView`, `setBase`); no setting. Checked by `tests/pages/map_switch.py`, from `standard.py`.
 
 ## SR-59 A box sits on the side it is about
 

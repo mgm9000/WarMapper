@@ -33,6 +33,7 @@ Rules and decisions:
 import json, os, shutil, subprocess, sys, tempfile, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+import map_switch
 
 
 def pages():
@@ -447,6 +448,7 @@ def quick_page(br, rep, page):
     dragoons(br, rep, page)
     standard_key(br, rep, page)
     main_map(br, rep, page); trial_map(br, rep, page)
+    map_switch.main(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -602,6 +604,8 @@ def full(br, rep, only):
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
         if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
+    for p in pages():
+        if p not in (only or []): map_switch.main(br, rep, p)
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')
