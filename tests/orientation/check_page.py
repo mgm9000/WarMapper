@@ -24,6 +24,14 @@ def graphics_lost(errs):
 
 
 SIZES = [('phone', 390, 844), ('desktop', 1440, 900)]
+STEP = 80   # ms of the page's clock a frame, as in tests/pages/common.py
+
+
+def press(pg, what, seconds):
+    """Press a button and let the page play this many seconds of its own clock, a frame at a time. The clock stands still before and after, so a slow machine takes longer
+    over it and the page gets just as far. Until 26 Dec 2026 the test waited by the machine's clock, and failed on GitHub when the machine was slow (D-525)."""
+    pg.evaluate('id => document.getElementById(id).click()', what)
+    for _ in range(round(seconds * 1000 / STEP)): pg.clock.fast_forward(STEP)
 
 
 def serve():
@@ -46,7 +54,7 @@ def main(argv):
             pg = br.new_page(viewport={'width': w, 'height': h})
             pg.on('console', lambda m: errs.append('%s: %s' % (name, m.text)) if m.type == 'error' and not NET.search(m.text) else None)
             pg.on('pageerror', lambda e: errs.append('%s: page error %s' % (name, e)))
-            pg.goto(url); pg.wait_for_function('window.__wm && window.__wm.orientation', timeout=30000); pg.wait_for_timeout(1500)
+            pg.clock.install(); pg.goto(url); pg.wait_for_function('window.__wm && window.__wm.orientation', timeout=30000); pg.wait_for_timeout(1500)
             if pg.evaluate('__wm.orientation.shown().length'): bad.append('%s: clashes drawn before play (SR-02)' % name)
             pg.screenshot(path=os.path.join(a.out, '%s-1-opening.png' % name))
             # the busy month: February 1803, five events
@@ -74,16 +82,18 @@ def main(argv):
             if 'wins, year by year' not in txt or 'who held what' not in txt: bad.append('%s: the closing pane lacks the wins or who held what: %r' % (name, txt[:300]))
             pg.screenshot(path=os.path.join(a.out, '%s-4-end.png' % name))
             # the event-by-event opening: half a second an event, a stop at the end of 1802 with the recap, then month by month
-            pg.click('#restart'); pg.wait_for_timeout(400); pg.click('#play'); pg.wait_for_timeout(6000)
+            pg.clock.pause_at(pg.evaluate('Date.now()') / 1000 + 60)      # in seconds, and well ahead: a time already past is refused
+            press(pg, 'restart', 0.4); press(pg, 'play', 6)
             st = pg.evaluate("({h:__wm.orientation.halted(),m:__wm.orientation.month(),cont:!document.getElementById('cont').hidden,p:document.getElementById('panel').innerText.toLowerCase()})")
             if not st['h'] or st['m'] != '1802-12' or not st['cont']: bad.append('%s: after 6 s of play no stop at the end of 1802 (%r)' % (name, {k: st[k] for k in ('h', 'm', 'cont')}))
             if 'who held what' not in st['p'] or '1801' not in st['p']: bad.append('%s: the stop at the end of 1802 lacks the recap' % name)
             pg.screenshot(path=os.path.join(a.out, '%s-6-stop-1802.png' % name))
-            pg.click('#cont'); pg.wait_for_timeout(1500)
+            if not st['cont']: pg.close(); continue      # no stop, so no Continue to press: said above
+            press(pg, 'cont', 1.5)
             st = pg.evaluate("({h:__wm.orientation.halted(),m:__wm.orientation.month(),r:__wm.orientation.rate()})")
             if st['h'] or st['m'] < '1803-01': bad.append('%s: Continue did not go on into 1803 (%r)' % (name, st))
             # play from the start for a few seconds: no errors, the clock moves month by month
-            pg.click('#restart'); pg.wait_for_timeout(500); pg.click('#play'); pg.wait_for_timeout(4000)
+            press(pg, 'restart', 0.4); press(pg, 'play', 4)
             m = pg.evaluate('__wm.orientation.month()')
             if m < '1801-05': bad.append('%s: after 4 s of event-by-event play the clock is still at %s' % (name, m))
             pg.screenshot(path=os.path.join(a.out, '%s-5-playing.png' % name)); pg.close()
