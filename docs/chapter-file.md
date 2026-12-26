@@ -49,6 +49,8 @@ Two settings of `Chapter display` added 25 Dec 2026 for the Trenton chapter (D-4
 
 `playback.symbols.split` (Fix 18, 16 Dec 2026; Morgan: "The info box states that Morgan marches north east, but the unit symbol on the map shows Greene"): `{"GC-GR": {"until": "GC-GR-03", "id": "GC-MO", "label": "Morgan", "echelon": "corps"}}`. One track of a standard page that stands for a force under two commanders is shown from the chapter as two symbols: its rows up to and with `until` under the new id, name and size, and the rest as before; the first gives way to the second when the second comes on. No position is changed, and the page opened without the chapter is as it was. The export refuses an unknown track, a row that is not in it or is its last, an id in use, and an unknown echelon.
 
+`playback.skip`, `playback.groups` and `playback.formations.on` (25 Dec 2026, Morgan: "please add this improvement"; Trenton's View 3): each replaces the page's own setting of that name when the page is opened from the chapter, a list as a whole. `skip` is the page's skips, so keep the page's own entry if it should still happen; `groups` `[]` draws every unit of a side by itself at any distance; `formations.on` `True` draws brigades as their divisions when seen from far out. The page opened without the chapter is as it was.
+
 `python3 tools/export_battles.py --check` fails a status, a plan or a verdict with no source, a plan or a hope with no letter or order, and an
 id it cannot find. `python3 tools/build.py` writes each start page. `python3 tools/build.py --preview <id> <folder>` writes a copy to host
 elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start page, and each page it opens, in the same folders.
