@@ -482,6 +482,13 @@ def trenton_public_only(rev, name):
     return C.page_current(name)
 
 
+def trenton_card_only(rev):
+    """Morgan, 26 Dec 2026 ("yes" to a new picture for Trenton's card, on the 1776 map; D-523). The twenty-fifth exception: the words for a reader who cannot see the
+    picture say so; nothing else of the main page. While pull request 263 is not on main, trenton_public_course() allows the whole card."""
+    old = git_show(rev, 'index.html'); was = b'American and Hessian regiments drawn over a 1776 sketch of Trenton,'; now = b'The American columns closing on the Hessian regiments in Trenton, drawn on a reconstructed map of 1776,'
+    return old is not None and old.count(was) == 1 and old.replace(was, now) == open(os.path.join(ROOT, 'index.html'), 'rb').read()
+
+
 def trenton_public_course(rev):
     """The same order: main's course.json with the chapter file trenton-campaign added to the American Revolutionary War section, before Greene's, and
     nothing else; the course page is what tools/build.py makes of it, and the main page differs only in the Trenton card."""
@@ -968,7 +975,7 @@ def main(argv):
     audited = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_audit_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in audited and f.endswith(('battle.json', 'index.html')))]
     public = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_public_only(rev, f.split('/')[1])})
-    tcourse = trenton_public_course(rev)
+    tcourse = trenton_public_course(rev) or (['index.html'] if 'index.html' in bad and trenton_card_only(rev) else [])
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in public and f.endswith(('battle.json', 'index.html'))) and f not in tcourse]
     reviewed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_review_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reviewed and f.endswith(('battle.json', 'index.html')))]
