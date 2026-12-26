@@ -67,6 +67,11 @@
     "base": "nj76",
     "under": "r76t"
    },
+   "playback": {
+    "presenter": {
+     "offer": true
+    }
+   },
    "links": [
     {
      "kind": "previous",
@@ -87,7 +92,318 @@
      "to": "1777-01-07T12:00",
      "unit": "minute"
     }
-   ]
+   ],
+   "event_view": {
+    "title": "First Battle of Trenton, 26 December 1776",
+    "hold_seconds": 2,
+    "zoom_seconds": 3,
+    "move_seconds": 2,
+    "cameras": [
+     {
+      "from": "1776-12-25T18:00",
+      "fit": [
+       -74.886,
+       40.215,
+       -74.754,
+       40.308
+      ]
+     },
+     {
+      "from": "1776-12-26T07:30",
+      "fit": [
+       -74.786,
+       40.2145,
+       -74.755,
+       40.2335
+      ]
+     }
+    ],
+    "glide": true,
+    "edge": true,
+    "tight": true,
+    "opening": {
+     "fit": [
+      -75.09,
+      39.97,
+      -74.56,
+      40.41
+     ],
+     "forces": [
+      {
+       "id": "TL-WA2",
+       "label": "Washington",
+       "name": "Washington's army behind the Delaware",
+       "side": "US",
+       "nation": "United States",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": true,
+       "at": [
+        -74.87639,
+        40.2975
+       ],
+       "page": "trenton-lead-up-1776",
+       "row": "TL-WA-02",
+       "from": "1776-12-25",
+       "to": "1776-12-26",
+       "place": "Behind McKonkey's Ferry",
+       "method": "stated",
+       "confidence": "high",
+       "precision_m": 2000,
+       "sources": [
+        "S20",
+        "S21"
+       ]
+      },
+      {
+       "id": "TL-RA",
+       "label": "Rall",
+       "name": "Rall's brigade (regiments Rall, Lossberg and Knyphausen)",
+       "side": "CR",
+       "nation": "Hesse-Cassel",
+       "branch": "infantry",
+       "echelon": "brigade",
+       "frame": "",
+       "field": true,
+       "at": [
+        -74.765,
+        40.2203
+       ],
+       "page": "trenton-lead-up-1776",
+       "row": "TL-RA-01",
+       "from": "1776-12-14",
+       "to": "1776-12-26",
+       "place": "Trenton",
+       "method": "stated",
+       "confidence": "high",
+       "precision_m": 300,
+       "sources": [
+        "S59",
+        "S21"
+       ]
+      }
+     ],
+     "posts": [
+      {
+       "id": "TLP07",
+       "name": "Princeton",
+       "at": [
+        -74.6593,
+        40.3487
+       ],
+       "side": "CR",
+       "page": "trenton-lead-up-1776",
+       "from": "1776-12-07",
+       "basis": "The British reached Princeton on 7 Dec 1776",
+       "confidence": "high",
+       "sources": [
+        "S59",
+        "S21"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.65
+      },
+      {
+       "id": "TLP09",
+       "name": "Bordentown",
+       "at": [
+        -74.71183,
+        40.14622
+       ],
+       "side": "CR",
+       "page": "trenton-lead-up-1776",
+       "from": "1776-12-14",
+       "basis": "Donop's Hessians, by the orders of 13 and 14 Dec",
+       "confidence": "medium",
+       "sources": [
+        "S21",
+        "S59"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.65
+      },
+      {
+       "id": "TLP10",
+       "name": "Mount Holly",
+       "at": [
+        -74.78766,
+        39.99289
+       ],
+       "side": "CR",
+       "page": "trenton-lead-up-1776",
+       "from": "1776-12-23",
+       "basis": "Donop drove Griffin's militia out on 23 Dec",
+       "confidence": "medium",
+       "sources": [
+        "S59",
+        "S275"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.65
+      },
+      {
+       "id": "TLP12",
+       "name": "Bristol",
+       "at": [
+        -74.85183,
+        40.10067
+       ],
+       "side": "US",
+       "page": "trenton-lead-up-1776",
+       "from": "1776-09-01",
+       "basis": "American throughout; Cadwalader's post",
+       "confidence": "medium",
+       "sources": [
+        "S59"
+       ],
+       "flag": "grand-union-1776",
+       "flag_scale": 1.65
+      },
+      {
+       "id": "TLP13",
+       "name": "Newtown",
+       "at": [
+        -74.9368,
+        40.2293
+       ],
+       "side": "US",
+       "page": "trenton-lead-up-1776",
+       "from": "1776-09-01",
+       "basis": "American throughout",
+       "confidence": "medium",
+       "sources": [
+        "S21"
+       ],
+       "flag": "grand-union-1776",
+       "flag_scale": 1.65
+      }
+     ]
+    },
+    "pace": [
+     {
+      "from": "1776-12-25T18:00",
+      "rate": 4.5
+     },
+     {
+      "from": "1776-12-26T07:30",
+      "rate": 1.15
+     },
+     {
+      "from": "1776-12-26T09:30",
+      "rate": 3.0
+     }
+    ],
+    "lines": [
+     {
+      "number": 1,
+      "kind": "line",
+      "text": "**The crossing.** Ice and sleet put 2,400 men three hours behind.",
+      "event": "TE01",
+      "row": "T01",
+      "at": "1776-12-25T18:15",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 2,
+      "kind": "line",
+      "text": "**Birmingham**, 06:00. Greene takes the upper road, Sullivan the River road.",
+      "event": "TE05",
+      "row": "T04",
+      "at": "1776-12-26T06:00",
+      "sources": [
+       "S59",
+       "S21"
+      ]
+     },
+     {
+      "number": 3,
+      "kind": "line",
+      "text": "**First shots**, 08:00. Greene attacks. Sullivan follows three minutes later.",
+      "event": "TE06",
+      "row": "T19",
+      "at": "1776-12-26T08:00",
+      "sources": [
+       "S21"
+      ]
+     },
+     {
+      "number": 4,
+      "kind": "line",
+      "text": "**American guns open** down the two main streets.",
+      "event": "TE08",
+      "row": "T24",
+      "at": "1776-12-26T08:15",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 5,
+      "kind": "line",
+      "text": "**The Hessian guns are lost** on King Street.",
+      "event": "TE09",
+      "row": "T34",
+      "at": "1776-12-26T08:28",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 6,
+      "kind": "line",
+      "text": "**The Princeton road is closed** by Fermoy's and Stephen's men.",
+      "event": "TE17",
+      "row": "T29",
+      "at": "1776-12-26T08:38",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 7,
+      "kind": "line",
+      "text": "**Rall counterattacks** into the town and is mortally wounded.",
+      "event": "TE11",
+      "row": "T39",
+      "at": "1776-12-26T08:53",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 8,
+      "kind": "line",
+      "text": "**Two Hessian regiments surrender.**",
+      "event": "TE12",
+      "row": "T41",
+      "at": "1776-12-26T09:05",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     },
+     {
+      "number": 9,
+      "kind": "line",
+      "text": "**The last Hessian regiment surrenders** by the creek, cut off from the bridge.",
+      "event": "TE13",
+      "row": "T51",
+      "at": "1776-12-26T09:20",
+      "sources": [
+       "S21",
+       "S59"
+      ]
+     }
+    ]
+   }
   },
   {
    "page": "trenton-aftermath-1777",
@@ -122,5 +438,32 @@
    ]
   }
  ],
- "sources": {}
+ "sources": {
+  "S20": {
+   "author": "George Washington",
+   "title": "Washington to John Hancock, 27 December 1776",
+   "date": "1776-12-27",
+   "citation": "Papers of George Washington, Revolutionary War Series, vol. 7; Founders Online",
+   "url": "https://founders.archives.gov/documents/Washington/03-07-02-0355"
+  },
+  "S21": {
+   "author": "William S. Stryker",
+   "title": "The Battles of Trenton and Princeton",
+   "date": "1898",
+   "citation": "Boston: Houghton, Mifflin, 1898. Pages 84-233 read",
+   "url": "https://archive.org/details/BattlesOfTrentonAndPrinceton"
+  },
+  "S275": {
+   "author": "Johann Ewald; tr. and ed. Joseph P. Tustin",
+   "title": "Diary of the American War: A Hessian Journal",
+   "date": "1979",
+   "citation": "New Haven: Yale University Press, 1979, pp. 27-51"
+  },
+  "S59": {
+   "author": "Steven E. Elliott",
+   "title": "The New Jersey Campaign, 1776-1777 (The U.S. Army Campaigns of the Revolutionary War)",
+   "date": "2025",
+   "citation": "U.S. Army Center of Military History, Washington, D.C. ISBN 978-1-959302-16-2"
+  }
+ }
 }
