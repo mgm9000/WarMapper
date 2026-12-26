@@ -377,6 +377,38 @@ def trenton_1776_only(rev, name):
     return C.page_current(name)
 
 
+def trenton_times_only(rev, name):
+    """Morgan, 24 Dec 2026 (claude/trenton-p2-corrections.csv, "Yes, corrections approved", D-477; RT11, D-479; "The Princeton road is closed", D-474).
+    The eighteenth exception, for Trenton only, loaded by pipeline/trenton_corrections_2026_12_25.py: the clock of the rows that script names, the lines of
+    routes along the River road Erskine measured, one position (row T55), the time basis of those rows, the battle's close view and two
+    playback settings, the events' clocks and TE07's sentence, and the new event TE17. Nothing else, and the page is what tools/build.py makes of it."""
+    if name != 'trenton': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if any(e['id'] == 'TE17' for e in a['events']): return False          # on main already: nothing to except
+    sys.path.insert(0, os.path.join(ROOT, 'pipeline')); from trenton_corrections_2026_12_25 import TIMES
+    timed = {i for line in TIMES.strip().split('\n') for i in line.split(' : ')[0].split()}
+    if [e['id'] for e in b['events'] if e['id'] == 'TE17'] != ['TE17']: return False
+    b['events'] = [e for e in b['events'] if e['id'] != 'TE17']
+    a['events'].sort(key=lambda e: e['id']); b['events'].sort(key=lambda e: e['id'])      # listed by the clock, and two changed places
+    if [t['id'] for t in a['tracks']] != [t['id'] for t in b['tracks']] or [e['id'] for e in a['events']] != [e['id'] for e in b['events']]: return False
+    for x, y in zip(a['tracks'], b['tracks']):
+        if [s['id'] for s in x['steps']] != [s['id'] for s in y['steps']]: return False
+        for s, t in zip(x['steps'], y['steps']):
+            may = ['via', 'via_on'] + (['start', 'end', 'show', 'time_basis'] if s['id'] in timed else []) + (['at', 'on', 'location', 'place', 'sources'] if s['id'] == 'T55' else [])
+            for k in may:
+                if k in t: s[k] = t[k]
+    for x, y in zip(a['events'], b['events']):
+        for k in ('at', 'start', 'end') + (('text',) if x['id'] == 'TE07' else ()):
+            if k in y: x[k] = y[k]
+    A, B = a['playback'], b['playback']
+    A['follow']['side_from']['CR'] = B['follow']['side_from']['CR']; A['formations']['until'] = B['formations']['until']; a['time']['focus'] = b['time']['focus']
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -769,6 +801,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in spurred and f.endswith(('battle.json', 'index.html')))]
     trial = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_1776_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
+    timed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_times_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in timed and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rolled and f.endswith(('battle.json', 'index.html')))]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
@@ -777,6 +811,7 @@ def main(argv):
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
+    if timed: print('    the eighteenth exception, ordered by Morgan on 24 Dec 2026 (Trenton\'s corrections and "The Princeton road is closed", D-474, D-477, D-479): %s differs from %s only in the clocks, routes, one position and the one new event the approved rows name (trenton_times_only())' % (', '.join(timed), rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
