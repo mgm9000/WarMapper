@@ -60,6 +60,7 @@ def rows(text):
 def key(head, row):
     """a row's identity: its id (the first column, where it is one), or the playback (or preset) and setting of a settings sheet, else its first cells"""
     if 'setting' in head: return tuple(row[head.index(c)] for c in head if c in ('preset', 'playback_id', 'chapter_id', 'view', 'setting') and head.index(c) < len(row))   # `preset` (24 Dec 2026): two presets may hold the same setting (all and punic-wars), and were taken for one row
+    if head[:2] == ['recon_id', 'layer_id']: return tuple(row[:2])   # 25 Dec 2026: a reconstruction has many layers, and they were taken for one row
     if head and (head[0] == 'id' or head[0].endswith('_id')) and row and row[0]: return (row[0],)
     return tuple(row[:3])
 

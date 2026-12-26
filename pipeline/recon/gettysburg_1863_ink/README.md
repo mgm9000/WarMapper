@@ -1,0 +1,7 @@
+# Reading Warren's scan for the Gettysburg 1863 map (25 Dec 2026)
+
+These are the working scripts behind `../gettysburg_1863_ink.json`. Nothing on the site runs them, and `../gettysburg_1863_cover.py` needs only the JSON.
+
+To run them again, make an empty folder that holds `warren.jpg` (Library of Congress cw0353500 at full size, 8,878 x 9,845) and `raw/` (the park's layers, unzipped), and in it run the numbered scripts in order, `1_field.py` to `10b_house_sheets.py`, then `11_export.py <path of the JSON>`. They pass their results on as files in that folder. About ten minutes. Needs opencv, scipy, shapely, pyshp and scikit-learn.
+
+Judged by eye, and written into the scripts: the pinned corners (`anchors.py`), the labels of 390 fence strips (`cls.py`, `6_kinds.py`), the woods and fences read by eye (`strips_trace.py`), the blocks that are houses (`picks.py`).

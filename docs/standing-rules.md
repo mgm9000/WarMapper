@@ -227,7 +227,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** document only: look at the screenshots (`tools/screenshots.py`, close view).
 - **Woods (25 Dec 2026, D-501; Morgan, shown both: "Green tint, trees close up"):** a wood is an even green tint when zoomed out; its tree marks come
   in from about zoom 13.7, are fetched only then, and the tint falls to half. For any reconstruction with woods (kinds `wood` and `marks`,
-  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. No map used it when it was built; Gettysburg 1863 is to be the first.
+  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. Gettysburg 1863 (on trial) is the first map to use it, for its fences and houses too.
 - **Status:** Manila and Cowpens: applied (Cowpens not re-checked visually here). The other four have no reconstructed map: N.
 
 ## SR-13 No reconstruction banner on the map itself
