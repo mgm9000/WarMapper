@@ -39,7 +39,7 @@ trenton,texts.moving,No source records this stretch. The unit is drawn along a r
 trenton,texts.offthis,This position lies outside what Wiederhold drew. Switch to the current map to see it.,The sentence under this state in the unit panel,
 trenton,found.map_read,read from a surveyed period map,Words for how a place was found,
 trenton,found.sketch_read,read from Wiederhold's sketch,Words for how a place was found,
-trenton,about.1,"Unit positions come from the data pilot spreadsheet (61 Trenton rows), built from Washington's report, Stryker's 1898 history, markers, the current street map and Lt. Wiederhold's sketch. Nothing here has been checked by a historian.","A paragraph under ""About this prototype""",
+trenton,about.1,"Unit positions are built from Washington's report, Stryker's 1898 history, markers, the current street map and Lt. Wiederhold's sketch. Nothing here has been checked by a historian.","A paragraph under ""About this prototype""",
 trenton,about.2,Clock times after the first shots are midpoints of estimated ranges: the sources give almost none.,"A paragraph under ""About this prototype""",
 trenton,about.3,The Names button hides the names beside the symbols; tap a symbol to see whose it is.,"A paragraph under ""About this prototype""",
 trenton,about.4,Solid symbols are positions a source gives. Dashed symbols are interpolated or the last position on record. A question mark means low confidence.,"A paragraph under ""About this prototype""",

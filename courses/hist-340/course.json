@@ -224,6 +224,12 @@
       "title": "American Revolutionary War",
       "chapter_files": [
         {
+          "id": "trenton-campaign",
+          "readings": {
+            "trenton": "American Military History, vol. 1, ch. 3, pp. 70-72"
+          }
+        },
+        {
           "id": "hist-340-greene",
           "old_ids": [
             "hist-340-sc"

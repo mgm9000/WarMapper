@@ -2,8 +2,8 @@
  "format": "warmapper-chapter/1",
  "id": "trenton-campaign",
  "title": "The Trenton campaign, 1776 to 1777",
- "course": "",
- "noindex": true,
+ "course": "hist-340",
+ "noindex": false,
  "order": [
   "trenton-lead-up-1776",
   "trenton",
@@ -57,7 +57,8 @@
      "to": "1776-12-26T11:30",
      "unit": "minute"
     }
-   ]
+   ],
+   "noindex": false
   },
   {
    "page": "trenton",
@@ -431,7 +432,8 @@
       ]
      }
     ]
-   }
+   },
+   "noindex": false
   },
   {
    "page": "trenton-aftermath-1777",
@@ -463,7 +465,8 @@
      "label": "Back to the start of the chapter",
      "title": "The Trenton campaign, 1776 to 1777"
     }
-   ]
+   ],
+   "noindex": false
   }
  ],
  "sources": {
