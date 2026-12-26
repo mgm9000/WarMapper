@@ -156,9 +156,9 @@ def validate_course(c, cdir):
             ch, pages = chapter_listing(cf['id'])
             assert ch.get('course') == c['id'], '%s: chapter %s belongs to course %r' % (e['id'], cf['id'], ch.get('course'))
             assert not ch.get('noindex'), '%s: chapter %s is still a preview (noindex); a course page lists promoted chapters only' % (e['id'], cf['id'])
-            for p, _ in pages:
+            for p, _, _ in pages:
                 assert os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')), 'chapter %s: playback %r is not built' % (cf['id'], p)
-            extra = set(cf.get('readings') or {}) - {p for p, _ in pages}
+            extra = set(cf.get('readings') or {}) - {p for p, _, _ in pages}
             assert not extra, 'chapter %s: readings for pages it does not have: %s' % (cf['id'], sorted(extra))
     # chapters (since 25 Nov 2026): an ordered group of a section's slots, e.g. orientation, battle, campaign, battle
     seen = set()
@@ -212,8 +212,10 @@ def chapter_listing(cid):
     """A chapter file (chapters/<id>.json) as a course page lists it (22 Dec 2026, the Greene chapter's promotion): the file, and its pages in
     order, each with the name the chapter itself gives it (the label of the Next or Back that opens it). Nothing is typed a second time."""
     ch = json.load(open(os.path.join(ROOT, 'chapters', cid + '.json'), encoding='utf-8'))
+    if ch.get('steps'):   # 26 Dec 2026 (D-520): a chapter in views lists its views, as its start page does; two pages of Trenton's share a title
+        return ch, [(x['page'], x['title'], '#vw=%d' % x['view'] if x.get('view') else '') for x in ch['steps']]
     name = {x['playback']: x['label'] for e in ch['playbacks'] for x in e.get('links', []) if x.get('playback')}
-    return ch, [(p, name[p]) for p in ch['order']]
+    return ch, [(p, name[p], '') for p in ch['order']]
 
 
 def render_chapter_file(cf):
@@ -221,10 +223,11 @@ def render_chapter_file(cf):
     ch, pages = chapter_listing(cf['id']); cid = esc(ch['id']); readings = cf.get('readings') or {}
     out = ['<a id="chapter-%s"></a>' % esc(k) for k in cf.get('old_ids', [])]   # an address that led to what this replaced still lands here
     out.append('<section class="chapter" id="chapter-%s"><h4 class="ct"><a href="../../chapters/%s/">%s</a></h4><ol class="chain">' % (cid, cid, esc(ch['title'])))
-    for p, name in pages:
-        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p>' % (esc(p), esc(p), esc(name)))
+    for p, name, at in pages:
+        sid = esc(p + at.replace('#vw=', '-view-'))   # a page with two views is listed twice, under two ids
+        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p>' % (sid, sid, esc(name)))
         if readings.get(p): out.append('<p class="sd">Reading: %s.</p>' % esc(readings[p]))
-        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s">Open the playback</a></p></div></li>' % (esc(p), cid))
+        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">Open the playback</a></p></div></li>' % (esc(p), cid, at))
     out.append('</ol></section>')
     return ''.join(out)
 
@@ -383,7 +386,7 @@ def build_chapters():
         ch = json.load(open(os.path.join(d, f), encoding='utf-8')); cid = ch['id']
         items = ''; how = 'Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).'
         if ch.get('steps'):   # 25 Dec 2026 (D-475): a chapter whose bar counts its views across the pages lists those views, not the pages
-            how = 'Press Next to go from one view to the next. Presenter mode is in Battle options (key P).'
+            how = 'Press Next to go from one view to the next. Presenter mode is in Options (key P).'
             for x in ch['steps']: items += '<li><a href="../../playbacks/%s/?chapter=%s%s">%s</a></li>' % (x['page'], cid, '#vw=%d' % x['view'] if x.get('view') else '', html.escape(x['title']))
         for p in ([] if ch.get('steps') else ch['order']):
             b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
