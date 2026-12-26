@@ -1,3 +1,4 @@
+# 26 Dec 2026: 29 of the readings used from this file, day1_rows.py and the second-day sheet missed their bars by more than 40 m and were read again. The readings in use are in gettysburg_readings.csv.
 # Bachelder first-day map, picks in scan pixels (x,y). Read from 2x gridded crops unless marked ~ (rough).
 Davis 3.30 PM: (3140,2875)-(3285,2780)                 label "DAVIS MISS 3.30 P.M."
 Daniel 3.30 PM (3 1/2 P.M.): (3250,2685)-(3515,2850)    label "DANIELS N.C. 3 1/2 P.M."; 32', 45', 2' Batt along N side of railroad cut
