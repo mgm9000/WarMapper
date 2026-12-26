@@ -6,6 +6,7 @@ on the pattern of lead_up.py (25 Dec 2026, Trenton in four views, Prompt 4). Vie
 
 What it holds: the box covers no force, flag, number or clash and does not scroll; every number on the map has its line and every numbered line
 its number; the camera is still while a view plays; Next and Back run the chapter in order; the two new pages' forces are on no other page.
+The audit (25 Dec 2026): the marches on the map's roads, the flags of Princeton and Trenton through 3 January, and the plan's two columns together.
 View 3 from the chapter (Prompt 5): about 130 s, nine numbers in order at least 2 s apart, the clock still while the camera moves, the box
 fitting without a scroll and nothing under it at the opening.
 """
@@ -32,7 +33,7 @@ def formats(rep):
         if p in (LU, AF) or not os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'battle.json')): continue
         got = sorted(u['id'] for u in C.battle(p)['units'] if u['id'] in ours and u['id'].startswith(('TL-', 'TA-')))
         rep.ok(not got, "files: %s carries the chapter's forces: %s" % (p, got[:4]))
-    connection(rep)
+    connection(rep); audit(rep)
 
 
 def connection(rep):
@@ -51,6 +52,33 @@ def connection(rep):
         b = C.battle(LU); [change(s) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-HE-01']
         rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: a standing force with %s passes' % what)
     rep.ok(CC.chapter_next(LU) == 'trenton' and CC.chapter_next('mylae') is None, 'connection: the lead-up leads to %s in its chapter' % CC.chapter_next(LU))
+
+
+def audit(rep, lead=None, after=None):
+    """The audit of the chapter's rows (Morgan, 25 Dec 2026: "FIx these issues", D-490 to D-492): the marches keep to the roads the map draws, no place
+    flies a flag its army has left, and the plan for Trenton is two columns under number 4"""
+    b, a = lead or C.battle(LU), after or C.battle(AF)
+    for f, w in ((b, 'lead-up'), (a, 'aftermath')):
+        road = [s for t in f['tracks'] for s in t['steps'] if s.get('via_basis') == 'road']
+        rep.ok(all(len(s['via']) > 3 for s in road) and len(road) >= {'lead-up': 3, 'aftermath': 19}[w], 'audit: %s: %d marches follow the roads (%s)' % (w, len(road), [s['id'] for s in road if len(s['via']) <= 3]))
+    def holder(p, when):
+        c = [x for x in next(q for q in a['places'] if q['id'] == p)['control'] if x['from'] <= when]; return c[-1]['held_by'] if c else None
+    for p, when, who in (('TAP02', '1777-01-02T12:00', 'CR'), ('TAP02', '1777-01-03T10:30', 'US'), ('TAP02', '1777-01-03T14:00', 'CR'), ('TAP02', '1777-01-03T18:00', 'US'),
+                         ('TAP01', '1777-01-03T10:00', 'CR'), ('TAP01', '1777-01-03T12:00', 'US')):
+        rep.ok(holder(p, when) == who, 'audit: %s is held by %s at %s (%s wanted)' % (p, holder(p, when), when, who))
+    plans = [i for t in b['tracks'] if t['id'] == 'TL-WA2' for i in t.get('intents') or []]
+    rep.ok([i['id'] for i in plans] == ['TL-WA-P1', 'TL-WA-P2'], "audit: Washington's plan is %s (two columns wanted)" % [i['id'] for i in plans])
+
+
+def plans(br, rep, w, h):
+    """View 2: both columns of Washington's plan come on with number 4, neither before it"""
+    pg, errs = C.open_stepped(br, LU, w, h, TAIL + '#vw=2'); pg.evaluate("__wm.viewGo(1,'play')"); seen = []
+    for _ in range(int(16000 / C.STEP)):
+        C.tick(pg); seen.append(pg.evaluate("[__wm.views().marks.some(m=>+m.n===4),__wm.intents().map(x=>x.intent)]"))
+    P = {'TL-WA-P1', 'TL-WA-P2'}
+    rep.ok(P <= set(seen[-1][1]), 'plans %dx%d: at the end the map shows %s' % (w, h, seen[-1][1]))
+    odd = [i for i, (n, on) in enumerate(seen) if len(P & set(on)) == 1]; rep.ok(not odd, 'plans %dx%d: one column shows without the other in %d frames' % (w, h, len(odd)))
+    rep.ok(not errs, 'plans %dx%d: page errors: %s' % (w, h, errs[:3])); pg.close()
 
 
 def view(br, rep, page, k, lines, w, h):
@@ -118,7 +146,7 @@ def walk(br, rep):
 def quick(br, rep, sizes=C.QUICK_SIZES):
     for w, h in sizes:
         for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
-        battle(br, rep, w, h)
+        plans(br, rep, w, h); battle(br, rep, w, h)
     walk(br, rep)
 
 

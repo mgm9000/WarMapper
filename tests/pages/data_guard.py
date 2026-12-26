@@ -44,6 +44,10 @@ def names_asked(k, col, x, y):
     return {n: v for n, v in a.items() if n not in ('MD', 'DE')} == {n: v for n, v in b.items() if n not in ('MD', 'DE')}
 
 
+# Morgan, 25 Dec 2026 (the audit of the Trenton chapter, B4: "FIx these issues"): the routes to three plan arrows were stored as marches that never took place.
+ORDERED_OUT = {('RT-TL-WA-02-TL-WA-P1',), ('RT-TL-EW-01-TL-EW-P1',), ('RT-TL-CA-01-TL-CA-P1',)}
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -67,7 +71,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
         if old == new: continue
         sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)
         O = {key(ho, r): r for r in ro}; N = {key(hn, r): r for r in rn}
-        gone = [k for k in O if k not in N]
+        gone = [k for k in O if k not in N and k not in ORDERED_OUT]
         if gone and not allow_removed: rep.fail('%s: %d row(s) taken out (%s)' % (sheet, len(gone), ', '.join('/'.join(k) for k in gone[:4])))
         for k, b in N.items():
             a = O.get(k)

@@ -3602,7 +3602,8 @@ function vwNamed(c){var v=vwCur();return !!(v&&v.raw.clash_names&&v.raw.clash_na
    eased move of the camera after the last beat, to that ground: the one exception to "nothing moves the map inside a view", asked for in View 2 only;
    Back shows the view at its own camera) and past_edge (the map may go past the edge of its period map, which otherwise stops the camera and the
    reader's drag there). In every view the forces, their plan arrows, the numbers and the fixed lines wait for the camera to stop. */
-function vwItBeat(x){var v=vwCur();if(!v||!v.beat)return 0;var l=null;v.lines.forEach(function(y){if(y.n!=null&&y.tie&&y.tie.kind==='intent'&&y.tie.x===x)l=y});return l?(vwShown(v,l)?1:-1):0}
+/* A force can have two plans (25 Dec 2026, D-492: Washington's two columns). Its line names one; the other, named by no line, comes on with it. */
+function vwItBeat(x){var v=vwCur();if(!v||!v.beat)return 0;var l=null,m=null;v.lines.forEach(function(y){if(y.n!=null&&y.tie&&y.tie.kind==='intent'){if(y.tie.x===x)l=y;else if(!m&&y.tie.x.tr===x.tr)m=y}});l=l||m;return l?(vwShown(v,l)?1:-1):0}
 function vwEasing(){var s=vwSt;return !!(s&&!s.gate&&s.phase==='ease')}
 function vwShown(v,x){if(!v.beat)return x.m<=t+1e-6;var s=vwSt||{};return s.mode==='complete'||s.phase==='end'||!!VN[x.key]}
 function vwWorld(v){var w=worldOf(base);if(v&&v.raw.past_edge){var k=w+'|past';if(!WORLDS[k]){var o={},W0=WORLDS[w];for(var q in W0)o[q]=W0[q];o.cover=false;o.minFactor=o.minFactor||Z.min_factor||0.9;WORLDS[k]=o}w=k}mv.setWorld(w)}
@@ -3890,7 +3891,8 @@ function vwSvg(L){var v=vwCur();if(!v||landing)return '';var s=vwSt||{},now=Date
    symbol, not halfway along the arrow, and the arrow carries the one word "plan" (or "hope") on its line in place of the force's name and the word at its
    head, where the names of plans with one aim lay on each other. An arrow too short to carry its word has it beside the line. */
 /* old: the words that have their place already are put down before the numbers, so that none moves when the next number comes on */
-function vwPlanWords(L,put,old){var h='',off=(vwSt&&vwSt.off)||{};INT_SEEN.forEach(function(q){var I=INT_PTS[q.intent],kp='w:'+q.intent;if(!I||!I.full||(off[kp]!=null)!==old)return;var n=plen(I.pts),w=q.kind.length*7.4+6,R=13,pick=null,C=[];
+function vwPlanWords(L,put,old){var h='',off=(vwSt&&vwSt.off)||{},one={};INT_SEEN.forEach(function(q){var I=INT_PTS[q.intent],kp='w:'+q.intent;if(one[q.id])return;one[q.id]=1;   // two plans of one force carry the word once (D-492)
+    if(!I||!I.full||(off[kp]!=null)!==old)return;var n=plen(I.pts),w=q.kind.length*7.4+6,R=13,pick=null,C=[];
     var free=function(c){var r=[c[0]-w/2,c[1]-7,c[0]+w/2,c[1]+7];return !L.hit(r)&&!put.some(function(u){return Math.abs(u[0]-c[0])<R+w/2&&Math.abs(u[1]-c[1])<R+7})};
     var at=function(f,off){var a=WM.along(I.pts,f).p,b=WM.along(I.pts,Math.min(1,f+0.02)).p,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [a[0]-dy/l*off,a[1]+dx/l*off]};
     if(n>=w+44)[0.5,0.42,0.58,0.34,0.66,0.26,0.74].forEach(function(f){C.push(at(f,0))});[18,26,34,44,56].forEach(function(o){[0.5,0.3,0.7,0.1,0.9].forEach(function(f){C.push(at(f,o));C.push(at(f,-o))})});
