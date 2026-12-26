@@ -23,6 +23,9 @@ DATA = 'data/WarMapper battle data/csv/'
 QUOTE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 
+# Morgan, 25 Dec 2026 (the audit of the Trenton chapter, B4: "FIx these issues"): the routes to three plan arrows were stored as marches that never took place.
+ORDERED_OUT = {('RT-TL-WA-02-TL-WA-P1',), ('RT-TL-EW-01-TL-EW-P1',), ('RT-TL-CA-01-TL-CA-P1',)}
+
 # Morgan, 22 Dec 2026 (the promotion of hist-340-greene, Session 7: 'Remove "preview" wording a visitor can see ... "as a preview" in their text').
 # This cell is a list of paragraphs, so the marks that wrap each paragraph read as quotation marks. Only this cell, and only these words taken out.
 # Morgan, 24 Dec 2026 (D-141, the text residue: "per your recommendations"): the draft line comes off the same cell, and nothing else.
@@ -42,10 +45,6 @@ def names_asked(k, col, x, y):
     a, b = json.loads(x), json.loads(y)
     if k[1].endswith('.skip_names'): return b == a + ['Delaware Bay']
     return {n: v for n, v in a.items() if n not in ('MD', 'DE')} == {n: v for n, v in b.items() if n not in ('MD', 'DE')}
-
-
-# Morgan, 25 Dec 2026 (the audit of the Trenton chapter, B4: "FIx these issues"): the routes to three plan arrows were stored as marches that never took place.
-ORDERED_OUT = {('RT-TL-WA-02-TL-WA-P1',), ('RT-TL-EW-01-TL-EW-P1',), ('RT-TL-CA-01-TL-CA-P1',)}
 
 
 def rows(text):
