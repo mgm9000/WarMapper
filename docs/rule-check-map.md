@@ -63,7 +63,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-55 Units enter and leave with a reason | consistency (lifecycle_rules) | orientation/check_punic_lifecycle --all | |
 | SR-56 Routes follow the ground | consistency (route_ground_rules); campaign and sc_1781 formats (parts/campaign_routes, sc_routes, campaign_commanders: files) | parts/campaign_routes --browser, sc_routes --browser | |
 | SR-57 Lines keep their order | | | yes (by eye, as the rule says) |
-| SR-58 The calm camera | pages/cowpens, pages/guilford (the camera moves only where planned; the clock stands while it moves), lead-up, campaign, sc_1781 (the clock stands while it moves) | orientation/pulse_check --all | |
+| SR-58 The calm camera | pages/cowpens, pages/guilford (the camera moves only where planned; the clock stands while it moves), lead-up, campaign, sc_1781 (the clock stands while it moves); pages/map_switch (changing the map keeps a reader's view) | orientation/pulse_check --all; pages/map_switch on every page | |
 | SR-59 A box on the side it is about | consistency | | |
 | SR-60 "Battle ahead", not its result | consistency; pages/chapter (no clash drawn with its result) | parts/chapter_walk | |
 | SR-61 A march keeps its line until a set point | consistency | orientation/check_punic_lifecycle | |

@@ -2828,20 +2828,26 @@ function aheadMenu(){picAhead(bases.filter(function(b){return !b.of&&!b.hidden})
 function aheadOther(){picAhead(bases.filter(function(b){return !b.of&&(b.hidden||(base.hidden&&b===mainBase()))}))}
 /* a link that names a map other than the opening one: if its picture cannot be had, the opening map comes on instead */
 function picLink(b,home0){var ids=needPics(b);if(!ids.length)return;mv.load(ids,function(ok){if(ok||base!==b)return;setBase(home0,false,function(){mv.jump(home())},true);picFailed(b)})}
+/* Does the view on the screen stay when the reader changes the map? (26 Dec 2026, D-519; Morgan: "Yes make the change".) Yes while Follow or a camera plan steers,
+   which goes on from where it is; else when the camera stands anywhere but where the page itself would put it (home(), as the map's own limits let it stand). */
+function keepView(){ if(base.own) return false; if(follow&&!landing) return !afCam&&!hoWait; if(goal) return false;
+  var M=mv.map,at=function(){return {center:M.getCenter(),zoom:M.getZoom()}},c=at(); mv.jump(home()); var h=at(),a=mercLL(c.center),b=mercLL(h.center);
+  if(Math.abs(c.zoom-h.zoom)<0.02&&Math.hypot(a[0]-b[0],a[1]-b[1])*512*Math.pow(2,c.zoom)<3) return false; mv.jump(c); return true}
 /* then: what the caller does once the map is on (it may wait for pictures). now: the playback's own change of map, which never waits. */
 function setBase(b,first,then,now){
   if(typeof b==='string') b=bases.filter(function(x){return x.id===b})[0]; if(!b) return;
   var turn=++picTurn; picWant=null; if(picFail){picFail=null;picNote()}
   if(!first&&!now&&b!==base){var ids=needPics(b); if(!mv.allDrawn(ids)){picWant=b;
     mv.load(ids,function(ok){if(turn!==picTurn)return; if(ok)setBase(b,false,then);else{picWant=null;picFailed(b)}});return}}
-  var moved=first||worldOf(b)!==worldOf(base); base=b; flashCredit(); if(b.terrain&&b.rc) loadTerrain(b.rc); if(b.rg) loadTerrain(b.rg.rc);
+  var moved=first||worldOf(b)!==worldOf(base),keep=moved&&!first&&!now&&!b.own&&keepView(); base=b; flashCredit();   // keep: both maps lie on the ground, so a view the reader chose stays, as near as the new map's edges let it
+  if(b.terrain&&b.rc) loadTerrain(b.rc); if(b.rg) loadTerrain(b.rg.rc);
   var tc=$('typeCur');if(tc){var tb=b.of?bases.filter(function(x){return x.id===b.of})[0]||b:b;tc.textContent=tb.label}
   bases.forEach(function(x){if(!x.of)press('b-'+x.id,x===b||b.of===x.id);(PICS[x.id]||[]).forEach(function(p){mv.show(p.id,x===b)})});
-  if(moved){mv.setWorld(worldOf(b));if(!first)calmReset()}   // another frame of reference: the calm camera starts again from the whole action
+  if(moved){mv.setWorld(worldOf(b));if(keep){if(cv)cv.zoom=Math.max(cv.zoom,mv.map.getMinZoom())}else if(!first)calmReset()}   // another frame of reference: the calm camera starts again from the whole action
   if(!b.series&&series.length){mv.show('pic-series',false);seriesShown=null}
   wrap.classList.toggle('paper',!b.current&&!b.sat); wrap.classList.toggle('sat',b.sat); wrap.classList.toggle('recon',!!b.rc); var go=$('gOpac'); if(go) go.hidden=!!(b.current||b.own||b.sat||b.rc); paintFade();
   rcSel=null;
-  if(moved) mv.jump(home());
+  if(moved&&!keep) mv.jump(home());
   updateTiles(); panelKey=''; mv.retheme(); mv.kick(); if(then) then()}
 
 /* ---------- panel ---------- */
