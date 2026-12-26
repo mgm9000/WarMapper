@@ -60,8 +60,8 @@ trenton,bases.5.map,faden-1777-sheet,,
 trenton,bases.5.of,fd,The 1:1 button on that base opens this one; that base's button brings it back,
 trenton,trails.fade_after,10,"Once a unit has stood still this many minutes, the routes it took to get there fade out (Morgan, 19 Nov 2026).","Morgan's decision when the fade was made, at Trenton (19 Nov 2026)."
 trenton,trails.fade_over,10,How many minutes the routes take to fade out.,"Morgan's decision when the fade was made, at Trenton (19 Nov 2026)."
-trenton,follow.side_from.CR,1776-12-26T07:00,"Follow leaves this side (by its code) out of the frame until this time, so the camera stays on the crossing and the march while the garrison sleeps.",
-trenton,formations.until,1776-12-26T07:45,"Before this time the formations are drawn whatever the zoom (Trenton: Greene, Sullivan and Knox stay whole until the first shots).",
+trenton,follow.side_from.CR,1776-12-26T07:15,"Follow leaves this side (by its code) out of the frame until this time, so the camera stays on the crossing and the march while the garrison sleeps.",
+trenton,formations.until,1776-12-26T08:00,"Before this time the formations are drawn whatever the zoom (Trenton: Greene, Sullivan and Knox stay whole until the first shots).",
 trenton,formations.also,T-US-KNOX,Units that count as formations though not of the echelon (Trenton: Knox's artillery).,
 trenton,skip.1.from,1776-12-25T18:00,"While playing, after after_seconds in this stretch the clock jumps to its end (moving the clock by hand is not affected); note is shown as it jumps.",
 trenton,skip.1.to,1776-12-26T03:00,,
