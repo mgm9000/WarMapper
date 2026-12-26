@@ -1,0 +1,510 @@
+{
+ "note": "Written by pipeline/georef/gettysburg_warren_fits.py.",
+ "one_shift_turn_scale": {
+  "fit_rms_m": 23.7,
+  "left_out": {
+   "median_m": 21.1,
+   "worst_m": 55.9,
+   "north": {
+    "points": 18,
+    "median_m": 19.0,
+    "worst_m": 38.2
+   },
+   "south": {
+    "points": 12,
+    "median_m": 22.1,
+    "worst_m": 55.9
+   },
+   "east": {
+    "points": 8,
+    "median_m": 22.4,
+    "worst_m": 38.2
+   },
+   "west": {
+    "points": 8,
+    "median_m": 27.6,
+    "worst_m": 55.9
+   }
+  }
+ },
+ "with_a_smooth_bend": {
+  "smoothing": 1.0,
+  "fit_rms_m": 5.9,
+  "left_out": {
+   "median_m": 10.9,
+   "worst_m": 68.2,
+   "north": {
+    "points": 18,
+    "median_m": 9.8,
+    "worst_m": 19.5
+   },
+   "south": {
+    "points": 12,
+    "median_m": 19.0,
+    "worst_m": 68.2
+   },
+   "east": {
+    "points": 8,
+    "median_m": 9.7,
+    "worst_m": 19.5
+   },
+   "west": {
+    "points": 8,
+    "median_m": 16.5,
+    "worst_m": 68.2
+   }
+  }
+ },
+ "metres_per_pixel": {
+  "across": 1.0013,
+  "down": 0.9972
+ },
+ "road_test": {
+  "all": {
+   "stations": 620,
+   "median_m": 6.5,
+   "p90_m": 16.0
+  },
+  "north": {
+   "stations": 280,
+   "median_m": 5.0,
+   "p90_m": 11.5
+  },
+  "south": {
+   "stations": 173,
+   "median_m": 8.0,
+   "p90_m": 17.0
+  },
+  "west": {
+   "stations": 182,
+   "median_m": 6.8,
+   "p90_m": 28.9
+  },
+  "east": {
+   "stations": 149,
+   "median_m": 5.5,
+   "p90_m": 13.0
+  },
+  "sample": {
+   "stations": 122,
+   "median_m": 5.0,
+   "p90_m": 10.0
+  }
+ },
+ "checks": [
+  {
+   "name": "McPherson barn (standing)",
+   "off_m": 10.0
+  }
+ ],
+ "points": [
+  {
+   "name": "Chambersburg Pike and Knoxlyn Road",
+   "px": [
+    1013,
+    1600
+   ],
+   "lat": 39.85092,
+   "lon": -77.28078,
+   "fit_m": 2.7,
+   "left_out_m": 18.6,
+   "left_out_no_bend_m": 27.3
+  },
+  {
+   "name": "Chambersburg Pike and Herrs Ridge Road, at Herr Tavern",
+   "px": [
+    2661,
+    2496
+   ],
+   "lat": 39.84248,
+   "lon": -77.26189,
+   "fit_m": 3.9,
+   "left_out_m": 8.0,
+   "left_out_no_bend_m": 27.9
+  },
+  {
+   "name": "Mummasburg Road and Herrs Ridge Road",
+   "px": [
+    3308,
+    1145
+   ],
+   "lat": 39.85457,
+   "lon": -77.25396,
+   "fit_m": 1.8,
+   "left_out_m": 10.6,
+   "left_out_no_bend_m": 26.5
+  },
+  {
+   "name": "Old Mill Road and Fairfield Road",
+   "px": [
+    3354,
+    4268
+   ],
+   "lat": 39.82648,
+   "lon": -77.25424,
+   "fit_m": 2.1,
+   "left_out_m": 4.5,
+   "left_out_no_bend_m": 19.2
+  },
+  {
+   "name": "Carlisle road (Biglerville Road) and Table Rock Road, by the Blocher farm",
+   "px": [
+    5285,
+    1962
+   ],
+   "lat": 39.84708,
+   "lon": -77.23137,
+   "fit_m": 6.6,
+   "left_out_m": 18.9,
+   "left_out_no_bend_m": 12.3
+  },
+  {
+   "name": "Harrisburg road and Shealer Road",
+   "px": [
+    6664,
+    1097
+   ],
+   "lat": 39.85477,
+   "lon": -77.21507,
+   "fit_m": 2.6,
+   "left_out_m": 9.0,
+   "left_out_no_bend_m": 23.0
+  },
+  {
+   "name": "Hunterstown Road and Shealer Road",
+   "px": [
+    7342,
+    1482
+   ],
+   "lat": 39.85119,
+   "lon": -77.20711,
+   "fit_m": 2.4,
+   "left_out_m": 6.2,
+   "left_out_no_bend_m": 20.3
+  },
+  {
+   "name": "York pike and Shealer Road",
+   "px": [
+    7920,
+    2236
+   ],
+   "lat": 39.84442,
+   "lon": -77.20036,
+   "fit_m": 4.0,
+   "left_out_m": 19.5,
+   "left_out_no_bend_m": 38.2
+  },
+  {
+   "name": "Baltimore Pike and Highland Avenue Road",
+   "px": [
+    7873,
+    7165
+   ],
+   "lat": 39.80003,
+   "lon": -77.20214,
+   "fit_m": 4.5,
+   "left_out_m": 10.4,
+   "left_out_no_bend_m": 29.2
+  },
+  {
+   "name": "Taneytown Road and Granite Schoolhouse Lane",
+   "px": [
+    5470,
+    6679
+   ],
+   "lat": 39.80468,
+   "lon": -77.23007,
+   "fit_m": 2.3,
+   "left_out_m": 7.2,
+   "left_out_no_bend_m": 12.8
+  },
+  {
+   "name": "Taneytown Road and Blacksmith Shop Road",
+   "px": [
+    5409,
+    7800
+   ],
+   "lat": 39.79438,
+   "lon": -77.23112,
+   "fit_m": 6.5,
+   "left_out_m": 27.5,
+   "left_out_no_bend_m": 14.9
+  },
+  {
+   "name": "Emmitsburg Road and Wheatfield Road, at the Peach Orchard",
+   "px": [
+    3783,
+    7033
+   ],
+   "lat": 39.80168,
+   "lon": -77.25006,
+   "fit_m": 9.3,
+   "left_out_m": 19.9,
+   "left_out_no_bend_m": 14.0
+  },
+  {
+   "name": "Emmitsburg Road and Ridge Road",
+   "px": [
+    3049,
+    9281
+   ],
+   "lat": 39.78153,
+   "lon": -77.2592,
+   "fit_m": 1.7,
+   "left_out_m": 10.1,
+   "left_out_no_bend_m": 22.3
+  },
+  {
+   "name": "York and Liberty Streets",
+   "px": [
+    5688,
+    3735
+   ],
+   "lat": 39.83095,
+   "lon": -77.226785,
+   "fit_m": 3.9,
+   "left_out_m": 6.7,
+   "left_out_no_bend_m": 16.3
+  },
+  {
+   "name": "The Diamond (Lincoln Square)",
+   "px": [
+    5318,
+    3743
+   ],
+   "lat": 39.830915,
+   "lon": -77.231116,
+   "fit_m": 0.0,
+   "left_out_m": 0.1,
+   "left_out_no_bend_m": 17.6
+  },
+  {
+   "name": "Schmucker Hall, Lutheran Seminary (standing)",
+   "px": [
+    4193,
+    3623
+   ],
+   "lat": 39.83216,
+   "lon": -77.244382,
+   "fit_m": 7.3,
+   "left_out_m": 17.6,
+   "left_out_no_bend_m": 16.5
+  },
+  {
+   "name": "Pennsylvania Hall, Pennsylvania College (standing)",
+   "px": [
+    5032,
+    3293
+   ],
+   "lat": 39.834962,
+   "lon": -77.234236,
+   "fit_m": 9.2,
+   "left_out_m": 18.3,
+   "left_out_no_bend_m": 29.3
+  },
+  {
+   "name": "Trostle barn (standing)",
+   "px": [
+    4413,
+    6990
+   ],
+   "lat": 39.80222,
+   "lon": -77.242565,
+   "fit_m": 14.4,
+   "left_out_m": 30.9,
+   "left_out_no_bend_m": 29.5
+  },
+  {
+   "name": "Rose house (standing)",
+   "px": [
+    3845,
+    7553
+   ],
+   "lat": 39.796953,
+   "lon": -77.249165,
+   "fit_m": 13.0,
+   "left_out_m": 24.3,
+   "left_out_no_bend_m": 13.1
+  },
+  {
+   "name": "Chambersburg Pike bridge, Willoughby Run",
+   "px": [
+    3143,
+    2773
+   ],
+   "lat": 39.83992,
+   "lon": -77.2563,
+   "fit_m": 1.2,
+   "left_out_m": 2.1,
+   "left_out_no_bend_m": 26.7
+  },
+  {
+   "name": "Railroad bridge, Willoughby Run",
+   "px": [
+    3186,
+    2557
+   ],
+   "lat": 39.84189,
+   "lon": -77.25571,
+   "fit_m": 3.5,
+   "left_out_m": 5.9,
+   "left_out_no_bend_m": 25.0
+  },
+  {
+   "name": "Fairfield road bridge, Marsh Creek",
+   "px": [
+    812,
+    5259
+   ],
+   "lat": 39.81842,
+   "lon": -77.28442,
+   "fit_m": 5.6,
+   "left_out_m": 11.1,
+   "left_out_no_bend_m": 37.2
+  },
+  {
+   "name": "Fairfield road at Willoughby Run",
+   "px": [
+    2938,
+    4440
+   ],
+   "lat": 39.82504,
+   "lon": -77.25909,
+   "fit_m": 4.0,
+   "left_out_m": 9.2,
+   "left_out_no_bend_m": 16.9
+  },
+  {
+   "name": "Hanover road bridge, Rock Creek",
+   "px": [
+    6470,
+    3732
+   ],
+   "lat": 39.83095,
+   "lon": -77.21788,
+   "fit_m": 5.2,
+   "left_out_m": 12.0,
+   "left_out_no_bend_m": 7.4
+  },
+  {
+   "name": "Harrisburg road bridge, Rock Creek",
+   "px": [
+    6026,
+    2193
+   ],
+   "lat": 39.84482,
+   "lon": -77.22269,
+   "fit_m": 2.4,
+   "left_out_m": 5.9,
+   "left_out_no_bend_m": 5.9
+  },
+  {
+   "name": "York pike bridge, Rock Creek",
+   "px": [
+    6303,
+    3320
+   ],
+   "lat": 39.83458,
+   "lon": -77.21969,
+   "fit_m": 4.7,
+   "left_out_m": 9.0,
+   "left_out_no_bend_m": 10.0
+  },
+  {
+   "name": "Baltimore Pike bridge, Rock Creek",
+   "px": [
+    7085,
+    6622
+   ],
+   "lat": 39.805,
+   "lon": -77.21126,
+   "fit_m": 0.8,
+   "left_out_m": 2.8,
+   "left_out_no_bend_m": 21.9
+  },
+  {
+   "name": "Red Rock Road and the lane by Willoughby Run",
+   "px": [
+    2051,
+    8093
+   ],
+   "lat": 39.792682,
+   "lon": -77.27088,
+   "fit_m": 9.8,
+   "left_out_m": 40.4,
+   "left_out_no_bend_m": 55.9
+  },
+  {
+   "name": "Baltimore Pike bridge, White Run",
+   "px": [
+    8288,
+    7600
+   ],
+   "lat": 39.79602,
+   "lon": -77.19717,
+   "fit_m": 4.1,
+   "left_out_m": 18.2,
+   "left_out_no_bend_m": 37.5
+  },
+  {
+   "name": "Old Mill Road and Herrs Ridge Road",
+   "px": [
+    2045,
+    3490
+   ],
+   "lat": 39.83377,
+   "lon": -77.26925,
+   "fit_m": 4.0,
+   "left_out_m": 11.8,
+   "left_out_no_bend_m": 17.4
+  },
+  {
+   "name": "Old Mill Road at the creek west of Herr Ridge",
+   "px": [
+    797,
+    2902
+   ],
+   "lat": 39.83929,
+   "lon": -77.28389,
+   "fit_m": 3.7,
+   "left_out_m": 15.7,
+   "left_out_no_bend_m": 11.9
+  },
+  {
+   "name": "Emmitsburg Road and the Slyder farm lane",
+   "px": [
+    3433,
+    8157
+   ],
+   "lat": 39.791626,
+   "lon": -77.254366,
+   "fit_m": 0.6,
+   "left_out_m": 1.4,
+   "left_out_no_bend_m": 11.5
+  },
+  {
+   "name": "Bend of Red Rock Road, far south-west",
+   "px": [
+    850,
+    9012
+   ],
+   "lat": 39.784219,
+   "lon": -77.284726,
+   "fit_m": 5.9,
+   "left_out_m": 68.2,
+   "left_out_no_bend_m": 25.5
+  },
+  {
+   "name": "Black Horse Tavern (standing)",
+   "px": [
+    868,
+    5195
+   ],
+   "lat": 39.819049,
+   "lon": -77.283887,
+   "fit_m": 9.1,
+   "left_out_m": 17.2,
+   "left_out_no_bend_m": 50.7
+  }
+ ]
+}
