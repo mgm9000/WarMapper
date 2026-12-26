@@ -30,7 +30,7 @@
 (6) Also with --browser (12 Dec 2026): the sea off the Carolinas is drawn as sea, pixel by pixel, on every base of the three chapter
     pages (sea_pixels): the theater map alone (thr), the regional map over it (rgn) and the Carolinas with terrain (r75t).
 """
-import json, os, re, subprocess, sys, threading, functools, http.server, socketserver
+import csv, json, os, re, subprocess, sys, threading, functools, http.server, socketserver
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -429,6 +429,35 @@ def gettysburg_1863_only(rev, name):
     b['labels'] = [l for l in b['labels'] if l.get('show') != 'recon']
     for s in ('S39', 'S300', 'S301', 'S302', 'S303'):
         if s not in a['sources']: b['sources'].pop(s, None)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
+def gettysburg_moves_only(rev, name):
+    """Morgan, 26 Dec 2026, on the list of moves (claude/gettysburg-recon-prompts.md, Prompt 5; D-503, D-515 to D-517: "Yes, all as listed", "Yes, follow", "Yes, refit it"). The twenty-first
+    exception, for Gettysburg only: the rows pipeline/georef/gettysburg_moves.csv lists stand where that list says, with the words on how the place was found and what a note measures from it; the 1876 map's
+    corners and fit, six place names read off it, one map text and one sentence of the reconstruction's note follow. No other row moves, and no time, rating, precision, unit or event changes. The page is what
+    tools/build.py makes of it."""
+    if name != 'gettysburg': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); new = {r['pos_id']: [[float(v) for v in q.split(',')][::-1] for q in r['stands_at'].split(';')] for r in csv.DictReader(open(os.path.join(ROOT, 'pipeline', 'georef', 'gettysburg_moves.csv'), encoding='utf-8'))}
+    if [t['id'] for t in a['tracks']] != [t['id'] for t in b['tracks']]: return False
+    for x, y in zip(a['tracks'], b['tracks']):
+        if [s['id'] for s in x['steps']] != [s['id'] for s in y['steps']]: return False
+        for s, t in zip(x['steps'], y['steps']):
+            if s['id'] not in new: continue
+            if t['at'] != new[s['id']]: return False
+            if s.get('via') and t.get('via') and len(s['via']) == len(t['via']): s['via'][-1] = t['via'][-1]      # a march by road ends at the middle of the line it comes to
+            s['at'] = t['at']; s['location']['basis'] = t['location']['basis']
+            if 'notes' in s and s['id'] in ('P06', 'P24', 'P37', 'P38', 'P64'): s['notes'] = t['notes']
+    for m, n in zip(a['maps'], b['maps']):
+        m['fit'] = n['fit']
+        for i, j in zip(m['images'], n['images']): i['corners'] = j['corners']
+    for l, k in zip(a['labels'], b['labels']):
+        if l['kind'] == 'landmark' and l.get('show') != 'recon' and l['text'] == k['text']: l['at'] = k['at']
+    a['playback']['about'][3] = b['playback']['about'][3]; a['reconstructions'][0]['note'] = b['reconstructions'][0]['note']
     if a != b: return False
     import consistency_check as C
     return C.page_current(name)
@@ -867,6 +896,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in timed and f.endswith(('battle.json', 'index.html')))]
     ground = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_1863_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ground and f.endswith(('battle.json', 'index.html')))]
+    shifted = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_moves_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in shifted and f.endswith(('battle.json', 'index.html')))]
     audited = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_audit_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in audited and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
@@ -879,6 +910,7 @@ def main(argv):
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
     if timed: print('    the eighteenth exception, ordered by Morgan on 24 Dec 2026 (Trenton\'s corrections and "The Princeton road is closed", D-474, D-477, D-479): %s differs from %s only in the clocks, routes, one position and the one new event the approved rows name (trenton_times_only())' % (', '.join(timed), rev))
     if ground: print('    the nineteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1863 map for Gettysburg, on trial, D-467): %s differs from %s only in that map, kept off the menu, its names and its sources (gettysburg_1863_only())' % (', '.join(ground), rev))
+    if shifted: print('    the twenty-first exception, ordered by Morgan on 26 Dec 2026 (Gettysburg\'s units on the true ground, D-503): %s differs from %s only in the places its list of moves names, the 1876 map\'s fit and the words on it (gettysburg_moves_only())' % (', '.join(shifted), rev))
     if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))

@@ -1,0 +1,116 @@
+pos_id,unit,unit_id,shown_from,shown_to,moves_m,toward,by_the_fit_alone_m,fit_toward,november_reading_off_by_m,read_again,follows,stands_at,place
+P99,Doles,CS-DOLES,15:30,15:50,245,E,18,NE,228,yes,,"39.84690, -77.23556; 39.84664, -77.23432; 39.84588, -77.23318; 39.84507, -77.23221; 39.84415, -77.23112",Fields between the Mummasburg and Carlisle roads
+P64,von Amsberg,US-AMS,15:30,15:40,217,E,17,NE,203,yes,,"39.84596, -77.23469; 39.84483, -77.23311; 39.84370, -77.23148; 39.84343, -77.23067",Fields between the Mummasburg and Carlisle roads
+P63,von Amsberg,US-AMS,13:00,15:15,214,NE,22,NE,192,yes,,"39.84069, -77.23702; 39.84103, -77.23434; 39.84133, -77.23200","North of the town, west of the Carlisle road"
+P90,Lane,CS-LANE,16:00,16:15,188,E,37,NE,153,yes,,"39.82845, -77.24677; 39.82596, -77.24723; 39.82448, -77.24743; 39.82317, -77.24799","West of Seminary Ridge, south of the Fairfield road"
+P97,Doles,CS-DOLES,14:15,14:50,187,E,16,NE,178,yes,,"39.84829, -77.23546; 39.84799, -77.22890",North of the Blocher farm
+P39,Gamble,US-B1,15:45,16:15,163,E,32,E,133,yes,,"39.82891, -77.24419; 39.82737, -77.24471; 39.82622, -77.24509","Seminary Ridge south of the Fairfield road, at the Shultz house and woods"
+P67,Krzyzanowski,US-KRZ,14:30,15:35,151,NE,13,NE,139,yes,,"39.84349, -77.23016; 39.84277, -77.23068; 39.84182, -77.23152","East of the Carlisle road, north of the almshouse"
+P98,Doles,CS-DOLES,15:00,15:15,149,E,15,N,146,yes,,"39.84556, -77.23156; 39.84598, -77.23022; 39.84674, -77.22774",South of the Blocher farm lane
+P91,Thomas,CS-THO,14:00,19:30,138,NE,71,E,87,yes,,"39.84341, -77.26352; 39.84693, -77.26074","Herr Ridge, north of the Chambersburg Pike"
+P70,Ames,US-AMES,14:30,15:10,132,E,13,N,131,yes,,"39.84388, -77.22992; 39.84479, -77.22905; 39.84535, -77.22782; 39.84499, -77.22662; 39.84435, -77.22600",Blocher's (Barlow's) Knoll and the fields west of it
+P74,Coster,US-COS,14:00,15:15,129,E,21,N,121,yes,,"39.82274, -77.23080; 39.82329, -77.22898; 39.82324, -77.22830",East Cemetery Hill
+P134,Ramseur,CS-RAM,13:00,14:10,120,E,25,E,97,yes,,"39.85536, -77.23860; 39.85516, -77.23751","North of Oak Hill, behind O'Neal"
+P69,von Gilsa,US-GIL,14:30,15:10,112,E,17,NW,118,yes,,"39.84716, -77.22636; 39.84700, -77.22558; 39.84664, -77.22507; 39.84588, -77.22417","Blocher's (Barlow's) Knoll, along Rock Creek"
+P103,Ramseur,CS-RAM,15:57,16:00,105,W,32,E,136,yes,,"39.84354, -77.24349; 39.84085, -77.24492","Forney's field, against the angle on Oak Ridge"
+P93,Iverson,CS-IVER,14:35,15:55,103,W,31,E,133,yes,,"39.84543, -77.24306; 39.84409, -77.24420; 39.84224, -77.24525","Forney's field, in front of Baxter's line on Oak Ridge"
+P113,Iverson,CS-IVER,16:40,19:30,102,W,22,NE,122,yes,,"39.82966, -77.23797; 39.82969, -77.23669",West Middle Street
+P108,Avery,CS-AVERY,14:30,15:10,92,W,37,NW,67,yes,,"39.85018, -77.21530; 39.84846, -77.21205",East of the Harrisburg road
+P114,Ramseur,CS-RAM,16:40,19:30,92,W,24,NE,114,yes,,"39.82965, -77.24122; 39.82966, -77.23808","West Middle Street, out toward the Fairfield road"
+P105,Gordon,CS-GORD,15:00,15:25,86,E,18,NW,93,yes,,"39.84784, -77.22792; 39.84762, -77.22565; 39.84720, -77.22440; 39.84667, -77.22300",Rock Creek at Blocher's (Barlow's) Knoll
+P89,Lane,CS-LANE,14:00,15:20,86,SE,71,E,104,yes,,"39.83145, -77.26657; 39.82681, -77.26794","Herr Ridge, south of the Springs road woods"
+P95,O'Neal,CS-ONEAL,14:30,15:55,84,NW,24,NE,98,yes,,"39.84580, -77.24223; 39.84564, -77.24057; 39.84451, -77.23850",East slope of Oak Ridge at the McLean farm
+P41,Buford,US-CAV1,16:30,19:30,75,E,26,NE,56,yes,,"39.82435, -77.23962","Fields south-west of the town, between the Emmitsburg road and Seminary Ridge (hill 432)"
+P79,Archer,CS-ARCH,13:00,19:30,64,SE,66,E,73,yes,,"39.82689, -77.26630; 39.82718, -77.26544; 39.82774, -77.26472; 39.82947, -77.26330","Herr Ridge, south of the Springs road woods"
+P112,Doles,CS-DOLES,16:40,19:30,60,W,19,NE,73,yes,,"39.82969, -77.23655; 39.82976, -77.23153","West Middle Street, from the centre of the town westward"
+P40,Devin,US-B2,12:30,15:30,54,N,20,NW,52,yes,,"39.83360, -77.22021","Between the York and Hanover roads, west of Rock Creek"
+P100,Daniel,CS-DAN,14:15,14:50,53,SW,42,E,73,yes,,"39.84684, -77.25163; 39.84647, -77.25024; 39.84613, -77.24744; 39.84618, -77.24594; 39.84638, -77.24454","South slope of Oak Hill, at the Forney farm"
+P119,Perrin,CS-PER,16:45,19:30,53,SE,34,E,47,yes,,"39.82811, -77.24683; 39.82535, -77.24792","Seminary Ridge just south of the Fairfield road, facing the town and Cemetery Hill"
+P107,Hays,CS-HAYS,15:45,16:00,44,NE,9,N,41,yes,,"39.83851, -77.22839; 39.83819, -77.22741; 39.83730, -77.22593; 39.83594, -77.22421","North-east of the town, north of Stevens Run"
+P80,Davis,CS-DAV,15:30,15:50,27,SE,47,E,45,yes,,"39.83843, -77.25268; 39.83927, -77.25167","North of the Chambersburg Pike, west of the McPherson farm"
+P85,Scales,CS-SCA,14:00,15:20,75,E,75,E,9,,,"39.83808, -77.26937; 39.84332, -77.26441","Herr Ridge, south of the Chambersburg Pike"
+P15,Marye,CS-MARYE,09:00,10:00,74,E,74,E,,,,"39.84373, -77.26454","Ridge west of Herr's Tavern, near the south side of the Chambersburg Pike"
+P26,Pettigrew,CS-PETT,09:30,10:15,74,E,74,E,,,,"39.83945, -77.26629",Held in reserve behind Archer and Davis
+P27,Brockenbrough,CS-BROCK,09:30,10:15,72,E,72,E,,,,"39.84233, -77.26423",Held in reserve behind Archer and Davis
+P87,Perrin,CS-PER,14:00,15:20,72,E,72,E,9,,,"39.83313, -77.26625; 39.83629, -77.26517; 39.83891, -77.26383","Herr Ridge, behind the woods"
+P36,1 TN,CS-1TN,09:30,10:00,69,E,69,E,,,,"39.83726, -77.26310; 39.83635, -77.26383","Herr Ridge, south of the Chambersburg Pike"
+P35,13 AL,CS-13AL,09:30,10:00,68,E,68,E,,,,"39.83835, -77.26215; 39.83748, -77.26285","Herr Ridge, south of the Chambersburg Pike"
+P81,Pettigrew,CS-PETT,11:00,14:30,68,E,68,E,,,,"39.83231, -77.26373","Herr Ridge woods, south of the pike"
+P17,Archer,CS-ARCH,09:30,10:00,66,E,66,E,,,,"39.84132, -77.25977; 39.83635, -77.26383","Herr Ridge, on the right (south) of the turnpike"
+P34,5 AL Bn,CS-5ALB,09:30,10:00,66,E,66,E,,,,"39.83936, -77.26135; 39.83854, -77.26193","Herr Ridge, south of the Chambersburg Pike"
+P33,14 TN,CS-14TN,09:30,10:00,65,E,65,E,,,,"39.84028, -77.26062; 39.83946, -77.26127","Herr Ridge, south of the Chambersburg Pike"
+P83,Brockenbrough,CS-BROCK,11:00,14:30,65,E,65,E,,,,"39.83676, -77.26092","Herr Ridge woods, south of the pike"
+P32,7 TN,CS-7TN,09:30,10:00,64,E,64,E,,,,"39.84132, -77.25977; 39.84048, -77.26040","Herr Ridge, south of the Chambersburg Pike"
+P21,42 MS,CS-42MS,09:30,10:00,63,E,63,E,,,,"39.84170, -77.25938; 39.84262, -77.25864","Right of Davis's line, next to the turnpike"
+P20,Davis,CS-DAV,09:30,10:00,62,E,62,E,,,,"39.84170, -77.25938; 39.84508, -77.25660","West of Herr's Tavern, on the left (north) of the turnpike with the right resting on it"
+P22,2 MS,CS-2MS,09:30,10:00,62,E,62,E,,,,"39.84279, -77.25850; 39.84368, -77.25777",Centre of Davis's line
+P23,55 NC,CS-55NC,09:30,10:00,61,E,61,E,,,,"39.84388, -77.25762; 39.84508, -77.25660",Left of Davis's line
+P24,Davis,CS-DAV,10:00,10:15,58,E,58,E,,,,"39.84094, -77.25622",Willoughby Run north of the pike
+P136,14 TN,CS-14TN,10:15,10:45,53,E,53,E,,,,"39.83620, -77.25495; 39.83510, -77.25525","Along Willoughby Run, at the west edge of Herbst Woods"
+P137,5 AL Bn,CS-5ALB,10:15,10:45,53,E,53,E,,,,"39.83510, -77.25525; 39.83400, -77.25556","Along Willoughby Run, at the west edge of Herbst Woods"
+P138,13 AL,CS-13AL,10:15,10:45,53,E,53,E,,,,"39.83400, -77.25556; 39.83290, -77.25586","Along Willoughby Run, at the west edge of Herbst Woods"
+P135,7 TN,CS-7TN,10:15,10:45,52,E,52,E,,,,"39.83708, -77.25437; 39.83631, -77.25488","Along Willoughby Run, at the west edge of Herbst Woods"
+P78,Archer,CS-ARCH,10:15,10:45,52,E,52,E,,,,"39.83619, -77.25493; 39.83303, -77.25575","West bank of Willoughby Run, opposite Herbst Woods"
+P139,1 TN,CS-1TN,10:15,10:45,51,E,51,E,,,,"39.83297, -77.25523; 39.83203, -77.25508","Along Willoughby Run, at the west edge of Herbst Woods, on the right of the brigade"
+P42,Meredith,US-MER,10:15,15:00,51,E,51,E,,,,"39.83610, -77.25458; 39.83378, -77.25439; 39.83224, -77.25427; 39.83144, -77.25622","Herbst (McPherson) Woods, east bank of Willoughby Run"
+P46,Cutler,US-CUT,10:15,10:25,51,E,51,E,,,,"39.83824, -77.25344; 39.83616, -77.25435","South of the Chambersburg Pike, west of the McPherson buildings"
+P84,Brockenbrough,CS-BROCK,15:15,15:45,48,E,48,E,31,,,"39.83784, -77.25188; 39.83410, -77.25361","McPherson Ridge, from the pike south to Herbst Woods"
+P92,Iverson,CS-IVER,13:00,14:15,48,E,48,E,39,,,"39.85337, -77.25144; 39.85338, -77.24599","Oak Hill, north of the Forney farm"
+P82,Pettigrew,CS-PETT,15:15,15:45,46,E,46,E,8,,,"39.83414, -77.25220; 39.82991, -77.25380","McPherson Ridge, east of Willoughby Run, where Meredith and Biddle had stood"
+P142,42 MS,CS-42MS,10:15,10:25,44,E,44,E,,,,"39.83997, -77.24975; 39.84063, -77.24912","East of Willoughby Run, north of the Chambersburg Pike"
+P56,Stone,US-STONE,11:00,15:30,44,E,44,E,,,,"39.83513, -77.25186; 39.83722, -77.25099; 39.83647, -77.24911","McPherson farm: facing west on the ridge, then back along the Chambersburg Pike facing north"
+P101,Daniel,CS-DAN,15:30,15:50,43,E,43,E,6,,,"39.84054, -77.25110; 39.83867, -77.24743","North edge of the railroad cut, facing Stone"
+P141,2 MS,CS-2MS,10:15,10:25,43,E,43,E,,,,"39.84074, -77.24899; 39.84169, -77.24765","East of Willoughby Run, north of the Chambersburg Pike"
+P59,Biddle,US-BID,11:00,14:25,43,E,43,E,22,,,"39.83417, -77.25052; 39.82935, -77.25290","Open ridge south of Herbst Woods, toward the Fairfield road"
+P38,Davis,CS-DAV,10:30,10:50,42,E,42,E,,,,"39.83872, -77.25020; 39.83725, -77.24768","Unfinished railroad cut north of the Chambersburg Pike, eastern arm of McPherson Ridge"
+P47,Cutler,US-CUT,10:30,10:50,42,E,42,E,,,,"39.83895, -77.25084; 39.83713, -77.24846; 39.83722, -77.24726",South edge of the unfinished railroad cut
+P31,8 NY Cav,US-8NY,08:00,10:15,41,E,41,E,,,,"39.83272, -77.24981; 39.83086, -77.25075","Left of Gamble's line, south of McPherson (Herbst) Woods"
+P60,Biddle,US-BID,14:30,15:15,41,E,41,E,,,,"39.83054, -77.25280; 39.83007, -77.24930",Across the ridge south of Herbst Woods
+P29,12 IL Cav,US-12IL,08:00,10:15,40,E,40,E,,,,"39.83690, -77.24797; 39.83633, -77.24831",Between the railroad bed and the Chambersburg Pike
+P30,8 IL Cav,US-8IL,08:00,10:15,40,E,40,E,,,,"39.83592, -77.24870; 39.83446, -77.24938",South of the Chambersburg Pike
+P37,Davis,CS-DAV,10:15,10:15,40,E,40,E,,,,"39.84079, -77.24903; 39.84183, -77.24547","East of Willoughby Run and north of the railroad bed, facing Cutler's brigade"
+P04,Gamble,US-B1,08:00,10:15,39,E,39,E,,,,"39.83932, -77.24621; 39.83086, -77.25075","McPherson Ridge: right resting on the railroad bed, left near the Fairfield (Hagerstown) road"
+P140,55 NC,CS-55NC,10:15,10:25,39,E,39,E,,,,"39.84177, -77.24741; 39.84181, -77.24545","East of Willoughby Run, north of the Chambersburg Pike"
+P45,Cutler,US-CUT,10:15,10:16,39,E,39,E,19,,,"39.83757, -77.24851; 39.83922, -77.24727; 39.84087, -77.24589","North of the railroad bed, on the ridge east of the McPherson farm"
+P28,3 IN Cav,US-3IN,08:00,10:15,38,E,38,E,,,,"39.83932, -77.24621; 39.83800, -77.24709","Right of Gamble's line, north of the railroad bed"
+P86,Scales,CS-SCA,16:08,16:15,38,E,38,E,36,,,"39.83649, -77.24615; 39.83502, -77.24775; 39.83426, -77.24861; 39.83244, -77.24944","The swale west of Seminary Ridge, south of the pike"
+P88,Perrin,CS-PER,16:00,16:15,36,E,36,E,33,,,"39.83260, -77.24866; 39.83050, -77.24878; 39.82966, -77.24769; 39.82943, -77.24706","West of the seminary, down to the Fairfield road"
+P06,Devin,US-B2,08:00,10:40,35,E,35,E,,,,"39.84284, -77.24595; 39.84749, -77.24293","Crest of the ridge on the right of Gamble, from the railroad bed north to the Mummasburg road"
+P57,Stone,US-STONE,15:50,16:05,35,E,35,E,,,,"39.83588, -77.24624; 39.83390, -77.24679; 39.83302, -77.24724","Seminary Ridge, north of the seminary"
+P48,Cutler,US-CUT,15:00,15:50,34,E,34,E,22,,,"39.84074, -77.24476; 39.84067, -77.24336; 39.83884, -77.24361","Oak Ridge, in the woods north of the railroad"
+P120,Lane,CS-LANE,16:45,19:30,33,E,33,E,31,,,"39.82895, -77.24620; 39.82667, -77.24660","Seminary Ridge south of Perrin, facing the town and Cemetery Hill"
+P43,Meredith,US-MER,15:45,16:10,33,E,33,E,,,,"39.83477, -77.24578; 39.83234, -77.24585",In front of the Lutheran Seminary
+P122,Cutler,US-CUT,18:00,19:30,32,NW,32,NW,,,,"39.82048, -77.22136; 39.82060, -77.22007; 39.82021, -77.21962","Summit of Culp's Hill, on Meredith's right"
+P131,Paul,US-PAUL,17:30,19:30,32,N,32,N,,,,"39.81455, -77.23525; 39.81351, -77.23519","Cemetery Ridge south of Baxter, facing west"
+P61,Biddle,US-BID,15:50,16:10,32,E,32,E,,,,"39.83212, -77.24586; 39.83102, -77.24575; 39.83051, -77.24520","Seminary Ridge, south of the seminary"
+P106,Hays,CS-HAYS,14:30,15:10,31,NW,31,NW,18,,,"39.85278, -77.21953; 39.85058, -77.21518",Across the Harrisburg road
+P130,Baxter,US-BAX,17:30,19:30,31,N,31,N,,,,"39.81576, -77.23536; 39.81461, -77.23525","Cemetery Ridge by the Bryan house, facing west"
+P54,Baxter,US-BAX,15:10,15:55,31,E,31,E,15,,,"39.83938, -77.24205; 39.83507, -77.24350","East slope of Oak Ridge, north of the railroad"
+P121,Meredith,US-MER,18:00,19:30,30,NW,30,NW,,,,"39.81958, -77.22419; 39.81986, -77.22306; 39.82027, -77.22242; 39.82048, -77.22136","North-west crest of Culp's Hill, toward Stevens's knoll"
+P53,Baxter,US-BAX,13:00,15:00,30,E,30,E,,,,"39.84476, -77.24117; 39.84460, -77.24237; 39.84305, -77.24261; 39.84117, -77.24292","Oak Ridge, from the Mummasburg road south"
+P129,Stone,US-STONE,17:30,19:30,29,N,29,N,,,,"39.81687, -77.23193; 39.81610, -77.23130","Behind Cemetery Hill, east of the Taneytown road"
+P50,Paul,US-PAUL,13:00,15:00,29,E,29,E,25,,,"39.83219, -77.24288",East of the Lutheran Seminary
+P94,O'Neal,CS-ONEAL,13:00,14:15,28,E,28,E,19,,,"39.85370, -77.24473; 39.85349, -77.23693","Oak Hill, east of the Cobean farm"
+P102,Ramseur,CS-RAM,14:30,15:50,27,E,27,E,29,,,"39.84655, -77.24282; 39.84641, -77.23918","North of the McLean farm, on Oak Ridge"
+P104,Gordon,CS-GORD,14:30,14:50,27,NW,27,NW,3,,,"39.85271, -77.22327; 39.84961, -77.21889","West of the Harrisburg road, north of Rock Creek"
+P128,Biddle,US-BID,17:30,19:30,27,N,27,N,,,,"39.81752, -77.23286; 39.81800, -77.23252","West of the Taneytown road below Cemetery Hill, near the Trostle house"
+P51,Paul,US-PAUL,15:10,15:50,27,E,27,E,,,,"39.84094, -77.24286; 39.84271, -77.24226; 39.84282, -77.24142; 39.84253, -77.24037; 39.84245, -77.23826","Oak Ridge at the Mummasburg road, the right of the First Corps"
+P127,Coster,US-COS,17:15,19:30,26,N,26,N,,,,"39.81935, -77.23253; 39.81841, -77.23223","West side of Cemetery Hill, along the Taneytown road"
+P77,Smith,US-SMI,14:00,19:30,24,N,24,N,28,,,"39.82239, -77.23198; 39.82119, -77.23273; 39.81911, -77.23258","Cemetery Hill, along the Taneytown and Emmitsburg roads"
+P124,von Gilsa,US-GIL,17:15,19:30,23,N,23,N,,,,"39.82196, -77.22741; 39.82064, -77.22653","Along the stone wall at the foot of East Cemetery Hill, facing east"
+P118,Avery,CS-AVERY,16:40,19:30,22,NW,22,NW,10,,,"39.82754, -77.22411; 39.82760, -77.22022","East of Hays, out beyond the eastern edge of the town"
+P125,von Amsberg,US-AMS,17:15,19:30,22,N,22,N,,,,"39.82081, -77.23113; 39.82141, -77.23041","Evergreen Cemetery, west of the Baltimore Pike, facing the town"
+P126,Krzyzanowski,US-KRZ,17:15,19:30,22,N,22,N,,,,"39.82097, -77.23038; 39.82137, -77.22985","Evergreen Cemetery, on von Amsberg's right, facing the town"
+P123,Ames,US-AMES,17:15,19:30,20,N,20,N,,,,"39.82287, -77.23061; 39.82329, -77.22913; 39.82298, -77.22830; 39.82234, -77.22754","Crest of East Cemetery Hill, facing the town and the fields to the east"
+P08,Devin,US-B2,08:00,10:40,17,NE,17,NE,,,,"39.84270, -77.23875; 39.84364, -77.23243; 39.84651, -77.22643","Continuous line of skirmishers and vedettes across the three roads leading toward Carlisle, round to the York road on the extreme right"
+P117,Hays,CS-HAYS,16:40,19:30,16,N,16,N,3,,,"39.82728, -77.23014; 39.82754, -77.22411","One of the southern streets of the town, east of Baltimore Street"
+P65,XI Corps,US-11C,15:45,16:00,16,NE,16,NE,6,,,"39.83778, -77.23422; 39.83734, -77.22988","North edge of the town, near the Kitzman house and the college"
+P96,Doles,CS-DOLES,13:00,13:45,16,NE,16,NE,26,,,"39.85343, -77.23623; 39.85315, -77.22924","The plain east of Oak Hill, across the Newville road"
+P109,Avery,CS-AVERY,15:45,16:00,13,NW,13,NW,37,,,"39.83601, -77.22474; 39.83528, -77.22364; 39.83438, -77.22241","North-east of the town, from Stevens Run to the railroad"
+P71,Ames,US-AMES,15:25,15:35,13,NW,13,NW,16,,,"39.83996, -77.22538; 39.83894, -77.22330",North-east of the almshouse
+P75,Coster,US-COS,15:40,15:55,9,N,9,N,9,,,"39.83649, -77.22849; 39.83576, -77.22739; 39.83497, -77.22643; 39.83413, -77.22561","North-east edge of the town, south of Stevens Run (the brickyard)"
+P16,Archer,CS-ARCH,09:00,09:30,74,E,74,E,,,P15,"39.84373, -77.26454","Herr Ridge, in sight of the enemy on a slight rise ahead and to the right of the road"
+P145,Archer,CS-ARCH,11:15,12:59,64,SE,66,E,,,P79,"39.82689, -77.26630; 39.82718, -77.26544; 39.82774, -77.26472; 39.82947, -77.26330","Herr Ridge, south of the Springs road woods"
+P111,Davis,CS-DAV,11:30,15:00,62,E,62,E,,,P20,"39.84170, -77.25938; 39.84508, -77.25660","West of Willoughby Run, on the brigade's first line of the morning"
+P143,42 MS,CS-42MS,10:30,10:50,43,E,43,E,,,P38,"39.83872, -77.25020; 39.83799, -77.24894",Unfinished railroad cut north of the Chambersburg Pike
+P144,2 MS,CS-2MS,10:30,10:50,40,E,40,E,,,P38,"39.83799, -77.24894; 39.83725, -77.24768",Unfinished railroad cut north of the Chambersburg Pike
