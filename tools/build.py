@@ -67,9 +67,13 @@ def retired_page(name):
             % (esc(r['was']), esc(r['was']), esc(r['on']), esc(r['to']), esc(r['to_name'])))
 
 
+MARKS = '.marks.json'   # the fine marks of a reconstructed map, fetched close up (25 Dec 2026, docs/battle-file.md, kind `marks`)
+
+
 def images(battle):
+    """The files beside a battle's page that it may ask for: its pictures and its marks files."""
     d = os.path.join(ROOT, 'playbacks', battle)
-    return sorted(f for f in os.listdir(d) if os.path.splitext(f)[1].lower() in MIME)
+    return sorted(f for f in os.listdir(d) if os.path.splitext(f)[1].lower() in MIME or f.endswith(MARKS))
 
 
 RELIEF_AT = '../../assets/relief/'   # where a page finds the ready-made relief (tools/make_relief.py), which several pages share
@@ -116,7 +120,7 @@ def single(battle):
     assets = []
     for f in images(battle):
         b = base64.b64encode(open(os.path.join(d, f), 'rb').read()).decode('ascii')
-        assets.append('"%s":"data:%s;base64,%s"' % (f, MIME[os.path.splitext(f)[1].lower()], b))
+        assets.append('"%s":"data:%s;base64,%s"' % (f, 'application/json' if f.endswith(MARKS) else MIME[os.path.splitext(f)[1].lower()], b))
     for f in relief_files(battle):   # an offline copy has its relief without the internet
         assets.append('"%s":"data:%s;base64,%s"' % (RELIEF_AT + f, MIME_RELIEF[os.path.splitext(f)[1]], base64.b64encode(open(os.path.join(ROOT, 'assets', 'relief', f), 'rb').read()).decode('ascii')))
     marker = '<script id="data"'

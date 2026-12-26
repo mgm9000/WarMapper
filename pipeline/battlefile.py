@@ -15,7 +15,7 @@ LINE_KINDS = ['road', 'rail', 'water', 'former-water']
 AREA_KINDS = ['wood', 'water']
 LABEL_SHOWS = ['current', 'period', 'both', 'recon', 'far']   # far: a place too far off to zoom out to, named at the edge of the map
 # reconstructed base maps (21 Nov 2026): what a traced feature is, how it was read, and the shapes it can take
-RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region', 'lane', 'depth']   # lane (30 Nov 2026, Session 2): a sea lane, drawn faint; region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
+RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region', 'lane', 'depth', 'wood', 'marks']   # wood, marks (25 Dec 2026, D-501): a wood, tinted, and the tree marks fetched close up; lane (30 Nov 2026, Session 2): a sea lane, drawn faint; region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
 # orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places
@@ -85,6 +85,24 @@ def at_minute(day, minutes):
 def ll(lat, lon):
     """A point as the file holds it: [longitude, latitude], to about 10 cm."""
     return [round(float(lon), 6), round(float(lat), 6)]
+
+
+def marks(lines):
+    """The text of a marks file (reconstruction kind `marks`): lines of [lon, lat] points, packed like a base map's, those too short to draw left out."""
+    return json.dumps({'lines': [q for q in map(pack, lines) if ';' in q]}, separators=(',', ':'))
+
+
+def marks_problems(text, at):
+    """What is wrong with a marks file: `at` is the feature's area, which must hold every point (to about 10 m)."""
+    try: lines = json.loads(text)['lines']
+    except (ValueError, KeyError, TypeError): return ['not a marks file ({"lines": [...]})']
+    if not lines or not all(isinstance(q, str) and re.match(r'^-?\d+,-?\d+(;-?\d+,-?\d+)+$', q) for q in lines): return ['its lines must be packed (lon,lat;dlon,dlat;...)']
+    def points(s):
+        x = y = 0
+        for q in s.split(';'): a, b = map(int, q.split(',')); x += a; y += b; yield x, y
+    P = list(points(at[0])); lo = [min(p[i] for p in P) - 10 for i in (0, 1)]; hi = [max(p[i] for p in P) + 10 for i in (0, 1)]
+    out = sum(1 for l in lines if not all(lo[0] <= x <= hi[0] and lo[1] <= y <= hi[1] for x, y in points(l)))
+    return ['%d of its %d lines leave the area the feature gives' % (out, len(lines))] if out else []
 
 
 def ids(s):
@@ -466,6 +484,13 @@ def validate(b, folder=None):
                 fl = f.get('files')
                 if fl is not None and not (isinstance(fl, list) and fl and all(isinstance(q, list) and len(q) == 2 and isinstance(q[0], (int, float)) and isinstance(q[1], str) for q in fl) and [q[0] for q in fl] == sorted(q[0] for q in fl)):
                     bad.append(x + ': files must be [[zoom, file], ...], the smallest picture first')
+            if f.get('kind') == 'wood' and f.get('shape') not in ('area', 'areas'): bad.append(x + ': a wood needs shape "area" or "areas"')
+            if f.get('kind') == 'marks':         # fine lines in a file of their own, fetched close up (25 Dec 2026): the area is the box they lie in
+                if f.get('shape') != 'area' or not re.fullmatch(r'[\w.-]+\.marks\.json', str(f.get('file') or '')): bad.append(x + ': marks need shape "area" (where they are) and a file named <name>.marks.json')
+                if f.get('from_zoom') is not None and not isinstance(f['from_zoom'], (int, float)): bad.append(x + ': from_zoom must be a number')
+                if folder and f.get('file'):
+                    p = os.path.join(folder, f['file'])
+                    bad += [x + ': ' + q for q in (marks_problems(open(p, encoding='utf-8').read(), f['at']) if os.path.exists(p) else ['no file %s' % f['file']])]
             if f.get('under') and f['under'] not in [g.get('id') for g in r.get('features', []) if g.get('kind') == 'ink']: bad.append(x + ': under %r names no ink picture' % f.get('under'))
             if f.get('shape') == 'point': point_ok(f.get('at'), x + '.at', REG.get(r.get('id')))
             elif f.get('shape') == 'areas':        # several areas: each a list of packed rings, the outline first

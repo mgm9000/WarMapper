@@ -2254,7 +2254,7 @@ function paintNext(){var b=$('nextb');if(!NXT||vwOn){if(b)b.hidden=true;return}i
 function draw(){ if(base.rg) rgFade();
   drawN++;
   sNow=mv.scale(); mv.hits.length=0;
-  var H=base.series?seriesAt():null; if(series.length) showSeries(H); paintModern(H); paintHill(); paintCredit(H); trnTick(); inkTick(); rcDateTick();
+  var H=base.series?seriesAt():null; if(series.length) showSeries(H); paintModern(H); paintHill(); paintCredit(H); trnTick(); inkTick(); marksTick(); rcDateTick();
   var cover=base.backdrop==='current'?(H||base.m).box:null;
   evf=evFocus();if(KS)kbDraw();
   var hp=KS?kbHand():hoPhase(); if(hoGoalAt&&Date.now()>=hoGoalAt){hoGoalAt=0;if(!follow){goal=home();goalK=(P.opening_ease!=null?+P.opening_ease:0.03)}}
@@ -2364,7 +2364,9 @@ function buildRecon(R,px){
   var src='rc-'+R.id,f=[],ids=[],sh=R.sheet,is=function(k){return ['==',['get','k'],k]},round={'line-cap':'round','line-join':'round'};
   var inks=R.features.filter(function(x){return x.kind==='ink'&&x.file}),iz=inks.length?Math.min.apply(null,inks.map(function(x){return x.from_zoom||13.5})):99;   // the zoom from which a period map's own ink comes in
   INKS[R.id]=inks.map(function(x,n){var c=unpackLL(x.at[0]).slice(0,4),z0=x.from_zoom||13.5,fl=x.files&&x.files.length?x.files:[[z0,x.file]];return {n:n,id:x.id,corners:c,lv:fl.map(function(q){return {z:q[0],file:q[1]}})}});
-  R.features.forEach(function(x){RCF[x.id]=x;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,sd:x.side_colour||'',d0:0,d1:0},g,sp=rcSpan(x);pr.d0=sp[0];pr.d1=sp[1];
+  MARKS[R.id]=R.features.filter(function(x){return x.kind==='marks'&&x.file}).map(function(x,n){var q=unpackLL(x.at[0]),lo=q.map(function(p){return p[0]}),la=q.map(function(p){return p[1]}),sp=rcSpan(x);
+    return {n:n,id:x.id,file:x.file,z:x.from_zoom||13.7,box:[Math.min.apply(null,lo),Math.min.apply(null,la),Math.max.apply(null,lo),Math.max.apply(null,la)],d0:sp[0],d1:sp[1],next:0}});
+  R.features.forEach(function(x){RCF[x.id]=x;if(x.kind==='marks')return;var pr={k:x.kind,id:x.id,cls:x['class']||'',gw:x.width_m||0,mp:x.min_px||0,lo:x.confidence==='low'?1:0,un:x.under?1:0,sd:x.side_colour||'',d0:0,d1:0},g,sp=rcSpan(x);pr.d0=sp[0];pr.d1=sp[1];
     if(x.shape==='point') g={type:'Point',coordinates:x.at};
     else if(x.shape==='areas') g={type:'MultiPolygon',coordinates:x.at.map(function(a){return a.map(unpackLL)})};   // several areas under one record (the esteros of a district)
     else{var rings=x.at.map(unpackLL);g=x.shape==='line'?{type:'LineString',coordinates:rings[0]}:x.shape==='lines'?{type:'MultiLineString',coordinates:rings}:{type:'Polygon',coordinates:rings}}
@@ -2388,6 +2390,9 @@ function buildRecon(R,px){
   var rgc=['match',['get','sd'],'red','#b02a1c','purple','#6b2c8f','black','#2b2724','blue','#124f93','#7b776f'];
   add({id:src+'-region',type:'fill',filter:is('region'),paint:{'fill-color':rgc,'fill-opacity':0.09,'fill-antialias':false}});
   add({id:src+'-regionedge',type:'line',filter:is('region'),paint:{'line-color':rgc,'line-width':['interpolate',['linear'],['zoom'],4,10,8,22],'line-blur':['interpolate',['linear'],['zoom'],4,10,8,22],'line-opacity':0.07}});
+  /* woods (25 Dec 2026, Morgan, D-501: "Green tint, trees close up"): an even tint, which halves where the tree marks (kind `marks`, marksTick) come in.
+     The layer is there only on a map that has woods, so every other map draws as before. */
+  if(R.features.some(function(x){return x.kind==='wood'})) add({id:src+'-wood',type:'fill',filter:is('wood'),paint:{'fill-color':'var(--rc-wood)','fill-opacity':woodTint(R,false)}});
   add({id:src+'-sea',type:'fill',filter:is('sea'),paint:{'fill-color':'var(--rc-water)','fill-antialias':false}});
   [[2.6,0.9,0.5],[6,0.75,0.36],[10.5,0.6,0.24],[16,0.5,0.14]].forEach(function(q,i){   // lines drawn along the shore, fainter as they go out
     add({id:src+'-lining'+i,type:'line',filter:is('shore'),layout:{'line-join':'round'},paint:{'line-color':'var(--rc-water-ink)','line-width':zw(q[1]),'line-offset':zw(q[0]),'line-opacity':q[2]}})});
@@ -2656,8 +2661,28 @@ function inkTick(){ var R=base.rc; if(!R||!INKS[R.id]) return; var zm=mv.map.get
     im.onerror=function(){if(window.console)console.warn('WarMapper: could not load the picture '+v.file)};
     var u=WM.asset(v.file); if(!/^data:/.test(u)) im.crossOrigin='anonymous'; im.src=u }) });
 }
+/* ---------- fine marks kept in a file of their own ----------
+   A feature of kind `marks` (25 Dec 2026, Gettysburg 1863; D-501) is a great many short lines, the trees of the woods, too heavy to load with the page.
+   Its area `at` says where they are; `file` holds them ({"lines": [packed line, ...]}). They are fetched the first time the reader is within half a zoom
+   of `from_zoom` with some of that area on the screen, and are drawn as the period map's own fine lines (`detail`), under the roads. Until they
+   come, or if they cannot be had, the woods keep their full tint. */
+var MARKS={};
+function woodTint(R,on){var z=(MARKS[R.id]||[]).reduce(function(a,k){return Math.min(a,k.z)},23);return ['interpolate',['linear'],['zoom'],z,0.33,z+0.6,on?0.17:0.33]}
+function marksTick(){ var R=base.rc,M=R&&MARKS[R.id]; if(!M||!M.length) return; var zm=mv.map.getZoom(),src='rc-'+R.id,b=null;
+  M.forEach(function(k){ if(zm<k.z-0.5||Date.now()<k.next) return; b=b||mv.map.getBounds();
+    if(k.box[0]>b.getEast()||k.box[2]<b.getWest()||k.box[1]>b.getNorth()||k.box[3]<b.getSouth()) return;
+    k.next=Infinity;
+    fetch(WM.asset(k.file)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(o){var id=src+'-marks-'+k.n;
+      mv.geo(id,[{type:'Feature',properties:{id:k.id,d0:k.d0,d1:k.d1},geometry:{type:'MultiLineString',coordinates:o.lines.map(unpackLL)}}]);
+      RCFILT[id]=null;
+      mv.layer({id:id,type:'line',source:id,minzoom:k.z,filter:rcDated(null,rcToday()),layout:{'line-cap':'round','line-join':'round',visibility:base.rc===R?'visible':'none'},
+        paint:{'line-color':'var(--rc-ink)','line-width':['interpolate',['linear'],['zoom'],11.4,0.3,13,0.55,15,1,17,1.7,19,3],'line-opacity':['interpolate',['linear'],['zoom'],k.z,0,k.z+0.6,0.8]}},src+'-detail');
+      if(mv.map.getLayer(src+'-wood')) mv.map.setPaintProperty(src+'-wood','fill-opacity',woodTint(R,true));
+      RCL[R.id].push(id); mv.kick() })
+    .catch(function(e){k.next=Date.now()+15000;if(window.console)console.warn('WarMapper: could not load the marks '+k.file+' ('+e.message+')')}) });   // asked again a while later, if the reader is still there
+}
 /* tapping a line of a reconstructed map: its details go in the text pane */
-var RC_PICK=['-bh','-works','-wall','-wallfill','-roadedge','-rail','-ties','-shore','-break','-stream','-water','-detail','-inkhit','-sea'];
+var RC_PICK=['-bh','-works','-wall','-wallfill','-roadedge','-rail','-ties','-shore','-break','-stream','-water','-detail','-inkhit','-wood','-sea'];
 function pickRecon(pt){ if(!base.rc) return null; var src='rc-'+base.rc.id,ls=RC_PICK.map(function(x){return src+x}).filter(function(id){return mv.map.getLayer(id)}),r=coarse?9:5;
   var hit=mv.map.queryRenderedFeatures([[pt.x-r,pt.y-r],[pt.x+r,pt.y+r]],{layers:ls}),best=null,rank=function(f){var i=RC_PICK.indexOf(f.layer.id.slice(src.length));return i<0?99:i};
   hit.forEach(function(f){if(RCF[f.properties.id]&&(!best||rank(f)<rank(best)))best=f});return best?best.properties.id:null}

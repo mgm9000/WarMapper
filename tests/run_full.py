@@ -54,6 +54,7 @@ GROUPS = {
     'chapter': [page_check(m) for m in ('cowpens', 'campaign', 'guilford', 'sc_1781', 'trenton_campaign', 'chapter')],
     'standard': [
         ('pages/standard.py --tier full', [PY, 'tests/pages/standard.py', '--tier', 'full']),
+        ('check_wood_marks.py', [PY, 'tests/data/check_wood_marks.py']),
         ('check_preview.py --browser', [PY, 'tests/preview/check_preview.py', '--browser', '--against', 'origin/main']),
     ],
     'frames': [('pages/standard.py --frames', [PY, 'tests/pages/standard.py', '--frames'])],

@@ -55,7 +55,7 @@ No part of the chapter's checks times the page on the machine's clock any more. 
 |---|---|
 | `files` | the file checks and the data tools |
 | `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself |
-| `standard` | every page's Options, small screens and room; `check_preview.py --browser` |
+| `standard` | every page's Options, small screens and room; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); `check_preview.py --browser` |
 | `frames` | every page's drawn frames against main's, when `app/` changed |
 | `orientation` | the orientation and Punic Wars page checks |
 | `lifecycle-1` to `-4` | every Punic page played through: forces enter and leave with a reason (SR-55) |
