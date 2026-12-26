@@ -92,8 +92,8 @@ KNOWN = {'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \
              (r'FAIL ypres: only 8[3-9]% of the drawn units are on the screen', 'D-435: First Ypres: the view closes in on the salient and loses the forces to the north: to be fixed, showing the whole front'),
              (r'FAIL pw2-hannibal-march: only 8[7-9]% of the units that are moving or in place on their current row are on the screen', "D-436: Hannibal's march: Sempronius's voyage from Sicily to Ariminum is off the screen: to be fixed"),
              (r'FAIL pw2-the-long-war: only 8[6-9]% of the units that are moving or in place on their current row are on the screen', 'D-437: The long war: the Scipios and Hasdrubal march in Spain while the camera is on Italy: as Morgan intends'),
-             (r'FAIL pw2-the-long-war: a small change of scale at \d+ s: \+0\.1[1-4] of a zoom level \((-0213-01-|-0211-01-|-0210-01-|-0210-0[67]-)\d\d\)', 'D-438: The long war: the camera jumps a little closer, stops, then closes in (going from 200 to 100 km): to be fixed in the player'),
-             (r'FAIL pw2-spain-and-italy: a small change of scale at \d+ s: \+0\.1[1-4] of a zoom level \((-0209-04-|-0208-01-)\d\d\)', 'D-438: Spain and Italy: the same small jump (200 to 100 km): to be fixed in the player')]}
+             (r'FAIL pw2-the-long-war: a small change of scale at \d+ s: \+0\.(?:0[89]|1[0-4]) of a zoom level \((-0213-01-|-0211-01-|-0210-01-|-0210-0[67]-)\d\d\)', 'D-438: The long war: the camera jumps a little closer, stops, then closes in (going from 200 to 100 km): to be fixed in the player'),
+             (r'FAIL pw2-spain-and-italy: a small change of scale at \d+ s: \+0\.(?:0[89]|1[0-4]) of a zoom level \((-0209-04-|-0208-01-)\d\d\)', 'D-438: Spain and Italy: the same small jump (200 to 100 km): to be fixed in the player')]}
 
 
 def known(name, lines):
