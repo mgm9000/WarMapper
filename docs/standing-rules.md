@@ -96,6 +96,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-70 One key in the shared player: every symbol and line the page draws, in groups; the front line (FLOT) worked out (every war since 24 Dec 2026, D-114; each war's own words and extras) | A | A | A | A | A | A | A | preset `punic-wars` (`key.standard`, `flot.on`, `flot.gap_m`, `flot.strips`); player (`stdKeyHtml`, `sideAdj`, `flotLines`, `flotSvg`; the test hook `flot()`); style (`.orkey.std`) |
 | SR-71 A page that opens on a sea battle opens wide on where the fleets set out, brings them up in column and deploys them into the drawn lines as the camera eases in (Punic Wars: Ecnomus, Mylae, the Aegates) | N | N | N | N | N | N | N | data only: a first phase (or the day before), its rows `inferred`, `low`, `phase_from_share` and `phase_to_share` (SR-69), camera keyframes (SR-54); exporter, player and format unchanged |
 | SR-73 All cavalry and dragoons are drawn with the cavalry's one diagonal line; a unit the sources call dragoons has the word "Dragoon" in its frame, militia the word "Militia"; no horseshoe on any map (every battle) | N | A | N | N | N | A | A | player (`unitSvg`, `drgWord`, `milWord`, `symHW`); Units `branch`; check (`branch_rules`) |
+| SR-74 A page with a box of numbered events has buttons for the next event and the one before (every war) | N | N | N | N | N | N | N | player (`ffPlace`, `vwFf`, `kbFf`); check (`tests/pages/event_buttons.py`); so far the Greene chapter and the Trenton campaign, opened from their chapters |
 
 Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
@@ -2235,3 +2236,16 @@ review (none is a standing rule until he says so):
 - **Built in:** player (`unitSvg`, `drgWord`, `symHW`; the key's row "Dragoons"); a march at the cavalry's pace (`paceOf`, `tools/export_battles.py`).
   The battle file format is unchanged (`dragoons` has been a branch since 27 Nov 2026; what it draws has changed).
 - **Checked by:** `tools/consistency_check.py` (`branch_rules`), `tests/pages/standard.py` (`dragoons`: drawn on the map, the word inside its frame).
+
+## SR-74 The event buttons: a reader can go through the numbered events quickly
+
+- **Decided:** 26 Dec 2026 (D-498). Morgan, reviewing the Trenton views: "There needs to be an ability to fast forward through each of the events if a viewer
+  wants to review them quickly." Asked how and where, he chose "Next event button" and "Every map with numbered events".
+- **Rule:** every page with a box of numbered events (a page in views, or a battle's key events) has two buttons:
+  1. **Next event** runs the page's own play quickly, in about a second, to the next numbered event, and play goes on from there at its own pace. No force
+     is skipped over its road. After the last event it runs to the end of the view or battle; at the end it does what Next does.
+  2. **Back one event** goes to the event before (or to the start of this one, once it has played 1.5 s), and plays on from there.
+  3. SR-04's and SR-58's camera rule stands: the run waits while the camera moves.
+  4. They stand beside Next, or beside a battle's own buttons; on a phone, on the map at the end of the one-line card. `]` and `[` do the same on a page in views.
+- **Scope:** every war, present and future. It needs no setting: a page with no such box has no buttons.
+- **Built in:** player ("the event buttons"). **Checked by:** `tests/pages/event_buttons.py`, from `trenton_campaign.py` (quick) and `chapter.py` (full).

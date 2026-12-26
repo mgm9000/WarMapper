@@ -209,6 +209,8 @@ def quick(br, rep, pages=None):
 
 
 def full(br, rep, argv):
+    import event_buttons as E             # D-498 (26 Dec 2026): the event buttons on the five pages
+    for p in C.CHAPTER_PAGES: (E.battle if p in ('cowpens', 'guilford-courthouse') else E.views)(br, rep, p, C.CH); E.phone(br, rep, p, C.CH)
     C.part(rep, 'chapter_walk')          # Fix 10's walk: from the start page, Next and Back through the five pages, at three sizes
     C.part(rep, 'chapter_sizes')         # Fix 13's walk: the size marks and the Militia mark drawn on the five pages
     C.part(rep, 'chapter_scorecards')    # Fix 22's walk: every gate's scorecard in narrow panes and on the real pages

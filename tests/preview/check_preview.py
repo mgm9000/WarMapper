@@ -434,6 +434,25 @@ def gettysburg_1863_only(rev, name):
     return C.page_current(name)
 
 
+def trenton_review_only(rev, name):
+    """Morgan's review of the Trenton views, 26 Dec 2026 (D-496, D-497; pipeline/trenton_review_fixes_2026_12_26.py). The twenty-second exception: View 2 writes
+    Trenton once, and View 4's line 4 lights at a moment of its own; nothing else of the two pages differs."""
+    want = {'trenton-lead-up-1776': {('views', 1, 'skip_names')}, 'trenton-aftermath-1777': {('views', 0, 'lines', 3, 'at')}}.get(name)
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if not want or old is None or not os.path.exists(path): return False
+    found = set()
+    def walk(x, y, at):
+        if x == y: return
+        if at in want: found.add(at)
+        elif isinstance(x, dict) and isinstance(y, dict):
+            for k in set(x) | set(y): walk(x.get(k), y.get(k), at + (k,))
+        elif isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+            for k, (p, q) in enumerate(zip(x, y)): walk(p, q, at + (k,))
+        else: found.add(at)
+    walk(json.loads(old), json.load(open(path, encoding='utf-8')), ())
+    return found == want
+
+
 def gettysburg_moves_only(rev, name):
     """Morgan, 26 Dec 2026, on the list of moves (claude/gettysburg-recon-prompts.md, Prompt 5; D-503, D-515 to D-517: "Yes, all as listed", "Yes, follow", "Yes, refit it"). The twenty-first
     exception, for Gettysburg only: the rows pipeline/georef/gettysburg_moves.csv lists stand where that list says, with the words on how the place was found and what a note measures from it; the 1876 map's
@@ -925,6 +944,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in shifted and f.endswith(('battle.json', 'index.html')))]
     audited = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_audit_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in audited and f.endswith(('battle.json', 'index.html')))]
+    reviewed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_review_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reviewed and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rolled and f.endswith(('battle.json', 'index.html')))]
     opened = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_main_only(rev, f.split('/')[1])})
@@ -937,6 +958,7 @@ def main(argv):
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
     if timed: print('    the eighteenth exception, ordered by Morgan on 24 Dec 2026 (Trenton\'s corrections and "The Princeton road is closed", D-474, D-477, D-479): %s differs from %s only in the clocks, routes, one position and the one new event the approved rows name (trenton_times_only())' % (', '.join(timed), rev))
     if ground: print('    the nineteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1863 map for Gettysburg, on trial, D-467): %s differs from %s only in that map, kept off the menu, its names and its sources (gettysburg_1863_only())' % (', '.join(ground), rev))
+    if reviewed: print('    the twenty-second exception, ordered by Morgan on 26 Dec 2026 (his review of the Trenton views, D-496, D-497): %s differ from %s only in the second "Trenton" on View 2 and the moment line 4 of View 4 lights (trenton_review_only())' % (', '.join(reviewed), rev))
     if shifted: print('    the twenty-first exception, ordered by Morgan on 26 Dec 2026 (Gettysburg\'s units on the true ground, D-503): %s differs from %s only in the places its list of moves names, the 1876 map\'s fit and the words on it (gettysburg_moves_only())' % (', '.join(shifted), rev))
     if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))

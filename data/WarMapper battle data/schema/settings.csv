@@ -273,7 +273,7 @@ stepper.N.run_on,true/false,"view N: after its last number it holds run_on_secon
 stepper.N.run_on_seconds,number,"view N, with run_on: how long the box stays after the last number (3)"
 stepper.N.seconds,number,"view N: seconds of play from its first moment to its last, holds aside (default: from the pace of its moves)"
 stepper.N.side_colours,true/false,"view N: each number, in the box and on the map, takes the colour of the side of the force its line is tied to, and a heading that of the lines under it (25 Dec 2026, D-475: the Trenton chapter, View 2, two plans)"
-stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens)"
+stepper.N.skip_names,text,"view N: names of the base map this view leaves out, a list (View 1: Cowpens); a clash's id: that battle ahead carries its name only where its town's finds no room (26 Dec 2026)"
 stepper.N.solid,true/false,"view N: every route line is drawn solid, the straight legs with no road on record too (View 3, 13 Dec 2026)"
 stepper.N.space_seconds,number,"view N, with steady: each numbered line comes on at least this long after the one before; the time comes from the waits between them (the clock runs through them); only with no wait between does the clock hold (Fix 11: 2, D-222)"
 stepper.N.steady,true/false,"view N: the clock rides the views forces along their routes at one on-screen speed, with no wait at a stop; numbers still come on as a stop is reached (View 3, 13 Dec 2026)"

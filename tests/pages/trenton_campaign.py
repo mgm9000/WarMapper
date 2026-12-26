@@ -9,10 +9,11 @@ its number; the camera is still while a view plays; Next and Back run the chapte
 The audit (25 Dec 2026): the marches on the map's roads, the flags of Princeton and Trenton through 3 January, and the plan's two columns together.
 View 3 from the chapter (Prompt 5): about 130 s, nine numbers in order at least 2 s apart, the clock still while the camera moves, the box
 fitting without a scroll, nothing under it at the opening, and the end line in the words approved for View 4.
+Morgan's review of 26 Dec 2026: "Trenton" once on View 2 (D-496), View 4's number 4 as Cornwallis sets out (D-497), the event buttons (D-498).
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common as C
+import common as C, event_buttons as E
 
 CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
 LU, AF = 'trenton-lead-up-1776', 'trenton-aftermath-1777'
@@ -73,6 +74,25 @@ def audit(rep, lead=None, after=None):
     rep.ok([i['id'] for i in plans] == ['TL-WA-P1', 'TL-WA-P2'], "audit: Washington's plan is %s (two columns wanted)" % [i['id'] for i in plans])
 
 
+def fourth(R, rep, W):
+    """D-497 (Morgan, 26 Dec 2026: "View 4, event 4 info should be highlighted 2 seconds earlier"): 29.5 s, not 31.5; and the others where they were"""
+    P = [r for r in R if r.get('ph') == 'play']; nums = [x.get('number') for x in C.battle(AF)['views'][0]['lines']]; first = {}
+    for i, r in enumerate(P):
+        for m in r['mk']: first.setdefault(nums[int(m.split(':')[1])], i * C.STEP / 1000)
+    for n, s in ((1, 4.0), (2, 10.9), (3, 22.0), (4, 29.5), (5, 33.6), (6, 38.2), (7, 38.6)):
+        rep.ok(n in first and abs(first[n] - s) <= 0.35, '%s: number %d comes on at %s s (%.1f wanted)' % (W, n, first.get(n), s))
+
+
+def once(br, rep):
+    """D-496 (Morgan's review list, 26 Dec 2026): View 2 writes "Trenton" once, at every size"""
+    for w, h in ((1920, 1080), (1600, 900), (1440, 900), (1366, 768), (1280, 720), C.PHONE):
+        pg, errs = C.open_stepped(br, LU, w, h, TAIL + '#vw=2'); C.tick(pg, 30)
+        n = pg.evaluate("[].filter.call(document.querySelectorAll('#ov text'),t=>/^Trenton$/.test(t.textContent)).length")
+        rep.ok(n == 1, 'View 2 at %dx%d writes "Trenton" %d times at its end' % (w, h, n)); pg.evaluate("__wm.viewGo(1,'play')"); most = 0
+        for _ in range(48): C.tick(pg, 4); most = max(most, pg.evaluate("[].filter.call(document.querySelectorAll('#ov text'),t=>/^Trenton$/.test(t.textContent)).length"))
+        rep.ok(most <= 1, 'View 2 at %dx%d writes "Trenton" %d times while it plays' % (w, h, most)); pg.close()
+
+
 def plans(br, rep, w, h):
     """View 2: both columns of Washington's plan come on with number 4, neither before it"""
     pg, errs = C.open_stepped(br, LU, w, h, TAIL + '#vw=2'); pg.evaluate("__wm.viewGo(1,'play')"); seen = []
@@ -100,6 +120,7 @@ def view(br, rep, page, k, lines, w, h):
         rep.ok(e['lines'] == list(range(1, lines + 1)), '%s: the box numbers its lines %s (1 to %d wanted)' % (W, e['lines'], lines))
         rep.ok(sorted(set(e['marks'])) == e['lines'], '%s: numbers on the map %s, lines in the box %s' % (W, sorted(set(e['marks'])), e['lines']))
         rep.ok(not e['under'] and e['over'] <= 0, '%s: under the box %s; the box scrolls by %d px' % (W, e['under'][:5], e['over']))
+        if page == AF: fourth(R, rep, W)
         rep.ok(lo <= secs <= hi, '%s: the view plays for %.0f s (%d to %d)' % (W, secs, lo, hi))
         rep.note('%s: %.0f s' % (W, secs))
     rep.ok(not errs, '%s: page errors: %s' % (W, errs[:3])); pg.close()
@@ -134,14 +155,14 @@ def walk(br, rep):
     pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (C.serve(), LU, TAIL)); ready()
     pg.click('#vwnext'); pg.wait_for_timeout(1500); rep.ok(pg.evaluate('__wm.views().i') == 1, 'walk: Next from View 1 does not open View 2')
     pg.click('#vwnext'); pg.wait_for_url('**/playbacks/trenton/**'); ready()
-    pg.goto('http://127.0.0.1:%d/playbacks/trenton/%s#at=1776-12-26T12:00' % (C.serve(), TAIL)); pg.reload(); ready()
+    pg.goto('about:blank'); pg.goto('http://127.0.0.1:%d/playbacks/trenton/%s#at=1776-12-26T12:00' % (C.serve(), TAIL)); ready()   # by a blank page: a reload could lose the moment to the address the page itself writes about 2 s after it opens
     pg.wait_for_function("[...document.querySelectorAll('[data-lnk]')].length>1", timeout=90000)
     link('Open it →'); pg.wait_for_url('**/%s/**' % AF); ready()
     rep.ok('Start again' in pg.evaluate("document.getElementById('vwnext').textContent"), 'walk: View 4 does not offer to start again')
     pg.click('#vwback'); pg.wait_for_url('**/playbacks/trenton/**'); ready(); link('where it ends'); pg.wait_for_url('**/%s/**' % LU); ready()
     rep.ok(pg.evaluate('__wm.views().i') == 1, 'walk: Back from the battle does not open View 2 (%s)' % at())
     pg.click('#vwback'); pg.wait_for_timeout(2500); rep.ok(pg.evaluate('__wm.views().i') == 0, 'walk: Back from View 2 does not open View 1')
-    pg.goto('http://127.0.0.1:%d/playbacks/%s/%s#vw=4' % (C.serve(), AF, TAIL)); pg.reload(); ready()
+    pg.goto('about:blank'); pg.goto('http://127.0.0.1:%d/playbacks/%s/%s#vw=4' % (C.serve(), AF, TAIL)); ready()
     pg.click('#vwnext'); pg.wait_for_url('**/chapters/%s/**' % CHAPTER)
     rep.ok(not errs, 'walk: page errors: %s' % errs[:3]); pg.close()
 
@@ -150,7 +171,9 @@ def quick(br, rep, sizes=C.QUICK_SIZES):
     for w, h in sizes:
         for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
         plans(br, rep, w, h); battle(br, rep, w, h)
-    walk(br, rep)
+    walk(br, rep); once(br, rep)
+    E.views(br, rep, LU, TAIL); E.battle(br, rep, 'trenton', TAIL); E.views(br, rep, AF, TAIL); E.none(br, rep, 'trenton')
+    for p in (LU, 'trenton', AF): E.phone(br, rep, p, TAIL)
 
 
 def full(br, rep, argv):
