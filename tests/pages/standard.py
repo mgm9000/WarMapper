@@ -203,6 +203,7 @@ def relief(br, rep, page):
     """a page whose relief is ready made opens with it, and asks for no elevation tile"""
     import build
     P = C.battle(page)['playback'] or {}; info = {b['id']: b for b in P.get('bases') or []}
+    if page in TRIAL_MAP: return   # its one relief belongs to a map the page does not open on; a map off the menu works its ground out from the tiles (tools/make_relief.py)
     if page in build.RETIRED or page in build.PREVIEW_ONLY or not any((b.get('terrain') or {}).get('picture') for b in info.values()): return
     url = 'http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)
     READY = "()=>{if(!window.__wm||!__wm.relief)return false;const v=Object.values(__wm.relief().maps);return v.length>0&&v.every(x=>x.state==='ready')}"
@@ -381,6 +382,34 @@ def main_map(br, rep, page):
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
+TRIAL_MAP = {'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old')}   # a reconstruction on trial, its id, names on it, and the map the page still opens on
+
+
+def trial_map(br, rep, page):
+    """Gettysburg still opens on Bachelder's 1876 map while its 1863 reconstruction is on trial (D-467; claude/gettysburg-recon-prompts.md, Prompt 2): the new map
+    is off the menu and in the map details, draws its own lines and names, and gives the way back. Prompt 4 moves the page to MAIN_MAP if Morgan chooses the new map."""
+    if page not in TRIAL_MAP: return
+    trial, recon, names, main = TRIAL_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
+
+    def shows(want, why):
+        try: pg.wait_for_function("id => window.__wm && (/[#&]map=([^&]*)/.exec(location.hash) || [])[1] === id", arg=want, timeout=30000); return True
+        except Exception: rep.fail('%s: %s: %s' % (page, why, pg.evaluate('location.hash'))); return False
+
+    def go():
+        if not shows(main, 'it no longer opens on %s' % main): return
+        rep.ok(pg.locator('#b-%s' % main).count() == 1 and pg.locator('#b-%s' % trial).count() == 0, '%s: the Type of map menu should offer %s and not %s, which is on trial (SR-15)' % (page, main, trial))
+        pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % trial, timeout=15000)
+        if not shows(trial, 'the i button does not open %s' % trial): return
+        lay = pg.evaluate("r => ['road', 'rail', 'bank', 'stream', 'detail'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
+        rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, trial, lay))
+        pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, trial, names))
+        pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s gives no way back to %s' % (trial, main))
+    try: go()
+    except Exception as e: rep.fail('%s: trial map: %s' % (page, str(e).splitlines()[0]))
+    rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -392,7 +421,7 @@ def quick_page(br, rep, page):
     relief(br, rep, page)
     dragoons(br, rep, page)
     standard_key(br, rep, page)
-    main_map(br, rep, page)
+    main_map(br, rep, page); trial_map(br, rep, page)
 
 
 def quick(br, rep, only=None):
@@ -485,6 +514,19 @@ def refolded(root, page):
 KNOWN_LENGTH = ('trenton', 'cowpens', 'guilford-courthouse')
 
 
+# Morgan, 25 Dec 2026 ("FIx these issues", D-490): these pages' marches were moved onto the map's roads, so their symbols cannot lie where main has them. What
+# these frames ask is whether the PLAYER draws anything differently, so both players are given this branch's rows for them, and no frame may differ. The rows
+# themselves are held to the approved list by check_preview.py (trenton_audit_only()). Once the rows are on main this does nothing, and the entry can come out.
+ROWS_MOVED = ('trenton-aftermath-1777',)
+
+
+def same_rows(rep, other):
+    for p in ROWS_MOVED:
+        mine, main = os.path.join(C.ROOT, 'playbacks', p), os.path.join(other, 'playbacks', p)
+        if open(os.path.join(mine, 'battle.json'), 'rb').read() == open(os.path.join(main, 'battle.json'), 'rb').read(): continue
+        shutil.rmtree(main); shutil.copytree(mine, main); rep.note("frames: %s: its rows changed with Morgan's word (D-490); both players draw this branch's rows" % p)
+
+
 def jobs(): return [(p, '') for p in pages()] + [('greene-lead-up-1780', C.CH)]
 
 
@@ -492,7 +534,7 @@ def frames(br, rep, sizes=((1440, 900),)):
     """every drawn frame of every page alone (and the lead-up from the chapter) against origin/main's: each symbol's place, the camera and the clock"""
     if not C.git('diff', '--name-only', 'origin/main', '--', 'app').strip():
         rep.note('frames: app/ is as on origin/main, so every page draws as main draws it (byte for byte: check_preview.py); not played'); return
-    other = main_copy()
+    other = main_copy(); same_rows(rep, other)
     for p, tail in jobs():
         for w, h in sizes:
             once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p)
@@ -534,7 +576,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
     C.part(rep, 'all_options')
     C.part(rep, 'all_small_screens')
     C.part(rep, 'all_map_room')

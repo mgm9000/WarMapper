@@ -8,7 +8,7 @@ What it holds: the box covers no force, flag, number or clash and does not scrol
 its number; the camera is still while a view plays; Next and Back run the chapter in order; the two new pages' forces are on no other page.
 The audit (25 Dec 2026): the marches on the map's roads, the flags of Princeton and Trenton through 3 January, and the plan's two columns together.
 View 3 from the chapter (Prompt 5): about 130 s, nine numbers in order at least 2 s apart, the clock still while the camera moves, the box
-fitting without a scroll and nothing under it at the opening.
+fitting without a scroll, nothing under it at the opening, and the end line in the words approved for View 4.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,6 +18,7 @@ CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
 LU, AF = 'trenton-lead-up-1776', 'trenton-aftermath-1777'
 VIEWS = ((LU, 0, 5), (LU, 1, 6), (AF, 0, 8))      # page, its view, the numbered lines of its box
 LENGTH = {(LU, 0): (6, 16), (LU, 1): (3, 14), (AF, 0): (50, 75)}   # seconds a view plays
+END_LINE = '26 Dec: Washington recrosses the Delaware with 900 prisoners.'   # View 3's last words: View 4's line 1, as approved (D-476)
 # View 3: a symbol on the move passes under number 3 (1440x900) and number 5 (1920x1080) for a moment; and the page keeps the opening's list of towns after they have left the screen
 KNOWN_V3 = ('number 3 lies on T-US-STIR', 'number 5 lies on T-HE-ARTR')
 NOW = """(()=>{const v=__wm.views(),b=document.querySelector('.vwb[id]')&&document.getElementById('vwbox'),c=%s;
@@ -28,6 +29,8 @@ def formats(rep):
     ch = json.load(open(os.path.join(C.ROOT, 'chapters', CHAPTER + '.json'), encoding='utf-8'))
     rep.ok(ch['order'] == [LU, 'trenton', AF] and ch['noindex'] is True, 'files: the chapter runs %s, noindex %s' % (ch['order'], ch['noindex']))
     rep.ok([(s['n'], s['page']) for s in ch['steps']] == [(1, LU), (2, LU), (3, 'trenton'), (4, AF)], 'files: the bar reads %s' % [(s['n'], s['page']) for s in ch['steps']])
+    page3 = C.battle('trenton')['playback']['skip']; mine = [x for x in ch['playbacks'] if x['page'] == 'trenton'][0]['playback']['skip']
+    rep.ok(mine[0]['note'] == page3[0]['note'] and mine[1]['note'] == END_LINE, "files: View 3's two notes are %s" % [x['note'] for x in mine])
     ours = {t['unit'] for p in (LU, AF) for t in C.battle(p)['tracks']}
     for p in sorted(os.listdir(os.path.join(C.ROOT, 'playbacks'))):
         if p in (LU, AF) or not os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'battle.json')): continue

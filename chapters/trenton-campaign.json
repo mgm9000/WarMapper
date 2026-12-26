@@ -70,6 +70,24 @@
    "playback": {
     "presenter": {
      "offer": true
+    },
+    "skip": [
+     {
+      "from": "1776-12-25T18:00",
+      "to": "1776-12-26T03:00",
+      "after_seconds": 8,
+      "note": "The crossing takes all night: on to 03:00, with the army over the river."
+     },
+     {
+      "from": "1776-12-26T11:29",
+      "to": "1776-12-26T11:30",
+      "after_seconds": 0,
+      "note": "26 Dec: Washington recrosses the Delaware with 900 prisoners."
+     }
+    ],
+    "groups": [],
+    "formations": {
+     "on": true
     }
    },
    "links": [
@@ -115,6 +133,15 @@
        40.2145,
        -74.755,
        40.2335
+      ]
+     },
+     {
+      "from": "1776-12-26T09:30",
+      "fit": [
+       -74.892,
+       40.14,
+       -74.64,
+       40.355
       ]
      }
     ],
@@ -292,7 +319,7 @@
      },
      {
       "from": "1776-12-26T09:30",
-      "rate": 3.0
+      "rate": 4.5
      }
     ],
     "lines": [

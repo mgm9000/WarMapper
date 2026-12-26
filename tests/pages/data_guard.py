@@ -47,6 +47,14 @@ def names_asked(k, col, x, y):
     return {n: v for n, v in a.items() if n not in ('MD', 'DE')} == {n: v for n, v in b.items() if n not in ('MD', 'DE')}
 
 
+# Morgan, 25 Dec 2026 ("please add this improvement"): Trenton's View 3 gets its third, wider camera position. The cell is a list of camera
+# positions in JSON, so the marks round each word read as quotation marks; no quotation is in it. Only this cell, and only an entry added at its end.
+def camera_added(k, col, x, y):
+    if col != 'value' or k != ('trenton-campaign', 'trenton', 'views.each'): return False
+    a, b = json.loads(x), json.loads(y)
+    return len(b) == len(a) + 1 and b[:len(a)] == a
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -81,7 +89,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)

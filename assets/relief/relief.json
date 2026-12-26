@@ -150,6 +150,36 @@
     "ecnomus-256-z10.heights": "674aa3e159b65461"
    }
   },
+  "gettysburg-1863-z14": {
+   "settings": {
+    "doubt": false,
+    "extent": [
+     -77.418,
+     39.745,
+     -77.072,
+     39.935
+    ],
+    "open_m": 40,
+    "relief": 2,
+    "sheet": [
+     -77.305,
+     39.78,
+     -77.18,
+     39.9
+    ],
+    "smooth_m": 30,
+    "tint": false,
+    "zoom": 14
+   },
+   "code": "7f3ea7fce8a066e8",
+   "size": [
+    4067,
+    2918
+   ],
+   "files": {
+    "gettysburg-1863-z14.avif": "e7be4f0150f13a73"
+   }
+  },
   "guilford-1781-z14": {
    "settings": {
     "doubt": false,

@@ -409,9 +409,29 @@ def trenton_times_only(rev, name):
     return C.page_current(name)
 
 
+def gettysburg_1863_only(rev, name):
+    """Morgan, 24 and 25 Dec 2026 (claude/gettysburg-recon-prompts.md, D-467: "Build Prompts for Option B"; D-502). The nineteenth exception, for
+    Gettysburg only: its battle file may differ from main in one new reconstruction, the hidden base that shows it, the names read for it and the
+    sources only it cites; and in nothing else: no unit, track, event, text or other setting, and the page still opens where it did. The page is what
+    tools/build.py makes of it."""
+    if name != 'gettysburg': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); rid = 'gettysburg-1863'
+    if a.get('reconstructions') or [r['id'] for r in b.pop('reconstructions', [])] != [rid]: return False          # on main already: nothing to except
+    bases = b['playback']['bases']; new = bases.pop()
+    if new.get('id') != 'r63t' or new.get('recon') != rid or new.get('hidden') is not True or not new.get('note'): return False
+    b['labels'] = [l for l in b['labels'] if l.get('show') != 'recon']
+    for s in ('S39', 'S300', 'S301', 'S302'):
+        if s not in a['sources']: b['sources'].pop(s, None)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def trenton_audit_only(rev, name):
     """Morgan, 25 Dec 2026, 20:34 PT, on the Prompt 6 audit of the Trenton chapter: "1. FIx these issues  2. agree with the change." (D-490 to D-495;
-    claude/trenton-four-views-p6-outcome.md, pipeline/trenton_audit_fixes_2026_12_25.py). The nineteenth exception, for the chapter's three pages: only the
+    claude/trenton-four-views-p6-outcome.md, pipeline/trenton_audit_fixes_2026_12_25.py). The twentieth exception, for the chapter's three pages: only the
     fields AUDIT lists may differ from main, each of the rows that script names; a march keeps both its ends, or ends at a position main has; no position and no unit moves, and no
     rating but three places' holders; and the page is what tools/build.py makes of it."""
     AUDIT = {'trenton': [r'events/TE09/(text|sources)'],
@@ -840,6 +860,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in trial and f.endswith(('battle.json', 'index.html')))]
     timed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_times_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in timed and f.endswith(('battle.json', 'index.html')))]
+    ground = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_1863_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ground and f.endswith(('battle.json', 'index.html')))]
     audited = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_audit_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in audited and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
@@ -851,7 +873,8 @@ def main(argv):
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
     if timed: print('    the eighteenth exception, ordered by Morgan on 24 Dec 2026 (Trenton\'s corrections and "The Princeton road is closed", D-474, D-477, D-479): %s differs from %s only in the clocks, routes, one position and the one new event the approved rows name (trenton_times_only())' % (', '.join(timed), rev))
-    if audited: print('    the nineteenth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
+    if ground: print('    the nineteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1863 map for Gettysburg, on trial, D-467): %s differs from %s only in that map, kept off the menu, its names and its sources (gettysburg_1863_only())' % (', '.join(ground), rev))
+    if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
