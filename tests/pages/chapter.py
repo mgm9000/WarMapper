@@ -152,7 +152,7 @@ def seen(page):
 
 def promoted(rep):
     page = read_text(COURSE); start = read_text(os.path.join('chapters', CHID, 'index.html'))
-    sec = re.search(r'(?s)<article class="day" id="c04">.*?</article>', page).group(0)
+    sec = re.search(r'(?s)id="chapter-%s".*?</section>' % CHID, page).group(0)   # the Greene part: Trenton's sits above it in the same day (D-520)
     links = re.findall(r'href="([^"]+)"', sec)
     want = ['../../chapters/%s/' % CHID] + ['../../playbacks/%s/?chapter=%s' % (p, CHID) for p in ORDER]
     rep.ok(links == want, 'course page: the American Revolutionary War section links %s, not the chapter and its five events in order' % links)
@@ -182,7 +182,7 @@ def course(br, rep):
         pg.goto(base + 'courses/hist-340/index.html')
         rep.ok('preview' not in pg.inner_text('body').lower(), 'course page %d: "preview" is visible' % w)
         rep.ok(pg.evaluate('document.documentElement.scrollWidth<=window.innerWidth'), 'course page %d: wider than the window' % w)
-        hrefs = pg.eval_on_selector_all('#c04 a[href]', 'a=>a.map(x=>x.href)')
+        hrefs = pg.eval_on_selector_all('#chapter-%s a[href]' % CHID, 'a=>a.map(x=>x.href)')
         rep.ok(len(hrefs) == 6, 'course page %d: %d links in the section, not 6' % (w, len(hrefs)))
         for url in hrefs:
             r = pg.goto(url); short = url.split(base)[1]

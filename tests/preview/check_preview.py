@@ -256,7 +256,8 @@ def retired_course(rev):
     return out if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() == build.course_page(os.path.dirname(path)) else []
 
 
-PROMOTED = {'hist-340-greene': 'courses/hist-340/index.html'}   # chapter id: the one page that may link to it (22 Dec 2026, Session 7)
+PROMOTED = {'hist-340-greene': ('courses/hist-340/index.html',),   # chapter id: the pages that may link to it (22 Dec 2026, Session 7)
+            'trenton-campaign': ('courses/hist-340/index.html', 'index.html')}   # and the main page's Trenton card (26 Dec 2026, D-520)
 PROMOTED_PAGES = ('greene-lead-up-1780', 'greene-sc-1781')       # the chapter's own pages that came off build.PREVIEW_ONLY that day
 
 
@@ -453,6 +454,53 @@ def trenton_review_only(rev, name):
     return found == want
 
 
+WORKING_NOTE = re.compile(r'Morgan to review|by Claude')   # the review notes of a chapter still being built
+PILOT = 'Unit positions come from the data pilot spreadsheet'
+
+
+def trenton_public_only(rev, name):
+    """Morgan, 26 Dec 2026 ("Yes to all, publish now"; D-520, D-521; pipeline/trenton_public_2026_12_26.py). The twenty-third exception, for Trenton's three pages:
+    a `review` note naming who drafted or audited may read "Needs review", and the battle page's About line on where positions come from is reworded. Nothing
+    else differs, but for what the twenty-second exception allows while pull request 261 is not yet on main; the page is what tools/build.py makes."""
+    if name not in ('trenton', 'trenton-lead-up-1776', 'trenton-aftermath-1777'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    ours = []; rest = set()
+    def walk(x, y, at):
+        if x == y: return
+        if isinstance(x, dict) and isinstance(y, dict):
+            for k in set(x) | set(y): walk(x.get(k), y.get(k), at + (k,))
+        elif isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+            for k, (p, q) in enumerate(zip(x, y)): walk(p, q, at + (k,))
+        elif at and at[-1] == 'review' and y == 'Needs review' and WORKING_NOTE.search(x or ''): ours.append(at)
+        elif name == 'trenton' and 'about' in at and str(x).startswith(PILOT) and str(y).startswith('Unit positions are built from'): ours.append(at)
+        else: rest.add(at)
+    walk(json.loads(old), json.load(open(path, encoding='utf-8')), ())
+    reviewed = {'trenton-lead-up-1776': {('views', 1, 'skip_names')}, 'trenton-aftermath-1777': {('views', 0, 'lines', 3, 'at')}}.get(name, set())
+    if not ours or not all(any(at[:len(w)] == w for w in reviewed) for at in rest): return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
+def trenton_public_course(rev):
+    """The same order: main's course.json with the chapter file trenton-campaign added to the American Revolutionary War section, before Greene's, and
+    nothing else; the course page is what tools/build.py makes of it, and the main page differs only in the Trenton card."""
+    import build
+    old = git_show(rev, 'courses/hist-340/course.json'); path = os.path.join(ROOT, 'courses', 'hist-340', 'course.json')
+    if old is None or not os.path.exists(path): return []
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    e = next((x for x in a['sections'] if x['id'] == 'c04'), None)
+    if not e or 'trenton-campaign' in [x['id'] for x in e.get('chapter_files', [])]: return []
+    e['chapter_files'].insert(0, {'id': 'trenton-campaign', 'readings': {'trenton': 'American Military History, vol. 1, ch. 3, pp. 70-72'}})
+    if a != b: return []
+    if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() != build.course_page(os.path.dirname(path)): return []
+    out = ['courses/hist-340/course.json', 'courses/hist-340/index.html']
+    card = re.compile(r'<a class="card" href="playbacks/trenton[^"]*">.*?</a>', re.S)
+    was = git_show(rev, 'index.html').decode('utf-8'); now = open(os.path.join(ROOT, 'index.html'), encoding='utf-8', newline='').read()
+    if len(card.findall(was)) == 1 and len(card.findall(now)) == 1 and card.sub('', was) == card.sub('', now): out.append('index.html')
+    return out
+
+
 def gettysburg_moves_only(rev, name):
     """Morgan, 26 Dec 2026, on the list of moves (claude/gettysburg-recon-prompts.md, Prompt 5; D-503, D-515 to D-517: "Yes, all as listed", "Yes, follow", "Yes, refit it"). The twenty-first
     exception, for Gettysburg only: the rows pipeline/georef/gettysburg_moves.csv lists stand where that list says, with the words on how the place was found and what a note measures from it; the 1876 map's
@@ -563,8 +611,8 @@ def unlinked(rev):
         if not os.path.exists(p) or f.endswith('battle.json') and False: continue
         if f.startswith('playbacks/') and f.split('/')[1] in build.RETIRED and f.endswith('index.html'): continue   # the pointer at a retired page's address leads to the lead-up on purpose (SC-20)
         t = open(p, encoding='utf-8', errors='replace').read()
-        for cid, page in PROMOTED.items():   # the one page that lists a promoted chapter: its start page and ?chapter=<id> links, and no other chapter's
-            if f == page: t = re.sub(r'(\.\./\.\./chapters/%s/|\?chapter=%s)(?![A-Za-z0-9-])' % (cid, cid), '', t)
+        for cid, pages in PROMOTED.items():   # the pages that list a promoted chapter: its start page and ?chapter=<id> links, and no other chapter's
+            if f in pages: t = re.sub(r'(\.\./\.\./chapters/%s/|\?chapter=%s)(?![A-Za-z0-9-])' % (cid, cid), '', t)
         if 'chapters/' in t or '?chapter=' in t: bad.append(f)
     return bad
 
@@ -919,6 +967,9 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in shifted and f.endswith(('battle.json', 'index.html')))]
     audited = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_audit_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in audited and f.endswith(('battle.json', 'index.html')))]
+    public = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_public_only(rev, f.split('/')[1])})
+    tcourse = trenton_public_course(rev)
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in public and f.endswith(('battle.json', 'index.html'))) and f not in tcourse]
     reviewed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and trenton_review_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reviewed and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
@@ -931,6 +982,7 @@ def main(argv):
     if trial: print('    the seventeenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1776 map as Trenton\'s main map, D-459): %s differs from %s only in that map, its names and sources, Faden\'s place in the map details and two map texts (trenton_1776_only())' % (', '.join(trial), rev))
     if timed: print('    the eighteenth exception, ordered by Morgan on 24 Dec 2026 (Trenton\'s corrections and "The Princeton road is closed", D-474, D-477, D-479): %s differs from %s only in the clocks, routes, one position and the one new event the approved rows name (trenton_times_only())' % (', '.join(timed), rev))
     if ground: print('    the nineteenth exception, ordered by Morgan on 24 Dec 2026 (a reconstructed 1863 map for Gettysburg, on trial, D-467): %s differs from %s only in that map, kept off the menu, its names and its sources (gettysburg_1863_only())' % (', '.join(ground), rev))
+    if public or tcourse: print('    the twenty-third exception, ordered by Morgan on 26 Dec 2026 ("Yes to all, publish now", D-520, D-521): %s differ from %s only as trenton_public_only() and trenton_public_course() say (the draft notes read "Needs review", one About line, the Trenton card and the course page\'s Trenton entry)' % (', '.join(public + tcourse), rev))
     if reviewed: print('    the twenty-second exception, ordered by Morgan on 26 Dec 2026 (his review of the Trenton views, D-496, D-497): %s differ from %s only in the second "Trenton" on View 2 and the moment line 4 of View 4 lights (trenton_review_only())' % (', '.join(reviewed), rev))
     if shifted: print('    the twenty-first exception, ordered by Morgan on 26 Dec 2026 (Gettysburg\'s units on the true ground, D-503): %s differs from %s only in the places its list of moves names, the 1876 map\'s fit and the words on it (gettysburg_moves_only())' % (', '.join(shifted), rev))
     if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))

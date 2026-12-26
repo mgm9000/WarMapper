@@ -70,6 +70,12 @@ def refitted(sheet, k, col=None):
     return sheet == 'U.S. Civil War/Maps.csv' and k == ('gettysburg',) and col == 'fit'
 
 
+# Morgan, 26 Dec 2026 ("Yes to all, publish now"; D-521): a Trenton row's note of who drafted or audited it may read "Needs review". Some of those notes
+# quote him, so the quoted words go with them; they stay on record in the outcome notes. Only this column, only Trenton's campaigns, only this value.
+def made_public(sheet, k, col, x, y):
+    return col == 'review_status' and y == 'Needs review' and sheet.startswith('Revolutionary War/') and k[0].startswith(('TL', 'TA')) and ('by Claude' in x or 'Morgan to review' in x)
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -105,7 +111,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)
