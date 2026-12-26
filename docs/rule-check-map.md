@@ -79,6 +79,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-71 Sea battles open wide, then deploy | | orientation/camera_check (sea battles) | |
 | SR-72 A chapter preview only from the chapter | bytes (every standard page as main; nothing links a preview); each chapter page's formats (the standard page has no views) | the five page checks opened alone; check_preview.py --browser | |
 | SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); chapter formats | pages/standard (dragoons), parts/chapter_sizes | which units the sources call dragoons |
+| SR-74 The event buttons | pages/trenton_campaign (event_buttons: every numbered line lit in order, a press about a second, Back, a phone) | pages/chapter (event_buttons on the five Greene pages) | |
 
 ## Morgan's decisions held by the Greene chapter's checks
 
