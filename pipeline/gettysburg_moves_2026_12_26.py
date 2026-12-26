@@ -79,7 +79,7 @@ top += [row(''), row('Independent check', 'result'),
         row('The railroad cut', "The map's bars for Davis at the cut (P38) land within 5 m of the railroad's bed. On the first fit they lay about 30 m south-west of it."),
         row('Willoughby Run between the pike and the railroad (P24)', 'Lands 4 m from the run as the Park Service draws it. On the first fit, 60 m.'),
         row('Roads', "Along 27 roads that keep their old line, Warren's lie 6.5 m from today's in the middle case (620 places)."),
-        row('Readings of November', "Every bar of 11 a.m. and after was read again on 26 Dec 2026. 29 of 110 readings missed their bars by more than 40 m and were replaced; both readings are in pipeline/georef/gettysburg_readings.csv, with the pixels of every other row."),
+        row('Readings of November', "All 110 readings were laid back over the full scans on 26 Dec 2026, and the 55 that looked off or were doubtful were read again. 29 missed their bars by more than 40 m and were replaced; both readings are in pipeline/georef/gettysburg_readings.csv, with the pixels of every other row."),
         row('')]
 data_io.write_file(G, top + [rows[find('Position read from the map')]] + picks)
 

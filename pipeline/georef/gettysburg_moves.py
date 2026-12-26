@@ -8,8 +8,8 @@ and to the ground by gettysburg_warren_fits.py; no average shift is used. If the
 
   read_px    the reading of November 2026. Taken from where it was written down (gettysburg_day1_picks.txt, gettysburg_day1_rows.py, the Georeference sheet, gettysburg_day2_fit.json); "from the row": worked back
              from the row's own coordinates, which were made with the old fit and nothing else (good to half a metre).
-  again_px   the same bars read again on 26 Dec 2026 off the full scan, where the November reading misses them. AGAIN below: every row of 11 a.m. and after was laid over the scan and read again; those whose
-             reading lies more than 40 m from its bars (the mean of 21 places along the line; 40 m is what the rows claim) take the new one. The morning rows (P04 to P38, P135 to P142) lie on their bars.
+  again_px   the same bars read again on 26 Dec 2026 off the full scan, where the November reading misses them. All 110 readings were laid back over the scans and looked at; the 55 that looked off or were
+             doubtful (AGAIN, AGAIN_2) were read again; of those, the rows whose reading lies more than 40 m from its bars (the mean of 21 places along the line; 40 m is what the rows claim) take the new one.
 FOLLOW: rows that only repeat a row read off the map, and go where it goes.
 """
 import csv, json, math, os, re, sys
