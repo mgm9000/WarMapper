@@ -356,6 +356,7 @@ def main_map(br, rep, page):
     in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it"""
     if page not in MAIN_MAP: return
     main, recon, names, old, sheet = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    asked = []; pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.endswith('.marks.json') else None)
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
 
     def shows(want, why):
@@ -390,6 +391,7 @@ def trial_map(br, rep, page):
     is off the menu and in the map details, draws its own lines and names, and gives the way back. Prompt 4 moves the page to MAIN_MAP if Morgan chooses the new map."""
     if page not in TRIAL_MAP: return
     trial, recon, names, main = TRIAL_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    asked = []; pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.endswith('.marks.json') else None)
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
 
     def shows(want, why):
@@ -404,6 +406,13 @@ def trial_map(br, rep, page):
         lay = pg.evaluate("r => ['road', 'rail', 'bank', 'stream', 'detail'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, trial, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, trial, names))
+        # woods, fences and houses (Prompt 3; D-501): a tint far out and no marks file asked for; close in on McPherson Ridge the marks of that ground only
+        see = "k => { const m = __wm.mv.map, l = m.getStyle().layers.map(x => x.id).filter(i => i.startsWith('rc-%s-' + k)); return l.length && m.queryRenderedFeatures(undefined, {layers: l}).length }" % recon
+        rep.ok(pg.evaluate(see, 'wood') and not asked, '%s: on %s, far out, the woods are not tinted or a marks file is asked for (%s)' % (page, trial, asked[:3]))
+        pg.evaluate("()=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:[-77.2525,39.8355],zoom:15.4})}"); pg.wait_for_timeout(3500)
+        every = [f for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page)) if f.endswith('.marks.json')]
+        rep.ok(all(any(('-%s-' % k) in a for a in asked) for k in ('trees', 'fences', 'houses')) and len(asked) < len(every) / 3 and pg.evaluate(see, 'marks'), '%s: on %s, close in, the page fetched %d of %d marks files (%s) or draws none' % (page, trial, len(asked), len(every), asked[:4]))
+        rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, trial))
         pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s gives no way back to %s' % (trial, main))
     try: go()
     except Exception as e: rep.fail('%s: trial map: %s' % (page, str(e).splitlines()[0]))

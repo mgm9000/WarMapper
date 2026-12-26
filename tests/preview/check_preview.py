@@ -413,13 +413,18 @@ def gettysburg_1863_only(rev, name):
     """Morgan, 24 and 25 Dec 2026 (claude/gettysburg-recon-prompts.md, D-467: "Build Prompts for Option B"; D-502). The nineteenth exception, for
     Gettysburg only: its battle file may differ from main in one new reconstruction, the hidden base that shows it, the names read for it and the
     sources only it cites; and in nothing else: no unit, track, event, text or other setting, and the page still opens where it did. The page is what
-    tools/build.py makes of it."""
+    tools/build.py makes of it. Since the map itself is on main (pull request 257), the same holds of a change to it: the map, its base's note and
+    its names may differ (Prompt 3: woods, fences and houses)."""
     if name != 'gettysburg': return False
     old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
     if old is None or not os.path.exists(path): return False
     a = json.loads(old); b = json.load(open(path, encoding='utf-8')); rid = 'gettysburg-1863'
-    if a.get('reconstructions') or [r['id'] for r in b.pop('reconstructions', [])] != [rid]: return False          # on main already: nothing to except
+    if [r['id'] for r in b.pop('reconstructions', [])] != [rid]: return False
     bases = b['playback']['bases']; new = bases.pop()
+    if a.get('reconstructions'):          # on main already: the same is taken off main's page
+        if [r['id'] for r in a.pop('reconstructions')] != [rid]: return False
+        was = a['playback']['bases'].pop(); a['labels'] = [l for l in a['labels'] if l.get('show') != 'recon']
+        if {k: v for k, v in was.items() if k != 'note'} != {k: v for k, v in new.items() if k != 'note'}: return False
     if new.get('id') != 'r63t' or new.get('recon') != rid or new.get('hidden') is not True or not new.get('note'): return False
     b['labels'] = [l for l in b['labels'] if l.get('show') != 'recon']
     for s in ('S39', 'S300', 'S301', 'S302'):
