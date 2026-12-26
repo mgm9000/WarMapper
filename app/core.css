@@ -517,7 +517,17 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
 .vwraids{list-style:none;margin:2px 0 10px 1.6em;padding:0;font-size:13px}
 .vwraids button{background:none;border:0;padding:2px 0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;gap:6px;align-items:flex-start}
 .vwraids .vwsrc{margin:0 0 4px 22px}
+/* the event buttons (D-498): beside Next on a page in views, or a battle's own buttons; on a phone the arrows alone, on the map at the end of the one-line card */
+.ffg{flex:none;display:inline-flex;gap:6px}
+.ffb{min-width:34px;min-height:34px;padding:0 9px;border-radius:17px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:600 13px var(--body);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.ffb svg{width:14px;height:14px;fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:860px){.vwbar .vwc{padding:0 10px;min-height:30px}.vwbar .vwb{padding:0 12px;font-size:14px}}
+.tlbar>.ffg{margin-right:8px}
+.tlbar>.ffg .ffb{min-height:28px;min-width:30px}
+.ffg.onmap{position:absolute;right:56px;z-index:4;gap:4px}
+.ffg.onmap .ffb{min-height:30px;min-width:36px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.ffg.onmap .ffb span{display:none}
+@media (max-width:860px){.app.ffon .vwcard{right:138px}}
 /* the clock card on a page in views (13 Dec 2026; Morgan: "Reduce the size of that box"): one line, the date alone, with less padding and a
    smaller date that still reads on a projector. The battle's name is already in the title and the card has no second line. Only a page in
    views has .vwon, so no other page is touched. The phone keeps its own sizes (the rules above). */

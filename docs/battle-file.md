@@ -482,7 +482,8 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   the force crosses the screen at one speed from its first move to its last, so the ride takes `seconds`; a wait takes no time and nothing
   holds), `clash_at` (a map `{"clash id": "place id"}`: the clash is drawn against that place's mark, within a symbol's width, and its row
   keeps the battlefield point), `clash_names` (clash ids drawn with their names) and `skip_names` (base-map names left off: `text`, or
-  `text|reconstruction id` for one reconstruction's name), and `name_at` (Fix 4, 13 Dec 2026: a map `{"NORTH CAROLINA": [lon, lat]}`; the view draws that
+  `text|reconstruction id` for one reconstruction's name; since 26 Dec 2026 also a clash's id: that battle ahead carries its name
+  only where a place of the same name finds no room for its own, D-496), and `name_at` (Fix 4, 13 Dec 2026: a map `{"NORTH CAROLINA": [lon, lat]}`; the view draws that
   base-map area name at that place and keeps it over the map's crowding rule, so the place is chosen clear of every force, flag, number and
   clash; a view with no `name_at` is unchanged). In a view the clock card is one line, the date: its battle name, day count and second line
   are not drawn (`clock_note` still sets a second line where a view asks for one).

@@ -55,6 +55,11 @@ def camera_added(k, col, x, y):
     return len(b) == len(a) + 1 and b[:len(a)] == a
 
 
+# Morgan's review of 26 Dec 2026 (D-496): View 2's list of names left off gains the battle ahead. A JSON list again; only this cell, only that entry.
+def name_left_off(k, col, x, y):
+    return col == 'value' and k == ('trenton-lead-up-1776', 'stepper.2.skip_names') and json.loads(y) == json.loads(x) + ['TLC03']
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -90,7 +95,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)

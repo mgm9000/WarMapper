@@ -457,7 +457,7 @@ function oIcon(c){var R=c&&c.raw;if(!R)return '<svg class="oic" width="16" heigh
 function oHeld(p,v){var cur=null;p.ctl.forEach(function(h){if(h.t<=v+1e-6)cur=h});return cur}
 function oClashOf(evid){for(var i=0;i<OC.length;i++)if(OC[i].raw.event===evid)return OC[i];return null}
 function oEase(f){return f<=0?0:f>=1?1:f*f*(3-2*f)}
-function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(),v=t,mi=oMonth(v),m0=O_MS_T[mi],m1=O_MS_T[mi+1]!=null?O_MS_T[mi+1]:T1+31,run=!!(clk&&clk.playing),K=landing?null:oRevK(),bubs=[],chits=[],FL=(landing||vwOn)?0:oFlagF(v,K),hf='';CL_AT={};   // a page in views draws its flags by the view (vwFlag), never the closing stop's   // run: while playing a new clash fades in; stopped, it is shown whole
+function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var later=[],h='',hp='',z=mv.size(),v=t,mi=oMonth(v),m0=O_MS_T[mi],m1=O_MS_T[mi+1]!=null?O_MS_T[mi+1]:T1+31,run=!!(clk&&clk.playing),K=landing?null:oRevK(),bubs=[],chits=[],FL=(landing||vwOn)?0:oFlagF(v,K),hf='';CL_AT={};   // a page in views draws its flags by the view (vwFlag), never the closing stop's   // run: while playing a new clash fades in; stopped, it is shown whole
   // the clashes claim their room first, so the names of places give way to them; the places are drawn under them. On the opening view only the places, unclaimed.
   if(ocOn&&!landing){var put=[],OFA=[[15,-2],[-15,-2],[0,-17],[0,17],[15,15],[-15,15],[15,-17],[-15,-17],[30,0],[-30,0]],OFF=[[0,0],[19,0],[-19,0],[0,-19],[0,19],[14,14],[-14,14],[14,-14],[-14,-14],[30,0],[-30,0]];
     OC.forEach(function(c){ var gx=vwOn?vwGrpOf(c):null; if(gx?v<gx.m-1e-6:v<c.t-1e-6) return; if(vwOn&&!vwClashOk(c)) return; var ap=vwOn?vwAtPlace(c):null,q=S(ap?ap.p:c.p); if(q[0]<-60||q[1]<-60||q[0]>z.w+60||q[1]>z.h+60) return;
@@ -475,12 +475,12 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
       if((mine||gp)&&s>1.02){var ro=Math.min(1,(s-1)/Math.max(0.01,O_SC.scale-1));h+='<circle r="'+f1(8*s*1.7)+'" fill="'+sd.col+'" fill-opacity="'+(0.16*ro).toFixed(3)+'" stroke="var(--u-halo)" stroke-width="4" stroke-opacity="'+(0.8*ro).toFixed(2)+'"/><circle r="'+f1(8*s*1.7)+'" fill="none" stroke="'+sd.col+'" stroke-width="1.8" stroke-opacity="'+ro.toFixed(2)+'"/>'}
       if(cur){var ra=Math.min(born,1);h+='<g opacity="'+ra.toFixed(2)+'"><circle r="14" fill="none" stroke="var(--u-halo)" stroke-width="4" opacity=".8"/><circle r="14" fill="none" stroke="'+sd.col+'" stroke-width="1.6"/></g>'}
       if(sel) h+='<circle r="'+f1(Math.max(16,8*s*2.05))+'" fill="none" stroke="var(--m-sel)" stroke-width="4"/>';
-      h+=oMark(c,s)+'</g></g>'; if(c.raw.ahead){var an=(OEVR[c.raw.event]||{}).name||c.raw.place||'',aw=an.length*6.6+6,ar=[ok[0]+17,ok[1]-8,ok[0]+17+aw,ok[1]+8];if(an&&!L.hit(ar)){L.keep(ar);h+='<text class="opl" style="font-weight:700" x="'+f1(ok[0]+17)+'" y="'+f1(ok[1]+4)+'" opacity="'+o.toFixed(2)+'">'+esc(an)+'</text>'}}   // SR-60: the battle ahead carries its name
+      h+=oMark(c,s)+'</g></g>'; if(c.raw.ahead){var an=(OEVR[c.raw.event]||{}).name||c.raw.place||'',aw=an.length*6.6+6,ar=[ok[0]+17,ok[1]-8,ok[0]+17+aw,ok[1]+8];if(an&&!L.hit(ar)){L.keep(ar);if(vwOn&&vwSkipName({t:c.id}))later.push({n:an,x:ok[0]+17,y:ok[1]+4,o:o});else h+='<text class="opl" style="font-weight:700" x="'+f1(ok[0]+17)+'" y="'+f1(ok[1]+4)+'" opacity="'+o.toFixed(2)+'">'+esc(an)+'</text>'}}   // SR-60: the battle ahead carries its name
       if(vwOn&&vwNamed(c)&&!c.raw.ahead){var cn=(OEVR[c.raw.event]||{}).name||c.raw.place||'',cw=cn.length*7.3+6,cr1=[ok[0]+15,ok[1]-9,ok[0]+15+cw,ok[1]+9],cr2=[ok[0]-15-cw,ok[1]-9,ok[0]-15,ok[1]+9];
         var cs=!L.hit(cr1)?cr1:!L.hit(cr2)?cr2:null;if(cn&&cs){L.keep(cs);h+='<text class="opl" style="font-weight:700" text-anchor="'+(cs===cr1?'start':'end')+'" x="'+f1(cs===cr1?cs[0]:cs[2])+'" y="'+f1(ok[1]+4)+'" opacity="'+o.toFixed(2)+'">'+esc(cn)+'</text>'}}
       var rr=8*Math.max(s,1)*1.6; L.keep([ok[0]-rr,ok[1]-rr,ok[0]+rr,ok[1]+rr]); chits.push({id:'C:'+c.id,r:[ok[0]-rr-2,ok[1]-rr-2,ok[0]+rr+2,ok[1]+rr+2]});
       if(mine&&K.b>0) bubs.push({c:c,at:ok,r:8*s*1.7})})}
-  if(octlOn) OPL.forEach(function(p){if(vwOn&&!vwPlaceOk(p))return;var c=landing?null:oHeld(p,v),town=!/^(fort|post)$/.test(String(p.raw.kind||''));if(!c&&!(town||(landing&&oHeld(p,v))))return;   // a town shows from the start, a fort or post once it is on record (Morgan, 26 Nov 2026)
+  var named={};if(octlOn) OPL.forEach(function(p){if(vwOn&&!vwPlaceOk(p))return;var c=landing?null:oHeld(p,v),town=!/^(fort|post)$/.test(String(p.raw.kind||''));if(!c&&!(town||(landing&&oHeld(p,v))))return;   // a town shows from the start, a fort or post once it is on record (Morgan, 26 Nov 2026)
     var q=S(p.p);if(q[0]<-40||q[1]<-40||q[0]>z.w+40||q[1]>z.h+40)return;
     var sel=orSel==='P:'+p.id;
     var fk=c&&FL>0?O_FL.sides[c.by]:null,FLp=FL;
@@ -492,9 +492,10 @@ function oriSvg(L){ if(!ORI) return ''; O_RT=oRate(t); var h='',hp='',z=mv.size(
     else hp+='<g transform="translate('+f1(q[0])+' '+f1(q[1])+')">'+(sel?'<circle r="10" fill="none" stroke="var(--m-sel)" stroke-width="3.5"/>':'')+oTown()+'</g>';   // no side on record: a plain town mark
     L.keep([q[0]-7,q[1]-7,q[0]+7,q[1]+7]); mv.hits.push({id:'P:'+p.id,r:[q[0]-9,q[1]-9,q[0]+9,q[1]+9]});
     if(placeNames){var npp=NMS&&p.raw.place?nmPair(p.raw.place,p.raw.name,v):[p.raw.name,''],nm=npp[0],w=nm.length*6.1+4,tries=[[q[0]+8,q[1]-7,'start'],[q[0]-8-w,q[1]-7,'end'],[q[0]-w/2,q[1]-22,'middle'],[q[0]-w/2,q[1]+8,'middle'],[q[0]+24,q[1]-7,'start'],[q[0]-24-w,q[1]-7,'end'],[q[0]-w/2,q[1]-34,'middle'],[q[0]-w/2,q[1]+22,'middle']];   // right of the marker, else left, above, below, then clear of a clash drawn on the place
-      for(var ti=0;ti<tries.length;ti++){var T=tries[ti],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);
+      for(var ti=0;ti<tries.length;ti++){var T=tries[ti],rr=[T[0],T[1],T[0]+w,T[1]+14];if(L.hit(rr))continue;L.keep(rr);named[nm]=1;
         hp+='<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(nm)+'</text>';mv.hits.push({id:'P:'+p.id,r:rr});
         if(npp[1]&&sNow>=(Z.full_names||0)){var x2=T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2,r2=[T[0],T[1]+15,T[0]+w,T[1]+27];if(!L.hit(r2)){L.keep(r2);hp+='<text class="lm nmsub" text-anchor="'+T[2]+'" x="'+f1(x2)+'" y="'+f1(T[1]+25)+'">'+esc(npp[1])+'</text>'}}break}}});
+  later.forEach(function(q){if(!named[q.n])hp+='<text class="opl" style="font-weight:700" x="'+f1(q.x)+'" y="'+f1(q.y)+'" opacity="'+q.o.toFixed(2)+'">'+esc(q.n)+'</text>'});   // D-496: a battle ahead a view lists in skip_names carries its name only where its town could not
   if(K&&oRev&&K.b>0&&oRev.trk&&oRev.trk.length)L.forEach(function(u){var tid=u.o&&u.o.tr&&u.o.tr.id,m=oRev.trk.filter(function(x){return x.id===tid})[0];if(!m||(BXR&&m.k&&m.k._bxShown))return;   // N-2: not again, where the move had its own box   // a force's callout at a stop (27 Nov 2026)
     if(u.x<0||u.y<0||u.x>z.w||u.y>z.h)return;bubs.push({c:{id:'U:'+tid,unit:{tr:u.o.tr,k:m.k}},at:[u.x,u.y],r:16})});
   if(!landing&&unitsOn)hf+=oEdges(L,z);
@@ -1361,7 +1362,7 @@ var fpause=0;
 /* Skips (playback.skip): a long stretch where little happens is shown for a moment, then the clock jumps to its end
    (Trenton: the crossing begins at 18:00; two seconds later the army is over the river). Moving the clock by hand is not affected. */
 var SKIP=(function(x){x=x?(Array.isArray(x)?x:Object.keys(x).sort().map(function(k){return x[k]})):[];return x.map(function(s){return {a:B.time(s.from),b:B.time(s.to),ms:(s.after_seconds!=null?s.after_seconds:2)*1000,note:s.note||''}})})(P.skip),skipAcc=0,skipTs=0;
-function doSkip(ts){if(!clk.playing||!SKIP.length){skipTs=0;return}var dt=skipTs?Math.min(100,ts-skipTs):0;skipTs=ts;
+function doSkip(ts){if(!clk.playing||!SKIP.length||(KS&&KS.ff)){skipTs=0;return}var dt=skipTs?Math.min(100,ts-skipTs):0;skipTs=ts;
   var s=SKIP.filter(function(x){return t>=x.a&&t<x.b})[0];if(!s){skipAcc=0;return}skipAcc+=dt;if(skipAcc>=s.ms){skipAcc=0;lastW=null;clk.setTime(s.b);if(s.note)toast(s.note)}}
 function toast(msg){var e=document.createElement('div');e.className='toast';e.textContent=msg;wrap.appendChild(e);setTimeout(function(){e.classList.add('off')},3200);setTimeout(function(){e.remove()},3800)}
 /* How close Follow may come: on a fitted period map with no detail to stream, no closer than about 2.5 screen pixels to a pixel of the picture,
@@ -3228,7 +3229,7 @@ function stepBy(dir,v){var n=STEPS[stepI][0];
 var rng=$('time'); rng.min=0; rng.max=RNG; rng.step=1; rng.value=0; rng.setAttribute('aria-label',byDay?'Day of the battle':'Time of day');
 clk=WM.clock({T0:T0,T1:T1,mv:mv,stopAt:chStopAt(ORI?oStopAt:stopAt),onStop:chOnStop(function(b){if(ORI){oOnStop(b);return}openSummary(b,b>=T1-1e-6&&pzMode==='week'?'week':pzMode)}),
   beforePlay:function(){if(opbOn){opbNext();return false}if(PZ_OK&&pzMode==null&&t<T1-1e-6){ask();return false}},toRange:function(v){return Math.round(t2u(v)*RNG)},fromRange:function(v){return u2t(v/RNG)},
-  rate:function(v){var kr=KS?kbRate(v):0;if(kr)return kr;var r=quietBase(v);return Math.min(r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1),bxCap(v))},onTime:paintTime,   // N-2 (SR-66): never faster than a box up can be read   // the clock's pace, faster through a quiet stretch (pace.quiet)
+  rate:function(v){var n=clkRate(v);return KS&&KS.ff?kbRunRate(v,n):n},onTime:paintTime,   // N-2 (SR-66): never faster than a box up can be read   // the clock's pace, faster through a quiet stretch (pace.quiet)
   snap:byDay?function(v){return Math.round(v)}:null,   // the sources give one position a day, so time settles on nightfall
   arrow:stepBy,
   wheel:function(dd,v){if(stepI===0&&!ORI)return u2t(Math.max(0,Math.min(1,t2u(v)+dd*0.0002)));   // at the finest step scrolling is smooth; at a coarser one each notch is one step
@@ -3578,7 +3579,7 @@ function vwLeadPick(l,list,L,z){if(!(list&&list.length&&Array.isArray(list[0])))
     if(!bad)return c}
   return list[list.length-1]}
 function vwLeadObs(L){var o=[],cr=mv.map.getContainer().getBoundingClientRect();   // the box and the map's own buttons and cards, and the names the loop has not placed yet (towns, places, and area names a view sets)
-  wrap.querySelectorAll('#vwbox,.bl,.ctl,.credit,.split,.optb').forEach(function(e){if(e.hidden)return;var b=e.getBoundingClientRect();if(b.width>2&&b.height>2)o.push([b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top])});
+  wrap.querySelectorAll('#vwbox,.bl,.ctl,.credit,.split,.optb,.ffg.onmap').forEach(function(e){if(e.hidden)return;var b=e.getBoundingClientRect();if(b.width>2&&b.height>2)o.push([b.left-cr.left,b.top-cr.top,b.right-cr.left,b.bottom-cr.top])});
   B.labels.forEach(function(x){if(x.k!=='town'&&x.k!=='place'&&!(x.k==='area'&&vwNameAt(x)))return;if(x.k!=='area'&&(x.show||'current')!==(base.rc?'recon':'current'))return;var na=x.k==='area'?vwNameAt(x):null,q=S(na?B.fromLL(na):x.p);
     if(x.k==='area'){var aw=x.t.length*12.8/2;o.push([q[0]-aw,q[1]-9,q[0]+aw,q[1]+7])}else o.push([q[0]-3,q[1]-15,q[0]+8+x.t.length*5.9+4,q[1]+3])});
   return o}
@@ -3676,7 +3677,7 @@ function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.qu
     var M=vwGateAfter(i);if(M){var mo=GN===M;h+='<button role="tab" data-vg="'+esc(M.id)+'" aria-selected="'+mo+'" class="vwc vwg'+(mo?' on':'')+'" title="'+esc(vwGateLabel(M))+': '+esc(M.g.title||'')+'">'+esc(vwGateLabel(M,ph))+'</button>'}};   // Fix 16: a gate inside the page, after its view
   if(CHS)CHS.forEach(function(x,k){if(chsMine(x)&&VW[x.view-1])stp(VW[x.view-1],x.view-1);else h+='<button role="tab" data-vs="'+k+'" aria-selected="false" class="vwc" title="'+esc(x.title)+'">'+x.n+(ph?'':' '+esc(x.title))+'</button>'});else VW.forEach(stp);
   if(G)h+='<button role="tab" data-vw="'+VW.length+'" aria-selected="'+(vwI===VW.length)+'" class="vwc'+(vwI===VW.length?' on':'')+'">'+esc(vwGateLabel(G,ph&&vwMidGates().length>0))+'</button>';   // Fix 16: on a phone, a page with a gate inside it names both gates short
-  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?(CHS?(NXT.course?'Start again':'Next'):'Next page'):'Next')+' &rarr;</button>';b.innerHTML=h;$('vwback').disabled=vwI<=0&&!vwPrevLink();
+  h+='</div><button class="vwb vwnx" id="vwnext">'+(vwI>=VW.length-(G?0:1)&&NXT?(CHS?(NXT.course?'Start again':'Next'):'Next page'):'Next')+' &rarr;</button>';b.innerHTML=h;ffPlace();$('vwback').disabled=vwI<=0&&!vwPrevLink();
   var bs=b.querySelectorAll('.vwsteps button[data-vw],.vwsteps button[data-vs]');if(!ph&&bs.length>1&&bs[bs.length-1].offsetTop>bs[0].offsetTop+2){Array.prototype.forEach.call(bs,function(q){if(q.hasAttribute('data-vs')){q.textContent=String(CHS[+q.getAttribute('data-vs')].n);return}var k=+q.getAttribute('data-vw');if(k<VW.length)q.textContent=String(chsNo(VW[k]))});if(vwMidGates().length){Array.prototype.forEach.call(b.querySelectorAll('.vwsteps button.vwg'),function(q){var gid=q.getAttribute('data-vg');vwMidGates().forEach(function(x){if(x.G.id===gid)q.textContent=vwGateLabel(x.G,true)})});if(G){var eg=b.querySelector('.vwsteps button[data-vw="'+VW.length+'"]');if(eg)eg.textContent=vwGateLabel(G,true)}}}}   // Fix 16: and, on a page with a gate inside it, the gates their names alone ("Gate III")   // Fix 11: steps whose titles would take two rows (the campaign's six legs) show their numbers alone, the title on hover, as on a phone
 function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length&&!vwGateNow());if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
 /* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
@@ -3700,7 +3701,7 @@ function vwGateBox(G){var g=G.g,dt=String(g.eyebrow||'').split(/\s*\u00b7\s*/)[1
 function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-1)];if(!v)return;
   if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
   var ph=vwPhone(),st=vwState(v),GN=vwGateNow(),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',')+'|'+(GN?GN.id:'');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
-  bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px'}
+  bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px';ffPlace()}
   card.innerHTML='<b>'+(GN?esc(vwGateLabel(GN)):esc(vwWord(v))+' '+chsNo(v)+' of '+(CHS||VW).length)+'</b> &middot; '+esc(GN?(GN.g.title||''):v.title);
   if(ph){vwBoxKey=key;return}
   var pk=vwBoxKey.split('|'),fresh=!bx.innerHTML||pk[1]!==String(v.i)||(pk[4]||'')!==(GN?GN.id:'');vwBoxKey=key;
@@ -3835,8 +3836,9 @@ function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==
   if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
 function vwBack(){if(vwSt&&vwSt.G){vwGo(vwI,'complete');return}if(vwI>0){var M=vwGateAfter(vwI-1);if(M){vwGateGo(M);return}vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 16: Back from a gate inside the page shows its view whole; Back from the view after it, the gate   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
 function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
-  if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end'}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
+  if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end';else if(s.ffq){s.ffq=0;vwFf(-1)}}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
+  if(s.phase==='play'&&s.ff){var q=Math.min(1,(now-s.ff.at)/s.ff.ms);s.start=now-1-1000*(s.ff.from+(s.ff.to-s.ff.from)*ease(q));if(q>=1)s.ff=null}   // D-498: the quick run to the next numbered event
   if(s.phase==='play'){var e=(now-s.start)/1000;s.plan.born.forEach(function(b){if(b.w<=e){if(b.k!=null)s.beat=Math.max(s.beat!=null?s.beat:-1,b.k);b.keys.forEach(function(k){if(!VN[k])VN[k]={born:s.start+b.w*1000,g:b.g,sh:b.sh}})}});
     if(e>=s.plan.total){s.phase='end';panelKey='';vwPan(v,s,now);if(vwRunsOn(s.i))mv.kick()}clk.setTime(s.phase==='end'?v.t1:vwAt(s.plan,e));vwBox();return false}   // the box after the clock (Fix 7): before, the last step set the clock to the view's end after the box was drawn, so the last line (View 3's 8, Charlotte) never lit   // at the end, a box scroll just begun (vwKeep) still wants its frames   // setTime asks for the next frame itself: asking again here would double the frames each time
   if(s.phase==='end'&&s.mode==='play'&&vwRunsOn(s.i)){if(s.endAt==null)s.endAt=now;var hd=1000*(v.raw.run_on_seconds!=null?+v.raw.run_on_seconds:3),fd=1000*(v.raw.fade_out_seconds!=null?+v.raw.fade_out_seconds:1);
@@ -3925,8 +3927,48 @@ function vwStart(){vwInit();if(!VW.length)return;vwOn=true;landing=false;setFoll
   var bl0=document.querySelector('.bl'),rf0=0;if(bl0&&window.ResizeObserver)new ResizeObserver(function(){if(!vwOn||rf0)return;rf0=requestAnimationFrame(function(){rf0=0;vwFit();vwKeep($('vwbox'))})}).observe(bl0);   // the box is fitted above the bottom-left stack; refit when the stack grows or shrinks (the Key button, the clock card), 13 Dec 2026
   window.addEventListener('keydown',function(e){if(!vwOn||prOn)return;var tg=(e.target&&e.target.tagName)||'';if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
     if(tg==='BUTTON'&&(k===' '||k==='Enter'))return;
-    if(k===' '||k==='ArrowRight'||k==='PageDown'){vwNext();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){vwBack();e.preventDefault();e.stopPropagation()}},true);
+    if(k===' '||k==='ArrowRight'||k==='PageDown'){vwNext();e.preventDefault();e.stopPropagation()}else if(k==='ArrowLeft'||k==='PageUp'){vwBack();e.preventDefault();e.stopPropagation()}else if((k===']'||k==='[')&&ffHas()){if(k===']')ffGo();else ffBack();e.preventDefault();e.stopPropagation()}},true);
   var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(!vwOn)return;vwBar();vwBoxKey='';vwBox();vwFit();var v=VW[Math.min(vwI,VW.length-1)];if(v&&vwSt&&!vwSt.gate){mv.map.jumpTo(vwAim(v,!!vwSt.pan))}mv.kick()},200)})}
+
+/* ---------- the event buttons (26 Dec 2026, D-498, SR-74; Morgan: "There needs to be an ability to fast forward through each of the events if a viewer
+   wants to review them quickly", then "Next event button" and "Every map with numbered events") ----------
+   Every page with a box of numbered events (a page in views, or a battle's key events) has two buttons in the bar. Next event: the page's own play is run
+   quickly, in about a second and never slower than it would have gone, to the next numbered line, and goes on from there at its own pace; the forces cross the
+   ground between, none is skipped over. Pressed again on the way it aims at the event after. After the last event it runs to the end of the view or the battle,
+   and at the end it does what Next does. The other button goes back to the event before (or to the start of this one, once it has played a little), and plays
+   on from there. The camera keeps its rule: it moves only between views and between a battle's stretches, and the run waits for it. */
+function ffHas(){if(KS)return KS.lines.some(function(x){return x.n!=null});return VW.some(function(v){return v.lines.some(function(x){return x.n!=null&&x.kind!=='heading'})})}
+var FFE=null;
+function ffPlace(){if(!ffHas())return;var ph=vwPhone(),g=FFE,n=$('vwnext'),st=$('step'),cd=$('vwcard');   // beside Next, or beside a battle's own buttons; on a phone, where the bar is full, on the map at the end of the one-line card
+  if(!g){g=FFE=document.createElement('span');g.className='ffg';g.innerHTML='<button class="ffb" id="ffback" aria-label="Back one event" title="Back one event"><svg viewBox="0 0 16 16"><path d="M2 3v10M9 3L4 8l5 5zM15 3l-5 5 5 5z"/></svg></button><button class="ffb" id="ffgo" aria-label="Next event" title="Run quickly to the next event"><span>Next event</span><svg viewBox="0 0 16 16"><path d="M14 3v10M7 3l5 5-5 5zM1 3l5 5-5 5z"/></svg></button>';
+    g.addEventListener('click',function(e){var q=e.target.closest('button');if(!q)return;if(q.id==='ffgo')ffGo();else ffBack()});document.querySelector('.app').classList.add('ffon')}
+  g.classList.toggle('onmap',ph);if(ph){if(g.parentNode!==wrap)wrap.appendChild(g);if(cd&&cd.style.top)g.style.top=cd.style.top}
+  else{g.style.top='';if(vwOn){if(n&&g.nextSibling!==n)n.parentNode.insertBefore(g,n)}else if(st&&g.previousSibling!==st)st.insertAdjacentElement('afterend',g)}}
+function ffGo(){if(KS)kbFf();else if(vwOn)vwFf()}
+function ffBack(){if(KS)kbFb();else if(vwOn)vwFb()}
+function ffMs(sec){return Math.max(200,Math.min(1000,sec*400))}   // the run's length for a stretch that plays `sec` seconds
+function vwBorn(v,pl){var n={};v.lines.forEach(function(x){if(x.n!=null)n[x.key]=1});return pl.born.filter(function(b){return b.keys.some(function(k){return n[k]})}).map(function(b){return b.w}).sort(function(a,b){return a-b})}
+function vwFf(at){var s=vwSt;if(!s||s.gate||s.mode!=='play'||s.phase==='end'){vwNext();return}
+  if(s.phase==='ease'){s.ffq=1;return}   // asked for while the camera eases: as soon as it stops
+  var now=Date.now(),e=(now-s.start)/1000,a=at!=null?at:s.ff?s.ff.to:e,to=s.plan.total;vwBorn(VW[s.i],s.plan).some(function(w){if(w>a+0.02){to=w;return true}return false});
+  s.ff={at:now,from:e,to:Math.max(e,to),ms:ffMs(to-e)};mv.kick()}
+function vwFb(){var s=vwSt;if(!s||s.gate||s.phase==='ease'){vwBack();return}var v=VW[s.i],now=Date.now();if(!s.plan)s.plan=vwPlan(v);if(!s.plan){vwBack();return}
+  var W=vwBorn(v,s.plan),i=ffPrev(s,W,s.phase==='end'?s.plan.total:(now-s.start)/1000,1,now);if(i<0){vwBack();return}
+  if(s.pan){mv.map.stop();mv.map.jumpTo(vwAim(v));s.pan=null}   // an end_fit had moved the camera on: back to the view's own
+  s.plan.born.forEach(function(b){if(b.w>=W[i]-1e-9)b.keys.forEach(function(k){delete VN[k]})});
+  s.mode='play';s.phase='play';s.ff=null;s.beat=null;s.endAt=null;s.fadeAt=null;s.held=false;s.start=now-1-1000*W[i];vwBoxOp(1);vwBoxKey='';panelKey='';mv.kick()}
+/* which event the back button means: this one, once it has played 1.5 s, else the one before; pressed again at once, the one before that (two events can lie close) */
+function ffPrev(o,W,at,rate,now){var i=-1;W.forEach(function(w,j){if(w<=at+0.02*rate)i=j});if(o.fb&&now-o.fb.at<1500)i=Math.min(i,o.fb.i-1);else if(i>=0&&(at-W[i])/rate<=1.5)i--;o.fb={at:now,i:i};return i}
+function kbFf(){var k=KS;if(kbOpening()||k.phase==='open'){k.ffq=1;kbGo();return}   // the opening gives way at once; the run starts when the camera has gone in
+  if(t>=T1-1e-6){if(NXT)openLink(NXT.id);return}
+  var a=k.ff,n=prNext(a?a.to:t),r=ffPace(t);k.ff=null;k.ff={from:t,to:n==null?T1:n,seen:t,r:0};k.ff.r=(k.ff.to-t)/(ffMs((k.ff.to-t)/r)/1000);if(!clk.playing)clk.setPlaying(true);mv.kick()}
+function ffPace(v){var q=KS.ff;KS.ff=null;var r=clkRate(v);KS.ff=q;return r||P.rate||1}   // the battle's own pace at v
+/* the run is the battle's own clock at a quicker pace: it gathers speed, slows to the event and never overruns it, and waits, as in play, while the camera moves */
+function kbRunRate(v,n){var q=KS.ff,p=Math.max(0,Math.min(1,(v-q.from)/Math.max(1e-6,q.to-q.from)));return Math.max(n,Math.min(1.35*q.r*Math.max(0.25,6*p*(1-p)),n+Math.max(0,q.to-v)/0.1))}
+function kbRun(pl){var k=KS,q;if(k.ffq&&k.phase==='run'){k.ffq=0;kbFf()}q=k.ff;if(!q)return;if(!pl&&!clk.playing||t<q.seen-1e-6){k.ff=null;return}
+  holdUntil=0;SKIP.forEach(function(x){if(x.note&&q.seen<x.b&&t>=x.b)toast(x.note)});q.seen=t;if(t>=q.to-1e-4)k.ff=null}
+function kbFb(){var k=KS;if(kbOpening()||k.phase==='open')return;var L=k.lines,i=ffPrev(k,L.map(function(x){return x.m}),t,ffPace(t),Date.now());if(i<0){restart();return}
+  k.ff=null;k.gl={};L.forEach(function(x){if(x.m>=L[i].m-1e-9)delete VN[x.key]});k.lt=L[i].m-1e-4;lastW=null;clk.setTime(L[i].m);if(!clk.playing)clk.setPlaying(true);panelKey='';mv.kick()}
 
 /* ---------- a battle with a box of key events (Fix 14, 16 Dec 2026, the HIST 340 Greene chapter: Cowpens) ----------
    Morgan, 15 Dec: "Start the battle of Cowpens zoomed out like the previous map, with the other units on the map. Then zoom in quickly to Cowpens and
@@ -3961,12 +4003,14 @@ function kbNow(){var c=mv.map.getCenter();return {center:[c.lng,c.lat],zoom:mv.m
 function kbMix(a,b,e){var A=vwMerc(a.center),Z=vwMerc(b.center),z=a.zoom+(b.zoom-a.zoom)*e,pa=Math.pow(2,-a.zoom),pb=Math.pow(2,-b.zoom),w=Math.abs(b.zoom-a.zoom)>0.05?(Math.pow(2,-z)-pb)/(pa-pb):1-e;
   return {center:vwUnmerc([Z[0]+(A[0]-Z[0])*w,Z[1]+(A[1]-Z[1])*w]),zoom:z}}
 /* one step of the page: whether the clock must wait. Nothing here asks for the next frame (mv.kick inside a step doubles the steps each time): kbDraw does, from the drawing */
+function clkRate(v){var kr=KS?kbRate(v):0;if(kr)return kr;var r=quietBase(v);return Math.min(r*quietMul(v,r)*(PM&&!ORI?pmBattle(v):1),bxCap(v))}   // the clock's own pace at v
 function kbStep(){var k=KS,now=Date.now(),pl=clk.playing,A=k.A;
   if(k.phase==='open'){if(landing&&pl){landing=false;k.phase='hold';k.at=now;panelKey=''}else if(landing)return 0;else{k.phase='run';k.sec=-1}}
   if((k.phase==='hold'||k.phase==='zoom')&&Math.abs(t-T0)>1e-6){k.phase='run';k.sec=-1}   // the reader moved the clock
   if(k.phase==='hold'){if(!pl){k.phase='open';landing=true;k.go=false;panelKey='';return 0}
     if(k.go||(!prOn&&now-k.at>=1000*KB.hold_seconds)){k.go=false;k.phase='zoom';k.at=now;k.c0=kbNow();k.c1=kbCamOf(k.cams[0].fit);followK=1;fpause=0;goal=null}return 1}
   if(k.phase==='zoom'){var f=Math.min(1,(now-k.at)/(1000*KB.zoom_seconds));mv.map.jumpTo(f<1?kbMix(k.c0,k.c1,ease(f)):k.c1);if(f<1)return 1;k.phase='run';k.sec=0;k.lt=null}
+  kbRun(pl);
   if(A&&pl&&k.lt!=null&&k.lt<A.t0-1e-9&&t>=A.t0-1e-9&&t<A.t1){lastW=null;k.ap=now;k.jump=true;k.lt=t;setTimeout(function(){k.jump=false;if(clk.playing)clk.setTime(A.t1)},0);return 1}   // the step: played over, never when the reader moves the clock
   if(pl&&k.lt!=null)k.lines.forEach(function(x){if(x.m>k.lt+1e-9&&x.m<=t+1e-9)VN[x.key]={born:now,g:0.9,sh:0.9}});
   if(k.lt!=null&&t<k.lt)k.lines.forEach(function(x){if(x.m>t+1e-9)delete VN[x.key]});
@@ -4093,7 +4137,7 @@ function kbAhead(){var out=[],key=gkey();for(var i=1;i<=14;i++){var tt=Math.min(
       var p=s.g.map(S),c=cen(p);if(plen(p)>7){var v=WM.along(p,0.5).v,q=S(cen(s.g));[1,-1].forEach(function(d){R.push([q[0]-v[1]*21*d-13,q[1]+v[0]*17*d-19,q[0]-v[1]*21*d+13,q[1]+v[0]*17*d+10])});
         for(var j=1;j<p.length;j++){var n=Math.max(1,Math.round(Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1])/12));for(var m=0;m<=n;m++){var x=p[j-1][0]+(p[j][0]-p[j-1][0])*m/n,y=p[j-1][1]+(p[j][1]-p[j-1][1])*m/n;R.push([x-4,y-4,x+4,y+4])}}}
       else R.push([c[0]-14,c[1]-21,c[0]+14,c[1]+11])});out.push(R)}return out}
-function kbUi(){var w=wrap.getBoundingClientRect(),o=[];[].forEach.call(wrap.querySelectorAll('#vwbox,#vwcard,.ctl,.bl,.optb'),function(e){if(e.hidden||!e.offsetParent)return;var r=e.getBoundingClientRect();if(r.width)o.push([r.left-w.left-4,r.top-w.top-4,r.right-w.left+4,r.bottom-w.top+4])});return o}
+function kbUi(){var w=wrap.getBoundingClientRect(),o=[];[].forEach.call(wrap.querySelectorAll('#vwbox,#vwcard,.ctl,.bl,.optb,.ffg.onmap'),function(e){if(e.hidden||!e.offsetParent)return;var r=e.getBoundingClientRect();if(r.width)o.push([r.left-w.left-4,r.top-w.top-4,r.right-w.left+4,r.bottom-w.top+4])});return o}
 function kbSvg(L){KS.mk=[];if(kbOpening()||sNow<0.05)return '';var h='',z=mv.size(),now=Date.now(),R=null,UI=null,AH=null,put=[],r=KB_R+2,hitR=function(X,x,y){for(var i=0;i<X.length;i++){var q=X[i];if(x-r<q[2]&&x+r>q[0]&&y-r<q[3]&&y+r>q[1])return true}return false};
   var LN=KS.lines.filter(function(x){return x.spot&&x.m<=t+1e-6});if(!LN.length)return '';R=kbRects(L);
   LN.forEach(function(x){var p=S(x.spot),o=KS.off[x.key];if(p[0]<-60||p[1]<-60||p[0]>z.w+60||p[1]>z.h+60)return;
@@ -4116,10 +4160,10 @@ function kbStates(){var cur=-1;if(!kbOpening())KS.lines.forEach(function(x,j){if
 function kbLead(x){var m=/\*\*(.+?)\*\*/.exec(x.text);return (m?m[1]:x.text).replace(/[:;.]$/,'')}
 function kbBox(){var bx=$('vwbox'),card=$('vwcard'),ph=vwPhone();if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox kb'+(KB.tight?' tight':'');wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
   var st=kbStates(),key=ph+'|'+st.join(',');if(key===KS.key)return;var fresh=!KS.key||KS.key.split('|')[0]!==String(ph);KS.key=key;bx.hidden=ph;card.hidden=!ph;
-  if(ph){var c=st.indexOf('cur'),x=KS.lines[c];card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+6)+'px';card.innerHTML='<b>Key events</b> &middot; '+(x?x.n+' of '+KS.lines.length+': '+esc(kbLead(x)):KS.lines.length+', as the clock runs');return}
+  if(ph){var c=st.indexOf('cur'),x=KS.lines[c];card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wrap.getBoundingClientRect().top+6)+'px';ffPlace();card.innerHTML='<b>Key events</b> &middot; '+(x?x.n+' of '+KS.lines.length+': '+esc(kbLead(x)):KS.lines.length+', as the clock runs');return}
   var h='<h2>'+esc(KB.tight?KB.title.replace(/(\d+) (\w+) (\d{4})$/,'$1\u00a0$2\u00a0$3'):KB.title)+'</h2>';KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh){vwFit();bx.scrollTop=0}else if(bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
-function kbFit(){KS.key='';kbBox();vwFit();if(KS.phase==='zoom')KS.c1=kbCamOf(KS.cams[0].fit);KS.mv=null;if(KS.phase==='run')KS.sec=kbSec(t)}   // the window or the pane has changed size: the box is fitted again, and the camera after it
-function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(1);kbBox();vwFit();if(!landing){KS.phase='run';KS.lt=t;if(follow){KS.sec=kbSec(t);mv.map.jumpTo(kbCamOf(KS.cams[KS.sec].fit))}}else mv.map.jumpTo(kbView());
+function kbFit(){KS.key='';kbBox();ffPlace();vwFit();if(KS.phase==='zoom')KS.c1=kbCamOf(KS.cams[0].fit);KS.mv=null;if(KS.phase==='run')KS.sec=kbSec(t)}   // the window or the pane has changed size: the box is fitted again, and the camera after it
+function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(1);kbBox();ffPlace();vwFit();if(!landing){KS.phase='run';KS.lt=t;if(follow){KS.sec=kbSec(t);mv.map.jumpTo(kbCamOf(KS.cams[KS.sec].fit))}}else mv.map.jumpTo(kbView());
   var bl=document.querySelector('.bl'),rf=0;if(bl&&window.ResizeObserver)new ResizeObserver(function(){if(rf)return;rf=requestAnimationFrame(function(){rf=0;var bx=$('vwbox'),w0=bx&&bx.offsetWidth;vwFit();vwKeep(bx);
     if(landing&&bx&&bx.offsetWidth!==w0)mv.map.jumpTo(kbView())})}).observe(bl);mv.kick()}   // D-423: the box can widen after the page has opened (a tight box's width follows its height): the camera is aimed clear of it again
 function kbPaneHtml(){var st=kbStates(),h='<details class="evs kbl"'+(vwPhone()?' open':'')+'><summary>The '+KS.lines.length+' numbered events</summary><div class="vwpl">';
