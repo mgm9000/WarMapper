@@ -520,7 +520,7 @@ def trenton_audit_only(rev, name):
 
 
 def home_card_only(rev):
-    """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-520): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
+    """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
     old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
     return old is not None and old.count(was) == 1 and old.replace(was, now) == open(os.path.join(ROOT, 'index.html'), 'rb').read()
 
@@ -970,7 +970,7 @@ def main(argv):
     if shifted: print('    the twenty-first exception, ordered by Morgan on 26 Dec 2026 (Gettysburg\'s units on the true ground, D-503): %s differs from %s only in the places its list of moves names, the 1876 map\'s fit and the words on it (gettysburg_moves_only())' % (', '.join(shifted), rev))
     if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
-    if carded: print('    the twenty-fourth exception, ordered by Morgan on 26 Dec 2026 (D-520): the main page differs from %s only in the words for Gettysburg\'s new picture (home_card_only())' % rev)
+    if carded: print('    the twenty-fourth exception, ordered by Morgan on 26 Dec 2026 (D-522): the main page differs from %s only in the words for Gettysburg\'s new picture (home_card_only())' % rev)
     if opened: print('    the twenty-third exception, ordered by Morgan on 26 Dec 2026 (the 1863 map as Gettysburg\'s main map, D-518): %s differs from %s only in which map it opens on, the ground that follows from it and four map texts (gettysburg_main_only())' % (', '.join(opened), rev))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
