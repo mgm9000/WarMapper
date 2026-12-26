@@ -60,6 +60,16 @@ def name_left_off(k, col, x, y):
     return col == 'value' and k == ('trenton-lead-up-1776', 'stepper.2.skip_names') and json.loads(y) == json.loads(x) + ['TLC03']
 
 
+# Morgan, 26 Dec 2026 ("Yes, refit it"; D-503, D-504): Gettysburg's maps lie on the ground by a new fit. The free-form page that described the old one says the new one, in place of these seven lines; and the 1876
+# map's `fit` is a small table in JSON, so the marks round its words read as quotation marks. No quotation is in either.
+OLD_FIT = ('Four places that are on the 1876 map', 'Fit: 1.232 m per pixel', 'Control point', 'Buford memorial, Chambersburg Pike (S15)', 'First Shot marker, pike at Knoxlyn Road', 'Gamble brigade tablet, Reynolds Avenue', "Morgan's P19 point")
+
+
+def refitted(sheet, k, col=None):
+    if col is None: return sheet == 'U.S. Civil War/Georeference.csv' and k[0].startswith(OLD_FIT)
+    return sheet == 'U.S. Civil War/Maps.csv' and k == ('gettysburg',) and col == 'fit'
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -84,7 +94,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
         if old == new: continue
         sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)
         O = {key(ho, r): r for r in ro}; N = {key(hn, r): r for r in rn}
-        gone = [k for k in O if k not in N and k not in ORDERED_OUT]
+        gone = [k for k in O if k not in N and k not in ORDERED_OUT and not refitted(sheet, k)]
         if gone and not allow_removed: rep.fail('%s: %d row(s) taken out (%s)' % (sheet, len(gone), ', '.join('/'.join(k) for k in gone[:4])))
         for k, b in N.items():
             a = O.get(k)
@@ -95,7 +105,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)

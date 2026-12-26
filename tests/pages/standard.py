@@ -419,7 +419,23 @@ def trial_map(br, rep, page):
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
+def on_the_bars(rep, page):
+    """Gettysburg (26 Dec 2026, D-503, D-515): every unit read off Bachelder's sheets stands where the true fit puts its reading (pipeline/georef/gettysburg_moves.csv), and on the 1876 map as the page lays it, on the
+    bars it was read from: within 25 m. So neither the units nor that map can be moved without the other."""
+    if page != 'gettysburg': return
+    import csv, math
+    g = lambda f: list(csv.DictReader(open(os.path.join(C.ROOT, 'pipeline', 'georef', f), encoding='utf-8'))); pts = lambda t: [tuple(map(float, q.split(','))) for q in t.split(';') if q.strip()]
+    B = C.battle(page); at = {s['id']: s['at'] for t in B['tracks'] for s in t['steps'] if s.get('at')}; tl, tr, br, bl = [m for m in B['maps'] if m['id'] == 'bachelder-1876'][0]['images'][0]['corners']; x0, y0, x1, y1 = 650, 1178, 7300, 8120
+    kx, ky = 111320 * math.cos(math.radians(39.83)), 111132
+    for r in g('gettysburg_moves.csv'): rep.ok(at.get(r['pos_id']) == [[b, a] for a, b in pts(r['stands_at'])], '%s: row %s does not stand where gettysburg_moves.csv puts it' % (page, r['pos_id']))
+    for r in g('gettysburg_readings.csv'):
+        for (x, y), (lon, lat) in zip(pts(r['again_px'] or r['read_px']), at[r['pos_id']]):
+            u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0); q = [tl[i] + u * (tr[i] - tl[i]) + v * (bl[i] - tl[i]) for i in (0, 1)]; d = math.hypot((q[0] - lon) * kx, (q[1] - lat) * ky)
+            rep.ok(d < 25, '%s: row %s stands %.0f m from its bars on the 1876 map' % (page, r['pos_id'], d))
+
+
 def quick_page(br, rep, page):
+    on_the_bars(rep, page)
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
     s = pg.evaluate("(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight,!!document.getElementById('bopts')]})()")
