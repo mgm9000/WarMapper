@@ -1,0 +1,107 @@
+r"""The regression check of the Trenton chapter's two new pages, `trenton-lead-up-1776` (Views 1 and 2) and `trenton-aftermath-1777` (View 4),
+on the pattern of lead_up.py (25 Dec 2026, Trenton in four views, Prompt 4). View 3 is the battle page `trenton`, which standard.py checks.
+
+  python3 tests/pages/trenton_campaign.py                the quick tier: the files, the three views played through at 1440x900, Next and Back
+  python3 tests/pages/trenton_campaign.py --tier full    and at 1920x1080 and 1280x720
+
+What it holds: the box covers no force, flag, number or clash and does not scroll; every number on the map has its line and every numbered line
+its number; the camera is still while a view plays; Next and Back run the chapter in order; the two new pages' forces are on no other page.
+"""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common as C
+
+CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
+LU, AF = 'trenton-lead-up-1776', 'trenton-aftermath-1777'
+VIEWS = ((LU, 0, 5), (LU, 1, 6), (AF, 0, 8))      # page, its view, the numbered lines of its box
+LENGTH = {(LU, 0): (6, 16), (LU, 1): (3, 14), (AF, 0): (50, 75)}   # seconds a view plays
+NOW = """(()=>{const v=__wm.views(),b=document.querySelector('.vwb[id]')&&document.getElementById('vwbox'),c=%s;
+ return {under:c.under,over:b?b.scrollHeight-b.clientHeight:0,marks:v.marks.map(x=>+x.n),lines:v.lines.map(x=>x.n).filter(x=>x!=null).map(Number),next:document.getElementById('vwnext').textContent}})()""" % C.CLEAR
+
+
+def formats(rep):
+    ch = json.load(open(os.path.join(C.ROOT, 'chapters', CHAPTER + '.json'), encoding='utf-8'))
+    rep.ok(ch['order'] == [LU, 'trenton', AF] and ch['noindex'] is True, 'files: the chapter runs %s, noindex %s' % (ch['order'], ch['noindex']))
+    rep.ok([(s['n'], s['page']) for s in ch['steps']] == [(1, LU), (2, LU), (3, 'trenton'), (4, AF)], 'files: the bar reads %s' % [(s['n'], s['page']) for s in ch['steps']])
+    ours = {t['unit'] for p in (LU, AF) for t in C.battle(p)['tracks']}
+    for p in sorted(os.listdir(os.path.join(C.ROOT, 'playbacks'))):
+        if p in (LU, AF) or not os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'battle.json')): continue
+        got = sorted(u['id'] for u in C.battle(p)['units'] if u['id'] in ours and u['id'].startswith(('TL-', 'TA-')))
+        rep.ok(not got, "files: %s carries the chapter's forces: %s" % (p, got[:4]))
+    connection(rep)
+
+
+def connection(rep):
+    """The connection rule still bites (25 Dec 2026): a standing force needs no event on a page in views but must say why it stood
+    there, a marching one needs its event, and a tie must meet its place"""
+    sys.path.insert(0, os.path.join(C.ROOT, 'tools')); import consistency_check as CC
+    def fails(b): f = []; CC.movement_rules(b, f, []); return f
+    for p in (LU, AF): rep.ok(not fails(C.battle(p)), 'connection: %s fails as it stands: %s' % (p, fails(C.battle(p))[:2]))
+    cut = lambda b, e: [x.update(steps=[]) for x in b['events'] if x['id'] == e]
+    b = C.battle(LU); cut(b, 'TLE07'); rep.ok(any('TL-DO' in f for f in fails(b)), 'connection: Donop marches with no event and nothing fails')
+    b = C.battle(LU); del b['views']; rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: off a page in views, a standing force with no event passes')
+    b = C.battle(LU); [s.update(at=[[q[0] + 0.5, q[1]] for q in s['at']]) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-CL-01']
+    rep.ok(any('TL-CL-01' in f for f in fails(b)), 'connection: Clinton stands 40 km from Newport and nothing fails')
+    for what, change in (('no purpose', lambda s: s.update(notes='Marched there.')), ('a purpose with no source', lambda s: s.update(notes='Purpose: to guard the river.')),
+                         ('a purpose from a source the row does not cite', lambda s: s.update(sources=['S1']))):
+        b = C.battle(LU); [change(s) for t in b['tracks'] for s in t['steps'] if s['id'] == 'TL-HE-01']
+        rep.ok(any('TL-HE' in f for f in fails(b)), 'connection: a standing force with %s passes' % what)
+    rep.ok(CC.chapter_next(LU) == 'trenton' and CC.chapter_next('mylae') is None, 'connection: the lead-up leads to %s in its chapter' % CC.chapter_next(LU))
+
+
+def view(br, rep, page, k, lines, w, h):
+    W = '%s view %d %dx%d' % (page, k + 1, w, h)
+    pg, errs = C.open_stepped(br, page, w, h, TAIL + '#vw=%d' % (k + 1))
+    pg.evaluate("__wm.viewGo(%d,'play')" % k); pg.evaluate('window.R=[]'); still = 0
+    for _ in range(1400):
+        C.tick(pg); s = pg.evaluate('REC()'); r = pg.evaluate('window.R[window.R.length-1]')
+        still = still + 1 if r.get('ph') == 'end' and not r.get('mv') else 0
+        if still > 40: break
+    R = pg.evaluate('window.R'); P = [r for r in R if r.get('ph') == 'play']
+    if rep.ok(still > 40 and P, '%s: the view did not play to its end' % W):
+        rep.ok(all(max(abs(a - b) for a, b in zip(r['c'], P[0]['c'])) < 1e-6 for r in P), '%s: the camera moves while the view plays' % W)
+        C.covered(R, rep, W, skip=lambda r: r.get('ph') == 'ease')
+        e = pg.evaluate(NOW); lo, hi = LENGTH[(page, k)]; secs = sum(1 for r in R if r.get('ph') == 'play') * C.STEP / 1000
+        rep.ok(e['lines'] == list(range(1, lines + 1)), '%s: the box numbers its lines %s (1 to %d wanted)' % (W, e['lines'], lines))
+        rep.ok(sorted(set(e['marks'])) == e['lines'], '%s: numbers on the map %s, lines in the box %s' % (W, sorted(set(e['marks'])), e['lines']))
+        rep.ok(not e['under'] and e['over'] <= 0, '%s: under the box %s; the box scrolls by %d px' % (W, e['under'][:5], e['over']))
+        rep.ok(lo <= secs <= hi, '%s: the view plays for %.0f s (%d to %d)' % (W, secs, lo, hi))
+        rep.note('%s: %.0f s' % (W, secs))
+    rep.ok(not errs, '%s: page errors: %s' % (W, errs[:3])); pg.close()
+
+
+def walk(br, rep):
+    """Next and Back through the chapter, as a reader"""
+    pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+    def ready(): pg.wait_for_function('window.__wm&&__wm.mv', timeout=90000); pg.wait_for_timeout(2500)
+    def at(): return pg.url.split('/playbacks/')[-1]
+    def link(word): pg.evaluate("w=>[...document.querySelectorAll('[data-lnk]')].filter(b=>b.textContent.indexOf(w)>=0)[0].click()", word)
+    pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (C.serve(), LU, TAIL)); ready()
+    pg.click('#vwnext'); pg.wait_for_timeout(1500); rep.ok(pg.evaluate('__wm.views().i') == 1, 'walk: Next from View 1 does not open View 2')
+    pg.click('#vwnext'); pg.wait_for_url('**/playbacks/trenton/**'); ready()
+    pg.goto('http://127.0.0.1:%d/playbacks/trenton/%s#at=1776-12-26T12:00' % (C.serve(), TAIL)); pg.reload(); ready()
+    pg.wait_for_function("[...document.querySelectorAll('[data-lnk]')].length>1", timeout=90000)
+    link('Open it →'); pg.wait_for_url('**/%s/**' % AF); ready()
+    rep.ok('Start again' in pg.evaluate("document.getElementById('vwnext').textContent"), 'walk: View 4 does not offer to start again')
+    pg.click('#vwback'); pg.wait_for_url('**/playbacks/trenton/**'); ready(); link('where it ends'); pg.wait_for_url('**/%s/**' % LU); ready()
+    rep.ok(pg.evaluate('__wm.views().i') == 1, 'walk: Back from the battle does not open View 2 (%s)' % at())
+    pg.click('#vwback'); pg.wait_for_timeout(2500); rep.ok(pg.evaluate('__wm.views().i') == 0, 'walk: Back from View 2 does not open View 1')
+    pg.goto('http://127.0.0.1:%d/playbacks/%s/%s#vw=4' % (C.serve(), AF, TAIL)); pg.reload(); ready()
+    pg.click('#vwnext'); pg.wait_for_url('**/chapters/%s/**' % CHAPTER)
+    rep.ok(not errs, 'walk: page errors: %s' % errs[:3]); pg.close()
+
+
+def quick(br, rep, sizes=C.QUICK_SIZES):
+    for w, h in sizes:
+        for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
+    walk(br, rep)
+
+
+def full(br, rep, argv):
+    for w, h in C.FULL_SIZES[1:]:
+        for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
+
+
+if __name__ == '__main__':
+    sys.exit(C.run(sys.modules[__name__], sys.argv[1:]))

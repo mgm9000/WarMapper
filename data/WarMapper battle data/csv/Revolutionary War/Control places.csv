@@ -85,3 +85,37 @@ GLP35,greene-lead-up-1780,Cross Creek,town,35.05313,-78.8799,derived,3000,"The s
 GLP36,greene-lead-up-1780,Salisbury,town,35.66845,-80.46886,derived,2000,"The sc-1775 label Salisbury (Labels, sc-orientation; from Mouzon, S135)",medium,S135; S244,"A principal magazine in the plan of 7 Dec, when the army lay at Charlotte (GRH40). S244 p. 548. Proposed by Claude (Fable), lead-up fixes, Fix 2, 12 Dec 2026; approved as proposed by Morgan, 13 Dec 2026 (D-188 to D-196); loaded in Fix 3 (Sonnet), 13 Dec 2026. A draft: Morgan has not read it on the page."
 GLP37,greene-lead-up-1780,Oliphant's Mill,village,35.62,-80.91,derived,5000,"Davidson College Archives and Special Collections, ""John Oliphant's Grist Mill (Under Lake Norman)"": location (approximate) 35.620, -80.910; read 12 Dec 2026 (S258)",low,S244; S258,"""Oliphant's Mill upon the Catawba"" (Greene, 7 Dec; S244 pp. 548, 551 n. 3). The site is under Lake Norman. Schenck (1889) puts it ""at the head-waters of the Catawba"": GRH41. Proposed by Claude (Fable), lead-up fixes, Fix 2, 12 Dec 2026; approved as proposed by Morgan, 13 Dec 2026 (D-188 to D-196); loaded in Fix 3 (Sonnet), 13 Dec 2026. A draft: Morgan has not read it on the page."
 GLP38,greene-lead-up-1780,Hillsborough,town,36.0736,-79.0956,S121,1500,As CGP03 (greene-carolina-campaign): Hillsborough Historic District (NRHP 73001363),medium,,Fix 7b (14 Dec 2026): where Gates's headquarters stands in View 2 until his march to Charlotte
+TLP01,trenton-lead-up-1776,New York,city,40.7075,-74.0113,S136,2000,As GLP06 of the Greene lead-up: Natural Earth (S136),medium,S148,
+TLP02,trenton-lead-up-1776,Newport,town,41.4904,-71.3134,S136,2000,As GLP03 of the Greene lead-up: Natural Earth (S136),medium,S276; S59,
+TLP03,trenton-lead-up-1776,Philadelphia,city,39.9459,-75.1798,S136,2000,As GLP07 of the Greene lead-up: Natural Earth (S136),medium,S59,
+TLP04,trenton-lead-up-1776,Boston,city,42.3319,-71.072,S136,3000,As GLP01 of the Greene lead-up: Natural Earth (S136),medium,S148,
+TLP05,trenton-lead-up-1776,Baltimore,city,39.2815,-76.6146,S136,2000,As the Greene lead-up: Natural Earth (S136),medium,S148,
+TLP06,trenton-lead-up-1776,Trenton,town,40.2203,-74.765,derived,300,The origin point of the Trenton battle page: the middle of the town of 1776,high,S59; S21,
+TLP07,trenton-lead-up-1776,Princeton,town,40.3487,-74.6593,derived,500,As row T62 of the Trenton battle: the town centre (Nassau Hall),medium,S59; S21,
+TLP08,trenton-lead-up-1776,Brunswick,town,40.48622,-74.45182,S279,1500,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59,
+TLP09,trenton-lead-up-1776,Bordentown,town,40.14622,-74.71183,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S21; S59,
+TLP10,trenton-lead-up-1776,Mount Holly,town,39.99289,-74.78766,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S275,
+TLP11,trenton-lead-up-1776,Burlington,town,40.07122,-74.86489,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S21,"Meant to be a post, never held: the Pennsylvania row galleys commanded it (S21 pp. 44-47, 319-320). A plain dot, no flag."
+TLP12,trenton-lead-up-1776,Bristol,town,40.10067,-74.85183,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59,
+TLP13,trenton-lead-up-1776,Newtown,town,40.2293,-74.9368,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S21,
+TLP14,trenton-lead-up-1776,McKonkey's Ferry,settlement,40.2975,-74.87639,S121,1000,"Wikipedia's coordinate for Washington Crossing Historic Park, the Pennsylvania landing (S121), read 24 Dec 2026",medium,S20; S21,
+TLP15,trenton-lead-up-1776,Trenton Ferry,settlement,40.2089,-74.7658,derived,300,As the Trenton battle page places it (the New Jersey landing),medium,S20; S21,
+TLP16,trenton-lead-up-1776,Black Horse,village,40.0725,-74.72083,S121,1000,"Wikipedia's coordinate for Columbus, New Jersey (S121), read 24 Dec 2026; the page gives Black Horse as the village's first name",medium,S21; S275,A plain dot. The 42nd lay here to 23 Dec.
+TLP17,trenton-lead-up-1776,Tappan,village,41.02204,-73.94736,S279,2000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S281,Heath on 12 to 14 Dec.
+TLP18,trenton-lead-up-1776,Maidenhead,village,40.29733,-74.7296,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776. Maidenhead is today's Lawrenceville",medium,S21,
+TAP01,trenton-aftermath-1777,Trenton,town,40.2203,-74.765,derived,300,The origin point of the Trenton battle page: the middle of the town of 1776,high,S59; S21,
+TAP02,trenton-aftermath-1777,Princeton,town,40.3487,-74.6593,derived,500,As row T62 of the Trenton battle: the town centre (Nassau Hall),medium,S59; S21,
+TAP03,trenton-aftermath-1777,Bordentown,town,40.14622,-74.71183,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP04,trenton-aftermath-1777,Burlington,town,40.07122,-74.86489,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP05,trenton-aftermath-1777,Brunswick,town,40.48622,-74.45182,S279,1500,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP06,trenton-aftermath-1777,Perth Amboy,town,40.50677,-74.26542,S279,1500,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP07,trenton-aftermath-1777,Morristown,town,40.79677,-74.48154,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP08,trenton-aftermath-1777,Newtown,town,40.2293,-74.9368,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP09,trenton-aftermath-1777,Bristol,town,40.10067,-74.85183,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP10,trenton-aftermath-1777,Maidenhead,village,40.29733,-74.7296,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776. Maidenhead is today's Lawrenceville",medium,S59; S21,
+TAP11,trenton-aftermath-1777,Kingston,village,40.37538,-74.61349,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP12,trenton-aftermath-1777,Somerset Court House,village,40.49987,-74.59553,S121,1000,"Wikipedia's coordinate for Millstone, New Jersey (S121), read 24 Dec 2026; the page gives Somerset Courthouse as the borough's first name",medium,S59; S21,
+TAP13,trenton-aftermath-1777,Pluckemin,village,40.64556,-74.63917,S121,1000,"Wikipedia's coordinate for Pluckemin, New Jersey (40 38 44 N, 74 38 21 W) (S121), read 24 Dec 2026",medium,S59; S21,
+TAP14,trenton-aftermath-1777,Crosswicks,village,40.1543,-74.6513,derived,800,As the Trenton battle page places it,medium,S59; S21,
+TAP15,trenton-aftermath-1777,Allentown,village,40.17789,-74.58349,S279,800,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,
+TAP16,trenton-aftermath-1777,Mount Holly,town,39.99289,-74.78766,S279,1000,"GeoNames town point (S279): today's town centre, taken for the place of 1776",medium,S59; S21,

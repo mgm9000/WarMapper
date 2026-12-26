@@ -453,6 +453,19 @@ def lifecycle_rules(b, fail, warn):
     return n
 
 
+def chapter_next(page):
+    """The playback a page's Next opens in a chapter, or None (25 Dec 2026): a page's Next and Back stand in its chapter's file (chapters/<id>.json), not
+    in its own, so the check that a page marked "battle ahead" leads on (SR-60) reads both. A Next that leads to the course, not a playback, is none."""
+    d = os.path.join(ROOT, 'chapters')
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.json'): continue
+        with open(os.path.join(d, f), encoding='utf-8') as fh: ch = json.load(fh)
+        for p in ch.get('playbacks', []):
+            for l in p.get('links', []) if p.get('page') == page else []:
+                if l.get('kind') == 'next' and l.get('playback'): return l['playback']
+    return None
+
+
 def c2_rules(b, fail, warn):
     """C-2 of Morgan's Chapter 2 review (5 Dec 2026). SR-59: an event's box_side is honoured only where playback.boxes.side is on (the Punic Wars).
     SR-61: a track's trail_keep only where playback.trails.keep_allowed is on (the Punic Wars), its from before its until, both inside the
@@ -473,7 +486,7 @@ def c2_rules(b, fail, warn):
     ev = {e['id']: e for e in b.get('events', [])}
     for c in b.get('clashes', []):
         e = ev.get(c.get('event')) or {}
-        if c.get('ahead') and not nxt: fail.append('SR-60 battle ahead: clash %s is marked ahead, but the page has no Next' % c['id'])
+        if c.get('ahead') and not nxt and not chapter_next(b.get('id')): fail.append('SR-60 battle ahead: clash %s is marked ahead, but the page has no Next' % c['id'])
         if not c.get('ahead') and P.get('style') == 'orientation' and nxt and nxt[0].get('playback') and e.get('at') and e['at'][:10] >= b['time']['end'][:10] and c.get('won_by') not in (None, 'indecisive') and c.get('kind') == 'fight':
             warn.append('SR-60 battle ahead: clash %s stands at the page\'s end, where %s begins, and shows its winner (mark it ahead?)' % (c['id'], nxt[0]['playback']))
 
@@ -692,6 +705,12 @@ def metres(p, q):
     return math.hypot((p[0] - q[0]) * 111320 * k, (p[1] - q[1]) * 110574)
 
 
+def standing_purpose(step):
+    """The operational or tactical purpose a standing force's note opens with, where a source the row cites follows it in brackets; else None"""
+    m = re.match(r'Purpose: (\S.{9,}?) \((S\d+)\b[^)]*\)\.', step.get('notes') or '')
+    return m.group(1) if m and m.group(2) in (step.get('sources') or []) else None
+
+
 def movement_rules(b, fail, warn):
     """The connection rule (27 Nov 2026, Morgan: "each movement should connect in timing and location with the actions/events currently on
     the map"). In an orientation every force's symbol (a track) is a movement or a standing pair at a clash, and:
@@ -699,6 +718,9 @@ def movement_rules(b, fail, warn):
       - that waypoint is at the event's clash, or at the place whose change of hands the event is: no further from it than the larger of
         the two precision_m;
       - and the waypoint's dates overlap the event's (compared by the day).
+    On a page in views, a force with one waypoint, which never moves, needs no event but must say why it stood there (Morgan, 25 Dec 2026: "only if
+    the stationary unit is at a location for some verified operational or tactical purpose"): its note opens "Purpose: ... (S59 p. 30)", with a source
+    the row cites. One that does name an event is still held to its place and dates; a force with two waypoints or more still needs its event.
     A waypoint at a place with a record of who held it, held then by the force's enemy with no event tying the two, is a warning: the
     arrival must not contradict the Control row (show Morgan; change neither quietly)."""
     steps = {s['id']: (tr, s) for tr in b.get('tracks', []) for s in tr['steps']}
@@ -725,7 +747,11 @@ def movement_rules(b, fail, warn):
         # holds no waypoint of its own; the track it repeats carries the tie
         twin = [o for o in b.get('tracks', []) if o['id'] != tr['id'] and o['unit'] == tr['unit'] and o['id'] in tied
                 and tr['steps'] and {s['id'] for s in tr['steps']} <= {s['id'] for s in o['steps']}]
-        if tr['id'] not in tied and not twin: fail.append('Connection rule: %s (%s) is tied to no event on the map (Events pos_ids)' % (tr['id'], tr.get('label') or tr['unit']))
+        # a page in views (25 Dec 2026): a force that never moves is a picture of who stood where; its purpose there, not an event, earns it its place
+        stands = bool(b.get('views')) and len(tr['steps']) == 1 and tr['steps'][0].get('at')
+        if tr['id'] not in tied and not twin and stands and not standing_purpose(tr['steps'][0]):
+            fail.append('Standing force: %s (%s) has no event and does not say why it stood there: its note must open "Purpose: ... (S59 p. 30)", with a source the row cites' % (tr['id'], tr.get('label') or tr['unit']))
+        if tr['id'] not in tied and not twin and not stands: fail.append('Connection rule: %s (%s) is tied to no event on the map (Events pos_ids)' % (tr['id'], tr.get('label') or tr['unit']))
         me = code.get(side.get(tr['unit']))
         for st in tr['steps']:
             if not st.get('at') or st['id'] in {s for e in b['events'] for s in e.get('steps', [])}: continue

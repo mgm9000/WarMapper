@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.join(HERE, 'pages'))
 from common import reasons
 
 MODULES = {'greene-lead-up-1780': 'lead_up', 'cowpens': 'cowpens', 'greene-carolina-campaign': 'campaign', 'guilford-courthouse': 'guilford', 'greene-sc-1781': 'sc_1781'}
+EXTRA = {'trenton-lead-up-1776': 'trenton_campaign', 'trenton-aftermath-1777': 'trenton_campaign'}   # checks a page has beside standard.py's (25 Dec 2026)
 
 
 def step(name, cmd, out):
@@ -74,6 +75,9 @@ def main(argv):
                 import standard
                 t1 = time.time(); rep = C.Report('standard'); standard.formats(rep); standard.quick(br, rep, other); ok = rep.show(); out.append(('standard', ok, time.time() - t1))
                 print('%-34s %s  %4.0f s' % ('pages/standard.py ' + ','.join(other), 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
+            for name in sorted({EXTRA[p] for p in pages if p in EXTRA}):
+                m = __import__(name); t1 = time.time(); rep = C.Report(name); m.formats(rep); m.quick(br, rep); ok = rep.show(); out.append((name, ok, time.time() - t1))
+                print('%-34s %s  %4.0f s' % ('pages/%s.py' % name, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
         finally: br.close()
     bad = [n for n, ok, _ in out if not ok]
     print('\nquick tier: %s in %.1f minutes (%d steps)' % ('all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60, len(out)))

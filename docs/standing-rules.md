@@ -503,6 +503,12 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **1 Dec 2026, Session 7:** the sea-and-land check (`sea_land_rules`) no longer tests a leg of kind sea or land within 3 km of either end, or
   the end's own precision up to 10 km: a port the sources name is a town's point, often a little inland (the rule Session 5's rows were made to).
   The older `voyage` routes (South Carolina) are unchanged.
+- **25 Dec 2026 (pages in views; Morgan, asked whether a force that never moves may go without an event there: "Yes. But only if the stationary unit is at a
+  location for some verfied operational or tactical purpose."):** on a page in views, a force with one waypoint, which never moves, needs no event, but
+  its note must open with why it stood there and the source and page: "Purpose: winter garrison, in Howe's chain of posts (S59 p. 30)." The source must be
+  one the row cites. The check can see that a purpose and a source are given; whether the page bears it out is for whoever writes the row to verify. A
+  force whose purpose cannot be verified is not drawn, or is shown to Morgan. A force that marches still needs its event, a tie is still held to its
+  place and dates, and pages without views are unchanged. **Enforced by:** `movement_rules`; tested in `tests/pages/trenton_campaign.py`.
 
 ## SR-34 Campaign orientations play in legs
 
@@ -1222,6 +1228,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Found while building:** before this, a clash at the very end of an orientation never showed its box at all (the clock reaches that moment
   only after the last stop, when it is no longer playing). Now a battle ahead's box shows at that stop. Other clashes at a page's very end, if
   any, are unchanged.
+- **25 Dec 2026 (Trenton chapter):** the check looks for a page's Next in its chapter's file too (`chapters/<id>.json`), where a chapter page's Next now
+  stands. The rule is unchanged.
 
 ## SR-61 A march may keep its line until a set point
 

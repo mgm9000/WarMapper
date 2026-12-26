@@ -51,7 +51,7 @@ GROUPS = {
         ('make_views_demo.py', [PY, 'tests/views/make_views_demo.py']),
     ],
     'lead-up': [page_check('lead_up')],
-    'chapter': [page_check(m) for m in ('cowpens', 'campaign', 'guilford', 'sc_1781', 'chapter')],
+    'chapter': [page_check(m) for m in ('cowpens', 'campaign', 'guilford', 'sc_1781', 'trenton_campaign', 'chapter')],
     'standard': [
         ('pages/standard.py --tier full', [PY, 'tests/pages/standard.py', '--tier', 'full']),
         ('check_preview.py --browser', [PY, 'tests/preview/check_preview.py', '--browser', '--against', 'origin/main']),
