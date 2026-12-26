@@ -348,12 +348,25 @@ def standard_key(br, rep, page):
             if not rep.ok(len(m['kids']) > 1 and all(top in c for c in cs), '%s: %s holds a unit that is not under %s (D-111): %s' % (page, m['id'], top, m['kids'])): continue
             near = next(x for x in cs[0] if all(x in c for c in cs))
             rep.ok(near == top, '%s: %s are drawn as %s, but the nearest unit above them all is %s (D-111)' % (page, m['kids'], U.get(top, {}).get('label', top), U.get(near, {}).get('label', near)))
-MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs')}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed
+def close_marks(pg, rep, page, base, recon, asked):
+    """Gettysburg's 1863 map: far out the woods are a tint and no marks file is asked for; close in, only the marks of the ground on the screen (D-501)"""
+    # woods, fences and houses (Prompt 3; D-501): a tint far out and no marks file asked for; close in on McPherson Ridge the marks of that ground only
+    see = "k => { const m = __wm.mv.map, l = m.getStyle().layers.map(x => x.id).filter(i => i.startsWith('rc-%s-' + k)); return l.length && m.queryRenderedFeatures(undefined, {layers: l}).length }" % recon
+    rep.ok(pg.evaluate(see, 'wood') and not asked, '%s: on %s, far out, the woods are not tinted or a marks file is asked for (%s)' % (page, base, asked[:3]))
+    pg.evaluate("()=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:[-77.2525,39.8355],zoom:15.4})}"); pg.wait_for_timeout(3500)
+    every = [f for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page)) if f.endswith('.marks.json')]
+    rep.ok(all(any(('-%s-' % k) in a for a in asked) for k in ('trees', 'fences', 'houses')) and len(asked) < len(every) / 3 and pg.evaluate(see, 'marks'), '%s: on %s, close in, the page fetched %d of %d marks files (%s) or draws none' % (page, base, len(asked), len(every), asked[:4]))
+    rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, base))
+
+
+MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs'),
+            'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old', None)}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed (None: it has no such sheet)
 
 
 def main_map(br, rep, page):
     """Trenton opens on its 1776 reconstruction (Morgan, 24 Dec 2026: "A", D-459; SR-02), which draws its own lines and names; Faden's plan is off the menu and
-    in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it"""
+    in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it. Gettysburg the same (26 Dec 2026,
+    "A: the 1863 map", D-518), with Bachelder's 1876 map in the map details, and its woods, fences and houses fetched close in"""
     if page not in MAIN_MAP: return
     main, recon, names, old, sheet = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     asked = []; pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.endswith('.marks.json') else None)
@@ -366,12 +379,14 @@ def main_map(br, rep, page):
     def go():
         if not shows(main, 'it does not open on %s (SR-02)' % main): return
         rep.ok(pg.locator('#b-%s' % main).count() == 1 and pg.locator('#b-%s' % old).count() == 0, '%s: the Type of map menu should offer %s and not %s (SR-15)' % (page, main, old))
-        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', 'bound'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
+        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', '%s'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })" % ('bound' if page == 'trenton' else 'rail'), recon)   # Gettysburg's map stops short of the state line (SR-37)
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
+        if any(f.endswith('.marks.json') for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page))): close_marks(pg, rep, page, main, recon, asked)
         pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
         if not shows(old, 'the i button does not open %s (SR-15)' % old): return
         rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
+        if sheet is None: pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s does not lead back to %s' % (old, main)); return
         pg.click('#z11')
         if not shows(sheet, 'the 1:1 button on %s does not open the sheet as printed' % old): return
         if not pg.locator('#panel [data-base="%s"]' % old).count(): pg.click('#binfo')
@@ -383,12 +398,12 @@ def main_map(br, rep, page):
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
-TRIAL_MAP = {'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old')}   # a reconstruction on trial, its id, names on it, and the map the page still opens on
+TRIAL_MAP = {}   # page: (a reconstruction on trial, its id, names on it, the map the page still opens on). Gettysburg was here until 26 Dec 2026 (D-518)
 
 
 def trial_map(br, rep, page):
-    """Gettysburg still opens on Bachelder's 1876 map while its 1863 reconstruction is on trial (D-467; claude/gettysburg-recon-prompts.md, Prompt 2): the new map
-    is off the menu and in the map details, draws its own lines and names, and gives the way back. Prompt 4 moves the page to MAIN_MAP if Morgan chooses the new map."""
+    """A page with a reconstruction on trial still opens where it did: the new map is off the menu and in the map details, draws its own lines and names, and gives
+    the way back. When Morgan chooses the new map the page moves to MAIN_MAP (Gettysburg, 26 Dec 2026)."""
     if page not in TRIAL_MAP: return
     trial, recon, names, main = TRIAL_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     asked = []; pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.endswith('.marks.json') else None)
@@ -406,13 +421,7 @@ def trial_map(br, rep, page):
         lay = pg.evaluate("r => ['road', 'rail', 'bank', 'stream', 'detail'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, trial, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, trial, names))
-        # woods, fences and houses (Prompt 3; D-501): a tint far out and no marks file asked for; close in on McPherson Ridge the marks of that ground only
-        see = "k => { const m = __wm.mv.map, l = m.getStyle().layers.map(x => x.id).filter(i => i.startsWith('rc-%s-' + k)); return l.length && m.queryRenderedFeatures(undefined, {layers: l}).length }" % recon
-        rep.ok(pg.evaluate(see, 'wood') and not asked, '%s: on %s, far out, the woods are not tinted or a marks file is asked for (%s)' % (page, trial, asked[:3]))
-        pg.evaluate("()=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:[-77.2525,39.8355],zoom:15.4})}"); pg.wait_for_timeout(3500)
-        every = [f for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page)) if f.endswith('.marks.json')]
-        rep.ok(all(any(('-%s-' % k) in a for a in asked) for k in ('trees', 'fences', 'houses')) and len(asked) < len(every) / 3 and pg.evaluate(see, 'marks'), '%s: on %s, close in, the page fetched %d of %d marks files (%s) or draws none' % (page, trial, len(asked), len(every), asked[:4]))
-        rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, trial))
+        close_marks(pg, rep, page, trial, recon, asked)
         pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s gives no way back to %s' % (trial, main))
     try: go()
     except Exception as e: rep.fail('%s: trial map: %s' % (page, str(e).splitlines()[0]))

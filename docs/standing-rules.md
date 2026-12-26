@@ -130,6 +130,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** exporter: a battle with a reconstructed map on the menu opens on it unless it sets `start_base` (Manila's and Cowpens's rows are gone); player: otherwise its period map over the opening view, else the current map; check: fails if a battle with a reconstruction opens elsewhere, or if it would open on a map kept off the menu.
 - **Status:** all applied. Gettysburg and Trenton open on their period maps, First Ypres and Luzon on the modern map, Manila and Cowpens on their reconstructions. The player's default `startBase()` still reads "period map, else modern" and Manila and Cowpens set `start_base` by hand; a new battle with a reconstruction needs the shared default to prefer it (Follow-up F-2). **Session B (24 Nov, branch `presets-and-checks`):** all six open as the rule says; the default now prefers the reconstruction (exporter).
 - **24 Dec 2026, Trenton (D-459; pull request 245):** opens on its own reconstruction ("1776 with terrain"), no longer on Faden 1777. Shown both side by side and asked whether the new map should be the default, Morgan answered "A". Set by the exporter's rule, not by hand.
+- **26 Dec 2026, Gettysburg (D-518):** opens on its own reconstruction ("1863 with terrain"), no longer on Bachelder's 1876 map. Shown both side by side,
+  Morgan chose "A: the 1863 map". Set by the exporter's rule, not by hand. The units still rest on the 1876 map, and the page says so.
 - **Since PR 66 (24 Nov):** where a battle opens on a period map it now fills about the middle quarter of the screen, with today's map around it.
 
 ## SR-03 "Current map" is a modern topographic map, readable under the units
@@ -227,7 +229,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** document only: look at the screenshots (`tools/screenshots.py`, close view).
 - **Woods (25 Dec 2026, D-501; Morgan, shown both: "Green tint, trees close up"):** a wood is an even green tint when zoomed out; its tree marks come
   in from about zoom 13.7, are fetched only then, and the tint falls to half. For any reconstruction with woods (kinds `wood` and `marks`,
-  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. Gettysburg 1863 (on trial) is the first map to use it, for its fences and houses too.
+  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. Gettysburg 1863 is the first map to use it, for its fences and houses too.
 - **Status:** Manila and Cowpens: applied (Cowpens not re-checked visually here). The other four have no reconstructed map: N.
 
 ## SR-13 No reconstruction banner on the map itself
@@ -254,6 +256,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Check:** `Playback settings.csv`: count bases without `hidden` or `of` that are period or reconstructed maps.
 - **Enforced by:** check: fails unless exactly one map besides the current map and the aerial photography is on the Type of map menu. Main maps chosen 24 Nov (session B): Trenton Faden 1777, First Ypres the sketch of the day, Luzon Siebert 1899; the others are in the map details.
 - **Status:** Gettysburg (one period map), Manila and Cowpens: applied. Trenton (two), First Ypres (two) and Luzon (three): **Morgan, 24 Nov: do the same.** A* (F-3). **Session B (24 Nov, branch `presets-and-checks`):** done for Trenton, First Ypres and Luzon. **24 Dec 2026 (D-459):** Trenton's main map is the 1776 reconstruction; Faden 1777 is in the map details with a note, his sheet as printed one press from it (the 1:1 button).
+  **26 Dec 2026 (D-518):** Gettysburg's main map is the 1863 reconstruction; Bachelder's 1876 map is in the map details with a note.
 
 ## SR-16 Routes taken fade
 
