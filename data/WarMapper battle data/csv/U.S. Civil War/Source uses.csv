@@ -31,3 +31,7 @@ S56,The Gettysburg Campaign: A Study in Command,ACW-GETT,gettysburg,
 S57,"Report of Lt. Gen. Richard S. Ewell, Second Corps",ACW-GETT,gettysburg,
 S58,"Report of Maj. Gen. Jubal A. Early, Early's Division",ACW-GETT,gettysburg,
 S62,"The War of the Rebellion: A Compilation of the Official Records of the Union and Confederate Armies, Series I, Volume 27, Part 1: Reports",ACW-GETT,gettysburg,
+S300,Battle field of Gettysburg,ACW-GETT,gettysburg,The reconstructed 1863 map only (25 Dec 2026)
+S301,"Map of Adams Co., Pennsylvania",ACW-GETT,gettysburg,The reconstructed 1863 map only (25 Dec 2026)
+S302,"Gettysburg National Military Park: the 1863 landscape layers (streams, wide streams, railroad, streets, ground cover, trees, fences, earthworks)",ACW-GETT,gettysburg,The reconstructed 1863 map only (25 Dec 2026)
+S39,OpenStreetMap: place coordinates and the current maps under each battle,ACW-GETT,gettysburg,"Today's lines of the old roads on the reconstructed 1863 map; extract of 25 Dec 2026, 39.76 to 39.93 N (25 Dec 2026)"
