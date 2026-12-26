@@ -1,4 +1,4 @@
-"""Gettysburg, July 1863: the reconstructed base map's features, part 2 (Prompt 3, 25 Dec 2026): woods, orchards, single trees, wet ground, fences, houses. Run after gettysburg_1863.py, which writes part 1.
+"""Gettysburg, July 1863: the reconstructed base map's features, part 2 (Prompt 3, 25 Dec 2026; the park's inventory, 26 Dec 2026): woods, orchards, single trees, wet ground, fences, houses, one field work. Run after gettysburg_1863.py, which writes part 1.
 
   python3 pipeline/recon/gettysburg_1863_cover.py
 
@@ -19,7 +19,7 @@ import gettysburg_warren_fits as F
 from gettysburg_1863_marks import woodmarks, orchmarks, ring, shade, zig, dashdot, dots
 
 GEO = os.path.join(ROOT, 'data', 'recon', 'gettysburg-1863.geojson'); PAGE = os.path.join(ROOT, 'playbacks', 'gettysburg'); DAY = ('1863-07-01', '1863-07-03'); SQUARE = 2000.; FROM = 13.7
-MINE = ('woods', 'orchards', 'wet', 'fences', 'houses'); OUT = []
+MINE = ('woods', 'orchards', 'wet', 'fences', 'houses', 'works'); OUT = []
 
 
 def unpack(s):
@@ -60,8 +60,9 @@ def squares(name, layer, items, desc, src, conf, prec, basis, size=SQUARE):
 PK = 'The Park Service\'s 1863 layer of ground cover, drawn by its historians from old photographs and Warren\'s maps (S302). '
 MOVED = 'Its outlines lie about 20 m from Warren\'s ink in the middle case and more at the north edge, so they were moved on to it with the fences round them.'
 HERBST = (-1870, 440)
+INV = 'the Park Service\'s inventory of the first day\'s ground (S303'
 FARMS = (   # name, place, reach in metres, what Warren's letters say, the source's word on it since, still standing
-    ('MCPHERSON', 'McPherson\'s', (-1700, 625), 62, 'McPherson\'s farm. Warren marks the southernmost of its four buildings stone and the others wood.', True, 'The stone barn still stands. It lies 12 m from Warren\'s northernmost building, which he marks wood, and 67 m from the one he marks stone.'),
+    ('MCPHERSON', 'McPherson\'s', (-1700, 625), 62, 'McPherson\'s farm. Warren marks the southernmost of its four buildings stone and the others wood.', True, 'The stone barn still stands, 12 m from Warren\'s northernmost building, so that is most likely the barn, though he marks it wood. The Park Service\'s inventory (S303, p. 56) says the house, built before 1790 and gone in 1896, and the wagon shed stood here too in 1863.'),
     ('HERR', 'Herr Tavern', (-2627, 1255), 85, 'Herr Tavern and the buildings round it. Warren marks the large one south of the pike stone; north of it, one of brick and one of wood.', False, ''),
     ('HARMAN', 'Harman\'s', (-2430, -45), 75, 'E. Harman\'s farm. Warren marks one building brick and two wood.', False, 'The Park Service\'s layer of damage (S302) marks three buildings here as burned in the battle, without a day or an hour. Warren surveyed five years later, so these may be what was rebuilt.'),
     ('HERBST', 'Herbst\'s', (-2115, -235), 75, 'J. Herbst\'s farm. Warren marks its buildings wood.', False, 'The Park Service\'s layer of damage (S302) marks one building here as burned in the battle, without a day or an hour.'),
@@ -103,21 +104,23 @@ def main():
     clear = unary_union(roads + runs + names); bare = unary_union(roads + runs); C = Counter()
 
     # ---- woods: the tint, and the trees
-    trees = []; groups = {}
+    trees = []; groups = {}; grove = area(I['grove'])
     for n, conf, R in I['woods']:
         g = area(R); groups.setdefault('HERBST' if g.contains(Point(HERBST)) else conf, []).append(g); C['ha'] += g.area / 1e4
         for q in polys(g.difference(clear)): m, k = woodmarks(q, rng); C['trees'] += k; trees += mids(m)
     for n, R in I['woods_traced']:
         g = area(R); groups.setdefault('sw' if n[0] == 'W' and int(n[2:]) > 8 else 'edge', []).append(g); C['ha, traced'] += g.area / 1e4
         for q in polys(g.difference(clear)): m, k = woodmarks(q, rng); C['trees'] += k; trees += mids(m)
-    kept = ' Where Warren and the park differ the park\'s outline is kept, as the nearer to 1863: on the east side of Oak Hill, for one, he draws trees and the park draws none.'
+    kept = ' Where Warren and the park differ the park\'s outline is kept, as the nearer to 1863: on Oak Hill, for one, he draws trees where the park had a thicket.'
     byeye = 'Read by eye off Warren\'s sheet, in the strips along its west and east edges that the park\'s layer leaves out. They are the woods of 1868 to 1869: nothing here says how they stood in 1863.'
     for key, fid, desc, src, meth, conf, prec, basis, name in (
             ('HERBST', 'WOOD-HERBST', 'The wood on McPherson Ridge between the farm and Willoughby Run; many reports call it McPherson\'s Woods', 'S302', 'AI-extracted', 'medium', 15, PK + MOVED + ' Its north side lies along the fence Warren draws, to about 5 m, and its south side to about 10 m.', 'Herbst Woods'),
             ('medium', 'WOODS', 'Woods', 'S302', 'AI-extracted', 'medium', 20, PK + MOVED + kept, None),
             ('low', 'WOODS-UNSURE', 'A wood whose place is unsure', 'S302', 'AI-extracted', 'low', 60, PK + MOVED + ' Warren shows no wood just here.', None),
             ('edge', 'WOODS-EDGE', 'Woods at the edge of Warren\'s sheet', 'S300', 'traced', 'low', 30, byeye, None), ('sw', 'WOODS-SW', 'Woods at the edge of Warren\'s sheet', 'S300', 'traced', 'low', 70, byeye + ' This corner of his sheet is the worst fitted.', None)):
-        feat(fid, 'woods', 'wood', desc, 'MultiPolygon', [[LL(q.exterior.coords)] + [LL(h.coords) for h in q.interiors] for g in groups[key] for q in polys(g)], src, meth, conf, prec, basis, name=name)
+        feat(fid, 'woods', 'wood', desc, 'MultiPolygon', [[LL(q.exterior.coords)] + [LL(h.coords) for h in q.interiors] for g in groups[key] for q in polys(g.difference(grove))], src, meth, conf, prec, basis, name=name)
+    feat('WOOD-MCLEAN', 'woods', 'wood', 'A grove on the east slope of Oak Ridge, behind the stone wall', 'MultiPolygon', [[LL(q.exterior.coords)] for q in polys(grove)], 'S303', 'traced', 'medium', 15,
+         'Read off the park historian Kathy Georg Harrison\'s map of the ground in 1863, in ' + INV + ', p. 40), laid on Warren\'s sheet to about 4 m. The inventory says the grove has been replanted to its limits at the battle (p. 76). Warren, five years later, draws only scattered trees here.', name='McLean\'s Grove')
     # ---- orchards and single trees (marks), wet ground (marks)
     for n, R in I['orchards']:
         g = area(R)
@@ -126,6 +129,16 @@ def main():
     for a, b in I['trees']:
         x, y = F.xy(b / 1e5, a / 1e5)
         if not bare.contains(Point(x, y)): trees.append(((x, y), [ring(x, y, 3.0)] + shade(x, y, 3.0, 2)[:1])); C['single trees'] += 1
+    trees = [t for t in trees if not grove.buffer(4).contains(Point(t[0]))]; own = np.random.default_rng(1864)      # its own dice, so that no other tree moves
+    for q in polys(grove.difference(clear)): m, k = woodmarks(q, own); C['trees'] += k; trees += mids(m)
+    brush = []
+    for n, R in I['thicket']:
+        g = area([R[0]]) if len(R) == 1 else area(R); x0, y0, x1, y1 = g.bounds; inn = g.difference(clear).difference(unary_union([area(r) for _, _, r in I['woods']])).buffer(-2); C['thicket ha'] += g.area / 1e4
+        for y in np.arange(y0, y1, 10):
+            for x in np.arange(x0, x1, 10):
+                a, b = x + own.uniform(-3.5, 3.5), y + own.uniform(-3.5, 3.5)
+                if inn.contains(Point(a, b)): brush.append(((a, b), [ring(a, b, own.uniform(1.3, 2.1), 4)])); C['brush'] += 1
+    squares('thicket', 'woods', brush, 'Thicket', 'S302', 'medium', 25, 'The Park Service\'s 1863 layer calls this area only "other" (S302). Its inventory of the ground says what it was: the west half of McLean\'s field, on the summit and east side of Oak Hill, was a thicket in 1863 and the east half open; it grew into woods later (S303, p. 59). The small patch by the wall is read off the map in the inventory (p. 40). Each mark stands for brush, not for a bush that was counted.', 9000.)
     squares('trees', 'woods', trees, 'Trees of the woods, orchards and fields', 'S302', 'medium', 20, PK + MOVED + ' Each tree of a wood or an orchard is a mark, as on Warren\'s sheet, not a tree that was counted; the single trees are the park\'s own points.')
     wet = []
     for n, R in I['wet']:
@@ -138,8 +151,11 @@ def main():
 
     # ---- fences
     items = []; km = Counter(); long = {'w': 'Worm fence', 'p': 'Post and rail fence', 's': 'Stone wall', '?': 'Fence, kind not read'}; stone = []
-    for k, how, s in I['fences']:
-        l = LineString(unpack(s)); km[k] += l.length / 1000
+    wall = [LineString(unpack(s)) for s in I['oak_ridge_wall']]; by = unary_union([w.buffer(11) for w in wall]); FN = []
+    for k, how, s in I['fences']:      # a fence read along the stone wall is the wall: it isn't drawn twice
+        l = LineString(unpack(s)); d = l.difference(by) if l.intersection(by).length > 40 else l; C['fence m, now the wall'] += l.length - d.length; FN += [(k, q) for q in getattr(d, 'geoms', [d]) if q.length > 5]
+    for k, l in FN:
+        km[k] += l.length / 1000
         for i in range(max(1, round(l.length / 400))):
             n = max(1, round(l.length / 400)); from shapely.ops import substring; q = substring(l, i / n, (i + 1) / n, normalized=True)
             if q.length < 5: continue
@@ -148,9 +164,14 @@ def main():
             c = q.interpolate(.5, normalized=True); items.append(((c.x, c.y), [x for x in m if len(x) > 1]))
     squares('fences', 'fences', items, 'Fences: worm (a zigzag), post and rail (dash and dot), stone wall (close dots); a plain thin line where the kind could not be read', 'S302', 'medium', 10,
             'Which fences there were is the Park Service\'s to say (its 1863 layer, S302). Where they ran and of what kind is read off Warren\'s sheet (S300) by program, with 14 more by eye on the field of the first day. On 130 pieces taken at random and judged by eye afterwards, the kind was right on 85 of the 93 where a fence can be seen, wrong on none, and left blank on 8. Pieces of the park\'s fences that no line of Warren\'s answers to are left off.')
-    w = unpack(I['oak_ridge_wall']); m = dots(LineString(w))
-    feat('WALL-OAK-RIDGE', 'fences', 'detail', 'Stone wall along the crest of Oak Ridge, south of the Mummasburg road, where Baxter\'s brigade stood', 'MultiLineString', [LL(q) for q in m], 'S300', 'traced', 'low', 30,
-         'Reardon and Vossler (S55, p. 24) put Baxter\'s brigade behind a stone wall on Oak Ridge, and do not say where it began or ended. Warren draws a plain, angular line along the crest here. It has none of the marks his key gives a fence or a wall, and the park\'s layer has nothing here. Reading that line as the wall is our own guess.', name='Stone wall on Oak Ridge')
+    feat('WALL-OAK-RIDGE', 'fences', 'detail', 'Stone wall along the crest of Oak Ridge, the line between Forney\'s farm and McLean\'s. Baxter\'s brigade stood behind it, south of the Mummasburg road', 'MultiLineString', [LL(q) for w in wall for q in dots(w, 3.6)], 'S303', 'traced', 'medium', 15,
+         'In ' + INV + '), a stone wall marked the edge of Forney\'s farm on Oak Ridge and helped to hide the Union line (p. 30); north of the road it lined the west side of McLean\'s field (pp. 58 and 59). Its line is read off the map of 1863 printed there (p. 40), laid on Warren\'s sheet to about 4 m; north of the road it falls on the boundary Warren draws. How far it reached at each end is the map\'s word alone. Reardon and Vossler (S55, p. 24) put Baxter\'s brigade behind it.', name='Stone wall on Oak Ridge')
+
+    # ---- the one field work with a date and a line
+    # ink, not the kind `entrenchment`: the page draws that as a red dashed line, which here would read as a Confederate brigade on the move
+    e = np.array(LineString(unpack(I['seminary_grove_edge'])).segmentize(9).coords); t = np.gradient(e, axis=0); t /= np.hypot(*t.T)[:, None]; out = np.c_[t[:, 1], -t[:, 0]]; out *= np.where(out[:, :1] > 0, -1, 1)      # teeth towards the west, where the attack came from
+    feat('WORK-SEMINARY', 'works', 'detail', 'Breastwork of stacked rails along the west edge of the seminary grove, where the First Corps made its last stand', 'MultiLineString', [LL(e), LL(e + out * 1.3)] + [LL([a, a + o * 5]) for a, o in zip(e, out)], 'S303', 'interpolated', 'low', 30,
+         'In ' + INV + ', p. 35), Union troops stacked rails into breastworks along the west edge of the grove. The page\'s own account of 16:00 on 1 July (S18, S49, S55) has the last line behind a rail barricade here. The grove\'s edge is read off the map of 1863 printed there (p. 40), which does not show the breastwork itself, so where it began and ended is not known. No hour is given for its building: the map can only show the day. It is not drawn after 1 July, for Lee\'s men built or rebuilt works here on the 4th.', name='Rail breastwork at the seminary', **{'from': '1863-07-01', 'to': '1863-07-01'})
 
     # ---- houses: those of the farms in the fight carry a name; the rest are marks
     H = [unpack(s) for _, s in I['houses']]; TB = [unpack(s) for s in I['town']]; inside = lambda c: -545 < c[0] < 745 and -880 < c[1] < 745
