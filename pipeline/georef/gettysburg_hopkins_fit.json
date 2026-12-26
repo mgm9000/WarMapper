@@ -1,0 +1,254 @@
+{
+ "note": "Written by pipeline/georef/gettysburg_hopkins_fit.py. Pixels are of the window whose corner is (5600, 5400) of the Library of Congress scan.",
+ "metres_per_pixel": 4.336,
+ "one_shift_turn_scale": {
+  "fit_rms_m": 90,
+  "left_out": {
+   "median_m": 67,
+   "worst_m": 228,
+   "north of Warren's sheet": {
+    "points": 5,
+    "median_m": 93,
+    "worst_m": 228
+   },
+   "west (beyond 77.265 W)": {
+    "points": 6,
+    "median_m": 81,
+    "worst_m": 166
+   },
+   "on Warren's sheet": {
+    "points": 12,
+    "median_m": 58,
+    "worst_m": 219
+   }
+  }
+ },
+ "with_a_bend": {
+  "stiffness": 5.0,
+  "left_out": {
+   "median_m": 57,
+   "worst_m": 221,
+   "north of Warren's sheet": {
+    "points": 5,
+    "median_m": 94,
+    "worst_m": 221
+   },
+   "west (beyond 77.265 W)": {
+    "points": 6,
+    "median_m": 57,
+    "worst_m": 140
+   },
+   "on Warren's sheet": {
+    "points": 12,
+    "median_m": 51,
+    "worst_m": 207
+   }
+  }
+ },
+ "points": [
+  {
+   "name": "Chambersburg Pike and Herr Ridge road",
+   "px": [
+    1368,
+    2192
+   ],
+   "lat": 39.84248,
+   "lon": -77.26189,
+   "fit_m": 44,
+   "left_out_m": 47,
+   "left_out_with_bend_m": 40
+  },
+  {
+   "name": "Old Mill road and Herr Ridge road",
+   "px": [
+    1212,
+    2417
+   ],
+   "lat": 39.83377,
+   "lon": -77.26925,
+   "fit_m": 46,
+   "left_out_m": 50,
+   "left_out_with_bend_m": 46
+  },
+  {
+   "name": "Old Mill road and Fairfield road",
+   "px": [
+    1517,
+    2612
+   ],
+   "lat": 39.82648,
+   "lon": -77.25424,
+   "fit_m": 18,
+   "left_out_m": 20,
+   "left_out_with_bend_m": 23
+  },
+  {
+   "name": "Herr Ridge road and Fairfield road",
+   "px": [
+    1010,
+    2806
+   ],
+   "lat": 39.82002,
+   "lon": -77.27912,
+   "fit_m": 142,
+   "left_out_m": 166,
+   "left_out_with_bend_m": 140
+  },
+  {
+   "name": "Black Horse Tavern crossroads",
+   "px": [
+    922,
+    2835
+   ],
+   "lat": 39.8185,
+   "lon": -77.28402,
+   "fit_m": 82,
+   "left_out_m": 97,
+   "left_out_with_bend_m": 55
+  },
+  {
+   "name": "Chambersburg Pike and Knoxlyn Road",
+   "px": [
+    978,
+    1977
+   ],
+   "lat": 39.85092,
+   "lon": -77.28078,
+   "fit_m": 61,
+   "left_out_m": 67,
+   "left_out_with_bend_m": 57
+  },
+  {
+   "name": "Chambersburg Pike at Marsh Creek",
+   "px": [
+    838,
+    1898
+   ],
+   "lat": 39.85406,
+   "lon": -77.28789,
+   "fit_m": 59,
+   "left_out_m": 66,
+   "left_out_with_bend_m": 58
+  },
+  {
+   "name": "Mummasburg road and Herrs Ridge Road",
+   "px": [
+    1512,
+    1890
+   ],
+   "lat": 39.85457,
+   "lon": -77.25396,
+   "fit_m": 13,
+   "left_out_m": 14,
+   "left_out_with_bend_m": 37
+  },
+  {
+   "name": "Carlisle road and Table Rock road",
+   "px": [
+    1970,
+    2068
+   ],
+   "lat": 39.84708,
+   "lon": -77.23137,
+   "fit_m": 43,
+   "left_out_m": 46,
+   "left_out_with_bend_m": 12
+  },
+  {
+   "name": "Harrisburg road and Shealer Road",
+   "px": [
+    2285,
+    1870
+   ],
+   "lat": 39.85477,
+   "lon": -77.21507,
+   "fit_m": 22,
+   "left_out_m": 24,
+   "left_out_with_bend_m": 21
+  },
+  {
+   "name": "Hunterstown road and Shealer Road",
+   "px": [
+    2457,
+    1968
+   ],
+   "lat": 39.85119,
+   "lon": -77.20711,
+   "fit_m": 73,
+   "left_out_m": 80,
+   "left_out_with_bend_m": 67
+  },
+  {
+   "name": "York pike and Hunterstown road",
+   "px": [
+    2307,
+    2312
+   ],
+   "lat": 39.8365,
+   "lon": -77.21584,
+   "fit_m": 198,
+   "left_out_m": 219,
+   "left_out_with_bend_m": 207
+  },
+  {
+   "name": "Carlisle road and Goldenville Road",
+   "px": [
+    1670,
+    930
+   ],
+   "lat": 39.8921,
+   "lon": -77.2461,
+   "fit_m": 53,
+   "left_out_m": 60,
+   "left_out_with_bend_m": 56
+  },
+  {
+   "name": "Table Rock road and Goldenville Road",
+   "px": [
+    2030,
+    885
+   ],
+   "lat": 39.8942,
+   "lon": -77.2276,
+   "fit_m": 81,
+   "left_out_m": 93,
+   "left_out_with_bend_m": 94
+  },
+  {
+   "name": "Harrisburg road at Shrivers Corners",
+   "px": [
+    2728,
+    903
+   ],
+   "lat": 39.8925,
+   "lon": -77.18975,
+   "fit_m": 186,
+   "left_out_m": 228,
+   "left_out_with_bend_m": 221
+  },
+  {
+   "name": "Hunterstown, the crossroads",
+   "px": [
+    3345,
+    1165
+   ],
+   "lat": 39.88238,
+   "lon": -77.16056,
+   "fit_m": 51,
+   "left_out_m": 69,
+   "left_out_with_bend_m": 63
+  },
+  {
+   "name": "Mummasburg, the fork in the village",
+   "px": [
+    812,
+    1100
+   ],
+   "lat": 39.8855,
+   "lon": -77.29,
+   "fit_m": 82,
+   "left_out_m": 96,
+   "left_out_with_bend_m": 121
+  }
+ ]
+}
