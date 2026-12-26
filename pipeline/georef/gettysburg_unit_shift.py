@@ -1,4 +1,5 @@
 """What the new fit of the 1876 map would do to the units read off it (25 Dec 2026). It moves nothing: it reads Positions.csv and writes gettysburg_unit_shift.csv.
+The record of Prompt 1: the rows were moved on 26 Dec 2026 (gettysburg_moves.py), so it is not to be run again.
 
   python3 pipeline/georef/gettysburg_unit_shift.py <folder of the park's layers, unzipped>
 
