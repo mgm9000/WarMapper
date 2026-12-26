@@ -6,6 +6,8 @@ on the pattern of lead_up.py (25 Dec 2026, Trenton in four views, Prompt 4). Vie
 
 What it holds: the box covers no force, flag, number or clash and does not scroll; every number on the map has its line and every numbered line
 its number; the camera is still while a view plays; Next and Back run the chapter in order; the two new pages' forces are on no other page.
+View 3 from the chapter (Prompt 5): about 130 s, nine numbers in order at least 2 s apart, the clock still while the camera moves, the box
+fitting without a scroll and nothing under it at the opening.
 """
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +17,8 @@ CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
 LU, AF = 'trenton-lead-up-1776', 'trenton-aftermath-1777'
 VIEWS = ((LU, 0, 5), (LU, 1, 6), (AF, 0, 8))      # page, its view, the numbered lines of its box
 LENGTH = {(LU, 0): (6, 16), (LU, 1): (3, 14), (AF, 0): (50, 75)}   # seconds a view plays
+# View 3: a symbol on the move passes under number 3 (1440x900) and number 5 (1920x1080) for a moment; and the page keeps the opening's list of towns after they have left the screen
+KNOWN_V3 = ('number 3 lies on T-US-STIR', 'number 5 lies on T-HE-ARTR')
 NOW = """(()=>{const v=__wm.views(),b=document.querySelector('.vwb[id]')&&document.getElementById('vwbox'),c=%s;
  return {under:c.under,over:b?b.scrollHeight-b.clientHeight:0,marks:v.marks.map(x=>+x.n),lines:v.lines.map(x=>x.n).filter(x=>x!=null).map(Number),next:document.getElementById('vwnext').textContent}})()""" % C.CLEAR
 
@@ -70,6 +74,25 @@ def view(br, rep, page, k, lines, w, h):
     rep.ok(not errs, '%s: page errors: %s' % (W, errs[:3])); pg.close()
 
 
+def battle(br, rep, w, h):
+    """View 3, the battle page opened from the chapter (Prompt 5)"""
+    W = 'view 3 %dx%d' % (w, h)
+    R, kb, _, errs = C.recording(br, 'trenton', w, h, TAIL)
+    first, pairs = C.numbers(R, kb); secs = C.seconds(R)
+    rep.ok([n for _, n in sorted(first)] == list(range(1, 10)), '%s: numbers shown %s (1 to 9 wanted)' % (W, [n for _, n in sorted(first)]))
+    rep.ok(all(g >= 2 for _, _, g in pairs), '%s: numbers closer than 2 s: %s' % (W, [g for _, _, g in pairs if g < 2]))
+    rep.ok(120 <= secs <= 140, '%s: the battle plays for %.0f s (120 to 140)' % (W, secs))
+    rep.ok(not C.clock_while_camera(R), '%s: the clock runs while the camera moves' % W)
+    under = [b for r in R[:20] for b in r.get('bad') or [] if 'under the box' in b]
+    rep.ok(not under, '%s: at the opening: %s' % (W, sorted(set(under))[:4]))
+    bad = sorted({b for r in R for b in r.get('bad') or [] if not b.startswith('TLP') and b not in KNOWN_V3})
+    rep.ok(not bad, '%s: %s' % (W, bad[:5]))
+    rep.ok(not errs, '%s: page errors: %s' % (W, errs[:3])); rep.note('%s: %.0f s' % (W, secs))
+    pg, _ = C.open_stepped(br, 'trenton', w, h, TAIL, drawn=False); pg.evaluate("document.getElementById('play').click()"); C.tick(pg, 30)
+    over = pg.evaluate("(()=>{const b=document.getElementById('vwbox');return b?b.scrollHeight-b.clientHeight:null})()")
+    rep.ok(over is not None and over <= 0, '%s: the box scrolls by %s px' % (W, over)); pg.close()
+
+
 def walk(br, rep):
     """Next and Back through the chapter, as a reader"""
     pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -95,12 +118,14 @@ def walk(br, rep):
 def quick(br, rep, sizes=C.QUICK_SIZES):
     for w, h in sizes:
         for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
+        battle(br, rep, w, h)
     walk(br, rep)
 
 
 def full(br, rep, argv):
     for w, h in C.FULL_SIZES[1:]:
         for page, k, lines in VIEWS: view(br, rep, page, k, lines, w, h)
+        battle(br, rep, w, h)
 
 
 if __name__ == '__main__':
