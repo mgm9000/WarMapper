@@ -6,7 +6,7 @@
   /* drawn on the paper map, so the same in both themes */
   --m-ink:#141a24; --m-halo:#fdf8ea; --m-paper:#e8dcc0; --m-sel:#f2a900;
   /* a reconstructed map in period dress: toned paper, brown-black ink, water in a pale wash. The same in both themes, like the paper maps */
-  --rc-paper:#e7d9b8; --rc-ink:#33291f; --rc-road:#f3e9cf; --rc-water:#bfd0cc; --rc-water-ink:#4f666c; --rc-wall:#5c2f24; --rc-town:rgba(120,84,52,.10); --rc-shade:rgba(84,58,30,.55); --rc-light:rgba(255,250,232,.38); --rc-contour:rgba(122,74,34,.75);
+  --rc-paper:#e7d9b8; --rc-ink:#33291f; --rc-road:#f3e9cf; --rc-water:#bfd0cc; --rc-water-ink:#4f666c; --rc-wall:#5c2f24; --rc-town:rgba(120,84,52,.10); --rc-shade:rgba(84,58,30,.55); --rc-light:rgba(255,250,232,.38); --rc-contour:rgba(122,74,34,.75); --rc-wood:#8a8f55;
   --display:"Zilla Slab",Rockwell,Georgia,serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   /* current map */
   --mod-sat:-.8; --mod-lo:.22; --mod-con:-.12; --img-sat:-.55; --img-lo:.14; --hs-shadow:rgba(52,40,26,.62); --hs-light:rgba(255,255,250,.35);

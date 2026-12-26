@@ -398,7 +398,16 @@ reconstruction. Tapping a line shows that line's own record.
   if unsure it is `low`. Low-confidence shore lines are drawn dashed.
 - `kind` is `sea`, `shore`, `river`, `stream`, `water`, `wall`, `road`, `rail`, `breakwater`, `blockhouse`, `boundary`, `detail` (the period map's
   own fine lines: street and block edges, dykes, field lines, hachures; drawn thin, from the zoom at which they can be read),
-  `entrenchment` (field works; `side` is the code of the side that dug them, and they are drawn in a dashed red-brown line) or `ink`.
+  `entrenchment` (field works; `side` is the code of the side that dug them, and they are drawn in a dashed red-brown line), `ink`, `wood` or `marks`.
+- A `wood` (since 25 Dec 2026, Gettysburg 1863; Morgan, D-501: "Green tint, trees close up") is an `area` or `areas`, drawn as an even green
+  tint, about a third strong. A tap in it shows its record. A map without woods has no layer for them and draws as before.
+- A `marks` feature is a great many short lines, such as the trees of the woods, kept out of the battle file because there are too many to load
+  with the page. Its `shape` is `area` and its `at` the box the lines lie in. `file`, beside the battle file, is named `<name>.marks.json` and
+  holds `{"lines": ["lon,lat;dlon,dlat;...", ...]}`, packed as in `base` (`battlefile.marks()` writes it). The page asks for it the first time
+  the reader comes within half a zoom of `from_zoom` (13.7 if none is given) with some of that box on the screen, and draws the lines like
+  `detail`, under the roads, fading in over 0.6 of a zoom. The woods' tint then falls to half. If the file can't be had, the woods keep their
+  full tint and the page asks again after 15 seconds. Give a large field several `marks` features, a square each, so a reader fetches only the
+  squares looked at. A single-file page carries the marks files inside it. The check fails if a file is missing or a line leaves its box.
 - An `ink` feature is a picture, not a line: every dark mark of a period map, kept as printed, with the paper made clear, laid over the
   reconstruction for the closest zooms, where the traced lines run out of detail (Manila: the War Department's 1898 plan of the city,
   with its blocks, public buildings and street names). Its `shape` is `area` and its `at` the picture's four corners, from the top-left
