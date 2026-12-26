@@ -4,8 +4,7 @@ own sheets are written (Chapter display, Chapter view lines), so Trenton opened 
 
   python3 pipeline/trenton_view3_rows_2026_12_25.py
 
-HELD (25 Dec 2026): three settings below are not on the sheet's list of allowed settings (schema/Chapter display.csv), and adding to that list
-is a change to the data layout, which waits for Morgan and Opus. They are written only with --held, to measure what they would do.
+`playback.skip`, `playback.groups` and `playback.formations.on` were added to the sheet's allowed settings on 25 Dec 2026, with Morgan's yes.
 """
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -22,7 +21,7 @@ SETTINGS = [
     ('views.each', [{'from': '1776-12-25T18:00', 'fit': [-74.886, 40.215, -74.754, 40.308]},
                     {'from': DAY + '07:30', 'fit': [-74.786, 40.2145, -74.755, 40.2335]},
                     {'from': DAY + '09:30', 'fit': [-74.892, 40.14, -74.64, 40.355]}],
-     'Prompt 5: camera positions, each still while units move: the crossing and the march; the town (a third, wider one for the escape waits on a held setting)'),
+     'Prompt 5: three camera positions, each still while units move: the crossing and the march; the town; a wider one for the escape'),
     ('views.opening', {'fit': [-75.09, 39.97, -74.56, 40.41],
                        'forces': [{'page': LEAD, 'track': 'TL-WA2', 'row': 'TL-WA-02', 'label': 'Washington', 'field': True},
                                   {'page': LEAD, 'track': 'TL-RA', 'row': 'TL-RA-01', 'label': 'Rall', 'field': True}],
@@ -51,22 +50,9 @@ LINES = [  # text, tie (event; the row its number stands beside), sources, the p
 ]
 
 
-HELD = ('playback.skip', 'playback.groups', 'playback.formations.on')
-
-
-def without_held(setting, value):
-    """Without the held settings the page's one-symbol garrison would stand again, after it had surrendered, in any view as wide as the third camera
-    position. So until they are allowed the camera stays on the town for the end, and the men who get away leave the screen, as on the page alone (D-434)."""
-    if setting == 'views.each': return value[:2]
-    if setting == 'views.pace': return value[:2] + [dict(value[2], rate=3.0)]   # slower at the end, seen from the town
-    return value
-
-
 def main():
     T = data_io.table(BOOK, 'Chapter display')
-    rows = [r for r in SETTINGS if '--held' in sys.argv or r[0] not in HELD]
-    for setting, value, why in rows:
-        if '--held' not in sys.argv: value = without_held(setting, value)
+    for setting, value, why in SETTINGS:
         v = value if isinstance(value, str) else ('True' if value is True else json.dumps(value))
         key = (CH, PAGE, setting)
         if T.has(key): T.set(key, value=v, why=why)
@@ -80,7 +66,7 @@ def main():
             L.set(key, **{k: v for k, v in row.items() if k not in ('chapter_id', 'playback_id', 'view', 'order')})
         else: L.add(row)
     data_io.save()
-    print('%d settings and %d lines' % (len(rows), len(LINES)))
+    print('%d settings and %d lines' % (len(SETTINGS), len(LINES)))
 
 
 if __name__ == '__main__':
