@@ -15,6 +15,7 @@ import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C, event_buttons as E
 
+import re
 CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
 LU, AF = 'trenton-lead-up-1776', 'trenton-aftermath-1777'
 VIEWS = ((LU, 0, 5), (LU, 1, 6), (AF, 0, 8))      # page, its view, the numbered lines of its box
@@ -28,7 +29,7 @@ NOW = """(()=>{const v=__wm.views(),b=document.querySelector('.vwb[id]')&&docume
 
 def formats(rep):
     ch = json.load(open(os.path.join(C.ROOT, 'chapters', CHAPTER + '.json'), encoding='utf-8'))
-    rep.ok(ch['order'] == [LU, 'trenton', AF] and ch['noindex'] is True, 'files: the chapter runs %s, noindex %s' % (ch['order'], ch['noindex']))
+    rep.ok(ch['order'] == [LU, 'trenton', AF] and ch['noindex'] is False and ch['course'] == 'hist-340', 'files: the chapter runs %s, noindex %s' % (ch['order'], ch['noindex']))
     rep.ok([(s['n'], s['page']) for s in ch['steps']] == [(1, LU), (2, LU), (3, 'trenton'), (4, AF)], 'files: the bar reads %s' % [(s['n'], s['page']) for s in ch['steps']])
     page3 = C.battle('trenton')['playback']['skip']; mine = [x for x in ch['playbacks'] if x['page'] == 'trenton'][0]['playback']['skip']
     rep.ok(mine[0]['note'] == page3[0]['note'] and mine[1]['note'] == END_LINE, "files: View 3's two notes are %s" % [x['note'] for x in mine])
@@ -37,7 +38,27 @@ def formats(rep):
         if p in (LU, AF) or not os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'battle.json')): continue
         got = sorted(u['id'] for u in C.battle(p)['units'] if u['id'] in ours and u['id'].startswith(('TL-', 'TA-')))
         rep.ok(not got, "files: %s carries the chapter's forces: %s" % (p, got[:4]))
-    connection(rep); audit(rep)
+    connection(rep); audit(rep); public(rep)
+
+
+CARD = 'playbacks/%s/?chapter=%s#vw=1' % (LU, CHAPTER)
+
+
+def public(rep):
+    """Made public (Morgan, 26 Dec 2026: "Yes to all, publish now"; D-520, D-521): the course page lists the four views, the main page's card opens
+    View 1, and no page of the chapter shows "preview", a draft note or noindex"""
+    read = lambda *p: open(os.path.join(C.ROOT, *p), encoding='utf-8').read()
+    sec = re.search(r'(?s)id="chapter-trenton-campaign".*?</section>', read('courses', 'hist-340', 'index.html'))
+    want = ['../../chapters/%s/' % CHAPTER] + ['../../playbacks/%s/?chapter=%s%s' % (p, CHAPTER, at) for p, at in ((LU, '#vw=1'), (LU, '#vw=2'), ('trenton', ''), (AF, '#vw=1'))]
+    got = re.findall(r'href="([^"]+)"', sec.group(0)) if sec else None
+    rep.ok(got == want, 'public: the course page links %s' % got)
+    rep.ok('href="%s"' % CARD in read('index.html'), 'public: the main page card does not open View 1')
+    for rel in [('chapters', CHAPTER, 'index.html')] + [('playbacks', p, 'index.html') for p in (LU, 'trenton', AF)]:
+        t = read(*rel)
+        rep.ok('name="robots" content="noindex"' not in t[:600] and 'PREVIEW' not in t and 'A preview for review' not in t, 'public: %s still reads as a preview' % '/'.join(rel))
+    for p in (LU, 'trenton', AF):
+        t = json.dumps(C.battle(p)); left = re.findall(r'Morgan to review|by Claude \(Opus\)|data pilot spreadsheet', t)
+        rep.ok(not left, 'public: %s still shows %s' % (p, left[:3]))
 
 
 def connection(rep):
