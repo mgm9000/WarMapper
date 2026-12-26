@@ -414,7 +414,7 @@ def gettysburg_1863_only(rev, name):
     Gettysburg only: its battle file may differ from main in one new reconstruction, the hidden base that shows it, the names read for it and the
     sources only it cites; and in nothing else: no unit, track, event, text or other setting, and the page still opens where it did. The page is what
     tools/build.py makes of it. Since the map itself is on main (pull request 257), the same holds of a change to it: the map, its base's note and
-    its names may differ (Prompt 3: woods, fences and houses)."""
+    its names may differ (Prompt 3: woods, fences and houses; 26 Dec 2026: the park's inventory, S303)."""
     if name != 'gettysburg': return False
     old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
     if old is None or not os.path.exists(path): return False
@@ -427,7 +427,7 @@ def gettysburg_1863_only(rev, name):
         if {k: v for k, v in was.items() if k != 'note'} != {k: v for k, v in new.items() if k != 'note'}: return False
     if new.get('id') != 'r63t' or new.get('recon') != rid or new.get('hidden') is not True or not new.get('note'): return False
     b['labels'] = [l for l in b['labels'] if l.get('show') != 'recon']
-    for s in ('S39', 'S300', 'S301', 'S302'):
+    for s in ('S39', 'S300', 'S301', 'S302', 'S303'):
         if s not in a['sources']: b['sources'].pop(s, None)
     if a != b: return False
     import consistency_check as C
