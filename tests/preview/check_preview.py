@@ -519,6 +519,37 @@ def trenton_audit_only(rev, name):
     return C.page_current(name)
 
 
+def home_card_only(rev):
+    """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
+    old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
+    return old is not None and old.count(was) == 1 and old.replace(was, now) == open(os.path.join(ROOT, 'index.html'), 'rb').read()
+
+
+def gettysburg_main_only(rev, name):
+    """Morgan, 26 Dec 2026 (claude/gettysburg-recon-prompts.md, Prompt 4; shown both maps side by side: "A: the 1863 map", D-518). The twenty-third exception (pull
+    request 261 holds the twenty-second), for Gettysburg only: the 1863 map comes on to the menu and opens the page, with its ready-made relief; the 1876 map goes to
+    the map details with a note; the page's ground is the new map's and no longer the 1876 sheet's, with the reach that keeps the way out as it was; and four texts say
+    what each map is. Nothing else: no unit, track, event, name or source, and the page is what tools/build.py makes of it."""
+    if name != 'gettysburg': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); A, B = a['playback'], b['playback']
+    if A.get('start_base') or B.pop('start_base', None) != 'r63t': return False          # on main already: nothing to except
+    if A.pop('bounds', None) != 'bachelder-1876' or 'bounds' in B or A['arrows'] != B['arrows']: return False
+    if b['view'].pop('extent') != b['reconstructions'][0]['sheet']: return False
+    a['view'].pop('extent'); A['modern'].pop('reach'); B['modern'].pop('reach')
+    x, y = {q['id']: q for q in A['bases']}, {q['id']: q for q in B['bases']}
+    if list(x) != list(y) or not (x['r63t'].pop('hidden', None) and x['r63t'].pop('note', None)) or not (y['old'].pop('hidden', None) and y['old'].pop('note', None)): return False
+    for k in ('mod', 'sat'):
+        if x[k].pop('clip', None) != 'bachelder-1876': return False
+    for q in (x, y): q['r63t']['terrain'].pop('picture', None)
+    for i in (2, 3): A['about'][i] = B['about'][i]
+    A['texts']['stated'] = B['texts']['stated']; A['found']['map_read'] = B['found']['map_read']
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def font_lines_only(rev, f):
     """True if the built page `f` is byte for byte `rev`'s with its Google font lines swapped for the link to the repo's own fonts, and nothing
     else. A playback page, a course page or the main page; any other difference, and the file is judged as before."""
@@ -923,6 +954,10 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reviewed and f.endswith(('battle.json', 'index.html')))]
     rolled = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and key_levels_rollout(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rolled and f.endswith(('battle.json', 'index.html')))]
+    opened = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_main_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in opened and f.endswith(('battle.json', 'index.html')))]
+    carded = 'index.html' in bad and home_card_only(rev)
+    if carded: bad.remove('index.html')
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
@@ -935,6 +970,8 @@ def main(argv):
     if shifted: print('    the twenty-first exception, ordered by Morgan on 26 Dec 2026 (Gettysburg\'s units on the true ground, D-503): %s differs from %s only in the places its list of moves names, the 1876 map\'s fit and the words on it (gettysburg_moves_only())' % (', '.join(shifted), rev))
     if audited: print('    the twentieth exception, ordered by Morgan on 25 Dec 2026 (the audit of the Trenton chapter, D-490 to D-495): %s differ%s from %s only in the marches\' roads, holders, words and citations the audit names (trenton_audit_only())' % (', '.join(audited), 's' if len(audited) == 1 else '', rev))
     if drawn: print('    the tenth exception, ordered by Morgan on 23 Dec 2026 (the relief drawn once): %d pages differ from %s only in the names of their ready-made relief files (relief_only()): %s' % (len(drawn), rev, ', '.join(drawn)))
+    if carded: print('    the twenty-fourth exception, ordered by Morgan on 26 Dec 2026 (D-522): the main page differs from %s only in the words for Gettysburg\'s new picture (home_card_only())' % rev)
+    if opened: print('    the twenty-third exception, ordered by Morgan on 26 Dec 2026 (the 1863 map as Gettysburg\'s main map, D-518): %s differs from %s only in which map it opens on, the ground that follows from it and four map texts (gettysburg_main_only())' % (', '.join(opened), rev))
     if fitted: print('    the twelfth exception, ordered by Morgan on 23 Dec 2026 (D-426, the brief retired): %s differs from %s only in the fitted 1776 map and its hidden base, both the brief\'s (fitted_map_only())' % (', '.join(fitted), rev))
     if spelled: print('    the eleventh exception, ordered by Morgan on 23 Dec 2026 ("MD" and "DE" on the lead-up): %s differ%s from %s only in the places of those two names on Views 1 and 3, "Delaware Bay" left off them, and one spelling (md_de_only())' % (', '.join(spelled), 's' if len(spelled) == 1 else '', rev))
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))

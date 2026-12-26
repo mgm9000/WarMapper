@@ -61,7 +61,7 @@ No rule was invented. Where no reason was recorded the entry says so.
 | SR-30 Orientations: month by month, busy months slower, one stop at the end | N | N | N | N | N | N | N | preset (orientation); player; check |
 | SR-31 Reconstructed maps follow the clock (dated lines) | N | N | N | A | N | A | A | player |
 | SR-36 A regional map under a battle in a chapter (option B) | N | N | N | N | N | A* | A* | player; exporter (format check) |
-| SR-37 Boundaries of the time on every zoomed-out map that crosses them | A* | A* | ? | N | N | A | A | reconstruction data; player draws `boundary` |
+| SR-37 Boundaries of the time on every zoomed-out map that crosses them | N | A* | ? | N | N | A | A | reconstruction data; player draws `boundary` |
 | SR-38 One look for every town | A | A | A | A | A | A | A | player |
 | SR-39 Crowded symbols set out on a ring, with thin lines | N | N | N | N | N | N | N | player (orientations, hand-offs) |
 | SR-40 Units on one row fold into their higher unit until they move apart | A | A | A | A | A | A | A | player |
@@ -131,6 +131,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** exporter: a battle with a reconstructed map on the menu opens on it unless it sets `start_base` (Manila's and Cowpens's rows are gone); player: otherwise its period map over the opening view, else the current map; check: fails if a battle with a reconstruction opens elsewhere, or if it would open on a map kept off the menu.
 - **Status:** all applied. Gettysburg and Trenton open on their period maps, First Ypres and Luzon on the modern map, Manila and Cowpens on their reconstructions. The player's default `startBase()` still reads "period map, else modern" and Manila and Cowpens set `start_base` by hand; a new battle with a reconstruction needs the shared default to prefer it (Follow-up F-2). **Session B (24 Nov, branch `presets-and-checks`):** all six open as the rule says; the default now prefers the reconstruction (exporter).
 - **24 Dec 2026, Trenton (D-459; pull request 245):** opens on its own reconstruction ("1776 with terrain"), no longer on Faden 1777. Shown both side by side and asked whether the new map should be the default, Morgan answered "A". Set by the exporter's rule, not by hand.
+- **26 Dec 2026, Gettysburg (D-518):** opens on its own reconstruction ("1863 with terrain"), no longer on Bachelder's 1876 map. Shown both side by side,
+  Morgan chose "A: the 1863 map". Set by the exporter's rule, not by hand. The units still rest on the 1876 map, and the page says so.
 - **Since PR 66 (24 Nov):** where a battle opens on a period map it now fills about the middle quarter of the screen, with today's map around it.
 
 ## SR-03 "Current map" is a modern topographic map, readable under the units
@@ -228,7 +230,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Enforced by:** document only: look at the screenshots (`tools/screenshots.py`, close view).
 - **Woods (25 Dec 2026, D-501; Morgan, shown both: "Green tint, trees close up"):** a wood is an even green tint when zoomed out; its tree marks come
   in from about zoom 13.7, are fetched only then, and the tint falls to half. For any reconstruction with woods (kinds `wood` and `marks`,
-  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. Gettysburg 1863 (on trial) is the first map to use it, for its fences and houses too.
+  `docs/battle-file.md`). Enforced by the player and `tests/data/check_wood_marks.py`. Gettysburg 1863 is the first map to use it, for its fences and houses too.
 - **Status:** Manila and Cowpens: applied (Cowpens not re-checked visually here). The other four have no reconstructed map: N.
 
 ## SR-13 No reconstruction banner on the map itself
@@ -255,6 +257,7 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - **Check:** `Playback settings.csv`: count bases without `hidden` or `of` that are period or reconstructed maps.
 - **Enforced by:** check: fails unless exactly one map besides the current map and the aerial photography is on the Type of map menu. Main maps chosen 24 Nov (session B): Trenton Faden 1777, First Ypres the sketch of the day, Luzon Siebert 1899; the others are in the map details.
 - **Status:** Gettysburg (one period map), Manila and Cowpens: applied. Trenton (two), First Ypres (two) and Luzon (three): **Morgan, 24 Nov: do the same.** A* (F-3). **Session B (24 Nov, branch `presets-and-checks`):** done for Trenton, First Ypres and Luzon. **24 Dec 2026 (D-459):** Trenton's main map is the 1776 reconstruction; Faden 1777 is in the map details with a note, his sheet as printed one press from it (the 1:1 button).
+  **26 Dec 2026 (D-518):** Gettysburg's main map is the 1863 reconstruction; Bachelder's 1876 map is in the map details with a note.
 
 ## SR-16 Routes taken fade
 
@@ -571,7 +574,8 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
   Carolina and Georgia along the Savannah, Tugaloo and Chattooga; North Carolina and South Carolina to the Georgia corner; Virginia and North
   Carolina west of Fry and Jefferson's line). Trenton (New Jersey and Pennsylvania): done 24 Dec 2026, down the middle of the Delaware, `low`
   (layer of `trenton-1776`; Morgan: "Yes"; D-459). Gettysburg (Pennsylvania and Maryland):
-  A*, follow-up F-9. First Ypres (Belgium and France): ? ask Morgan whether its widest view needs the frontier.
+  none on day 1 (Morgan, 26 Dec 2026, D-524: "Yes" to leaving it off). The 1863 map cannot be zoomed out past 39.745 N, and the line is at about
+  39.72 N, so no reader could see it; today's map prints it. A map of the march north or the retreat crosses it and is to draw it. First Ypres (Belgium and France): ? ask Morgan whether its widest view needs the frontier.
 
 ## SR-38 One look for every town
 
@@ -1712,7 +1716,7 @@ Model per the project rules in brackets. Each is a separate session or pull requ
 - **F-6 (Opus; conflicting sources):** re-read every battle's Hypotheses rows against SR-19; Gettysburg C03, C13 and Trenton TC14, TC15 first.
 - **F-7 (Sonnet or Opus; needs sources):** routes for First Ypres's moves (Routes sheet, `playback` yes), so its routes-taken layer draws something (SR-16).
 - **F-8 (Opus; changes the shared rules; asked 24 Nov, session C, Morgan: scale it with the battle):** make the arrow lead time scale with the battle like the reach (SR-07) by a preset. Today Gettysburg and Trenton use the player's default of 45 minutes, First Ypres 3 days (default), Manila 30 minutes, Cowpens 3 minutes, Luzon 1899 4 days; the three explicit values have no reason written. Propose values to Morgan before building; the check should then compare the lead with the preset.
-- **F-9 (Sonnet for the data, Opus to fit; SR-37; Trenton done 24 Dec 2026, with its 1776 map):** boundaries of the time on Trenton (New Jersey and Pennsylvania along the Delaware) and Gettysburg (Pennsylvania and Maryland, the Mason-Dixon line); ask Morgan about First Ypres.
+- **F-9 (Sonnet for the data, Opus to fit; SR-37; Trenton done 24 Dec 2026, with its 1776 map; Gettysburg day 1 closed 26 Dec 2026, its map stops short of the line, D-524):** boundaries of the time on Trenton (New Jersey and Pennsylvania along the Delaware) and Gettysburg (Pennsylvania and Maryland, the Mason-Dixon line); ask Morgan about First Ypres.
 - **Answered, 24 Nov (session C): Gettysburg's `zoom.min_factor` 0.96 against the tactical 0.9: align.** Done.
 - **Ask Morgan (asked again 24 Nov, session C; Morgan: decide later):** the main map chosen for Trenton (Faden 1777), First Ypres (the sketch of the day) and Luzon (Siebert 1899) on 24 Nov (session B); to change one, move the `hidden` row to the other base.
 - **Open, decide later (asked again 24 Nov, session C; Morgan: keep deferred):** satellite view for First Ypres, Manila and Luzon. Needs a non-US imagery source and a rights check; the three battles stay recorded as without it.
