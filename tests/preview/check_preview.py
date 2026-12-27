@@ -633,6 +633,22 @@ def relief_only(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+def opening_plain_only(rev, name):
+    """Morgan, 26 Dec 2026 (D-282: the opening sentence that sets the context starts with no dash, and yes, the second line too). The twenty-fifth exception
+    to "every standard page stays byte-identical to main": the lead-up may differ from main in the kind of View 1's lines 1 and 2, `line` to `plain`,
+    and in nothing else; and the page is what tools/build.py makes of it."""
+    if name != 'greene-lead-up-1780': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    x, y = a['views'][0]['lines'][:2], b['views'][0]['lines'][:2]
+    if [q.get('kind') for q in x] != ['line', 'line'] or [q.get('kind') for q in y] != ['plain', 'plain']: return False
+    for q in x: q['kind'] = 'plain'
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -1014,10 +1030,13 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in rolled and f.endswith(('battle.json', 'index.html')))]
     opened = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_main_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in opened and f.endswith(('battle.json', 'index.html')))]
+    unmarked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and opening_plain_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in unmarked and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
     if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
     if rowed: print('    the thirteenth exception, ordered by Morgan on 24 Dec 2026 (D-141, D-445 to D-449): %s differ%s from %s only in the words, two dates and one rating those rows name (rows_24dec())' % (', '.join(rowed), 's' if len(rowed) == 1 else '', rev))

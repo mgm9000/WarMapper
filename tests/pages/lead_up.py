@@ -17,7 +17,7 @@ Rules and decisions (Lead-up Fixes 1 to 9 and Chapter Fix 12, D-180..D-259, D-27
     (until 23 Dec 2026 the walks lead_up_beats, lead_up_view3 and lead_up_moves asked these on the machine's clock: tests/retired/)
   - D-243..D-255 (Fix 8, 8b, SR-37): the colony lines of 1780, dashed and dotted, in one style, clear of the colony names;
   - D-256..D-259 (Fix 9): SOUTH CAROLINA inside its borders and under the symbols; Cornwallis's label clear of the events;
-  - D-275..D-282 (Fix 12, 12b): Greene an army (XXXX, the cross and HQ) on View 4; Gate 0 off; View 4's first line plain; D-325..D-332 (Fix 18):
+  - D-275..D-282 (Fix 12, 12b): Greene an army (XXXX, the cross and HQ) on View 4; Gate 0 off; View 4's first line plain (and, 26 Dec 2026, View 1's lines 1 and 2); D-325..D-332 (Fix 18):
     the supply line number 6 at two places;
   - SR-66: the box covers no force, flag, number or clash at any frame; the page from the chapter about 89 s (D-403);
   - SR-24 and D-367..D-386 (Fix 21): a phone has no box over the map, a card, no source lines;
@@ -66,7 +66,14 @@ def spur(rep):
     rep.ok(st['GL-GR-07']['via'][-2:] == [a, z] and st['GL-GR-08']['via'][:2] == [z, a], "D-457: Greene's ride leaves the spur: %s, %s" % (st['GL-GR-07']['via'][-2:], st['GL-GR-08']['via'][:2]))
 
 
+def opening_lines(rep):
+    """26 Dec 2026 (D-282): View 1's two opening sentences have no dash; the dated line under them keeps its own"""
+    got = [x.get('kind') for x in C.battle(PAGE)['views'][0]['lines'][:3]]
+    rep.ok(got == ['plain', 'plain', 'line'], 'D-282: View 1 lines 1 to 3 are kind %s (plain, plain, line wanted)' % got)
+
+
 def formats(rep):
+    opening_lines(rep)
     text_rows(rep)
     spur(rep)
     fitted_formats(rep)
