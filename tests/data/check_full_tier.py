@@ -37,6 +37,8 @@ CASES = [   # step, its lines, known?
     ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
     ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 87% of the units that are moving or in place on their current row are on the screen'], True),
     ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 86% of the units that are moving or in place on their current row are on the screen'], False),   # worse than on record
+    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: only 90% of the units that are moving or in place on their current row are on the screen'], True),       # the same rounding (D-526)
+    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: only 85% of the units that are moving or in place on their current row are on the screen'], False),      # worse than on record
     ('pulse_check.py 3/5', ['  FAIL pw2-africa: only 90% of the units that are moving or in place on their current row are on the screen'], False),           # another page
     ('pulse_check.py 1/5', ['  FAIL cowpens: only 85% of the drawn units are on the screen'], False),                             # another page
     ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 375 s: +0.13 of a zoom level (-0213-01-01)'], True),
