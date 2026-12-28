@@ -6,4 +6,4 @@ To run them again, make an empty folder that holds `warren.jpg` (Library of Cong
 
 Judged by eye, and written into the scripts: the pinned corners (`anchors.py`), the labels of 390 fence strips (`cls.py`, `6_kinds.py`), the woods and fences read by eye (`strips_trace.py`), the blocks that are houses (`picks.py`).
 
-28 Dec 2026 (D-527): two farms added, Wm. Culp's and M. Bushman's; `picks.py` says why they had been missed. Only the `houses` list of the JSON was written again, by the same lines of `11_export.py`: the other 468 houses came out letter for letter as they were.
+28 Dec 2026 (D-527): two farms added, Wm. Culp's and M. Bushman's; `picks.py` says why they had been missed. Only the `houses` list of the JSON was written again, by the same lines of `11_export.py`: the other 468 houses came out letter for letter as they were. The same day, 13 single houses on the edge of the town (D-560); one sliver of the town's blocks, now part of house 1043, was taken out of `town`.
