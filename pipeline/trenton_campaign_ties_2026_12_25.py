@@ -3,7 +3,7 @@ Run after trenton_campaign_rows and trenton_campaign_pages:  python3 pipeline/tr
 
 - An event that is a change of hands on the map is tied to the Control row that records it (Newport, Burlington).
 - Two forces march and met no event: each gets one, shown as a dot, on a change of hands or a held post already on record (as the Greene lead-up).
-- A plain event, with no clash and no change of hands, names no force (standing rules, 29 Nov 2026: "Plain events carry no ties").
+- A plain event, with no clash and no change of hands, names no force (docs/rules/history/2026-11-28-answers-storyline-loaded.md, 29 Nov 2026: "Plain events carry no ties").
 - Lee's division leaves the event of his capture: he slept apart from his men and was taken some 2 km from them (the note on TL-LE-01).
 """
 import os, sys

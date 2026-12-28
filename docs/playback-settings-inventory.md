@@ -1,6 +1,6 @@
 # Per-battle playback settings: inventory
 
-Morgan's answers to the unexplained differences below are recorded in `docs/standing-rules.md` ("Answers from Morgan" and "Follow-ups"). This file is the snapshot they answered from.
+Morgan's answers to the unexplained differences below are recorded in `docs/rules/history/2026-11-24-answers.md` ("Answers from Morgan") and `docs/rules/history/2026-11-24-follow-ups.md` ("Follow-ups"). This file is the snapshot they answered from.
 
 Written 24 Nov 2026 (session A of `claude/consistency-rules-prompt.md`). Nothing was changed: this reads the `Playback settings` sheets
 (`data/WarMapper battle data/csv/<war>/Playback settings.csv`) of the six playbacks as they stand on `main` (after pull request 66).
@@ -56,7 +56,7 @@ Follow box and margin, look-ahead, fold and label zooms, trail fade times, lead-
 (a few hundred men at Cowpens need none). Opening play speed is scale-driven, but only Trenton (one speed, 18 Nov), Ypres (half a day a second, 19 Nov) and
 Luzon (a day a second, 21 Nov) have a decision recorded; Gettysburg 3, Manila 10 and Cowpens 1 minute a second were chosen with the build and not by Morgan, as far as the notes show.
 
-**Recorded decisions** (each one is in the register, `docs/standing-rules.md`):
+**Recorded decisions** (each one is in the register: index `docs/standing-rules.md`, one file a rule in `docs/rules/`):
 Manila opens on its terrain reconstruction (22 Nov, PR 50 and 57); Cowpens opens on its 1781 reconstruction ("at Morgan's choice", 24 Nov, PR 63);
 the Type of map menu carries one main map at Manila and Cowpens (22 Nov, PR 57); arrows ahead of moves, 20 km as the rule, with a 700 m trial at Manila (21 Nov, PR 48) and 250 m at Cowpens (PR 61, no decision of Morgan's recorded);
 the clock skips the night at Trenton (18 Nov, PR 29) and the rains at Luzon (PR 45).
