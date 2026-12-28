@@ -1070,7 +1070,8 @@ function intentOn(x){return !landing&&unitsOn&&!base.own&&t>=x.it.t0-1e-6&&t<=x.
 function intentFrom(x,sc){var o=null;(sc||[]).forEach(function(q){if(q.tr===x.tr&&q.drawn&&!q.hidden&&q.s&&q.s.g)o=q});return o?cen(o.s.g):null}
 function intentsSvg(sc){INT_SEEN=[];if(!ITS.length)return '';var h='',now=Date.now(),grow=false;
   ITS.forEach(function(x){delete INT_PTS[x.it.id];var vb=vwOn?vwItBeat(x):0;if(!intentOn(x)||(vwOn&&!vwTrackOk(x.tr))||vb<0){x.w0=0;return}var a=intentFrom(x,sc);if(!a)return;if(!x.w0)x.w0=now;
-    var V=[a].concat(x.it.via).concat([x.it.p]),gF=vb>0?1:Math.min(1,(now-x.w0)/1200);   // a view in beats (Fix 5): a plan whose line has a number comes on whole with its beat, and its number's grow and shrink is its revealif(gF<1){grow=true;V=subPath(V,Math.max(0.02,gF))}   // SR-67: drawn into place, from the force to its head
+    var V=[a].concat(x.it.via).concat([x.it.p]),gF=vb>0?1:Math.min(1,(now-x.w0)/1200);   // a view in beats (Fix 5): a plan whose line has a number comes on whole with its beat, and its number's grow and shrink is its reveal
+    if(gF<1){grow=true;V=subPath(V,Math.max(0.02,gF))}   // SR-67: drawn into place, from the force to its head (D-482: this line had run on to the comment above, so it never ran)
     var pts=V.map(S),n=pts.length,L=plen(pts);INT_PTS[x.it.id]={pts:pts,full:gF>=1};INT_SEEN.push({id:x.tr.id,intent:x.it.id,kind:x.it.kind,px:Math.round(L),grow:+gF.toFixed(2)});if(L<24)return;
     var e=WM.along(pts,1-9/L),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,i;
     for(i=1;i<n;i++){acc+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc>18&&acc<L-9)d+='L'+f1(pts[i][0])+' '+f1(pts[i][1])}
