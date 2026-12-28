@@ -5,7 +5,7 @@ Checks for Fix 10 of the HIST 340 Greene chapter (15 Dec 2026): Cowpens and Guil
 
 Morgan, 15 Dec 2026, 07:54 PT: "Add the other South Carolina Battle Maps into this sequence. Cowpens after 1. Guilford Courthouse."
 Read as: lead-up, cowpens, greene-carolina-campaign, guilford-courthouse, greene-sc-1781. His answers the same day: Gate II after Guilford; the
-campaign's two "Open the full battle" links go and Guilford is "battle ahead" there again.
+campaign's two "Open the full battle" links go and Guilford is "battle ahead" there again. On 27 Dec 2026 he asked for the one to Cowpens back (D-171).
 
   python3 tests/pages/parts/chapter_walk.py           format checks, then the walk in headless Chrome at 1440x900, 1920x1080 and 390x844
   python3 tests/pages/parts/chapter_walk.py --quick   1440x900 only
@@ -13,7 +13,7 @@ campaign's two "Open the full battle" links go and Guilford is "battle ahead" th
   - format (no browser):
     - the chapter file lists the five pages in that order; each page's Back names the page before it, opening it at its end; each page's Next
       names the page after it and carries no `at` (it opens on its own view, SR-02, SR-04); the last leads back to the chapter's start page;
-    - no page of the chapter offers "Open the full battle" and none draws a clash with its result (`clashes.result`): Next and Back do that;
+    - no page of the chapter offers "Open the full battle" but the campaign, for Cowpens, in its opening paragraph (D-171, 27 Dec 2026), and none draws a clash with its result (`clashes.result`): Next and Back do that;
     - gates: none on the lead-up (Gate 0 is off since Fix 12; it was at the lead-up's end); Gate I at the campaign's first moment (where it cannot stop the clock: reported, left as it was);
       none at Cowpens; Gate II at Guilford Courthouse's last minute; Gates III and IV on the 1781 page;
     - all five pages offer presenter mode; Cowpens and Guilford carry the chapter's key settings (the player draws a key only on orientation and
@@ -38,6 +38,7 @@ CH = 'hist-340-greene'
 ORDER = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
 VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'}   # South Carolina 1781 since Fix 16. A page in views: Next steps view by view to its end gate (the campaign from the chapter since Fix 11: no gate, Next page on its last leg; it plays leg 1 on opening, so the address gets vw= only once it stands still)
 SIZES = ((1440, 900), (1920, 1080), (390, 844))
+FULL = [('greene-carolina-campaign', 'cowpens')]   # D-171 (Morgan, 27 Dec 2026): the one "Open the full battle" of the chapter
 DATA = 'data/WarMapper battle data/csv/Sources and notes/'
 SHEETS_OK = ('Chapters.csv', 'Chapter display.csv', 'Chapter gates.csv', 'Chapter view lines.csv')   # Fix 11 adds Chapter view lines
 LATER_OK = ('app/player.js', 'app/core.css',   # Fix 12b: the plain view-line kind
@@ -62,9 +63,10 @@ def formats():
         if not e: fails.append('format: %s has no entry in the chapter file' % p); continue
         L = e['links']; kinds = [(x['kind'], x.get('playback') or 'course') for x in L]
         want = ([('previous', ORDER[i - 1])] if i else []) + [('next', ORDER[i + 1] if i + 1 < len(ORDER) else 'course')]
+        want += [('battle', q) for pg, q in FULL if pg == p]
         if kinds != want: fails.append('format: %s offers %s, not %s' % (p, kinds, want))
         for x in L:
-            if x.get('full'): fails.append('format: %s still offers "Open the full battle" (%s)' % (p, x.get('playback')))
+            if bool(x.get('full')) != ((p, x.get('playback')) in FULL and x['kind'] == 'battle'): fails.append('format: %s offers "Open the full battle" (%s)' % (p, x.get('playback')))
             if x['kind'] == 'previous' and x.get('at') != battle(ORDER[i - 1])['time']['end']:
                 fails.append('format: %s: Back opens %s at %s, not at its end %s' % (p, x['playback'], x.get('at'), battle(ORDER[i - 1])['time']['end']))
             if x['kind'] == 'next' and x.get('at'): fails.append('format: %s: Next carries an `at` (%s): the next page must open on its own view' % (p, x['at']))
@@ -154,6 +156,7 @@ def browser(serve, sizes):
                 elif not m0 or m0.group(1).replace('%3A', ':')[:len(start)] != start: fails.append('%s: %s did not open at its own start %s (its link to this view: %s)' % (tag, p, start, s['link']))
                 elif s['playing']: fails.append('%s: %s was playing when it opened' % (tag, p))
                 want = (['previous:%s' % ORDER[i - 1]] if i else []) + (['next:%s' % ORDER[i + 1]] if i + 1 < len(ORDER) else ['next:course:hist-340-greene'])
+                want += ['battle:%s:full' % q for pg, q in FULL if pg == p]
                 if s['links'] != want: fails.append('%s: %s offers %s, not %s' % (tag, p, s['links'], want))
                 if not s['presenter']['offer']: fails.append('%s: %s does not offer presenter mode' % (tag, p))
                 if i == 0 and 'previous' in ' '.join(s['links']): fails.append('%s: the first page offers a Back' % tag)

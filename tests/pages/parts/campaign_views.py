@@ -42,7 +42,8 @@ def formats():
     for cfg, why in (({'steady': True, 'pace': True, 'seconds': 20}, 'pace with seconds'), ({'pace': True}, 'pace without steady'),
                      ({'space_seconds': 2}, 'space_seconds without steady'), ({'run_on_seconds': 3}, 'run_on_seconds without run_on'),
                      ({'fade_out_seconds': 1}, 'fade_out_seconds without run_on'), ({'word': 3}, 'a word that is a number'), ({'dates': ''}, 'empty dates'),
-                     ({'space_seconds': 0}, 'space_seconds of 0'), ({'pane_events': 2}, 'pane_events of 2')):
+                     ({'space_seconds': 0}, 'space_seconds of 0'), ({'pane_events': 2}, 'pane_events of 2'),
+                     ({'read_first': 3}, 'read_first of 3'), ({'read_first': True}, 'read_first with no opening paragraph')):
         try: EB.views({'playback_id': 'greene-carolina-campaign'}, W, {'1': cfg}, rows=legs[:1], lines=[])
         except AssertionError: refused += 1; continue
         fails.append('format: %s was not refused' % why)

@@ -31,7 +31,7 @@ page never reads the file.
 | `Objective status` | an objective's status at a gate: not yet tested, on track, at risk, met, failed; one line of why; its sources |
 | `Chapter plans` | what each side intends after a gate: a plan, a hope or an intent, with the letter or order it rests on (BP-50) |
 | `Chapter boxes` | opening boxes (BP-49): they wait for Next (Morgan, 10 Dec 2026) |
-| `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines; and, since 16 Dec 2026 (Fix 14), a battle's one box of key events |
+| `Chapter view lines` | the boxes of a page shown in views from the chapter only (Fix 11, 15 Dec 2026): as View lines, with the same kinds (`line`, `heading`, `rule`, `group` and, since 27 Dec 2026, `plain`: an unnumbered line with no dash and no indent, for the sentences that set the context); and, since 16 Dec 2026 (Fix 14), a battle's one box of key events, lines only |
 
 Two settings of `Chapter display` added 25 Dec 2026 for the Trenton chapter (D-475). A chapter that uses neither has the file it had.
 
@@ -77,7 +77,10 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
 - `opens_at`: it opens at that moment (unless the reader's link gives one). `clashes.from`: clashes and events before it are left off.
   `clashes.result`: those clashes are drawn with their result, not as "battle ahead" (SR-60), because Next does not go to that battle.
 - `links` replace the page's own Next and Back; a `full` battle link offers "Open the full battle", which opens that page as it stands, in a
-  new tab (Morgan, 10 Dec 2026), so the chapter keeps its place.
+  new tab (Morgan, 10 Dec 2026), so the chapter keeps its place. In a page in views (27 Dec 2026, D-171; Morgan: "Also provide a link to the battle.")
+  the offer stands on a line of its own at the end of the page's opening paragraph: the first line of its first view, kind `plain`, no number. The
+  exporter refuses the link where there is no such paragraph. On a phone, which has no box, it is in the text under the map. While the reader is
+  away at the battle the leg waits where it was. The HIST 340 Greene chapter has one such link, on the campaign, to Cowpens; Guilford stays "battle ahead" (D-262).
 - A gate stops the clock at its moment and takes the pane: the scorecard, the verdict, the plans, the bridge, then Continue (a gate within the
   page) or Next and the full battle (a gate at its end).
   The side names in the scorecard and the plans (`side_name`) are the page's own: the `short` name its `sides.<code>.short` playback setting gives, else the
