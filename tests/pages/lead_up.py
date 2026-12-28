@@ -66,6 +66,31 @@ def spur(rep):
     rep.ok(st['GL-GR-07']['via'][-2:] == [a, z] and st['GL-GR-08']['via'][:2] == [z, a], "D-457: Greene's ride leaves the spur: %s, %s" % (st['GL-GR-07']['via'][-2:], st['GL-GR-08']['via'][:2]))
 
 
+# how sure each main road of the seaboard is, in metres, and the towns whose left-out error its basis gives (names as in pipeline/georef/sb1776_fit.json)
+SURE = {'NY-PHILADELPHIA': (15000, ()), 'PHILADELPHIA-YORK': (15000, ()), 'PHILADELPHIA-BALTIMORE': (30000, ('Philadelphia', 'Baltimore')),
+        'BALTIMORE-ANNAPOLIS': (30000, ('Baltimore', 'Annapolis')), 'YORK-ALEXANDRIA': (25000, ('York', 'Alexandria')),
+        'ANNAPOLIS-CROSS': (30000, ('Baltimore', 'Annapolis', 'Alexandria')), 'ALEXANDRIA-FALMOUTH': (25000, ('Alexandria', 'Falmouth')),
+        'FALMOUTH-PETERSBURG': (25000, ('Falmouth', 'Westham', 'Petersburg')), 'RICHMOND-SPUR': (25000, ()), 'PETERSBURG-OCCANEECHEE': (30000, ('Petersburg', 'Hillsborough'))}
+
+
+def road_sure(rep):
+    """27 Dec 2026 (D-256): each seaboard road is as sure as the fit allows, gives the fit's own figures as its reason, and stays low; the page and its About text agree"""
+    fit = {c['name'].split(' (')[0].split(',')[0]: c['left_out_km'] for c in json.load(open(os.path.join(C.ROOT, 'pipeline', 'georef', 'sb1776_fit.json'), encoding='utf-8'))['controls']}
+    b = C.battle(PAGE); rec = next(r for r in b['reconstructions'] if r['id'] == 'seaboard-1776')
+    file = {f['properties']['id']: f['properties'] for f in json.load(open(os.path.join(C.ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))['features']}
+    page = {f['id']: f for f in rec['features'] if f['id'].startswith('SB76-ROAD-')}
+    rep.ok(set(page) == {'SB76-ROAD-' + k for k in SURE}, 'D-256: a seaboard road with no figure set for it, or one gone: %s' % sorted(set(page) ^ {'SB76-ROAD-' + k for k in SURE}))
+    for k, (m, towns) in SURE.items():
+        for where, p in (('the file', file.get('SB76-ROAD-' + k)), ('the page', page.get('SB76-ROAD-' + k))):
+            if not p: continue
+            rep.ok(p['precision_m'] == m and p['confidence'] == 'low', 'D-256: %s in %s says %s m, %s (%d, low wanted)' % (k, where, p['precision_m'], p['confidence'], m))
+            miss = [t for t in towns if '%.1f' % fit[t] not in p['basis'] or t not in p['basis']]
+            rep.ok(not miss, "D-256: %s in %s does not give the fit's own error for %s" % (k, where, ', '.join(miss)))
+            if m != 15000: rep.ok('good to about %d km' % (m / 1000) in p['basis'], 'D-256: the basis of %s in %s does not say %d km' % (k, where, m / 1000))
+    said = 'good to about 15 km from New York to Philadelphia and York, and to 25 to 30 km south of there'
+    rep.ok(said in ' '.join(b['playback']['about']) and said in next(l for l in rec['layers'] if l['id'] == 'roads')['how'], 'D-256: the About text or the road layer gives other figures for the roads')
+
+
 def opening_lines(rep):
     """26 Dec 2026 (D-282): View 1's two opening sentences have no dash; 27 Dec 2026: nor has the dated line under them"""
     got = [x.get('kind') for x in C.battle(PAGE)['views'][0]['lines'][:3]]
@@ -86,6 +111,7 @@ def formats(rep):
     arrow(rep)
     text_rows(rep)
     spur(rep)
+    road_sure(rep)
     fitted_formats(rep)
     C.part(rep, 'lead_up_files')                   # Fixes 5, 6 and 7: the exporter refuses bad beats, fades, fits and moves; no other page carries them; View 2's line 5 is Morgan's words and true; View 3's seconds and end_fit
     C.part(rep, 'lead_up_borders', '--format')     # Fix 8: borders and lines_from
