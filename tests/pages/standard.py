@@ -544,6 +544,14 @@ def refolded(root, page):
     return rule(C.ROOT) != rule(root)
 
 
+def slides(root, page):
+    """whether the page's symbols slide as they are set aside here and not on main, or the other way about (rules.set_aside: D-453). Then a symbol moved aside
+    may lie elsewhere for a moment; the clock, the camera and which symbols are drawn are still compared. That the pages' true places are the same with the slide
+    and without it, and that nothing hops, is asked by tests/pages/cowpens.py and guilford.py (common.judge_aside)."""
+    rule = lambda r: ((json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8')).get('playback') or {}).get('rules') or {}).get('set_aside')
+    return rule(C.ROOT) != rule(root)
+
+
 # Morgan, 24 Dec 2026 ("Roll them out all at once"), told beforehand that the fold changes how long these three play when opened alone: a fold
 # hides a break-out the page used to wait 2.5 s for, or adds one (Trenton about 3 s longer, Cowpens 5 s and Guilford 3 s shorter). Their clock and
 # camera are not compared with main's while main has no fold; the entry comes out once the roll-out is on main.
@@ -573,7 +581,7 @@ def frames(br, rep, sizes=((1440, 900),)):
     other = main_copy(); same_rows(rep, other)
     for p, tail in jobs():
         for w, h in sizes:
-            once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p)
+            once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p); slide = slides(other, p) and not tail
             for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
                 A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]
                 if wide:
@@ -582,6 +590,9 @@ def frames(br, rep, sizes=((1440, 900),)):
                 if fold:
                     n = sum(1 for q in D if q['gone'] or q['came'] or q['moved']); asked = 'frames: %s: its marks fold by another rule here (playback.levels, D-111); frames whose symbols differ for it: %d of %d; the clock and the camera are compared as ever' % (p, n, len(D))
                     for q in D: q['moved'] = {}; q['same'] = (p in KNOWN_LENGTH and not tail) or (q['clock'] <= CLOCK and q['camera'] <= CAM)
+                if slide:
+                    n = sum(1 for q in D if q['moved']); asked = 'frames: %s: a symbol set aside slides here and jumps on main (rules.set_aside, D-453); frames in which one lies elsewhere for it: %d of %d; the clock, the camera and which symbols are drawn are compared as ever' % (p, n, len(D))
+                    for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
                 d = sum(1 for q in D if not q['same'])
                 says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
                 if d <= FEW and len(A) == len(Z): break

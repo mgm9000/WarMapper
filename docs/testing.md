@@ -23,9 +23,9 @@ Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapt
 | Page | Its check | Quick tier |
 |---|---|---|
 | `greene-lead-up-1780` | `tests/pages/lead_up.py` | beats 2 s apart in Views 2 and 4, nothing drawn while the camera eases, Greene's ride with no halt, nothing under the box, the page's length |
-| `cowpens` | `tests/pages/cowpens.py` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end |
+| `cowpens` | `tests/pages/cowpens.py` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end; opened alone, no symbol hops as it is set aside (D-453) |
 | `greene-carolina-campaign` | `tests/pages/campaign.py` | the routes (files), six legs, each number once and in order, the box 2 s then 0.5 s, no halt, nothing under the box |
-| `guilford-courthouse` | `tests/pages/guilford.py` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end |
+| `guilford-courthouse` | `tests/pages/guilford.py` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) |
 | `greene-sc-1781` | `tests/pages/sc_1781.py` | the routes and the 31 numbers' places (files), eight legs, Gate III after leg 4 |
 | the chapter | `tests/pages/chapter.py` | order, links, gates, unit sizes, side names, historians' names; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
 | any other page | `tests/pages/standard.py` | opened alone and on a phone; the Options setting on every page |

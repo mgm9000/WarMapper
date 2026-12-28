@@ -15,6 +15,7 @@ What it holds the page to, and whose decision each is:
   - D-291..D-300 (Fix 13): Morgan X and Tarleton III (27 Dec 2026; XXX until then), no dot or two dots, militia with no mark or II;
   - SR-72: opened without the chapter, no box, no numbers, the battle's own close zoom;
   - SR-24 and D-367..D-386 (Fix 21): a phone has no box, a card, the nine lines in the pane, no source lines on the map's sheet.
+  - D-453 (27 Dec 2026): opened alone, no box hops as it is moved aside to make room, and the page keeps its length (common.judge_aside);
 """
 import copy, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -31,6 +32,8 @@ FORCES = [('Morgan', 'SC-M8-US-06', 'brigade'), ('Tarleton', 'SC-M8b-CR-02', 're
 POSTS = {'Charleston': True, 'Georgetown': True, 'Savannah': True, 'Camden': False, 'Ninety Six': False, 'Augusta': False, "Nelson's Ferry": False}
 END = 510                      # 08:30, the battle's last minute, in the page's minutes from 00:00 less 06:00 (t)
 LENGTH = (121, 141)            # the page's seconds from the chapter (131 since Fix 23, D-403), 10 s either way
+
+ALONE = 143.4                  # the page's seconds opened alone, from play to the end (27 Dec 2026, D-453)
 
 
 def formats(rep):
@@ -152,10 +155,12 @@ def quick(br, rep):
     rep.ok(not errs, '1440x900: page errors: %s' % errs[:2])
     judge_play(R, rep, '1440x900')
     C.phone(br, PAGE, rep, pane_lines=9)
+    C.judge_aside(br, PAGE, rep, END, ALONE)
 
 
 def full(br, rep, argv):
     """the other sizes, presenter mode, Back, a reload, Start over, a link, the reader's own moves, the page alone (check_fix14's walk)"""
+    C.judge_aside(br, PAGE, rep, END, ALONE, full=True)
     for w, h in C.FULL_SIZES[1:]:
         opening(br, rep, w, h); R, kb, gates, errs = C.recording(br, PAGE, w, h); judge_play(R, rep, '%dx%d' % (w, h))
     # presenter mode: holds once, on the opening; Right goes in; then the battle plays to its end with no stop

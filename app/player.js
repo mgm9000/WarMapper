@@ -1778,6 +1778,36 @@ function rearOn(tr,s){var key=gkey(),r=rowRear(tr,rowIdx(tr,s.k),key),f=s.from&&
     var ga=geo(s.from,key),gb=geo(s.k,key),u=0.5;if(ga&&gb){var A=cen(ga),Bq=cen(gb),dx=Bq[0]-A[0],dy=Bq[1]-A[1],d2=dx*dx+dy*dy;if(d2>1)u=Math.max(0,Math.min(1,((c[0]-A[0])*dx+(c[1]-A[1])*dy)/d2))}
     var bx=(1-u)*f[0]+u*r[0],by=(1-u)*f[1]+u*r[1],bl=Math.hypot(bx,by);if(bl<0.25)return {v:scr(u<0.5?f:r),free:true};return {v:scr([bx/bl,by/bl]),free:true}}
   return {v:scr(r),free:false}}
+/* A symbol set aside to make room slides there and back, on a battle opened alone (27 Dec 2026, D-453, D-540; Morgan: "Fix now", and his rule of 24 Nov: symbols move
+   smoothly, with no jumping). rules.set_aside "slide", off unless set. From a chapter the box of key events does this itself (views.all glide, kbGlide), and an
+   orientation has its own (oriSpread); all this does is ease how far a box is set aside from where the layout first puts it, on the same spring as kbGlide. The
+   unit's place, its line and its dot stay where the record puts them, and the slides of a fold (levels) and of a break-out run as they did. After a seek, or a
+   gap in the drawing, a box is put straight in its place. */
+var ASIDE=!ORI&&!KB&&RU.set_aside==='slide',AS_Q={},AS_T=0,AS_t=null,AS_DT=0;
+/* one step of the damped spring, held to 60 px a second: q {o: offset, v: speed} makes for (tx, ty); true while it is on its way */
+function glideStep(q,tx,ty,dt){var W=5,VM=60;q.v[0]+=(W*W*(tx-q.o[0])-2*W*q.v[0])*dt;q.v[1]+=(W*W*(ty-q.o[1])-2*W*q.v[1])*dt;var sp=Math.hypot(q.v[0],q.v[1]);if(sp>VM){q.v[0]*=VM/sp;q.v[1]*=VM/sp}
+  q.o[0]+=q.v[0]*dt;q.o[1]+=q.v[1]*dt;if(Math.abs(tx-q.o[0])<0.3&&Math.abs(ty-q.o[1])<0.3&&sp<2){q.o=[tx,ty];q.v=[0,0];return false}return true}
+function asideStart(L){var now=Date.now(),gap=now-AS_T;AS_DT=Math.min(100,gap)/1000;if(gap>400||(AS_t!=null&&t!==AS_t&&!(clk&&clk.playing&&t>AS_t&&t-AS_t<30)))AS_Q={};AS_T=now;AS_t=t;
+  var on={};L.forEach(function(u){u.at=[u.x,u.y];if(!u.seat)u.seat=[0,0];if(u.o.tr.id)on[u.o.tr.id]=1});
+  L.forEach(function(u){var id=u.o.tr.id;if(!u.lvKids||AS_Q[id])return;   // a group's mark is named by its parts, so it takes a new name as one joins or leaves: it goes on from where the mark it replaces was drawn
+    Object.keys(AS_Q).some(function(k){var q=AS_Q[k];if(on[k]||!q.kids||!q.kids.some(function(x){return u.lvKids.indexOf(x)>=0}))return false;AS_Q[id]=q;delete AS_Q[k];return true})})}
+/* the i-th symbol steps aside for those placed before it (the layout's own rule, for every battle) */
+function makeRoom(L,i){var a=L[i];for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost||a.o.kb||b.o.kb)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}}
+/* a box keeps the side it stepped aside to: the same rule is asked again from where it was sent in the frame before, a little nearer its own place (so it comes
+   home as room opens), and that answer stands unless the fresh one leaves it AS_KEEP px nearer its place, or the kept side has no room and the fresh one has.
+   Without it two boxes passing one another change sides every few frames, and the slide hangs between the two, over its neighbour. */
+var AS_KEEP=14;
+function asideHold(L,i){var a=L[i],id=a.o.tr.id,q=id&&AS_Q[id],h=q&&q.h;if(!h||a.noSym||a.ghost||Math.hypot(h[0],h[1])<1)return;
+  var x=a.x,y=a.y,n=a.nudged,far=function(){return Math.hypot(a.x-a.at[0],a.y-a.at[1])},d=far(),tight=!roomFor(L,i);a.x=a.at[0]+h[0]*0.85;a.y=a.at[1]+h[1]*0.85;makeRoom(L,i);
+  if(far()<=d+AS_KEEP&&(roomFor(L,i)||tight))a.nudged=n||far()>4;else{a.x=x;a.y=y;a.nudged=n}}
+function roomFor(L,i){var a=L[i];for(var j=0;j<i;j++){var b=L[j];if(b.noSym||b.ghost)continue;if(Math.abs(a.x-b.x)<symHW(a.o.tr)+symHW(b.o.tr)+1&&Math.abs(a.y-b.y)<21)return false}return true}
+/* the slide: `seat`, where the box sits beside its own line, and the room it makes are one offset from the unit's true place, and that offset eases (so a box that
+   swings round as a column opens into line slides too). `away`: it was set aside, so the thin line to its place stays until it is home. */
+function asideGlide(L){var live={},mov=false;
+  L.forEach(function(u){var id=u.o.tr.id;if(!id||u.noSym||u.ghost)return;live[id]=1;var h=[u.x-u.at[0],u.y-u.at[1]],tx=u.seat[0]+h[0],ty=u.seat[1]+h[1],q=AS_Q[id];if(!q)q=AS_Q[id]={o:[tx,ty],v:[0,0]};
+    q.h=h;q.kids=u.lvKids;if(Math.hypot(h[0],h[1])>4)q.away=true;if(glideStep(q,tx,ty,AS_DT))mov=true;var ax=q.o[0]-u.seat[0],ay=q.o[1]-u.seat[1];u.x=u.at[0]+ax;u.y=u.at[1]+ay;
+    if(q.away){if(Math.hypot(ax,ay)>4)u.nudged=true;else q.away=false}});
+  Object.keys(AS_Q).forEach(function(id){if(!live[id])delete AS_Q[id]});if(mov)mv.kick()}
 function layout(sc){
   var L=[],Zs=mv.size(),rear=(P.rear&&!base.own)?S(B.fromLL(P.rear.at)):null,ag={},FOES=[],reach=(compact?8000:2500)*(base.own?0.5:sNow);   // how far off an enemy still decides which way a line faces (screen px)
   sc.forEach(function(o){if(o.s.g&&!o.hidden)o.s.g.forEach(function(p){FOES.push([o.tr.side,S(p)])})});
@@ -1807,15 +1837,17 @@ function layout(sc){
       var lab=g.f.label||g.f.name,tr={id:'F:'+id,unit:id,label:lab,side:tr0.side,nation:tr0.nation,ech:String(g.f.echelon||FM.echelon||'division').toLowerCase(),branch:tr0.branch,parent:'',formation:true};
       L.push({o:{tr:tr,s:{kind:mov===n?'moving':'stated',k:{oc:'high'}}},pts:[[cx/n,cy/n]],len:0,c:[cx/n,cy/n],x:x/n,y:y/n,low:false,txt:lab,w:lab.length*7.1+6,pr:0,nudged:false,line:false,kids:g.u.map(function(u){return u.o.tr.id})})});
     L=L.filter(function(u){return !u.noSym||u.line}); }   // a gathered unit keeps only its line
+  if(ASIDE)L.forEach(function(u){u.seat=[u.x-u.c[0],u.y-u.c[1]]});
   levelFold(L);   // SR-69: same-side marks that overlap fold into their army's mark
   stackFold(L);
   breakouts(L);
   Object.keys(ag).forEach(function(gi){var G=P.groups[gi],gc=cen(ag[gi]);
     L.push({o:{tr:{id:'',label:G.label,side:G.side,nation:'',ech:G.echelon||'brigade',branch:G.branch||'inf'},s:{kind:'stated',k:{oc:'high'}}},pts:[gc],len:0,c:gc,x:gc[0],y:gc[1],low:false,txt:G.label,w:G.label.length*7.1+6,pr:1,nudged:false,line:false})});
   L.sort(function(a,b){return a.pr-b.pr});
+  if(ASIDE)asideStart(L);
   // spread symbols that land on the same spot
-  for(var i=0;i<L.length;i++)for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var a=L[i],b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost||a.o.kb||b.o.kb)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}
-  if(ORI) oriSpread(L);if(KS){kbSpread(L);kbSlide(L);kbGlide(L);kbClose(L);kbEdge(L)}
+  for(var i=0;i<L.length;i++){makeRoom(L,i);if(ASIDE)asideHold(L,i)}
+  if(ASIDE)asideGlide(L);if(ORI) oriSpread(L);if(KS){kbSpread(L);kbSlide(L);kbGlide(L);kbClose(L);kbEdge(L)}
   var R=[]; function hit(r){for(var i=0;i<R.length;i++){var q=R[i];if(r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])return true}return false}
   L.forEach(function(u){var hw=symHW(u.o.tr)+1;if(!u.noSym)R.push([u.x-hw,u.y-19,u.x+hw,u.y+10]);
     if(!compact) for(var i=1;i<u.pts.length&&u.line;i++){var a=u.pts[i-1],b=u.pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(d/11));
@@ -2265,7 +2297,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc)+intentsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); if(FLOT)us+=flotSvg(sc); L.forEach(function(u){us+=unitSvg(u,'sym')});   // N-1: the front line over the bodies' lines, under their frames
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+(KS&&!base.own?kbRoad():'')+(vwOn?vwRoutes():'')+dayEndsSvg(sc)+oh+afterSvg(L)+kbo+us+ho+(LC&&!vwOn?lcSvg(L):'')+(vwOn?vwSvg(L):'')+(KS&&!base.own?kbSvg(L):''); ov.innerHTML=h;   // a page in views: its number marks over everything, and no boxes but its own
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,sl:u.ghost||u.lvF>0||brk[u.o.tr.id]?1:0,hw:symHW(u.o.tr),pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);
@@ -4099,12 +4131,12 @@ function kbSlide(L){if(KS.snap||!KS.D.length)return;var top=null;
       u.x=a[0]+(b[0]-a[0])*f;u.y=a[1]+(b[1]-a[1])*f;if(id===d.id)top=u})});kbTop(L,top)}
 function kbClose(L){var C=KS.C;if(KS.snap||!C)return;var col=L.filter(function(u){return u.o.tr.id===C.id&&!u.noSym})[0];
     for(var i=L.length-1;i>=0;i--){var u=L[i];if(u.o.kb!==C)continue;var x=C.u[u.o.tr.id],p=kbLay(x.ts-0.001)[u.o.tr.id],e=ease((t-x.ts)/C.m);u.nudged=false;if(!col){L.splice(i,1);continue}if(!p)p=[u.x,u.y];u.x=p[0]+(col.x-p[0])*e;u.y=p[1]+(col.y-p[1])*e}if(Object.keys(C.u).some(function(id){return t>=C.u[id].ts-1e-6&&t<C.u[id].ts+C.m}))kbTop(L,col)}   // after kbGlide: they make for where the column's symbol is drawn
-/* the room a symbol is given beside its place eases in and out: the orientation's damped spring (29 Nov 2026), held to 60 px a second */
-function kbGlide(L){if(!KB.glide||KS.snap)return;var now=Date.now(),gap=now-KS.gT,dt=Math.min(100,gap)/1000,snap=gap>400||(KS.gt!=null&&t!==KS.gt&&!(clk&&clk.playing)),W=5,VM=60,live={},mov=false;KS.gT=now;KS.gt=t;
+/* the room a symbol is given beside its place eases in and out: the orientation's damped spring (29 Nov 2026), held to 60 px a second. The step itself is
+   glideStep, above layout, which a battle opened alone uses too (rules.set_aside) */
+function kbGlide(L){if(!KB.glide||KS.snap)return;var now=Date.now(),gap=now-KS.gT,dt=Math.min(100,gap)/1000,snap=gap>400||(KS.gt!=null&&t!==KS.gt&&!(clk&&clk.playing)),live={},mov=false;KS.gT=now;KS.gt=t;
   L.forEach(function(u){var id=u.o.tr.id;if(!id||u.noSym||u.ghost)return;live[id]=1;var tx=u.x-u.c[0],ty=u.y-u.c[1],q=KS.gl[id];
     if(!q||snap||u.o.kb){KS.gl[id]={o:[tx,ty],v:[0,0]};return}
-    q.v[0]+=(W*W*(tx-q.o[0])-2*W*q.v[0])*dt;q.v[1]+=(W*W*(ty-q.o[1])-2*W*q.v[1])*dt;var sp=Math.hypot(q.v[0],q.v[1]);if(sp>VM){q.v[0]*=VM/sp;q.v[1]*=VM/sp}
-    q.o[0]+=q.v[0]*dt;q.o[1]+=q.v[1]*dt;if(Math.abs(tx-q.o[0])<0.3&&Math.abs(ty-q.o[1])<0.3&&sp<2){q.o=[tx,ty];q.v=[0,0]}else mov=true;
+    if(glideStep(q,tx,ty,dt))mov=true;
     u.x=u.c[0]+q.o[0];u.y=u.c[1]+q.o[1];if(!u.line)u.nudged=Math.hypot(q.o[0],q.o[1])>4});
   Object.keys(KS.gl).forEach(function(id){if(!live[id])delete KS.gl[id]});if(mov)KS.more=true}
 function kbUnder(x,y,r){var b=$('vwbox');return !!b&&!b.hidden&&x+r>b.offsetLeft&&x-r<b.offsetLeft+b.offsetWidth&&y+r>b.offsetTop&&y-r<b.offsetTop+b.offsetHeight}   // a number the camera's move would carry under the box is not drawn

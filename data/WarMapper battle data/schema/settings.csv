@@ -227,6 +227,7 @@ rules.pace.artillery,number,
 rules.pace.cavalry,number,
 rules.pace.infantry,number,
 rules.phase_moves,text,
+rules.set_aside,text,"""slide"": on a battle opened alone, a symbol moved aside to make room slides there and back; unset, it is put there at once"
 rules.unfold,true/false,
 scale_bar,text,
 sides.CR.name,text,
