@@ -24,7 +24,7 @@ Rules and decisions (Lead-up Fixes 1 to 9 and Chapter Fix 12, D-180..D-259, D-27
   - 23 Dec 2026: "MD" and "DE" on Views 1 and 3 at every screen size, with a short line to the state on phones only (lead_up_md_de);
   - 23 Dec 2026 (D-426, D-258): the fitted 1776 map opens from the i button, at 1440x900 and on a phone; the brief that had it is retired.
 """
-import json, os, sys
+import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
@@ -67,13 +67,23 @@ def spur(rep):
 
 
 def opening_lines(rep):
-    """26 Dec 2026 (D-282): View 1's two opening sentences have no dash; the dated line under them keeps its own"""
+    """26 Dec 2026 (D-282): View 1's two opening sentences have no dash; 27 Dec 2026: nor has the dated line under them"""
     got = [x.get('kind') for x in C.battle(PAGE)['views'][0]['lines'][:3]]
-    rep.ok(got == ['plain', 'plain', 'line'], 'D-282: View 1 lines 1 to 3 are kind %s (plain, plain, line wanted)' % got)
+    rep.ok(got == ['plain', 'plain', 'plain'], 'D-282: View 1 lines 1 to 3 are kind %s (plain, plain, plain wanted)' % got)
+
+
+def arrow(rep):
+    """27 Dec 2026 (D-195): the tip of the plan arrow toward Ninety Six stands just short of the town, inferred, low, 40 km"""
+    b = C.battle(PAGE); a = [x for t in b['tracks'] if t['id'] == 'GL-MO' for x in t['intents'] if x['id'] == 'GL-MO-P2'][0]
+    town = [p for p in b['places'] if p['id'] == 'GLP21'][0]['at']
+    km = math.hypot((a['to'][0] - town[0]) * 111.32 * math.cos(math.radians(town[1])), (a['to'][1] - town[1]) * 110.9)
+    rep.ok(3 < km < 12, "D-195: the arrow's tip is %.1f km from Ninety Six" % km)
+    rep.ok((a['method'], a['confidence'], a['kind']) == ('inferred', 'low', 'plan') and 'threat' in json.dumps(a), 'D-195: the arrow toward Ninety Six is %s' % {k: a.get(k) for k in ('method', 'confidence', 'kind')})
 
 
 def formats(rep):
     opening_lines(rep)
+    arrow(rep)
     text_rows(rep)
     spur(rep)
     fitted_formats(rep)

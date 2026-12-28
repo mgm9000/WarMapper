@@ -21,7 +21,7 @@ import common as C
 
 PAGE = 'guilford-courthouse'; CAMP = 'greene-carolina-campaign'; END = 975
 APPROVED = [
-    ('GCE03', 'GP22', "**New Garden:** Lee fights Tarleton's advance guard, then draws off."), ('GCE05', 'GP12', '**Greene forms three lines:** two of militia, then the Continentals.'),
+    ('GCE03', 'GP22', "**New Garden:** Lee fights Tarleton's advance guard."), ('GCE05', 'GP12', '**Greene forms** two lines of militia and one of Continentals.'),
     ('GCE06', 'GP210', '**The British deploy** astride the road as the guns trade fire.'), ('GCE07', 'GP161', '**The first line** fires, then breaks; most of the militia run.'),
     ('GCE09', 'GP09', '**The second line:** Virginia militia hold in the woods, then break.'), ('GCE11', 'GP143', '**Webster attacks the third line** and is thrown back, mortally wounded.'),
     ('GCE12', 'GP193', '**The Guards break the 2nd Maryland;** Greene orders the retreat.'), ('GCE13', 'GP60', '**Counterattack:** Washington and the 1st Maryland drive back the Guards.'),

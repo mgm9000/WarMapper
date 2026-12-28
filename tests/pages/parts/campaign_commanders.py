@@ -24,7 +24,7 @@ LAND = [-80.87861, 34.78861]
 def formats(ok):
     import export_battles as EB, battlefile as BF
     W = EB.load(); keep = copy.deepcopy(W['Chapter display'])
-    good = {'until': 'GC-GR-03', 'id': 'GC-MO', 'label': 'Morgan', 'echelon': 'corps'}
+    good = {'until': 'GC-GR-03', 'id': 'GC-MO', 'label': 'Morgan', 'echelon': 'brigade'}
     def problems(v):
         for r in W['Chapter display']:
             if r['setting'] == 'playback.symbols.split': r['value'] = json.dumps(v)

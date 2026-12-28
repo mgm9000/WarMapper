@@ -150,7 +150,7 @@
        "side": "US",
        "nation": "United States",
        "branch": "infantry",
-       "echelon": "corps",
+       "echelon": "brigade",
        "frame": "",
        "field": true,
        "at": [
@@ -178,7 +178,7 @@
        "side": "CR",
        "nation": "Great Britain",
        "branch": "cavalry",
-       "echelon": "corps",
+       "echelon": "regiment",
        "frame": "",
        "field": true,
        "at": [
@@ -574,7 +574,7 @@
        "until": "GC-GR-03",
        "id": "GC-MO",
        "label": "Morgan",
-       "echelon": "corps"
+       "echelon": "brigade"
       }
      }
     }
@@ -1783,7 +1783,7 @@
      {
       "number": 1,
       "kind": "line",
-      "text": "**New Garden:** Lee fights Tarleton's advance guard, then draws off.",
+      "text": "**New Garden:** Lee fights Tarleton's advance guard.",
       "event": "GCE03",
       "row": "GP22",
       "at": "1781-03-15T09:00",
@@ -1797,7 +1797,7 @@
      {
       "number": 2,
       "kind": "line",
-      "text": "**Greene forms three lines:** two of militia, then the Continentals.",
+      "text": "**Greene forms** two lines of militia and one of Continentals.",
       "event": "GCE05",
       "row": "GP12",
       "at": "1781-03-15T10:45",
