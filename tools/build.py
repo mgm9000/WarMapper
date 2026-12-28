@@ -384,7 +384,7 @@ def build_chapters():
     for f in sorted(os.listdir(d)):
         if not f.endswith('.json'): continue
         ch = json.load(open(os.path.join(d, f), encoding='utf-8')); cid = ch['id']
-        items = ''; how = 'Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Battle options (key P).'
+        items = ''; how = 'Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Options (key P).'
         if ch.get('steps'):   # 25 Dec 2026 (D-475): a chapter whose bar counts its views across the pages lists those views, not the pages
             how = 'Press Next to go from one view to the next. Presenter mode is in Options (key P).'
             for x in ch['steps']: items += '<li><a href="../../playbacks/%s/?chapter=%s%s">%s</a></li>' % (x['page'], cid, '#vw=%d' % x['view'] if x.get('view') else '', html.escape(x['title']))

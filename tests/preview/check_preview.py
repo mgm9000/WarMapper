@@ -649,8 +649,23 @@ def opening_plain_only(rev, name):
     return C.page_current(name)
 
 
+def options_words_only(rev, name):
+    """Morgan, 27 Dec 2026 (D-430: 'The label should be "Options" on all pages'). The twenty-sixth exception to "every standard page stays
+    byte-identical to main": a page may differ from main in one sentence of the question about daily pauses, "in Battle options" to "in
+    Options", and in nothing else; its battle file is main's."""
+    was = b'You can change this later in Battle options.'; now = b'You can change this later in Options.'
+    for f, change in (('battle.json', False), ('index.html', True)):
+        old = git_show(rev, 'playbacks/%s/%s' % (name, f)); path = os.path.join(ROOT, 'playbacks', name, f)
+        if old is None or not os.path.exists(path): return False
+        if change:
+            if old.count(was) != 1: return False
+            old = old.replace(was, now)
+        if open(path, 'rb').read() != old: return False
+    return True
+
+
 def greene_27dec_only(rev, name):
-    """Morgan, 27 Dec 2026 (D-282, D-195, D-257, D-293, D-297, D-429; pipeline/greene_corrections_2026_12_27.py). The twenty-sixth exception, for four
+    """Morgan, 27 Dec 2026 (D-282, D-195, D-257, D-293, D-297, D-429; pipeline/greene_corrections_2026_12_27.py). The twenty-seventh exception, for four
     pages of the HIST 340 Greene chapter. Each may differ from main only in: the sizes of Morgan's command (X), Tarleton, Williams and Lee's Legion (III);
     a `review` note that called the row a draft or asked for his review, now his approval, with what it held moved to the end of `notes`; the lead-up's
     About sentence on drafts, its arrow toward Ninety Six (GL-MO-P2), the third line's dash and one spelling; SOUTH CAROLINA on Cowpens's regional map.
@@ -1036,6 +1051,9 @@ def main(argv):
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    # asked first: naval_only() below would also pass these pages, and the report would give the wrong reason
+    reworded = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith('index.html') and options_words_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reworded and f.endswith('index.html'))]
     ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
@@ -1095,7 +1113,8 @@ def main(argv):
     if carded: bad.remove('index.html')
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
-    if greene: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
+    if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
+    if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
     if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
     if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))
