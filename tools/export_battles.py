@@ -686,6 +686,7 @@ VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
 VIEW_KEYS = ('base', 'fit', 'center', 'zoom', 'ease_seconds', 'clock', 'clock_note', 'seconds', 'tracks', 'clashes', 'places', 'flags', 'progress', 'hold_seconds', 'no_trails', 'still_at', 'fixed_routes', 'solid', 'steady', 'clash_at', 'clash_names', 'skip_names', 'name_at', 'beat_seconds', 'fade_routes', 'fade_seconds', 'end_fit', 'end_seconds', 'past_edge', 'move_routes', 'grow_seconds', 'ahead_seconds', 'name_leader', 'name_small', 'end_moves', 'label_side',
              'pace', 'space_seconds', 'run_on', 'run_on_seconds', 'fade_out_seconds', 'pane_events', 'word', 'dates',   # Fix 11 (15 Dec 2026): the campaign's legs as views, from the chapter
              'pace_seconds',   # Fix 23 (20 Dec 2026): the marches of all the page's views in this many seconds, at every screen size
+             'read_first',   # 27 Dec 2026 (D-171): the map waits until the opening paragraph has been read
              'side_colours', 'plan_marks')   # 25 Dec 2026 (the Trenton chapter, D-475): two plans told apart by their sides' colours; a plan's number beside its force and the word on its arrow
 FLAGS = ('union-1606', 'stars-stripes-1777', 'grand-union-1776')   # the flags the player can draw (oFlag), beside a plain pennant-<colour>
 
@@ -843,6 +844,10 @@ def views(pb, W, stepper, rows=None, lines=None):
                 assert c.get('run_on'), 'Playback settings: stepper.%d.%s is set with no run_on' % (n, k)
         for k in ('side_colours', 'plan_marks'):   # 25 Dec 2026 (the Trenton chapter, D-475)
             assert c.get(k) in (None, True, False), 'Playback settings: stepper.%d.%s is true or false, not %r' % (n, k, c.get(k))
+        assert c.get('read_first') in (None, True, False), 'Playback settings: stepper.%d.read_first is true or false, not %r' % (n, c.get('read_first'))
+        if c.get('read_first'):   # 27 Dec 2026 (D-171): there must be an opening paragraph to read
+            top = sorted([x for x in lines if int(x['view']) == n], key=lambda x: float(x['order']))[:1]
+            assert top and text(top[0].get('kind')) == 'plain' and blank(top[0].get('number')), 'Playback settings: stepper.%d.read_first needs the view to open on an unnumbered line of kind plain' % n
         here = [x for x in lines if int(x['view']) == n and not blank(x.get('number'))]
         if c.get('side_colours'):   # a number takes its force's side: a line tied to a clash or a place has none
             rows_ = {x['pos_id'] for x in W.get('Positions', []) if x.get('pos_id')}
@@ -1283,6 +1288,9 @@ def chapters(W, write=True):
             elif VC or any(r['chapter_id'] == cid and r['playback_id'] == p for r in W.get('Chapter view lines', [])):
                 try: e['views'] = chapter_views(p, b, W, VC, [r for r in W.get('Chapter view lines', []) if r['chapter_id'] == cid and r['playback_id'] == p])
                 except AssertionError as x: bad.append('%s: views: %s' % (p, x)); e.pop('views', None)
+            if e.get('views') and any(x.get('full') for x in L):   # 27 Dec 2026 (D-171): a page in views shows a full battle's link at the end of its opening paragraph, and nowhere else
+                top = (e['views'][0].get('lines') or [{}])[0]
+                if top.get('kind') != 'plain' or top.get('number') is not None: bad.append('%s: battle_links: a page in views needs an opening paragraph to carry the link (the first line of its first view, kind plain, no number)' % p)
             G = []
             off = set()   # Fix 12 (15 Dec 2026, Morgan: "Remove the Gate 0 - 31 Dec 1780 view"): Chapter display gates.off, a JSON list of gate ids this page leaves out of the chapter file; the rows stay in the sheets
             for r in W.get('Chapter display', []):

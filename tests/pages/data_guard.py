@@ -94,6 +94,14 @@ def greene_27dec(k, col, x, y):
     return mark.sub(r'\1""', x) == mark.sub(r'\1""', y) and set(new) <= {'brigade', 'regiment'}
 
 
+
+def reads_first(k, col, x, y):
+    """Morgan, 27 Dec 2026 (D-171): leg 1 of the campaign waits until its opening paragraph has been read. The cell is JSON, whose quote marks read as quoted
+    text; it may gain that one setting on its first leg and differ in nothing else."""
+    if k != ('hist-340-greene', 'greene-carolina-campaign', 'views.each') or col != 'value': return False
+    b = json.loads(y); return bool(b) and b[0].pop('read_first', None) is True and b == json.loads(x)
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -129,7 +137,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and not reads_first(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)
