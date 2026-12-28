@@ -75,7 +75,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-67 Lines grow and go | consistency; pages/guilford (grow 4 s); pages/lead_up (Cornwallis's and Gates's lines grow, then fade in 1 s) | the same at three sizes; orientation/check_punic_lifecycle | |
 | SR-68 Boxes: Full / Headlines / Off | | orientation/check_punic_chain --browser, check_punic_lifecycle | |
 | SR-69 Levels follow the zoom | export --check; pages/standard (`standard_key_rows`: `levels.to` on a battle followed by the clock) | orientation/check_punic_battles, check_punic_siege; pages/standard (`standard_key`: the fold is into the nearest unit above, D-111) | |
-| SR-70 One key; the front line | pages/standard (`standard_key_rows`) | pages/standard (`standard_key`: the key, its rows and the front line on a battle followed by the clock, D-114) | yes |
+| SR-70 One key; the front line | pages/standard (`standard_key_rows`; `key_marks`: the thin line and the switches' rows, D-465) | pages/standard (`standard_key`: the key, its rows and the front line on a battle followed by the clock, D-114) | yes |
 | SR-71 Sea battles open wide, then deploy | | orientation/camera_check (sea battles) | |
 | SR-72 A chapter preview only from the chapter | bytes (every standard page as main; nothing links a preview); each chapter page's formats (the standard page has no views) | the five page checks opened alone; check_preview.py --browser | |
 | SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); chapter formats | pages/standard (dragoons), parts/chapter_sizes | which units the sources call dragoons |

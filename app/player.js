@@ -728,6 +728,10 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
     if(low) row(sv(frame(ink,null,'','2.4 2')),'Dashed: place inferred or uncertain (? after the name)');
     if(P.levels&&!ORI&&PHS) row(sv(frame(ink,null,X,'','XXXX'),'-10 -13 20 20'),'Several bodies drawn as one: zoom in to part them');
     if(KEYC&&(LVL||(P.groups||[]).length||(P.fold&&P.fold.label))) row(sv(frame(ink,null,X,'','XX'),'-10 -13 20 20'),'Several units drawn as the unit above them: zoom in to part them');
+    /* D-465 (28 Dec 2026; SR-70): what only a switch under Options draws is named while that switch is on (keyRefresh), and not otherwise */
+    if(KEYC&&KEYW&&FM&&fmOn) row(sv(frame(ink,null,X,'',ECH[String(FM.echelon||'division').toLowerCase()]||'XX'),'-10 -13 20 20'),esc(FM.label||'Divisions')+': one mark each when zoomed out');
+    if(KEYC&&KEYW&&seenFrom){var fs=raw.sides.filter(function(sd){return sides[sd.code]&&sd.code!==seenFrom}),fo=fs.length===1?fs[0].code:null;
+      row(sv('<path d="M0 -7.5L8.5 0L0 7.5L-8.5 0Z" fill="'+(fo?'var(--m-'+String((SIDES[fo]||{}).colour||'blue').toLowerCase()+'-fill)':'var(--surface)')+'" stroke="'+(fo?oSide(fo).col:ink)+'" stroke-width="1.4"/>'),'Diamond frame: the other side, seen from the '+esc((SIDES[seenFrom]||{}).short||seenFrom)+' side')}
     if(KEYC&&EVH_OK&&EVDIM<1) row('<svg width="18" height="18" viewBox="-10 -10 20 20" aria-hidden="true" opacity="'+Math.max(0.35,EVDIM*0.6)+'">'+frame(ink,null,X)+'</svg>','Faded: not in the event being told');
     if(KEYC&&!GALLEY&&B.tracks.some(function(tr){return tr.branch==='nav'&&tr.k.some(function(k){return k.port})})) row(sv('<path d="M-8 6L5 -3" stroke="'+ink+'" stroke-width="1"/><circle cx="-8" cy="6" r="2.2" fill="'+ink+'"/><path d="M1 -4H9L7.6 -1H2.4Z" fill="'+ink+'"/>'),'Line from a ship to the place it stands off');
     if(KEYC&&!GALLEY&&B.tracks.some(function(tr){return tr.branch==='nav'})) row(sv('<path d="M-9 1H9L6.5 6H-6.5ZM-4 1V-2.5H3.5V1ZM-1.3 -2.5V-6.5H1.3V-2.5Z" fill="'+ink+'" stroke="var(--u-halo)" stroke-width=".8"/>'),'Ships');
@@ -742,6 +746,9 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
   if(lines&&KEYC){row(sv(ln('')),'A unit\u2019s line, where it stands');row(sv(ln('4 3')),'Dashed: on the move, or after its last record')}
   else if(lines){row(sv(ln('')),'A body in its place this phase');row(sv(ln('4 3')),'A body on the move, or after its last record')}
   if(loose) row(sv(ln('0.5 4.5',3,1)),'Strung out, in no order');
+  if(KEYW&&B.tracks.length>1) row(sv('<path d="M-7 7L3 -3" stroke="'+ink+'" stroke-width="1"/><circle cx="-7" cy="7" r="2.2" fill="'+ink+'"/><rect x="-3" y="-8" width="12" height="8" fill="var(--surface)" stroke="'+ink+'" stroke-width="1.3"/>'),'Thin line: to a mark\u2019s true place');   // D-465: every page in this key's words draws one, as marks make room for each other (measured 28 Dec 2026)
+  if(KEYC&&KEYW&&DE_OK&&deOn){row(sv('<path d="M-9 5H1" stroke="'+ink+'" stroke-width="2" stroke-dasharray="3 2.2"/><circle cx="4" cy="-4" r="4" fill="none" stroke="'+ink+'" stroke-width="1.4" stroke-dasharray="2.4 1.7"/>'),'Dashed ring or line: where a unit began the day');
+    row(sv('<path d="M-9 5H1" stroke="'+ink+'" stroke-width="1.4"/><rect x="0.5" y="-8" width="7.5" height="7.5" fill="none" stroke="'+ink+'" stroke-width="1.4"/>'),'Thin square or line: where it ended the day')}
   if(TRL&&vb.r) row(sv(ln('',2.6)),'Route taken, by the ground or a road');
   if(TRL&&vb.d) row(sv(ln('4.5 3.5',2.6)),'Route taken, straight: no road on record');
   if(TRL&&vb.v) row(sv(ln('0.1 4.6',2.6,1)),'Voyage by sea');
@@ -763,6 +770,8 @@ function stdKeyHtml(){var rows='',grp='',G=[],sv=function(inner,vb){return '<svg
   if(!G.some(function(x){return x==='<b class="okh">'+want+'</b>'}))want=first;
   G.forEach(function(x){var m=/^<b class="okh">([^<]*)<\/b>$/.exec(x);if(m){if(open)out+='</div></details>';var on=KEY_OPEN[m[1]]!=null?KEY_OPEN[m[1]]:m[1]===want;out+='<details class="okx" data-g="'+esc(m[1])+'"'+(on?' open':'')+'><summary class="okh">'+m[1]+'</summary><div class="okg">';open=true}else out+=x});if(open)out+='</div></details>';
   return '<button class="okb" id="okb" aria-expanded="true">Key</button><div class="okl">'+out+'</div>'}
+/* the key again, after a switch under Options that adds a mark to the map or takes one off (D-465): the groups stay as the reader left them */
+function keyRefresh(){var l=KEYC&&KEYW&&$('orkey')&&$('orkey').querySelector('.okl');if(!l)return;var d=document.createElement('div'),y=l.scrollTop;d.innerHTML=stdKeyHtml();l.innerHTML=d.querySelector('.okl').innerHTML;l.scrollTop=y}
 /* The front line (FLOT; N-1, 9 Dec 2026, Morgan: "A forward line of troops (FLOT)"; his answer: worked out, not drawn by hand). On a battle
    on the phase clock, where two sides' lines face each other within flot.gap_m metres, a line is drawn midway between the edges that face:
    the two sides' lines are cut into strips across the way from one army to the other; in each strip the nearer edge of each side is taken
@@ -1571,7 +1580,7 @@ function setBoxes(v){if(!BXSW||(v!=='full'&&v!=='short'&&v!=='off'))return;['ful
 function setFold(v){foldOn=v;tick('cFold',v);mv.kick()}
 function setNarr(v){narrOn=v;tick('cNarr',v);remember('narr',v);wrap.classList.toggle('narr-on',v);paintNarr()}
 function setSymbols(v){symbols=v;press('sy-standard',v==='standard');press('sy-period',v==='period');mv.kick()}
-function setSeenFrom(c){seenFrom=c||'';press('fr-none',!seenFrom);raw.sides.forEach(function(sd){press('fr-'+sd.code,seenFrom===sd.code)});mv.kick()}
+function setSeenFrom(c){seenFrom=c||'';press('fr-none',!seenFrom);raw.sides.forEach(function(sd){press('fr-'+sd.code,seenFrom===sd.code)});keyRefresh();mv.kick()}
 
 /* ---------- drawing ---------- */
 function rank(tr){ // which names are kept when the map is crowded: 1 first
@@ -1890,7 +1899,7 @@ function formationOf(uid){ var seen=0,d=stamp(t);
    Before formations.until the formations are drawn whatever the zoom: Trenton keeps Greene, Sullivan and Knox whole until the first shots. */
 function isFormation(u){return !!u&&(String(u.echelon||'').toLowerCase()===(FM.echelon||'division')||[].concat(FM.also||[]).indexOf(u.id)>=0)}
 function fmForced(){return !!(FM&&FM.until&&t<B.time(FM.until))}
-function setFormations(v){fmOn=v;tick('cForm',v);remember('form',v);mv.kick()}
+function setFormations(v){fmOn=v;tick('cForm',v);remember('form',v);keyRefresh();mv.kick()}
 function f1(v){return v.toFixed(1)}
 /* Routes taken: the road each unit has marched so far (the routes the record gives), drawn under the units and growing with the clock.
    Each side's lines are one group at reduced strength, so roads that several units took are not drawn darker. */
@@ -2068,7 +2077,7 @@ function dayEndsSvg(sc){ if(!DE_OK||!deOn||landing||!unitsOn) return ''; var key
     if(P1.length>1)h+='<path d="'+pth(P1)+'" style="stroke:'+c+'" stroke-width="1.4" opacity=".85"/>';else h+='<rect x="'+f1(c1[0]-5)+'" y="'+f1(c1[1]-5)+'" width="10" height="10" style="stroke:'+c+'" stroke-width="1.6" opacity=".85"/>';
     h+='<path d="M'+f1(c0[0])+' '+f1(c0[1])+'L'+f1(c1[0])+' '+f1(c1[1])+'" style="stroke:'+c+'" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/></g>'});
   return h}
-function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);mv.kick()}
+function setDayEnds(v){deOn=v;tick('cDayEnds',v);remember('dayends',v);keyRefresh();mv.kick()}
 /* Words in the frame. Militia (Fix 13, 16 Dec 2026; Morgan: "Put 'Militia' inside the unit box, with no unit size symbol above unless it's known"): the
    side's frame with the word in it, wider than the others so that the word can be read (branch "militia"). Dragoons (D-452, 24 Dec 2026; Morgan: "Use the
    cavalry symbol (one diagonal line) for all cavalry and dragoons. If the unit is specified as Dragoon in the sources put 'Dragoon' inside the unit box."):
@@ -4260,6 +4269,7 @@ try{if(DE_OK&&localStorage.getItem('wm.'+B.id+'.dayends')==='1'){deOn=true;tick(
 try{if(localStorage.getItem('wm.'+B.id+'.arrow')==='0'){arwOn=false;tick('cArrow',false)}}catch(e){}
 try{if(EVH_OK&&localStorage.getItem('wm.'+B.id+'.evh')==='0'){evhOn=false;tick('cEvh',false)}}catch(e){}
 try{if(localStorage.getItem('wm.'+B.id+'.hill')==='0'){hsOn=false;tick('cHill',false)} if(localStorage.getItem('wm.'+B.id+'.mute')==='0'){muteOn=false;tick('cMute',false);wrap.classList.add('vivid')} if(localStorage.getItem('wm.'+B.id+'.names')==='0'){names=false;tick('cNames',false)} if(localStorage.getItem('wm.'+B.id+'.narr')==='1'){narrOn=true;tick('cNarr',true);wrap.classList.add('narr-on')} var fs=localStorage.getItem('wm.'+B.id+'.form'); if(FM&&fs!=null){fmOn=fs==='1';tick('cForm',fmOn)} var ts=localStorage.getItem('wm.'+B.id+'.trail'); if(TRL&&ts!=null){trlOn=ts==='1';tick('cTrail',trlOn)}}catch(_){ }
+keyRefresh();   // a switch remembered from an earlier visit
 setStep(ORI?Math.max(0,O_SP.indexOf(O_MS)):stepNear(P.rate||(byDay?1:5)));
 if(P.views&&!HO&&!CAM&&!calmOn()) preset=P.views[0].preset;   // the calm camera opens on the whole action (SR-58)
    // a camera plan opens on its first keyframe (SR-54)   // a hand-off opens on the last map's view instead (29 Nov 2026)

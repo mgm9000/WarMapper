@@ -312,6 +312,42 @@ def standard_key_rows(rep):
             rep.ok(P['levels'].get('to') == 'nearest', '%s: units stand more than one level under their highest unit, so levels.to must be "nearest" (D-111): %s' % (p, P['levels']))
 
 
+THIN = 'Thin line: to a mark\u2019s true place'
+DAY_ROWS = ['Dashed ring or line: where a unit began the day', 'Thin square or line: where it ended the day']
+ROWS_JS = "[...document.querySelectorAll('#orkey .okg span')].map(x=>x.textContent)"
+
+
+def key_marks(br, rep, page):
+    """D-465 (28 Dec 2026): the key names the thin line from a mark to its true place on every page in this key's words (key.side_words: every war but the Punic
+    Wars, whose key keeps its own); and what only a switch under Options draws (the divisions' marks, the other side's diamond frames, where units began and
+    ended the day) while that switch is on, and not before or after. A group the reader opened stays open, and the key stays shut if it was shut."""
+    b = C.battle(page); P = b.get('playback') or {}
+    if not (P.get('key') or {}).get('standard'): return
+    pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page)); pg.wait_for_function('window.__wm&&__wm.mv&&document.getElementById("panel").innerHTML.length>50', timeout=60000); pg.wait_for_timeout(300)
+    was = pg.evaluate(ROWS_JS); words = bool(P['key'].get('side_words')); extra = lambda: [x for x in pg.evaluate(ROWS_JS) if x not in was]
+    rep.ok((THIN in was) == (words and len(b['tracks']) > 1), '%s: the key %s the thin line to a mark\u2019s true place (D-465)' % (page, 'names' if THIN in was else 'does not name'))
+    rep.ok(not any(x.startswith('Diamond') or x.endswith('one mark each when zoomed out') or x in DAY_ROWS for x in was), '%s: the key names a mark whose switch under Options is off (D-465): %s' % (page, was))
+    if clock_battle(b):
+        shut = pg.evaluate("document.getElementById('orkey').classList.contains('shut')")
+        pg.evaluate("document.querySelector('#orkey details[data-g=\"Forces\"]').open=true"); pg.wait_for_timeout(100)
+        click = lambda i: (pg.evaluate("i=>document.getElementById(i).click()", i), pg.wait_for_timeout(100))
+        for sd in b['sides']:
+            click('fr-' + (sd.get('code') or sd['id'])); rep.ok(extra() == (['Diamond frame: the other side, seen from the %s side' % sd['short']] if words else []), '%s: seen from %s, the key adds %s (D-465)' % (page, sd['short'], extra()))
+        click('fr-none'); rep.ok(pg.evaluate(ROWS_JS) == was, '%s: the key keeps the diamond after the switch is back at Neutral (D-465)' % page)
+        FM = P.get('formations')
+        for sw, want in (('cForm', ['%s: one mark each when zoomed out' % (FM.get('label') or 'Divisions')] if FM else None), ('cDayEnds', DAY_ROWS)):
+            if not pg.evaluate("i=>!!document.getElementById(i)", sw): rep.ok(sw != 'cForm' or not FM, '%s: no Divisions switch' % page); continue
+            if pg.evaluate("i=>document.getElementById(i).checked", sw): rep.fail('%s: the switch %s starts on' % (page, sw)); continue
+            click(sw); rep.ok(extra() == (want if words else []), '%s: with %s on, the key adds %s, not %s (D-465)' % (page, sw, extra(), want))
+            if sw == 'cDayEnds' and words:   # a switch remembered from an earlier visit
+                pg.reload(); pg.wait_for_function('window.__wm&&__wm.mv&&document.getElementById("panel").innerHTML.length>50', timeout=60000); pg.wait_for_timeout(300)
+                rep.ok(extra() == want, '%s: with %s remembered from the last visit, the key adds %s (D-465)' % (page, sw, extra()))
+            click(sw); rep.ok(pg.evaluate(ROWS_JS) == was, '%s: the key keeps the marks of %s after it is off (D-465)' % (page, sw))
+        rep.ok(pg.evaluate("document.getElementById('orkey').classList.contains('shut')") == shut, '%s: a switch opened or shut the key (D-465)' % page)
+    rep.ok(not errs, '%s: page errors as the key changes: %s' % (page, errs[:2])); pg.close()
+
+
 def standard_key(br, rep, page):
     """D-114, D-111: the standard key, the fold and the front line on a battle followed by the clock that sets them"""
     b = C.battle(page); P = b.get('playback') or {}
@@ -457,6 +493,7 @@ def quick_page(br, rep, page):
     dragoons(br, rep, page)
     standard_key(br, rep, page)
     main_map(br, rep, page); trial_map(br, rep, page)
+    key_marks(br, rep, page)
     map_switch.main(br, rep, page)
 
 
@@ -623,7 +660,7 @@ def full(br, rep, only):
     for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
     for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
+        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); key_marks(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
     for p in pages():
         if p not in (only or []): map_switch.main(br, rep, p)
     C.part(rep, 'all_options')
