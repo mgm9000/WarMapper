@@ -14,6 +14,7 @@ none of it is history):
   - the clock card shows the view's words in views 1 and 2, and a day in views 3 and 4;
   - on a phone there is no box over the map: a one-line card names the view, and the list is in the pane without its sources, which are under the i
     button (Fix 21, 19 Dec 2026);
+  - in a view not in beats a plan's arrow is drawn into place from its force over 1.2 s, and takes its word when it is whole (SR-67, D-482, 28 Dec 2026);
   - a page without views (greene-carolina-campaign opened without ?chapter=; the South Carolina orientation, retired on 20 Dec 2026, was this page before) shows none of it.
 """
 import json, os, sys
@@ -123,7 +124,7 @@ def browser(serve):
             if errs: fails.append('phone: page errors: %s' % '; '.join(errs[:3]))
             pg.close()
             # 25 Dec 2026 (D-475): a plan's number beside its force in its side's colour, the word on its arrow, and the 1776 flag
-            pg, errs = open_(1440, 900, '#vw=4'); pg.wait_for_timeout(3000); pg.evaluate('__wm.mv.kick()'); pg.wait_for_timeout(500)   # a plan in a view not in beats takes its word at the first drawing after 1.2 s; nothing else asks for one on a view shown whole
+            pg, errs = open_(1440, 900, '#vw=4'); pg.wait_for_timeout(3000)   # no drawing is asked for here: the arrow draws itself into place and then takes its word (D-482; before, only a drawing asked for by hand gave it one)
             q = pg.evaluate("""(()=>{const v=__wm.views(),r=v.marks[0]&&v.marks[0].r,u=v.hits.filter(h=>h.id==='VU-HQ')[0],c=s=>getComputedStyle(document.querySelector(s));
               const w=[...document.querySelectorAll('text.vwplan')].map(t=>t.textContent),old=[...document.querySelectorAll('svg text')].filter(t=>/: plan$/.test(t.textContent)).length;
               const n=v.hits.filter(h=>/^N:/.test(h.id))[0].r,m=a=>[(a[0]+a[2])/2,(a[1]+a[3])/2],a=m(n),b=m(u.r);
@@ -134,6 +135,28 @@ def browser(serve):
             pg.evaluate('__wm.viewGo(0,"complete")'); pg.wait_for_timeout(3500)
             if not pg.evaluate("[...document.querySelectorAll('#ov g')].some(g=>{const f=[...g.children].map(x=>x.getAttribute&&x.getAttribute('fill'));return f.includes('#b22234')&&f.includes('#012169')&&f.includes('#c8102e')})"): fails.append('the 1776 flag is not drawn (thirteen stripes with the Union in the corner)')
             if errs: fails.append('the plan view: page errors: %s' % '; '.join(errs[:3]))
+            pg.close()
+            # SR-67, D-482 (28 Dec 2026): in a view not in beats a plan's arrow is drawn into place, from its force to its head, over 1.2 s, and takes its word when it is whole; on the page's own clock
+            pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            pg.clock.install(); pg.goto(url); pg.wait_for_function("window.__wm&&document.getElementById('ov').innerHTML.length>50", timeout=90000); pg.wait_for_timeout(1500)
+            pg.clock.pause_at(pg.evaluate('Date.now()') + 1000); pg.evaluate("__wm.viewGo(3,'play')"); A = []
+            for _ in range(600):
+                pg.clock.fast_forward(80)
+                q = pg.evaluate("""(()=>{const g=document.querySelector('g.intent'),I=__wm.intents()[0];if(!g||!I)return null;const p=g.querySelectorAll('path')[2],s=p.getPointAtLength(0),e=p.getPointAtLength(p.getTotalLength());
+                  return {grow:I.grow,len:p.getTotalLength(),from:[s.x,s.y],head:[e.x,e.y],word:document.querySelectorAll('text.vwplan').length}})()""")
+                if q: A.append(q)
+                if len(A) >= 30: break
+            if len(A) < 30: fails.append("the plan's arrow: seen in %d frames, not 30" % len(A))
+            else:
+                full = A[-1]['len']; whole = next((i for i, q in enumerate(A) if q['grow'] >= 1), None)
+                if A[0]['len'] > full * 0.5: fails.append("the plan's arrow comes on %.0f px long of %.0f: it is not drawn into place from its force (SR-67, D-482)" % (A[0]['len'], full))
+                if any(b['len'] < a['len'] - 0.5 for a, b in zip(A, A[1:])): fails.append("the plan's arrow shortens while it is drawn into place")
+                if max(b['len'] - a['len'] for a, b in zip(A, A[1:])) > full * 0.12: fails.append("the plan's arrow jumps by %.0f px of %.0f in one frame" % (max(b['len'] - a['len'] for a, b in zip(A, A[1:])), full))
+                if whole is None or not 10 <= whole <= 16: fails.append("the plan's arrow is whole after %s frames of 80 ms, not about 1.2 s" % whole)
+                if max(abs(q['from'][k] - A[-1]['from'][k]) for q in A[2:] for k in (0, 1)) > 1.5: fails.append("the plan's arrow does not start at its force while it is drawn")
+                if any(q['word'] for q in A if q['grow'] < 1) or not A[-1]['word']: fails.append("the plan's word is not held until its arrow is whole")
+                notes.append("the plan's arrow: %.0f px in its first frame seen, whole (%.0f px) after %s frames of 80 ms" % (A[0]['len'], full, whole))
+            if errs: fails.append("the plan's arrow: page errors: %s" % '; '.join(errs[:3]))
             pg.close()
             # one bar of steps across two pages, and a battle's regional map from the chapter only
             tq = os.path.join(ROOT, 'chapters', MV.STEPS_ID + '.json'); json.dump(MV.steps_chapter(), open(tq, 'w', encoding='utf-8'))
