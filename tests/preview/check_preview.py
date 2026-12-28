@@ -1060,6 +1060,40 @@ def key_levels_rollout(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+# Morgan, 27 Dec 2026 (D-256 (audit): "Move forward with recommendation"): how sure the seaboard roads are. The twenty-eighth exception to "every
+# standard page stays byte-identical to main".
+SURE_ROADS = {'SB76-ROAD-' + k: m for k, m in (('PHILADELPHIA-BALTIMORE', 30000), ('BALTIMORE-ANNAPOLIS', 30000), ('YORK-ALEXANDRIA', 25000), ('ANNAPOLIS-CROSS', 30000),
+              ('ALEXANDRIA-FALMOUTH', 25000), ('FALMOUTH-PETERSBURG', 25000), ('RICHMOND-SPUR', 25000), ('PETERSBURG-OCCANEECHEE', 30000))}
+SURE_TAIL = 'good to about 15 km from New York to Philadelphia and York, and to 25 to 30 km south of there'
+SURE_ABOUT = ('good to 3 km in southside Virginia and to about 25 km about the Chesapeake.', SURE_TAIL + '.')
+SURE_HOW = ('good to about 3 km in southside Virginia and 25 km about the Chesapeake.', SURE_TAIL + " (each road's own record says why).")
+
+
+def seaboard_sure_only(rev, name):
+    """The three pages that carry seaboard-1776 may differ from main in the precision_m and basis of the eight roads of SURE_ROADS, in the one clause on
+    the roads in the layer's note and, on the lead-up and the retired brief, in the same clause of the About text. A basis may only gain words at its
+    end, but for the spur's, whose 15 km becomes 25. Nothing else, no line above all, and the page is what tools/build.py makes of it."""
+    if name not in ('greene-lead-up-1780', 'greene-operational-brief', 'trenton-lead-up-1776'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    x = next(r for r in a['reconstructions'] if r['id'] == 'seaboard-1776'); y = next(r for r in b['reconstructions'] if r['id'] == 'seaboard-1776')
+    new = {f['id']: f for f in y['features']}
+    for f in x['features']:
+        if f['id'] not in SURE_ROADS: continue
+        g = new.get(f['id'])
+        if g is None or f['precision_m'] != 15000 or g['precision_m'] != SURE_ROADS[f['id']]: return False
+        if f['id'] == 'SB76-ROAD-RICHMOND-SPUR': f['basis'] = f['basis'].replace('good to about 15 km.', 'good to about 25 km.')
+        elif g['basis'].startswith(f['basis'] + ' How sure: good to about %d km.' % (g['precision_m'] / 1000)): f['basis'] = g['basis']
+        f['precision_m'] = g['precision_m']
+    for l in x['layers']:
+        if l['id'] == 'roads': l['how'] = l['how'].replace(*SURE_HOW)
+    if name != 'trenton-lead-up-1776': a['playback']['about'] = [t.replace(*SURE_ABOUT) for t in a['playback']['about']]
+    if a != b: return False
+    import build, consistency_check as C
+    return name in build.RETIRED or C.page_current(name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -1124,6 +1158,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in unmarked and f.endswith(('battle.json', 'index.html')))]
     greene = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and greene_27dec_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in greene and f.endswith(('battle.json', 'index.html')))]
+    surer = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and seaboard_sure_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in surer and f.endswith(('battle.json', 'index.html')))]
     slid = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and set_aside_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
@@ -1133,6 +1169,7 @@ def main(argv):
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
     if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
+    if surer: print('    the twenty-eighth exception, ordered by Morgan on 27 Dec 2026 (D-256, how sure the seaboard roads are): %s differ%s from %s only in the precision and the basis of eight roads and one clause on them (seaboard_sure_only())' % (', '.join(surer), 's' if len(surer) == 1 else '', rev))
     if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
     if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))

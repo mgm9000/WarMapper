@@ -86,7 +86,7 @@ var T0=B.T0,T1=B.T1;
    The next one opens on its own opening view, wide and with nothing drawn until play (SR-02, SR-04), unless the link gives an `at`; the
    one before opens at its `at`, its end by default (the exporter fills it in). */
 var LINKS=(raw.links||[]).map(function(x){if(x.course)return {kind:x.kind,id:'course:'+x.course,name:x.label||x.title,url:x.url,course:true,from:'',to:'',t0:0,t1:0};   // the last of a chapter leads back to its course page (27 Nov 2026)
-  return {kind:x.kind,id:x.playback,name:x.label||x.title,from:x.from,to:x.to,at:x.at||x.from,at0:x.at||null,t0:B.time(x.from),t1:B.time(x.to),full:!!x.full}});
+  return {kind:x.kind,id:(x.full?'full:':'')+x.playback,page:x.playback,name:x.label||x.title,from:x.from,to:x.to,at:x.at||x.from,at0:x.at||null,t0:B.time(x.from),t1:B.time(x.to),full:!!x.full}});   // D-171 (27 Dec 2026): a full battle's link has an id of its own: Cowpens is both the page before the campaign and its full battle, and openLink took the first of the two
 /* The chapter preview's state (see WM.applyChapter): none of it exists on a page opened without ?chapter=, or on a battle file with no gates,
    opening boxes or presenter setting, so every existing page plays as before. */
 var CH=(raw.__ch&&typeof raw.__ch==='object')?raw.__ch:null;
@@ -143,7 +143,7 @@ function linkAt(x){   // where the other playback opens: the battle at its start
   var e=WM.dpart(B.isoOf(t)),f=WM.dpart(x.from),g=WM.dpart(x.to);return WM.cmp(e,f)<0?f:WM.cmp(e,g)>0?g:e}
 function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
   if(x.course){clk.setPlaying(false);var cu=/^https?:/.test(home)?home+x.url.replace(/^(\.\.\/)+/,''):x.url;if(/^https?:/.test(home))window.open(cu,'_blank','noopener');else location.href=cu;return}   // back to the course page
-  if(x.full){var fu=home+'playbacks/'+encodeURIComponent(x.id)+'/';window.open(fu,'_blank','noopener');return}   // the full battle, on its own page as it stands, in a new tab: the chapter keeps its place (Greene preview)
+  if(x.full){var fu=home+'playbacks/'+encodeURIComponent(x.page)+'/';if(vwOn)vwGone={at:null};window.open(fu,'_blank','noopener');return}   // the full battle, on its own page as it stands, in a new tab: the chapter keeps its place (Greene preview)
   var
   a=linkAt(x),hq=(a?['at='+encodeURIComponent(a)]:[]).concat(x.kind==='previous'&&chsLast(x.id)?['vw='+chsLast(x.id)]:[]).concat(BXSW&&BXM!==BXM_DEF?['boxes='+BXM]:[]),url=home+'playbacks/'+encodeURIComponent(x.id)+'/'+(CH?'?chapter='+CH.id:'')+(hq.length?'#'+hq.join('&'):'');clk.setPlaying(false);   // N-2b: the reader's choice of boxes goes with the link
   if(/^https?:/.test(home))window.open(url,'_blank','noopener');else location.href=url}   // from an offline copy the site opens in a new tab
@@ -1960,7 +1960,7 @@ function vwAheadSvg(v,o){var s=vwSt||{};if(s.phase!=='play'||!s.plan||!s.plan.px
   if(st.kind==='moving'&&st.from){var V=leg(st.k);if(!V)return '';pts=ahead(V,S(cen(st.g)));i0=ks.indexOf(st.k)+1}
   else{pts=[S(cen(st.g))];i0=ks.indexOf(st.k)+1}
   for(var i=i0;i<ks.length&&ks[i].t0<=v.t1+1e-6;i++){var W=leg(ks[i]);if(W)pts=pts.concat(W.slice(1))}
-  var as=+v.raw.ahead_seconds,full=Math.max(40,s.plan.pxs*as),want=full*Math.min(1,(Date.now()-s.start)/(1000*as)),L=plen(pts);if(L>want)pts=subPath(pts,want/L);L=plen(pts);
+  var as=+v.raw.ahead_seconds,full=Math.max(40,s.plan.pxs*as),want=full*Math.max(0,Math.min(1,(Date.now()-s.start-1000*(s.plan.read||0))/(1000*as))),L=plen(pts);if(L>want)pts=subPath(pts,want/L);L=plen(pts);
   ARW_SEEN.push({id:tr.id,step:(ks[i0]||{}).id||null,moving:true,px:Math.round(L),want:Math.round(full),ahead:true});
   if(L<12)return '';var n=pts.length,e=WM.along(pts,Math.max(0,1-9/L)),s0=WM.along(pts,Math.min(0.4,18/L)),d='M'+f1(s0.p[0])+' '+f1(s0.p[1]),acc=0,j;
   for(j=1;j<n;j++){acc+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);if(acc>18&&acc<L-9)d+='L'+f1(pts[j][0])+' '+f1(pts[j][1])}
@@ -2926,7 +2926,7 @@ var panelKey='';
 function renderPanel(sc){
   var me=sel?sc.filter(function(o){return o.tr.id===sel})[0]:null,ev=curEvent();
   var gG=gateShown();if(gG&&!(info&&infoGate===gG.id)){var gk='gate|'+gG.id;if(gk!==panelKey){panelKey=gk;panel.innerHTML=gateHtml(gG);panel.scrollTop=0}return}   // a chapter's gate (BP-47)
-  if(vwOn&&!sel&&!orSel&&!info&&!rcSel){var vk=vwPaneKey();if(vk!==panelKey){panelKey=vk;panel.innerHTML=vwPaneHtml();panel.scrollTop=0}return}   // a page in views: the view's text, its lines with their sources
+  if(vwOn&&!sel&&!orSel&&!info&&!rcSel){var vk=vwPaneKey();if(vk!==panelKey&&!vwPressed()){panelKey=vk;var vst=vwPaneI===vwI&&vwI===0&&LINKS.some(function(l){return l.full});vwPaneI=vwI;vwPut(panel,vwPaneHtml());if(!vst)panel.scrollTop=0}return}   // a page in views: the view's text, its lines with their sources
   if(sumAt!=null){var sk='sum|'+sumAt+'|'+sumMode;if(sk!==panelKey){panelKey=sk;panel.innerHTML=summaryHtml();panel.scrollTop=0}return}
   if(rcSel&&!sel&&base.rc&&RCF[rcSel]){var rk2='rc|'+rcSel;if(rk2!==panelKey){panelKey=rk2;panel.innerHTML=featureHtml();panel.scrollTop=0}return}
   if(info&&!sel){var ik='info|'+base.id+'|'+(seriesShown?seriesShown.id:'')+(hsRc?'r':'');if(ik!==panelKey){panelKey=ik;panel.innerHTML=mapDetails()+aroundNote();panel.scrollTop=0}return}
@@ -3644,7 +3644,7 @@ function vwNamed(c){var v=vwCur();return !!(v&&v.raw.clash_names&&v.raw.clash_na
 /* A force can have two plans (25 Dec 2026, D-492: Washington's two columns). Its line names one; the other, named by no line, comes on with it. */
 function vwItBeat(x){var v=vwCur();if(!v||!v.beat)return 0;var l=null,m=null;v.lines.forEach(function(y){if(y.n!=null&&y.tie&&y.tie.kind==='intent'){if(y.tie.x===x)l=y;else if(!m&&y.tie.x.tr===x.tr)m=y}});l=l||m;return l?(vwShown(v,l)?1:-1):0}
 function vwEasing(){var s=vwSt;return !!(s&&!s.gate&&s.phase==='ease')}
-function vwShown(v,x){if(!v.beat)return x.m<=t+1e-6;var s=vwSt||{};return s.mode==='complete'||s.phase==='end'||!!VN[x.key]}
+function vwShown(v,x){if(!v.beat)return x.m<=t+1e-6&&!(x.n!=null&&vwReading());var s=vwSt||{};return s.mode==='complete'||s.phase==='end'||!!VN[x.key]}
 function vwWorld(v){var w=worldOf(base);if(v&&v.raw.past_edge){var k=w+'|past';if(!WORLDS[k]){var o={},W0=WORLDS[w];for(var q in W0)o[q]=W0[q];o.cover=false;o.minFactor=o.minFactor||Z.min_factor||0.9;WORLDS[k]=o}w=k}mv.setWorld(w)}
 function vwSet(a){if(!a||!a.length)return null;var o={};a.forEach(function(x){o[x]=1});return o}
 function vwPhone(){return (window.innerWidth||wrap.clientWidth)<=860}
@@ -3720,10 +3720,28 @@ function vwBar(){var f=document.querySelector('.tlbar');if(!f)return;document.qu
 function vwProg(){var p=$('vwprog');if(!p)return;var v=VW[vwI],on=!!(v&&v.progress&&vwI<VW.length&&!vwGateNow());if(p.hidden!==!on)p.hidden=!on;if(on){var f=Math.max(0,Math.min(1,(t-v.t0)/Math.max(1e-6,v.t1-v.t0))),w=(f*100).toFixed(1)+'%';if(p.firstChild.style.width!==w)p.firstChild.style.width=w}}
 /* the box: under the map's own buttons, above the folded key; its type the largest of 20 to 16 px that fits without scrolling (rule 2) */
 function vwTx(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+/* the full battle, from the box (27 Dec 2026, D-171; Morgan: "Also provide a link to the battle."): a page in views whose chapter entry has a `full` battle link
+   (Chapter display battle_links) shows it on a line of its own at the end of its opening paragraph: the first line of its first view, unnumbered, kind
+   plain. Drawn with the line, so the box has it and, on a phone, which has no box, the text under the map. openLink opens the battle in a new tab.
+   vwPressed: the box and the text are not redrawn while a link in them is pressed (a line lights every few seconds, and a tap whose button is replaced
+   half way is lost). vwPut: nor does a redrawing take the keyboard's focus off a link. */
+function vwFull(x){if(x.key!=='0:0'||x.n!=null)return '';return LINKS.filter(function(l){return l.full}).map(function(l){return '<button class="vwfull" data-lnk="'+esc(l.id)+'" aria-label="Open the full battle: '+esc(l.name)+' (opens in a new tab)">Open the full battle <span aria-hidden="true">&#8599;</span></button>'}).join('')}
+var vwPress=0,vwPaneI=-1;   // vwPaneI: the view whose text is shown: where that text holds the link it stays where the reader has scrolled it, not back to its top at each line that lights
+function vwPressed(){return vwPress>Date.now()}
+function vwPut(el,h){var a=document.activeElement,id=a&&el.contains(a)?a.getAttribute('data-lnk'):null;el.innerHTML=h;if(id){var b=el.querySelector('[data-lnk="'+id+'"]');if(b)b.focus({preventScroll:true})}}
+if(VWR){document.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('#vwbox [data-lnk],#panel [data-lnk]'))vwPress=Date.now()+3000},true);
+  document.addEventListener('pointerup',function(){if(vwPress)vwPress=Date.now()+400},true);   // a tap's click comes a moment after the finger is up
+  ['click','pointercancel'].forEach(function(k){document.addEventListener(k,function(){vwPress=0})})}
+/* away at the full battle: the browser draws nothing on a page that is not in view, but its clock runs on, so a reader who came back after a minute found the
+   leg played out and the next one starting. The leg waits from the moment the page goes out of view, and goes on from there when it comes back. */
+var vwGone=null;
+if(VWR)document.addEventListener('visibilitychange',function(){if(!vwGone)return;if(document.visibilityState==='hidden'){vwGone.at=Date.now();return}if(vwGone.at==null)return;
+  var d=Date.now()-vwGone.at,s=vwSt;vwGone=null;if(!s)return;['start','until','easeAt','endAt','fadeAt'].forEach(function(k){if(s[k]!=null)s[k]+=d});if(s.ff)s.ff.at+=d;if(s.pan)s.pan.until+=d;
+  Object.keys(VN).forEach(function(k){if(VN[k].born)VN[k].born+=d});mv.kick()});
 function vwLineHtml(x,cls){var num=x.n!=null?'<span class="vwn"'+(x.lk?' style="--vn:'+x.lk.col+'"':'')+'>'+x.n+'</span>':'<span class="vwn dash">&ndash;</span>';
   if(x.kind==='heading')return '<div class="vwh '+cls+'"'+(x.lk?' style="--vh:'+x.lk.ui+'"':'')+'>'+vwTx(x.text)+'</div>';
   if(x.kind==='rule')return '<div class="vwr '+cls+'">'+vwTx(x.text)+'</div>';
-  if(x.kind==='plain')return '<div class="vwl plain '+cls+'"><span class="vwt">'+vwTx(x.text)+'</span></div>';   // Fix 12b (15 Dec 2026, Morgan): an unnumbered line with no dash and no indent
+  if(x.kind==='plain')return '<div class="vwl plain '+cls+'"><span class="vwt">'+vwTx(x.text)+'</span>'+vwFull(x)+'</div>';   // Fix 12b (15 Dec 2026, Morgan): an unnumbered line with no dash and no indent
   var ic='';if(x.kind==='group'){var seen={};x.ties.forEach(function(T){if(T.kind!=='clash')return;var w=oWin(T.c.raw);if(seen[w.col])return;seen[w.col]=1;ic+='<svg class="oic" width="13" height="13" viewBox="-7 -7 14 14" aria-hidden="true">'+oShape(w.shape,4.6,w.col,w.col,1)+'</svg>'});if(ic)ic='<span class="vwic">'+ic+'</span> '}
   return '<div class="vwl '+cls+'">'+num+'<span class="vwt">'+ic+vwTx(x.text)+'</span></div>'}
 function vwState(v){var s=vwSt||{},played=s.phase&&s.phase!=='ease'||s.mode==='complete',flat=v.t1-v.t0<1e-6,cur=-1;
@@ -3737,8 +3755,8 @@ function vwGateBox(G){var g=G.g,dt=String(g.eyebrow||'').split(/\s*\u00b7\s*/)[1
   (g.plans||[]).forEach(function(p){var sd=SIDES[p.side]||{};h+='<p><b>'+esc(p.side_name||sd.short||p.side||'')+':</b> '+esc(p.text||'')+'</p>'});
   return h}
 function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-1)];if(!v)return;
-  if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
-  var ph=vwPhone(),st=vwState(v),GN=vwGateNow(),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',')+'|'+(GN?GN.id:'');if(key===vwBoxKey&&(ph||bx.firstChild))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
+  if(!bx){bx=document.createElement('div');bx.id='vwbox';bx.className='vwbox';wrap.appendChild(bx);bx.addEventListener('click',function(e){var q=e.target.closest('[data-lnk]');if(q)openLink(q.getAttribute('data-lnk'))});card=document.createElement('div');card.id='vwcard';card.className='vwcard';wrap.appendChild(card)}
+  var ph=vwPhone(),st=vwState(v),GN=vwGateNow(),key=vwI+'|'+v.i+'|'+ph+'|'+st.join(',')+'|'+(GN?GN.id:'');if((key===vwBoxKey&&(ph||bx.firstChild))||(vwPressed()&&bx.firstChild&&vwBoxKey))return;   // nothing to change: touch no element (a write here each frame cost the page its frame rate)
   bx.hidden=ph;card.hidden=!ph;if(ph){var wr0=wrap.getBoundingClientRect();card.style.top=Math.round($('ctl').getBoundingClientRect().bottom-wr0.top+6)+'px';ffPlace()}
   card.innerHTML='<b>'+(GN?esc(vwGateLabel(GN)):esc(vwWord(v))+' '+chsNo(v)+' of '+(CHS||VW).length)+'</b> &middot; '+esc(GN?(GN.g.title||''):v.title);
   if(ph){vwBoxKey=key;return}
@@ -3746,7 +3764,7 @@ function vwBox(){var bx=$('vwbox'),card=$('vwcard'),v=VW[Math.min(vwI,VW.length-
   if(GN){bx.innerHTML=vwGateBox(GN);if(fresh)vwFit();return}   // the gate: the map keeps the last view's picture, and the box gives way to the gate's (13 Dec 2026)
   var h='<h2>'+vwHead(v)+'</h2>';
   if(!v.lines.length&&v.text)String(v.text).split(/\n+/).forEach(function(l){l=l.trim();if(!l)return;h+=/^[-•] /.test(l)?'<div class="vwl"><span class="vwn dash">&bull;</span><span class="vwt">'+vwTx(l.replace(/^[-•] /,''))+'</span></div>':'<p>'+vwTx(l)+'</p>'});
-  v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;bx.innerHTML=h;if(fresh)vwFit();if(!fresh&&bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
+  v.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j])});var sT=bx.scrollTop;vwPut(bx,h);if(fresh)vwFit();if(!fresh&&bx.scrollTop!==sT)bx.scrollTop=sT;vwKeep(bx)}
 /* Fix 7 (13 Dec 2026; Morgan: "Item 8, Charlotte, never gets highlighted"): a box too long for its room at 16 px (it is never made smaller and
    no line is cut) scrolls gently so that its current line stays in view; it starts each view at the top, on Next and on Back alike. A box
    that fits never scrolls, so on every page whose boxes fit nothing changes. */
@@ -3792,7 +3810,14 @@ function vwCamera(v,end){var R=v.raw,pad=vwPad();
 /* how a view plays: the clock runs so the fastest force on the move crosses the screen at the page's pace (orientation.march_px_second,
    SR-65), crosses a stretch with no move at a month a second (orientation.month_seconds), and waits at each numbered line while its
    number grows and shrinks (hold_seconds, 3.2), and a moment at each other dated line. `seconds` sets the play's length, holds aside. */
-function vwPlan(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30/Math.max(0.05,+(OR.month_seconds||1)),mv_=[],holds=[],H=R.hold_seconds!=null?+R.hold_seconds:(v.grow?2*v.grow:((O_SC.grow||1.6)+(O_SC.shrink||1.6)));
+/* read_first (27 Dec 2026, D-171; Morgan's opening paragraph on the campaign): the map waits, the forces still and no number on, until the unnumbered plain lines
+   before the view's first number have been read: 3 words a second, at least 4 s (N-2's rule), from the moment the camera stops and the box is whole. Only the
+   lines' own words count, not a link's. Next event runs over the wait. A phone
+   has no box: with its text closed there is nothing to read, and no wait. */
+function vwReading(){var s=vwSt;return !!(s&&s.phase==='play'&&s.plan&&s.plan.read&&Date.now()-s.start<1000*s.plan.read)}   // number 1 is due at the view's first moment, where the clock stands: it waits too
+function vwReadS(v){if(!v.raw.read_first||(vwPhone()&&document.querySelector('.stage.nopane')))return 0;var n=0;for(var i=0;i<v.lines.length&&v.lines[i].n==null;i++)if(v.lines[i].kind==='plain')n+=bxWords(v.lines[i].text);return n?Math.max(4,n/3):0}
+function vwPlan(v){var p=vwPlay(v),r=p?vwReadS(v):0;if(!r)return p;p.P.forEach(function(q){q[0]+=r});p.P.unshift([0,p.P[0][1]]);p.born.forEach(function(b){b.w+=r});p.total+=r;p.read=r;return p}
+function vwPlay(v){var a=v.t0,b=v.t1,R=v.raw,pxs=+(OR.march_px_second||60),q0=30/Math.max(0.05,+(OR.month_seconds||1)),mv_=[],holds=[],H=R.hold_seconds!=null?+R.hold_seconds:(v.grow?2*v.grow:((O_SC.grow||1.6)+(O_SC.shrink||1.6)));
   if(v.beat)return vwBeats(v);   // beat_seconds (Fix 5): the beats set the timing, a picture's too
   if(b-a<1e-6)return null;
   B.tracks.forEach(function(tr){if(!vwTrackOk(tr)||R.still_at)return;for(var i=1;i<tr.k.length;i++){var ka=tr.k[i-1],kb=tr.k[i];if(!ka.g||!kb.g)continue;var V=kb.via&&kb.via.length>1?kb.via:[cen(ka.g),cen(kb.g)];
@@ -3873,7 +3898,7 @@ function vwNext(){var n=VW.length,G=gateEnd(),s0=vwSt;if(s0&&!s0.gate&&s0.mode==
   if(s0&&s0.G){vwGo(vwI+1,'play');return}if(vwI<n){var M=vwGateAfter(vwI);if(M){vwGateGo(M);return}}   // Fix 16: a gate inside the page comes after its view, and the next view after it
   if(vwI<n-1||(vwI===n-1&&G)){vwGo(vwI+1,'play');return}if(NXT)openLink(NXT.id)}
 function vwBack(){if(vwSt&&vwSt.G){vwGo(vwI,'complete');return}if(vwI>0){var M=vwGateAfter(vwI-1);if(M){vwGateGo(M);return}vwGo(vwI-1,'complete');return}var pv=vwPrevLink();if(pv)openLink(pv.id)}   // Fix 16: Back from a gate inside the page shows its view whole; Back from the view after it, the gate   // Fix 11: Back on the first view opens the page before it in the chapter, where there is one
-function vwStep(){var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
+function vwStep(){if(vwGone&&vwGone.at!=null)return false;var s=vwSt,now=Date.now(),sc=vwScrollStep(now);if(!s||s.gate)return vwAnim(now)||sc;var v=VW[s.i];
   if(s.phase==='ease'){if(now<s.until){if(s.fadeIn)vwBoxOp(Math.min(1,(now-s.easeAt)/s.fadeIn));return true}if(s.fadeIn)vwBoxOp(1);s.phase=(s.mode==='complete'||(v.t1-v.t0<1e-6&&!v.beat))?'end':'play';if(s.phase==='play'){s.plan=vwPlan(v);s.start=now;if(!s.plan)s.phase='end';else if(s.ffq){s.ffq=0;vwFf(-1)}}vwBoxKey='';panelKey='';vwBox()}   // a picture in beats (Fix 5) plays its beats too
   vwProg();var anim=vwAnim(now);
   if(s.phase==='play'&&s.ff){var q=Math.min(1,(now-s.ff.at)/s.ff.ms);s.start=now-1-1000*(s.ff.from+(s.ff.to-s.ff.from)*ease(q));if(q>=1)s.ff=null}   // D-498: the quick run to the next numbered event
@@ -4251,7 +4276,7 @@ Object.defineProperty(api,'view',{get:function(){return {s:mv.scale()}}}); Objec
 api.stops=function(m){return stopsFor(m)};api.quiet=function(){if(QP&&!QS)quietMark();return {on:!!QP,stretches:QS||[],mul:qMul,why:qWhy}};api.camera=function(){return CAM?{keyframes:CAM.k.length,at:camKf(t).t,km:camKf(t).km,c:camKf(t).c,ease:camKf(t).ease,view:camSpanView(camIdx(t)),spans:CAM.k.map(function(k,i){var v=camSpanView(i);return {at:k.t,km:k.km,z0:camOf(k).zoom,z:v.zoom,c:v.center,fit:!!v.fit}})}:null};
 api.chapter=function(){var u=0,obs=opbOn?opbObstacles():[],rs=opbOn?opbRects():[];obs.forEach(function(o){if(o.unit&&rs.some(function(q){return rOver(q,o.r)}))u++});   // the chapter preview, for tests (10 Dec 2026)
   var G=gateShown();return {id:CH?CH.id:null,gates:GATES.map(function(x){return {id:x.id,t:x.t}}),gate:G?G.id:null,opb:opbOn,opbI:opbI,opbN:OPB.length,opbScore:opbOn&&$('opb')?+$('opb').getAttribute('data-score'):null,unitsUnder:u,units:obs.filter(function(o){return o.unit}).length,
-    presenter:{offer:PRS,on:prOn,held:prHeld,points:prPts().length},links:LINKS.map(function(x){return {kind:x.kind,id:x.id,full:x.full}}),clashes:OC?OC.length:null,events:B.events.length}};
+    presenter:{offer:PRS,on:prOn,held:prHeld,points:prPts().length},links:LINKS.map(function(x){return {kind:x.kind,id:x.page||x.id,full:x.full}}),clashes:OC?OC.length:null,events:B.events.length}};
 api.presenter={set:setPres,advance:prAdvance,back:prBack};
 api.clashIcons=function(){return OC.map(function(c){var w=oWin(c.raw),e=OEVR[c.raw.event]||{};return {id:c.id,name:e.name||c.raw.place||'',won_by:c.raw.won_by||'',kind:c.raw.kind||'',shape:w.shape,col:w.col}})};   // for tests: each clash's symbol, to check it against its row (13 Dec 2026)
 api.views=function(){if(!vwOn)return null;var v=vwCur(),bx=$('vwbox'),wr=wrap.getBoundingClientRect(),r=bx&&!bx.hidden?bx.getBoundingClientRect():null,s=vwSt||{},now=Date.now();   // a page in views, for tests (12 Dec 2026)
@@ -4260,7 +4285,7 @@ api.views=function(){if(!vwOn)return null;var v=vwCur(),bx=$('vwbox'),wr=wrap.ge
     lines:v.lines.map(function(x,j){return {n:x.n,kind:x.kind,m:x.m,state:vwState(v)[j],mark:!!(x.n!=null&&x.tie)}}),
     marks:mv.hits.filter(function(h){return /^N:/.test(h.id)}).map(function(h){var k=h.id.slice(2);return {key:k,n:(v.lines[+k.split(':')[1]]||{}).n,r:h.r,s:vwScale(k,now),peak:VN[k]?VN[k].peak||1:1}}),
     hits:mv.hits.filter(function(h){return h.r}).map(function(h){return {id:h.id,r:h.r}}),prog:(($('vwprog')||{}).hidden===false),
-    runOn:vwRunsOn(vwI),held:!!s.held,ending:s.endAt!=null,fading:s.fadeAt!=null,endAt:s.endAt||null,fadeAt:s.fadeAt||null,easeAt:s.easeAt||null,now:now,op:bx&&bx.style.opacity!==''?+bx.style.opacity:1,stands:s.plan&&s.plan.stands?s.plan.stands:[],tight:s.plan&&s.plan.tight?s.plan.tight:[],total:s.plan?s.plan.total:null,pxs:s.plan&&s.plan.pxs||null}};   // Fix 11: run_on, the box's fade, the spacing's holds
+    runOn:vwRunsOn(vwI),held:!!s.held,ending:s.endAt!=null,fading:s.fadeAt!=null,endAt:s.endAt||null,fadeAt:s.fadeAt||null,easeAt:s.easeAt||null,now:now,op:bx&&bx.style.opacity!==''?+bx.style.opacity:1,stands:s.plan&&s.plan.stands?s.plan.stands:[],tight:s.plan&&s.plan.tight?s.plan.tight:[],total:s.plan?s.plan.total:null,pxs:s.plan&&s.plan.pxs||null,read:s.plan&&s.plan.read||0}};   // Fix 11: run_on, the box's fade, the spacing's holds
 api.keyBox=function(){return KS?kbInfo():null};
 api.viewGo=function(i,mode){vwGo(i,mode||'play')};api.viewNext=function(){vwNext()};api.viewBack=function(){vwBack()};
 api.calm=function(){return calmOn()?{on:true,view:cv,whole:calmWhole(),moves:cvLog.slice(),set:CALM}:null};   // for tests (SR-58): the calm camera's view, the whole action, each change of scale it has made [ms, clock, from, to]

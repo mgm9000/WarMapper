@@ -6,7 +6,7 @@ diet: what check_fix10, check_fix13, check_fix20, check_fix21b, check_fix22 and 
 
 Rules and decisions held here:
   - D-260..D-264 (Fix 10): the five pages in order; Back opens the page before at its end, Next opens the next on its own view (SR-02, SR-04); the last
-    leads back to the start page; no "Open the full battle", no clash drawn with its result; Gate I at the campaign's first moment, none on the lead-up
+    leads back to the start page; "Open the full battle" once in the chapter, on the campaign, for Cowpens (D-171, 27 Dec 2026; none anywhere else, D-262), no clash drawn with its result; Gate I at the campaign's first moment, none on the lead-up
     (Gate 0 off, D-276) or Cowpens, Gate II at Guilford's last minute, Gates III and IV on the 1781 page; presenter mode offered on every page; the start
     page lists the five with their own titles;
   - D-291..D-300 (Fix 13): unit sizes for every Revolutionary War map (XXXX army, XXX corps, no dot, no two dots; militia with no mark or II;
@@ -37,6 +37,7 @@ HIST = re.compile(r"\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|B
 EXCEPT = [('greene-sc-1781', "Johnson's spelling; McCrady writes Stuart"), ('greene-lead-up-1780', "Ward 1952; Wilson 2005")]
 OTHERMEN = re.compile(r"James Stuart|Dugald Stuart|Lt\. Col\. Stuart|Stuart in |Stuart, Moffett|S143 Stuart|John Stuart|McCrady writes Stuart|Stuart's report|Stuart \(71st\)")
 CHAIN = 600
+FULL = [('greene-carolina-campaign', 'cowpens')]   # D-171 (Morgan, 27 Dec 2026: "Also provide a link to the battle."): the one "Open the full battle" of the chapter
 
 
 def strings(o, path=''):
@@ -58,9 +59,10 @@ def formats(rep):
         if not rep.ok(e, 'format: %s has no entry in the chapter file' % p): continue
         L = e['links']; kinds = [(x['kind'], x.get('playback') or 'course') for x in L]
         want = ([('previous', ORDER[i - 1])] if i else []) + [('next', ORDER[i + 1] if i + 1 < len(ORDER) else 'course')]
+        want += [('battle', q) for pg, q in FULL if pg == p]
         rep.ok(kinds == want, 'format: %s offers %s, not %s' % (p, kinds, want))
         for x in L:
-            rep.ok(not x.get('full'), 'format: %s offers "Open the full battle" (%s)' % (p, x.get('playback')))
+            rep.ok(bool(x.get('full')) == ((p, x.get('playback')) in FULL and x['kind'] == 'battle'), 'format: %s offers "Open the full battle" (%s): only the campaign may, for Cowpens' % (p, x.get('playback')))
             if x['kind'] == 'previous': rep.ok(x.get('at') == C.battle(ORDER[i - 1])['time']['end'], 'format: %s: Back opens %s at %s, not at its end' % (p, x['playback'], x.get('at')))
             if x['kind'] == 'next': rep.ok(not x.get('at'), 'format: %s: Next carries an `at` (%s): the next page opens on its own view (SR-02, SR-04)' % (p, x.get('at')))
         if i + 1 == len(ORDER): rep.ok(L[-1].get('url') == '../../chapters/%s/' % CHID, 'format: the last page does not lead back to the chapter start page')
@@ -122,7 +124,8 @@ def formats(rep):
 # Each page's play time from the chapter at 1440x900, measured on main on 21 Dec 2026 (the check diet; Fix 23's table). A quick run plays only the
 # pages a fix touched and takes these for the others: a fix to one page's rows changes only that page's time. When app/ changed, every page may
 # have, so the quick run plays all five (and the full tier always does).
-SECONDS = {'greene-lead-up-1780': 89, 'cowpens': 131, 'greene-carolina-campaign': 106, 'guilford-courthouse': 128, 'greene-sc-1781': 136}
+# 27 Dec 2026 (D-171): the campaign 111 s with its opening paragraph (106 before).
+SECONDS = {'greene-lead-up-1780': 89, 'cowpens': 131, 'greene-carolina-campaign': 111, 'guilford-courthouse': 128, 'greene-sc-1781': 136}
 SPEED = {'cowpens': 34.5, 'guilford-courthouse': 35.9}
 
 

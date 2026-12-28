@@ -548,7 +548,9 @@ under the map holds Back, one step for each view (then the chapter's end gate, i
   next page waits for Next; a Next in those seconds starts the fade; presenter mode holds there, once a view, until Right; a run-on first
   view opens with the camera's ease from the page's opening view), `pane_events` (true, or the list's heading, "In this leg": the pane lists
   every event of the view's stretch and, folded, every event of the page, each a button that opens its view at its end with its clash's
-  detail), `word` (what a step is called in the pane, the phone's card and presenter mode: "Leg"; View unless set) and `dates` (words after
+  detail), `read_first` (27 Dec 2026, D-171; true, in a view that opens on an unnumbered `plain` line: the map waits, no force moving and no number on, until
+  the plain lines before the first number have been read, at 3 words a second and never under 4 s, from the moment the camera stops; a link under them does
+  not count, Next event runs over the wait, and a phone with its text closed does not wait), `word` (what a step is called in the pane, the phone's card and presenter mode: "Leg"; View unless set) and `dates` (words after
   the box's heading: "17 to 25 Jan"). `pace_seconds` (Fix 23, 20 Dec 2026; Morgan, SC-13: the Greene chapter in no more than 10 minutes; with
   `pace` and `steady`, one number set on every view of the page): the marches of all the page's views together take this many seconds, at one
   speed on the screen from the first view to the last. The speed is worked out once for each size of the map, from every view's marches
