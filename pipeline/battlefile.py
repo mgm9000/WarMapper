@@ -444,7 +444,10 @@ def validate(b, folder=None):
     for l in b['labels']:
         need(l, ['text', 'at', 'kind'], 'label %r' % l.get('text'))
         if l.get('kind') not in LABEL_KINDS: bad.append('label %r: unknown kind %r' % (l.get('text'), l.get('kind')))
-        if 'at' in l and l.get('show') != 'far': point_ok(l['at'], 'label %r' % l.get('text'), REG.get(l.get('recon')))
+        box = REG.get(l.get('recon'))
+        if box is None and l.get('show') == 'recon' and l.get('kind') == 'area' and not l.get('recon'):   # 27 Dec 2026: an area's name of this page alone, on a map under the
+            box = next((g for g in REG.values() if 'at' in l and g[0] <= l['at'][0] <= g[2] and g[1] <= l['at'][1] <= g[3]), None)   # battlefield (Cowpens's SOUTH CAROLINA)
+        if 'at' in l and l.get('show') != 'far': point_ok(l['at'], 'label %r' % l.get('text'), box)
         elif 'at' in l and not (isinstance(l['at'], list) and len(l['at']) == 2 and -180 <= l['at'][0] <= 180 and -90 <= l['at'][1] <= 90): bad.append('label %r: not a [longitude, latitude] point' % l.get('text'))
         if l.get('show') and l['show'] not in LABEL_SHOWS: bad.append('label %r: show must be one of %s' % (l.get('text'), ', '.join(LABEL_SHOWS)))
         if l.get('recon') and l['recon'] not in [r.get('id') for r in b.get('reconstructions', [])]: bad.append('label %r: reconstruction %r is not in reconstructions' % (l.get('text'), l['recon']))

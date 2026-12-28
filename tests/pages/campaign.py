@@ -9,7 +9,7 @@ Rules and decisions:
     the exporter refuses bad values; the legs' box rules (tests/pages/legs.py);
   - D-283..D-290 (Fix 15) and SR-56: every move follows a road or has a recorded reason; routes low, kind land, with a method and a basis; crossings as
     waypoints; no main river crossed but at a road; no march over 40 km a day but the one recorded;
-  - D-325..D-332 (Fix 18): from the chapter Morgan (corps) until Greene takes command on 30 Jan, then Greene (army), never both, never neither; no
+  - D-325..D-332 (Fix 18): from the chapter Morgan (brigade since 27 Dec 2026) until Greene takes command on 30 Jan, then Greene (army), never both, never neither; no
     note calls a road "straight";
   - D-397..D-405 (Fix 23): pace_seconds 74, the box 2 s then a 0.5 s fade, the camera's move 2 s; the page about 106 s at every size;
   - SR-24, D-367..D-386: a phone has no box, a card that names the leg.

@@ -5,15 +5,16 @@ Checks for Fix 13 of the HIST 340 Greene chapter (16 Dec 2026): unit sizes and t
 
 Morgan: "XXXX = Army (Greene), XXX = Corps (Morgan), XX = Division, X = Brigade, II = Battalion (Marion). Militia and Partisans are not normal military units
 and can either have no symbol or use 'II'. For all Revolutionary War maps use this hierarchy." Morgan and Tarleton at Cowpens: both XXX. "Put 'Militia' inside
-the unit box." The Militia mark on all militia in this chapter; the standard pages keep their marks.
+the unit box."
+27 Dec 2026 (D-293, D-297): "Make Morgan a Brigade", Tarleton, Williams and Lee "III", Leslie "X". The Militia mark on all militia in this chapter; the standard pages keep their marks.
 
   python3 tests/pages/parts/chapter_sizes.py            format checks, then the five pages in headless Chrome at 1440x900, 1920x1080 and 390x844
   python3 tests/pages/parts/chapter_sizes.py --quick    1440x900 only
 
-  - format: no force on the five pages has a dot (detachment) or a cavalry body two dots (squadrons); every militia unit has no mark or II; Morgan and Tarleton
-    are corps in the units, the groups and the hand-off; Greene and Cornwallis are armies on every page that draws them; the chapter's marks name units of
+  - format: no force on the five pages has a dot (detachment) or a cavalry body two dots (squadrons); every militia unit has no mark or II; Morgan's command is a brigade
+    and Tarleton's force a regiment in the units, the groups and the hand-off; Williams and Lee's Legion of 1781 are regiments, Leslie a brigade; Greene and Cornwallis are armies on every page that draws them; the chapter's marks name units of
     their page; Positions is byte for byte as origin/main; GRH44 to GRH46 are there and none is rated above low;
-  - browser: View 4 draws Morgan XXX, Greene and Cornwallis XXXX, Marion as Militia with II; Cowpens opens with XXX on both; at 07:15 from the chapter the
+  - browser: View 4 draws Morgan X, Greene and Cornwallis XXXX, Marion as Militia with II; Cowpens opens with Morgan X and Tarleton III; at 07:15 from the chapter the
     militia are in the Militia frame, each clear of its own line, and opened without the chapter none is; the same at Guilford; the key has the two new
     lines where a page draws a key; no text of the word runs out of its frame.
 """
@@ -23,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 import data_io
 PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'
 DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
+SIZES = ((('GL-MO', 'C-US-MORGAN', 'GL-LE', 'G-BR-LES'), 'brigade'), (('C-BR-TARL', 'GC-WL', 'GS-LE'), 'regiment'))
 
 
 def formats():
@@ -40,11 +42,12 @@ def formats():
             if u['branch'] == 'militia' and e not in ('unstated', 'battalion'): bad.append('%s: militia %s has size %s' % (p, tid, e))
             if (u['branch'] == 'dragoons') != (tid in DRAGOONS): bad.append('%s: %s is %s (SR-73)' % (p, tid, u['branch']))
             if tid in ('GL-GR4', 'GL-CW', 'GC-GR', 'GC-CW', 'G-US-ARMY', 'G-BR-ARMY', 'GS-GR') and e != 'army': bad.append('%s: %s is %s, not an army' % (p, tid, e))
-            if tid in ('GL-MO', 'C-US-MORGAN', 'C-BR-TARL') and e != 'corps': bad.append('%s: %s is %s, not a corps' % (p, tid, e))
+            for ids, size in (SIZES):
+                if tid in ids and e != size: bad.append('%s: %s is %s, not %s' % (p, tid, e, size))
         P = b['playback']
         for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []):
             if x.get('echelon') in ('detachment', 'squadrons'): bad.append('%s: the symbol %s is drawn with %s' % (p, x['label'], x['echelon']))
-        if p == 'cowpens' and [x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] != ['corps'] * 2: bad.append('cowpens: a group symbol is not a corps')   # 20 Dec 2026 (SC-20): Cowpens's hand-off from the orientation is gone, so its two hand-off symbols are too; the two groups remain
+        if p == 'cowpens' and [x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] != ['brigade', 'regiment']: bad.append("cowpens: the group symbols are not Morgan's brigade and Tarleton's regiment")   # 20 Dec 2026 (SC-20): Cowpens's hand-off from the orientation is gone, so its two hand-off symbols are too; the two groups remain
     H = data_io.table('Revolutionary War', 'Hypotheses')
     for h in ('GRH44', 'GRH45', 'GRH46'):
         if not H.has(h): bad.append('no hypothesis %s' % h)
@@ -83,12 +86,13 @@ def browser(sizes):
                 elif any(x['m'] != m or x['mil'] != mil for x in hit): bad.append('%s: %s is %s' % (where, lab, hit))
             W = '%dx%d ' % (w, h)
             S, o, key = at('greene-lead-up-1780/%s#at=1780-12-31&map=r75t&vw=4' % CH)
-            for lab, m, mil in (('Greene', 'XXXX', False), ('Cornwallis', 'XXXX', False), ('Morgan', 'XXX', False), ('Marion', 'II', True)): want(S, lab, m, mil, W + 'View 4')
+            for lab, m, mil in (('Greene', 'XXXX', False), ('Cornwallis', 'XXXX', False), ('Morgan', 'X', False), ('Marion', 'II', True)): want(S, lab, m, mil, W + 'View 4')
             if key is None or 'XXXXArmyXXXCorpsXXDivisionXBrigadeIIIRegimentIIBattalionICompany / Battery' not in key or 'Militia: no size mark unless one is known' not in key or 'horseshoe' in key or 'head-count' in key: bad.append(W + 'View 4: the key reads %r' % key)   # the size marks as a list (Morgan, 24 Dec 2026)
             S, o, key = at('cowpens/' + CH)
-            if sorted(x['m'] for x in S) != ['II', 'XXX', 'XXX', 'XXXX', 'XXXX']:   # Fix 14 (16 Dec 2026): the opening draws Cornwallis, Greene and Marion too
+            if sorted(x['m'] for x in S) != ['II', 'III', 'X', 'XXXX', 'XXXX']:   # Fix 14 (16 Dec 2026): the opening draws Cornwallis, Greene and Marion too
                 bad.append(W + 'Cowpens opens with %s' % S)
-            S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, 'Morgan', 'XXX', False, W + 'Cowpens 06:00')
+            want(S, 'Morgan', 'X', False, W + 'Cowpens opening'); want(S, 'Tarleton', 'III', False, W + 'Cowpens opening')
+            S, o, key = at('cowpens/%s#at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00' % CH); want(S, 'Morgan', 'X', False, W + 'Cowpens 06:00'); want(S, 'Tarleton', 'III', False, W + 'Cowpens 06:00')
             for page, hash_, n, where in (('cowpens', '#at=1781-01-17T07:15&view=-81.8145,35.1352,16', 5, 'Cowpens 07:15'), ('guilford-courthouse', '#at=1781-03-15T13:10&view=-79.850,36.1325,15.2', 4, 'Guilford 13:10')):   # Fix 19 (17 Dec 2026): the view stands a little further west, clear of the page's new box
                 S, o, key = at('%s/%s%s' % (page, CH, hash_)); m = [x for x in S if x['mil']]
                 if w > 1000 and len(m) < n: bad.append(W + '%s from the chapter: %d militia symbols, not %d' % (where, len(m), n))

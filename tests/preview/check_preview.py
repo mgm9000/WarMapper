@@ -664,6 +664,63 @@ def options_words_only(rev, name):
     return True
 
 
+def greene_27dec_only(rev, name):
+    """Morgan, 27 Dec 2026 (D-282, D-195, D-257, D-293, D-297, D-429; pipeline/greene_corrections_2026_12_27.py). The twenty-seventh exception, for four
+    pages of the HIST 340 Greene chapter. Each may differ from main only in: the sizes of Morgan's command (X), Tarleton, Williams and Lee's Legion (III);
+    a `review` note that called the row a draft or asked for his review, now his approval, with what it held moved to the end of `notes`; the lead-up's
+    About sentence on drafts, its arrow toward Ninety Six (GL-MO-P2), the third line's dash and one spelling; SOUTH CAROLINA on Cowpens's regional map.
+    Nothing else differs, and the page is what tools/build.py makes of it."""
+    if name not in ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'greene-sc-1781'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    size = {'GL-MO': 'brigade', 'C-US-MORGAN': 'brigade', 'C-BR-TARL': 'regiment', 'GC-WL': 'regiment', 'GS-LE': 'regiment'}
+    for x in a['units'] + a['tracks']:
+        if x['id'] in size and x.get('echelon'): x['echelon'] = size[x['id']]
+    P = a.get('playback') or {}
+    for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []):
+        if x['label'].startswith('Morgan'): x['echelon'] = 'brigade'
+        elif x['label'].startswith('Tarleton'): x['echelon'] = 'regiment'
+    if name == 'greene-lead-up-1780':
+        gone = 'The forces, the journey and the plans on this page are drafts placed in 12 Dec 2026; Morgan has not read their texts. '
+        P['about'] = [t.replace(gone, '') for t in P['about']]
+        for t in a['tracks']:
+            for q in t.get('intents') or []:
+                if q['id'] != 'GL-MO-P2': continue
+                new = [z for u in b['tracks'] for z in u.get('intents') or [] if z['id'] == 'GL-MO-P2'][0]
+                q['to'] = [-81.994, 34.205]; q['location']['basis'] = new['location']['basis']
+        L = a['views'][0]['lines'][2]
+        if L.get('kind') == 'line': L['kind'] = 'plain'
+        L = a['views'][3]['lines'][2]; L['text'] = L['text'].replace("The arrmy's location", "The army's location")
+    if name == 'cowpens':
+        sc = [x for x in b['labels'] if x['text'] == 'SOUTH CAROLINA']
+        if sc != [{'text': 'SOUTH CAROLINA', 'at': [-80.8, 33.22], 'level': 0, 'kind': 'area', 'show': 'recon'}]: return False
+        a['labels'].insert(b['labels'].index(sc[0]), sc[0])
+    asked = re.compile(r'^Draft\b|\ba draft\b|A draft: Morgan has not read|Morgan to review')
+    unread = 'A draft: Morgan has not read it on the page.'
+
+    def notes(x, y):
+        """the old notes, unchanged, and at most one more piece after them"""
+        o = (x or '').strip().rstrip('.')
+        return y is not None and y.startswith(o) and 'draft' not in y[len(o):].lower()
+
+    def walk(x, y):
+        if isinstance(x, dict) and isinstance(y, dict):
+            x = dict(x); y = dict(y)
+            if y.get('review') == 'Approved by Morgan (27 Dec 2026)' and asked.search(x.get('review') or ''):
+                if y.get('notes') != x.get('notes') and not notes(x.get('notes'), y.get('notes')): return False
+                for d in (x, y): d.pop('review', None); d.pop('notes', None)
+            elif (x.get('notes') or '').endswith(unread) and y.get('notes') == x['notes'][:-len(unread)].strip():
+                x.pop('notes'); y.pop('notes')
+            return set(x) == set(y) and all(walk(x[k], y[k]) for k in x)
+        if isinstance(x, list) and isinstance(y, list): return len(x) == len(y) and all(walk(p, q) for p, q in zip(x, y))
+        return x == y
+
+    if not walk(a, b): return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -1050,11 +1107,14 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in opened and f.endswith(('battle.json', 'index.html')))]
     unmarked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and opening_plain_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in unmarked and f.endswith(('battle.json', 'index.html')))]
+    greene = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and greene_27dec_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in greene and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
+    if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
     if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
     if rolled: print('    the exception for the roll-out of D-114 and D-111 (Morgan, 14 and 24 Dec 2026: the standard key, the front line and the levels on every war): %d pages differ from %s only in the settings key, flot and levels (key_levels_rollout()): %s' % (len(rolled), rev, ', '.join(rolled)))
     if spurred: print('    the sixteenth exception, ordered by Morgan on 24 Dec 2026 (D-457, D-423 (c)): %s differ%s from %s only in the spur to Richmond and in the zoom at which the siege draws one mark a side (spur_and_siege())' % (', '.join(spurred), 's' if len(spurred) == 1 else '', rev))

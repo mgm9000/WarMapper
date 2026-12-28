@@ -12,7 +12,7 @@ What it holds the page to, and whose decision each is:
     order, its line lit, each grows; at the end every line lit, nine numbers and Next;
   - SR-66 (info boxes) and D-304: nothing under the box, no number on a symbol, a line, another number or a button, at any frame;
   - SR-58 / D-397..D-405 (Fix 23): the clock never runs while the camera moves; `glide` and the quiet pace (factor 6, 1 s, ramp 0.5 s);
-  - D-291..D-300 (Fix 13): Morgan and Tarleton XXX (corps), no dot or two dots, militia with no mark or II;
+  - D-291..D-300 (Fix 13): Morgan X and Tarleton III (27 Dec 2026; XXX until then), no dot or two dots, militia with no mark or II;
   - SR-72: opened without the chapter, no box, no numbers, the battle's own close zoom;
   - SR-24 and D-367..D-386 (Fix 21): a phone has no box, a card, the nine lines in the pane, no source lines on the map's sheet.
 """
@@ -27,7 +27,7 @@ APPROVED = [
     ('CE08', 'CP33', '**The militia withdraw;** dragoons chase them and are driven back.'), ('CE10', 'CP24', "**Howard's line falls back** in good order after an order goes wrong."),
     ('CE11', 'CP65', "**Volley and bayonet:** Howard's line turns, fires and charges."), ('CE12', 'CP104', '**Double envelopment:** cavalry and militia close round both flanks.'),
     ('CE14', 'CP37', '**Pursuit:** Tarleton gets away; Morgan counts over 500 prisoners.')]
-FORCES = [('Morgan', 'SC-M8-US-06', 'corps'), ('Tarleton', 'SC-M8b-CR-02', 'corps'), ('Cornwallis', 'GC-CW-01', 'army'), ('Greene (31 Dec)', 'GL-SA-05', 'army'), ('Marion (31 Dec)', 'GL-MA-03', 'battalion')]
+FORCES = [('Morgan', 'SC-M8-US-06', 'brigade'), ('Tarleton', 'SC-M8b-CR-02', 'regiment'), ('Cornwallis', 'GC-CW-01', 'army'), ('Greene (31 Dec)', 'GL-SA-05', 'army'), ('Marion (31 Dec)', 'GL-MA-03', 'battalion')]
 POSTS = {'Charleston': True, 'Georgetown': True, 'Savannah': True, 'Camden': False, 'Ninety Six': False, 'Augusta': False, "Nelson's Ferry": False}
 END = 510                      # 08:30, the battle's last minute, in the page's minutes from 00:00 less 06:00 (t)
 LENGTH = (121, 141)            # the page's seconds from the chapter (131 since Fix 23, D-403), 10 s either way
@@ -39,6 +39,8 @@ def formats(rep):
     E = {e['page']: e for e in C.chapter()['playbacks']}; V = E[PAGE].get('event_view'); b = C.battle(PAGE)
     if not rep.ok(V, 'format: the chapter gives cowpens no event_view'): return
     ev = {e['id']: e for e in b['events']}
+    sc = [(x['at'], x.get('show'), x.get('recon')) for x in b['labels'] if x['text'] == 'SOUTH CAROLINA']
+    rep.ok(sc == [([-80.8, 33.22], 'recon', None)], "D-257 (27 Dec 2026): the regional map's SOUTH CAROLINA is %s" % sc)
     got = [(x['event'], x['row'], x['text']) for x in V['lines']]
     rep.ok(got == APPROVED, 'format: the lines are not the approved ones (D-302): %s' % [g for g, a in zip(got, APPROVED) if g != a])
     for i, x in enumerate(V['lines']):

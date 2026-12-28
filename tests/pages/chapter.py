@@ -10,7 +10,9 @@ Rules and decisions held here:
     (Gate 0 off, D-276) or Cowpens, Gate II at Guilford's last minute, Gates III and IV on the 1781 page; presenter mode offered on every page; the start
     page lists the five with their own titles;
   - D-291..D-300 (Fix 13): unit sizes for every Revolutionary War map (XXXX army, XXX corps, no dot, no two dots; militia with no mark or II;
-    Morgan and Tarleton corps; Greene and Cornwallis armies); GRH44 to GRH46 low;
+    Morgan a brigade and Tarleton, Williams and Lee's Legion of 1781 regiments since 27 Dec 2026 (D-293, D-297); Greene and Cornwallis armies); GRH44 to
+    GRH46 low;
+  - D-429 (27 Dec 2026): no page of the chapter calls its own texts a draft, but the ten campaign rows Morgan has still to settle;
   - D-349..D-362 (Fix 20): no "Hessian and British" in the chapter (Trenton keeps its own); "Stewart" for Alexander Stewart, "Stuart" only for the
     other men;
   - D-377..D-383 (Fix 21b, SC-08): no historian's name in a sentence of the chapter file or its preview-only pages, but the listed exceptions;
@@ -28,6 +30,8 @@ import common as C
 
 CHID = 'hist-340-greene'; ORDER = C.CHAPTER_PAGES
 DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (D-452, 24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
+SIZES = ((('GL-MO', 'C-US-MORGAN', 'GL-LE', 'G-BR-LES'), 'brigade'), (('C-BR-TARL', 'GC-WL', 'GS-LE'), 'regiment'))
+DRAFT = re.compile(r'\bA draft\b|\bare drafts\b|^Draft\b|Morgan to review|Morgan has not read')
 PREVIEW = ('greene-lead-up-1780', 'greene-sc-1781')   # the brief was retired on 23 Dec 2026: tools/consistency_check.py compares its page with the pointer the build writes
 HIST = re.compile(r"\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|Burke Davis|Davis|Hatch|Babits|Joshua Howard|Bearss|Fleming|Skinner|Moncure|Lipscomb|Saberton|Stryker|Draper|Lumpkin|Wickwire|Bellesiles|Lossing)\b")
 EXCEPT = [('greene-sc-1781', "Johnson's spelling; McCrady writes Stuart"), ('greene-lead-up-1780', "Ward 1952; Wilson 2005")]
@@ -84,10 +88,11 @@ def formats(rep):
             rep.ok(not (u['branch'] == 'militia' and e not in ('unstated', 'battalion')), '%s: militia %s has size %s (D-293)' % (p, tid, e))
             rep.ok((u['branch'] == 'dragoons') == (tid in DRAGOONS), '%s: %s is %s (SR-73, D-452)' % (p, tid, u['branch']))
             rep.ok(not (tid in ('GL-GR4', 'GL-CW', 'GC-GR', 'GC-CW', 'G-US-ARMY', 'G-BR-ARMY', 'GS-GR') and e != 'army'), '%s: %s is %s, not an army' % (p, tid, e))
-            rep.ok(not (tid in ('GL-MO', 'C-US-MORGAN', 'C-BR-TARL') and e != 'corps'), '%s: %s is %s, not a corps' % (p, tid, e))
+            for ids, size in SIZES:   # Morgan, 27 Dec 2026 (D-293, D-297): his command a brigade, X (it was XXX); Tarleton, Williams and Lee's Legion regiments, III; Leslie X as before
+                rep.ok(not (tid in ids and e != size), '%s: %s is %s, not %s' % (p, tid, e, size))
         P = b['playback']
         for x in (P.get('groups') or []) + ((P.get('handoff') or {}).get('units') or []): rep.ok(x.get('echelon') not in ('detachment', 'squadrons'), '%s: the symbol %s is drawn with %s' % (p, x['label'], x['echelon']))
-        if p == 'cowpens': rep.ok([x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] == ['corps'] * 2, 'cowpens: a group symbol is not a corps')
+        if p == 'cowpens': rep.ok([x['echelon'] for x in P['groups'] + (P.get('handoff') or {}).get('units', [])] == ['brigade', 'regiment'], "cowpens: the group symbols are not Morgan's brigade and Tarleton's regiment")
     Hy = data_io.table('Revolutionary War', 'Hypotheses')
     for h in ('GRH44', 'GRH45', 'GRH46'):
         if rep.ok(Hy.has(h), 'no hypothesis %s' % h): rep.ok(Hy.get(h)['confidence'] == 'low', '%s is rated %s (SR-21)' % (h, Hy.get(h)['confidence']))
@@ -100,6 +105,10 @@ def formats(rep):
     for src, t in [('the chapter file', chtxt)] + [(p + ' battle file', open(os.path.join(C.ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8').read()) for p in ORDER]:
         for m in re.finditer('Stuart', t):
             rep.ok(OTHERMEN.search(t[max(0, m.start() - 40):m.end() + 40]), 'format: "Stuart" in %s (D-351: Stewart): ...%s...' % (src, t[max(0, m.start() - 40):m.end() + 30]))
+    # D-429 (Morgan, 27 Dec 2026, "I have read this and its good"): no page of the chapter calls its own texts a draft
+    for p in ORDER:
+        for path, s in strings(C.battle(p)):
+            if not path.startswith('.sources'): rep.ok(not DRAFT.search(s), 'D-429: %s%s still says it is a draft: %s' % (p, path, s[:120]))
     # Fix 21b: no historian's name in a sentence
     for p in PREVIEW:
         for path, s in strings({k: v for k, v in C.battle(p).items() if k != 'sources'}):
