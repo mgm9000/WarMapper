@@ -12,7 +12,7 @@ Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders rema
 
   - format: consistency_check.border_rules refuses bad values (booleans, a dash of 1e9, an unrun id that is no boundary, a lines_from that is
     the base's own region, a map with no boundary); every id in borders.unrun is a boundary of the page's reconstructions; sc-1775.geojson
-    is as on main; seaboard-1776.geojson differs from main only by its SB76-BND-X lines (and its note);
+    is as on main; seaboard-1776.geojson differs from main only by its SB76-BND-X lines (and its note), and in how sure eight roads are and why (SURER);
   - each view is played from its start (__wm.viewGo(i, 'play')) and sampled every 2 s to its end (the gate too, until Gate 0 went off in Fix 12):
     - one style: every colony line layer on screen has the page's dash, width and opacity; the dotted layer has round ends and dots;
     - run and not run: a line in borders.unrun is drawn only by a dotted layer, every other only by a dashed one, and none twice;
@@ -35,6 +35,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, o
 PB = 'greene-lead-up-1780'
 BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
 SIZES = ((1100, 800), (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1920, 1080), (390, 844))
+# the roads whose precision_m and basis may differ from main (D-256, 27 Dec 2026); their lines may not
+SURER = {'SB76-ROAD-' + k for k in ('PHILADELPHIA-BALTIMORE', 'BALTIMORE-ANNAPOLIS', 'YORK-ALEXANDRIA', 'ANNAPOLIS-CROSS', 'ALEXANDRIA-FALMOUTH', 'FALMOUTH-PETERSBURG', 'RICHMOND-SPUR', 'PETERSBURG-OCCANEECHEE')}
 COLONIES = {'NEW HAMPSHIRE', 'MASSACHUSETTS', 'MA', 'RHODE ISLAND', 'RI', 'CONNECTICUT', 'CT', 'NEW YORK', 'NEW JERSEY', 'NJ', 'PENNSYLVANIA', 'DELAWARE', 'DE',
             'MARYLAND', 'MD', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
 NOW = r"""(function(){var m=__wm.mv.map,cr=m.getContainer().getBoundingClientRect(),v=__wm.views(),out={i:v.i,gate:v.gate,phase:v.phase,mode:v.mode,t:v.t};
@@ -86,7 +88,8 @@ def formats():
         old = json.loads(subprocess.run(['git', '-C', ROOT, 'show', 'origin/main:data/recon/seaboard-1776.geojson'], capture_output=True, text=True, check=True).stdout)
         new = json.load(open(os.path.join(ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))
         O = {f['properties']['id']: f for f in old['features']}; N = {f['properties']['id']: f for f in new['features']}
-        changed = [k for k in O if O[k] != N.get(k)]; added = [k for k in N if k not in O]
+        def line(f, k): return dict(f, properties={a: b for a, b in f['properties'].items() if not (k in SURER and a in ('precision_m', 'basis'))}) if f else None
+        changed = [k for k in O if line(O[k], k) != line(N.get(k), k)]; added = [k for k in N if k not in O]
         if changed: fails.append('format: seaboard-1776 lines changed that are not Fix 8b\'s: %s' % changed[:5])
         other = [k for k in added if not k.startswith('SB76-BND-X-') and k != 'SB76-ROAD-RICHMOND-SPUR']   # the spur: D-457, 24 Dec 2026
         if other: fails.append('format: seaboard-1776 gained features that are not SB76-BND-X: %s' % other)

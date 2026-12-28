@@ -14,7 +14,7 @@ them, for the rivers and the coast that Sayer & Bennett draw. The James, which N
 the elevation tiles (S185; pipeline/recon/seaboard_1776_james.json: the least-cost path along the lowest ground between the river's
 mouth, Richmond and Lynchburg). The roads are Sayer & Bennett's own, picked on the scan (seaboard_1776_picks_2026_12_10.json), carried
 to the ground by the fit (pipeline/georef/sb1776_fit_2026_12_10.py) and joined to the towns they serve; they are good to the fit's
-error, about 3 km in southside Virginia to 25-30 km about the Chesapeake. The colony lines are today's state lines where they follow
+error: 15 km from New York to Philadelphia and York, 25 to 30 km on the roads south of them (ROAD_SURE, below; D-256, 27 Dec 2026). The colony lines are today's state lines where they follow
 lines run before the war (Natural Earth, S136), as sc-1775's province lines are.
 
 The seam with sc-1775 (Morgan's rule: in the Carolinas sc-1775's lines govern). Nothing of this map is drawn inside SEAM: the Carolinas
@@ -215,6 +215,25 @@ TOWNS = {c[0].split(' (')[0].split(',')[0]: [c[4], c[3]] for c in FIT.CONTROLS}
 TOWNS['Fredericksburg'] = TOWNS.pop('Falmouth'); TOWNS['Richmond'] = TOWNS.pop('Westham')
 
 
+# How sure each road is, in metres, and why (Morgan, 27 Dec 2026, D-256 (audit): "Move forward with recommendation"; every road said 15000 before).
+# Read from pipeline/georef/sb1776_fit.json, `left_out_km`: how far off a town is found again when the fit is made without it. A road takes the
+# worst figure of the towns it runs between, in steps of 5 km: not under 25 (the median about the Chesapeake is 24.3) and not over 30, the range
+# Morgan approved. A road not named here keeps 15000. pipeline/seaboard_road_precision_2026_12_27.py puts the same figures into the built file.
+SURE = ' How sure: good to about %d km. Left out of the fit in turn, %s'
+ROAD_SURE = {
+    'road-philadelphia-baltimore': (30000, SURE % (30, 'Baltimore is found again 32.1 km off and Philadelphia 10.7, so the road is least sure towards Baltimore.')),
+    'road-baltimore-annapolis': (30000, SURE % (30, 'Baltimore is found again 32.1 km off and Annapolis 26.0.')),
+    'road-york-alexandria': (25000, SURE % (25, 'Alexandria is found again 22.0 km off and York 4.3; the median about the Chesapeake, which the road runs down into, is 24.3.')),
+    'road-annapolis-cross': (30000, SURE % (30, 'the towns round it are found again 32.1 km off (Baltimore, the nearest), 26.0 (Annapolis) and 22.0 (Alexandria). It has no town of its own, '
+                                                'and is no surer than the road from Baltimore to Annapolis that it leaves.')),
+    'road-alexandria-falmouth': (25000, SURE % (25, 'Alexandria is found again 22.0 km off and Falmouth 16.5; the median about the Chesapeake is 24.3.')),
+    'road-falmouth-petersburg': (25000, SURE % (25, 'Falmouth is found again 16.5 km off, Westham 3.3 and Petersburg 2.7. The two small figures flatter the road: the two towns are 34 km '
+                                                    'apart, so each holds the other in place, and the map\'s Westham is tied to Richmond, 9 km below it. So it is given the figure of the '
+                                                    'road it carries on, from Alexandria.')),
+    'road-petersburg-occaneechee': (30000, SURE % (30, 'Hillsborough (Occaneechee on the map) is found again 31.0 km off and Petersburg 2.7, so the road is less sure the further it runs from Petersburg.')),
+}
+
+
 def chaikin(c, n=2):
     for _ in range(n):
         out = [c[0]]
@@ -259,9 +278,10 @@ def roads():
             basis += (' In North Carolina the roads are Mouzon\'s (sc-1775): this road is followed past the Virginia line only until it meets his %s (%s), %.0f km on, '
                       'and ends on it there; from there Mouzon\'s road carries it on. Sayer & Bennett draw it on to Occaneechee (Hillsborough).' % (SCF[k]['properties']['name'], k, inside))
             notes.setdefault(rid, []).append('meets %s %.0f km past the Virginia line' % (k, inside))
+        sure, why = ROAD_SURE.get(rid, (15000, '')); basis += why
         for i, x in enumerate(parts):
             add(rid + ('-%d' % (i + 1) if len(parts) > 1 else ''), 'roads', 'road', P[rid]['name'], mapping(LineString(rnd(x.coords))), source_id='S241', method='traced', confidence='low',
-                precision_m=15000, basis=basis, **{'class': 'main'})
+                precision_m=sure, basis=basis, **{'class': 'main'})
     return notes
 
 

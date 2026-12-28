@@ -43,10 +43,10 @@ km = math.hypot((near[0] - RICHMOND[0]) * 111.32 * math.cos(math.radians(RICHMON
 assert near == [-77.39255, 37.52828] and 2.3 < km < 2.5, (near, km)
 P = {'id': SPUR, 'layer': 'roads', 'kind': 'road', 'name': 'Spur to Richmond (inferred)',
      'desc': 'A short way from the road to Richmond, which Sayer & Bennett do not mark', 'from': '1775-01-01', 'to': '1781-12-31', 'review': 'Needs review',
-     'source_id': 'S244', 'method': 'interpolated', 'confidence': 'low', 'precision_m': 15000,
+     'source_id': 'S244', 'method': 'interpolated', 'confidence': 'low', 'precision_m': 25000,   # 25000 since 27 Dec 2026 (D-256), as the road it leaves; was 15000
      'basis': ("Inferred: not on any map read. Greene stopped at Richmond from 16 to 21 Nov 1780 (S244 pp. 484-485, 500-501); Sayer & Bennett (S241) mark Westham, 9 km above it, "
                "and not Richmond. Method: a straight line of 2.4 km from Richmond's point (37.53139 N, 77.41972 W) to the nearest bend of this map's road from Falmouth to "
-               "Petersburg, north of the James all the way. No source read says which way he came in or went out. It is no surer than the road it leaves, which is good to about 15 km."),
+               "Petersburg, north of the James all the way. No source read says which way he came in or went out. It is no surer than the road it leaves, which is good to about 25 km."),
      'class': 'main'}
 spur = {'type': 'Feature', 'properties': P, 'geometry': {'type': 'LineString', 'coordinates': [near, RICHMOND]}}
 if SPUR in ids: G['features'][ids.index(SPUR)] = spur
