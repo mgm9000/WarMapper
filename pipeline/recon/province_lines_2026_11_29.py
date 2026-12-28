@@ -1,5 +1,5 @@
 """29 Nov 2026: the province lines of 1775 where Mouzon's traced lines stop (Morgan: "The dotted line border should continue along the
-colonial borders of the time"; the rule SR-37 in claude/standing-rules.md). Adds the layer "province-lines" to sc-1775.geojson:
+colonial borders of the time"; the rule SR-37 in docs/rules/SR-37.md). Adds the layer "province-lines" to sc-1775.geojson:
 
   South Carolina and Georgia   the Savannah River (Georgia's charter of 1732 makes it the line), then the Tugaloo and the Chattooga to
                                the North Carolina corner. The Savannah part is medium; above the forks the line was not settled until the

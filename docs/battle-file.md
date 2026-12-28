@@ -946,7 +946,7 @@ Every sheet below is a CSV file in each war's folder (`data/WarMapper battle dat
 | `reconstructions` | `Reconstructions`: one row per reconstructed base map (title, label, about, credit, file). `Recon layers`: one row per layer (title, kind, source_id, link, method, confidence, from, to, how_read). The lines are in the GeoJSON the row names (`data/recon/<id>.geojson`), where every feature repeats its own source, method, confidence and dates; the script that wrote it is in `pipeline/recon/` |
 | `base` | Not in the workbook: `data/base/<playback>.json`, cut from OpenStreetMap by `pipeline/basemaps.py`. An orientation with no such file draws the modern map only (its fall-back is empty) |
 
-**Settings of 29 Nov 2026** (the HIST 340 chapter review; standing rules SR-37 to SR-43):
+**Settings of 29 Nov 2026** (the HIST 340 chapter review; standing rules SR-37 to SR-43, one file each in `docs/rules/`):
 - `playback.handoff` (SR-41): `from` (the playback before in the chapter), `center` [lon, lat] and `zoom` (where this one opens),
   `hold_seconds`, `fade_seconds`, `settle_seconds`, and `units`: in the workbook a list of `{track, label, echelon}` naming tracks of the
   playback before; the exporter (`resolve_handoff`) adds `at` (where that track last stands), `side`, `branch`, `row`, `when`, `method`,

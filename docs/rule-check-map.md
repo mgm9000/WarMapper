@@ -1,6 +1,6 @@
 # Which check guards which rule (21 Dec 2026, the check diet)
 
-One line a standing rule (`docs/standing-rules.md`): the checks that hold it, quick tier first (`tests/run_quick.py`, every fix session) and then the full tier (`tests/run_full.py`, on the pull request). Step 4 of `claude/workflow-speedup-plan.md` rewrites each rule's "Check" line from this map. **Person's look** means no program checks the rule: a person sees it, or the Opus audit does. Morgan's decisions (D ids) are named where a check holds one; the whole list is in `docs/testing.md`'s page table and each check's own header.
+One line a standing rule (index `docs/standing-rules.md`, one file a rule in `docs/rules/`): the checks that hold it, quick tier first (`tests/run_quick.py`, every fix session) and then the full tier (`tests/run_full.py`, on the pull request). Each rule's file carries its row from this map as its "Check" line (28 Dec 2026): change both together. **Person's look** means no program checks the rule: a person sees it, or the Opus audit does. Morgan's decisions (D ids) are named where a check holds one; the whole list is in `docs/testing.md`'s page table and each check's own header.
 
 Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check` = `tools/export_battles.py --check` (quick); `bytes` = `tests/preview/check_preview.py` files part (quick); `guard` = `tests/pages/data_guard.py` (quick); `pages/x` = `tests/pages/x.py`; `parts/x` = `tests/pages/parts/x.py` (full unless marked); `orientation/x` = `tests/orientation/x.py` (full).
 
