@@ -118,12 +118,13 @@ CLEAR = """(function(){var v=__wm.views(),z=__wm.mv.map.getContainer().getBoundi
  return {under:o,names:Object.keys(names),sav:[s.x,s.y],savName:sav,box:bx,w:z.width,h:z.height}})()"""
 
 
-def open_stepped(br, page, w, h, tail=CH, hide=True, errs=None, root=ROOT, drawn=True):
+def open_stepped(br, page, w, h, tail=CH, hide=True, errs=None, root=ROOT, drawn=True, rules=None):
     """A page on the test's own clock, its map not drawn (hide), the recorder in place, four frames on. `drawn` False: do not wait for symbols on the map (a page
-    that shows none until play is pressed, Gettysburg and Trenton)."""
+    that shows none until play is pressed, Gettysburg and Trenton). `rules`: playback rules laid over the page's own as it loads."""
     pg = br.b.new_page(viewport={'width': w, 'height': h}); errs = errs if errs is not None else []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())   # the relief takes most of a frame's time and decides nothing here
+    if rules: pg.add_init_script('window.__wmRules=%s' % json.dumps(rules))
     pg.clock.install(); pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (serve(root), page, tail))
     pg.wait_for_function('window.__wm&&' + ('document.getElementById("ov").innerHTML.length>50' if drawn else '__wm.mv&&document.getElementById("panel").innerHTML.length>50'), timeout=90000)
     pg.wait_for_timeout(1500)
@@ -309,6 +310,72 @@ def recording(br, page, w=1440, h=900, tail=CH, presenter=False):
         if more: pg.evaluate('q=>{window.__more=q}', {'points': more.get('points', []), 'names': more.get('names', [])})
         R, kb, gates = play(pg, page, presenter=presenter, at_end=more.get('at_end')); pg.close(); _RECORDINGS[key] = (R, kb, gates, errs)
     return _RECORDINGS[key]
+
+
+
+# D-453 (27 Dec 2026): each mark's box and the true place it stands for, taken as they are drawn
+ASIDE_JS = r"""()=>{window.__as=null;window.A=[];window.__wmProbe=o=>{window.__as=o};
+ window.AREC=()=>{const o=window.__as;if(!o)return [null,false];window.A.push({t:o.t,clock:document.getElementById('clock').textContent,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.sl,u.lv,u.op,u.hw])});return [o.t,__wm.mv.map.getZoom()]}}"""
+
+
+_ASIDES = {}
+def aside(br, page, end, rules=None, most=6000):
+    """the page opened alone at 1440x900 and played to its end, once a run: one record a frame of every mark's box and true place"""
+    key = (page, json.dumps(rules))
+    if key in _ASIDES: return _ASIDES[key]
+    pg, errs = open_stepped(br, page, 1440, 900, '', drawn=False, rules=rules); pg.evaluate(ASIDE_JS); pg.evaluate("document.getElementById('play').click()"); still = 0
+    for _ in range(most):
+        tick(pg); t = pg.evaluate('AREC()')[0]
+        still = still + 1 if t is not None and t >= end - 1e-6 else 0
+        if still > 40: break   # the last slide is home
+    _ASIDES[key] = (pg.evaluate('window.A'), errs); pg.close(); return _ASIDES[key]
+
+
+def aside_hops(R):
+    """how far each box's offset from its true place changes from one frame to the next: [(px, id, clock, mid-fold)], largest first. A mark that is folding into
+    its group's mark, or coming out of a higher unit, slides by that (0.7 s and 2.5 s): it is told apart. A group's mark is named by its parts, so one that
+    takes a new name is followed by the parts it shares."""
+    out = []
+    for a, c in zip(R, R[1:]):
+        A = {u[0]: u for u in a['u']}; here = {u[0] for u in c['u']}
+        for u in c['u']:
+            v = A.get(u[0])
+            if v is None and u[6]: v = next((x for x in a['u'] if x[6] and x[0] not in here and set(x[6]) & set(u[6])), None)
+            if v is None: continue
+            out.append((round(((u[1] - u[3] - v[1] + v[3]) ** 2 + (u[2] - u[4] - v[2] + v[4]) ** 2) ** .5, 1), u[0], c['clock'], bool(u[5] or v[5])))
+    return sorted(out, reverse=True)
+
+
+def aside_cover(r):
+    """the share of the smaller of two boxes that the other covers, for each pair that touch in a frame (a mark mostly faded, or a part and its own group, is not asked)"""
+    M = [u for u in r['u'] if u[7] is None or u[7] > 0.3]; o = {}
+    for i, a in enumerate(M):
+        for b in M[:i]:
+            if a[0] in (b[6] or ()) or b[0] in (a[6] or ()): continue
+            x = min(a[8] + b[8] - abs(a[1] - b[1]), 2 * min(a[8], b[8])); y = 21 - abs(a[2] - b[2])
+            if x > 1 and y > 1: o[tuple(sorted((a[0], b[0])))] = x * y / (2 * min(a[8], b[8]) * 21)
+    return o
+
+
+def judge_aside(br, page, rep, end, length, full=False):
+    """D-453 (Morgan, 27 Dec 2026: "Fix now"; 24 Nov: symbols move smoothly, with no jumping): the battle opened alone. No box hops: none moves over 40 px against
+    its unit's true place in a frame (80 ms), and none over 8 px but one folding into a group. The page is as long as it was before the slide. The full tier also plays it
+    with the slide off: the same clock and the same true places in every frame, and no box covers a neighbour by a tenth of a box more than it does there for over 1.5 s."""
+    R, errs = aside(br, page, end); W = '%s alone' % page; rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
+    H = aside_hops(R); far = [h for h in H if h[0] > 40]; over = [h for h in H if h[0] > 8 and not h[3]]
+    rep.ok(bool(H), '%s: no symbol was drawn' % W)
+    rep.ok(not far, '%s: %d hops over 40 px: %s' % (W, len(far), far[:4])); rep.ok(not over, '%s: %d hops over 8 px: %s' % (W, len(over), over[:4]))
+    sec = next((i for i, r in enumerate(R) if (r['t'] or 0) >= end - 1e-6), -1) * STEP / 1000
+    rep.ok(abs(sec - length) < 1, '%s: it plays for %.1f s, not %.1f' % (W, sec, length))
+    rep.note('%s: %.1f s; the most a box moves against its place in a frame: %.1f px (%.1f px in a fold)' % (W, sec, max((h[0] for h in H if not h[3]), default=0), max((h[0] for h in H if h[3]), default=0)))
+    if not full: return
+    Z, _ = aside(br, page, end, rules={'set_aside': ''}); worst = (0, '', ''); run = {}
+    rep.ok(any(h[0] > 40 for h in aside_hops(Z)), '%s: with the slide off nothing hops, so this check asks nothing' % W)
+    rep.ok(len(R) == len(Z) and all(x['t'] == y['t'] and {u[0]: u[3:5] for u in x['u'] if not u[5]} == {u[0]: u[3:5] for u in y['u'] if not u[5]} for x, y in zip(R, Z)), '%s: the slide changes the clock or a true place' % W)
+    for x, y in zip(R, Z):
+        p, q = aside_cover(x), aside_cover(y); run = {k: run.get(k, 0) + 1 for k, v in p.items() if v > q.get(k, 0) + 0.1}
+        for k, n in run.items(): worst = max(worst, (n * STEP / 1000, ' on '.join(k), x['clock']))
+    rep.ok(worst[0] <= 1.5, '%s: sliding, %s for %.1f s at %s' % (W, worst[1], worst[0], worst[2])); rep.note('%s: the longest a box covers more of a neighbour than with the slide off: %.1f s (%s, %s)' % (W, worst[0], worst[1], worst[2]))
 
 
 def run(module, argv):

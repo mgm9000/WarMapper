@@ -14,6 +14,7 @@ Rules and decisions:
   - SR-66: nothing under the box, no number on a symbol, a line, a number or a button;
   - SR-72: alone, no box, no numbers, the two armies' own labels;
   - D-367..D-386 (Fix 21) and D-387..D-396 (Fix 22): a phone has no box, a card, the nine lines in the pane, no source lines; Gate II's scorecard fits.
+  - D-453 (27 Dec 2026): opened alone, no box hops as it is moved aside to make room, and the page keeps its length (common.judge_aside);
 """
 import copy, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +31,8 @@ FORCES = [('Greene', 'GC-GR-13', 'army'), ('Cornwallis', 'GC-CW-18', 'army')]
 BRITISH = ('G-BR-HQ', 'G-BR-33', 'G-BR-71', 'G-BR-BOSE', 'G-BR-1GDS', 'G-BR-2GDS', 'G-BR-GREN', 'G-BR-RA', 'G-BR-23', 'G-BR-JAG', 'G-BR-GLI', 'G-BR-TARL')
 GATE = "(()=>{const p=document.getElementById('panel').textContent;return {gate:/Gate II/i.test(p)&&/The race to the Dan/.test(p),rows:document.querySelectorAll('#panel .chsc tbody tr').length,next:!!document.querySelector('#panel .cbl.on [data-lnk]')}})()"
 AFTER = "[...document.querySelectorAll('#ov .after path')].map(p=>{const r=p.getBoundingClientRect(),w=document.getElementById('ov').getBoundingClientRect();return [r.left-w.left,r.top-w.top,r.right-w.left,r.bottom-w.top]})"
+
+ALONE = 292.0                  # the page's seconds opened alone, from play to the end (27 Dec 2026, D-453)
 
 
 def formats(rep):
@@ -153,9 +156,11 @@ def quick(br, rep):
     judge_play(R, rep, '1440x900', (1440, 900))
     pg, errs = C.open_stepped(br, PAGE, 1440, 900, C.CH + '#at=1781-03-15T16:15'); C.tick(pg, 10); atend(pg, rep, 'Back'); pg.close()
     C.phone(br, PAGE, rep, pane_lines=9)
+    C.judge_aside(br, PAGE, rep, END, ALONE)
 
 
 def full(br, rep, argv):
+    C.judge_aside(br, PAGE, rep, END, ALONE, full=True)
     at_end(br, rep, 1440, 900)
     for w, h in C.FULL_SIZES[1:]:
         opening(br, rep, w, h); R, kb, gates, errs = C.recording(br, PAGE, w, h); judge_play(R, rep, '%dx%d' % (w, h), (w, h))
