@@ -360,6 +360,23 @@ def close_marks(pg, rep, page, base, recon, asked):
     rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, base))
 
 
+
+FARMS_1863 = {'GET63-FARM-CULP': ("Wm. Culp's", 5, [-77.22413, 39.82912]), 'GET63-FARM-BUSHMAN': ("M. Bushman's", 2, [-77.25152, 39.78995])}   # the record's name, its buildings, a place on one of them
+
+
+def two_farms(pg, rep, page):
+    """Gettysburg's 1863 map draws Wm. Culp's and M. Bushman's farms, which it had lost (D-527, 28 Dec 2026): every building of each, rated medium and no better, Culp's
+    named close in, and a tap opens each one's record"""
+    F = {f['id']: f for f in C.battle(page)['reconstructions'][0]['features']}
+    for k, (name, n, at) in FARMS_1863.items():
+        f = F.get(k)
+        if not rep.ok(f, '%s: %s farm is not on the 1863 map (D-527)' % (page, name)): continue
+        rep.ok('%d drawn.' % n in f['desc'] and f['confidence'] == 'medium' and f['source'] == 'S300', '%s: %s farm should have %d buildings, from Warren (S300), medium: %s' % (page, name, n, (f['desc'], f['confidence'], f['source'])))
+        pg.evaluate("p=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:p,zoom:16.6})}", at); pg.wait_for_timeout(1500)
+        if k.endswith('CULP'): rep.ok(name in pg.evaluate("document.getElementById('ov').textContent"), '%s: %s is not named close in (D-527)' % (page, name))
+        x, y = pg.evaluate("p=>{const m=__wm.mv.map,q=m.project(p),r=m.getContainer().getBoundingClientRect();return [q.x+r.x,q.y+r.y]}", at); pg.mouse.click(x, y); pg.wait_for_timeout(700)
+        rep.ok(name in pg.evaluate("document.getElementById('panel').textContent"), '%s: a tap on %s farm does not open its record (D-527)' % (page, name))
+
 MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs'),
             'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old', None)}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed (None: it has no such sheet)
 
@@ -384,6 +401,7 @@ def main_map(br, rep, page):
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
         if any(f.endswith('.marks.json') for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page))): close_marks(pg, rep, page, main, recon, asked)
+        if page == 'gettysburg': two_farms(pg, rep, page)
         pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
         if not shows(old, 'the i button does not open %s (SR-15)' % old): return
         rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
