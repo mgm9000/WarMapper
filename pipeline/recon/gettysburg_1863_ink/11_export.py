@@ -47,8 +47,8 @@ T=np.array([p[0][0] for r,p in layer('raw','tree63')]); T=move(T); T=T[(T[:,0]>-
 # houses
 q=pickle.load(open('houses.pkl','rb')); P,G2,town=q['P'],q['G'],q['town']; first=set(np.load('hA.npy')[:420].tolist()); C2=q['C']
 from shapely.geometry import Point
-keep=[i for i in range(len(P)) if not town[i] and ((i in first and i not in NOT) or i in YES) and min(np.hypot(*(np.array(f)-C2[i])) for f in FLAGS)>30 and (i in IN_WOOD or not wood_all.contains(Point(G2[i].mean(0))))]
-OUT['houses']=[[i,pk(G2[i])] for i in keep]
+keep=[i for i in range(len(P)) if (not town[i] or i in FARM|EDGE) and ((i in first and i not in NOT) or i in YES or i in FARM|EDGE) and min(np.hypot(*(np.array(f)-C2[i])) for f in FLAGS)>30 and (i in IN_WOOD or not wood_all.contains(Point(G2[i].mean(0))))]
+OUT['houses']=[[i,pk(gr(CORNERS[i]) if i in CORNERS else G2[i])] for i in keep]
 g=cv2.imread('warren.jpg',0); x0,y0,x1,y1=4860,3130,5920,4470; ink=(g[y0:y1,x0:x1]<100).astype(np.uint8)
 for a,b in ((4930,4970),(5014,5048),(5098,5132),(5174,5208),(5238,5268),(5306,5344),(5378,5408),(5438,5472),(5513,5545),(5582,5615)): ink[3820-y0:3862-y0,a-x0:b-x0]=0   # the town's name, printed across its blocks
 ink[3738-y0:3762-y0,5300-x0:5336-x0]=0
@@ -58,6 +58,7 @@ for i in range(1,n):
     if st[i,4]<58: continue
     m=(lab==i).astype(np.uint8); cs,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)
     c=cv2.approxPolyDP(max(cs,key=len),1.6,True)[:,0]
+    if len(c)>=3 and any(Polygon(CORNERS[k]).buffer(1).contains(Polygon(c+[x0,y0]).centroid) for k in EDGE if k in CORNERS): continue   # a sliver of a house that is drawn whole (D-560)
     if len(c)>=3: TB.append(pk(gr(np.vstack([c,c[:1]])+[x0,y0])))
 OUT['town']=TB
 json.dump(OUT,open(sys.argv[1],'w'),separators=(',',':')); import os

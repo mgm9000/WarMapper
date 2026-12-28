@@ -360,6 +360,39 @@ def close_marks(pg, rep, page, base, recon, asked):
     rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, base))
 
 
+
+FARMS_1863 = {'GET63-FARM-CULP': ("Wm. Culp's", 5, [-77.22413, 39.82912]), 'GET63-FARM-BUSHMAN': ("M. Bushman's", 2, [-77.25152, 39.78995])}   # the record's name, its buildings, a place on one of them
+
+EDGE_1863 = ((-77.23146, 39.83679), (-77.23736, 39.83111), (-77.23656, 39.83101), (-77.23654, 39.83036), (-77.23656, 39.82956), (-77.22797, 39.83242), (-77.2333, 39.82352), (-77.23115, 39.82388), (-77.23141, 39.82347),
+             (-77.23062, 39.82344), (-77.23121, 39.82314), (-77.23065, 39.82324), (-77.23036, 39.82326))   # a place inside each of the 13 single houses on the edge of the town (D-560)
+
+
+def edge_houses(rep, page):
+    """The 13 single houses on the edge of Gettysburg, lost between two readings of Warren's sheet, are in the files of houses (D-560, 28 Dec 2026: "yes add the 13 houses")"""
+    L = []; d = os.path.join(C.ROOT, 'playbacks', page)
+    for f in os.listdir(d):
+        if not (f.startswith('g63-houses-') and f.endswith('.marks.json')): continue
+        for s in json.load(open(os.path.join(d, f), encoding='utf-8'))['lines']:
+            x = y = 0; P = []
+            for q in s.split(';'): a, b = map(int, q.split(',')); x += a; y += b; P.append((x, y))
+            L.append((min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)))
+    gone = [(lo, la) for lo, la in EDGE_1863 if not any(w <= lo * 1e5 <= e and s - 2 <= la * 1e5 <= n + 2 and e - w < 60 for w, s, e, n in L)]
+    rep.ok(not gone, '%s: houses on the edge of the town are missing from the 1863 map (D-560): %s' % (page, gone))
+
+
+def two_farms(pg, rep, page):
+    """Gettysburg's 1863 map draws Wm. Culp's and M. Bushman's farms, which it had lost (D-527, 28 Dec 2026): every building of each, rated medium and no better, Culp's
+    named close in, and a tap opens each one's record"""
+    F = {f['id']: f for f in C.battle(page)['reconstructions'][0]['features']}
+    for k, (name, n, at) in FARMS_1863.items():
+        f = F.get(k)
+        if not rep.ok(f, '%s: %s farm is not on the 1863 map (D-527)' % (page, name)): continue
+        rep.ok('%d drawn.' % n in f['desc'] and f['confidence'] == 'medium' and f['source'] == 'S300', '%s: %s farm should have %d buildings, from Warren (S300), medium: %s' % (page, name, n, (f['desc'], f['confidence'], f['source'])))
+        pg.evaluate("p=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:p,zoom:16.6})}", at); pg.wait_for_timeout(1500)
+        if k.endswith('CULP'): rep.ok(name in pg.evaluate("document.getElementById('ov').textContent"), '%s: %s is not named close in (D-527)' % (page, name))
+        x, y = pg.evaluate("p=>{const m=__wm.mv.map,q=m.project(p),r=m.getContainer().getBoundingClientRect();return [q.x+r.x,q.y+r.y]}", at); pg.mouse.click(x, y); pg.wait_for_timeout(700)
+        rep.ok(name in pg.evaluate("document.getElementById('panel').textContent"), '%s: a tap on %s farm does not open its record (D-527)' % (page, name))
+
 MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs'),
             'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old', None)}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed (None: it has no such sheet)
 
@@ -384,6 +417,7 @@ def main_map(br, rep, page):
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
         if any(f.endswith('.marks.json') for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page))): close_marks(pg, rep, page, main, recon, asked)
+        if page == 'gettysburg': two_farms(pg, rep, page); edge_houses(rep, page)
         pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
         if not shows(old, 'the i button does not open %s (SR-15)' % old): return
         rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
