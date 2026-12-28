@@ -736,6 +736,30 @@ def set_aside_only(rev, name):
     return C.page_current(name)
 
 
+def gettysburg_two_farms_only(rev, name):
+    """Morgan, 28 Dec 2026 (D-527; claude/decision-register-27dec-prompts.md, Prompt 7; pipeline/gettysburg_two_farms_2026_12_28.py). The thirtieth exception to "every
+    standard page stays byte-identical to main", for Gettysburg only: the 1863 map gains two farms read off Warren's sheet, Wm. Culp's (5 buildings) and M. Bushman's (2),
+    the name of the first, and the clause that says the second can be tapped; and 13 single houses on the edge of the town are drawn (D-560, "yes add the 13 houses"), which
+    widens the frame of the tiles of houses they stand in, by no more than 10 m. Nothing else: no unit, track, event, time or other feature, and the page is what
+    tools/build.py makes of it."""
+    if name != 'gettysburg': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); new = ('GET63-FARM-CULP', 'GET63-FARM-BUSHMAN')
+    was = {f['id'] for f in a['reconstructions'][0]['features']}; R = b['reconstructions'][0]; got = [f for f in R['features'] if f['id'] in new]
+    if was & set(new) or len(got) != 2 or any((f['kind'], f['source'], f['confidence']) != ('detail', 'S300', 'medium') for f in got): return False
+    R['features'] = [f for f in R['features'] if f['id'] not in new]; b['labels'] = [l for l in b['labels'] if not (l['text'] == "Wm. Culp's" and l['show'] == 'recon')]
+    def frame(q): n = [list(map(int, p.split(','))) for p in q['at'][0].split(';')]; return n[0] + [n[0][0] + n[1][0], n[0][1] + n[2][1]]      # west, south, east, north, in 0.00001 degree
+    for p, q in zip(a['reconstructions'][0]['features'], R['features']):
+        if p != q and p['id'].startswith('GET63-HOUSES-MARKS-') and p['id'] == q['id'] and all(abs(u - v) <= 10 for u, v in zip(frame(p), frame(q))): q['at'] = p['at']
+    x, y = ([l for l in q['reconstructions'][0]['layers'] if l['id'] == 'houses'][0] for q in (a, b)); more = ", and M. Bushman's to the south,"
+    if y['features'] != x['features'] + 2 or y['how'].count(more) != 1: return False
+    y['features'] = x['features']; y['how'] = y['how'].replace(more, ',')
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def preview_only():
     """The pages that belong only to a chapter preview (tools/build.py, PREVIEW_ONLY): no course, landing page or other page leads to them,
     each carries noindex, and each is checked here to be named by no existing page. They are what a preview session builds, so they are
@@ -1162,11 +1186,14 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in surer and f.endswith(('battle.json', 'index.html')))]
     slid = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and set_aside_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
+    farmed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_two_farms_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
+    if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
     if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
     if surer: print('    the twenty-eighth exception, ordered by Morgan on 27 Dec 2026 (D-256, how sure the seaboard roads are): %s differ%s from %s only in the precision and the basis of eight roads and one clause on them (seaboard_sure_only())' % (', '.join(surer), 's' if len(surer) == 1 else '', rev))

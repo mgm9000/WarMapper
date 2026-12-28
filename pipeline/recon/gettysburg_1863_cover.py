@@ -61,7 +61,7 @@ PK = 'The Park Service\'s 1863 layer of ground cover, drawn by its historians fr
 MOVED = 'Its outlines lie about 20 m from Warren\'s ink in the middle case and more at the north edge, so they were moved on to it with the fences round them.'
 HERBST = (-1870, 440)
 INV = 'the Park Service\'s inventory of the first day\'s ground (S303'
-FARMS = (   # name, place, reach in metres, what Warren's letters say, the source's word on it since, still standing
+FARMS = (   # name, place, reach in metres, what Warren's letters say, still standing, the source's word on it since, and how good the place is in metres if not 20
     ('MCPHERSON', 'McPherson\'s', (-1700, 625), 62, 'McPherson\'s farm. Warren marks the southernmost of its four buildings stone and the others wood.', True, 'The stone barn still stands, 12 m from Warren\'s northernmost building, so that is most likely the barn, though he marks it wood. The Park Service\'s inventory (S303, p. 56) says the house, built before 1790 and gone in 1896, and the wagon shed stood here too in 1863.'),
     ('HERR', 'Herr Tavern', (-2627, 1255), 85, 'Herr Tavern and the buildings round it. Warren marks the large one south of the pike stone; north of it, one of brick and one of wood.', False, ''),
     ('HARMAN', 'Harman\'s', (-2430, -45), 75, 'E. Harman\'s farm. Warren marks one building brick and two wood.', False, 'The Park Service\'s layer of damage (S302) marks three buildings here as burned in the battle, without a day or an hour. Warren surveyed five years later, so these may be what was rebuilt.'),
@@ -82,7 +82,13 @@ FARMS = (   # name, place, reach in metres, what Warren's letters say, the sourc
     ('CRAWFORD', 'J. Crawford\'s', (230, 775), 75, 'J. Crawford\'s. Warren marks one building brick and one wood.', False, ''),
     ('KITSMAN', 'Kitsman\'s', (-350, 835), 70, 'Kitsman\'s, on the Mummasburg road.', False, ''),
     ('COLLEGE', 'Pennsylvania College', (-355, 545), 90, 'Pennsylvania College. Warren marks its buildings brick.', True, 'The main building still stands: it is one of the 34 places his sheet was fitted by.'),
-    ('BENDER', 'I. Bender\'s', (-1930, 1415), 60, 'I. Bender\'s farm, east of Willoughby Run.', False, ''))
+    ('BENDER', 'I. Bender\'s', (-1930, 1415), 60, 'I. Bender\'s farm, east of Willoughby Run.', False, ''),
+    ('CULP', 'Wm. Culp\'s', (621, -194), 60, 'William Culp\'s farm, at the south-east edge of the town. Warren marks one of its buildings stone and the others wood.', True,
+     'The house, the barn and three small buildings that were here in 1863 still stood in 1993, by the Park Service\'s layer of historic buildings (S302). Its barn lies about 18 m from Warren\'s northernmost building, and its house about 26 m from the one he marks stone. Which of the small ones is which has not been settled.'),
+    ('BUSHMAN', 'M. Bushman\'s', (-1752, -4580), 60, 'M. Bushman\'s farm, well south of the first day\'s field. Warren marks the northern building stone and the southern one wood.', True,
+     'The house and the barn were here in 1863 and still stood in 1993, by the Park Service\'s layer of historic buildings (S302). Both lie 30 to 40 m south of Warren\'s blocks, which are drawn where his sheet puts them: it fits the ground less well here than on the first day\'s field.', 40))
+INK_KEEP = {1171, 1182, 1191, 1211, 1214,      # numbers in the ink file: Wm. Culp's (D-527) and 13 houses on the edge of the town (D-560), inside the rectangle below but not among the town's own blocks
+            809, 956, 1036, 1043, 1104, 1172, 1414, 1422, 1423, 1425, 1432, 1433, 1435}
 
 
 def main():
@@ -174,12 +180,12 @@ def main():
          'In ' + INV + ', p. 35), Union troops stacked rails into breastworks along the west edge of the grove. The page\'s own account of 16:00 on 1 July (S18, S49, S55) has the last line behind a rail barricade here. The grove\'s edge is read off the map of 1863 printed there (p. 40), which does not show the breastwork itself, so where it began and ended is not known. No hour is given for its building: the map can only show the day. It is not drawn after 1 July, for Lee\'s men built or rebuilt works here on the 4th.', name='Rail breastwork at the seminary', **{'from': '1863-07-01', 'to': '1863-07-01'})
 
     # ---- houses: those of the farms in the fight carry a name; the rest are marks
-    H = [unpack(s) for _, s in I['houses']]; TB = [unpack(s) for s in I['town']]; inside = lambda c: -545 < c[0] < 745 and -880 < c[1] < 745
-    mid = lambda P: (P.min(0) + P.max(0)) / 2; H = [p for p in H if not inside(mid(p))]; allh = H + TB; used = set()
-    for fid, name, (x, y), reach, desc, stands, more in FARMS:
+    H = [(n in INK_KEEP, unpack(s)) for n, s in I['houses']]; TB = [unpack(s) for s in I['town']]; inside = lambda c: -545 < c[0] < 745 and -880 < c[1] < 745
+    mid = lambda P: (P.min(0) + P.max(0)) / 2; H = [p for keep, p in H if keep or not inside(mid(p))]; allh = H + TB; used = set()
+    for fid, name, (x, y), reach, desc, stands, more, *good in FARMS:
         got = [i for i, p in enumerate(allh) if i not in used and np.hypot(*(mid(p) - (x, y))) < reach]; used |= set(got)
         if not got: print('  no building read at', fid); continue
-        feat('FARM-' + fid, 'houses', 'detail', desc + ' %d drawn.' % len(got), 'MultiLineString', [LL(q) for i in got for q in block(allh[i])], 'S300', 'AI-extracted', 'medium' if stands else 'low', 20,
+        feat('FARM-' + fid, 'houses', 'detail', desc + ' %d drawn.' % len(got), 'MultiLineString', [LL(q) for i in got for q in block(allh[i])], 'S300', 'AI-extracted', 'medium' if stands else 'low', good[0] if good else 20,
              'Black blocks lifted off Warren\'s sheet by program and checked by eye. He surveyed in 1868 and 1869. %sHis first drawing, which marks what was not there in 1863, could not be opened.' % (more + ' ' if more else 'Nothing read so far shows that each stood in July 1863. '), name=name[0].upper() + name[1:]); C['farm buildings'] += len(got)
     rest = [p for i, p in enumerate(allh) if i not in used]; C['other buildings'] = len(rest)
     squares('houses', 'houses', [(tuple(mid(p)), block(p)) for p in rest], 'Houses, barns and the blocks of the town', 'S300', 'low', 20, 'Black blocks lifted off Warren\'s sheet by program and checked by eye outside the town. Rated low: he surveyed in 1868 and 1869, and his first drawing, which marks what was not there in 1863, could not be opened.', 4000.)
