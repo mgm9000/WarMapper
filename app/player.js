@@ -3085,7 +3085,7 @@ function optBuild(many,fol){document.querySelector('.app').classList.add('opton'
     (fol?'<section id="osFollow">'+fol+'</section>':'')+'<section data-o="layers"><h3>Map options</h3></section><section data-o="pBattle"><h3>Battle options</h3></section>';
   panel.insertAdjacentElement('afterend',a);
   [].forEach.call(a.querySelectorAll('[data-o]'),function(x){var p=$(x.getAttribute('data-o'));x.appendChild(p);p.hidden=false});
-  var ag=$('ask').querySelector('.gn');if(ag)ag.textContent='You can change this later in Options, under Battle options.'}
+  var ag=$('ask').querySelector('.gn');if(ag)ag.textContent='You can change this later in Options.'}
 
 /* ---------- map and time ---------- */
 try{ mv=WM.mapView({container:'map',wrap:wrap,world:worldOf(base),worlds:WORLDS,
