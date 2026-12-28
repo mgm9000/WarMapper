@@ -80,6 +80,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-72 A chapter preview only from the chapter | bytes (every standard page as main; nothing links a preview); each chapter page's formats (the standard page has no views) | the five page checks opened alone; check_preview.py --browser | |
 | SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); chapter formats | pages/standard (dragoons), parts/chapter_sizes | which units the sources call dragoons |
 | SR-74 The event buttons | pages/trenton_campaign (event_buttons: every numbered line lit in order, a press about a second, Back, a phone) | pages/chapter (event_buttons on the five Greene pages) | |
+| SR-75 A number stands beside what its line names | pages/sc_1781 (parts/sc_numbers, format: each numbered line of South Carolina 1781 is tied to a mark near the place it names, none to a route) | parts/sc_numbers (the 31 numbers drawn within 40 px of their places, at three sizes) | every other page with numbered events; a name shown beside a symbol or place |
 
 ## Morgan's decisions held by the Greene chapter's checks
 
