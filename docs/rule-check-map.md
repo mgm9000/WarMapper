@@ -69,7 +69,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-59 A box on the side it is about | consistency | | |
 | SR-60 "Battle ahead", not its result | consistency; pages/chapter (no clash drawn with its result) | parts/chapter_walk | |
 | SR-61 A march keeps its line until a set point | consistency | orientation/check_punic_lifecycle | |
-| SR-62 A frame changes side only when it faced about | export --check | orientation/side_check (reported only: without --strict it lists the flips and fails nothing) | the list, on the run's page |
+| SR-62 A frame changes side only when it faced about | export --check | orientation/side_check (reported only: started without --strict, it lists the flips and fails nothing) | |
 | SR-63 A march passes its rows without stopping | lead-up, campaign, sc_1781 (no halt over 0.3 s while a force moves); guilford (no stop) | | the other pages |
 | SR-64 The closing stop before a battle | | | yes |
 | SR-65 One movement rate; quiet stretches faster | the five chapter pages (no halt, lengths); pages/chapter (Guilford within a quarter of Cowpens) | orientation/pace_report (reported only, every night) | the Punic pages' pace (pace_report only reports) |
