@@ -11,7 +11,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '23 10 * * *'       # 10:23 UTC: 2:23 a.m. Pacific in winter, 3:23 in summer (GitHub starts them late when it is busy, most of all on the hour)
+    - cron: '7 2 * * *'         # 2:07 a.m. Pacific, summer and winter (GitHub may start it late when it is busy, most of all on the hour)
+      timezone: 'America/Los_Angeles'
   workflow_dispatch:            # by hand: everything, or (runs above 0) only main's pages drawn against themselves
     inputs:
       main_against_main:

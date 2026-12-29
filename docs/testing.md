@@ -1,4 +1,4 @@
-# How WarMapper is checked (21 Dec 2026, the check diet)
+# How WarMapper is checked (21 Dec 2026, the check diet; 28 Dec 2026, what runs when)
 
 Every standing rule is guarded by a check a program runs, or, where none can be, by a person's look; `docs/rule-check-map.md` says which, rule by rule. The checks run in two tiers.
 
@@ -30,18 +30,49 @@ Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapt
 | the chapter | `tests/pages/chapter.py` | order, links, gates, unit sizes, side names, historians' names; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
 | any other page | `tests/pages/standard.py` | opened alone and on a phone; the Options setting on every page |
 
-## The full tier: on the pull request
+## The full tier: on GitHub
 
 ```
 python3 tests/run_full.py                  # every group, one after another
 python3 tests/run_full.py --group chapter  # one group (python3 tests/run_full.py --list names them)
+python3 tests/which_checks.py              # what this branch's pull request will run, and why
 ```
 
-Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its walks (presenter mode, Back, reloads, Start over, the pane, a tap, the page alone), the parts in `tests/pages/parts/` (the walks of the fixes that built each page, their snapshots of the day cut out), every page's Options, small screens and room, frames against main when `app/` changed, `check_preview.py --browser`, the orientation and Punic Wars checks and the long runs that play every page. It runs by itself on GitHub for every pull request and for main (`.github/workflows/full-checks.yml`), each group on a machine of its own, and its results show on the pull request. Run it in a session only when asked.
+Everything else: every page check at 1440x900, 1920x1080 and 1280x720 with its walks (presenter mode, Back, reloads, Start over, the pane, a tap, the page alone), the parts in `tests/pages/parts/` (the walks of the fixes that built each page, their snapshots of the day cut out), every page's Options, small screens and room, frames against main when `app/` changed, `check_preview.py --browser`, the orientation and Punic Wars checks and every page played through. It runs by itself on GitHub (`.github/workflows/full-checks.yml`), dealt out to at most 18 machines. Run it in a session only when asked.
+
+### What runs when (Morgan, 28 Dec 2026)
+
+| When | What runs |
+|---|---|
+| A pull request | the checks its changed files can affect; the checks of the files always |
+| A push to `main` (a merge) | the checks of the files |
+| Every night, about 2 a.m. Pacific | everything, on `main`, and two reports on the Punic pages (info boxes, pace) |
+| By hand: GitHub, Actions, "full checks", Run workflow | everything, on the branch chosen there |
+
+This replaces the decision of 21 Dec 2026 (D-421, D-422), under which the whole full tier ran on every pull request and again after every merge. The cost: when two merges that are each fine alone clash, it shows the next morning, not within the hour. A pull request is checked as it would be merged into `main` at that moment, so a clash can only come from a merge made after its run.
+
+**A nightly run that fails** shows red on GitHub under Actions. GitHub can email it, but only to the person it counts as the schedule's last editor and only if that person has turned on emails for Actions, so do not rely on it: Morgan's daily brief is the place to say it. GitHub also turns a schedule off after 60 days with no activity in a public repository.
+
+### How a pull request's checks are chosen
+
+`tests/which_checks.py` takes the changed files from git and gives each to the first rule that knows it:
+
+| Changed | Runs, beside the checks of the files |
+|---|---|
+| Documentation (`docs/`, `README.md`), a retired check, a dated pipeline script | nothing more |
+| A page's folder (`playbacks/<page>/`), or its own check script | that page, in every group |
+| A chapter file; the main page or a course page | the chapter's pages; what opens those pages |
+| Battle data (the CSV files) | the made-up test pages. The checks of the files rebuild every page from the data and fail if one was not rebuilt, so every page the data changed is itself among the changed files |
+| A check script | every check that starts it or uses it |
+| `app/`, `tools/`, the workflow, the code the checks share, **anything it does not know** | everything (and, for `app/`, the frames against main) |
+
+The run's page on GitHub starts with this: each changed file and what it can affect, then what was left out and why. What was left out is never called passed. `tests/data/check_selector.py` holds the rules to their word on every run.
+
+Three files that change in most fixes no longer send every page: `check_preview.py` and `data_guard.py` look at files only, and always run (the pages `check_preview.py --browser` opens are in `tests/preview/check_preview_browser.py`); and what `standard.py` asks of one page and not of another is in `tests/pages/standard_pages.json`, page by page, or in that page's own file, `tests/pages/own/<page>.py`. A change to `standard.py` itself still runs all of `standard`: put a page's own check in its own file.
 
 ### If the repository goes private
 
-Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: drop `pull_request:` and keep `push: branches: [main]` (after each merge), or add a nightly `schedule:`, or run it on Morgan's Mac as a self-hosted runner.
+Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: make the nightly `schedule:` weekly, or run it on Morgan's Mac as a self-hosted runner.
 
 ### What a red full tier means (23 Dec 2026)
 
@@ -53,16 +84,18 @@ No part of the chapter's checks times the page on the machine's clock any more. 
 
 | Group | What it runs |
 |---|---|
-| `files` | the file checks and the data tools |
-| `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself |
-| `standard` | every page's Options, small screens and room; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); `check_preview.py --browser` |
+| `files` | always: the file checks, the data tools, what each page check asks of the files alone (`tests/pages/formats.py`), and the checks of the checks |
+| `standard` | every page's Options, small screens, room, pictures and relief; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); `check_preview.py --browser` |
+| `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself; Trenton's three pages |
 | `frames` | every page's drawn frames against main's, when `app/` changed |
 | `orientation` | the orientation and Punic Wars page checks |
-| `lifecycle-1` to `-4` | every Punic page played through: forces enter and leave with a reason (SR-55) |
-| `camera-1` to `-5` | every page played through: the camera does not pulse, and the forces are on the screen (SR-58) |
-| `punic` | the sides of the lines' frames, the sea battles' camera, the pace of the Carolinas campaign, two reports |
+| `play` | every page played through once: the camera does not pulse, and the forces are on the screen (SR-58); on the Punic pages, forces enter and leave with a reason (SR-55) |
+| `punic` | the sides of the lines' frames (reported), the sea battles' camera, the pace of the Carolinas campaign |
+| `reports` | at night only: what the info boxes (SR-66) and the pace (SR-65) measure on the Punic pages; reported, never failed |
 
-The `lifecycle` and `camera` groups play the pages at a reader's speed, so they take as long as the pages do; `tests/orientation/shares.py` deals the pages out. A new page is dealt out by itself.
+Every check is one line, a "piece", in `tests/pieces.py`: what it runs, what it looks at and, in `tests/pieces_seconds.json`, how long it took on GitHub. The pieces are dealt out so that no machine has more than about half an hour. A new page, part or screen size becomes a piece by itself or `tests/data/check_full_tier.py` fails; one not measured yet counts as a long one.
+
+The `play` group plays the pages at a reader's speed, so it takes as long as the pages do. Until 28 Dec 2026 a Punic page was played twice, once for the camera (`pulse_check.py`) and once for the forces (`check_punic_lifecycle.py`); `tests/orientation/play_pages.py` now asks both judges of one play-through. Both still run alone.
 
 ### How much two runs of the same page differ
 
@@ -91,7 +124,8 @@ No `check_fixN.py` per fix any more. A fix adds its assertions to the page's reg
 
 - something a program can read from the files (a row, a setting, the exporter refusing a bad value) goes in that page's `formats()`;
 - something the page draws or does as it plays goes in its `quick()` if it reads from the one play-through (`common.recording()`), else in its `full()`;
-- a rule for every page goes in `tests/pages/standard.py`, for the chapter in `tests/pages/chapter.py`.
+- a rule for every page goes in `tests/pages/standard.py`, for the chapter in `tests/pages/chapter.py`;
+- what is true of one page only goes in that page's own check, or, for a page without one, in its lines in `tests/pages/standard_pages.json` or in `tests/pages/own/<page>.py`. Then only that page is checked again.
 
 Never compare with "main as this fix found it": that fails as soon as the next fix moves on. Ask the rule, or compare with `origin/main` (`check_preview.py`, `data_guard.py`), which moves with main.
 
@@ -99,7 +133,7 @@ Never compare with "main as this fix found it": that fails as soon as the next f
 
 Paste this paragraph into every fix prompt, in place of the old list of checks:
 
-> **Before every pull request.** Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes; `--pages chapter` for all five pages of the Greene chapter), one browser check at a time, and report its last line. Do not run the full tier: it runs by itself on the pull request (GitHub Actions, "full checks"), and Morgan sees its result there. Do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (see `docs/testing.md`). End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
+> **Before every pull request.** Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes; `--pages chapter` for all five pages of the Greene chapter), one browser check at a time, and report its last line. Do not run the full tier: the part of it this change can affect runs by itself on the pull request (GitHub Actions, "full checks"), and Morgan sees its result there; all of it runs on `main` every night. Do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (see `docs/testing.md`). End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
 >
 > **Do not open the PRD, the feature tracker or the Decision Register** (SR-52): the end-of-day close-out updates them. End the outcome note with a **For the close-out** section, filled in from the template below. Take the next free D id after the highest one in the register **and** in any outcome note written since the last close-out (reading the register for that is allowed; do not edit it).
 

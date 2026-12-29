@@ -1,6 +1,8 @@
 # Which check guards which rule (21 Dec 2026, the check diet)
 
-One line a standing rule (index `docs/standing-rules.md`, one file a rule in `docs/rules/`): the checks that hold it, quick tier first (`tests/run_quick.py`, every fix session) and then the full tier (`tests/run_full.py`, on the pull request). Each rule's file carries its row from this map as its "Check" line (28 Dec 2026): change both together. **Person's look** means no program checks the rule: a person sees it, or the Opus audit does. Morgan's decisions (D ids) are named where a check holds one; the whole list is in `docs/testing.md`'s page table and each check's own header.
+One line a standing rule (index `docs/standing-rules.md`, one file a rule in `docs/rules/`): the checks that hold it, quick tier first (`tests/run_quick.py`, every fix session) and then the full tier (`tests/run_full.py`, on GitHub: on a pull request the checks its changed files can affect, `tests/which_checks.py`; all of them on `main` every night, since 28 Dec 2026). Each rule's file carries its row from this map as its "Check" line (28 Dec 2026): change both together. **Person's look** means no program checks the rule: a person sees it, or the Opus audit does. Morgan's decisions (D ids) are named where a check holds one; the whole list is in `docs/testing.md`'s page table and each check's own header.
+
+A page's own checks may stand in `tests/pages/standard_pages.json` or `tests/pages/own/<page>.py`; `pages/standard` below covers them. `check_preview.py --browser` runs `tests/preview/check_preview_browser.py`. `orientation/pulse_check` and `orientation/check_punic_lifecycle` are asked of one play-through on GitHub (`tests/orientation/play_pages.py`).
 
 Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check` = `tools/export_battles.py --check` (quick); `bytes` = `tests/preview/check_preview.py` files part (quick); `guard` = `tests/pages/data_guard.py` (quick); `pages/x` = `tests/pages/x.py`; `parts/x` = `tests/pages/parts/x.py` (full unless marked); `orientation/x` = `tests/orientation/x.py` (full).
 
@@ -67,11 +69,11 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-59 A box on the side it is about | consistency | | |
 | SR-60 "Battle ahead", not its result | consistency; pages/chapter (no clash drawn with its result) | parts/chapter_walk | |
 | SR-61 A march keeps its line until a set point | consistency | orientation/check_punic_lifecycle | |
-| SR-62 A frame changes side only when it faced about | export --check | orientation/side_check --all | |
+| SR-62 A frame changes side only when it faced about | export --check | orientation/side_check (reported only: without --strict it lists the flips and fails nothing) | the list, on the run's page |
 | SR-63 A march passes its rows without stopping | lead-up, campaign, sc_1781 (no halt over 0.3 s while a force moves); guilford (no stop) | | the other pages |
 | SR-64 The closing stop before a battle | | | yes |
-| SR-65 One movement rate; quiet stretches faster | the five chapter pages (no halt, lengths); pages/chapter (Guilford within a quarter of Cowpens) | orientation/pace_report (reported only) | the Punic pages' pace (pace_report only reports) |
-| SR-66 Info boxes clear of what they point at | the five chapter pages (nothing under the box, no number on anything, every frame) | orientation/box_check (Punic pages: reported only) | the Punic pages' boxes (box_check only reports) |
+| SR-65 One movement rate; quiet stretches faster | the five chapter pages (no halt, lengths); pages/chapter (Guilford within a quarter of Cowpens) | orientation/pace_report (reported only, every night) | the Punic pages' pace (pace_report only reports) |
+| SR-66 Info boxes clear of what they point at | the five chapter pages (nothing under the box, no number on anything, every frame) | orientation/box_check (Punic pages: reported only, every night) | the Punic pages' boxes (box_check only reports) |
 | SR-67 Lines grow and go | consistency; pages/guilford (grow 4 s); pages/lead_up (Cornwallis's and Gates's lines grow, then fade in 1 s) | the same at three sizes; orientation/check_punic_lifecycle | |
 | SR-68 Boxes: Full / Headlines / Off | | orientation/check_punic_chain --browser, check_punic_lifecycle | |
 | SR-69 Levels follow the zoom | export --check; pages/standard (`standard_key_rows`: `levels.to` on a battle followed by the clock) | orientation/check_punic_battles, check_punic_siege; pages/standard (`standard_key`: the fold is into the nearest unit above, D-111) | |
