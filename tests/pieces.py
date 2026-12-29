@@ -106,6 +106,7 @@ def pieces():
 def seconds(key, piece): return SECONDS.get(key, UNMEASURED[piece.group])
 
 
+TOGETHER = {'punic': 'orientation'}   # two groups that share their machines, being short
 SETUP, MOST = 60, 18   # seconds a machine takes to be ready; the most machines in a run (GitHub's Free plan runs 20 jobs at once)
 
 
@@ -117,7 +118,7 @@ def deal(P, aim=None):
             got = deal(P, aim)
             if len(got) <= MOST: return got
     out = []; groups = collections.OrderedDict()
-    for k, p in P.items(): groups.setdefault(p.group, []).append(k)
+    for k, p in P.items(): groups.setdefault(TOGETHER.get(p.group, p.group), []).append(k)
     for g, keys in groups.items():
         T = {k: seconds(k, P[k]) for k in keys}; n = min(len(keys), max(1, -(-sum(T.values()) // max(1, aim - SETUP))))
         while True:
@@ -125,6 +126,7 @@ def deal(P, aim=None):
             for k in sorted(keys, key=lambda k: (-T[k], k)): b = min(box, key=lambda b: b[0]); b[0] += T[k]; b[1].append(k)
             if n >= len(keys) or max(b[0] for b in box) + SETUP <= aim: break
             n += 1
+        g = ' and '.join(dict.fromkeys(P[k].group for k in keys))
         out += [('%s%s' % (g, ' %d of %d' % (i + 1, n) if n > 1 else ''), sorted(b[1], key=keys.index), b[0] + SETUP) for i, b in enumerate(box)]
     return out
 
