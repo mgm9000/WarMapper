@@ -12,6 +12,7 @@ import json, os, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
+import draft_mark
 FILES = ('catalog.json', 'docs/page-index.md'); PAGE, WAR = 'zama', 'Punic Wars'
 
 
@@ -49,11 +50,12 @@ def main():
         ok('a status changed and not exported: --check fails and names the catalog', rc and 'FAIL catalog.json is out of date' in out, out)
         rc, out = run('export_battles'); run('build'); rc2, out2 = run('export_battles', '--check')
         ok('exported: --check passes', not rc and not rc2 and entry(PAGE)['status'] == 'draft', out2)
-        ok('draft changed no page', everything() == pages)
+        unmarked = lambda P: {k: draft_mark.strip(v.decode('utf-8')) for k, v in P.items()}   # the Draft ribbon links home from a page that is not final
+        ok('draft changed no page but its Draft ribbon', unmarked(everything()) == unmarked(pages) and 'data-live="%smaps/' % draft_mark.LIVE not in read('playbacks/%s/index.html' % PAGE))
 
         html = 'playbacks/%s/index.html' % PAGE
         row(status='preview'); run('export_battles', PAGE); run('build')
-        ok('preview: search engines are asked to leave the page alone, and no other page changed', read(html) == pages[html].decode('utf-8').replace('<meta charset="utf-8">', '<meta charset="utf-8">' + noindex, 1)
+        ok('preview: search engines are asked to leave the page alone, and no other page changed', draft_mark.strip(read(html)) == draft_mark.strip(pages[html].decode('utf-8')).replace('<meta charset="utf-8">', '<meta charset="utf-8">' + noindex, 1)
            and {k: v for k, v in everything().items() if k != html} == {k: v for k, v in pages.items() if k != html})
         row(status='final'); T = data_io.table(WAR, 'Playbacks')
         T.add(dict(T.get(PAGE), playback_id='test-page', battle_file_id='test-page', title='A page of the test')); data_io.save()
