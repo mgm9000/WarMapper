@@ -16,7 +16,7 @@ One command, one browser, one check at a time. It runs:
 2. `tools/consistency_check.py --against origin/main`: every battle rebuilt from the CSV files; the shared rules a program can check; what changed since main.
 3. `tests/preview/check_preview.py --against origin/main`: every page the fix did not touch is byte for byte main's, and nothing links to a preview.
 4. `tests/pages/data_guard.py`: no quoted text and no source's wording changed; with `--frozen positions`, no place, time, route, method, confidence or precision moved.
-5. The checks of the checks (`tests/data/`: nothing left out of the full tier, the selector picks what a change can affect) and what every page check asks of the files alone (`tests/pages/formats.py`).
+5. The checks of the checks (`tests/data/`: nothing left out of the full tier, the selector picks what a change can affect, a change file with a wrong line writes nothing) and what every page check asks of the files alone (`tests/pages/formats.py`).
 6. Each named page's regression check, quick tier (`tests/pages/<page>.py`): its rows and settings without a browser, the page played through once from the chapter at 1440x900 on the page's own clock, and opened on a phone (390x844). When any of the chapter's pages is named, the chapter's own rules and the chain's length too (`tests/pages/chapter.py`). A page outside the chapter is opened alone at 1440x900 and on a phone (`tests/pages/standard.py`).
 
 Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapter pages 6.9 minutes; one page about 2; `--pages none` about 1). The page's own clock: the checks step the page 80 ms a frame and read what it draws, so the seconds they report are the page's and not the machine's. A slow or busy machine takes longer to run them but measures the same page. With the map's own drawing switched off while the clock is stepped (the symbols, numbers, boxes and camera are the page's, frame for frame), a frame costs about a third.
@@ -133,13 +133,27 @@ No `check_fixN.py` per fix any more. A fix adds its assertions to the page's reg
 
 Never compare with "main as this fix found it": that fails as soon as the next fix moves on. Ask the rule, or compare with `origin/main` (`check_preview.py`, `data_guard.py`), which moves with main.
 
+## Working rules (every session)
+
+Adopted 29 Dec 2026 (from the efficiency review of 28 Dec, section 1). They hold in **every** WarMapper session: fixes and builds, and also planning, research, mock-up and audit sessions that open no pull request.
+
+- **A. A new rule is for every war unless Morgan says otherwise.** Build it once, as a preset setting that is on for every new page. Older pages stay byte for byte the same until he has looked. Ask only which older pages change now.
+- **B. Pictures before rows.** A new kind of page or view gets a mock-up of each view and its numbered event list. Morgan approves them before any data is loaded.
+- **C. Decide by precedent.** If the Decision Register already answers the question for another war or page, apply that answer, list it in the report under **"Applied by precedent"** with its D id, and carry on. Morgan can overrule it. Precedent never covers: merging; publishing or changing a page's status; deleting; changing a position, time, route or rating; or changing how an older page looks.
+- **D. Questions at the start, work meanwhile.** Ask all the questions together in the first ten minutes, each with a recommended answer. Then do everything that does not depend on the answers.
+- **E. A session reports by itself.** At the start: the steps and how long they should take. One line as each step ends. The final report opens with the live link at the exact moment to look at (where there is a page to see), the pull request link (where there is one), and what Morgan must do. When stopping for him, send a notification, where the chat can.
+- **F. One pull request per page per review.** Small fixes to one page travel together.
+- **G. Row changes are data, not a new program.** A fix lists its row changes in a change file in `pipeline/changes/` (war, sheet, row id, column, old value, new value, source, D id). `tools/apply_changes.py` applies it, and writes nothing if an old value does not match (`pipeline/changes/README.md`). Bulk or computed changes stay a dated script.
+
 ## Before every pull request (the block for fix prompts)
 
 Paste this paragraph into every fix prompt, in place of the old list of checks:
 
+> **Follow the working rules** (`docs/testing.md`, "Working rules (every session)").
+>
 > **Before every pull request.** Run `python3 tests/run_quick.py --pages <the pages this fix touched>` (add `--frozen positions` when the fix changes only words, pace, camera or boxes; `--pages chapter` for all five pages of the Greene chapter), one browser check at a time, and report its last line. Do not run the full tier: the part of it this change can affect runs by itself on the pull request (GitHub Actions, "full checks"), and Morgan sees its result there; all of it runs on `main` every night. Do not write a `check_fixN.py`: add this fix's assertions to the page's regression check in `tests/pages/` (see `docs/testing.md`). End the outcome note with a **Session timing** section: the kind of fix (text and rows, player code, or position data); start and end time (PT); minutes running checks; minutes waiting on an audit; number of check runs; whether the full tier ran.
 >
-> **Do not open the PRD, the feature tracker or the Decision Register** (SR-52): the end-of-day close-out updates them. End the outcome note with a **For the close-out** section, filled in from the template below. Take the next free D id after the highest one in the register **and** in any outcome note written since the last close-out (reading the register for that is allowed; do not edit it).
+> **Do not open the PRD or the feature tracker, and do not edit them or the Decision Register** (SR-52): the end-of-day close-out updates them. You may **read** the Decision Register, for working rule C and for the next D id. End the outcome note with a **For the close-out** section, filled in from the template below. Take the next free D id after the highest one in the register **and** in any outcome note written since the last close-out.
 
 Template (write "none" where there is nothing; a planning or audit session that makes a decision leaves it too):
 

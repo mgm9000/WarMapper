@@ -23,6 +23,7 @@ CASES = [   # the changed files, and what must run beside the checks of the file
     ('a retired check', ['tests/retired/sc_legs.py'], set()),
     ('an exception to the byte-for-byte comparison', ['tests/preview/check_preview.py', 'tests/pages/data_guard.py'], set()),
     ('a dated pipeline script', ['pipeline/some_fix_2027_01_01.py'], set()),
+    ('a change file', ['pipeline/changes/2027-01-01-some-fix.csv'], set()),
     ('one page', ['playbacks/zama/battle.json', 'playbacks/zama/index.html'], at('zama')),
     ('one page and its note', ['playbacks/zama/battle.json', 'docs/x.md'], at('zama')),
     ('two pages', ['playbacks/zama/battle.json', 'playbacks/ypres/index.html'], at('zama', 'ypres')),

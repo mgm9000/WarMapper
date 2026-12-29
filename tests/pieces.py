@@ -62,7 +62,7 @@ def pieces():
                       ('check_preview.py (files)', T + 'preview/check_preview.py --against origin/main'), ('data_guard.py', T + 'pages/data_guard.py'), ('pages/formats.py', T + 'pages/formats.py'),
                       ('check_data.py', T + 'data/check_data.py'), ('check_runner_reasons.py', T + 'data/check_runner_reasons.py'), ('check_full_tier.py', T + 'data/check_full_tier.py'),
                       ('check_selector.py', T + 'data/check_selector.py'), ('check_camera_judge.py', T + 'data/check_camera_judge.py'), ('check_chapter_refusal.py', T + 'data/check_chapter_refusal.py'),
-                      ('check_names_index_rules.py', O + 'check_names_index_rules.py'), ('check_punic_chain.py (files)', O + 'check_punic_chain.py'), ('make_views_demo.py', T + 'views/make_views_demo.py')):
+                      ('check_apply_changes.py', T + 'data/check_apply_changes.py'), ('check_names_index_rules.py', O + 'check_names_index_rules.py'), ('check_punic_chain.py (files)', O + 'check_punic_chain.py'), ('make_views_demo.py', T + 'views/make_views_demo.py')):
         add('files', name, cmd)
     # standard: a page as anyone opens it
     for p in every: add('standard', 'pages/standard.py: ' + p, [PY, T + 'pages/standard.py', '--tier', 'full', '--pages', p], p)
