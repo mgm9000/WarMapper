@@ -294,7 +294,7 @@ def course_page(cdir):
                     + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
                     + '</ul></section>')
     footer = ['    <p>%s</p>' % esc(pg['footer_note']),
-              '    <p>Prototype: none of the history on WarMapper has been checked by a historian. Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
+              '    <p>Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
