@@ -574,6 +574,19 @@ def trenton_audit_only(rev, name):
     return C.page_current(name)
 
 
+def historian_note_only(rev, path):
+    """Morgan, 28 Dec 2026 ("For all pages, Remove 'nothing has been checked by a historian'"). The thirty-first exception to "every standard page stays
+    byte-identical to main": a battle file, built page or course page may differ from main only by that sentence being gone (the course pages say it
+    in their own words), and in nothing else."""
+    old = git_show(rev, path); here = os.path.join(ROOT, path)
+    if old is None or not os.path.exists(here): return False
+    new = old
+    for was in (b'Prototype: none of the history on WarMapper has been checked by a historian. ', b' Nothing here has been checked by a historian.',
+                b'Nothing here has been checked by a historian. ', b'Nothing here has been checked by a historian.'):
+        new = new.replace(was, b'')
+    return new != old and new == open(here, 'rb').read()
+
+
 def home_card_only(rev):
     """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
     old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
@@ -1190,8 +1203,11 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
+    unnoted = [f for f in bad if historian_note_only(rev, f)]
+    bad = [f for f in bad if f not in unnoted]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
