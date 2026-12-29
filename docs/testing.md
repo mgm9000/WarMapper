@@ -88,7 +88,7 @@ No part of the chapter's checks times the page on the machine's clock any more. 
 | `files` | always: the file checks, the data tools, what each page check asks of the files alone (`tests/pages/formats.py`), and the checks of the checks |
 | `standard` | every page's Options, small screens, room, pictures and relief; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); `check_preview.py --browser` |
 | `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself; Trenton's three pages |
-| `frames` | every page's drawn frames against main's, when `app/` changed |
+| `frames` | every page's drawn frames against main's (every view of a page in views), when `app/` changed |
 | `orientation` | the orientation and Punic Wars page checks |
 | `play` | every page played through once: the camera does not pulse, and the forces are on the screen (SR-58); on the Punic pages, forces enter and leave with a reason (SR-55) |
 | `punic` | the sides of the lines' frames (reported), the sea battles' camera, the pace of the Carolinas campaign |
@@ -100,7 +100,7 @@ The `play` group plays the pages at a reader's speed, so it takes as long as the
 
 ### How much two runs of the same page differ
 
-Not at all. On 23 Dec 2026 GitHub drew `pw2-hannibal-march` seven times and every page twice from the same code: 38 comparisons of 1,200 frames each, and no symbol, camera or clock differed by anything. So the comparison with main (`frames`) allows no differing frame, and half a pixel for a symbol's place. It names the frames that differ, the moment, and each symbol that moved with its distance. A page that differs is drawn a second time, both copies: a change to the player draws the same difference every time and fails; what comes once and not again is noted. To measure again: GitHub, Actions, "full checks", Run workflow, and give the number of runs (`tests/pages/standard.py --frames-main`).
+Not at all. On 23 Dec 2026 GitHub drew `pw2-hannibal-march` seven times and every page twice from the same code: 38 comparisons of 1,200 frames each, and no symbol, camera or clock differed by anything. So the comparison with main (`frames`) allows no differing frame, and half a pixel for a symbol's place. It names the frames that differ, the moment, and each symbol that moved with its distance. A page that differs is drawn a second time, both copies: a change to the player draws the same difference every time and fails; what comes once and not again is noted. A page in views is compared in every view, each until nothing more changes (since 28 Dec 2026: before, only its first view was, and the lead-up's first view is a still picture). To measure again: GitHub, Actions, "full checks", Run workflow, and give the number of runs (`tests/pages/standard.py --frames-main`).
 
 ## Ready-made relief (23 Dec 2026)
 
