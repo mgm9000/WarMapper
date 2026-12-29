@@ -22,6 +22,9 @@ NC = 'FAIL 1280x720 View 3: lines through colony names (points of a line inside 
 DE = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 1'
 LU = 'pages/lead_up.py: lead_up_borders'
 borders = lambda *w: '  FAIL part lead_up_borders: failed (512 s): ' + ' | '.join(w)
+HM = 'play_pages.py: pw2-hannibal-march'
+def pulse(s, c, t, w, gap, day): return '  FAIL pw2-hannibal-march: a pulse: closer at %d s (%+.2f), then wider at %d s (%+.2f), %d s apart (-0234-%s)' % (s, c, t, -w, gap, day)
+def small(s, c, day): return '  FAIL pw2-hannibal-march: a small change of scale at %d s: %+.2f of a zoom level (%s)' % (s, c, day)
 CASES = [   # step, its lines, known?
     (LU, [borders(NC), 'lead_up (full): 1 failure(s)'], True),
     (LU, [borders(NC, NC.replace('VA 3', 'VA 1'))], True),
@@ -42,6 +45,19 @@ CASES = [   # step, its lines, known?
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 87% of the units that are moving or in place on their current row are on the screen'], True),
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 86% of the units that are moving or in place on their current row are on the screen'], False),   # worse than on record
+    (HM, [pulse(41, .07, 43, .49, 2, '10-14'), small(41, .07, '-0236-11-01')], True),                # D-577, as GitHub measured it, 24 to 28 Dec 2026
+    (HM, [pulse(41, .11, 43, .53, 2, '10-14'), small(41, .11, '-0236-11-01')], True),
+    (HM, [pulse(39, .06, 45, .44, 6, '07-12')], True),
+    (HM, [pulse(42, .06, 42, .45, 0, '03-29'), small(42, .06, '-0235-04-02')], True),
+    (HM, [pulse(40, .05, 43, .44, 3, '10-14'), '  FAIL pw2-hannibal-march: only 89% of the units that are moving or in place on their current row are on the screen'], True),
+    (HM, [pulse(41, .16, 43, .53, 2, '10-14')], False),                                               # bigger than on record
+    (HM, [pulse(41, .07, 43, .90, 2, '10-14')], False),                                               # the widening is another one
+    (HM, [pulse(141, .07, 143, .49, 2, '10-14')], False),                                             # at another moment
+    (HM, [pulse(41, .07, 43, .49, 2, '10-14').replace('-0234-', '-0217-')], False),
+    (HM, [small(41, -.07, '-0236-11-01')], False),                                                    # the other way
+    (HM, [small(326, -.07, '-0217-07-15')], False),                                                   # another small change, seen before 23 Dec 2026
+    (HM, [pulse(41, .07, 43, .49, 2, '10-14'), '  FAIL pw2-hannibal-march: PW-X vanished at -0217-01-01 with no box (its end state: stays)'], False),   # another rule beside it
+    ('play_pages.py: pw2-the-long-war', [pulse(41, .07, 43, .49, 2, '10-14').replace('pw2-hannibal-march', 'pw2-the-long-war')], False),             # another page
     ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: only 90% of the units that are moving or in place on their current row are on the screen'], True),       # the same rounding (D-526)
     ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: only 85% of the units that are moving or in place on their current row are on the screen'], False),      # worse than on record
     ('play_pages.py: pw2-africa', ['  FAIL pw2-africa: only 90% of the units that are moving or in place on their current row are on the screen'], False),           # another page

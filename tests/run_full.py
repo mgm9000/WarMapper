@@ -38,6 +38,7 @@ def command(piece): return [(PY if i == 0 and x == PC.PY else x).replace('{shots
 # one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. By the check's name, without what follows ": " (its page or part).
 _IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
 BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
+D577 = "D-577: Hannibal's march: the camera creeps a little closer at about 42 seconds, before it widens for the years 236 to 234 BCE, on some runs only: to be fixed in the player"
 KNOWN = {'pages/lead_up.py': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
@@ -45,6 +46,9 @@ KNOWN = {'pages/lead_up.py': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),
              (r'FAIL ypres: only 8[3-9]% of the drawn units are on the screen', 'D-435: First Ypres: the view closes in on the salient and loses the forces to the north: to be fixed, showing the whole front'),
              (r'FAIL pw2-hannibal-march: only (?:8[7-9]|90)% of the units that are moving or in place on their current row are on the screen', "D-436: Hannibal's march: Sempronius's voyage from Sicily to Ariminum is off the screen: to be fixed"),
+             # D-577, Morgan, 29 Dec 2026: "yes. known fault". Seen 12 times, 24 to 28 Dec: closer by 0.05 to 0.11 at 39 to 43 s, then the planned widening (0.44 to 0.53); it comes and goes with the machine
+             (r'FAIL pw2-hannibal-march: a pulse: closer at (?:3[89]|4[0-5]) s \(\+0\.(?:0[5-9]|1[0-2])\), then wider at 4[1-7] s \(-0\.(?:4[2-9]|5[0-5])\), [0-7] s apart \(-0234-(?:0[3-9]|10)-\d\d\)', D577),
+             (r'FAIL pw2-hannibal-march: a small change of scale at (?:3[89]|4[0-5]) s: \+0\.(?:0[5-9]|1[0-2]) of a zoom level \((?:-0236-1[12]|-0235-\d\d)-\d\d\)', D577),
              (r'FAIL pw2-the-long-war: only (?:8[6-9]|90)% of the units that are moving or in place on their current row are on the screen', 'D-437: The long war: the Scipios and Hasdrubal march in Spain while the camera is on Italy: as Morgan intends'),
              (r'FAIL pw2-the-long-war: a small change of scale at \d+ s: \+0\.(?:0[89]|1[0-4]) of a zoom level \((-0213-01-|-0211-01-|-0210-01-|-0210-0[67]-)\d\d\)', 'D-438: The long war: the camera jumps a little closer, stops, then closes in (going from 200 to 100 km): to be fixed in the player'),
              (r'FAIL pw2-spain-and-italy: a small change of scale at \d+ s: \+0\.(?:0[89]|1[0-4]) of a zoom level \((-0209-04-|-0208-01-)\d\d\)', 'D-438: Spain and Italy: the same small jump (200 to 100 km): to be fixed in the player')]}
