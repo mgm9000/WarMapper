@@ -509,8 +509,8 @@ trenton,bases.6.short,1776,,
 trenton,bases.6.recon,trenton-1776,,
 trenton,bases.6.terrain,"{""zoom"": 13, ""extent"": [-75.03, 40.075, -74.6, 40.435], ""open_m"": 60, ""smooth_m"": 50, ""relief"": 3, ""spots_from"": 13.6, ""doubt"": false, ""about"": ""In the United States these tiles come from the USGS's National Elevation Dataset, a survey of the bare ground with no buildings or trees in it. Bumps narrower than about 60 m are taken off and the rest smoothed over about 50 m. Heights are in metres, good to a metre or two. This is today's ground, not that of 1776: Trenton is built over, the river bank there is filled out, and the airport, the quarries, the wide cuts of the highways and the two canals still show here and there in the shading."", ""beyond"": ""Beyond the dotted line the roads of 1776 stop: only the river and today's relief and contours are drawn there, so the map fills the window.""}",,
 trenton-lead-up-1776,based_on,"[""orientation"", ""us-maps""]",,
-trenton-lead-up-1776,page_title,"The Trenton campaign, 1776 to 1777",,
-trenton-lead-up-1776,clock_title,Trenton campaign 1776,,
+trenton-lead-up-1776,page_title,Battle of Trenton,,
+trenton-lead-up-1776,clock_title,Battle of Trenton,,
 trenton-lead-up-1776,orientation.flags.sides,"{""CR"": ""union-1606"", ""US"": ""grand-union-1776""}",,"Morgan, 24 Dec 2026: ""For Trenton use the 1776 flag"""
 trenton-lead-up-1776,orientation.flags.scale,1.65,,"Morgan, 25 Dec 2026: ""B"" (half as large again, D-481)"
 trenton-lead-up-1776,symbols.ship_scale,1.45,,
@@ -522,8 +522,8 @@ trenton-lead-up-1776,borders.opacity,0.8,,
 trenton-lead-up-1776,borders.dot_dash,"[0, 2.2]",,
 trenton-lead-up-1776,borders.dot_width,1.7,,
 trenton-aftermath-1777,based_on,"[""orientation"", ""us-maps""]",,
-trenton-aftermath-1777,page_title,"The Trenton campaign, 1776 to 1777",,
-trenton-aftermath-1777,clock_title,Trenton campaign 1776-77,,
+trenton-aftermath-1777,page_title,Battle of Trenton,,
+trenton-aftermath-1777,clock_title,Battle of Trenton,,
 trenton-aftermath-1777,orientation.flags.sides,"{""CR"": ""union-1606"", ""US"": ""grand-union-1776""}",,"Morgan, 24 Dec 2026: ""For Trenton use the 1776 flag"""
 trenton-aftermath-1777,orientation.flags.scale,1.65,,"Morgan, 25 Dec 2026: ""B"" (half as large again, D-481)"
 trenton-aftermath-1777,symbols.ship_scale,1.45,,

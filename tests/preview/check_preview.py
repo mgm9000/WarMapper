@@ -587,6 +587,18 @@ def historian_note_only(rev, path):
     return new != old and new == open(here, 'rb').read()
 
 
+def battle_of_trenton_only(rev, path):
+    """Morgan, 29 Dec 2026 (D-580: "Trenton should be 'Battle of Trenton' not a Campaign"; asked whether readers should see it: "Yes. they should see Battle of Trenton"). The thirty-second
+    exception to "every standard page stays byte-identical to main": the two Trenton pages in views, the HIST 340 course page and the main page may differ from main only in that name in place of the
+    old one, on the page, in the tab and in the date box, and in nothing else."""
+    if path not in ('index.html', 'courses/hist-340/index.html') and not path.startswith(('playbacks/trenton-lead-up-1776/', 'playbacks/trenton-aftermath-1777/')): return False
+    old = git_show(rev, path); here = os.path.join(ROOT, path)
+    if old is None or not os.path.exists(here): return False
+    new = old
+    for was in (b'The Trenton campaign, 1776 to 1777', b'Trenton campaign 1776-77', b'Trenton campaign 1776'): new = new.replace(was, b'Battle of Trenton')
+    return new != old and new == open(here, 'rb').read()
+
+
 def home_card_only(rev):
     """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
     old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
@@ -1042,10 +1054,13 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
+    renamed = [f for f in bad if battle_of_trenton_only(rev, f)]
+    bad = [f for f in bad if f not in renamed]
     unnoted = [f for f in bad if historian_note_only(rev, f)]
     bad = [f for f in bad if f not in unnoted]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))

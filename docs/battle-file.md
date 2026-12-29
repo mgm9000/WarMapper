@@ -922,7 +922,7 @@ battle file into the page.
 
 ## The pages, and their status (29 Dec 2026)
 
-A page is a row of a war's `Playbacks` sheet. The export makes from those rows the catalog, `catalog.json` (each page's war, campaign, chapter, dates,
+A page is a row of a war's `Playbacks` sheet. The export makes from those rows the catalog, `catalog.json` (each page's war, campaigns, chapter, dates,
 status and path; the chapters and the courses with their pages in order), and [`page-index.md`](page-index.md), the same for a person to read.
 `tools/build.py` takes its lists of pages from the catalog. No page is listed by hand any more. Code: `tools/page_catalog.py`.
 
@@ -938,9 +938,10 @@ status and path; the chapters and the courses with their pages in order), and [`
 - **To change a status:** the `status` cell, then the export and the build. For `retired`, fill the three `retired_` cells as well.
 - **Chapters** come from the `Chapters` sheet and from the `chapters` of `courses/<course>/course.json`. After a change to either, run the export too:
   `export_battles.py --check` fails while the catalog is out of date. A page may be in one chapter.
-- **Campaign:** a series of battles and military operations to achieve a strategic end (Morgan, 29 Dec 2026). The catalog gives the campaign the data has, for
-  internal use; many of those rows only keep one page's rows apart from another's. Where Morgan has said a row is not a campaign, its `part_of` on
-  `Campaigns` says what its pages are part of, and the catalog gives them no campaign (so far Trenton's three pages: "Battle of Trenton").
+- **Campaign:** a series of battles and military operations to achieve a strategic end (Morgan, 29 Dec 2026). A page's `campaigns` cell
+  names the ones it belongs to, by their id on the `Campaigns` sheet, the main one first: `PUN2-ITALY; PUN2-SPAIN`. A page may belong to several, or to
+  none (Trenton's three pages: "Battle of Trenton" is not a campaign). `campaign_id` is something else: it says which rows of the data are the page's, and
+  many rows of `Campaigns` exist only for that. For internal use: no page shows a campaign from here.
 
 ## Where each part comes from in the battle data
 

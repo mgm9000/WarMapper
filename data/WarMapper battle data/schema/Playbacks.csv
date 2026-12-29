@@ -6,6 +6,7 @@ retired_to,text,,,,"a retired page only: where the pointer leads, as an address 
 retired_to_name,text,,,,a retired page only: what the pointer calls that page
 battle_file_id,text,,,,
 campaign_id,text,,,Campaigns.campaign_id,
+campaigns,text,,,Campaigns.campaign_id (list),"the campaigns the page belongs to, by Morgan's definition (schema/Campaigns.csv, name), the main one first; empty if none. campaign_id is not this: it says which rows of the data are the page's"
 record_battles,text,,,Battles.battle_id (list),
 title,text,,,,
 subtitle,text,,,,

@@ -1,8 +1,7 @@
 column,type,required,allowed values,points to,notes
 campaign_id,text,yes,,,
 war_id,text,,,Wars.war_id,
-name,text,,,,"A campaign is a series of battles and military operations to achieve a strategic end (Morgan, 29 Dec 2026). Many rows are not that yet: they keep one page's rows apart from another's, and some names carry working notes. For internal use: readers do not see the name"
-part_of,text,,,,"filled only where Morgan has said the row is not a campaign: what its pages are part of instead, e.g. Battle of Trenton. The catalog then gives them no campaign (29 Dec 2026)"
+name,text,,,,"A campaign is a series of battles and military operations to achieve a strategic end (Morgan, 29 Dec 2026). The campaigns by that definition are the rows that Playbacks `campaigns` names. The other rows only keep one page's rows apart from another's; readers do not see their names, and some carry working notes"
 start_date,date,,,,
 end_date,date,,,,
 wikidata_qid,text,,,,
