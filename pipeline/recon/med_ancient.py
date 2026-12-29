@@ -325,7 +325,7 @@ RECON_ROW = {'recon_id': 'med-ancient', 'title': 'The Mediterranean, 264 to 146 
              'about': 'This is a WarMapper reconstruction, not a period map: no map of these years can be fitted to the ground. Its coast, rivers and lakes are today\'s (Natural Earth, '
                       'and today\'s elevation where Natural Earth has no line), corrected where an open study puts the coast or a lake of the time elsewhere: the Po and eastern Rhone '
                       'deltas, the Ebro (an estuary then), the bay north of Utica, Carthage\'s harbours, the Fucine lake. The roads follow Itiner-e\'s lines between the towns '
-                      'they joined, each from its building date; and, unseen, the sea lanes the fleets\' routes follow. The relief is today\'s ground. Nothing here has been checked by a historian.',
+                      'they joined, each from its building date; and, unseen, the sea lanes the fleets\' routes follow. The relief is today\'s ground.',
              'file': 'data/recon/med-ancient.geojson', 'style': None, 'made': '2026-11-30', 'review_status': REVIEW,
              'notes': 'Good to about 1-2 km for the coast and the main rivers where nothing changed; 3-6 km for the corrected coasts; about 2 km for the roads, which Itiner-e mostly rates conjectured.',
              'credit': 'WarMapper reconstruction from Natural Earth (public domain), the Mapzen Terrain Tiles (USGS, Copernicus EU-DEM, NOAA), Pleiades (CC BY) and the studies named on each line'}
