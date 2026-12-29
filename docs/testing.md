@@ -63,7 +63,7 @@ This replaces the decision of 21 Dec 2026 (D-421, D-422), under which the whole 
 | Documentation (`docs/`, `README.md`), a retired check, a dated pipeline script | nothing more |
 | A page's folder (`playbacks/<page>/`), or its own check script | that page, in every group |
 | A chapter file; the main page or a course page | the chapter's pages; what opens those pages |
-| Battle data (the CSV files) | the made-up test pages. The checks of the files rebuild every page from the data and fail if one was not rebuilt, so every page the data changed is itself among the changed files |
+| Battle data (the CSV files) | nothing more by itself (the shared settings: the made-up test pages too). The checks of the files rebuild every page from the data and fail if one was not rebuilt, so every page the data changed is itself among the changed files |
 | A check script | every check that starts it or uses it |
 | `app/`, `tools/`, the workflow, the code the checks share, **anything it does not know** | everything (and, for `app/`, the frames against main) |
 

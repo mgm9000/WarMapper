@@ -1,7 +1,7 @@
 """The part of the preview check that opens pages (28 Dec 2026: moved out of check_preview.py, word for word, so that a fix which only adds an exception to the byte-for-byte
 comparison there does not send these pages to be opened again).
 
-  python3 tests/preview/check_preview_browser.py          about ten minutes on GitHub; python3 tests/preview/check_preview.py --browser runs the same after its own checks
+  python3 tests/preview/check_preview_browser.py [--piece chapter|views|sea]   about ten minutes on GitHub; python3 tests/preview/check_preview.py --browser runs the same after its own checks
 
 What it asks is told in check_preview.py, (4) to (6): a made-up chapter laid on real pages; the checks of a page in views on its made-up page; the sea off the Carolinas,
 pixel by pixel.
@@ -173,13 +173,21 @@ def sea_pixels():
     return fails, notes
 
 
-def run():
-    """(4) to (6): the failures and the notes"""
-    fails, notes = browser()
-    import check_views as CV, make_views_demo as MV   # a page in views (12 Dec 2026): tests/views/check_views.py on its made-up page
-    if MV.main(): fails.append('views: the made-up page or its format checks failed (python3 tests/views/make_views_demo.py)')
-    vf, vn = CV.browser(serve); fails += ['views: ' + f for f in vf]; notes += ['views: ' + n for n in vn]
-    sf, sn = sea_pixels(); fails += sf; notes += sn   # 12 Dec 2026: the sea off the Carolinas, on every base of the three chapter pages
+def views():
+    """a page in views (12 Dec 2026): tests/views/check_views.py on its made-up page"""
+    import check_views as CV, make_views_demo as MV
+    bad = ['the made-up page or its format checks failed (python3 tests/views/make_views_demo.py)'] if MV.main() else []
+    vf, vn = CV.browser(serve); return ['views: ' + f for f in bad + vf], ['views: ' + n for n in vn]
+
+
+PIECES = {'chapter': browser, 'views': views, 'sea': sea_pixels}   # (4), (5) and (6); sea_pixels: 12 Dec 2026, the sea off the Carolinas on every base of the three chapter pages
+
+
+def run(only=None):
+    """(4) to (6), or one of them: the failures and the notes"""
+    fails = []; notes = []
+    for k, f in PIECES.items():
+        if only in (None, k): x, y = f(); fails += x; notes += y
     return fails, notes
 
 
@@ -191,4 +199,4 @@ def report(fails, notes):
 
 
 if __name__ == '__main__':
-    sys.exit(report(*run()))
+    sys.exit(report(*run(sys.argv[sys.argv.index('--piece') + 1] if '--piece' in sys.argv else None)))

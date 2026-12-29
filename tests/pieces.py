@@ -68,7 +68,8 @@ def pieces():
     for p in every: add('standard', 'pages/standard.py: ' + p, [PY, T + 'pages/standard.py', '--tier', 'full', '--pages', p], p)
     add('standard', 'pages/standard.py: course-pages', T + 'pages/standard.py --tier full --pages course-pages', 'course')
     add('standard', 'check_wood_marks.py', T + 'data/check_wood_marks.py', 'trenton')
-    add('standard', 'check_preview_browser.py', T + 'preview/check_preview_browser.py', 'sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae', 'greene-lead-up-1780', 'greene-sc-1781', 'made-up')
+    for x, looks in (('chapter', ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae')), ('views', ('made-up', 'trenton', 'greene-carolina-campaign')), ('sea', ('greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'))):
+        add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
     # the HIST 340 Greene chapter, and Trenton's
     for x in LEAD_UP: add('lead-up', 'pages/lead_up.py: ' + x, [PY, T + 'pages/lead_up.py', '--tier', 'full', '--piece', x], 'greene-lead-up-1780')
     for m, looks in (('cowpens', GREENE[1:2]), ('campaign', GREENE[2:3]), ('guilford', GREENE[3:4]), ('sc_1781', GREENE[4:5]), ('trenton_campaign', TRENTON + ['course'])):

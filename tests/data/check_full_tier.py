@@ -12,7 +12,7 @@
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orientation'), os.path.join(ROOT, 'tests', 'pages'), os.path.join(ROOT, 'tools')]
+sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orientation'), os.path.join(ROOT, 'tests', 'pages'), os.path.join(ROOT, 'tests', 'preview'), os.path.join(ROOT, 'tools')]
 import pieces as PC
 import run_full as F
 import which_checks as W
@@ -66,7 +66,7 @@ NOT_RUN = {'tests/orientation/check_battle_crossings.py': 'a list of things to l
 
 
 def main():
-    bad = []; P = PC.pieces(); import build, cowpens, chapter, lead_up, side_check   # noqa: F401
+    bad = []; P = PC.pieces(); import build, chapter, lead_up, side_check, check_preview_browser
     pages = PC.pages(); has = lambda g, n: ('%s | %s' % (g, n)) in P
     if pages != sorted(build.BATTLES): bad.append('the pages with a battle file are %s, tools/build.py builds %s' % (pages, sorted(build.BATTLES)))
     for p in pages:
@@ -75,8 +75,8 @@ def main():
             if not has(g, n): bad.append('%s: no piece %s | %s' % (p, g, n))
         if PC.is_punic(p) and PC.in_views(p): bad.append('%s: a Punic page in views is not played, so its forces are not watched' % p)
         if PC.is_punic(p) and not any(has('orientation', 'check_punic_ch%d.py: %s' % (k, p)) for k in (1, 2, 3)): bad.append('%s: in no check of a Punic chapter' % p)
-    for m, g, name in ((lead_up, 'lead-up', 'pages/lead_up.py'), (chapter, 'chapter', 'pages/chapter.py')):
-        want = set(m.pieces()); got = {q.name.split(': ', 1)[1] for q in P.values() if q.group == g and q.name.startswith(name + ': ')}
+    for m, g, name in ((lead_up, 'lead-up', 'pages/lead_up.py'), (chapter, 'chapter', 'pages/chapter.py'), (check_preview_browser, 'standard', 'check_preview_browser.py')):
+        want = set(m.PIECES if hasattr(m, 'PIECES') else m.pieces()); got = {q.name.split(': ', 1)[1] for q in P.values() if q.group == g and q.name.startswith(name + ': ')}
         if want != got: bad.append('%s has %s, its pieces are %s' % (name, sorted(want - got) or 'nothing more', sorted(got - want) or 'nothing more'))
     started = set()
     for k, q in P.items():
