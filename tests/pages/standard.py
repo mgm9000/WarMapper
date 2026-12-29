@@ -35,6 +35,7 @@ Rules and decisions:
 import json, os, shutil, subprocess, sys, tempfile, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+import catalog_pages
 import map_switch
 
 
@@ -70,6 +71,9 @@ TRIAL_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'main')) for p, v
 KNOWN_LENGTH = sorted(table('known_length')); ROWS_MOVED = sorted(table('rows_moved'))
 
 
+PUNIC_ORIENTATIONS = {p['id'] for p in catalog_pages.built() if p['war']['id'] == 'PUN' and p['kind'] == 'orientation'}
+
+
 def rows_and_settings(rep):
     """D-85 and D-99 (24 Dec 2026), from the built files"""
     camp = {k['id']: k for t in C.battle('trebia')['tracks'] for k in t['steps'] if 'PW-TR82' <= k['id'] <= 'PW-TR91'}
@@ -82,7 +86,7 @@ def rows_and_settings(rep):
     import build
     for p in sorted(build.BATTLES):
         gone = ((C.battle(p).get('playback') or {}).get('trails') or {}).get('gone_seconds')
-        if p.startswith(('pw1-', 'pw2-', 'pw3-')) and gone is not None:
+        if p in PUNIC_ORIENTATIONS and gone is not None:
             want = 6 if p == 'pw2-spain-and-italy' else 1.5
             rep.ok(gone == want, '%s: route lines fade over %s s, not %s (D-99: only 2f is longer)' % (p, gone, want))
 

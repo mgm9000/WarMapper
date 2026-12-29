@@ -32,13 +32,12 @@ them (each frame's step at most 100 ms), as in pace_report.py. A full run of the
 """
 import argparse, json, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PUNIC = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates',
-         'pw2-hannibal-march', 'trebia', 'trasimene', 'pw2-spain-217', 'pw2-italy-217-216', 'cannae', 'pw2-spain-and-italy', 'metaurus',
-         'pw2-the-long-war', 'pw2-africa', 'zama', 'pw3-war-declared', 'carthage-siege']
+PUNIC = catalog_pages.punic()
 
 PROBE = r'''window.__S=[];window.__PT=0;window.__LW=null;window.__LS=0;window.__wmProbe=function(f){var w=window.__wm;if(!w||!w.boxInfo)return;
   var now=performance.now();if(window.__LW!=null)window.__PT+=Math.min(100,now-window.__LW);window.__LW=now;

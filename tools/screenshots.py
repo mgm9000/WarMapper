@@ -1,6 +1,6 @@
 """Screenshots of every playback at the same views, to compare maps side by side after a change.
 
-  python3 tools/screenshots.py                               all six battles, phone and desktop widths, into the default folder
+  python3 tools/screenshots.py                               every battle and operation in catalog.json, phone and desktop widths, into the default folder
   python3 tools/screenshots.py --out ~/somewhere             into another folder
   python3 tools/screenshots.py --before ~/.../2026-11-25-0910 also lay the earlier set beside the new one (before and after)
   python3 tools/screenshots.py cowpens trenton               some battles only
@@ -22,7 +22,8 @@ says so.
 import argparse, datetime as dt, functools, html, http.server, json, os, re, subprocess, sys, threading
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BATTLES = ['gettysburg', 'trenton', 'ypres', 'manila', 'luzon1899', 'cowpens', 'guilford-courthouse']
+with open(os.path.join(ROOT, 'catalog.json'), encoding='utf-8') as _f:   # every battle and operation that is built (29 Dec 2026); the orientations open on views, not on a moment
+    BATTLES = [p['id'] for p in json.load(_f)['pages'] if p['kind'] in ('battle', 'operation') and p['status'] != 'retired']
 SIZES = [('phone', 390, 844), ('desktop', 1440, 900)]
 VIEWS = ['1-opening', '2-mid', '3-close']
 NET = re.compile(r'Failed to load resource|Failed to fetch|CORS policy|net::ERR|AJAXError|NetworkError', re.I)
@@ -42,9 +43,14 @@ def middle(b):
     """The moment for the mid-play view: the middle of time.focus, else of the whole timeline, in the battle's own form of time."""
     T = b['time']; a, z = (T.get('focus') or [None, None])
     if not (a and z): a, z = T['start'], T['end']
-    p = lambda s: dt.datetime.fromisoformat(s if len(s) > 10 else s + 'T00:00')
-    m = p(a) + (p(z) - p(a)) / 2
-    return m.strftime('%Y-%m-%d') if T['unit'] == 'day' else m.strftime('%Y-%m-%dT%H:%M')
+    def p(s):   # a year before the common era ("-0259-...") is outside datetime: work 2000 years on, where the calendar repeats
+        y, rest = re.match(r'(-?\d+)(-.*)', s).groups()
+        shift = 2000 if int(y) < 1 else 0
+        return dt.datetime.fromisoformat('%04d%s' % (int(y) + shift, rest if len(rest) > 6 else rest + 'T00:00')), shift
+    (first, shift), (last, _) = p(a), p(z)
+    m = first + (last - first) / 2; y = m.year - shift
+    day = ('-%04d' % -y if y < 0 else '%04d' % y) + m.strftime('-%m-%d')
+    return day if T['unit'] == 'day' else day + m.strftime('T%H:%M')
 
 
 def branch():
