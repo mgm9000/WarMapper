@@ -68,6 +68,7 @@ def pieces():
     for p in every: add('standard', 'pages/standard.py: ' + p, [PY, T + 'pages/standard.py', '--tier', 'full', '--pages', p], p)
     add('standard', 'pages/standard.py: course-pages', T + 'pages/standard.py --tier full --pages course-pages', 'course')
     add('standard', 'check_wood_marks.py', T + 'data/check_wood_marks.py', 'trenton')
+    add('standard', 'check_catalog.py', T + 'data/check_catalog.py')   # looks at no page: it runs when the tools or the check itself change, and at night (29 Dec 2026). That the catalog is up to date, export_battles.py --check asks on every run
     for x, looks in (('chapter', ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae')), ('views', ('made-up', 'trenton', 'greene-carolina-campaign')), ('sea', ('greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'))):
         add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
     # the HIST 340 Greene chapter, and Trenton's

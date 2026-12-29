@@ -12,6 +12,8 @@ format docs/battle-file.md describes). No battle has a script of its own: a new 
 
 A battle file that breaks the format is not written. Positions that would have a unit move implausibly fast are listed as warnings, and so
 are places where one side's symbol is drawn on top of the other's (a unit overrun on the map without the data saying what became of it).
+It also writes the catalog of pages, catalog.json, and docs/page-index.md, the same for a person to read (tools/page_catalog.py): the pages'
+wars, campaigns, chapters and statuses. A Playbacks row with no status, or an unknown one, stops the export before anything is written.
 After exporting, run tools/build.py to put the new data into the pages. For a workbook to read, run tools/make_workbook.py.
 """
 import csv, datetime as dt, io, json, math, os, re, sys
@@ -20,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 import battlefile as bf
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import data_io, make_relief
+import data_io, make_relief, page_catalog
 
 WORKBOOK = os.path.join(ROOT, 'data', 'WarMapper battle data')   # the folder of the battle data; its name is the record's "workbook"
 SHARED = data_io.SHARED                                            # the book every war shares
@@ -1560,9 +1562,12 @@ def main(argv):
             for cid, bad, doc in chapters(W, write=False):   # the chapter previews (10 Dec 2026): every line sourced, every id found
                 print('chapter %s: %s' % (cid, 'its pages, gates and boxes check' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad))))
                 failed += bool(bad)
+            failed += bool(page_catalog.check(W))      # 29 Dec 2026: every page has its status, and the catalog is what the data gives
             failed += make_relief.main(['--check'])   # 23 Dec 2026: every relief picture is there and no older than what it was made from
         return 1 if failed else 0
     W = load()
+    bad = page_catalog.problems(W)   # 29 Dec 2026: a page with no status stops the export before anything is written
+    if bad: print('%d problem(s) with the pages\' status:\n  %s\nnothing written' % (len(bad), '\n  '.join(bad))); return 1
     for pb in W['Playbacks']:
         if args and pb['playback_id'] not in args: continue
         folder = os.path.join(ROOT, 'playbacks', pb['playback_id']); os.makedirs(folder, exist_ok=True)
@@ -1587,7 +1592,7 @@ def main(argv):
             return 1
         for cid, bad, doc in chapters(W):
             print('chapter %s: %d page(s)' % (cid, len(doc['order'])))
-    return 0
+    return page_catalog.write(W)   # also after one battle alone: its title may have changed
 
 
 CAM_STEPS_KM = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 1.5, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000)   # what the scale bar can read (WM.scaleBar), and 1.5 (N-7, 9 Dec 2026: Morgan chose a 1.5 km view for the Trebia; the player reads any number)

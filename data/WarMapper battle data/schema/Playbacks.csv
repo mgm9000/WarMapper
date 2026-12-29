@@ -1,5 +1,9 @@
 column,type,required,allowed values,points to,notes
 playback_id,text,yes,,,
+status,text,yes,final; draft; preview; retired,,"what the page is (29 Dec 2026). final: readers are sent to it. draft: built and shown like a final page; marked so that it can be kept off www.war-mapper.com. preview: belongs only to a chapter preview, hidden from search engines and linked only from the preview. retired: not built; a pointer stands at its address. An empty or unknown status stops the export"
+retired_on,date,,,,a retired page only: the day it was retired; the pointer at its address gives it
+retired_to,text,,,,"a retired page only: where the pointer leads, as an address seen from the page's own folder, e.g. ../trenton/"
+retired_to_name,text,,,,a retired page only: what the pointer calls that page
 battle_file_id,text,,,,
 campaign_id,text,,,Campaigns.campaign_id,
 record_battles,text,,,Battles.battle_id (list),

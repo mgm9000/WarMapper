@@ -18,7 +18,7 @@ Source uses,table,source_id + campaign_id + playback_id,each war,16,
 Georeference,notes,,each war,17,"a free-form page, kept as written: no columns, no checks"
 Checks,table,,each war,18,no key: a row is known only by its whole text
 Playback settings,table,playback_id + setting,each war,19,
-Playbacks,table,playback_id,each war,20,
+Playbacks,table,playback_id,each war,20,"one row per page; `status` says what the page is, and the catalog of pages is made from these rows (29 Dec 2026)"
 Links,table,link_id,each war,21,
 Next links,table,link_id,each war,22,
 Tracks,table,playback_id + track_id,each war,23,

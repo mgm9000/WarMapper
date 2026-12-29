@@ -216,7 +216,7 @@ class Table:
     def remove(self, key):
         del self.rows[self.index(key)]; return self
 
-    def add_column(self, name, after=None, type='text', allowed='', points_to='', notes=''):
+    def add_column(self, name, after=None, type='text', allowed='', points_to='', notes='', required=''):
         """Add a column to this book's sheet, and to the sheet's schema file if it is new there. `after` names the column it follows."""
         if name not in self.head:
             at = len(self.head) if after is None else self.head.index(after) + 1
@@ -225,7 +225,7 @@ class Table:
         p = os.path.join(schema_dir(), self.sheet + '.csv'); rows = read_file(p); names = [r[0] for r in rows]
         if name not in names:
             at = len(rows) if after is None or after not in names else names.index(after) + 1
-            rows.insert(at, [name, type, '', allowed, points_to, notes]); write_file(p, rows); _schema.pop(('columns', self.sheet), None)
+            rows.insert(at, [name, type, required, allowed, points_to, notes]); write_file(p, rows); _schema.pop(('columns', self.sheet), None)
         return self
 
     def save(self):
@@ -267,6 +267,27 @@ def intent_rules(p):
         if g(c) == 'high': out.append('a %s is rated %s "high" (medium or low: it is where a letter points, not where a force stood)' % (k, c))
     if not g('lat') or not g('lon'): out.append('a %s has no place to point at (lat, lon)' % k)
     return out
+
+
+# ---- the pages' status (29 Dec 2026)
+
+RETIRED_CELLS = ('retired_on', 'retired_to', 'retired_to_name')
+
+
+def statuses():
+    """The statuses a page may have, as schema/Playbacks.csv lists them."""
+    return next(c['allowed'] for c in columns('Playbacks') if c['column'] == 'status')
+
+
+def page_rules(p):
+    """What is wrong with a Playbacks row's status, as text. Every page has a status the schema allows; a retired one says when it was retired,
+    where its pointer leads and what to call that; no other page has those three cells. `p` is the row as {column: value}."""
+    g = lambda k: str(p.get(k) or '').strip()
+    s = g('status'); have = [c for c in RETIRED_CELLS if g(c)]
+    if not s: return ['its status is empty (%s)' % ', '.join(statuses())]
+    if s not in statuses(): return ['its status is %r; it must be one of %s' % (s, ', '.join(statuses()))]
+    if s == 'retired': return ['it is retired, but %s is empty' % c for c in RETIRED_CELLS if c not in have]
+    return ['it is %s, but %s is filled (for retired pages only)' % (s, c) for c in have]
 
 
 # ---- checking
@@ -313,6 +334,10 @@ def check():
                     if c['allowed'] and t.strip() not in c['allowed']: fails.append('%s line %d (%s): %s is %r; schema/%s.csv allows %s' % (what, i, rid, h, t[:40], sheet, '; '.join(c['allowed'])))
                 if sheet == 'Positions' and 'intent' in head:   # BP-50: a plan or a hope names its letter or order, and is never stated or high
                     for m in intent_rules(dict(zip(head, r))): fails.append('%s line %d (%s): %s' % (what, i, rid, m))
+                if sheet == 'Playbacks':                        # 29 Dec 2026: every page has a status, and a retired one its pointer
+                    p = dict(zip(head, r))
+                    if p.get('status', '') not in statuses() and 'status' in head: continue   # already named above, by the schema
+                    for m in page_rules(p): fails.append('%s line %d (%s): %s' % (what, i, rid, m))
                 data.setdefault(sheet, []).append((book, head, r, i))
     for sheet, rows in data.items():                    # every key once, across the books (the exporter reads a sheet of all the wars as one)
         key = S[sheet]['key']; seen = {}
