@@ -12,7 +12,7 @@ python3 tests/run_quick.py --pages cowpens --frozen positions   # a fix of words
 
 One command, one browser, one check at a time. It runs:
 
-1. `tools/export_battles.py --check`: every battle file meets the format and every CSV file its schema (SR-23); every reconstructed map has its ready-made relief, no older than its settings and the relief code (`tools/make_relief.py --check`).
+1. `tools/export_battles.py --check`: every battle file meets the format and every CSV file its schema (SR-23); every reconstructed map has its ready-made relief, no older than its settings and the relief code (`tools/make_relief.py --check`); every page has its status, and `catalog.json` and `docs/page-index.md` are what the data gives.
 2. `tools/consistency_check.py --against origin/main`: every battle rebuilt from the CSV files; the shared rules a program can check; what changed since main.
 3. `tests/preview/check_preview.py --against origin/main`: every page the fix did not touch is byte for byte main's, and nothing links to a preview.
 4. `tests/pages/data_guard.py`: no quoted text and no source's wording changed; with `--frozen positions`, no place, time, route, method, confidence or precision moved.
@@ -62,6 +62,7 @@ This replaces the decision of 21 Dec 2026 (D-421, D-422), under which the whole 
 |---|---|
 | Documentation (`docs/`, `README.md`), a retired check, a dated pipeline script | nothing more |
 | A page's folder (`playbacks/<page>/`), or its own check script | that page, in every group |
+| The catalog of pages (`catalog.json`) | the pages that came, went or changed status; the rest of it no page reads |
 | A chapter file; the main page or a course page | the chapter's pages; what opens those pages |
 | Battle data (the CSV files) | nothing more by itself (the shared settings: the made-up test pages too). The checks of the files rebuild every page from the data and fail if one was not rebuilt, so every page the data changed is itself among the changed files |
 | A check script | every check that starts it or uses it |

@@ -920,6 +920,28 @@ Everything below is optional; a file without it reads as before, and the format 
 Code. The page (`app/page.html`) and the player are the same for every battle; `tools/build.py` writes the
 battle file into the page.
 
+## The pages, and their status (29 Dec 2026)
+
+A page is a row of a war's `Playbacks` sheet. The export makes from those rows the catalog, `catalog.json` (each page's war, campaign, chapter, dates,
+status and path; the chapters and the courses with their pages in order), and [`page-index.md`](page-index.md), the same for a person to read.
+`tools/build.py` takes its lists of pages from the catalog. No page is listed by hand any more. Code: `tools/page_catalog.py`.
+
+| `status` | The page |
+|---|---|
+| `final` | Readers are sent to it. |
+| `draft` | Built and shown like a final page. Only marked, so that it can be kept off www.war-mapper.com. |
+| `preview` | Belongs only to a chapter preview (SR-72): search engines are asked to leave it alone, and nothing but the preview links to it. |
+| `retired` | Not built. A one-line pointer stands at its address, made from `retired_on`, `retired_to` and `retired_to_name`. Its rows stay. |
+
+- **To add a page:** its row on `Playbacks`, with a `status`, and its data; then the export and the build. An empty or unknown status stops the export,
+  which names the page and writes nothing. If the page is part of a chapter, add it to that chapter too: the `Chapters` sheet, or the course's `course.json`.
+- **To change a status:** the `status` cell, then the export and the build. For `retired`, fill the three `retired_` cells as well.
+- **Chapters** come from the `Chapters` sheet and from the `chapters` of `courses/<course>/course.json`. After a change to either, run the export too:
+  `export_battles.py --check` fails while the catalog is out of date. A page may be in one chapter.
+- **Campaign:** a series of battles and military operations to achieve a strategic end (Morgan, 29 Dec 2026). The catalog gives the campaign the data has, for
+  internal use; many of those rows only keep one page's rows apart from another's. Where Morgan has said a row is not a campaign, its `part_of` on
+  `Campaigns` says what its pages are part of, and the catalog gives them no campaign (so far Trenton's three pages: "Battle of Trenton").
+
 ## Where each part comes from in the battle data
 
 Every sheet below is a CSV file in each war's folder (`data/WarMapper battle data/csv/<war>/<sheet>.csv`), but for `Sources`, the presets and the names index, which are in `Sources and notes`. Its columns and their types are in `data/WarMapper battle data/schema/<sheet>.csv`. A playback setting's `value` is a number, true/false or text as `schema/settings.csv` says for that setting: `bases.N.short` is text even when it reads "1899".

@@ -43,7 +43,7 @@ CASES = [   # the changed files, and what must run beside the checks of the file
     ('the player', ['app/player.js'], ALL | FRAMES), ('its style', ['app/core.css', 'docs/x.md'], ALL | FRAMES),
     ('the builder', ['tools/build.py'], ALL), ('the workflow', ['.github/workflows/full-checks.yml'], ALL), ('the runner', ['tests/run_full.py'], ALL), ('what the page checks share', ['tests/pages/common.py'], ALL),
     ('the code the exporter makes a battle file with', ['pipeline/battlefile.py'], ALL),
-    ('a file nobody knows', ['something/new.txt'], ALL), ('a page folder nobody knows', ['playbacks/new-page/battle.json'], ALL), ('a check nobody starts', ['tests/orientation/check_new_thing.py'], ALL),
+    ('the catalog, with nothing to compare it with', ['catalog.json'], ALL), ('the list of pages', ['docs/page-index.md'], set()), ('a file nobody knows', ['something/new.txt'], ALL), ('a page folder nobody knows', ['playbacks/new-page/battle.json'], ALL), ('a check nobody starts', ['tests/orientation/check_new_thing.py'], ALL),
     ('a check taken away', ['tests/orientation/check_gone.py'], ALL), ('an unknown picture', ['assets/new.png'], ALL), ('one page and a file nobody knows', ['playbacks/zama/battle.json', 'x'], ALL),
 ]
 
@@ -66,6 +66,12 @@ def main():
     for name, new, want in (('a line of cowpens', dict(old, cowpens={}), {'cowpens'}), ('a new page\'s line', dict(old, zama={'dragoons': []}), {'zama'}), ('the words at the top', dict(old, _='x'), set()), ('a page nobody knows', dict(old, nowhere={}), None)):
         got = W.page_changes(dump(old), dump(new))
         if got != want: bad.append('the page tables, %s: %s, not %s' % (name, got, want))
+    # the catalog of pages: a status that changed, a page that came or went sends that page; a title sends nobody (the page's own folder changes with it)
+    cat = json.load(open(os.path.join(ROOT, W.CATALOG), encoding='utf-8')); P0 = cat['pages']; zama = next(p for p in P0 if p['id'] == 'zama'); rest = [p for p in P0 if p is not zama]
+    for name, new, want in (('a status', dict(cat, pages=rest + [dict(zama, status='draft')]), {'zama'}), ('a title', dict(cat, pages=rest + [dict(zama, title='x')]), set()), ('a page gone', dict(cat, pages=rest), {'zama'}),
+                            ('a new page', dict(cat, pages=P0 + [dict(zama, id='new')]), {'new'}), ('no pages', {}, None)):
+        got = W.catalog_changes(dump(cat), dump(new))
+        if got != want: bad.append('the catalog, %s: %s, not %s' % (name, got, want))
     every = [f for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True).stdout.split('\0') if f]; unknown = []
     for f in every:
         t = W.touch(f)

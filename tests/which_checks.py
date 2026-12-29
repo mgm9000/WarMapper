@@ -26,6 +26,7 @@ OWN = {'tests/pages/lead_up.py': PC.GREENE[:1], 'tests/pages/cowpens.py': ['cowp
 OWN_PARTS = {'lead_up_': PC.GREENE[:1], 'campaign_': ['greene-carolina-campaign'], 'sc_': ['greene-sc-1781']}   # tests/pages/parts/, by how the name begins
 CHAPTERS = {'hist-340-greene': PC.GREENE, 'trenton-campaign': PC.TRENTON}
 PAGE_TABLES = 'tests/pages/standard_pages.json'
+CATALOG = 'catalog.json'
 
 
 def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True, check=True).stdout
@@ -92,6 +93,14 @@ def page_changes(old, new):
     return k if k <= set(PC.pages()) else None
 
 
+def catalog_changes(old, new):
+    """the pages that came, went or changed status in catalog.json: all that the builder takes from it (tools/page_catalog.py lists()). The rest of it no page reads, and the checks
+    of the files hold it to the data. None if it cannot be compared"""
+    try: a, b = [{p['id']: p['status'] for p in json.loads(x)['pages']} for x in (old, new)]
+    except Exception: return None
+    return {p for p in set(a) | set(b) if a.get(p) != b.get(p)}
+
+
 def shows(what):
     """the pages whose battle file names this (a reconstruction's id, a relief file)"""
     return [p for p in PC.folders() if '"%s"' % what in read('playbacks/%s/battle.json' % p) or '/%s"' % what in read('playbacks/%s/battle.json' % p)]
@@ -109,6 +118,9 @@ def touch(f, base=None):
     if f == PAGE_TABLES:
         k = page_changes(git_show(base, f), read(f) if os.path.exists(os.path.join(ROOT, f)) else None) if base else None
         return Touch("standard.py's page tables: these pages' own lines", k) if k is not None else Touch("standard.py's page tables: a line that is no page's", script=True)
+    if f == CATALOG:   # 29 Dec 2026
+        k = catalog_changes(git_show(base, f), read(f) if os.path.exists(os.path.join(ROOT, f)) else None) if base else None
+        return Touch('the catalog of pages: the pages whose status changed', k) if k is not None else Touch('the catalog of pages, with nothing to compare it with', all=True)
     m = re.match(r'tests/pages/own/(\w+)\.py$', f)
     if m:
         p = m.group(1).replace('_', '-'); return Touch("the page's own check script", [p]) if p in PC.folders() else Touch('a check script of no page', all=True)
