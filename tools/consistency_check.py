@@ -545,6 +545,8 @@ def _rules(b, W):
     P = b.get('playback') or {}; fail = []; warn = []; day = b['time']['unit'] == 'day'
     ori = P.get('style') == 'orientation'   # an orientation (25 Nov 2026): clashes and places, no units, so the rules about units do not apply
     bases = P.get('bases') or []
+    # Morgan, 28 Dec 2026: no page says that nothing has been checked by a historian
+    if 'checked by a historian' in json.dumps(b): fail.append('the "checked by a historian" note is back (removed from every page, 28 Dec 2026)')
     # SR-01: 24-hour time in everything shown as the playback's own words (a source's own wording, quoted, keeps its form)
     shown = [('event %s' % e['id'], (e.get('name') or '') + ' ' + (e.get('label') or '') + ' ' + (e.get('text') or '')) for e in b['events']]
     shown += [('summary %s' % s['from'], s['title'] + ' ' + s['text']) for s in b.get('summaries', [])]
