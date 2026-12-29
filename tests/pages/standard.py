@@ -512,6 +512,8 @@ def main_copy():
 def drawn_frames(br, root, page, w, h, tail, n=1200):
     pg, errs = C.open_stepped(br, page, w, h, tail, root=root, drawn=False)   # Gettysburg and Trenton show no symbol until play is pressed
     pg.evaluate("document.getElementById('play').click()") if not pg.evaluate('!!__wm.views()') else pg.evaluate("__wm.viewGo(0,'play')")
+    C.tick(pg, 2)
+    if pg.evaluate("(()=>{const e=document.getElementById('ask-off');return !!e&&e.offsetParent!==null})()"): pg.evaluate("document.getElementById('ask-off').click()")   # a long battle asks first whether to stop each day (First Ypres): until 28 Dec 2026 its frames were 1,200 of a page that never began to play
     for _ in range(n): C.tick(pg); pg.evaluate('REC()')
     R = pg.evaluate('window.R'); pg.close(); return R
 
@@ -562,7 +564,9 @@ def frames(br, rep, sizes=((1440, 900),), only=None):
         for w, h in sizes:
             once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p); slide = slides(other, p) and not tail
             for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
-                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]
+                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail)
+                if not rep.ok(any(r['t'] != A[0]['t'] for r in A) and any(r['u'] for r in A), 'frames: %s%s: the clock never moved or no symbol was drawn, so nothing was compared' % (p, ' (chapter)' if tail else '')): break
+                D = [differs(x, y) for x, y in zip(A, Z)]
                 if wide:
                     mv = {k: max(q['moved'].get(k, 0) for q in D) for k in sorted({k for q in D for k in q['moved']})}; asked = 'frames: %s: the marks of %s have another width here (SR-73); symbols set aside by it: %s' % (p, ', '.join(wide), ', '.join('%s %.0f px' % x for x in mv.items()) or 'none')
                     for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
