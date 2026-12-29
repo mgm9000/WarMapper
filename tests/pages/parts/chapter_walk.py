@@ -222,7 +222,7 @@ def browser(serve, sizes):
 
 
 def main():
-    import check_preview as CP
+    import check_preview_browser as CP
     quick = '--quick' in sys.argv
     f1, n1 = formats(); f2, n2 = browser(CP.serve, SIZES[:1] if quick else SIZES)
     for n in n1 + n2: print(n)

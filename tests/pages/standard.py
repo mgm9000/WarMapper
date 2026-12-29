@@ -4,9 +4,11 @@ what check_fix17, check_fix21, check_fix21c and check_fix23 --frames asked of ev
   python3 tests/pages/standard.py [--pages a,b]          the quick tier: the Options setting on every page (no browser); each named page opened at
                                                          1440x900 and on a phone: no page error, the map the size of its room, no source line on a phone
   python3 tests/pages/standard.py --frames-main 3 [--pages a,b]   how much two runs of main itself differ, frame by frame (reported, nothing fails)
-  python3 tests/pages/standard.py --tier full            and every page: Options at five sizes (all_options), small screens (all_small_screens), the
-                                                         map's room (all_map_room); and, when app/ differs from origin/main, every drawn frame of every
-                                                         page against origin/main's (a change to the shared player must show the other pages unchanged)
+  python3 tests/pages/standard.py --tier full [--pages a,b]   every page, or those named: its fonts, pictures, relief, dragoons, key and main map, Options at five
+                                                         sizes (all_options), small screens (all_small_screens), the map's room (all_map_room);
+                                                         `course-pages`: the main page and the course pages
+  python3 tests/pages/standard.py --frames [--pages a,b]  when app/ differs from origin/main, every drawn frame of every page (or those named) against
+                                                         origin/main's (a change to the shared player must show the other pages unchanged)
 
 Rules and decisions:
   - D-342..D-348 (Fix 17): one Options button on every map, first of the buttons on the right, opening the pane on the old controls;
@@ -41,6 +43,33 @@ def pages():
     return sorted(build.BATTLES)
 
 
+# What is asked of one page and not of another is in standard_pages.json, page by page (28 Dec 2026; it was in tables here). A fix that changes one page's line there
+# sends that page to be checked again, not every page (tests/which_checks.py). A page's own checks are in own/<page>.py (own/gettysburg.py), if it has any.
+_T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'standard_pages.json'), encoding='utf-8'))
+
+
+def table(what): return {p: v[what] for p, v in _T.items() if p[0] != '_' and what in v}
+
+
+def own(page):
+    """the page's own checks (own/<page>.py), or None"""
+    import importlib
+    f = page.replace('-', '_')
+    return importlib.import_module('own.' + f) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'own', f + '.py')) else None
+
+
+# D-452, SR-73: a moment and a view of each page that draws dragoons, and the names on the map of those it draws there, alone and (chapter) from the chapter
+DRAGOONS = {p: [(C.CH if o == 'chapter' else '', d['at'], d['names']) for d in v for o in d.get('opened', ['alone'])] for p, v in table('dragoons').items()}
+# D-114, D-111: a moment and a view at which the page's marks overlap (the fold), and one at which the two sides' lines face (the front line)
+LEVELS_AT = table('levels_at'); FRONT_AT = table('front_at')
+# the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed (None: it has no such sheet), the last layer that must be drawn
+MAIN_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'was', 'sheet', 'layer')) for p, v in table('main_map').items()}
+# a reconstruction on trial, its id, names on it, the map the page still opens on. Gettysburg was here until 26 Dec 2026 (D-518)
+TRIAL_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'main')) for p, v in table('trial_map').items()}
+# for the frames against main: pages whose length alone Morgan allowed to change, and pages whose rows he allowed to move; the reason is each page's own line
+KNOWN_LENGTH = sorted(table('known_length')); ROWS_MOVED = sorted(table('rows_moved'))
+
+
 def rows_and_settings(rep):
     """D-85 and D-99 (24 Dec 2026), from the built files"""
     camp = {k['id']: k for t in C.battle('trebia')['tracks'] for k in t['steps'] if 'PW-TR82' <= k['id'] <= 'PW-TR91'}
@@ -62,6 +91,8 @@ def formats(rep):
     C.part(rep, 'all_options', '--format')
     rows_and_settings(rep)
     standard_key_rows(rep)
+    for p in pages():
+        if hasattr(own(p), 'formats'): own(p).formats(rep)
 
 
 GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
@@ -247,11 +278,6 @@ def relief(br, rep, page):
         rep.ok(not errs, '%s: page errors with %s out of reach: %s' % (page, what, errs[:2])); pg.close()
 
 
-# SR-73 (D-452, 24 Dec 2026): a moment and a view of each page that draws dragoons, and the names on the map of those it draws there
-DRAGOONS = {'trenton': [('', '#at=1776-12-26T08:00&view=-74.7665,40.2195,15.3', ['16 LD'])],
-            'cowpens': [(t, '#at=1781-01-17T07:05&view=-81.8125,35.1345,15.6', ['17th Light Dragoons', 'Legion cavalry', 'Ogilvie', 'Washington']) for t in ('', C.CH)],
-            'guilford-courthouse': [(t, '#at=1781-03-15T13:10&view=-79.846,36.1325,14.9', ['Lee (cavalry)', 'Tarleton', 'Washington']) for t in ('', C.CH)],
-            'greene-carolina-campaign': [('', '', ['Washington'])]}   # the symbols the page opens on, from Cowpens
 DRG = r"""()=>[].map.call(document.querySelectorAll('.drgw'),w=>{const g=w.parentNode,r=g.querySelectorAll('rect'),f=r[r.length-1].getBoundingClientRect(),q=w.getBoundingClientRect(),L=g.parentNode.querySelector('.ulab'),
  p=[].map.call(g.querySelectorAll(':scope > path'),x=>x.getAttribute('d'));
  let on=0;document.querySelectorAll('#ov path').forEach(x=>{const W=+x.getAttribute('stroke-width');if(on||x.getAttribute('stroke')!==w.style.fill||!(W>=4&&W<=6.5)||x.parentNode.getAttribute('fill')!=='none')return;
@@ -274,10 +300,6 @@ def dragoons(br, rep, page):
             rep.ok(not x['on'], '%s: the frame of %s lies on its own line (SR-73)' % (tag, x['name']))
 
 
-# D-114, D-111: a moment and a view at which the page's marks overlap (the fold), and one at which the two sides' lines face (the front line);
-# the views are the page's own camera at those moments when it is played at 1440x900
-LEVELS_AT = {'gettysburg': '#at=1863-07-01T19:30&view=-77.24242,39.83077,12.765'}   # the evening line: brigades of one division fold into that division, not into their corps
-FRONT_AT = {'gettysburg': '#at=1863-07-01T14:34&view=-77.2396,39.84107,12.685'}
 KEY_JS = r"""()=>{const k=document.getElementById('orkey');if(!k)return null;document.querySelectorAll('#orkey details').forEach(d=>{d.open=true});
  return {std:k.classList.contains('std'),shut:k.classList.contains('shut'),rows:[].map.call(k.querySelectorAll('.okg span'),x=>x.textContent),opt:!!document.getElementById('cKey')}}"""
 MARKS_JS = r"""()=>new Promise(done=>{window.__wmProbe=o=>{window.__wmProbe=null;done({marks:o.units.filter(u=>u.lv).map(u=>({id:u.id,kids:u.lv})),front:__wm.flot()})};__wm.mv.kick()})"""
@@ -349,60 +371,12 @@ def standard_key(br, rep, page):
             if not rep.ok(len(m['kids']) > 1 and all(top in c for c in cs), '%s: %s holds a unit that is not under %s (D-111): %s' % (page, m['id'], top, m['kids'])): continue
             near = next(x for x in cs[0] if all(x in c for c in cs))
             rep.ok(near == top, '%s: %s are drawn as %s, but the nearest unit above them all is %s (D-111)' % (page, m['kids'], U.get(top, {}).get('label', top), U.get(near, {}).get('label', near)))
-def close_marks(pg, rep, page, base, recon, asked):
-    """Gettysburg's 1863 map: far out the woods are a tint and no marks file is asked for; close in, only the marks of the ground on the screen (D-501)"""
-    # woods, fences and houses (Prompt 3; D-501): a tint far out and no marks file asked for; close in on McPherson Ridge the marks of that ground only
-    see = "k => { const m = __wm.mv.map, l = m.getStyle().layers.map(x => x.id).filter(i => i.startsWith('rc-%s-' + k)); return l.length && m.queryRenderedFeatures(undefined, {layers: l}).length }" % recon
-    rep.ok(pg.evaluate(see, 'wood') and not asked, '%s: on %s, far out, the woods are not tinted or a marks file is asked for (%s)' % (page, base, asked[:3]))
-    pg.evaluate("()=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:[-77.2525,39.8355],zoom:15.4})}"); pg.wait_for_timeout(3500)
-    every = [f for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page)) if f.endswith('.marks.json')]
-    rep.ok(all(any(('-%s-' % k) in a for a in asked) for k in ('trees', 'fences', 'houses')) and len(asked) < len(every) / 3 and pg.evaluate(see, 'marks'), '%s: on %s, close in, the page fetched %d of %d marks files (%s) or draws none' % (page, base, len(asked), len(every), asked[:4]))
-    rep.ok('Herbst Woods' in pg.evaluate("document.getElementById('ov').textContent"), '%s: on %s Herbst Woods is not named close in' % (page, base))
-
-
-
-FARMS_1863 = {'GET63-FARM-CULP': ("Wm. Culp's", 5, [-77.22413, 39.82912]), 'GET63-FARM-BUSHMAN': ("M. Bushman's", 2, [-77.25152, 39.78995])}   # the record's name, its buildings, a place on one of them
-
-EDGE_1863 = ((-77.23146, 39.83679), (-77.23736, 39.83111), (-77.23656, 39.83101), (-77.23654, 39.83036), (-77.23656, 39.82956), (-77.22797, 39.83242), (-77.2333, 39.82352), (-77.23115, 39.82388), (-77.23141, 39.82347),
-             (-77.23062, 39.82344), (-77.23121, 39.82314), (-77.23065, 39.82324), (-77.23036, 39.82326))   # a place inside each of the 13 single houses on the edge of the town (D-560)
-
-
-def edge_houses(rep, page):
-    """The 13 single houses on the edge of Gettysburg, lost between two readings of Warren's sheet, are in the files of houses (D-560, 28 Dec 2026: "yes add the 13 houses")"""
-    L = []; d = os.path.join(C.ROOT, 'playbacks', page)
-    for f in os.listdir(d):
-        if not (f.startswith('g63-houses-') and f.endswith('.marks.json')): continue
-        for s in json.load(open(os.path.join(d, f), encoding='utf-8'))['lines']:
-            x = y = 0; P = []
-            for q in s.split(';'): a, b = map(int, q.split(',')); x += a; y += b; P.append((x, y))
-            L.append((min(p[0] for p in P), min(p[1] for p in P), max(p[0] for p in P), max(p[1] for p in P)))
-    gone = [(lo, la) for lo, la in EDGE_1863 if not any(w <= lo * 1e5 <= e and s - 2 <= la * 1e5 <= n + 2 and e - w < 60 for w, s, e, n in L)]
-    rep.ok(not gone, '%s: houses on the edge of the town are missing from the 1863 map (D-560): %s' % (page, gone))
-
-
-def two_farms(pg, rep, page):
-    """Gettysburg's 1863 map draws Wm. Culp's and M. Bushman's farms, which it had lost (D-527, 28 Dec 2026): every building of each, rated medium and no better, Culp's
-    named close in, and a tap opens each one's record"""
-    F = {f['id']: f for f in C.battle(page)['reconstructions'][0]['features']}
-    for k, (name, n, at) in FARMS_1863.items():
-        f = F.get(k)
-        if not rep.ok(f, '%s: %s farm is not on the 1863 map (D-527)' % (page, name)): continue
-        rep.ok('%d drawn.' % n in f['desc'] and f['confidence'] == 'medium' and f['source'] == 'S300', '%s: %s farm should have %d buildings, from Warren (S300), medium: %s' % (page, name, n, (f['desc'], f['confidence'], f['source'])))
-        pg.evaluate("p=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:p,zoom:16.6})}", at); pg.wait_for_timeout(1500)
-        if k.endswith('CULP'): rep.ok(name in pg.evaluate("document.getElementById('ov').textContent"), '%s: %s is not named close in (D-527)' % (page, name))
-        x, y = pg.evaluate("p=>{const m=__wm.mv.map,q=m.project(p),r=m.getContainer().getBoundingClientRect();return [q.x+r.x,q.y+r.y]}", at); pg.mouse.click(x, y); pg.wait_for_timeout(700)
-        rep.ok(name in pg.evaluate("document.getElementById('panel').textContent"), '%s: a tap on %s farm does not open its record (D-527)' % (page, name))
-
-MAIN_MAP = {'trenton': ('r76t', 'trenton-1776', ('Birmingham', 'Bear Tavern'), 'fd', 'fs'),
-            'gettysburg': ('r63t', 'gettysburg-1863', ('Willoughby Run', 'Chambersburg Pike'), 'old', None)}   # the main map, its reconstruction, names on it, the map it replaced, that map's sheet as printed (None: it has no such sheet)
-
-
 def main_map(br, rep, page):
     """Trenton opens on its 1776 reconstruction (Morgan, 24 Dec 2026: "A", D-459; SR-02), which draws its own lines and names; Faden's plan is off the menu and
     in the map details (SR-15), with the way back; and his sheet as printed is still one press from it, and gives the way back to it. Gettysburg the same (26 Dec 2026,
     "A: the 1863 map", D-518), with Bachelder's 1876 map in the map details, and its woods, fences and houses fetched close in"""
     if page not in MAIN_MAP: return
-    main, recon, names, old, sheet = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    main, recon, names, old, sheet, last = MAIN_MAP[page]; pg = br.b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     asked = []; pg.on('request', lambda r: asked.append(r.url.split('/')[-1]) if r.url.endswith('.marks.json') else None)
     pg.route('**/elevation-tiles-prod/**', lambda r: r.abort()); pg.goto('http://127.0.0.1:%d/playbacks/%s/' % (C.serve(), page))
 
@@ -413,11 +387,12 @@ def main_map(br, rep, page):
     def go():
         if not shows(main, 'it does not open on %s (SR-02)' % main): return
         rep.ok(pg.locator('#b-%s' % main).count() == 1 and pg.locator('#b-%s' % old).count() == 0, '%s: the Type of map menu should offer %s and not %s (SR-15)' % (page, main, old))
-        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', '%s'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })" % ('bound' if page == 'trenton' else 'rail'), recon)   # Gettysburg's map stops short of the state line (SR-37)
+        lay = pg.evaluate("r => ['road', 'bank', 'stream', 'detail', '%s'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })" % last, recon)   # Gettysburg's map stops short of the state line (SR-37)
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, main, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, main, names))
-        if any(f.endswith('.marks.json') for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page))): close_marks(pg, rep, page, main, recon, asked)
-        if page == 'gettysburg': two_farms(pg, rep, page); edge_houses(rep, page)
+        H = own(page)
+        if any(f.endswith('.marks.json') for f in os.listdir(os.path.join(C.ROOT, 'playbacks', page))) and rep.ok(hasattr(H, 'close_marks'), '%s: it has files of fine marks and no close_marks() in tests/pages/own/' % page): H.close_marks(pg, rep, page, main, recon, asked)
+        if hasattr(H, 'main_map'): H.main_map(pg, rep, page)
         pg.click('#binfo'); pg.click('#panel [data-base="%s"]' % old, timeout=15000)
         if not shows(old, 'the i button does not open %s (SR-15)' % old): return
         rep.ok(pg.locator('#panel [data-base="%s"]' % main).count() == 1, '%s: %s gives no way back to %s' % (page, old, main))
@@ -431,9 +406,6 @@ def main_map(br, rep, page):
     try: go()
     except Exception as e: rep.fail('%s: main map: %s' % (page, str(e).splitlines()[0]))
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
-
-
-TRIAL_MAP = {}   # page: (a reconstruction on trial, its id, names on it, the map the page still opens on). Gettysburg was here until 26 Dec 2026 (D-518)
 
 
 def trial_map(br, rep, page):
@@ -456,30 +428,14 @@ def trial_map(br, rep, page):
         lay = pg.evaluate("r => ['road', 'rail', 'bank', 'stream', 'detail'].filter(k => { const m = __wm.mv.map, l = 'rc-' + r + '-' + k; return !(m.getLayer(l) && m.getLayoutProperty(l, 'visibility') !== 'none') })", recon)
         rep.ok(not lay, '%s: on %s these layers are not drawn: %s' % (page, trial, lay))
         pg.wait_for_timeout(1200); ov = pg.evaluate("document.getElementById('ov').textContent"); rep.ok(all(n in ov for n in names), '%s: on %s the names %s are not all on the map' % (page, trial, names))
-        close_marks(pg, rep, page, trial, recon, asked)
+        if hasattr(own(page), 'close_marks'): own(page).close_marks(pg, rep, page, trial, recon, asked)
         pg.click('#panel [data-base="%s"]' % main, timeout=15000); shows(main, '%s gives no way back to %s' % (trial, main))
     try: go()
     except Exception as e: rep.fail('%s: trial map: %s' % (page, str(e).splitlines()[0]))
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
-def on_the_bars(rep, page):
-    """Gettysburg (26 Dec 2026, D-503, D-515): every unit read off Bachelder's sheets stands where the true fit puts its reading (pipeline/georef/gettysburg_moves.csv), and on the 1876 map as the page lays it, on the
-    bars it was read from: within 25 m. So neither the units nor that map can be moved without the other."""
-    if page != 'gettysburg': return
-    import csv, math
-    g = lambda f: list(csv.DictReader(open(os.path.join(C.ROOT, 'pipeline', 'georef', f), encoding='utf-8'))); pts = lambda t: [tuple(map(float, q.split(','))) for q in t.split(';') if q.strip()]
-    B = C.battle(page); at = {s['id']: s['at'] for t in B['tracks'] for s in t['steps'] if s.get('at')}; tl, tr, br, bl = [m for m in B['maps'] if m['id'] == 'bachelder-1876'][0]['images'][0]['corners']; x0, y0, x1, y1 = 650, 1178, 7300, 8120
-    kx, ky = 111320 * math.cos(math.radians(39.83)), 111132
-    for r in g('gettysburg_moves.csv'): rep.ok(at.get(r['pos_id']) == [[b, a] for a, b in pts(r['stands_at'])], '%s: row %s does not stand where gettysburg_moves.csv puts it' % (page, r['pos_id']))
-    for r in g('gettysburg_readings.csv'):
-        for (x, y), (lon, lat) in zip(pts(r['again_px'] or r['read_px']), at[r['pos_id']]):
-            u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0); q = [tl[i] + u * (tr[i] - tl[i]) + v * (bl[i] - tl[i]) for i in (0, 1)]; d = math.hypot((q[0] - lon) * kx, (q[1] - lat) * ky)
-            rep.ok(d < 25, '%s: row %s stands %.0f m from its bars on the 1876 map' % (page, r['pos_id'], d))
-
-
 def quick_page(br, rep, page):
-    on_the_bars(rep, page)
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
     s = pg.evaluate("(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight,!!document.getElementById('bopts')]})()")
@@ -554,10 +510,24 @@ def main_copy():
 
 
 def drawn_frames(br, root, page, w, h, tail, n=1200):
+    """the page's first `n` frames as it plays; on a page in views, those of every view in turn, each until nothing has changed for STILL frames. (Until 28 Dec 2026 only the first view was
+    played: the lead-up's is a still picture, so its Views 2 to 4 were never compared.)"""
     pg, errs = C.open_stepped(br, page, w, h, tail, root=root, drawn=False)   # Gettysburg and Trenton show no symbol until play is pressed
-    pg.evaluate("document.getElementById('play').click()") if not pg.evaluate('!!__wm.views()') else pg.evaluate("__wm.viewGo(0,'play')")
-    for _ in range(n): C.tick(pg); pg.evaluate('REC()')
+    views = pg.evaluate('(()=>{const v=__wm.views();return v?v.n:0})()')
+    for i in range(views):
+        pg.evaluate("i=>__wm.viewGo(i,'play')", i); at = pg.evaluate('window.R.length')
+        for k in range(1, n + 1):
+            C.tick(pg); pg.evaluate('REC()')
+            if k % 100 == 0 and k > STILL and pg.evaluate(STILL_JS, [at, STILL]): break
+    if not views:
+        pg.evaluate("document.getElementById('play').click()"); C.tick(pg, 2)
+        if pg.evaluate("(()=>{const e=document.getElementById('ask-off');return !!e&&e.offsetParent!==null})()"): pg.evaluate("document.getElementById('ask-off').click()")   # a long battle asks first whether to stop each day (First Ypres): until 28 Dec 2026 its frames were 1,200 of a page that never began to play
+        for _ in range(n): C.tick(pg); pg.evaluate('REC()')
     R = pg.evaluate('window.R'); pg.close(); return R
+
+
+STILL = 300   # frames (24 s of the page): the longest a view waits between two of its events is far less
+STILL_JS = """([at,n])=>{const R=window.R.slice(Math.max(at,window.R.length-n)),f=r=>JSON.stringify([r.t,r.c,r.u,r.mk,r.ln]);return R.length>=n&&R.every(r=>f(r)===f(R[0]))}"""
 
 
 def widened(root, page):
@@ -586,18 +556,6 @@ def slides(root, page):
     return rule(C.ROOT) != rule(root)
 
 
-# Morgan, 24 Dec 2026 ("Roll them out all at once"), told beforehand that the fold changes how long these three play when opened alone: a fold
-# hides a break-out the page used to wait 2.5 s for, or adds one (Trenton about 3 s longer, Cowpens 5 s and Guilford 3 s shorter). Their clock and
-# camera are not compared with main's while main has no fold; the entry comes out once the roll-out is on main.
-KNOWN_LENGTH = ('trenton', 'cowpens', 'guilford-courthouse')
-
-
-# Morgan, 25 Dec 2026 ("FIx these issues", D-490): these pages' marches were moved onto the map's roads, so their symbols cannot lie where main has them. What
-# these frames ask is whether the PLAYER draws anything differently, so both players are given this branch's rows for them, and no frame may differ. The rows
-# themselves are held to the approved list by check_preview.py (trenton_audit_only()). Once the rows are on main this does nothing, and the entry can come out.
-ROWS_MOVED = ('trenton-aftermath-1777',)
-
-
 def same_rows(rep, other):
     for p in ROWS_MOVED:
         mine, main = os.path.join(C.ROOT, 'playbacks', p), os.path.join(other, 'playbacks', p)
@@ -608,16 +566,19 @@ def same_rows(rep, other):
 def jobs(): return [(p, '') for p in pages()] + [('greene-lead-up-1780', C.CH)]
 
 
-def frames(br, rep, sizes=((1440, 900),)):
+def frames(br, rep, sizes=((1440, 900),), only=None):
     """every drawn frame of every page alone (and the lead-up from the chapter) against origin/main's: each symbol's place, the camera and the clock"""
     if not C.git('diff', '--name-only', 'origin/main', '--', 'app').strip():
         rep.note('frames: app/ is as on origin/main, so every page draws as main draws it (byte for byte: check_preview.py); not played'); return
     other = main_copy(); same_rows(rep, other)
     for p, tail in jobs():
+        if only and p not in only: continue
         for w, h in sizes:
             once = ''; asked = ''; wide = widened(other, p); fold = refolded(other, p); slide = slides(other, p) and not tail
             for _ in range(2):   # a change to the player draws the same difference every time; what comes once and not again is the machine's, and is noted
-                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail); D = [differs(x, y) for x, y in zip(A, Z)]
+                A = drawn_frames(br, C.ROOT, p, w, h, tail); Z = drawn_frames(br, other, p, w, h, tail)
+                if not rep.ok(any(r['t'] != A[0]['t'] for r in A) and any(r['u'] for r in A), 'frames: %s%s: the clock never moved or no symbol was drawn, so nothing was compared' % (p, ' (chapter)' if tail else '')): break
+                D = [differs(x, y) for x, y in zip(A, Z)]
                 if wide:
                     mv = {k: max(q['moved'].get(k, 0) for q in D) for k in sorted({k for q in D for k in q['moved']})}; asked = 'frames: %s: the marks of %s have another width here (SR-73); symbols set aside by it: %s' % (p, ', '.join(wide), ', '.join('%s %.0f px' % x for x in mv.items()) or 'none')
                     for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
@@ -628,6 +589,7 @@ def frames(br, rep, sizes=((1440, 900),)):
                     n = sum(1 for q in D if q['moved']); asked = 'frames: %s: a symbol set aside slides here and jumps on main (rules.set_aside, D-453); frames in which one lies elsewhere for it: %d of %d; the clock, the camera and which symbols are drawn are compared as ever' % (p, n, len(D))
                     for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
                 d = sum(1 for q in D if not q['same'])
+                if len(A) != len(Z): once = once or 'frames: %s%s: %d frames here, %d on origin/main' % (p, ' (chapter)' if tail else '', len(A), len(Z)); says = once; continue
                 says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
                 if d <= FEW and len(A) == len(Z): break
                 once = once or says
@@ -653,16 +615,24 @@ def frames_main(br, rep, only=None, times=1):
     shutil.rmtree(other, ignore_errors=True)
 
 
-def full(br, rep, only):
-    for p in pages(): fonts(br, rep, 'playbacks/%s/' % p)
+def course_pages(br, rep):
+    """the main page, the course pages and the chapter's start page: their fonts"""
+    for path in COURSE_PAGES: fonts(br, rep, path)
     for path in PLAIN_PAGES: fonts(br, rep, path, zilla=False)
-    for p in pages():
-        if p not in (only or []): pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p)   # the named ones were asked by quick()
-    for p in pages():
-        if p not in (only or []): map_switch.main(br, rep, p)
-    C.part(rep, 'all_options')
-    C.part(rep, 'all_small_screens')
-    C.part(rep, 'all_map_room')
+
+
+def full_page(br, rep, p):
+    """everything the full tier asks of one page"""
+    fonts(br, rep, 'playbacks/%s/' % p)
+    pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p); map_switch.main(br, rep, p)
+    for name in ('all_options', 'all_small_screens', 'all_map_room'): C.part(rep, name, '--pages', p)
+
+
+def full(br, rep, only):
+    """--tier full: every page, or the pages named; `course-pages` stands for the pages that are no battle's"""
+    for p in only or pages() + ['course-pages']:
+        if p == 'course-pages': course_pages(br, rep)
+        else: full_page(br, rep, p)
 
 
 if __name__ == '__main__':
@@ -670,10 +640,10 @@ if __name__ == '__main__':
     only = a[a.index('--pages') + 1].split(',') if '--pages' in a else []
     rep = C.Report('standard (%s)' % tier); formats(rep); br = C.Browser()
     try:
-        if '--frames' in a: frames(br, rep)
+        if '--frames' in a: frames(br, rep, only=only)
         elif '--frames-main' in a: frames_main(br, rep, only, int(a[a.index('--frames-main') + 1]))
         else:
-            quick(br, rep, only)
             if tier == 'full': full(br, rep, only)
+            else: quick(br, rep, only)
     finally: br.close()
     sys.exit(0 if rep.show() else 1)

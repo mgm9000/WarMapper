@@ -1,94 +1,47 @@
-r"""The full tier: everything, at every size, once before a pull request is merged (21 Dec 2026, the check diet). It runs by itself on GitHub for
-every pull request and for main (.github/workflows/full-checks.yml), each group on a machine of its own, so no fix session waits for it.
+r"""The full tier: everything, at every size (21 Dec 2026, the check diet). It runs by itself on GitHub (.github/workflows/full-checks.yml): on a pull request, the checks its
+changed files can affect; on main, all of them every night at about 2 a.m. Pacific time, and the checks of the files after every merge (Morgan, 28 Dec 2026). No fix session
+waits for it. tests/which_checks.py picks the checks and deals them out to machines; this file runs what it is given and says what came of it.
 
   python3 tests/run_full.py                     every group, one after another (several hours on a 2-core machine)
-  python3 tests/run_full.py --group chapter     one group: files, lead-up, chapter, standard, frames, orientation, lifecycle-1 to -4, camera-1 to -5, punic
-  python3 tests/run_full.py --list              the groups and their steps
+  python3 tests/run_full.py --group chapter     one group: files, standard, lead-up, chapter, frames, orientation, play, punic, reports
+  python3 tests/run_full.py --run '["play | play_pages.py: zama"]'   the pieces named (a machine on GitHub is given its share so)
+  python3 tests/run_full.py --list              the groups and their pieces
 
-Groups:
-  files        the quick tier's file checks; the data tools (check_data); the names index rules; the Punic chain's files; the made-up test pages
-               rebuilt (make_demo, make_punic_demo, make_views_demo) with their format checks
-  lead-up      the HIST 340 Greene chapter's first page, full tier (tests/pages/lead_up.py --tier full: three sizes, Back, the walks of its fixes)
-  chapter      the chapter's other four pages and the chapter itself, full tier (tests/pages/*.py --tier full: three sizes, presenter mode, Back,
-               reloads, the walks of the fixes that built them)
-  standard     every page as anyone opens it: Options, small screens, the map's room; check_preview --browser (a made-up chapter on four real pages,
-               the views test page, the sea off the Carolinas)
+Groups (every piece of each: tests/pieces.py):
+  files        always, on every run: every battle file rebuilt from the CSV files and held to the shared rules; every page nobody meant to touch held to main's, byte for byte;
+               what each page check asks of the files alone (tests/pages/formats.py); the data tools; the names index; the Punic chain's files; the checks of the checks
+  standard     every page as anyone opens it: Options, small screens, the map's room, its pictures and relief; woods and tree marks; check_preview_browser.py (a made-up
+               chapter on four real pages, the views test page, the sea off the Carolinas)
+  lead-up      the HIST 340 Greene chapter's first page (tests/pages/lead_up.py): three sizes, Back, the walks of its fixes
+  chapter      the chapter's other four pages, Trenton's three, and the chapter itself: three sizes, presenter mode, Back, reloads, the event buttons, the walks of the fixes that built them
   frames       every page's drawn frames against main's, when app/ changed (tests/pages/standard.py --frames)
-  orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles,
-               check_punic_siege, check_punic_ch1/ch2/ch3, check_punic_chain --browser, check_med_ancient)
-  lifecycle-1 to -4  the unit lifecycle on every Punic page (SR-55), a quarter of the pages each (tests/orientation/shares.py)
-  camera-1 to -5     the camera's pulse on every page (SR-58), a fifth of the pages each
-  punic        the side of every line unit's frame (SR-62), the sea battles' camera (SR-54), the pace of the Carolinas campaign's forces (SR-68); and,
-               reported only, the info boxes and the pace across the Punic pages (SR-65, SR-66)
-Every page is played at a reader's speed in the lifecycle and camera groups, so their time is the pages' own; until 23 Dec 2026 they were one group of
-5 h 37 min with the punic one.
+  orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles, check_punic_siege, check_punic_ch1/ch2/ch3,
+               check_punic_chain --browser, check_med_ancient)
+  play         every page played through once, at a reader's speed (tests/orientation/play_pages.py): the camera does not pulse (SR-58), and on the Punic pages the forces enter
+               and leave with a reason (SR-55). Until 28 Dec 2026 a Punic page was played twice, for the groups lifecycle and camera
+  punic        the side of every line unit's frame (SR-62, reported), the sea battles' camera (SR-54), the pace of the Carolinas campaign's forces (SR-51)
+  reports      at night and by hand: what the info boxes and the pace measure on the Punic pages (SR-65, SR-66). Reported, never failed
 """
-import os, re, subprocess, sys, tempfile, time
+import json, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = sys.executable
-sys.path.insert(0, os.path.join(HERE, 'pages'))
+sys.path[:0] = [HERE, os.path.join(HERE, 'pages'), os.path.join(HERE, 'orientation')]
+import pieces as PC
 from common import reasons
+from check_page import graphics_lost
 SHOTS = os.environ.get('WM_SHOTS') or tempfile.mkdtemp(prefix='wm-shots-')
 
-LIFECYCLE, CAMERA = 4, 5   # shares: each a machine of its own on GitHub
+
+def command(piece): return [(PY if i == 0 and x == PC.PY else x).replace('{shots}', SHOTS) for i, x in enumerate(piece.cmd)]
 
 
-def page_check(m): return 'pages/%s.py --tier full' % m, [PY, 'tests/pages/%s.py' % m, '--tier', 'full']
-
-
-GROUPS = {
-    'files': [
-        ('export_battles.py --check', [PY, 'tools/export_battles.py', '--check']),
-        ('consistency_check.py', [PY, 'tools/consistency_check.py', '--against', 'origin/main']),
-        ('check_preview.py (files)', [PY, 'tests/preview/check_preview.py', '--against', 'origin/main']),
-        ('data_guard.py', [PY, 'tests/pages/data_guard.py']),
-        ('check_data.py', [PY, 'tests/data/check_data.py']),
-        ('check_runner_reasons.py', [PY, 'tests/data/check_runner_reasons.py']),
-        ('check_full_tier.py', [PY, 'tests/data/check_full_tier.py']),
-        ('check_camera_judge.py', [PY, 'tests/data/check_camera_judge.py']),
-        ('check_chapter_refusal.py', [PY, 'tests/data/check_chapter_refusal.py']),
-        ('check_names_index_rules.py', [PY, 'tests/orientation/check_names_index_rules.py']),
-        ('check_punic_chain.py (files)', [PY, 'tests/orientation/check_punic_chain.py']),
-        ('make_views_demo.py', [PY, 'tests/views/make_views_demo.py']),
-    ],
-    'lead-up': [page_check('lead_up')],
-    'chapter': [page_check(m) for m in ('cowpens', 'campaign', 'guilford', 'sc_1781', 'trenton_campaign', 'chapter')],
-    'standard': [
-        ('pages/standard.py --tier full', [PY, 'tests/pages/standard.py', '--tier', 'full']),
-        ('check_wood_marks.py', [PY, 'tests/data/check_wood_marks.py']),
-        ('check_preview.py --browser', [PY, 'tests/preview/check_preview.py', '--browser', '--against', 'origin/main']),
-    ],
-    'frames': [('pages/standard.py --frames', [PY, 'tests/pages/standard.py', '--frames'])],
-    'orientation': [
-        ('make_demo.py + check_page.py', ['sh', '-c', '%s tests/orientation/make_demo.py && %s tests/orientation/check_page.py --out %s/orient' % (PY, PY, SHOTS)]),
-        ('make_punic_demo.py + check_punic_page.py', ['sh', '-c', '%s tests/orientation/make_punic_demo.py && %s tests/orientation/check_punic_page.py --out %s/punic-page' % (PY, PY, SHOTS)]),
-        ('check_punic_battles.py', [PY, 'tests/orientation/check_punic_battles.py', '--out', SHOTS + '/pb']),
-        ('check_punic_ch2_battles.py', [PY, 'tests/orientation/check_punic_ch2_battles.py', '--out', SHOTS + '/pb2']),
-        ('check_punic_siege.py', [PY, 'tests/orientation/check_punic_siege.py', '--out', SHOTS + '/siege']),
-        ('check_punic_ch1.py', [PY, 'tests/orientation/check_punic_ch1.py', '--out', SHOTS + '/ch1']),
-        ('check_punic_ch2.py', [PY, 'tests/orientation/check_punic_ch2.py', '--out', SHOTS + '/ch2']),
-        ('check_punic_ch3.py', [PY, 'tests/orientation/check_punic_ch3.py', '--out', SHOTS + '/ch3']),
-        ('check_punic_chain.py --browser', [PY, 'tests/orientation/check_punic_chain.py', '--browser', '--out', SHOTS + '/chain']),
-        ('check_med_ancient.py', ['sh', '-c', '%s tests/orientation/med_ancient_preview.py && %s tests/orientation/check_med_ancient.py --out %s/med shots' % (PY, PY, SHOTS)]),
-    ],
-    'punic': [
-        ('pace_check.py (the Carolinas campaign)', [PY, 'tests/orientation/pace_check.py']),
-        ('side_check.py --all', [PY, 'tests/orientation/side_check.py', '--all']),
-        ('camera_check.py (sea battles)', [PY, 'tests/orientation/camera_check.py', 'mylae', 'ecnomus', 'aegates']),
-        ('box_check.py (report)', [PY, 'tests/orientation/box_check.py']),
-        ('pace_report.py (report)', [PY, 'tests/orientation/pace_report.py']),
-    ],
-}
-for k in range(1, LIFECYCLE + 1): GROUPS['lifecycle-%d' % k] = [('check_punic_lifecycle.py %d/%d' % (k, LIFECYCLE), [PY, 'tests/orientation/check_punic_lifecycle.py', '--all', '--part', '%d/%d' % (k, LIFECYCLE)])]
-for k in range(1, CAMERA + 1): GROUPS['camera-%d' % k] = [('pulse_check.py %d/%d' % (k, CAMERA), [PY, 'tests/orientation/pulse_check.py', '--all', '--part', '%d/%d' % (k, CAMERA)])]
-REPORT_ONLY = {'box_check.py (report)', 'pace_report.py (report)'}
 # A failure already on main, fixed by a session of its own, not by a check: reported on every run as "known". Each reason a step gives for failing must be
-# one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. A step's name without its share ("3/5").
+# one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. By the check's name, without what follows ": " (its page or part).
 _IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
 BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
-KNOWN = {'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
+KNOWN = {'pages/lead_up.py': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
-         'pulse_check.py': [
+         'play_pages.py': [
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),
              (r'FAIL ypres: only 8[3-9]% of the drawn units are on the screen', 'D-435: First Ypres: the view closes in on the salient and loses the forces to the north: to be fixed, showing the whole front'),
              (r'FAIL pw2-hannibal-march: only (?:8[7-9]|90)% of the units that are moving or in place on their current row are on the screen', "D-436: Hannibal's march: Sempronius's voyage from Sicily to Ariminum is off the screen: to be fixed"),
@@ -99,43 +52,57 @@ KNOWN = {'pages/lead_up.py --tier full': [(r'FAIL part lead_up_borders: failed \
 
 def known(name, lines):
     """what a failed step's failures are known as: a list of their reasons' notes when every failure is a known one, else None"""
-    rules = KNOWN.get(re.sub(r' \d+/\d+$', '', name)); fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
+    rules = KNOWN.get(name.split(': ')[0]); fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
     if not rules or not fl or any('Traceback' in l for l in lines): return None
     got = [next((why for rx, why in rules if re.fullmatch(rx, l)), None) for l in fl]
     return None if None in got else list(dict.fromkeys(got))
 
 
+def machine(lines):
+    """whether every failure a check names is the machine's graphics giving out (check_page.graphics_lost), and nothing else went wrong"""
+    fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
+    return not any('Traceback' in l for l in lines) and graphics_lost(fl)
+
+
 def main(argv):
+    P = PC.pieces()
     if '--list' in argv:
-        for g, steps in GROUPS.items(): print(g + ':\n  ' + '\n  '.join(' '.join(c) for _, c in steps))
+        for g in dict.fromkeys(p.group for p in P.values()): print(g + ':\n  ' + '\n  '.join(' '.join(command(p)) for p in P.values() if p.group == g))
         return 0
-    groups = [argv[argv.index('--group') + 1]] if '--group' in argv else list(GROUPS)
+    if '--run' in argv: keys = json.loads(argv[argv.index('--run') + 1])
+    elif '--group' in argv: g = argv[argv.index('--group') + 1]; keys = [k for k, p in P.items() if p.group == g]
+    else: keys = [k for k, p in P.items() if p.group not in PC.NIGHT]
+    gone = [k for k in keys if k not in P]
+    if gone or not keys: print('FAIL: nothing to run, or no such piece: %s' % gone); return 1   # never a pass for a check that did not run
     t0 = time.time(); out = []
-    for g in groups:
-        for name, cmd in GROUPS[g]:
-            t1 = time.time(); r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
-            ok = r.returncode == 0 or name in REPORT_ONLY
+    for k in keys:
+        g, name = P[k].group, P[k].name; t1 = time.time()
+        for again in (False, True):
+            r = subprocess.run(command(P[k]), cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
+            ok = r.returncode == 0   # a report has nothing to fail on, but one that could not measure is a failure: from 21 to 28 Dec 2026 two of them ended in no time and were called reported
             lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
-            why = None if ok else known(name, lines)
-            if why:
-                ok = True; print('%-12s %-42s %s %6.0f s   (%s)' % (g, name, 'known', dt, '; '.join(why)), flush=True)
-                if os.environ.get('GITHUB_ACTIONS'):
-                    for x in why: print('::warning title=%s (known failure)::%s' % (name, x), flush=True)
-                out.append((g, name, 'known', dt)); continue
-            print('%-12s %-42s %s %6.0f s' % (g, name, 'pass' if r.returncode == 0 else ('report' if ok else 'FAIL'), dt), flush=True)
-            if not ok:   # the reasons that the last lines would not show
-                early = [l for l in reasons(lines) if l not in [x.strip() for x in lines[-25:]]]
-                if early: print('    ' + '\n    '.join(early[:40] + (['and %d more' % (len(early) - 40)] if len(early) > 40 else [])), flush=True)
-            if not ok or '--verbose' in argv: print('    ' + '\n    '.join(lines[-25:]), flush=True)
-            if not ok and os.environ.get('GITHUB_ACTIONS'):   # on GitHub: an annotation on the pull request with what failed
-                msg = ' | '.join(reasons(lines))[:1800]
-                print('::error title=%s (%s)::%s' % (name, g, msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')), flush=True)
-            out.append((g, name, ok, dt))
+            if ok or again or not machine(lines): break
+            print("%-12s %-58s the machine's graphics gave out: run once more, and what it does then stands" % (g, name), flush=True)   # as the long runs do; 28 Dec 2026, every check
+        why = None if ok else known(name, lines)
+        if why:
+            ok = True; print('%-12s %-58s %s %6.0f s   (%s)' % (g, name, 'known', dt, '; '.join(why)), flush=True)
+            if os.environ.get('GITHUB_ACTIONS'):
+                for x in why: print('::warning title=%s (known failure)::%s' % (name, x), flush=True)
+            out.append((g, name, 'known', dt)); continue
+        print('%-12s %-58s %s %6.0f s' % (g, name, 'FAIL' if not ok else 'report' if g in PC.REPORT_ONLY else 'pass', dt), flush=True)
+        if not ok:   # the reasons that the last lines would not show
+            early = [l for l in reasons(lines) if l not in [x.strip() for x in lines[-25:]]]
+            if early: print('    ' + '\n    '.join(early[:40] + (['and %d more' % (len(early) - 40)] if len(early) > 40 else [])), flush=True)
+        if not ok or '--verbose' in argv or g in PC.REPORT_ONLY: print('    ' + '\n    '.join(lines[-25:]), flush=True)
+        if not ok and os.environ.get('GITHUB_ACTIONS'):   # on GitHub: an annotation on the pull request with what failed
+            msg = ' | '.join(reasons(lines))[:1800]
+            print('::error title=%s (%s)::%s' % (name, g, msg.replace('%', '%25').replace('\r', '').replace('\n', ' ')), flush=True)
+        out.append((g, name, ok, dt))
     bad = [n for g, n, ok, _ in out if not ok]
     if os.environ.get('GITHUB_STEP_SUMMARY'):   # the table on the run's page
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
-            f.write('| Group | Check | Result | Seconds |\n|---|---|---|---|\n' + ''.join('| %s | %s | %s | %.0f |\n' % (g, n, 'known' if ok == 'known' else 'pass' if ok else 'FAIL', dt) for g, n, ok, dt in out))
-    print('\nfull tier (%s): %s in %.1f minutes' % (', '.join(groups), 'all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60))
+            f.write('| Group | Check | Result | Seconds |\n|---|---|---|---|\n' + ''.join('| %s | %s | %s | %.0f |\n' % (g, n, 'known' if ok == 'known' else 'FAIL' if not ok else 'report' if g in PC.REPORT_ONLY else 'pass', dt) for g, n, ok, dt in out))
+    print('\nfull tier (%s): %s in %.1f minutes' % (', '.join(dict.fromkeys(P[k].group for k in keys)), 'all kept' if not bad else 'FAILED: ' + ', '.join(bad), (time.time() - t0) / 60))
     return 1 if bad else 0
 
 

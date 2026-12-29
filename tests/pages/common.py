@@ -379,14 +379,20 @@ def judge_aside(br, page, rep, end, length, full=False):
 
 
 def run(module, argv):
-    """The command line of a page check: python3 tests/pages/<page>.py [--tier quick|full] [--sizes WxH,...]"""
-    tier = argv[argv.index('--tier') + 1] if '--tier' in argv else 'quick'
-    rep = Report(module.__name__.split('.')[-1] + ' (%s)' % tier)
-    module.formats(rep)
+    """The command line of a page check: python3 tests/pages/<page>.py [--tier quick|full] [--piece "<name>"]. A long check has pieces() (28 Dec 2026): its full tier cut by
+    screen size, page or part, each by its name, so that GitHub can give them to machines of their own (tests/pieces.py). --tier full runs all of them, one after
+    another; --piece one of them, without the checks of the files, which the `files` group asks on every run (tests/pages/formats.py)."""
+    tier = argv[argv.index('--tier') + 1] if '--tier' in argv else 'quick'; one = argv[argv.index('--piece') + 1] if '--piece' in argv else None
+    rep = Report(module.__name__.split('.')[-1] + (' (%s)' % tier if not one else ': ' + one)); P = module.pieces() if hasattr(module, 'pieces') else None
+    if one and one not in (P or {}): sys.exit('no piece %r; there are: %s' % (one, ', '.join(P or ['none'])))
+    if not one: module.formats(rep)
     br = Browser()
     try:
-        module.quick(br, rep)   # chapter.py alone: the whole chain, every page played
-        if tier == 'full': module.full(br, rep, argv)
+        if one: P[one](br, rep)
+        elif tier == 'full' and P: [f(br, rep) for f in P.values()]
+        else:
+            module.quick(br, rep)   # chapter.py alone: the whole chain, every page played
+            if tier == 'full': module.full(br, rep, argv)
     finally: br.close()
     return 0 if rep.show() else 1
 

@@ -181,7 +181,7 @@ def seam_check(serve):
 
 
 def main():
-    import check_preview as CP
+    import check_preview_browser as CP
     fails, notes = formats()
     if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
         for n in notes: print('    ' + n)

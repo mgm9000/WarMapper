@@ -1,19 +1,29 @@
-# The full tier of WarMapper's checks (tests/run_full.py), 21 Dec 2026 (the check diet).
-# It runs by itself on every pull request and on main; no Claude session waits for it. Each group runs on a machine of its own, so the
-# browser checks never share a processor with another check, and the results show on the pull request ("Checks").
-# The repository is public, so GitHub's standard runners cost nothing.
+# WarMapper's checks on GitHub (tests/run_full.py). 21 Dec 2026, the check diet; 28 Dec 2026, what runs when.
+#   a pull request    the checks its changed files can affect (tests/which_checks.py says which, and lists what it left out and why)
+#   every night       everything on main, and the two reports on the Punic pages
+#   a push to main    the checks of the files
+#   by hand           Actions, "full checks", Run workflow: everything on the branch chosen there
+# No Claude session waits for it. Each machine runs one check at a time, so the browser checks never share a processor with another check.
+# The repository is public, so GitHub's standard runners cost nothing. The Free plan runs 20 jobs at once; a run asks for 18 at the most (tests/pieces.py).
 name: full checks
 on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:            # by hand: the full tier, or (runs above 0) only main's pages drawn against themselves
+  schedule:
+    - cron: '7 2 * * *'         # 2:07 a.m. Pacific, summer and winter (GitHub may start it late when it is busy, most of all on the hour)
+      timezone: 'America/Los_Angeles'
+  workflow_dispatch:            # by hand: everything, or (runs above 0) only main's pages drawn against themselves
     inputs:
       main_against_main:
-        description: 'How many times to draw main against main (0: run the full tier instead)'
+        description: 'How many times to draw main against main (0: run every check instead)'
         default: '0'
-concurrency:                  # a newer push to the same pull request stops the run of the older one
-  group: full-checks-${{ github.ref }}
+      reports:
+        description: 'Also the two reports on the Punic pages (info boxes and pace)'
+        type: boolean
+        default: false
+concurrency:                  # a newer push to the same pull request stops the run of the older one; the nightly run and a merge do not stop each other
+  group: full-checks-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 jobs:
   # How much two runs of the same code differ on GitHub's machines (tests/pages/standard.py --frames-main): the tolerance of the frame comparison is
@@ -39,15 +49,39 @@ jobs:
         run: python tests/pages/standard.py --frames-main "$TIMES" --pages pw2-hannibal-march
       - name: every page, once
         run: python tests/pages/standard.py --frames-main 1
-  full:
+  # What to run, and on how many machines. Its summary, on the run's page, lists what was left out and why. If this fails, nothing runs and the run is red.
+  choose:
     if: github.event_name != 'workflow_dispatch' || inputs.main_against_main == '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.which.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the changed files are those since the merge base with origin/main
+      - run: git fetch origin main:refs/remotes/origin/main --force
+      - id: which
+        env:
+          EVENT: ${{ github.event_name }}
+          REPORTS: ${{ inputs.reports }}
+        run: |
+          case "$EVENT" in
+            pull_request) what="" ;;
+            push) what="--files-only" ;;
+            schedule) what="--all --night" ;;
+            *) what="--all"; if [ "$REPORTS" = true ]; then what="--all --night"; fi ;;
+          esac
+          python3 tests/which_checks.py $what --github
+  check:
+    needs: choose
+    name: ${{ matrix.job.name }}
     strategy:
       fail-fast: false
       matrix:
-        group: [files, lead-up, chapter, standard, frames, orientation, lifecycle-1, lifecycle-2, lifecycle-3, lifecycle-4,
-                camera-1, camera-2, camera-3, camera-4, camera-5, punic]   # tests/data/check_full_tier.py fails if a group is missing here
+        job: ${{ fromJSON(needs.choose.outputs.jobs) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90          # no group should take an hour; the longest took 5 h 37 min before the split of 23 Dec 2026
+    timeout-minutes: 90          # the longest should take under half an hour (tests/data/check_full_tier.py)
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,8 +95,9 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: origin/main
         run: git fetch origin main:refs/remotes/origin/main --force || true
-      - name: run the ${{ matrix.group }} group
+      - name: run the checks of ${{ matrix.job.name }}
         env:
           WM_SHOTS: ${{ runner.temp }}/shots
-        run: python tests/run_full.py --group ${{ matrix.group }}
+          RUN: ${{ matrix.job.run }}
+        run: python tests/run_full.py --run "$RUN"
       # The checks' pictures are not kept: they carry third-party map tiles, and anyone can download a public repository's artifacts (SR-22).

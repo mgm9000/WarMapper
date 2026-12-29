@@ -76,7 +76,7 @@ def main(argv):
             ok(len(z) - len(a) == n and ch == c, '%s: %d new and %d changed rows, not %d and %d' % (k, len(z) - len(a), ch, n, c))
     print('format: Cornwallis %.0f km, over the Catawba %.1f km from Land\'s Ford' % (length(line), max([km(c, LAND) for c in x] or [99])))
     if '--browser' in argv:
-        import check_preview as CP
+        import check_preview_browser as CP
         from playwright.sync_api import sync_playwright
         srv, port = CP.serve(); exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
         try:

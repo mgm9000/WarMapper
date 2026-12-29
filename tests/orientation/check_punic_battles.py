@@ -30,8 +30,8 @@ HOUR = re.compile(r'\b\d{1,2}:\d\d\b')
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.expanduser('~/punic-battle-shots')); ap.add_argument('--chrome', default=None)
-    a = ap.parse_args(argv); os.makedirs(a.out, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('--out', default=os.path.expanduser('~/punic-battle-shots')); ap.add_argument('--chrome', default=None); ap.add_argument('--only', help='one or more of its battles (comma-separated)')
+    a = ap.parse_args(argv); only = a.only.split(',') if a.only else list(WANT); os.makedirs(a.out, exist_ok=True)
     from playwright.sync_api import sync_playwright
     root = serve(); bad = []; errs = []
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
@@ -39,7 +39,7 @@ def main(argv):
         exe = a.chrome or next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser') if os.path.exists(p)), None)
         args = ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] + (['--proxy-server=' + proxy, '--proxy-bypass-list=127.0.0.1;localhost'] if proxy else [])
         br = pw.chromium.launch(executable_path=exe, args=args) if exe else pw.chromium.launch(args=args)
-        for pb, (date0, note) in WANT.items():
+        for pb, (date0, note) in ((k, WANT[k]) for k in only):
             b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')); phases = b['time']['phases']; sides = {u['id']: u['side'] for u in b['units']}
             for name, w, h in SIZES:
                 pg = br.new_page(viewport={'width': w, 'height': h}); tag = '%s %s' % (pb, name)

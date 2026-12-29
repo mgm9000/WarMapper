@@ -41,7 +41,9 @@ SAMPLER = '''()=>{window.__Z=[];var w=window.__wm,m=w.mv.map;setInterval(functio
     (document.querySelector('#scale .sb span')||{}).textContent||'',off.map(function(q){return [q.id,q.kind||'',Math.round(Math.max(-q.x,q.x-W,-q.y,q.y-H,0))]}),u.map(function(q){return [q.id,q.kind||'']})])},200)}'''
 
 
-def record(pb, limit, size, chrome):
+def record(pb, limit, size, chrome, watch=None):
+    """`watch` (28 Dec 2026, tests/orientation/play_pages.py): makes the judge of the forces (check_punic_lifecycle.Watch), which then looks at the same play-through four
+    times a second until its own end; the camera's record is made by the page itself, five times a second, with it or without."""
     from playwright.sync_api import sync_playwright
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'); errs = []
     with sync_playwright() as pw:
@@ -55,9 +57,11 @@ def record(pb, limit, size, chrome):
         pg.goto(serve() + 'playbacks/%s/index.html' % pb)
         pg.wait_for_function('window.__wm&&window.__wm.mv', timeout=90000); pg.wait_for_timeout(6000)
         opening = pg.evaluate("(()=>{var m=__wm.mv.map,c=m.getCenter();return {zoom:m.getZoom(),lng:c.lng,lat:c.lat,bar:(document.querySelector('#scale .sb span')||{}).textContent||''}})()")
-        pg.evaluate(SAMPLER); pg.click('#play'); t0 = time.time(); idle = 0; ended = False
+        pg.evaluate(SAMPLER); pg.click('#play'); t0 = time.time(); idle = 0; ended = False; w = watch() if watch else None
         while time.time() - t0 < limit:
-            pg.wait_for_timeout(1000)
+            t1 = time.time()
+            while w and not w.ended and time.time() - t1 < 1: w.sample(pg); time.sleep(0.25)
+            pg.wait_for_timeout(max(1, 1000 * (1 - (time.time() - t1))))
             playing = pg.evaluate("document.documentElement.classList.contains('wm-playing')")
             idle = idle + 1 if not playing else 0
             if not playing and idle >= 2:   # a stop waiting for a click (a day's end, a leg, a recap): go on; the last stop of all has no such button
@@ -67,7 +71,7 @@ def record(pb, limit, size, chrome):
                         el.click(); idle = 0; break
             if idle >= 6: ended = True; break
         rows = pg.evaluate('window.__Z'); calm = pg.evaluate('window.__wm.calm?window.__wm.calm():null'); plan = pg.evaluate('window.__wm.camera?window.__wm.camera():null'); br.close()
-    return {'opening': opening, 'ended': ended, 'rows': rows, 'calm': bool(calm), 'calm_moves': (calm or {}).get('moves', []), 'plan': (plan or {}).get('keyframes', 0)}, errs
+    return {'opening': opening, 'ended': ended, 'rows': rows, 'calm': bool(calm), 'calm_moves': (calm or {}).get('moves', []), 'plan': (plan or {}).get('keyframes', 0), 'forces': w}, errs
 
 
 def same_scale(rows, i, j, least):
@@ -167,7 +171,8 @@ def skip(pb):
     return None
 
 
-def main(argv):
+def options(argv):
+    """the command line, with what the judge asks for (--gap, --move, --small, --on-screen)"""
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('playbacks', nargs='*'); ap.add_argument('--all', action='store_true'); ap.add_argument('--part', default=None, help='with --all: 2/5 plays the second of five shares of the pages (tests/orientation/shares.py)'); ap.add_argument('--json', default=None); ap.add_argument('--read', action='append', default=[])
     ap.add_argument('--limit', type=float, default=2400); ap.add_argument('--size', default='1440x900'); ap.add_argument('--chrome', default=None)
@@ -175,7 +180,11 @@ def main(argv):
     ap.add_argument('--move', type=float, default=0.05); ap.add_argument('--small', type=float, default=0.15); ap.add_argument('--on-screen', type=float, default=0.9)
     ap.add_argument('--who', action='store_true', help='name the forces off the screen, and when, on every page (without it: on a page below --on-screen)')
     ap.add_argument('--lenient', action='store_true', help='report units off the screen, do not fail on them'); ap.add_argument('--summary', default=None, help='write one line a playback as JSON')
-    a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []; table = []
+    return ap.parse_args(argv)
+
+
+def main(argv):
+    a = options(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []; table = []
     for f in a.read: keep.update(json.load(open(f)))
     names = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json'))) if a.all else a.playbacks
     if a.part: names = share(names, a.part, 'camera')
@@ -184,7 +193,7 @@ def main(argv):
         if why: print('\n== %s: skipped, %s' % (pb, why), flush=True); continue
         data, errs = record(pb, a.limit, size, a.chrome)
         if graphics_lost(errs): print('%s: the machine\'s graphics gave out (%s): played once more' % (pb, errs[0].strip()), flush=True); data, errs = record(pb, a.limit, size, a.chrome)
-        keep[pb] = data; print('%s: %.0f s' % (pb, time.time() - t0), flush=True)
+        data.pop('forces', None); keep[pb] = data; print('%s: %.0f s' % (pb, time.time() - t0), flush=True)
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     for pb in sorted(keep):
         b, n, row = judge(pb, keep[pb], a); bad += b; notes += n; table.append(row)

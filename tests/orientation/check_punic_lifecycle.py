@@ -33,33 +33,35 @@ SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
           playing:document.documentElement.classList.contains('wm-playing')}})()"""
 
 
-def play(br, root, pb, limit, mode='full'):
-    b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8'))
-    t1 = b['time']['end']; ends = {tr['id']: (tr.get('end') or {}).get('state', 'stays') for tr in b['tracks']}
-    GS = float(((b.get('playback') or {}).get('trails') or {}).get('gone_seconds') or 0); drawn_since = {}; was_moving = set()   # SR-67 (N-4)
-    pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []
-    pg.on('pageerror', lambda e: errs.append('page error %s' % e))
-    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
-    pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
-    pg.click('#play'); t0 = time.time(); bad = []; last = None; seen_box = {}; full_since = {}; crowd = 0; prev_t = ''; lastw = None; ended = False
-    while time.time() - t0 < limit:
-        s = pg.evaluate(SAMPLE); now = time.time()
+class Watch:
+    """The judge of one page's play-through (split from play() on 28 Dec 2026, its rules unchanged, so that tests/orientation/play_pages.py can ask them of the same play-through
+    as the camera's). sample(pg) looks at the page once and judges; it is called four times a second from the moment play is pressed until `ended`."""
+
+    def __init__(self, pb, mode='full'):
+        b = json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'), encoding='utf-8')); self.pb = pb; self.mode = mode
+        self.ends = {tr['id']: (tr.get('end') or {}).get('state', 'stays') for tr in b['tracks']}
+        self.GS = float(((b.get('playback') or {}).get('trails') or {}).get('gone_seconds') or 0); self.drawn_since = {}; self.was_moving = set()   # SR-67 (N-4)
+        self.t0 = time.time(); self.bad = []; self.last = None; self.seen_box = {}; self.full_since = {}; self.crowd = 0; self.prev_t = ''; self.lastw = None; self.ended = False; self.samples = 0
+
+    def sample(self, pg):
+        pb, GS, bad, seen_box, full_since, drawn_since, was_moving = self.pb, self.GS, self.bad, self.seen_box, self.full_since, self.drawn_since, self.was_moving
+        s = pg.evaluate(SAMPLE); now = time.time(); self.samples += 1
         for m in s['boxes']:
             for i in (m['who'] or []) + ([m['track']] if m['track'] else []): seen_box[i] = now
         ids = {d[0] for d in s['drawn']}
-        crowd = max(crowd, sum(1 for d in s['drawn'] if d[1] == 'after'))
-        forward = s['t'] >= prev_t if not s['t'].startswith('-') else True   # BCE dates do not sort as text: the clock only runs forward here
-        if last is not None and forward:
-            for i in last - ids:
-                if mode == 'off' or now - seen_box.get(i, -1e9) <= 8: continue   # Off: no box is ever shown (SR-68)
-                bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], ends.get(i)))
+        self.crowd = max(self.crowd, sum(1 for d in s['drawn'] if d[1] == 'after'))
+        forward = s['t'] >= self.prev_t if not s['t'].startswith('-') else True   # BCE dates do not sort as text: the clock only runs forward here
+        if self.last is not None and forward:
+            for i in self.last - ids:
+                if self.mode == 'off' or now - seen_box.get(i, -1e9) <= 8: continue   # Off: no box is ever shown (SR-68)
+                bad.append('%s: %s vanished at %s with no box (its end state: %s)' % (pb, i, s['t'], self.ends.get(i)))
         moving = {d[0] for d in s['drawn'] if d[1] == 'moving'}
-        if s['t'] == prev_t and lastw is not None:   # N-2 (SR-66): the clock held while a box is read is not play; the 10 s count waits too
+        if s['t'] == self.prev_t and self.lastw is not None:   # N-2 (SR-66): the clock held while a box is read is not play; the 10 s count waits too
             for k in full_since:
-                if full_since[k] < 1e17: full_since[k] += now - lastw
+                if full_since[k] < 1e17: full_since[k] += now - self.lastw
             for k in drawn_since:
-                if drawn_since[k] < 1e17: drawn_since[k] += now - lastw
-        lastw = now
+                if drawn_since[k] < 1e17: drawn_since[k] += now - self.lastw
+        self.lastw = now
         was_moving |= moving
         if GS:   # SR-67 (N-4): once its force has stopped, a line is gone within gone_seconds (and 3 s for the sampling and the last frames)
             for tid, step, op, kept in s['trails']:
@@ -75,12 +77,32 @@ def play(br, root, pb, limit, mode='full'):
             else: full_since.pop(k, None)
             if k in full_since and now - full_since[k] > 10:
                 bad.append('%s: the route line of %s to %s is still at full strength %.0f s after its force stopped (at %s)' % (pb, tid, step, now - full_since[k], s['t'])); full_since[k] = 1e18
-        last = ids; prev_t = s['t']
-        if not s['playing'] and now - t0 > 3: ended = True; break
+        self.last = ids; self.prev_t = s['t']
+        if not s['playing'] and now - self.t0 > 3: self.ended = True
+        self.took = now - self.t0
+        return self.ended
+
+    def verdict(self):
+        """its failures, and that the page was not played to its end where that is so"""
+        return self.bad + ([] if self.ended else ['%s: not played to its end in %.0f s (--limit): the clock stood at %s, and the rest was not judged' % (self.pb, self.took, self.prev_t)])
+
+
+def play(br, root, pb, limit, mode='full'):
+    pg = br.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+    pg.on('pageerror', lambda e: errs.append('page error %s' % e))
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and not NET.search(m.text) else None)
+    pg.goto(root + 'playbacks/%s/index.html#boxes=%s' % (pb, mode)); pg.wait_for_function('window.__wm', timeout=60000); pg.wait_for_timeout(2500)
+    pg.click('#play'); w = Watch(pb, mode)
+    while time.time() - w.t0 < limit:
+        if w.sample(pg): break
         time.sleep(0.25)
-    took = time.time() - t0; pg.close()
-    if not ended: bad.append('%s: not played to its end in %.0f s (--limit): the clock stood at %s, and the rest was not judged' % (pb, took, prev_t))
-    return bad, errs, took, crowd
+    pg.close()
+    return w.verdict(), errs, w.took, w.crowd
+
+
+def punic(pb):
+    """whether a page's folder is one of the Punic Wars', which these rules are for"""
+    return pb.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage'))
 
 
 def main(argv):
@@ -88,7 +110,7 @@ def main(argv):
     a = ap.parse_args(argv)
     if a.only: pages = a.only.split(',')
     elif a.all:
-        pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if d.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage')) and not d.startswith('_') and os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))   # N-8: a folder kept only to forward an old address has no battle file
+        pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if punic(d) and not d.startswith('_') and os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))   # N-8: a folder kept only to forward an old address has no battle file
     else: pages = CH1
     if a.part: pages = share(pages, a.part, 'lifecycle')
     from playwright.sync_api import sync_playwright

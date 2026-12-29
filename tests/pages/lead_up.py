@@ -337,14 +337,27 @@ def quick(br, rep):
     C.part(rep, 'lead_up_md_de', '--quick')        # 23 Dec 2026: MD and DE on Views 1 and 3, a phone and 1280x720, as each view starts and ends
 
 
-def full(br, rep, argv):
-    for w, h in C.FULL_SIZES:
-        R, kb, gates, errs = C.recording(br, PAGE, w, h)
-        if (w, h) != C.FULL_SIZES[0]: rep.ok(not errs, '%dx%d: page errors: %s' % (w, h, errs[:2])); judge(R, rep, '%dx%d' % (w, h))   # 1440x900: judged by quick()
-        back(br, rep, w, h, R)
+def size(br, rep, w, h):
+    """the page played through at one size, and Back through its views"""
+    R, kb, gates, errs = C.recording(br, PAGE, w, h)
+    if (w, h) != C.FULL_SIZES[0]: rep.ok(not errs, '%dx%d: page errors: %s' % (w, h, errs[:2])); judge(R, rep, '%dx%d' % (w, h))   # 1440x900: judged by quick()
+    back(br, rep, w, h, R)
+
+
+def supply_phone(br, rep):
     pg, errs = C.open_stepped(br, PAGE, C.PHONE[0], C.PHONE[1], C.CH + '#vw=4'); C.tick(pg, 45); supply(pg.evaluate(STANDS), rep, '390x844 View 4'); rep.ok(not errs, '390x844: page errors: %s' % errs[:2]); pg.close()
-    for name in ('lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de'):
-        C.part(rep, name)
+
+
+PARTS = ('lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de')
+
+
+def pieces():
+    """the full tier, cut so that no machine has all of it (28 Dec 2026): each size, then each fix's walk"""
+    def first(br, rep): quick(br, rep); size(br, rep, *C.FULL_SIZES[0]); supply_phone(br, rep)
+    P = {'%dx%d' % C.FULL_SIZES[0]: first}
+    for s in C.FULL_SIZES[1:]: P['%dx%d' % s] = lambda br, rep, s=s: size(br, rep, *s)
+    for name in PARTS: P[name] = lambda br, rep, name=name: C.part(rep, name)
+    return P
 
 
 if __name__ == '__main__':

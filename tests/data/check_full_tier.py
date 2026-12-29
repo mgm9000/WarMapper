@@ -1,21 +1,26 @@
-"""The full tier leaves nothing out, and only the faults on record pass as "known" (23 Dec 2026). No browser.
+"""The full tier leaves nothing out, and only the faults on record pass as "known" (23 Dec 2026; by pieces since 28 Dec 2026). No browser.
 
   python3 tests/data/check_full_tier.py
 
-  - every group of tests/run_full.py has its machine in .github/workflows/full-checks.yml, and no other;
-  - the shares of the two long runs (tests/orientation/shares.py) hold every page once;
-  - every check file a group starts is there, and no page check starts a retired one;
-  - tests/run_full.py known(): the failures on record are known; the same step with any other failure beside them, or a worse one, still fails.
+  - every page is in the pieces that every page needs (tests/pieces.py): opened as anyone opens it, played through, its frames against main's; every Punic page has its forces watched as it
+    is played, is opened by its chapter's check, and is in both reports; every battle drawn with lines has its frames' sides looked at;
+  - every size, part and event-button walk that the lead-up's and the chapter's checks have is a piece, and no piece asks for one they have not;
+  - every check file a piece starts is there, no page check starts a retired one, and every check file in tests/ is started by some piece or named here with its reason;
+  - dealt out to machines, each piece is on one machine and one only; a full run needs no more than 18, none for more than 45 minutes by the times on record (half an hour is the aim);
+  - the workflow asks tests/which_checks.py what to run and gives each machine its share, and at night runs everything on main;
+  - tests/run_full.py known(): the failures on record are known; the same step with any other failure beside them, or a worse one, still fails;
+  - machine(): only a check whose every failure is the machine's graphics giving out is run once more.
 """
-import os, re, sys
+import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orientation')]
+sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orientation'), os.path.join(ROOT, 'tests', 'pages'), os.path.join(ROOT, 'tests', 'preview'), os.path.join(ROOT, 'tools')]
+import pieces as PC
 import run_full as F
-from shares import shares
+import which_checks as W
 
 NC = 'FAIL 1280x720 View 3: lines through colony names (points of a line inside each): name NORTH CAROLINA x NC75-BND-VA 3'
 DE = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 1'
-LU = 'pages/lead_up.py --tier full'
+LU = 'pages/lead_up.py: lead_up_borders'
 borders = lambda *w: '  FAIL part lead_up_borders: failed (512 s): ' + ' | '.join(w)
 CASES = [   # step, its lines, known?
     (LU, [borders(NC), 'lead_up (full): 1 failure(s)'], True),
@@ -31,52 +36,89 @@ CASES = [   # step, its lines, known?
     (LU, [borders(NC), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
     (LU, [borders(NC), 'Traceback (most recent call last):'], False),
     (LU, ['  FAIL part lead_up_borders_1780: failed (707 s): FAIL 1366x768 View 1: colony lines through colony names: DE|al x SB76-BND-26 (9)'], False),
-    ('pages/chapter.py --tier full', [borders(NC)], False),                                          # another step
-    ('pulse_check.py 3/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
-    ('pulse_check.py 3/5', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
-    ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
-    ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 87% of the units that are moving or in place on their current row are on the screen'], True),
-    ('pulse_check.py 3/5', ['  FAIL pw2-hannibal-march: only 86% of the units that are moving or in place on their current row are on the screen'], False),   # worse than on record
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: only 90% of the units that are moving or in place on their current row are on the screen'], True),       # the same rounding (D-526)
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: only 85% of the units that are moving or in place on their current row are on the screen'], False),      # worse than on record
-    ('pulse_check.py 3/5', ['  FAIL pw2-africa: only 90% of the units that are moving or in place on their current row are on the screen'], False),           # another page
-    ('pulse_check.py 1/5', ['  FAIL cowpens: only 85% of the drawn units are on the screen'], False),                             # another page
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 375 s: +0.13 of a zoom level (-0213-01-01)'], True),
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.13 of a zoom level (-0212-04-01)'], False),   # at another moment
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 222 s: +0.08 of a zoom level (-0213-01-01)', '  FAIL pw2-the-long-war: a small change of scale at 762 s: +0.10 of a zoom level (-0210-06-30)'], True),   # what GitHub's machines measure on some days (25 Dec 2026)
-    ('pulse_check.py 2/5', ['  FAIL pw2-spain-and-italy: a small change of scale at 10 s: +0.09 of a zoom level (-0209-04-01)'], True),
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 248 s: +0.15 of a zoom level (-0213-01-01)'], False),   # bigger than on record
-    ('pulse_check.py 2/5', ['  FAIL pw2-spain-and-italy: a small change of scale at 10 s: +0.15 of a zoom level (-0209-04-01)'], False),
-    ('pulse_check.py 1/5', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.09 of a zoom level (-0212-04-01)'], False),   # at another moment
-    ('pulse_check.py 1/5', ['  FAIL pw2-africa: a small change of scale at 60 s: +0.09 of a zoom level (-0204-01-01)'], False),   # another page
-    ('pulse_check.py 1/5', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL trenton: a pulse: closer at 48 s (+0.40), then wider at 52 s (-0.40), 4 s apart (1776-12-26T07:00)'], False),
+    ('pages/chapter.py: chapter_walk', [borders(NC)], False),                                          # another step
+    ('play_pages.py: trenton', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
+    ('play_pages.py: trenton', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
+    ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
+    ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 87% of the units that are moving or in place on their current row are on the screen'], True),
+    ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 86% of the units that are moving or in place on their current row are on the screen'], False),   # worse than on record
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: only 90% of the units that are moving or in place on their current row are on the screen'], True),       # the same rounding (D-526)
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: only 85% of the units that are moving or in place on their current row are on the screen'], False),      # worse than on record
+    ('play_pages.py: pw2-africa', ['  FAIL pw2-africa: only 90% of the units that are moving or in place on their current row are on the screen'], False),           # another page
+    ('play_pages.py: cowpens', ['  FAIL cowpens: only 85% of the drawn units are on the screen'], False),                             # another page
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 375 s: +0.13 of a zoom level (-0213-01-01)'], True),
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.13 of a zoom level (-0212-04-01)'], False),   # at another moment
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 222 s: +0.08 of a zoom level (-0213-01-01)', '  FAIL pw2-the-long-war: a small change of scale at 762 s: +0.10 of a zoom level (-0210-06-30)'], True),   # what GitHub's machines measure on some days (25 Dec 2026)
+    ('play_pages.py: pw2-spain-and-italy', ['  FAIL pw2-spain-and-italy: a small change of scale at 10 s: +0.09 of a zoom level (-0209-04-01)'], True),
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 248 s: +0.15 of a zoom level (-0213-01-01)'], False),   # bigger than on record
+    ('play_pages.py: pw2-spain-and-italy', ['  FAIL pw2-spain-and-italy: a small change of scale at 10 s: +0.15 of a zoom level (-0209-04-01)'], False),
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 500 s: +0.09 of a zoom level (-0212-04-01)'], False),   # at another moment
+    ('play_pages.py: pw2-africa', ['  FAIL pw2-africa: a small change of scale at 60 s: +0.09 of a zoom level (-0204-01-01)'], False),   # another page
+    ('play_pages.py: trenton', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL trenton: a pulse: closer at 48 s (+0.40), then wider at 52 s (-0.40), 4 s apart (1776-12-26T07:00)'], False),
+    ('play_pages.py: trebia', ['  FAIL trebia: PW-TR1 vanished at -0217-12-25 with no box (its end state: stays)'], False),   # the forces' judge has no failure on record
+    ('play_pages.py: pw2-the-long-war', ['  FAIL pw2-the-long-war: a small change of scale at 375 s: +0.13 of a zoom level (-0213-01-01)', '  FAIL pw2-the-long-war: PW-X vanished at -0213-01-01 with no box (its end state: stays)'], False),   # nor does the camera's cover it
     ('check_punic_siege.py', ['  FAIL carthage-siege phone, phase 8: only 0 side(s) drawn (SR-10)'], False),   # the siege on a phone is fixed (D-423 (c), 24 Dec 2026): it fails again
     ('check_data.py', ['  FAIL 174 of 175 CSV files come back identical from the generated workbooks: Revolutionary War/Labels'], False),   # fixed (D-423 a): fails again
 ]
 
 
+SHADER = '  FAIL page error aegates phone: page error Could not compile fragment shader: '
+MACHINE = [   # a check's lines, and whether the machine's graphics alone failed it: then it is run once more
+    ([SHADER, 'Punic battles in the browser: 1 failed'], True),
+    ([SHADER, SHADER.replace('phone', 'desktop')], True),
+    ([SHADER, '  FAIL aegates phone: a ship lies on land'], False),                       # another failure beside it
+    ([SHADER.rstrip() + " ERROR: 0:12: 'x' : undeclared identifier"], False),              # a shader that is wrong says why
+    ([SHADER, 'Traceback (most recent call last):'], False),
+    (['Punic battles in the browser: 1 failed'], False),                                   # no reason named
+]
+
+
+# check files that no piece starts, each with its reason
+NOT_RUN = {'tests/orientation/check_battle_crossings.py': 'a list of things to look at, made by hand for one battle (R-8)'}
+
+
 def main():
-    bad = []
+    bad = []; P = PC.pieces(); import build, chapter, lead_up, side_check, check_preview_browser
+    pages = PC.pages(); has = lambda g, n: ('%s | %s' % (g, n)) in P
+    if pages != sorted(build.BATTLES): bad.append('the pages with a battle file are %s, tools/build.py builds %s' % (pages, sorted(build.BATTLES)))
+    for p in pages:
+        for g, n in [('standard', 'pages/standard.py: ' + p), ('frames', 'pages/standard.py --frames: ' + p)] + ([('play', 'play_pages.py: ' + p)] if not PC.in_views(p) else []) + (
+                [('reports', 'box_check.py: ' + p), ('reports', 'pace_report.py: ' + p)] if PC.is_punic(p) else []) + ([('punic', 'side_check.py: ' + p)] if p in side_check.LINE_BATTLES else []):
+            if not has(g, n): bad.append('%s: no piece %s | %s' % (p, g, n))
+        if PC.is_punic(p) and PC.in_views(p): bad.append('%s: a Punic page in views is not played, so its forces are not watched' % p)
+        if PC.is_punic(p) and not any(has('orientation', 'check_punic_ch%d.py: %s' % (k, p)) for k in (1, 2, 3)): bad.append('%s: in no check of a Punic chapter' % p)
+    for m, g, name in ((lead_up, 'lead-up', 'pages/lead_up.py'), (chapter, 'chapter', 'pages/chapter.py'), (check_preview_browser, 'standard', 'check_preview_browser.py')):
+        want = set(m.PIECES if hasattr(m, 'PIECES') else m.pieces()); got = {q.name.split(': ', 1)[1] for q in P.values() if q.group == g and q.name.startswith(name + ': ')}
+        if want != got: bad.append('%s has %s, its pieces are %s' % (name, sorted(want - got) or 'nothing more', sorted(got - want) or 'nothing more'))
+    started = set()
+    for k, q in P.items():
+        for f in W.scripts(q):
+            if not os.path.exists(os.path.join(ROOT, f)): bad.append('%s: %s is not there' % (k, f))
+        started |= W.reach(W.scripts(q))
+    D = [d for d in ('pages', 'pages/parts', 'pages/own', 'orientation', 'preview', 'views', 'data')]
+    for f in ['tests/%s/%s' % (d, x) for d in D for x in sorted(os.listdir(os.path.join(ROOT, 'tests', d))) if x.endswith('.py')]:
+        own = f.startswith('tests/pages/own/')   # opened by its page's name (standard.own)
+        if (f not in started and not own and f not in NOT_RUN and re.search(r'/(check_\w+|\w+_check|all_\w+)\.py$|/parts/', f)): bad.append('%s: a check that no piece starts' % f)
+    for q in (P, {k: v for k, v in P.items() if v.group not in PC.NIGHT}, {k: v for k, v in P.items() if v.looks_at != {'app'} and v.group not in PC.NIGHT}):
+        J = PC.deal(q); dealt = sorted(k for _, keys, _ in J for k in keys)
+        if dealt != sorted(q): bad.append('dealt out, %d pieces are %d' % (len(q), len(dealt)))
+        if len(J) > PC.MOST: bad.append('a run needs %d machines (%d at the most)' % (len(J), PC.MOST))
+        longest = max(J, key=lambda j: j[2])
+        if q is not P and longest[2] > 45 * 60: bad.append('%s takes %.0f minutes by the times on record (30 is the aim, 45 the most): split its longest piece, or give the group another machine (tests/pieces.py)' % (longest[0], longest[2] / 60))
     yml = open(os.path.join(ROOT, '.github', 'workflows', 'full-checks.yml'), encoding='utf-8').read()
-    machines = re.split(r',\s*', re.search(r'(?s)\n        group: \[(.*?)\]', yml).group(1).strip())
-    if sorted(machines) != sorted(F.GROUPS): bad.append('the workflow runs %s; run_full.py has %s' % (sorted(set(machines) - set(F.GROUPS)) or 'no group more', 'also %s' % sorted(set(F.GROUPS) - set(machines)) if set(F.GROUPS) - set(machines) else 'no group more'))
-    pages = sorted(d for d in os.listdir(os.path.join(ROOT, 'playbacks')) if os.path.exists(os.path.join(ROOT, 'playbacks', d, 'battle.json')))
-    for kind, n in (('lifecycle', F.LIFECYCLE), ('camera', F.CAMERA)):
-        got = sorted(p for s in shares(pages, n, kind) for p in s)
-        if got != pages: bad.append('%s: the %d shares hold %d pages, not each of the %d once' % (kind, n, len(got), len(pages)))
-    for g, steps in F.GROUPS.items():
-        for name, cmd in steps:
-            for f in re.findall(r'(?:tests|tools)/\S+\.py', ' '.join(cmd)):
-                if not os.path.exists(os.path.join(ROOT, f)): bad.append('%s, %s: %s is not there' % (g, name, f))
-    P = os.path.join(ROOT, 'tests', 'pages')
-    for f in sorted(os.listdir(P)):
+    for words in ('tests/which_checks.py $what --github', 'fromJSON(needs.choose.outputs.jobs)', 'tests/run_full.py --run "$RUN"', 'schedule) what="--all --night"', 'push) what="--files-only"', "- cron: '"):
+        if words not in yml: bad.append('the workflow has lost: %s' % words)
+    P_ = os.path.join(ROOT, 'tests', 'pages')
+    for f in sorted(os.listdir(P_)):
         if f.endswith('.py'):
-            for m in re.findall(r"C\.part\(rep, '(\w+)'", open(os.path.join(P, f), encoding='utf-8').read()):
-                if not os.path.exists(os.path.join(P, 'parts', m + '.py')): bad.append('tests/pages/%s runs %s, which is not in tests/pages/parts/' % (f, m))
+            for m in re.findall(r"C\.part\(rep, '(\w+)'", open(os.path.join(P_, f), encoding='utf-8').read()):
+                if not os.path.exists(os.path.join(P_, 'parts', m + '.py')): bad.append('tests/pages/%s runs %s, which is not in tests/pages/parts/' % (f, m))
     for i, (name, lines, want) in enumerate(CASES):
         if bool(F.known(name, lines)) != want: bad.append('known(): case %d (%s) is %s: %s' % (i + 1, name, 'not known' if want else 'taken as known', lines[0][:160]))
+    for i, (lines, want) in enumerate(MACHINE):
+        if F.machine(lines) != want: bad.append('machine(): case %d is %s: %s' % (i + 1, 'not taken as the graphics' if want else 'taken as the graphics', lines[0].strip()[:120]))
     for b in bad: print('  FAIL ' + b)
-    print('the full tier: %s' % ('%d groups, each with its machine; every page in one share; %d cases of known failures judged right' % (len(F.GROUPS), len(CASES)) if not bad else '%d failure(s)' % len(bad)))
+    print('the full tier: %s' % ('%d pieces, none left out, on %d machines; %d cases of known failures judged right' % (len(P), len(PC.deal({k: v for k, v in P.items() if v.group not in PC.NIGHT})), len(CASES)) if not bad else '%d failure(s)' % len(bad)))
     return 1 if bad else 0
 
 

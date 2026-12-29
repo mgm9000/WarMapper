@@ -1,0 +1,36 @@
+{
+ "_": "What tests/pages/standard.py asks of one page and not of another, page by page (28 Dec 2026; it was in tables in that file). Change a page's own lines here and only that page is checked again on a pull request (tests/which_checks.py).",
+ "_keys": {
+  "dragoons": "D-452, SR-73 (24 Dec 2026): a moment and a view of a page that draws dragoons, and the names on the map of those it draws there; opened: alone (if not said), chapter, or both",
+  "levels_at": "D-111: a moment and a view at which the page's marks overlap (the fold); the page's own camera at that moment, played at 1440x900",
+  "front_at": "D-114: the same for the front line, where the two sides' lines face",
+  "main_map": "the map the page opens on, its reconstruction, names on it, the map it replaced, that map's sheet as printed (null: it has none), and the last of the layers that must be drawn (bound: a boundary; rail: a railway)",
+  "trial_map": "a reconstruction on trial: its base, its reconstruction, names on it, the map the page still opens on. None since 26 Dec 2026 (D-518)",
+  "known_length": "the frames against main do not compare this page's clock and camera while its fold differs from main's: why",
+  "rows_moved": "the frames against main draw this branch's rows for this page in both players: why"
+ },
+ "trenton": {
+  "dragoons": [{"at": "#at=1776-12-26T08:00&view=-74.7665,40.2195,15.3", "names": ["16 LD"]}],
+  "main_map": {"base": "r76t", "recon": "trenton-1776", "names": ["Birmingham", "Bear Tavern"], "was": "fd", "sheet": "fs", "layer": "bound"},
+  "known_length": "Morgan, 24 Dec 2026 (\"Roll them out all at once\"), told beforehand that the fold changes how long the page plays when opened alone (about 3 s longer): a fold hides a break-out the page used to wait 2.5 s for, or adds one. The line comes out once the roll-out is on main."
+ },
+ "trenton-aftermath-1777": {
+  "rows_moved": "Morgan, 25 Dec 2026 (\"FIx these issues\", D-490): the marches were moved onto the map's roads, so the symbols cannot lie where main has them. The frames ask whether the PLAYER draws anything differently, so both players are given this branch's rows, and no frame may differ. The rows are held to the approved list by check_preview.py (trenton_audit_only()). Once they are on main this does nothing, and the line can come out."
+ },
+ "gettysburg": {
+  "levels_at": "#at=1863-07-01T19:30&view=-77.24242,39.83077,12.765",
+  "front_at": "#at=1863-07-01T14:34&view=-77.2396,39.84107,12.685",
+  "main_map": {"base": "r63t", "recon": "gettysburg-1863", "names": ["Willoughby Run", "Chambersburg Pike"], "was": "old", "sheet": null, "layer": "rail"}
+ },
+ "cowpens": {
+  "dragoons": [{"opened": ["alone", "chapter"], "at": "#at=1781-01-17T07:05&view=-81.8125,35.1345,15.6", "names": ["17th Light Dragoons", "Legion cavalry", "Ogilvie", "Washington"]}],
+  "known_length": "as Trenton's: about 5 s shorter"
+ },
+ "guilford-courthouse": {
+  "dragoons": [{"opened": ["alone", "chapter"], "at": "#at=1781-03-15T13:10&view=-79.846,36.1325,14.9", "names": ["Lee (cavalry)", "Tarleton", "Washington"]}],
+  "known_length": "as Trenton's: about 3 s shorter"
+ },
+ "greene-carolina-campaign": {
+  "dragoons": [{"at": "", "names": ["Washington"]}]
+ }
+}

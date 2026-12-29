@@ -23,6 +23,8 @@ import argparse, collections, functools, http.server, json, math, os, sys, threa
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_page import graphics_lost
 
 
 def serve():
@@ -77,6 +79,8 @@ def main(argv):
     end = a.end or battle['time']['end']; march = ori.get('march_km_second'); voyage = ori.get('voyage_km_second') or (march * 2 if march else None)
     by_sea = {t['id'] for t in battle['tracks'] if any(s.get('via_basis') == 'voyage' for s in t['steps'])}
     frames, info, errs = record(a.playback, a.start, end, a.view, a.limit)
+    if graphics_lost(errs):   # as the long runs do (check_page.py); since 28 Dec 2026 here too: it failed this check on seven runs in four days
+        print('the machine\'s graphics gave out (%s): played once more' % errs[0].strip(), flush=True); frames, info, errs = record(a.playback, a.start, end, a.view, a.limit)
     if a.json: json.dump({'frames': frames, 'info': info}, open(a.json, 'w'))
     if ori.get('march_px_second') and (info.get('pace') or {}).get('march'):   # since 30 Nov 2026 the pace is set on the screen: the page says what it came to in km
         march, voyage = info['pace']['march'], info['pace']['voyage']
