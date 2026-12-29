@@ -1,7 +1,7 @@
 {
  "format": "warmapper-chapter/1",
  "id": "trenton-campaign",
- "title": "The Trenton campaign, 1776 to 1777",
+ "title": "Battle of Trenton",
  "course": "hist-340",
  "noindex": false,
  "order": [
@@ -95,8 +95,8 @@
     {
      "kind": "previous",
      "playback": "trenton-lead-up-1776",
-     "title": "The Trenton campaign, 1776 to 1777",
-     "label": "The Trenton campaign, 1776 to 1777",
+     "title": "Battle of Trenton",
+     "label": "Battle of Trenton",
      "from": "1776-09-01",
      "to": "1776-12-26",
      "unit": "day",
@@ -105,8 +105,8 @@
     {
      "kind": "next",
      "playback": "trenton-aftermath-1777",
-     "title": "The Trenton campaign, 1776 to 1777",
-     "label": "The Trenton campaign, 1776 to 1777",
+     "title": "Battle of Trenton",
+     "label": "Battle of Trenton",
      "from": "1776-12-26T12:00",
      "to": "1777-01-07T12:00",
      "unit": "minute"
@@ -463,7 +463,7 @@
      "course": "trenton-campaign",
      "url": "../../chapters/trenton-campaign/",
      "label": "Back to the start of the chapter",
-     "title": "The Trenton campaign, 1776 to 1777"
+     "title": "Battle of Trenton"
     }
    ],
    "noindex": false
