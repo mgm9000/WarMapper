@@ -24,9 +24,10 @@ Groups (every piece of each: tests/pieces.py):
 """
 import json, os, re, subprocess, sys, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = sys.executable
-sys.path[:0] = [HERE, os.path.join(HERE, 'pages')]
+sys.path[:0] = [HERE, os.path.join(HERE, 'pages'), os.path.join(HERE, 'orientation')]
 import pieces as PC
 from common import reasons
+from check_page import graphics_lost
 SHOTS = os.environ.get('WM_SHOTS') or tempfile.mkdtemp(prefix='wm-shots-')
 
 
@@ -57,6 +58,12 @@ def known(name, lines):
     return None if None in got else list(dict.fromkeys(got))
 
 
+def machine(lines):
+    """whether every failure a check names is the machine's graphics giving out (check_page.graphics_lost), and nothing else went wrong"""
+    fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
+    return not any('Traceback' in l for l in lines) and graphics_lost(fl)
+
+
 def main(argv):
     P = PC.pieces()
     if '--list' in argv:
@@ -69,9 +76,13 @@ def main(argv):
     if gone or not keys: print('FAIL: nothing to run, or no such piece: %s' % gone); return 1   # never a pass for a check that did not run
     t0 = time.time(); out = []
     for k in keys:
-        g, name = P[k].group, P[k].name; t1 = time.time(); r = subprocess.run(command(P[k]), cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
-        ok = r.returncode == 0   # a report has nothing to fail on, but one that could not measure is a failure: from 21 to 28 Dec 2026 two of them ended in no time and were called reported
-        lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
+        g, name = P[k].group, P[k].name; t1 = time.time()
+        for again in (False, True):
+            r = subprocess.run(command(P[k]), cwd=ROOT, capture_output=True, text=True); dt = time.time() - t1
+            ok = r.returncode == 0   # a report has nothing to fail on, but one that could not measure is a failure: from 21 to 28 Dec 2026 two of them ended in no time and were called reported
+            lines = [l for l in (r.stdout + r.stderr).split('\n') if l.strip() and not l.startswith('[pid=') and 'agent-proxy' not in l and '"GET ' not in l]
+            if ok or again or not machine(lines): break
+            print("%-12s %-58s the machine's graphics gave out: run once more, and what it does then stands" % (g, name), flush=True)   # as the long runs do; 28 Dec 2026, every check
         why = None if ok else known(name, lines)
         if why:
             ok = True; print('%-12s %-58s %s %6.0f s   (%s)' % (g, name, 'known', dt, '; '.join(why)), flush=True)

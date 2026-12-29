@@ -8,7 +8,8 @@
   - every check file a piece starts is there, no page check starts a retired one, and every check file in tests/ is started by some piece or named here with its reason;
   - dealt out to machines, each piece is on one machine and one only; a full run needs no more than 18, none for more than 45 minutes by the times on record (half an hour is the aim);
   - the workflow asks tests/which_checks.py what to run and gives each machine its share, and at night runs everything on main;
-  - tests/run_full.py known(): the failures on record are known; the same step with any other failure beside them, or a worse one, still fails.
+  - tests/run_full.py known(): the failures on record are known; the same step with any other failure beside them, or a worse one, still fails;
+  - machine(): only a check whose every failure is the machine's graphics giving out is run once more.
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -61,6 +62,17 @@ CASES = [   # step, its lines, known?
 ]
 
 
+SHADER = '  FAIL page error aegates phone: page error Could not compile fragment shader: '
+MACHINE = [   # a check's lines, and whether the machine's graphics alone failed it: then it is run once more
+    ([SHADER, 'Punic battles in the browser: 1 failed'], True),
+    ([SHADER, SHADER.replace('phone', 'desktop')], True),
+    ([SHADER, '  FAIL aegates phone: a ship lies on land'], False),                       # another failure beside it
+    ([SHADER.rstrip() + " ERROR: 0:12: 'x' : undeclared identifier"], False),              # a shader that is wrong says why
+    ([SHADER, 'Traceback (most recent call last):'], False),
+    (['Punic battles in the browser: 1 failed'], False),                                   # no reason named
+]
+
+
 # check files that no piece starts, each with its reason
 NOT_RUN = {'tests/orientation/check_battle_crossings.py': 'a list of things to look at, made by hand for one battle (R-8)'}
 
@@ -103,6 +115,8 @@ def main():
                 if not os.path.exists(os.path.join(P_, 'parts', m + '.py')): bad.append('tests/pages/%s runs %s, which is not in tests/pages/parts/' % (f, m))
     for i, (name, lines, want) in enumerate(CASES):
         if bool(F.known(name, lines)) != want: bad.append('known(): case %d (%s) is %s: %s' % (i + 1, name, 'not known' if want else 'taken as known', lines[0][:160]))
+    for i, (lines, want) in enumerate(MACHINE):
+        if F.machine(lines) != want: bad.append('machine(): case %d is %s: %s' % (i + 1, 'not taken as the graphics' if want else 'taken as the graphics', lines[0].strip()[:120]))
     for b in bad: print('  FAIL ' + b)
     print('the full tier: %s' % ('%d pieces, none left out, on %d machines; %d cases of known failures judged right' % (len(P), len(PC.deal({k: v for k, v in P.items() if v.group not in PC.NIGHT})), len(CASES)) if not bad else '%d failure(s)' % len(bad)))
     return 1 if bad else 0

@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import pieces as PC
 
-SHARED = ('tests/run_full.py', 'tests/run_quick.py', 'tests/pieces.py', 'tests/pieces_seconds.json', 'tests/which_checks.py', 'tests/fonts_ready.py', 'tests/pages/common.py', 'tests/orientation/shares.py')
+SHARED = ('tests/run_full.py', 'tests/run_quick.py', 'tests/pieces.py', 'tests/pieces_seconds.json', 'tests/which_checks.py', 'tests/fonts_ready.py', 'tests/pages/common.py', 'tests/orientation/shares.py',
+          'tests/orientation/check_page.py')   # check_page.py: the runner asks it whether the machine's graphics gave out
 OWN = {'tests/pages/lead_up.py': PC.GREENE[:1], 'tests/pages/cowpens.py': ['cowpens'], 'tests/pages/campaign.py': ['greene-carolina-campaign'], 'tests/pages/guilford.py': ['guilford-courthouse'],
        'tests/pages/sc_1781.py': ['greene-sc-1781'], 'tests/pages/legs.py': ['greene-carolina-campaign', 'greene-sc-1781'], 'tests/pages/trenton_campaign.py': PC.TRENTON,
        'tests/orientation/check_punic_siege.py': ['carthage-siege']}   # a page's own check script: that page, in every group that covers it
