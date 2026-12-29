@@ -8,7 +8,7 @@ This repository holds the proof-of-concept work: battle data for six pilot playb
 
 ## Website
 
-The playbacks are served with GitHub Pages at https://mgm9000.github.io/WarMapper/ once Pages is switched on for this repository (Settings, Pages, deploy from the `main` branch, root folder). `index.html` at the top of the repository is the landing page.
+The playbacks are served with GitHub Pages at https://mgm9000.github.io/WarMapper/ once Pages is switched on for this repository (Settings, Pages, deploy from the `main` branch, root folder). `index.html` at the top of the repository is the landing page. **This is the draft copy.** Every page a reader can open there carries a "Draft" ribbon and a no-index tag, written by the build (`tools/draft_mark.py`); the ribbon links to the same page on www.war-mapper.com. Readers use www.war-mapper.com, hosted on Cloudflare, with the finished maps under `/maps/`; it changes only when Publish is pressed (the website repository's README, "Publishing"). Visits are counted only there.
 
 ## What is here
 
