@@ -26,9 +26,10 @@ A small screen is the player's phone layout: 860 px wide or less (the text is a 
 """
 import functools, http.server, json, os, re, shutil, socketserver, subprocess, sys, tempfile, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-CH = '?chapter=hist-340-greene'; PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781')
+CH = '?chapter=hist-340-greene'; PAGES = tuple(catalog_pages.chapter('hist-340-greene'))
 BASE = os.environ.get('FIX21_BASE', '7eb4870')   # main as Fix 21 found it (pull requests 219 and 220 merged)
 
 

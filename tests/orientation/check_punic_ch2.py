@@ -9,6 +9,7 @@ and its name on the map, the reading in the pane's table, and a picture of it. T
 """
 import argparse, json, os, re, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve
 
@@ -23,8 +24,7 @@ WEEKDAY = re.compile(r'\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sund
 KEEP_PANE = "Storage.prototype.getItem=(g=>function(k){return /\\.pane$/.test(k)?'1':g.call(this,k)})(Storage.prototype.getItem)"
 
 def chain():
-    c = json.load(open(os.path.join(ROOT, 'courses', 'punic-wars', 'course.json'), encoding='utf-8'))
-    return next(x for x in c['sections'][0]['chapters'] if x['id'] == 'punic-2')['order']
+    return catalog_pages.chapter('punic-2')
 
 
 def main(argv):

@@ -13,9 +13,11 @@ tests/run_full.py runs them; tests/data/check_full_tier.py fails if a page, a pa
 """
 import collections, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); PY = 'python3'
+sys.path.append(HERE)
 
-GREENE = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
-TRENTON = ['trenton-lead-up-1776', 'trenton', 'trenton-aftermath-1777']
+import catalog_pages as CAT
+GREENE = CAT.chapter('hist-340-greene')
+TRENTON = CAT.chapter('trenton-campaign')
 LEAD_UP = ['1440x900', '1920x1080', '1280x720', 'lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de']
 CHAPTER = ['course page and chain', 'chapter_walk', 'chapter_sizes', 'chapter_scorecards']
 SEA = ['mylae', 'ecnomus', 'aegates']
@@ -43,15 +45,14 @@ def folders():
     return sorted(p for p in os.listdir(d) if os.path.exists(os.path.join(d, p, 'battle.json')) and not p.startswith('zz-'))   # zz-: what a check builds and takes away
 
 
-def is_punic(p): return p.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage'))
+is_punic = CAT.is_punic
 
 
 def in_views(p): return bool(json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8')).get('views'))
 
 
 def pieces():
-    P = collections.OrderedDict(); every = pages(); punic = [p for p in every if is_punic(p)]; course = json.load(open(os.path.join(ROOT, 'courses', 'punic-wars', 'course.json'), encoding='utf-8'))
-    order = {c['id']: c['order'] for s in course['sections'] for c in s['chapters']}
+    P = collections.OrderedDict(); every = pages(); punic = [p for p in every if is_punic(p)]
 
     def add(group, name, cmd, *looks_at):
         assert (group, name) not in P, name
@@ -73,7 +74,7 @@ def pieces():
         add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
     # the HIST 340 Greene chapter, and Trenton's
     for x in LEAD_UP: add('lead-up', 'pages/lead_up.py: ' + x, [PY, T + 'pages/lead_up.py', '--tier', 'full', '--piece', x], 'greene-lead-up-1780')
-    for m, looks in (('cowpens', GREENE[1:2]), ('campaign', GREENE[2:3]), ('guilford', GREENE[3:4]), ('sc_1781', GREENE[4:5]), ('trenton_campaign', TRENTON + ['course'])):
+    for m, looks in (('cowpens', ['cowpens']), ('campaign', ['greene-carolina-campaign']), ('guilford', ['guilford-courthouse']), ('sc_1781', ['greene-sc-1781']), ('trenton_campaign', TRENTON + ['course'])):
         add('chapter', 'pages/%s.py' % m, T + 'pages/%s.py --tier full' % m, *looks)
     for x in CHAPTER: add('chapter', 'pages/chapter.py: ' + x, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', x], 'course', *GREENE)
     for p in GREENE: add('chapter', 'pages/chapter.py: event buttons ' + p, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', 'event buttons ' + p], p)
@@ -87,7 +88,7 @@ def pieces():
     for p in LAND: add('orientation', 'check_punic_ch2_battles.py: ' + p, O + 'check_punic_ch2_battles.py --only %s --out %spb2' % (p, S), p)
     add('orientation', 'check_punic_siege.py', O + 'check_punic_siege.py --out %ssiege' % S, 'carthage-siege')
     for k in (1, 2, 3):
-        for p in order['punic-%d' % k]: add('orientation', 'check_punic_ch%d.py: %s' % (k, p), O + 'check_punic_ch%d.py --only %s --out %sch%d' % (k, p, S, k), p)
+        for p in CAT.chapter('punic-%d' % k): add('orientation', 'check_punic_ch%d.py: %s' % (k, p), O + 'check_punic_ch%d.py --only %s --out %sch%d' % (k, p, S, k), p)
     add('orientation', 'check_punic_chain.py --browser', O + 'check_punic_chain.py --browser --out %schain' % S, 'course', *punic)
     add('orientation', 'check_med_ancient.py', ['sh', '-c', '%s %smed_ancient_preview.py && %s %scheck_med_ancient.py --out %smed shots' % (PY, O, PY, O, S)], 'med')
     # play: every page played through at a reader's speed, once: the camera, and on the Punic pages the forces (tests/orientation/play_pages.py)

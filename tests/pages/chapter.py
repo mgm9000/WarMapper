@@ -138,6 +138,7 @@ def chain(br, rep, pages=None, w=1440, h=900):
             R, kb, gates, errs = C.recording(br, p, w, h); sec = C.seconds(R); how.append('%s %.0f s played' % (p, sec))
             if p == 'cowpens': spd['c'] = C.speed(R, 412, 9999)
             if p == 'guilford-courthouse': spd['g'] = C.speed(R, 764, 9999)
+        elif p not in SECONDS: R = C.recording(br, p, w, h)[0]; sec = C.seconds(R); how.append('%s %.0f s played (no time on record)' % (p, sec))
         else: sec = SECONDS[p]; how.append('%s %d s as measured' % (p, sec))
         tot += sec
     spd.setdefault('c', SPEED['cowpens']); spd.setdefault('g', SPEED['guilford-courthouse'])

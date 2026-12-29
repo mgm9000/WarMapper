@@ -31,11 +31,12 @@ campaign's two "Open the full battle" links go and Guilford is "battle ahead" th
 """
 import json, os, re, subprocess, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 CH = 'hist-340-greene'
-ORDER = ['greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781']
+ORDER = catalog_pages.chapter('hist-340-greene')
 VIEWS = {'greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'}   # South Carolina 1781 since Fix 16. A page in views: Next steps view by view to its end gate (the campaign from the chapter since Fix 11: no gate, Next page on its last leg; it plays leg 1 on opening, so the address gets vw= only once it stands still)
 SIZES = ((1440, 900), (1920, 1080), (390, 844))
 FULL = [('greene-carolina-campaign', 'cowpens')]   # D-171 (Morgan, 27 Dec 2026): the one "Open the full battle" of the chapter
