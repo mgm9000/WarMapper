@@ -510,12 +510,24 @@ def main_copy():
 
 
 def drawn_frames(br, root, page, w, h, tail, n=1200):
+    """the page's first `n` frames as it plays; on a page in views, those of every view in turn, each until nothing has changed for STILL frames. (Until 28 Dec 2026 only the first view was
+    played: the lead-up's is a still picture, so its Views 2 to 4 were never compared.)"""
     pg, errs = C.open_stepped(br, page, w, h, tail, root=root, drawn=False)   # Gettysburg and Trenton show no symbol until play is pressed
-    pg.evaluate("document.getElementById('play').click()") if not pg.evaluate('!!__wm.views()') else pg.evaluate("__wm.viewGo(0,'play')")
-    C.tick(pg, 2)
-    if pg.evaluate("(()=>{const e=document.getElementById('ask-off');return !!e&&e.offsetParent!==null})()"): pg.evaluate("document.getElementById('ask-off').click()")   # a long battle asks first whether to stop each day (First Ypres): until 28 Dec 2026 its frames were 1,200 of a page that never began to play
-    for _ in range(n): C.tick(pg); pg.evaluate('REC()')
+    views = pg.evaluate('(()=>{const v=__wm.views();return v?v.n:0})()')
+    for i in range(views):
+        pg.evaluate("i=>__wm.viewGo(i,'play')", i); at = pg.evaluate('window.R.length')
+        for k in range(1, n + 1):
+            C.tick(pg); pg.evaluate('REC()')
+            if k % 100 == 0 and k > STILL and pg.evaluate(STILL_JS, [at, STILL]): break
+    if not views:
+        pg.evaluate("document.getElementById('play').click()"); C.tick(pg, 2)
+        if pg.evaluate("(()=>{const e=document.getElementById('ask-off');return !!e&&e.offsetParent!==null})()"): pg.evaluate("document.getElementById('ask-off').click()")   # a long battle asks first whether to stop each day (First Ypres): until 28 Dec 2026 its frames were 1,200 of a page that never began to play
+        for _ in range(n): C.tick(pg); pg.evaluate('REC()')
     R = pg.evaluate('window.R'); pg.close(); return R
+
+
+STILL = 300   # frames (24 s of the page): the longest a view waits between two of its events is far less
+STILL_JS = """([at,n])=>{const R=window.R.slice(Math.max(at,window.R.length-n)),f=r=>JSON.stringify([r.t,r.c,r.u,r.mk,r.ln]);return R.length>=n&&R.every(r=>f(r)===f(R[0]))}"""
 
 
 def widened(root, page):
@@ -577,6 +589,7 @@ def frames(br, rep, sizes=((1440, 900),), only=None):
                     n = sum(1 for q in D if q['moved']); asked = 'frames: %s: a symbol set aside slides here and jumps on main (rules.set_aside, D-453); frames in which one lies elsewhere for it: %d of %d; the clock, the camera and which symbols are drawn are compared as ever' % (p, n, len(D))
                     for q in D: q['moved'] = {}; q['same'] = q['clock'] <= CLOCK and q['camera'] <= CAM and not (q['gone'] or q['came'])
                 d = sum(1 for q in D if not q['same'])
+                if len(A) != len(Z): once = once or 'frames: %s%s: %d frames here, %d on origin/main' % (p, ' (chapter)' if tail else '', len(A), len(Z)); says = once; continue
                 says = 'frames: %s%s at %dx%d: %d of %d frames differ from origin/main%s' % (p, ' (chapter)' if tail else '', w, h, d, len(A), ': ' + told_apart(p, D, A) if d else '')
                 if d <= FEW and len(A) == len(Z): break
                 once = once or says
