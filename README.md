@@ -77,7 +77,7 @@ Every war has the same sheets (a sheet with nothing for that war keeps its headi
 
 What each column holds is written down beside the data, in `data/WarMapper battle data/schema/`: one file per sheet (each column's type, its allowed values, and which sheet's ids it points to), `sheets.csv` (each sheet's key) and `settings.csv` (the type of every playback setting). The tools never guess a type from how a cell looks.
 
-Change the data through `tools/data_io.py` (find a row by its id, set cells, add rows at the end; its first lines show how), then:
+Change rows with a change file, which `tools/apply_changes.py` applies (`pipeline/changes/README.md`); for bulk or computed changes, use `tools/data_io.py` in a script (find a row by its id, set cells, add rows at the end; its first lines show how). Then:
 
 ```
 # write the battle files from the CSV files (playbacks/<battle>/battle.json), checked against the format
