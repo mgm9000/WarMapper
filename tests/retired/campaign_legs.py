@@ -190,7 +190,7 @@ def judge(rec, tag, fails, notes, presenter=False):
 
 
 def main():
-    import check_preview as CP
+    import check_preview_browser as CP
     from playwright.sync_api import sync_playwright
     fails, notes = formats()
     if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier

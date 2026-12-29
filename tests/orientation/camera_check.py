@@ -30,7 +30,7 @@ Headless Chrome draws about 10 frames a second; the clock plays as it would for 
 import argparse, json, math, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_page import serve, NET
+from check_page import serve, NET, graphics_lost
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STEPS_KM = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200]   # the scale bar's metric steps (WM.scaleBar), in km
@@ -203,7 +203,9 @@ def main(argv):
     ap.add_argument('--size', default='1440x900'); ap.add_argument('--still-px', type=float, default=6, help='a phase where no symbol moves more than this in a second, and no box shows, is empty')
     a = ap.parse_args(argv); size = tuple(int(x) for x in a.size.split('x')); keep = {}; bad = []; notes = []
     for pb in a.playbacks:
-        data, errs = record(pb, a.limit, size, a.chrome, a.hash); keep[pb] = data
+        data, errs = record(pb, a.limit, size, a.chrome, a.hash)
+        if graphics_lost(errs): print('%s: the machine\'s graphics gave out (%s): played once more' % (pb, errs[0].strip()), flush=True); data, errs = record(pb, a.limit, size, a.chrome, a.hash)   # 28 Dec 2026, as the long runs do
+        keep[pb] = data
         b, n = report(pb, data, a); bad += b; notes += n
         bad += ['%s: page error %s' % (pb, e) for e in errs]
     if a.json: json.dump(keep, open(a.json, 'w'))

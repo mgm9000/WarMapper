@@ -106,7 +106,7 @@ def main(argv):
     # 21 Dec 2026 (the check diet): the comparisons with the commit of Fix 15 (16bb8b6) are cut: they ask what that fix changed, not a rule
     print('format: %d moves, 28 routes written (%.0f km), 2 kept; %s' % (n, total, 'all kept' if not bad else '%d FAILED' % len(bad)))
     if '--browser' in argv:
-        import check_preview as CP
+        import check_preview_browser as CP
         from playwright.sync_api import sync_playwright
         srv, port = CP.serve(); exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
         try:

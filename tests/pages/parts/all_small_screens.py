@@ -77,7 +77,7 @@ def browser(quick, alone):
         def log_message(self, *a): pass
     def serve(d): s = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=d)); s.daemon_threads = True; threading.Thread(target=s.serve_forever, daemon=True).start(); return 'http://127.0.0.1:%d/playbacks/' % s.server_address[1]
     NEW = serve(ROOT); import build
-    std = [p for p in sorted(build.BATTLES) if p not in build.PREVIEW_ONLY]; only = os.environ.get('FIX21_PAGES', '').split(); jobs = ([] if alone else [(p, CH) for p in PAGES]) + ([] if quick else [(p, '') for p in sorted(build.BATTLES) if not only or p in only])
+    std = [p for p in sorted(build.BATTLES) if p not in build.PREVIEW_ONLY]; only = sys.argv[sys.argv.index('--pages') + 1].split(',') if '--pages' in sys.argv else os.environ.get('FIX21_PAGES', '').split(); jobs = ([] if alone else [(p, CH) for p in PAGES if not only or p in only]) + ([] if quick else [(p, '') for p in sorted(build.BATTLES) if not only or p in only])
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or None)
 
@@ -144,11 +144,13 @@ def browser(quick, alone):
                 A.close()
             print(line + ', %d on a tablet and a desktop' % n, flush=True)
         # where a small screen begins, and a turn of the phone
-        pg = open_(NEW, 'greene-sc-1781', CH, 860, 1000); got = []
-        for w, h in ((860, 1000), (861, 1000), (844, 390), (390, 844), (1440, 900)):
+        turn = not only or 'greene-sc-1781' in only; got = []   # asked on one page
+        if turn: pg = open_(NEW, 'greene-sc-1781', CH, 860, 1000)
+        for w, h in ((860, 1000), (861, 1000), (844, 390), (390, 844), (1440, 900)) if turn else ():
             pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(200); do(pg, None); pg.clock.run_for(600); got.append((w, h, not pg.evaluate(LINES), pg.evaluate("getComputedStyle(document.getElementById('credit')).display") == 'none'))
-        if [(g[2], g[3]) for g in got] != [(True, True), (False, False), (True, True), (True, True), (False, False)]: bad.append('where a small screen begins: %s' % got)
-        pg.close(); br.close()
+        if turn and [(g[2], g[3]) for g in got] != [(True, True), (False, False), (True, True), (True, True), (False, False)]: bad.append('where a small screen begins: %s' % got)
+        if turn: pg.close()
+        br.close()
     if False: print('standard pages that change on a phone: %d of %d show no source lines now, %d of them no reconstruction box either (the others have none at the opening: %s)' % (len(note['lines']), len(std), len(note['box']), ', '.join(sorted(set(std) - set(note['box'])))))
     return bad
 

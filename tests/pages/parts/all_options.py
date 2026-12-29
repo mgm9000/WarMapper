@@ -9,6 +9,7 @@ button on the right side of the map. Label the button 'Options'. When it is clic
 
   python3 tests/pages/parts/all_options.py            format checks, then nine pages in headless Chrome at five sizes (about 12 minutes)
   python3 tests/pages/parts/all_options.py --quick    1440x900 only
+  python3 tests/pages/parts/all_options.py --pages a,b   only those of the nine that are named
   python3 tests/pages/parts/all_options.py --format   no browser
 
 The reference is the same page with the setting taken out (the row of menus over the map, as before Fix 17), so every control is compared with itself:
@@ -76,7 +77,10 @@ def formats():
     print('format: %d pages, each with the Options setting' % n if not bad else 'format: %d pages' % n); return bad
 
 
-def browser(sizes):
+def browser(sizes, only=None):
+    global PAGES
+    if only: PAGES = [q for q in PAGES if q[0] in only]
+    if not PAGES: print('none of the pages this part opens is named'); return []
     from playwright.sync_api import sync_playwright
     class Q(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
@@ -193,5 +197,5 @@ def browser(sizes):
 
 if __name__ == '__main__':
     bad = formats()
-    if '--format' not in sys.argv: bad += browser(SIZES[:1] if '--quick' in sys.argv else SIZES)
+    if '--format' not in sys.argv: bad += browser(SIZES[:1] if '--quick' in sys.argv else SIZES, sys.argv[sys.argv.index('--pages') + 1].split(',') if '--pages' in sys.argv else None)
     print('\n'.join(['FAIL'] + bad) if bad else 'All Fix 17 checks pass.'); sys.exit(1 if bad else 0)

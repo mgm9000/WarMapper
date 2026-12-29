@@ -4,7 +4,7 @@
   - the forces, on every Punic page (tests/orientation/check_punic_lifecycle.py, SR-55, SR-16, SR-61, SR-67): none leaves without a reason shown, and its line goes.
 
   python3 tests/orientation/play_pages.py zama trenton            the pages named
-  python3 tests/orientation/play_pages.py --all --part 2/7        the second of seven shares of all of them (tests/orientation/shares.py)
+  python3 tests/orientation/play_pages.py --all                   every page, one after another (over three hours); on GitHub each page is a piece (tests/pieces.py)
 
 Until 28 Dec 2026 each Punic page was played twice, once for each check. They can share one because they ask for the same thing: a window of 1440 by 900, the
 info boxes in Full (what a desktop opens with, and what the forces' check used to ask for in the address), Play pressed once and nothing touched after it but a
@@ -17,7 +17,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pulse_check as CAM
 import check_punic_lifecycle as FORCES
 from check_page import graphics_lost, serve
-from shares import share
 
 ROOT = CAM.ROOT; SIZE = (1440, 900)
 
@@ -44,9 +43,8 @@ def one(pb, limit, cam_args, keep=None):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0]); ap.add_argument('playbacks', nargs='*'); ap.add_argument('--all', action='store_true')
-    ap.add_argument('--part', help='with --all: 2/7 plays the second of seven shares of the pages'); ap.add_argument('--limit', type=float, default=2400); ap.add_argument('--json', help='keep every sample')
+    ap.add_argument('--limit', type=float, default=2400); ap.add_argument('--json', help='keep every sample')
     a = ap.parse_args(argv); names = every() if a.all else a.playbacks; bad = []; keep = {} if a.json else None
-    if a.part: names = share(names, a.part, 'play')
     if not names: ap.error('name a page, or --all')
     for pb in names:
         t0 = time.time(); bad += one(pb, a.limit, CAM.options([]), keep); print('   %s: %.0f s' % (pb, time.time() - t0), flush=True)

@@ -170,7 +170,7 @@ def browser(serve):
 
 
 def main():
-    import check_preview as CP
+    import check_preview_browser as CP
     if MV.main(): print('FAIL: the made-up page or its format checks'); return 1
     fails, notes = browser(CP.serve)
     for n in notes: print('    ' + n)

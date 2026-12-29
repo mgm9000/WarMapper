@@ -41,7 +41,8 @@ def main():
     def serve(d):
         s = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=d)); s.daemon_threads = True; threading.Thread(target=s.serve_forever, daemon=True).start()
         return 'http://127.0.0.1:%d/playbacks/' % s.server_address[1]
-    NEW = serve(ROOT); jobs = [(p, CH) for p in PAGES] + ([] if quick else [(p, '') for p in sorted(build.BATTLES)])
+    only = sys.argv[sys.argv.index('--pages') + 1].split(',') if '--pages' in sys.argv else None; mine = [p for p in PAGES if not only or p in only]
+    NEW = serve(ROOT); jobs = [(p, CH) for p in mine] + ([] if quick else [(p, '') for p in sorted(build.BATTLES) if not only or p in only])
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=os.environ.get('CHROME_BIN') or None)
 
@@ -61,7 +62,7 @@ def main():
             # 21 Dec 2026 (the check diet): "drawn as main 0ad4b00 drew it, with the text shown" is cut: a snapshot of Fix 21c's day
             print('  %s: looked at' % W, flush=True)
         boxes = 0
-        for page in PAGES:
+        for page in mine:
             for w, h in ((1280, 720), (1440, 900), (1920, 1080)):
                 pg = open_(NEW, page, CH, w, h); n = pg.evaluate('(()=>{const v=__wm.views&&__wm.views();return v?v.n:0})()'); W = '%s %dx%d' % (page, w, h)
                 if not n:
@@ -91,7 +92,7 @@ def main():
                 pg.close()
             print('  %s: its boxes looked at' % page, flush=True)
         br.close()
-    if not boxes: bad.append('no box was looked at')
+    if mine and not boxes: bad.append('no box was looked at')
     for x in notes: print('    ' + x)
     for x in bad: print('    FAIL ' + x)
     print('Fix 21c: %s (%d page openings at four sizes, %d boxes)' % ('all checks kept' if not bad else '%d problem(s)' % len(bad), len(jobs), boxes)); return 1 if bad else 0

@@ -81,7 +81,7 @@ def main(argv):
             ch = sum(1 for u, v in zip(a, c) if u != v); ok(len(c) - len(a) == n_new and ch == n_ch, '%s: %d new and %d changed rows, not %d and %d' % (sh, len(c) - len(a), ch, n_new, n_ch))
     print('format: %d routes, %.0f km; Burdell\'s %.1f and Laurens\'s %.1f miles from Eutaw Springs' % ((n, sum(length(v) for v in L.values())) + mi))
     if '--browser' in argv:
-        import check_preview as CP
+        import check_preview_browser as CP
         from playwright.sync_api import sync_playwright
         srv, port = CP.serve(); exe = next((p for p in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(p)), None)
         try:
