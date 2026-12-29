@@ -20,9 +20,10 @@ the unit box."
 """
 import functools, http.server, json, os, socketserver, subprocess, sys, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import data_io
-PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); CH = '?chapter=hist-340-greene'
+PAGES = tuple(catalog_pages.chapter('hist-340-greene')); CH = '?chapter=hist-340-greene'
 DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
 SIZES = ((('GL-MO', 'C-US-MORGAN', 'GL-LE', 'G-BR-LES'), 'brigade'), (('C-BR-TARL', 'GC-WL', 'GS-LE'), 'regiment'))
 

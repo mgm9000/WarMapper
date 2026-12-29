@@ -22,12 +22,13 @@ It also reports, for each page, the most faded forces standing on screen at once
 where it crowds) and how long the page took to play. Run it in the background: Chapter 1 takes about 20 minutes."""
 import argparse, json, os, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET, graphics_lost
 from shares import share
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CH1 = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
+CH1 = catalog_pages.chapter('punic-1')
 SAMPLE = """(()=>{const sc=__wm.scene(),tr=__wm.trails(),bx=__wm.boxes();
   return {t:__wm.link().split('&')[0].slice(4), drawn:sc.filter(s=>s.drawn&&s.c).map(s=>[s.id,s.kind]), trails:tr.map(r=>[r.id,r.step,r.op,!!r.kept]), boxes:bx,
           playing:document.documentElement.classList.contains('wm-playing')}})()"""
@@ -102,7 +103,7 @@ def play(br, root, pb, limit, mode='full'):
 
 def punic(pb):
     """whether a page's folder is one of the Punic Wars', which these rules are for"""
-    return pb.startswith(('pw', 'mylae', 'ecnomus', 'aegates', 'trebia', 'trasimene', 'cannae', 'metaurus', 'zama', 'carthage'))
+    return catalog_pages.is_punic(pb)
 
 
 def main(argv):

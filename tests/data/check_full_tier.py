@@ -17,6 +17,8 @@ sys.path[:0] = [os.path.join(ROOT, 'tests'), os.path.join(ROOT, 'tests', 'orient
 import pieces as PC
 import run_full as F
 import which_checks as W
+sys.path.append(os.path.join(ROOT, 'tests', 'data'))
+import check_page_lists as LISTS
 
 NC = 'FAIL 1280x720 View 3: lines through colony names (points of a line inside each): name NORTH CAROLINA x NC75-BND-VA 3'
 DE = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 1'
@@ -133,6 +135,7 @@ def main():
         if bool(F.known(name, lines)) != want: bad.append('known(): case %d (%s) is %s: %s' % (i + 1, name, 'not known' if want else 'taken as known', lines[0][:160]))
     for i, (lines, want) in enumerate(MACHINE):
         if F.machine(lines) != want: bad.append('machine(): case %d is %s: %s' % (i + 1, 'not taken as the graphics' if want else 'taken as the graphics', lines[0].strip()[:120]))
+    bad += LISTS.failures()   # no chapter's or war's page list is typed into a check or a tool: they ask catalog.json (29 Dec 2026)
     for b in bad: print('  FAIL ' + b)
     print('the full tier: %s' % ('%d pieces, none left out, on %d machines; %d cases of known failures judged right' % (len(P), len(PC.deal({k: v for k, v in P.items() if v.group not in PC.NIGHT})), len(CASES)) if not bad else '%d failure(s)' % len(bad)))
     return 1 if bad else 0

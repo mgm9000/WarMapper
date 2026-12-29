@@ -26,6 +26,7 @@ import os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, 'pages'))
 from common import reasons
+import catalog_pages
 
 MODULES = {'greene-lead-up-1780': 'lead_up', 'cowpens': 'cowpens', 'greene-carolina-campaign': 'campaign', 'guilford-courthouse': 'guilford', 'greene-sc-1781': 'sc_1781'}
 EXTRA = {'trenton-lead-up-1776': 'trenton_campaign', 'trenton': 'trenton_campaign', 'trenton-aftermath-1777': 'trenton_campaign'}   # checks a page has beside standard.py's (25 Dec 2026)
@@ -43,7 +44,7 @@ def step(name, cmd, out):
 
 def main(argv):
     pages = argv[argv.index('--pages') + 1] if '--pages' in argv else 'none'
-    pages = [] if pages == 'none' else list(MODULES) if pages == 'chapter' else pages.split(',')
+    pages = [] if pages == 'none' else catalog_pages.chapter('hist-340-greene') if pages == 'chapter' else pages.split(',')
     frozen = ['--frozen', argv[argv.index('--frozen') + 1]] if '--frozen' in argv else []
     t0 = time.time(); out = []; py = sys.executable
     step('export_battles.py --check', [py, 'tools/export_battles.py', '--check'], out)

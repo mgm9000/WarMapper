@@ -24,10 +24,11 @@ quote_check.py (pipeline/checks) needs the source texts, which are not in the re
 """
 import csv, functools, http.server, io, json, math, os, re, socketserver, subprocess, sys, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 PAGE = 'greene-sc-1781'; CHP = 'hist-340-greene'; CH = '?chapter=hist-340-greene'; STEP = 80
-PAGES = ('greene-lead-up-1780', 'greene-carolina-campaign', 'cowpens', 'guilford-courthouse', 'greene-sc-1781')
+PAGES = tuple(catalog_pages.chapter('hist-340-greene'))
 BASE = os.environ.get('FIX20_BASE', '4d3d734')   # main as Fix 20 found it
 DATA = 'data/WarMapper battle data/csv/'
 # the place each numbered line names: (label, lat, lon, precision_m, tie it is given)

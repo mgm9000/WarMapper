@@ -9,11 +9,12 @@ icon in the key where a section has a storm; no hour and no weekday anywhere; no
 """
 import argparse, json, os, re, sys, time
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve, NET, SIZES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CHAIN = ['pw1-sicily', 'mylae', 'pw1-fleets', 'ecnomus', 'pw1-africa', 'pw1-lilybaeum', 'aegates']
+CHAIN = catalog_pages.chapter('punic-1')
 NAMES = {'pw1-sicily': ('Panormus', 'Palermo', [13.3, 38.1, 7.2]), 'pw1-fleets': ('Panormus', 'Palermo', [13.3, 38.1, 7.2]),
          'pw1-africa': ('Carthago', 'Carthage', [10.3, 36.85, 7.4]), 'pw1-lilybaeum': ('Lilybaeum', 'Marsala', [12.5, 37.9, 7.6])}
 STORMS = {'pw1-africa', 'pw1-lilybaeum'}

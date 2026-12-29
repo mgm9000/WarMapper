@@ -1,0 +1,81 @@
+"""No check and no tool types a chapter's or a war's page list (29 Dec 2026): they ask catalog.json (tests/catalog_pages.py). No browser.
+
+It reads every .py file under tests/ and tools/ and fails on:
+  1. a list, tuple or set, or a string of names with spaces or commas between them, that holds every page of a chapter, or every page of a war (two pages or more);
+  2. a test of how a page's name begins that stands for a war's pages: .startswith(('pw', ...)).
+Tables of facts, one line a page (a dict: a time measured, a gate expected, which check program a page has), are not page lists and are not asked about.
+
+  python3 tests/data/check_page_lists.py
+tests/data/check_full_tier.py asks the same on every run, so it is no piece of its own.
+"""
+import ast, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.append(os.path.join(ROOT, 'tests'))
+import catalog_pages as CAT
+
+LOOK = ('tests', 'tools')
+# Files that keep a typed list on purpose, each with its reason.
+ALLOWED = {
+    'tests/preview/check_preview.py': 'its dated exceptions name the pages a past change touched: a record, which must not grow when a page is added',
+    'tests/retired': 'retired checks: no run starts them',
+}
+
+
+def lists():
+    """{what it is: its pages} for every chapter and war of two pages or more, with and without the retired pages of a war"""
+    doc = CAT.catalog(); out = {}
+    for c in doc['chapters']: out['chapter %s' % c['id']] = set(c['pages'])
+    built = {p['id'] for p in CAT.built()}
+    for w in dict.fromkeys(p['war']['id'] for p in doc['pages']):
+        out['war %s' % w] = set(CAT.war(w)); out['war %s, the pages built' % w] = set(CAT.war(w)) & built
+    return {k: v for k, v in out.items() if len(v) > 1}
+
+
+def found(source):
+    """[(line, what was typed)] in the text of one program"""
+    L = lists(); pages = {p['id'] for p in CAT.catalog()['pages']}; out = []
+    for n in ast.walk(ast.parse(source)):
+        got = None
+        if isinstance(n, (ast.List, ast.Tuple, ast.Set)): got = {x.value for x in n.elts if isinstance(x, ast.Constant) and isinstance(x.value, str)}
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            words = set(re.split(r'[\s,;]+', n.value.strip()))
+            if words <= pages: got = words   # a string of names and nothing else: a message that speaks of two pages is no list
+        if got:
+            whole = sorted(k for k, v in L.items() if v <= got)
+            if whole: out.append((n.lineno, 'the page list of %s' % whole[0]))
+        if isinstance(n, ast.Call) and getattr(n.func, 'attr', '') == 'startswith' and n.args and isinstance(n.args[0], (ast.Tuple, ast.List)):
+            begins = [x.value for x in n.args[0].elts if isinstance(x, ast.Constant) and isinstance(x.value, str)]
+            hit = {p for p in pages if p.startswith(tuple(begins))} if begins else set()
+            wars = [w for w, v in L.items() if w.startswith('war ') and hit and hit <= v]
+            if len(begins) > 1 and len(hit) >= 5 and wars: out.append((n.lineno, 'pages of %s told by how their names begin' % wars[0]))
+    return out
+
+
+def failures():
+    """what is wrong, one line each; tests/data/check_full_tier.py asks this on every run"""
+    bad = []
+    # it sees what it is for
+    punic_1 = CAT.chapter('punic-1'); greene = CAT.chapter('hist-340-greene')
+    for what, text, hit in (('a chapter typed as a list', 'X = %r' % greene, True), ('a chapter typed in another order', 'X = %r' % (tuple(reversed(punic_1)),), True),
+                            ('a chapter typed as one string', 'X = %r.split()' % ' '.join(greene), True), ('the Punic pages told by their names', "p.startswith(('pw1-', 'pw2-', 'pw3-'))", True),
+                            ('one page fewer than a chapter', 'X = %r' % greene[1:], False), ('a table of facts, one line a page', 'X = %r' % ({p: 1 for p in greene},), False),
+                            ('asking the catalog', "X = catalog_pages.chapter('punic-1')", False)):
+        if bool(found(text)) != hit: bad.append('the check itself, %s: %s' % (what, 'not seen' if hit else 'taken for a typed list'))
+    for top in LOOK:
+        for d, _, fs in os.walk(os.path.join(ROOT, top)):
+            for f in sorted(fs):
+                rel = os.path.relpath(os.path.join(d, f), ROOT).replace(os.sep, '/')
+                if not f.endswith('.py') or any(rel == a or rel.startswith(a + '/') for a in ALLOWED): continue
+                with open(os.path.join(d, f), encoding='utf-8') as x: text = x.read()
+                bad += ['%s line %d types %s: ask tests/catalog_pages.py' % (rel, n, what) for n, what in found(text)]
+    return bad
+
+
+def main():
+    bad = failures()
+    for b in bad: print('  FAIL ' + b)
+    print('page lists: %s' % ('none is typed' if not bad else '%d failure(s)' % len(bad)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__': sys.exit(main())

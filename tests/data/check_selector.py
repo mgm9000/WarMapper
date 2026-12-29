@@ -70,7 +70,8 @@ def main():
     # the catalog of pages: a status that changed, a page that came or went sends that page; a title sends nobody (the page's own folder changes with it)
     cat = json.load(open(os.path.join(ROOT, W.CATALOG), encoding='utf-8')); P0 = cat['pages']; zama = next(p for p in P0 if p['id'] == 'zama'); rest = [p for p in P0 if p is not zama]
     for name, new, want in (('a status', dict(cat, pages=rest + [dict(zama, status='draft')]), {'zama'}), ('a title', dict(cat, pages=rest + [dict(zama, title='x')]), set()), ('a page gone', dict(cat, pages=rest), {'zama'}),
-                            ('a new page', dict(cat, pages=P0 + [dict(zama, id='new')]), {'new'}), ('no pages', {}, None)):
+                            ('a new page', dict(cat, pages=P0 + [dict(zama, id='new')]), {'new'}), ('no pages', {}, None),
+                            ('a page moved within its chapter', dict(cat, pages=rest + [dict(zama, chapter=dict(zama['chapter'], position=1))]), {'zama'})):
         got = W.catalog_changes(dump(cat), dump(new))
         if got != want: bad.append('the catalog, %s: %s, not %s' % (name, got, want))
     every = [f for f in subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, text=True).stdout.split('\0') if f]; unknown = []

@@ -19,8 +19,9 @@ and the cameras were aimed for the full size, so the ground stood too far left, 
 """
 import functools, http.server, os, shutil, socketserver, subprocess, sys, tempfile, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
+import catalog_pages  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
-CH = '?chapter=hist-340-greene'; PAGES = ('greene-lead-up-1780', 'cowpens', 'greene-carolina-campaign', 'guilford-courthouse', 'greene-sc-1781'); BASE = '0ad4b00'
+CH = '?chapter=hist-340-greene'; PAGES = tuple(catalog_pages.chapter('hist-340-greene')); BASE = '0ad4b00'
 SIZE = "(()=>{const m=document.getElementById('map'),c=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,c.clientWidth,c.clientHeight]})()"
 CAM = "(()=>{const m=__wm.mv.map,c=m.getCenter(),b=document.getElementById('vwbox');return {x:c.lng,y:c.lat,z:m.getZoom(),box:b&&!b.hidden?b.offsetWidth:0}})()"
 UNDER = "(()=>{const v=__wm.views();if(!v||!v.box)return [];const b=v.box,o=(r)=>r[0]<b[2]-1&&r[2]>b[0]+1&&r[1]<b[3]-1&&r[3]>b[1]+1;return v.hits.filter(h=>!/^P:/.test(h.id)&&o(h.r)).map(h=>h.id).concat([...document.querySelectorAll('g.vwmk')].filter(g=>{const r=g.getBoundingClientRect(),w=document.querySelector('.mapwrap').getBoundingClientRect();return o([r.left-w.left,r.top-w.top,r.right-w.left,r.bottom-w.top])}).map(g=>'number '+g.textContent))})()"
