@@ -15,7 +15,7 @@ In order, timed:
   4. tests/pages/data_guard.py                                   no quoted text or source wording changed; with --frozen positions, no place moved
   5. tests/data/: a failed check keeps its reason (check_runner_reasons); the full tier leaves out no group and no page, and only the faults on
      record pass as known (check_full_tier); a pull request runs every check its files can affect (check_selector); the camera check judges made-up recordings right (check_camera_judge); a broken chapter is not
-     written (check_chapter_refusal); every page has its status, and a new row is enough to build and list a page (check_catalog)
+     written (check_chapter_refusal)
      And what every page check asks of the files alone (tests/pages/formats.py): some look over every page for a setting that belongs to one
   6. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
      page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named; and each named page's period-map
@@ -56,7 +56,6 @@ def main(argv):
     step('pages/formats.py', [py, 'tests/pages/formats.py'], out)
     step('check_camera_judge.py', [py, 'tests/data/check_camera_judge.py'], out)
     step('check_chapter_refusal.py', [py, 'tests/data/check_chapter_refusal.py'], out)
-    step('check_catalog.py', [py, 'tests/data/check_catalog.py'], out)
     if pages:
         import common as C
         mods = [__import__(MODULES[p]) for p in pages if p in MODULES]; other = [p for p in pages if p not in MODULES]

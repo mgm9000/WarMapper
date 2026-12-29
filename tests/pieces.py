@@ -61,13 +61,14 @@ def pieces():
     for name, cmd in (('export_battles.py --check', 'tools/export_battles.py --check'), ('consistency_check.py', 'tools/consistency_check.py --against origin/main'),
                       ('check_preview.py (files)', T + 'preview/check_preview.py --against origin/main'), ('data_guard.py', T + 'pages/data_guard.py'), ('pages/formats.py', T + 'pages/formats.py'),
                       ('check_data.py', T + 'data/check_data.py'), ('check_runner_reasons.py', T + 'data/check_runner_reasons.py'), ('check_full_tier.py', T + 'data/check_full_tier.py'),
-                      ('check_selector.py', T + 'data/check_selector.py'), ('check_camera_judge.py', T + 'data/check_camera_judge.py'), ('check_chapter_refusal.py', T + 'data/check_chapter_refusal.py'), ('check_catalog.py', T + 'data/check_catalog.py'),
+                      ('check_selector.py', T + 'data/check_selector.py'), ('check_camera_judge.py', T + 'data/check_camera_judge.py'), ('check_chapter_refusal.py', T + 'data/check_chapter_refusal.py'),
                       ('check_names_index_rules.py', O + 'check_names_index_rules.py'), ('check_punic_chain.py (files)', O + 'check_punic_chain.py'), ('make_views_demo.py', T + 'views/make_views_demo.py')):
         add('files', name, cmd)
     # standard: a page as anyone opens it
     for p in every: add('standard', 'pages/standard.py: ' + p, [PY, T + 'pages/standard.py', '--tier', 'full', '--pages', p], p)
     add('standard', 'pages/standard.py: course-pages', T + 'pages/standard.py --tier full --pages course-pages', 'course')
     add('standard', 'check_wood_marks.py', T + 'data/check_wood_marks.py', 'trenton')
+    add('standard', 'check_catalog.py', T + 'data/check_catalog.py')   # looks at no page: it runs when the tools or the check itself change, and at night (29 Dec 2026). That the catalog is up to date, export_battles.py --check asks on every run
     for x, looks in (('chapter', ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae')), ('views', ('made-up', 'trenton', 'greene-carolina-campaign')), ('sea', ('greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'))):
         add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
     # the HIST 340 Greene chapter, and Trenton's

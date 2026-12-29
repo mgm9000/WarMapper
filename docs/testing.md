@@ -89,7 +89,7 @@ No part of the chapter's checks times the page on the machine's clock any more. 
 | Group | What it runs |
 |---|---|
 | `files` | always: the file checks, the data tools, what each page check asks of the files alone (`tests/pages/formats.py`), and the checks of the checks |
-| `standard` | every page's Options, small screens, room, pictures and relief; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); `check_preview.py --browser` |
+| `standard` | every page's Options, small screens, room, pictures and relief; woods and tree marks on a made-up wood (`tests/data/check_wood_marks.py`); the catalog of pages tried on a throwaway copy, when the tools change (`tests/data/check_catalog.py`); `check_preview.py --browser` |
 | `lead-up`, `chapter` | the HIST 340 Greene chapter: its first page; its other four pages and the chapter itself; Trenton's three pages |
 | `frames` | every page's drawn frames against main's (every view of a page in views), when `app/` changed |
 | `orientation` | the orientation and Punic Wars page checks |
