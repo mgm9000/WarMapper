@@ -1,7 +1,7 @@
 r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix8b.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for Fix 8b of the HIST 340 Greene lead-up (14 Dec 2026): the colony lines of 1780, dashed and dotted, on every view; SOUTH CAROLINA
+Checks for Fix 8b of the Greene lead-up (14 Dec 2026): the colony lines of 1780, dashed and dotted, on every view; SOUTH CAROLINA
 on View 1; the Opus audit of Fix 8 (claude/greene-lead-up-fix8-opus-audit.md, finding 6: the test it found too weak).
 
 Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders remain incomplete." "Continue to draw dotted lines west."
@@ -31,7 +31,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 PB = 'greene-lead-up-1780'
-BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
+BASE = '/playbacks/%s/?chapter=greene-southern-campaign' % PB
 SIZES = ((1100, 800), (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1920, 1080), (390, 844))
 # the roads whose precision_m and basis may differ from main (D-256, 27 Dec 2026); their lines may not
 SURER = {'SB76-ROAD-' + k for k in ('PHILADELPHIA-BALTIMORE', 'BALTIMORE-ANNAPOLIS', 'YORK-ALEXANDRIA', 'ANNAPOLIS-CROSS', 'ALEXANDRIA-FALMOUTH', 'FALMOUTH-PETERSBURG', 'RICHMOND-SPUR', 'PETERSBURG-OCCANEECHEE')}

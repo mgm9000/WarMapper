@@ -2,7 +2,7 @@ r"""The quick tier: what every fix session runs before its pull request (21 Dec 
 time. Target: under 10 minutes for the pages a fix touched (measured 21 Dec 2026: the Greene chapter's five pages together 6.9 minutes, one page about 2, the files alone about 1).
 
   python3 tests/run_quick.py --pages cowpens,guilford-courthouse
-  python3 tests/run_quick.py --pages chapter                     the five pages of the HIST 340 Greene chapter, and the chain
+  python3 tests/run_quick.py --pages chapter                     the five pages of the Greene chapter, and the chain
   python3 tests/run_quick.py --pages cowpens --frozen positions  also fail if a place, a time, a route or a rating moved (a fix of words, pace,
                                                                  camera or boxes)
   python3 tests/run_quick.py --pages none                        the checks of the files only (no browser)
@@ -43,7 +43,7 @@ def step(name, cmd, out):
 
 def main(argv):
     pages = argv[argv.index('--pages') + 1] if '--pages' in argv else 'none'
-    pages = [] if pages == 'none' else catalog_pages.chapter('hist-340-greene') if pages == 'chapter' else pages.split(',')
+    pages = [] if pages == 'none' else catalog_pages.chapter('greene-southern-campaign') if pages == 'chapter' else pages.split(',')
     frozen = ['--frozen', argv[argv.index('--frozen') + 1]] if '--frozen' in argv else []
     t0 = time.time(); out = []; py = sys.executable
     step('export_battles.py --check', [py, 'tools/export_battles.py', '--check'], out)

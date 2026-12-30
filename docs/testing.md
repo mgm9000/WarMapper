@@ -6,7 +6,7 @@ Every standing rule is guarded by a check a program runs, or, where none can be,
 
 ```
 python3 tests/run_quick.py --pages <the pages this fix touched>
-python3 tests/run_quick.py --pages chapter                      # the five pages of the HIST 340 Greene chapter
+python3 tests/run_quick.py --pages chapter                      # the five pages of the Greene chapter
 python3 tests/run_quick.py --pages cowpens --frozen positions   # a fix of words, pace, camera or boxes: no place, time, route or rating may move
 ```
 
@@ -29,7 +29,7 @@ Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapt
 | `guilford-courthouse` | `guilford-courthouse.csv` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) |
 | `greene-sc-1781` | `greene-sc-1781.csv` | the routes and the 31 numbers' places (files), eight legs, Gate III after leg 4 |
 | `trenton-lead-up-1776`, `trenton`, `trenton-aftermath-1777` | the page's name | Views 1 and 2; the battle as Cowpens is asked; View 4, its number 4 at 29.5 s (D-497) |
-| the Greene chapter | `chapters/hist-340-greene.csv` | order, links, gates, unit sizes, side names, historians' names; the course page; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
+| the Greene chapter | `chapters/greene-southern-campaign.csv` | order, links, gates, unit sizes, side names, historians' names; the course page; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
 | the Trenton chapter | `chapters/trenton-campaign.csv` | order, links, the steps on the bar, the course page and the main page's card; its own: the connection rule, the audit of its rows |
 | any other page | none: `tests/pages/standard.py` | opened alone and on a phone; the Options setting on every page |
 
@@ -161,7 +161,7 @@ A moment is the battle's own clock: `06:48`, or `06:59:12`. Units are ids; `G-BR
 
 | `check` | `item` | `want`, for example |
 |---|---|---|
-| `opened` | | `hist-340-greene`: the chapter that opens the page |
+| `opened` | | `greene-southern-campaign`: the chapter that opens the page |
 | `line` | 1, 2, 3 ... | `CE01 \| CP01 \| **Morgan forms** three lines, with his cavalry in reserve.`: the event, the position row its number stands beside, the approved words |
 | `opening force` | the label | `SC-M8-US-06 \| brigade`: the row it stands on, its size mark |
 | `opening window` | | `greene-lead-up-1780 view 4`, or `view last`: the picture the page before leaves; or a window of its own, `[west, south, east, north]` |

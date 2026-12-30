@@ -436,7 +436,7 @@ details.umd>summary{font-size:13.5px;font-weight:600;color:var(--fg)}
 .wm-playing .nextb{display:none}
 .oedge text{pointer-events:none}
 
-/* ---------- a chapter preview: opening boxes, gates, presenter mode (10 Dec 2026, the HIST 340 Greene preview) ---------- */
+/* ---------- a chapter preview: opening boxes, gates, presenter mode (10 Dec 2026, the Greene preview) ---------- */
 .opb{position:absolute;inset:0;z-index:30;transition:opacity 1s;pointer-events:none}
 .opb .opbx{position:absolute;box-sizing:border-box;overflow:auto;pointer-events:auto;background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid #c9b88f;border-radius:10px;padding:18px 22px;box-shadow:0 6px 24px rgba(20,26,36,.22);color:var(--fg);font:15px/1.45 var(--body)}
 .opb .opbx h2{margin:0 0 10px;font:700 clamp(19px,1.7vw,30px)/1.2 var(--display);color:var(--accent)}
@@ -475,7 +475,7 @@ table.chsc{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0 10p
 .prpill .prdot{width:10px;height:10px;border-radius:50%;background:#f2a900;flex:none}
 .prpill .prb{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:13px;cursor:pointer;flex:none}
 .opb.phone .opbx{background:var(--surface)}
-/* a page in views (12 Dec 2026, the HIST 340 Greene lead-up): the bar of steps, the box on the left, the phone's card. Only a battle file
+/* a page in views (12 Dec 2026, the Greene lead-up): the bar of steps, the box on the left, the phone's card. Only a battle file
    with `views` makes these elements, so no other page is touched. */
 .app.vwon .tlbar>:not(.vwbar){display:none!important}
 .app.vwon .tlbar{position:relative;padding-block:10px 12px}

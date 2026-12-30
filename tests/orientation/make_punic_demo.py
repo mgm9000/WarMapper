@@ -188,7 +188,7 @@ def rows():
     W['Labels'].append({'playback_id': BPB, 'text': 'The made-up field', 'other_name': None, 'lat': 41.30, 'lon': 16.12, 'angle': None, 'level': 0, 'kind': 'place', 'show': 'recon',
                         'approximate': None, 'recon': 'test-med-field2'})
     W['Next links'] += [{'link_id': 'NTP1', 'from_playback': CPB, 'to_playback': BPB, 'label': 'The battle test', 'back_label': 'The campaign test', 'opens_at': None, 'back_opens_at': None, 'chapter': 'punic-test'},
-                        {'link_id': 'NTP2', 'from_playback': BPB, 'to_playback': 'course:hist-340', 'label': 'Back to the course page', 'back_label': None, 'opens_at': None, 'back_opens_at': None, 'chapter': 'punic-test'}]
+                        {'link_id': 'NTP2', 'from_playback': BPB, 'to_playback': 'course:us-military-history', 'label': 'Back to the course page', 'back_label': None, 'opens_at': None, 'back_opens_at': None, 'chapter': 'punic-test'}]
     return bf.shift_tree(W)   # as export_battles.load does to a workbook's rows: BCE dates carried shifted
 
 
@@ -249,7 +249,7 @@ def main():
     ok('a place with no ancient form is caught: ' + (hit[0] if hit else 'NOT CAUGHT'), bool(hit))
     # the gate on the made-up chapter
     own = {'c': {'playback': CPB}, 'b': {'playback': BPB}}; ch = {'id': 'punic-test', 'order': ['c', 'b'], 'gate': True}
-    g = build.chapter_gate(ch, own, lambda n: files[n], 'hist-340'); ok('the storyline gate on the made-up chapter' + ('' if not g else ': ' + '; '.join(g)), not g)
+    g = build.chapter_gate(ch, own, lambda n: files[n], 'us-military-history'); ok('the storyline gate on the made-up chapter' + ('' if not g else ': ' + '; '.join(g)), not g)
     # the names index page, from the made-up Gazetteer (a course's page will be written the same way by tools/build.py)
     mine = {g[0] for g in GAZ}   # only the made-up places: the real Gazetteer has rows since Session 3 (30 Nov 2026)
     html, csvt = build.names_index(bf.shift_tree([g for g in W['Gazetteer'] if g['place_id'] in mine], bf.unshift),

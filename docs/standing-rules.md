@@ -207,7 +207,7 @@ A new rule gets its own file `docs/rules/SR-NN.md`, one line in "The rules" abov
 | SR-74 A page with a box of numbered events has buttons for the next event and the one before (every war) | N | N | N | N | N | N | N | player (`ffPlace`, `vwFf`, `kbFf`); check (`tests/pages/event_buttons.py`); so far the Greene chapter and the Trenton campaign, opened from their chapters |
 | SR-75 A number stands beside the mark of the place or force its line names, never mid-route where no route is drawn; a name in a line shows beside a symbol or place (pages with numbered events) | N | N | N | N | N | N | N | player (line ties); check (`number place` rows, `tests/pages/table_views.py`; South Carolina 1781 only); person on the other pages. The seven columns have no box of numbered events; the Greene chapter and the Trenton campaign, opened from their chapters, do |
 
-Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the HIST 340 South
+Since 25 Nov 2026 there is a seventh kind of playback, the **orientation** (clashes and places, no units), built for the South
 Carolina chapter and tried so far only on made-up rows (`tests/orientation/make_demo.py`). No orientation is on the site yet, so it has no
 column; the section "Orientations" below says which rules reach it.
 
@@ -237,6 +237,6 @@ CSV was exported on this branch (Morgan's "Accepted" review marks). SR-07: the a
 - [The Punic Wars, section 3a (Session 13 step 2, 2 Dec 2026)](rules/history/2026-12-02-punic-section-3a.md)
 - [The Siege of Carthage (Session 14, 2 Dec 2026)](rules/history/2026-12-02-punic-siege.md)
 - [The Punic Wars, Lake Trasimene (P-6, 3 Dec 2026)](rules/history/2026-12-03-punic-trasimene.md)
-- [Answers from Morgan (10 Dec 2026): the HIST 340 Greene preview, Session 1](rules/history/2026-12-10-answers-greene-preview.md)
-- [The HIST 340 Greene preview, Session 2 (10 Dec 2026, Opus): the seaboard reconstruction](rules/history/2026-12-10-greene-preview-session2.md)
-- [The HIST 340 Greene preview, Session 5b (11 Dec 2026, Fable): plans and hopes, the brief's forces, the 1781 page](rules/history/2026-12-11-greene-preview-session5b.md)
+- [Answers from Morgan (10 Dec 2026): the Greene preview, Session 1](rules/history/2026-12-10-answers-greene-preview.md)
+- [The Greene preview, Session 2 (10 Dec 2026, Opus): the seaboard reconstruction](rules/history/2026-12-10-greene-preview-session2.md)
+- [The Greene preview, Session 5b (11 Dec 2026, Fable): plans and hopes, the brief's forces, the 1781 page](rules/history/2026-12-11-greene-preview-session5b.md)

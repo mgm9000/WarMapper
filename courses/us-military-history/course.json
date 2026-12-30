@@ -1,14 +1,14 @@
 {
   "format": "warmapper-course/2",
-  "id": "hist-340",
-  "code": "HIST 340",
-  "about": "The course page is a short map packet, not the course guide. The syllabus (class days, dates, readings, rights, notes) is no longer kept here; it is in the history of this file. Edit this file, then run python3 tools/build.py courses.",
+  "id": "us-military-history",
+  "code": "U.S. Military History",
+  "about": "This page is a short set of maps with a bibliography. Edit this file, then run python3 tools/build.py courses.",
   "page": {
-    "title": "U.S. Military History – HIST 340",
+    "title": "U.S. Military History",
     "lead": "Augment your understanding of events with this interactive map packet.",
     "maps_heading": "Maps",
     "references_heading": "Bibliography",
-    "footer_note": "Readings are text and links only. American Military History chapters link to the Center of Military History. Everything else that is on Canvas, or is a book, is named with no link. Nothing copyrighted is hosted.",
+    "footer_note": "Readings are text and links only. American Military History chapters link to the Center of Military History. Books and other works are named with no link. Nothing copyrighted is hosted.",
     "references": [
       {
         "text": "Babits, Lawrence E., and Joshua B. Howard. *Long, Obstinate, and Bloody: The Battle of Guilford Courthouse*. Chapel Hill: University of North Carolina Press, 2009."
@@ -220,7 +220,7 @@
   },
   "sections": [
     {
-      "id": "c04",
+      "id": "american-revolution",
       "title": "American Revolutionary War",
       "chapter_files": [
         {
@@ -230,10 +230,7 @@
           }
         },
         {
-          "id": "hist-340-greene",
-          "old_ids": [
-            "hist-340-sc"
-          ],
+          "id": "greene-southern-campaign",
           "readings": {
             "cowpens": "American Military History, vol. 1, pp. 96-98 (map 11 on p. 97)",
             "greene-carolina-campaign": "American Military History, vol. 1, pp. 95-98",
@@ -243,7 +240,7 @@
       ]
     },
     {
-      "id": "c08",
+      "id": "civil-war",
       "title": "The Civil War",
       "playbacks": [
         {

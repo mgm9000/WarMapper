@@ -3,7 +3,7 @@ r"""The check of every page and chapter that has a table: what is asked comes fr
 
   python3 tests/pages/check_table.py cowpens                the quick tier: the rows and settings (no browser), the page played through at 1440x900, Back, a phone, the page alone
   python3 tests/pages/check_table.py cowpens --tier full    and two more sizes, presenter mode, reloads, Start over, jumps, a drag, +, the links, the event buttons
-  python3 tests/pages/check_table.py hist-340-greene --tier full --piece walk    one piece of a long one (tests/pieces.py, CUT)
+  python3 tests/pages/check_table.py greene-southern-campaign --tier full --piece walk    one piece of a long one (tests/pieces.py, CUT)
 
 of() tells which kind a table is. A page in views or legs is in table_views.py, a chapter in table_chapter.py, what they share in table_rows.py, routes in routes.py. This file has the battle that a
 chapter opens with a box of numbered events (Battle).

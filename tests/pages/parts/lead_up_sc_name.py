@@ -1,7 +1,7 @@
 r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix9.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for Fix 9 of the HIST 340 Greene lead-up (15 Dec 2026): SOUTH CAROLINA inside its borders and under the symbols, and Cornwallis's label.
+Checks for Fix 9 of the Greene lead-up (15 Dec 2026): SOUTH CAROLINA inside its borders and under the symbols, and Cornwallis's label.
 
 Morgan, 15 Dec 2026, 07:54 PT: "Place 'South Carolina' inside the borders of South Carolina. It should be underneath any unit, movement and event
 symbol. Remove the arrow that points to South Carolina from the label." "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not
@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview')); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, HERE)
 sys.path.insert(0, HERE); import lead_up_sc_name_probes as P
 PB = 'greene-lead-up-1780'
-BASE = '/playbacks/%s/?chapter=hist-340-greene' % PB
+BASE = '/playbacks/%s/?chapter=greene-southern-campaign' % PB
 SIZES = ((1280, 720), (1440, 900), (1920, 1080))
 DATA = 'data/WarMapper battle data/csv/Revolutionary War/'
 STRICT = ('number', 'clash', 'clash+dagger', 'other')   # what the label may not touch at rest (a place dot is "other"); a route line or flag is counted

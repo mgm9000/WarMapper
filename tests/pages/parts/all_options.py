@@ -1,7 +1,7 @@
 r"""[A part of tests/pages/standard.py (21 Dec 2026, the check diet): until then tests/views/check_fix17.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for Fix 17 of the HIST 340 Greene chapter (17 Dec 2026): one Options button on every map.
+Checks for Fix 17 of the Greene chapter (17 Dec 2026): one Options button on every map.
 
 Morgan, 15 Dec 2026, 18:44 PT: "Move 'Type of Map', 'Follow the Action', 'Map Option' and 'Battle Options' all under a small button under the hide the text
 button on the right side of the map. Label the button 'Options'. When it is clicked open up the full range of options on the right side reading pane."
@@ -28,7 +28,7 @@ import functools, http.server, json, os, re, socketserver, subprocess, sys, thre
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 BASE = os.environ.get('FIX17_BASE', '4e443c8')   # main as Fix 17 found it
-CH = '/?chapter=hist-340-greene'
+CH = '/?chapter=greene-southern-campaign'
 PAGES = [('cowpens', CH), ('guilford-courthouse', CH), ('greene-lead-up-1780', CH), ('greene-carolina-campaign', CH), ('greene-sc-1781', CH),   # the chapter's five
          ('greene-lead-up-1780', '/'), ('mylae', '/'), ('pw1-sicily', '/'), ('gettysburg', '/')]   # an orientation, a Punic battle, a Punic campaign, a standard battle
 SIZES = [(1440, 900), (1920, 1080), (1024, 768), (390, 844), (844, 390)]

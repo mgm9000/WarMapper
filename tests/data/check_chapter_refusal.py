@@ -1,12 +1,12 @@
 """A chapter with a problem is not written (22 Dec 2026, code review section 4 item 3). No browser. On a throwaway copy of the data, one gate
 of the Greene chapter loses its verdict's source; export_battles.py and export_battles.py --check must both fail, and
-chapters/hist-340-greene.json must stay byte for byte as it was. The repository itself is not touched.
+chapters/greene-southern-campaign.json must stay byte for byte as it was. The repository itself is not touched.
 
   python3 tests/data/check_chapter_refusal.py
 """
 import csv, glob, io, json, os, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CID = 'hist-340-greene'
+CID = 'greene-southern-campaign'
 
 
 def main():

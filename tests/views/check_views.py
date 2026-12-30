@@ -1,4 +1,4 @@
-"""Checks for a page in views (12 Dec 2026, the HIST 340 Greene lead-up, Session 1 of claude/hist-340-greene-lead-up-prompt.md in the Project).
+"""Checks for a page in views (12 Dec 2026, the Greene lead-up, Session 1 of claude/hist-340-greene-lead-up-prompt.md in the Project).
 
   python3 tests/views/check_views.py          build the made-up page (tests/views/make_views_demo.py), then check it in headless Chrome
                                               (about two minutes). tests/preview/check_preview.py --browser runs the same checks.

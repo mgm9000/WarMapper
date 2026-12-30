@@ -1,8 +1,8 @@
 r"""The table of a chapter as a whole, tests/pages/tables/chapters/<chapter>.csv (29 Dec 2026, item 3 of the efficiency review, prompt 4): its pages in order, its gates, its course page, the
 sizes and words that hold on all its pages. Run by check_table.py:
 
-  python3 tests/pages/check_table.py hist-340-greene                the quick tier: the files, the course page, the length of the chain
-  python3 tests/pages/check_table.py hist-340-greene --tier full    and the walk through its pages, the symbols drawn, the gates' scorecards
+  python3 tests/pages/check_table.py greene-southern-campaign                the quick tier: the files, the course page, the length of the chain
+  python3 tests/pages/check_table.py greene-southern-campaign --tier full    and the walk through its pages, the symbols drawn, the gates' scorecards
 
 Asked of every chapter, with no row:
   - each page's Back names the page before, opened at its end, and its Next the page after, on its own view (SR-02, SR-04); the last leads to the start page; no clash drawn with its result;

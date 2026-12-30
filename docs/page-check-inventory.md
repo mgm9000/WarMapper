@@ -21,7 +21,7 @@ Every assertion in the programs under `tests/pages/` as `main` had them at 2a312
 | `lead_up.py`, `parts/lead_up_files` | `tables/greene-lead-up-1780.csv`; `own/greene_lead_up_1780.py` (the two marches, the supply line, the fitted map, the audit's rows) |
 | `parts/lead_up_borders`, `lead_up_borders_1780`, `lead_up_clock_names`, `lead_up_sc_name`, `lead_up_md_de`, `lead_up_view4` | still there, for what is measured on the drawn map; their questions of the files are rows |
 | `trenton_campaign.py` | `tables/trenton.csv`, `trenton-lead-up-1776.csv`, `trenton-aftermath-1777.csv`, `chapters/trenton-campaign.csv`; `own/trenton_campaign.py` (the connection rule, the audit), `own/trenton_lead_up_1776.py` |
-| `chapter.py`, `parts/chapter_walk`, `chapter_sizes`, `chapter_scorecards` | `tables/chapters/hist-340-greene.csv`; `own/hist_340_greene.py` (the scorecard's markup) |
+| `chapter.py`, `parts/chapter_walk`, `chapter_sizes`, `chapter_scorecards` | `tables/chapters/greene-southern-campaign.csv`; `own/greene_southern_campaign.py` (the scorecard's markup) |
 | `event_buttons.py` | still there; every table's page is asked |
 
 ## To drop: approved

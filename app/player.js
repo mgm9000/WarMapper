@@ -26,13 +26,13 @@ var ECH={army:'XXXX',corps:'XXX',division:'XX',brigade:'X',regiment:'III',battal
 /* base-map line widths in screen pixels, [casing, fill], by road class: for a battlefield (tactical) and for a front (operational) */
 var ROADS={tactical:{m:[5,3.6],p:[4.4,3],s:[3.8,2.5],t:[3.2,2],u:[2.8,1.7],r:[2.3,1.3],v:[1.5,0.8],_:'r'},operational:{m:[3.4,2.2],r:[2.9,1.7],s:[2.2,1.1],_:'s'}};
 
-/* A chapter preview (10 Dec 2026, HIST 340 "Greene's southern campaign" preview; Session 1 of claude/hist-340-greene-brief-prompt.md).
+/* A chapter preview (10 Dec 2026, "Greene's southern campaign" preview; Session 1 of the Greene brief prompt).
    A page opened with ?chapter=<id> in its address reads chapters/<id>.json from the site and shows itself that chapter's way: the clashes it
    names left off or drawn with their result, its own Next and Back, links to the full battles, its gates (a scorecard and the next phase's
    plans), opening boxes that wait for Next, the standard key, and presenter mode. The page's own battle file is not changed, and a page opened
    without ?chapter= never reads the file: it plays exactly as before. The chapter file is written by tools/export_battles.py (docs/chapter-file.md). */
 WM.chapterId=function(){var m=/[?&]chapter=([a-z0-9][a-z0-9-]{0,63})(?:&|$)/.exec(String(location.search||''));return m?m[1]:null};
-WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){return x.file===raw.id})[0]||null;raw.__ch={id:id,title:ch.title||'',chapter:ch,entry:e};if(!e)return raw;
+WM.applyChapter=function(raw,ch,id){var e=(ch.playbacks||[]).filter(function(x){return x.file===raw.id})[0]||null;raw.__ch={id:ch.id||id,title:ch.title||'',chapter:ch,entry:e};if(!e)return raw;
   var mergeIn=function(a,b){for(var k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k]))mergeIn(a[k],b[k]);else a[k]=b[k]}};
   raw.playback=raw.playback||{};if(e.playback)mergeIn(raw.playback,e.playback);
   /* Fix 13 (16 Dec 2026, Morgan: "All militia in this chapter"): playback.symbols.marks, {unit id: {branch, echelon}}: how a unit of a standard page is
@@ -81,7 +81,7 @@ var T0=B.T0,T1=B.T1;
 /* BP-34: a campaign and the battles inside it link to each other (raw.links: written by the exporter from the Links sheet; a battle file
    with no links has none, and nothing below shows). A campaign lists its battles and marks their dates on the timeline; while the clock is
    on a battle's dates the pane offers to open it there. A battle offers the way back to its campaign at the date on its clock.
-   Since 25 Nov 2026 (the HIST 340 South Carolina chapter) a playback can also name the one that comes next in a course chapter (kind
+   Since 25 Nov 2026 (the South Carolina chapter) a playback can also name the one that comes next in a course chapter (kind
    "next": offered at its end, "Next in this chapter") and the one before it (kind "previous": offered at the top of the pane throughout).
    The next one opens on its own opening view, wide and with nothing drawn until play (SR-02, SR-04), unless the link gives an `at`; the
    one before opens at its `at`, its end by default (the exporter fills it in). */
@@ -131,7 +131,7 @@ function nmPair(pid,fallback,v){var p=NMS&&NMS.places[pid];if(!p)return [fallbac
   return nmMode==='modern'?[m||a,'']:nmMode==='ancient'?[a,'']:[a,m&&m!==a?m:'']}
 function phaseAt(v){if(!PHS)return null;for(var i=PHS.length-1;i>=0;i--)if(v>=PHS[i].t0-1e-6)return PHS[i];return PHS[0]}
 function lday(s){var p=WM.ymd(WM.dpart(s));return p[2]+' '+LMON[p[1]-1]}
-function lspan(x){if(x.course)return 'The course page';var a=WM.dpart(x.from),b=WM.dpart(x.to),A=WM.ymd(a),Bq=WM.ymd(b),y=' '+WM.yr(Bq[0]);
+function lspan(x){if(x.course)return 'All the maps';var a=WM.dpart(x.from),b=WM.dpart(x.to),A=WM.ymd(a),Bq=WM.ymd(b),y=' '+WM.yr(Bq[0]);
   if(Bq[0]<=0)return A[0]===Bq[0]?WM.yr(A[0]):WM.yr(A[0]).replace(/ BCE$/,'')+' to '+WM.yr(Bq[0]);   // before 1 CE: years only, as the sources give them (1 Dec 2026, the Punic Wars; SR-44)
   if(a===b)return lday(a)+y;if(A[0]!==Bq[0])return WM.yr(A[0])+' to '+lday(b)+y;   // over more than a year: "1775 to 17 Jan 1781"
   return (A[1]===Bq[1]?A[2]:lday(a))+' to '+lday(b)+y}
@@ -176,7 +176,7 @@ function frameEvent(e){   // frame the event's own rows, wherever they are on th
   if(x0>x1)return;var mn=((P.follow||{}).min)||(byDay?[30000,22000]:[900,650]),cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,mn[0]),hh=Math.max(y1-y0,mn[1]);
   setFollow(false);setPreset(null);mv.jump(mv.cameraFor([cx-w/2,cy-hh/2,cx+w/2,cy+hh/2],{t:60,b:40,l:30,r:30}))}
 function setEvh(v){evhOn=v;tick('cEvh',v);remember('evh',v);mv.kick()}
-/* ---------- orientation playbacks (since 25 Nov 2026: the HIST 340 South Carolina chapter) ----------
+/* ---------- orientation playbacks (since 25 Nov 2026: the South Carolina chapter) ----------
    A playback with style "orientation" has no unit detail. Its clashes (battle file: clashes) are crossed-swords symbols in the colour and
    shape of the side that won: square, circle, triangle by the side's colour (red, blue, black), a grey diamond where no side won. Colour is
    never the only cue. A capture with no fight recorded is a small flag; a side's ships, where they fought, a small ship beside the symbol;
@@ -1060,7 +1060,7 @@ var stateAt0=byDay?stateDailyS:stateClock,stateAt=function(tr,tt,key){var s=stat
    clock passes it while playing, shows a box beside its symbol for boxes.<kind>.seconds (fading in and out), and holds the clock if
    boxes.<kind>.hold; a force that leaves fades out with its box. Passed over without playing (a jump, a link), the box is not shown and a force
    that leaves is simply gone. */
-/* BP-50 (11 Dec 2026; the HIST 340 Greene preview, Session 5b; Morgan, 10 Dec: "Do not deviate from standard symbols"): plans and hopes. A
+/* BP-50 (11 Dec 2026; the Greene preview, Session 5b; Morgan, 10 Dec: "Do not deviate from standard symbols"): plans and hopes. A
    track's `intents` (Positions rows with `intent` plan or hope) are never steps: no force moves along them, no route line is left, and no
    check of marches sees them. While the clock is inside an intent's days, the standard arrow ahead (dashed, in its side's colour) runs from
    its force's symbol to the place the plan or hope names, with a short word at its head ("plan" or "hope"), and, where the page has the
@@ -2757,8 +2757,8 @@ function reconDetails(b){b=b||base;var R=b.rc,row=function(k,v){return v?'<dt>'+
 var RGZ=null,RGK='',RGO={};
 function rgMerc(ll){var s=Math.sin(ll[1]*Math.PI/180);return [(ll[0]+180)/360,0.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
 function rgZooms(b){var e=(b.terrain&&b.terrain.extent)||b.rc.sheet,z=mv.size(),p=rgMerc([e[0],e[3]]),q=rgMerc([e[2],e[1]]),w=q[0]-p[0],h=q[1]-p[1];
-  var z1=Math.log2(Math.max(z.w/w,z.h/h)/512),o=b.region_zooms||[-2,0];return [z1+o[0],z1+o[1]]}   // 512: the map library's tile size, as in core.js. bases[].region_zooms (10 Dec 2026, the HIST 340 Greene brief): where the fade runs, in zooms from where the field's terrain just covers the window; [-2, 0] unless set
-/* bases[].region_lines "keep" (10 Dec 2026, the HIST 340 Greene brief): the field's lines are drawn at full strength at every zoom and only its
+  var z1=Math.log2(Math.max(z.w/w,z.h/h)/512),o=b.region_zooms||[-2,0];return [z1+o[0],z1+o[1]]}   // 512: the map library's tile size, as in core.js. bases[].region_zooms (10 Dec 2026, the Greene brief): where the fade runs, in zooms from where the field's terrain just covers the window; [-2, 0] unless set
+/* bases[].region_lines "keep" (10 Dec 2026, the Greene brief): the field's lines are drawn at full strength at every zoom and only its
    terrain fades in, because the region leaves the field's ground empty and the two maps meet along a seam (seaboard-1776 round sc-1775). */
 function rgFade(){ var b=base; if(!b.rg) return; var zs=rgZooms(b),X=TRN[b.rc.id],ids=(b.region_lines==='keep'?[]:(RCL[b.rc.id]||[])).concat(X?X.layers.concat(X.top):[]),key=zs.map(function(v){return v.toFixed(2)}).join()+'|'+ids.length; RGZ=zs; if(key===RGK) return; RGK=key;
   var PROP={line:'line-opacity',fill:'fill-opacity',raster:'raster-opacity',symbol:'icon-opacity',background:'background-opacity'},has=function(x){return JSON.stringify(x).indexOf('"zoom"')>=0};
@@ -3434,7 +3434,7 @@ function ask(){var a=$('ask'),n=Math.round(NDAYS+(byDay?1:0)),long=n>60;   // a 
   $('ask-day').hidden=long;a.hidden=false;$(long?'ask-week':'ask-day').focus()}
 ['day','week','off'].forEach(function(k){on('ask-'+k,function(){$('ask').hidden=true;setPause(k);glide=Date.now()+FOL.glide_ms;clk.setPlaying(true)})});
 
-/* ---------- a chapter's gates, opening boxes and presenter mode (10 Dec 2026, the HIST 340 Greene preview) ----------
+/* ---------- a chapter's gates, opening boxes and presenter mode (10 Dec 2026, the Greene preview) ----------
    Gates (BP-47): a stop at a moment (the page's end, or within it: Gate III on the 1781 page) where the pane shows the posture's scorecard
    (each side's objectives, their status, one line of why, its source), the verdict, the next phase's plans and the bridge, then Continue or
    Next. Opening boxes (BP-49; Morgan, 10 Dec: "the boxes should stay on the screen until 'next' is clicked"): large text boxes over most of
@@ -3555,7 +3555,7 @@ function opbPaneHtml(){if(!OPB.length||opbOn)return '';var h='<details class="ev
   if(OPB.length)window.addEventListener('resize',function(){if(opbOn){opbRender()}})})();
 function chStart(){if(OPB.length&&(!/[#&]at=/.test(String(location.hash||''))||(CH&&CH.atSet)))opbShow();if(PRS&&P.presenter.on)setPres(true)}
 
-/* ---------- a page in views (12 Dec 2026, the HIST 340 Greene lead-up; claude/greene-lead-up-session1-design.md in the Project) ----------
+/* ---------- a page in views (12 Dec 2026, the Greene lead-up; claude/greene-lead-up-session1-design.md in the Project) ----------
    Morgan, 12 Dec: "The reader will click 'next' to see each step in the slides." A battle file with `views` is shown as a short sequence:
    Next and Back on the bar step from one view to the next (and to the chapter's end gate, if it has one); each view has its own base map, a
    fixed camera reached by one slow ease on Next, its own stretch of time and one box on the left with its lines. A view plays its stretch
@@ -3689,7 +3689,7 @@ function vwInit(){var ocOf={},stepOf={},itOf={};OC.forEach(function(c){ocOf[c.id
       var f={x:x,k:last,tr:tr,move:true,V:V,fd:fd};o.fixed.push(f);o.ends.push(x);o.move=o.move||{};o.move[tr.id]={x:x,k:last,ka:ka,tr:tr,dep:ka.t1,arr:last.t0,V:V}});
     o.grow=+v.grow_seconds>0&&!o.beat?+v.grow_seconds:0;   // grow_seconds (Fix 7): how long a number grows, and how long it shrinks, in a view not in beats
     return o})}
-/* a gate inside a page in views (Fix 16, 16 Dec 2026, the HIST 340 Greene chapter: South Carolina 1781, whose Gate III stands at 19 Jun between
+/* a gate inside a page in views (Fix 16, 16 Dec 2026, the Greene chapter: South Carolina 1781, whose Gate III stands at 19 Jun between
    legs 4 and 5; the brief: "Keep Gates III and IV"). Until now a page in views showed only its end gate (the step after the last view). A gate of
    the page that falls after the first view begins and before the page's end is now a step of its own on the bar, after the last view that begins
    before it: that view runs on into it (3 s, then the fade, as into the next view), and it waits for Next, Right or Continue, then the next view
@@ -4033,7 +4033,7 @@ function kbRun(pl){var k=KS,q;if(k.ffq&&k.phase==='run'){k.ffq=0;kbFf()}q=k.ff;i
 function kbFb(){var k=KS;if(kbOpening()||k.phase==='open')return;var L=k.lines,i=ffPrev(k,L.map(function(x){return x.m}),t,ffPace(t),Date.now());if(i<0){restart();return}
   k.ff=null;k.gl={};L.forEach(function(x){if(x.m>=L[i].m-1e-9)delete VN[x.key]});k.lt=L[i].m-1e-4;lastW=null;clk.setTime(L[i].m);if(!clk.playing)clk.setPlaying(true);panelKey='';mv.kick()}
 
-/* ---------- a battle with a box of key events (Fix 14, 16 Dec 2026, the HIST 340 Greene chapter: Cowpens) ----------
+/* ---------- a battle with a box of key events (Fix 14, 16 Dec 2026, the Greene chapter: Cowpens) ----------
    Morgan, 15 Dec: "Start the battle of Cowpens zoomed out like the previous map, with the other units on the map. Then zoom in quickly to Cowpens and
    begin the sequence." "Build info box on left hand side with key events." The chapter file gives the page an `event_view` (docs/chapter-file.md); a page
    opened without the chapter has none, and nothing here runs. The battle keeps its clock, its time bar, its pane and its menus:
@@ -4114,7 +4114,7 @@ function kbRoad(){var A=KS.A;if(!A||!trlOn||!unitsOn||landing||t<A.t0-1e-9||t>=A
   var p=subPath(A.via,f).map(S),d=p.map(function(q,j){return (j?'L':'M')+f1(q[0])+' '+f1(q[1])}).join(''),c=look(B.track(A.id)).col;
   return '<g class="trail kbroad" opacity="'+op.toFixed(3)+'" style="pointer-events:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'" stroke="var(--u-halo)" stroke-width="7"/><path d="'+d+'" style="stroke:'+c+'" stroke-width="4"/></g>'}
 function kbScene(out){out=kbMoves(out);var A=KS.A;if(!A)return out;return out.filter(function(o){if(!A.ids[o.tr.id])return true;var f=kbFade(o.tr.id);if(f<=0)return false;if(A.dep&&o.tr.id===A.id&&t>A.set){o.s.fade=Math.max(0,1-(t-A.set)/1.8);return o.s.fade>0.01}if(f<1)o.s.fade=(o.s.fade==null?1:o.s.fade)*f;return true})}
-/* ---------- Fix 19 (17 Dec 2026, the HIST 340 Greene chapter: Guilford Courthouse) ----------
+/* ---------- Fix 19 (17 Dec 2026, the Greene chapter: Guilford Courthouse) ----------
    Morgan, 16 Dec: "Both of these maps should play like Cowpens and Greene's campaign in the Carolinas. Playback speed, smoothness, and left hand side
    info box with numbers corresponding to key events on the map." Five optional settings of the event view (docs/chapter-file.md); without them nothing
    below runs. None moves a force's place or hour: they say how the symbols travel between the places the rows give, and how fast the clock passes.

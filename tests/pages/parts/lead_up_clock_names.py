@@ -1,7 +1,7 @@
 """[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix4.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the HIST 340 Greene lead-up, claude/hist-340-greene-lead-up-fixes2-prompt.md).
+Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the Greene lead-up, claude/hist-340-greene-lead-up-fixes2-prompt.md).
 
   python3 tests/pages/parts/lead_up_clock_names.py        check the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
 
@@ -17,7 +17,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tests', 'preview'))
 
-BASE = '/playbacks/greene-lead-up-1780/?chapter=hist-340-greene'
+BASE = '/playbacks/greene-lead-up-1780/?chapter=greene-southern-campaign'
 NAMES = ('NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA')
 ABBR = ('MA', 'CT', 'NJ', 'DE')   # Morgan's answer of 13 Dec (workbook row 13): abbreviations where a colony has no room for its name; RI has no clear place (open)
 ALL = NAMES + ABBR

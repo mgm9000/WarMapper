@@ -55,7 +55,7 @@ def failures():
     """what is wrong, one line each; tests/data/check_full_tier.py asks this on every run"""
     bad = []
     # it sees what it is for
-    punic_1 = CAT.chapter('punic-1'); greene = CAT.chapter('hist-340-greene')
+    punic_1 = CAT.chapter('punic-1'); greene = CAT.chapter('greene-southern-campaign')
     for what, text, hit in (('a chapter typed as a list', 'X = %r' % greene, True), ('a chapter typed in another order', 'X = %r' % (tuple(reversed(punic_1)),), True),
                             ('a chapter typed as one string', 'X = %r.split()' % ' '.join(greene), True), ('the Punic pages told by their names', "p.startswith(('pw1-', 'pw2-', 'pw3-'))", True),
                             ('one page fewer than a chapter', 'X = %r' % greene[1:], False), ('a table of facts, one line a page', 'X = %r' % ({p: 1 for p in greene},), False),

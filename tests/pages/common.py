@@ -15,8 +15,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 for _p in ('tools', 'pipeline', os.path.join('tests', 'preview'), os.path.join('tests', 'pages')):
     if os.path.join(ROOT, _p) not in sys.path: sys.path.insert(0, os.path.join(ROOT, _p))
 
-CH = '?chapter=hist-340-greene'
-CHAPTER_PAGES = catalog_pages.chapter('hist-340-greene')
+CH = '?chapter=greene-southern-campaign'
+CHAPTER_PAGES = catalog_pages.chapter('greene-southern-campaign')
 STEP = 80                     # ms of the page's clock a frame
 QUICK_SIZES = ((1440, 900),)  # the quick tier plays at 1440x900; a phone (390x844) is opened, not played
 PHONE = (390, 844)

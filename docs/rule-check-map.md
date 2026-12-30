@@ -4,7 +4,7 @@ One line a standing rule (index `docs/standing-rules.md`, one file a rule in `do
 
 A page's own checks may stand in `tests/pages/standard_pages.json` or `tests/pages/own/<page>.py`; `pages/standard` below covers them. `check_preview.py --browser` runs `tests/preview/check_preview_browser.py`. `orientation/pulse_check` and `orientation/check_punic_lifecycle` are asked of one play-through on GitHub (`tests/orientation/play_pages.py`).
 
-Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check` = `tools/export_battles.py --check` (quick); `bytes` = `tests/preview/check_preview.py` files part (quick); `guard` = `tests/pages/data_guard.py` (quick); `pages/x` = `tests/pages/x.py`; `tables/x` = `tests/pages/tables/x.csv`, read by `tests/pages/check_table.py` (29 Dec 2026); `the chapter tables` = `tests/pages/tables/chapters/` (hist-340-greene, trenton-campaign); `the views tables` = the tables of the pages in views or legs (greene-lead-up-1780, greene-carolina-campaign, greene-sc-1781, trenton-lead-up-1776, trenton-aftermath-1777); `own/x` = `tests/pages/own/x.py`, what no other page could be asked; `parts/x` = `tests/pages/parts/x.py` (full unless marked); `orientation/x` = `tests/orientation/x.py` (full).
+Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check` = `tools/export_battles.py --check` (quick); `bytes` = `tests/preview/check_preview.py` files part (quick); `guard` = `tests/pages/data_guard.py` (quick); `pages/x` = `tests/pages/x.py`; `tables/x` = `tests/pages/tables/x.csv`, read by `tests/pages/check_table.py` (29 Dec 2026); `the chapter tables` = `tests/pages/tables/chapters/` (greene-southern-campaign, trenton-campaign); `the views tables` = the tables of the pages in views or legs (greene-lead-up-1780, greene-carolina-campaign, greene-sc-1781, trenton-lead-up-1776, trenton-aftermath-1777); `own/x` = `tests/pages/own/x.py`, what no other page could be asked; `parts/x` = `tests/pages/parts/x.py` (full unless marked); `orientation/x` = `tests/orientation/x.py` (full).
 
 | Rule | Quick tier | Full tier | Person's look |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-18 Follow camera | | orientation/pulse_check (no pulsing, SR-58) | that the zoom does not swing |
 | SR-19 A scholarly history settles dates | | | yes, and the Opus audit |
 | SR-20 Every time and place cross-checked | guard --frozen (no rating moves) | | yes: the Opus audit |
-| SR-21 No `stated` or `high` without a source | consistency; tables/chapters/hist-340-greene (`rated`: GRH44-46 low); guard --frozen |  | that the source says so: the audit |
+| SR-21 No `stated` or `high` without a source | consistency; tables/chapters/greene-southern-campaign (`rated`: GRH44-46 low); guard --frozen |  | that the source says so: the audit |
 | SR-22 Rights | consistency (warns) | | the document |
 | SR-23 The CSV files are master | export --check; consistency (rebuild) | tests/data/check_data.py (fails on main: Labels round trip, see the report) | |
 | SR-24 Controls on phones, tablets, desktops | consistency (labels); phone opened on each named page (no box, a card, the map's room) | pages/standard (parts/all_options, all_small_screens, all_map_room) | |
@@ -72,7 +72,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-62 A frame changes side only when it faced about | export --check | orientation/side_check (reported only: started without --strict, it lists the flips and fails nothing) | |
 | SR-63 A march passes its rows without stopping | the views tables (no halt over 0.3 s while a force moves); tables/cowpens, guilford-courthouse, trenton (no stop) |  | the other pages |
 | SR-64 The closing stop before a battle | | | yes |
-| SR-65 One movement rate; quiet stretches faster | the views tables (no halt), every table (`length`); tables/chapters/hist-340-greene (`one speed`: Guilford within a quarter of Cowpens) | orientation/pace_report (reported only, every night) | the Punic pages' pace (pace_report only reports) |
+| SR-65 One movement rate; quiet stretches faster | the views tables (no halt), every table (`length`); tables/chapters/greene-southern-campaign (`one speed`: Guilford within a quarter of Cowpens) | orientation/pace_report (reported only, every night) | the Punic pages' pace (pace_report only reports) |
 | SR-66 Info boxes clear of what they point at | every table (nothing under the box, no number on anything, every frame) | orientation/box_check (Punic pages: reported only, every night) | the Punic pages' boxes (box_check only reports) |
 | SR-67 Lines grow and go | consistency; tables/guilford-courthouse (grow 4 s); own/greene_lead_up_1780 (Cornwallis's and Gates's lines grow, then fade in 1 s) | the same at three sizes; orientation/check_punic_lifecycle | |
 | SR-68 Boxes: Full / Headlines / Off | | orientation/check_punic_chain --browser, check_punic_lifecycle | |
@@ -80,7 +80,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-70 One key; the front line | pages/standard (`standard_key_rows`) | pages/standard (`standard_key`: the key, its rows and the front line on a battle followed by the clock, D-114) | yes |
 | SR-71 Sea battles open wide, then deploy | | orientation/camera_check (sea battles) | |
 | SR-72 A chapter preview only from the chapter | bytes (every standard page as main; nothing links a preview); every table (the page alone has no box and no views) | the same, opened alone; check_preview.py --browser |  |
-| SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); tables/chapters/hist-340-greene (`dragoons`) | pages/standard (dragoons); tables/chapters/hist-340-greene (`drawn`, `militia frames`) | which units the sources call dragoons |
+| SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); tables/chapters/greene-southern-campaign (`dragoons`) | pages/standard (dragoons); tables/chapters/greene-southern-campaign (`drawn`, `militia frames`) | which units the sources call dragoons |
 | SR-74 The event buttons |  | every table (pages/event_buttons: every numbered line lit in order, a press about a second, Back, a phone) |  |
 | SR-75 A number stands beside what its line names | tables/greene-sc-1781 (`number place`: each numbered line is tied to a mark near the place it names, none to a route) | the same rows, drawn (the 31 numbers within 40 px of their places, at three sizes) | every other page with numbered events; a name shown beside a symbol or place |
 
@@ -89,21 +89,21 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | Decisions | Fix | Held by |
 |---|---|---|
 | D-180..D-259 | Lead-up Fixes 1 to 9 | tables/greene-lead-up-1780 (quick: beats, raids, ease, ride, arrow, slow moves, box, length, refusals; full: three sizes, Back), own/greene_lead_up_1780 (the marches; its pieces, parts/lead_up_*), bytes (naval_only) |
-| D-260..D-264 | Chapter Fix 10 | tables/chapters/hist-340-greene (files; the walk, full) |
+| D-260..D-264 | Chapter Fix 10 | tables/chapters/greene-southern-campaign (files; the walk, full) |
 | D-265..D-274 | Fix 11 | tables/greene-carolina-campaign (quick; Back, presenter mode, the pane, full) |
 | D-275..D-282 | Fix 12, 12b | tables/greene-lead-up-1780, own/greene_lead_up_1780 (Greene's own track, Gate 0), parts/lead_up_view4 |
 | D-283..D-290 | Fix 15 | tables/greene-carolina-campaign (`routes`, `route length`: files, quick) |
-| D-291..D-300 | Fix 13 | tables/chapters/hist-340-greene (`size` and its rows; `drawn`, full) |
+| D-291..D-300 | Fix 13 | tables/chapters/greene-southern-campaign (`size` and its rows; `drawn`, full) |
 | D-301..D-308 | Fix 14 | tables/cowpens |
 | D-309..D-315 | Fix 15b | tables/greene-sc-1781, tables/greene-lead-up-1780 (`routes`), own/greene_sc_1781 (files, quick) |
 | D-316..D-324 | Fix 16 | tables/greene-sc-1781 (quick; Back, presenter mode, the gates, full) |
 | D-325..D-332 | Fix 18 | own/greene_carolina_campaign who() (Morgan, then Greene), own/greene_lead_up_1780 supply() and lands_ford(), the `refuse` rows of both tables |
 | D-333..D-341 | Fix 19 | tables/guilford-courthouse |
 | D-342..D-348 | Fix 17 | pages/standard (formats, quick; parts/all_options, full) |
-| D-349..D-362 | Fix 20 | tables/greene-sc-1781 (`number place`, quick and full), tables/chapters/hist-340-greene (`never says`: side names, Stewart), guard (quoted text) |
+| D-349..D-362 | Fix 20 | tables/greene-sc-1781 (`number place`, quick and full), tables/chapters/greene-southern-campaign (`never says`: side names, Stewart), guard (quoted text) |
 | D-367..D-386 | Fix 21 | phone() in every quick run; parts/all_small_screens (full) |
-| D-377..D-383 | Fix 21b | tables/chapters/hist-340-greene (`never says`: historians' names), guard (quoted text) |
+| D-377..D-383 | Fix 21b | tables/chapters/greene-southern-campaign (`never says`: historians' names), guard (quoted text) |
 | D-376 | Fix 21c | phone() (the map's room); parts/all_map_room (full) |
-| D-387..D-396 | Fix 22 | tables/chapters/hist-340-greene (the scorecards, full) |
-| D-397..D-405 | Fix 23 | the tables of the five pages (lengths, gaps, the clock and the camera), tables/chapters/hist-340-greene (`length`, `one speed`) |
+| D-387..D-396 | Fix 22 | tables/chapters/greene-southern-campaign (the scorecards, full) |
+| D-397..D-405 | Fix 23 | the tables of the five pages (lengths, gaps, the clock and the camera), tables/chapters/greene-southern-campaign (`length`, `one speed`) |
 | D-476, D-490..D-497, D-520, D-521 | Battle of Trenton in four views | tables/trenton-lead-up-1776, trenton, trenton-aftermath-1777; tables/chapters/trenton-campaign; own/trenton_campaign, own/trenton_lead_up_1776 |
