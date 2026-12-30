@@ -81,9 +81,9 @@ def chapters_and_courses(W, pages):
             for f in s.get('chapter_files', []): mine.append(f['id']); order += next(x['pages'] for x in chapters if x['id'] == f['id'])
             for ch in s.get('chapters', []):
                 got = [slot[k] for k in ch['order'] if slot.get(k)]; inside |= set(ch['order']); mine.append(ch['id']); order += got
-                add(ch['id'], ch['title'], c['id'], got, 'courses/%s/#chapter-%s' % (name, ch['id']))
+                add(ch['id'], ch['title'], c['id'], got, '%s/#chapter-%s' % (c['path'], ch['id']))
             order += [p for k, p in slot.items() if p and k not in inside]
-        courses.append({'id': c['id'], 'title': c['page']['title'], 'path': 'courses/%s/' % name, 'chapters': mine, 'pages': order})
+        courses.append({'id': c['id'], 'title': c['page']['title'], 'path': '%s/' % c['path'], 'chapters': mine, 'pages': order})
     for what, xs in (('chapter', chapters), ('course', courses)):
         for x in xs:
             gone = [p for p in x['pages'] if p not in pages]

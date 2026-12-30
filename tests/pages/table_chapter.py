@@ -91,7 +91,7 @@ class Chapter(Rows):
         super().__init__(cid); self.id = cid; self.doc = json.loads(read('chapters', cid + '.json')); self.by = {e['page']: e for e in self.doc['playbacks']}; self.tail = '?chapter=' + cid
         self.order = [parts(r['want'])[0] for r in self.all('page')]; self.flag = lambda w: [parts(r['want'])[0] for r in self.all('page') if w in parts(r['want'])[1:]]
         self.ends_on = {r['item']: None if r['want'] == 'none' or r['want'].endswith(' at its start') else names(r['want'].partition(' at its ')[0])[-1] for r in self.all('gates')}   # the gate each page ends on
-        self.in_views = {p for p in self.order if p in self.by and (self.by[p].get('views') or C.battle(p).get('views'))}; self.course = os.path.join('courses', self.doc['course'], 'index.html')
+        self.in_views = {p for p in self.order if p in self.by and (self.by[p].get('views') or C.battle(p).get('views'))}; self.course = os.path.join(*json.loads(read('courses', self.doc['course'], 'course.json'))['path'].split('/'), 'index.html')
         # the course page's links to the chapter's pages: its steps on the bar, or its pages
         self.stops = [('../../playbacks/%s/%s%s' % (s['page'], self.tail, '#vw=%d' % s['view'] if 'view' in s else '')) for s in self.doc.get('steps') or [{'page': p} for p in self.order]]
 

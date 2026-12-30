@@ -1,6 +1,7 @@
 {
   "format": "warmapper-course/2",
   "id": "us-military-history",
+  "path": "for-students/american-revolution",
   "code": "U.S. Military History",
   "about": "This page is a short set of maps with a bibliography. Edit this file, then run python3 tools/build.py courses.",
   "page": {
@@ -16,9 +17,6 @@
       {
         "text": "Bearss, Edwin C. *The Battle of Cowpens: A Documented Narrative and Troop Movement Maps*. Washington, DC: Office of Archeology and Historic Preservation, National Park Service, 1967. Reprint, Johnson City, TN: Overmountain Press, 1996.",
         "url": "https://dc.statelibrary.sc.gov/items/ef5e6740-8015-4647-88b3-9820a8382285"
-      },
-      {
-        "text": "Chambers, John Whiteclay, II, and G. Kurt Piehler, eds. *Major Problems in American Military History*. Boston: Houghton Mifflin, 1999. Documents on Union strategy and the conduct of the war by Grant and Sherman, 166–68."
       },
       {
         "text": "Coakley, Robert W., and Stetson Conn. *The War of the American Revolution: Narrative, Chronology, and Bibliography*. CMH Pub 70-6-1. Washington, DC: US Army Center of Military History, 1975. Reprint, 2010."
@@ -123,9 +121,6 @@
         "url": "https://archive.org/details/historyofsouthca00mccra"
       },
       {
-        "text": "Millis, Walter, ed. *American Military Thought*. Indianapolis: Bobbs-Merrill, 1966. Letters between Grant and Sherman, 143–60."
-      },
-      {
         "text": "Mills, Robert. *Spartanburgh District, South Carolina*. Surveyed by J. Whitten, 1820. Improved for Mills’ Atlas, 1825. Library of Congress, Geography and Map Division, G3913.S7 1820 .M5.",
         "url": "https://www.loc.gov/item/2007627909/"
       },
@@ -172,14 +167,6 @@
       },
       {
         "text": "Stewart, Richard W., gen. ed. “The Winning of Independence, 1777–1783.” Chap. 4 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 75–106. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
-        "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
-      },
-      {
-        "text": "Stewart, Richard W., gen. ed. “The Civil War, 1863.” Chap. 11 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 253–82. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
-        "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
-      },
-      {
-        "text": "Stewart, Richard W., gen. ed. “The Civil War, 1864–1865.” Chap. 12 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 283–306. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
         "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
       },
       {
@@ -236,22 +223,6 @@
             "greene-carolina-campaign": "American Military History, vol. 1, pp. 95-98",
             "guilford-courthouse": "American Military History, vol. 1, p. 98"
           }
-        }
-      ]
-    },
-    {
-      "id": "civil-war",
-      "title": "The Civil War",
-      "playbacks": [
-        {
-          "id": "atlanta-campaign",
-          "kind": "campaign",
-          "title": "The Atlanta campaign",
-          "dates": "4 May to 2 September 1864 (the fall of Atlanta)",
-          "amh": "American Military History, vol. 1, pp. 292-295 (map 36 on p. 294)",
-          "playback": null,
-          "parent": null,
-          "children": []
         }
       ]
     }

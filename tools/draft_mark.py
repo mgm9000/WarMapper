@@ -41,6 +41,9 @@ def strip(text):
     return _BLOCK.sub('', text)
 
 
+COURSE_FOLDERS = ('for-students', 'wars-and-campaigns')   # where the course pages stand (30 Dec 2026)
+
+
 def address(file):
     """Where a page of this repo (`file`, from the repo root) is published under www.war-mapper.com/. '' (the home page) if it is not."""
     parts = file.split('/')
@@ -48,7 +51,7 @@ def address(file):
         with open(os.path.join(ROOT, 'catalog.json'), encoding='utf-8') as f:
             final = {p['id'] for p in json.load(f)['pages'] if p['status'] == 'final'}
         return 'maps/playbacks/%s/' % parts[1] if parts[1] in final else ''
-    if parts[0] in ('chapters', 'courses') and len(parts) == 3:
+    if parts[0] in ('chapters', 'courses') + COURSE_FOLDERS and len(parts) == 3:
         return 'maps/%s/%s/%s' % (parts[0], parts[1], '' if parts[2] == 'index.html' else parts[2])
     return ''
 

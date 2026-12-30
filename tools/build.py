@@ -76,9 +76,12 @@ def retired_page(name):
 # Pages that moved (30 Dec 2026; Morgan: no course number or class date in anything public). A short page stands at each old address and sends
 # the reader on, so a link already shared still works: {old page: (new address, seen from the old one; old anchors renamed)}. OLD_CHAPTER_FILES:
 # {old chapter id: new id}; the chapter file is copied to the old name too, for a map opened with the old ?chapter= in its address.
-MOVED = {'courses/hist-340/index.html': ('../us-military-history/', {'#chapter-hist-340-sc': '#chapter-greene-southern-campaign',
-                                                                   '#chapter-hist-340-greene': '#chapter-greene-southern-campaign',
-                                                                   '#c04': '#american-revolution', '#c08': '#civil-war'}),
+MOVED = {'courses/hist-340/index.html': ('../../for-students/american-revolution/', {'#chapter-hist-340-sc': '#chapter-greene-southern-campaign',
+                                                                                    '#chapter-hist-340-greene': '#chapter-greene-southern-campaign',
+                                                                                    '#c04': '#american-revolution'}),
+         'courses/us-military-history/index.html': ('../../for-students/american-revolution/', {}),
+         'courses/punic-wars/index.html': ('../../wars-and-campaigns/punic-wars/', {}),
+         'courses/punic-wars/names.html': ('../../wars-and-campaigns/punic-wars/names.html', {}),
          'chapters/hist-340-greene/index.html': ('../greene-southern-campaign/', {})}
 OLD_CHAPTER_FILES = {'hist-340-greene': 'greene-southern-campaign'}
 
@@ -169,6 +172,15 @@ def single(battle):
 
 def esc(t):
     return html.escape(str(t), quote=True)
+
+
+def course_path(cid):
+    """Where a course's page stands, from the repo's root and under maps/ on the site: `path` in its course.json (30 Dec 2026, Morgan: "Must fix
+    the web page directory hierarchy"), e.g. for-students/american-revolution. The course file itself stays in courses/<course>/."""
+    path = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8'))['path']
+    # two folders deep, so that the page's own links ('../../playbacks/...') hold
+    assert path.split('/')[0] in draft_mark.COURSE_FOLDERS and len(path.split('/')) == 2, 'course %s: path %r is not <%s>/<name>' % (cid, path, '|'.join(draft_mark.COURSE_FOLDERS))
+    return path
 
 
 def validate_course(c, cdir):
@@ -312,7 +324,7 @@ def render_section(e, titles, pg):
 
 
 def course_page(cdir):
-    """courses/<course>/index.html: the map packet, written from course.json and the template courses/page.html."""
+    """<path>/index.html (course_path): the map packet, written from courses/<course>/course.json and the template courses/page.html."""
     c = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8'))
     assert c['format'] == 'warmapper-course/2', c['format']
     validate_course(c, cdir)
@@ -332,7 +344,7 @@ def course_page(cdir):
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
-    return draft_mark.add(out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer)), draft_mark.address('courses/%s/index.html' % os.path.basename(os.path.normpath(cdir))))
+    return draft_mark.add(out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer)), draft_mark.address('%s/index.html' % course_path(c['id'])))
 
 
 def names_index(gaz, forms, title, home='../../', maps=None):
@@ -376,17 +388,18 @@ def build_courses():
         cdir = os.path.join(root, name)
         if os.path.exists(os.path.join(cdir, 'course.json')):
             out = course_page(cdir)
-            open(os.path.join(cdir, 'index.html'), 'w', encoding='utf-8').write(out)
-            print('courses/%s' % name, 'index.html', len(out.encode('utf-8')))
+            path = course_path(name); pdir = os.path.join(ROOT, path); os.makedirs(pdir, exist_ok=True)
+            open(os.path.join(pdir, 'index.html'), 'w', encoding='utf-8').write(out)
+            print(path, 'index.html', len(out.encode('utf-8')))
             ni = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8')).get('names_index')
             if ni:   # the place-names index (SR-47), from the Gazetteer and Name forms sheets: names.html and names.csv beside the course page
                 import export_battles as E
                 W = E.load()
                 html_, csv_ = names_index(W['Gazetteer'], W['Name forms'], ni['title'], home='../../')
-                html_ = draft_mark.add(html_, draft_mark.address('courses/%s/names.html' % os.path.basename(os.path.normpath(cdir))))
-                open(os.path.join(cdir, 'names.html'), 'w', encoding='utf-8').write(html_)
-                open(os.path.join(cdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
-                print('courses/%s' % name, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
+                html_ = draft_mark.add(html_, draft_mark.address('%s/names.html' % path))
+                open(os.path.join(pdir, 'names.html'), 'w', encoding='utf-8').write(html_)
+                open(os.path.join(pdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
+                print(path, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
 
 
 CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -408,7 +421,7 @@ def chapter_head(ch):
         return {'robots': '<meta name="robots" content="noindex">', 'eyebrow': 'PREVIEW &middot; NOT YET LISTED',
                 'note': '<p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p>'}
     cid = ch['course']; code = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8')).get('code') or cid
-    return {'robots': '', 'eyebrow': '<a href="../../courses/%s/">&larr; %s maps</a>' % (html.escape(cid), html.escape(code)), 'note': ''}
+    return {'robots': '', 'eyebrow': '<a href="../../%s/">&larr; %s maps</a>' % (html.escape(course_path(cid)), html.escape(code)), 'note': ''}
 
 
 def build_chapters():

@@ -70,7 +70,7 @@ def formats():
         # 21 Dec 2026 (the check diet): the comparison with main as Fix 17 found it is cut (tests/preview/check_preview.py holds standard pages to origin/main)
     # 27 Dec 2026 (D-430, Morgan: 'The label should be "Options" on all pages'): no sentence sends a reader to "Battle options". The heading
     # inside the open pane and the hover text of the button still name that group of settings.
-    seen = ['app/page.html', 'app/player.js', 'tools/build.py'] + ['%s/%s/index.html' % (d, p) for d in ('playbacks', 'chapters', 'courses')
+    seen = ['app/page.html', 'app/player.js', 'tools/build.py'] + ['%s/%s/index.html' % (d, p) for d in ('playbacks', 'chapters', 'for-students', 'wars-and-campaigns')
             for p in sorted(os.listdir(os.path.join(ROOT, d))) if os.path.exists(os.path.join(ROOT, d, p, 'index.html'))] + ['index.html']
     for f in seen:
         if re.search(r'(?i)\b(in|under) Battle options', open(os.path.join(ROOT, f), encoding='utf-8').read()): bad.append('format: %s still sends a reader to "Battle options"' % f)
