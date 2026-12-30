@@ -1,4 +1,4 @@
 link_id,from_playback,to_playback,label,back_label,opens_at,back_opens_at,chapter,notes
-N02,cowpens,greene-carolina-campaign,Greene's campaign in the Carolinas,Battle of Cowpens,,,hist-340-sc,"HIST 340, 16 Jan: Cowpens leads on to Greene's campaign (Session 5, 29 Nov 2026; N02 led straight to Guilford Courthouse until then)."
-N03,greene-carolina-campaign,guilford-courthouse,Battle of Guilford Courthouse,Greene's campaign in the Carolinas,,,hist-340-sc,"HIST 340, 16 Jan: the campaign leads on to Guilford Courthouse (Session 5, 29 Nov 2026)."
-N04,guilford-courthouse,course:hist-340,Back to the HIST 340 course page,,,,hist-340-sc,"The chapter's last section returns to the course page (Session 1, answer 12)."
+N02,cowpens,greene-carolina-campaign,Greene's campaign in the Carolinas,Battle of Cowpens,,,greene-southern-campaign,"Cowpens leads on to Greene's campaign (Session 5, 29 Nov 2026; N02 led straight to Guilford Courthouse until then)."
+N03,greene-carolina-campaign,guilford-courthouse,Battle of Guilford Courthouse,Greene's campaign in the Carolinas,,,greene-southern-campaign,"The campaign leads on to Guilford Courthouse (Session 5, 29 Nov 2026)."
+N04,guilford-courthouse,course:us-military-history,Back to the U.S. Military History maps,,,,greene-southern-campaign,"The chapter's last section returns to the page of maps (Session 1, answer 12)."

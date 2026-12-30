@@ -12,7 +12,7 @@ Groups (every piece of each: tests/pieces.py):
                what each page check asks of the files alone (tests/pages/formats.py); the data tools; the names index; the Punic chain's files; the checks of the checks
   standard     every page as anyone opens it: Options, small screens, the map's room, its pictures and relief; woods and tree marks; check_preview_browser.py (a made-up
                chapter on four real pages, the views test page, the sea off the Carolinas)
-  lead-up      the HIST 340 Greene chapter's first page (its table, tests/pages/tables/greene-lead-up-1780.csv): three sizes, Back, the walks of its fixes
+  lead-up      the Greene chapter's first page (its table, tests/pages/tables/greene-lead-up-1780.csv): three sizes, Back, the walks of its fixes
   chapter      the chapter's other four pages, Trenton's three, and the chapter itself: three sizes, presenter mode, Back, reloads, the event buttons, the walks of the fixes that built them
   frames       every page's drawn frames against main's, when app/ changed (tests/pages/standard.py --frames)
   orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles, check_punic_siege, check_punic_ch1/ch2/ch3,

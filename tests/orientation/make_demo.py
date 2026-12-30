@@ -261,7 +261,7 @@ def rows_storyline(W):
                     for t, lat, lon, k in FIELD_LABELS]
     W['Next links'] += [{'link_id': 'NT1', 'from_playback': PB, 'to_playback': CPB, 'label': 'The campaign test', 'back_label': 'The orientation test', 'opens_at': None, 'back_opens_at': None, 'chapter': 'test-chapter'},
                         {'link_id': 'NT2', 'from_playback': CPB, 'to_playback': BPB, 'label': 'The battle test', 'back_label': 'The campaign test', 'opens_at': None, 'back_opens_at': None, 'chapter': 'test-chapter'},
-                        {'link_id': 'NT3', 'from_playback': BPB, 'to_playback': 'course:hist-340', 'label': 'Back to the course page', 'back_label': None, 'opens_at': None, 'back_opens_at': None, 'chapter': 'test-chapter'}]
+                        {'link_id': 'NT3', 'from_playback': BPB, 'to_playback': 'course:us-military-history', 'label': 'Back to the course page', 'back_label': None, 'opens_at': None, 'back_opens_at': None, 'chapter': 'test-chapter'}]
     return W
 
 
@@ -292,9 +292,9 @@ def main():
     print('%sconnection rule on a movement that misses its event: %s' % ('' if hit else 'FAIL ', 'caught: ' + hit[0] if hit else 'NOT CAUGHT')); bad += not hit
     # the storyline gate: the made-up chapter passes, and fails once a bridge is gone
     own = {'o': {'playback': PB}, 'c': {'playback': CPB}, 'b': {'playback': BPB}}; ch = {'id': 'test-chapter', 'order': ['o', 'c', 'b'], 'gate': True}
-    g1 = build.chapter_gate(ch, own, lambda n: files[n], 'hist-340')
+    g1 = build.chapter_gate(ch, own, lambda n: files[n], 'us-military-history')
     nb = copy.deepcopy(files); [x.pop('bridge', None) for x in nb[CPB]['summaries'] if x['kind'] == 'end']
-    g2 = build.chapter_gate(ch, own, lambda n: nb[n], 'hist-340')
+    g2 = build.chapter_gate(ch, own, lambda n: nb[n], 'us-military-history')
     print('%sstoryline gate on the made-up chapter: %s; with the campaign\'s bridge taken away: %s' % ('FAIL ' if g1 or not g2 else '', 'passes' if not g1 else 'FAILS: ' + '; '.join(g1), ('fails as it should (%s)' % g2[0]) if g2 else 'PASSES (wrong)'))
     bad += bool(g1) + (not g2)
     return 1 if bad else 0

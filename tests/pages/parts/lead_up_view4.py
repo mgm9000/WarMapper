@@ -1,7 +1,7 @@
 r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix12.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for Fix 12 of the HIST 340 Greene chapter (15 Dec 2026): the lead-up's View 4 and Gate 0.
+Checks for Fix 12 of the Greene chapter (15 Dec 2026): the lead-up's View 4 and Gate 0.
 
 Morgan, 15 Dec 2026, 18:44 PT: "For View 4 and Gate 0 change Greene's symbol from HQ to an Army 'XXXX'." "Remove the Gate 0 - 31 Dec 1780 view. It's not
 needed." Done in this fix: Greene on View 4 (his own track, GL-GR4: echelon army, frame hq-cross since Fix 12b) and Gate 0 off (Chapter display gates.off).
@@ -24,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 sys.path.insert(0, os.path.dirname(HERE)); import common as C   # C.CLEAR
 
-CH = 'hist-340-greene'; LU = 'greene-lead-up-1780'
+CH = 'greene-southern-campaign'; LU = 'greene-lead-up-1780'
 PAGE = '/playbacks/%s/' % LU
 SIZES = ((1440, 900), (1920, 1080), (1280, 720), (390, 844))
 

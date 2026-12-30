@@ -30,7 +30,7 @@ CASES = [   # the changed files, and what must run beside the checks of the file
     ('battle data and the page built from it', ['data/WarMapper battle data/csv/Punic Wars/Positions.csv', 'playbacks/zama/battle.json'], at('zama')),
     ('a shared setting and the page built from it', ['data/WarMapper battle data/csv/Sources and notes/Playback presets.csv', 'playbacks/zama/battle.json'], at('zama', 'made-up')),
     ('the lead-up\'s own questions', ['tests/pages/own/greene_lead_up_1780.py'], at('greene-lead-up-1780')),
-    ('a chapter\'s own questions', ['tests/pages/own/trenton_campaign.py'], named('check_table.py: trenton-campaign')), ('a chapter\'s table', ['tests/pages/tables/chapters/hist-340-greene.csv'], named('check_table.py: hist-340-greene')),
+    ('a chapter\'s own questions', ['tests/pages/own/trenton_campaign.py'], named('check_table.py: trenton-campaign')), ('a chapter\'s table', ['tests/pages/tables/chapters/greene-southern-campaign.csv'], named('check_table.py: greene-southern-campaign')),
     ('a table of no chapter', ['tests/pages/tables/chapters/nowhere.csv'], ALL), ('one kind of table', ['tests/pages/table_views.py'], named('pages/check_table.py')),
     ('a part of it', ['tests/pages/parts/lead_up_borders.py'], at('greene-lead-up-1780')),
     ('a page\'s check table', ['tests/pages/tables/cowpens.csv'], at('cowpens')), ('two tables', ['tests/pages/tables/cowpens.csv', 'tests/pages/tables/guilford-courthouse.csv'], at('cowpens', 'guilford-courthouse')),

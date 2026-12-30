@@ -659,7 +659,7 @@
    "chapter": {
     "id": "trenton-campaign",
     "title": "Battle of Trenton",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 2,
     "of": 3
    },
@@ -686,9 +686,9 @@
     }
    ],
    "chapter": {
-    "id": "hist-340-greene",
+    "id": "greene-southern-campaign",
     "title": "Greene's southern campaign, 1780 to 1781",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 2,
     "of": 5
    },
@@ -720,7 +720,7 @@
    "path": "playbacks/sc-orientation/",
    "retired": {
     "on": "2026-12-20",
-    "to": "../greene-lead-up-1780/?chapter=hist-340-greene#vw=1",
+    "to": "../greene-lead-up-1780/?chapter=greene-southern-campaign#vw=1",
     "to_name": "the lead-up to Greene’s campaign, View 1"
    }
   },
@@ -738,9 +738,9 @@
     }
    ],
    "chapter": {
-    "id": "hist-340-greene",
+    "id": "greene-southern-campaign",
     "title": "Greene's southern campaign, 1780 to 1781",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 4,
     "of": 5
    },
@@ -767,9 +767,9 @@
     }
    ],
    "chapter": {
-    "id": "hist-340-greene",
+    "id": "greene-southern-campaign",
     "title": "Greene's southern campaign, 1780 to 1781",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 3,
     "of": 5
    },
@@ -801,7 +801,7 @@
    "path": "playbacks/greene-operational-brief/",
    "retired": {
     "on": "2026-12-23",
-    "to": "../greene-lead-up-1780/?chapter=hist-340-greene#vw=1",
+    "to": "../greene-lead-up-1780/?chapter=greene-southern-campaign#vw=1",
     "to_name": "the lead-up to Greene’s campaign, View 1"
    }
   },
@@ -819,9 +819,9 @@
     }
    ],
    "chapter": {
-    "id": "hist-340-greene",
+    "id": "greene-southern-campaign",
     "title": "Greene's southern campaign, 1780 to 1781",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 5,
     "of": 5
    },
@@ -848,9 +848,9 @@
     }
    ],
    "chapter": {
-    "id": "hist-340-greene",
+    "id": "greene-southern-campaign",
     "title": "Greene's southern campaign, 1780 to 1781",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 1,
     "of": 5
    },
@@ -874,7 +874,7 @@
    "chapter": {
     "id": "trenton-campaign",
     "title": "Battle of Trenton",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 1,
     "of": 3
    },
@@ -898,7 +898,7 @@
    "chapter": {
     "id": "trenton-campaign",
     "title": "Battle of Trenton",
-    "course": "hist-340",
+    "course": "us-military-history",
     "position": 3,
     "of": 3
    },
@@ -960,10 +960,10 @@
  ],
  "chapters": [
   {
-   "id": "hist-340-greene",
+   "id": "greene-southern-campaign",
    "title": "Greene's southern campaign, 1780 to 1781",
-   "course": "hist-340",
-   "path": "chapters/hist-340-greene/",
+   "course": "us-military-history",
+   "path": "chapters/greene-southern-campaign/",
    "pages": [
     "greene-lead-up-1780",
     "cowpens",
@@ -975,7 +975,7 @@
   {
    "id": "trenton-campaign",
    "title": "Battle of Trenton",
-   "course": "hist-340",
+   "course": "us-military-history",
    "path": "chapters/trenton-campaign/",
    "pages": [
     "trenton-lead-up-1776",
@@ -1030,25 +1030,6 @@
  ],
  "courses": [
   {
-   "id": "hist-340",
-   "title": "U.S. Military History – HIST 340",
-   "path": "courses/hist-340/",
-   "chapters": [
-    "trenton-campaign",
-    "hist-340-greene"
-   ],
-   "pages": [
-    "trenton-lead-up-1776",
-    "trenton",
-    "trenton-aftermath-1777",
-    "greene-lead-up-1780",
-    "cowpens",
-    "greene-carolina-campaign",
-    "guilford-courthouse",
-    "greene-sc-1781"
-   ]
-  },
-  {
    "id": "punic-wars",
    "title": "The Punic Wars, 264 to 146 BCE",
    "path": "courses/punic-wars/",
@@ -1078,6 +1059,25 @@
     "zama",
     "pw3-war-declared",
     "carthage-siege"
+   ]
+  },
+  {
+   "id": "us-military-history",
+   "title": "U.S. Military History",
+   "path": "courses/us-military-history/",
+   "chapters": [
+    "trenton-campaign",
+    "greene-southern-campaign"
+   ],
+   "pages": [
+    "trenton-lead-up-1776",
+    "trenton",
+    "trenton-aftermath-1777",
+    "greene-lead-up-1780",
+    "cowpens",
+    "greene-carolina-campaign",
+    "guilford-courthouse",
+    "greene-sc-1781"
    ]
   }
  ]

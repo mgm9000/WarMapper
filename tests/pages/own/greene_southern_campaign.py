@@ -1,4 +1,4 @@
-"""What only the HIST 340 Greene chapter is asked (tests/pages/tables/chapters/hist-340-greene.csv holds the rest)."""
+"""What only the Greene chapter is asked (tests/pages/tables/chapters/greene-southern-campaign.csv holds the rest)."""
 import os
 import common as C
 

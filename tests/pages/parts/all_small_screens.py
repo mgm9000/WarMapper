@@ -29,7 +29,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(
 import catalog_pages  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-CH = '?chapter=hist-340-greene'; PAGES = tuple(catalog_pages.chapter('hist-340-greene'))
+CH = '?chapter=greene-southern-campaign'; PAGES = tuple(catalog_pages.chapter('greene-southern-campaign'))
 BASE = os.environ.get('FIX21_BASE', '7eb4870')   # main as Fix 21 found it (pull requests 219 and 220 merged)
 
 
@@ -39,7 +39,7 @@ def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=T
 def cited(page, chapter):
     """Every source id the page's own rows cite, read from the files."""
     b = json.load(open(os.path.join(ROOT, 'playbacks', page, 'battle.json'), encoding='utf-8')); S = set(b['sources']); out = set()
-    ch = json.load(open(os.path.join(ROOT, 'chapters', 'hist-340-greene.json'), encoding='utf-8')) if chapter else None
+    ch = json.load(open(os.path.join(ROOT, 'chapters', 'greene-southern-campaign.json'), encoding='utf-8')) if chapter else None
     if ch: S |= set(ch['sources'])
     def walk(o):
         if isinstance(o, list): [walk(x) for x in o]

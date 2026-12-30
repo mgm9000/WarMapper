@@ -318,7 +318,7 @@ def links(pb, W):
             o = rows[c]
             out.append({'kind': 'campaign', 'playback': c, 'title': o['title'], 'label': text(r.get('campaign_label')), 'from': when(o['time_start']), 'to': when(o['time_end']),
                         'unit': o['time_unit']})
-    # Next links (since 25 Nov 2026, the HIST 340 South Carolina chapter): playbacks that follow one another in a course chapter. The first
+    # Next links (since 25 Nov 2026, the South Carolina chapter): playbacks that follow one another in a course chapter. The first
     # one's file names the next one (kind "next"), the next one's names the one before (kind "previous"). `at` is where the other one opens:
     # the next one on its own opening view when empty (no `at`), the one before at its end.
     for r in W.get('Next links', []):
@@ -455,7 +455,7 @@ def export(pb, W):
                 'label': text(p.get('label'))}   # 12 Dec 2026: the force's name on the map from this row on (Positions column label, optional: "Southern Army (Gates)")   # SR-62 (5 Dec 2026, C-3): the body faced about at this row, so its frame goes to the other side of its line (Positions column faced_about, optional)
 
     def intent(pid, tr):
-        """BP-50 (11 Dec 2026, the HIST 340 Greene preview): a Positions row with `intent` (plan or hope) is not a step. It goes to the
+        """BP-50 (11 Dec 2026, the Greene preview): a Positions row with `intent` (plan or hope) is not a step. It goes to the
         track's `intents`: the place the plan or hope points at (`to`), the points its arrow passes on the way from its force (`via`),
         the days it is shown, the letter or order that says so (`basis`) and its words for the box (`callout`). Nothing moves along it."""
         p = P[pid]; bad = data_io.intent_rules({k: ('' if v is None else str(v)) for k, v in p.items()})
@@ -694,7 +694,7 @@ FLAGS = ('union-1606', 'stars-stripes-1777', 'grand-union-1776')   # the flags t
 
 
 def views(pb, W, stepper, rows=None, lines=None):
-    """A page in views (12 Dec 2026, the HIST 340 Greene lead-up; claude/greene-lead-up-session1-design.md in the Project): Next steps the
+    """A page in views (12 Dec 2026, the Greene lead-up; claude/greene-lead-up-session1-design.md in the Project): Next steps the
     reader from one view to the next, each with its own map, fixed camera, stretch of time and box. The views are the playback's Summaries
     rows of kind `view`, in the sheet's order (from, to, title, text, source_ids); the Nth is view N. Playback settings stepper.N.* give
     each its map and camera, its clock words and what it shows (docs/battle-file.md, views). The View lines sheet gives its box: one row a
@@ -1198,7 +1198,7 @@ CHAPTER_STATUS = ('not yet tested', 'on track', 'at risk', 'met', 'failed')
 
 
 def chapters(W, write=True):
-    """The chapter previews (10 Dec 2026, the HIST 340 Greene preview; docs/chapter-file.md): for each row of Chapters, chapters/<id>.json,
+    """The chapter previews (10 Dec 2026, the Greene preview; docs/chapter-file.md): for each row of Chapters, chapters/<id>.json,
     which a page reads only when it is opened with ?chapter=<id> (app/player.js, WM.applyChapter). Its pages in order (those built), and for
     each: its Next and Back within the chapter (the last back to the chapter's start page), how it is shown (Chapter display), its gates
     (Chapter gates with Objective status and Chapter plans), its opening boxes (Chapter boxes) and the sources they cite. No battle file

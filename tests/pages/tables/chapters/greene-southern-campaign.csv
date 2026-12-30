@@ -48,4 +48,4 @@ key,greene-sc-1781 #vw=3,has: XXXXArmyXXXCorps | has: Infantry | not: Foot (ligh
 not at the end,guilford-courthouse,course page,D-263,Next leads on in the chapter
 alone,cowpens,next:greene-carolina-campaign,SR-72,
 alone,greene-carolina-campaign,next:guilford-courthouse previous:cowpens,SR-72,
-alone,guilford-courthouse,next:course:hist-340 previous:greene-carolina-campaign,SR-72,
+alone,guilford-courthouse,next:course:us-military-history previous:greene-carolina-campaign,SR-72,

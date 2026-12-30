@@ -1,7 +1,7 @@
 """[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix8.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
-Checks for Fix 8 of the HIST 340 Greene lead-up (14 Dec 2026; Fix 8 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
+Checks for Fix 8 of the Greene lead-up (14 Dec 2026; Fix 8 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
 
 Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lines on all these maps." (reading e: every view and Gate 0)
 

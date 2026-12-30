@@ -114,7 +114,7 @@ the other side of its line.
 **Since 5 Dec 2026 (C-2, the Punic Wars, SR-61; Morgan, HM5):** `trail_keep` (optional): `{from?, until}`, two moments (from the Tracks
 columns `trail_keep_from` and `trail_keep_until`, each a date or an event or clash id, read as that event's moment). On an orientation the
 
-**Since 11 Dec 2026 (BP-50, the HIST 340 Greene preview, Session 5b; Morgan, 10 Dec: plans and hopes in the standard symbols, never drawn
+**Since 11 Dec 2026 (BP-50, the Greene preview, Session 5b; Morgan, 10 Dec: plans and hopes in the standard symbols, never drawn
 as if they happened):** `intents` (optional, on a track): the plans and hopes of the force's commander, from the Positions rows whose
 `intent` is `plan` or `hope`. Each: `{id, kind (plan or hope), basis (the letter or order that says so, with its date), show [from, to],
 to [lon, lat] (the place it points at), via? (points its arrow passes, from the force toward `to`), label, place, callout, method,
@@ -222,7 +222,7 @@ Their `sources` are listed in the file's `sources`.
 ### clashes
 
 Optional (since 25 Nov 2026). An **orientation** is a playback with no unit detail: a chapter's opening map of the key events of a
-state or a theatre over years (the HIST 340 South Carolina chapter, 1775 to Cowpens). Its clashes are its symbols.
+state or a theatre over years (the South Carolina chapter, 1775 to Cowpens). Its clashes are its symbols.
 
 ```json
 {"id": "C25", "event": "T25", "kind": "fight", "won_by": "CR", "at": [-80.5432, 34.3285], "place": "Camden",
@@ -274,7 +274,7 @@ Optional (since 25 Nov 2026). The towns, villages, forts and ports an orientatio
 - `control` is in time order. `held_by` is a side's code, `contested` (no side firmly holds it) or `none` (since 1 Dec 2026: no one holds
   it, razed or left, as Selinus in 250 BCE; drawn as a plain town mark, "Held by no one (razed or left)" in its pane). Before the first row a fort or a
   post is not drawn; a town, village, city, port or settlement is drawn from the start, as a plain town mark (26 Nov 2026). Since 10 Dec 2026 (the
-  HIST 340 Greene brief, whose towns come before their holders are read) `control` may be an empty list: the place is a plain town mark throughout. Each row carries its own `method`, `confidence` and `sources`, and `event` where an event changed it.
+  Greene brief, whose towns come before their holders are read) `control` may be an empty list: the place is a plain town mark throughout. Each row carries its own `method`, `confidence` and `sources`, and `event` where an event changed it.
 - The player draws a small marker of the side's shape and colour beside the place's name (a hollow grey diamond when contested); it grows
   for a moment when the place changes hands. Tapping it shows who held it when, with the sources. The closing pane lists who held what.
 
@@ -295,7 +295,7 @@ other: the campaign's file lists its battles, and each battle's file names its c
 - The player shows a battle link on the campaign's timeline as a band over the battle's dates, lists the battles in the side pane, and
   while the clock is on a battle's dates offers to open it there (`#at=` in the address, as a copied link). A campaign link is offered at
   the top of the battle's side pane, and opens the campaign at the date on the battle's clock. A file with no `links` shows none of this.
-- Since 25 Nov 2026 (the HIST 340 South Carolina chapter: the orientation, then Cowpens) two more kinds link playbacks that follow one
+- Since 25 Nov 2026 (the South Carolina chapter: the orientation, then Cowpens) two more kinds link playbacks that follow one
   another in a course chapter, from the `Next links` sheet. `next`, in the first one's file, names the playback that comes next: the
   player offers it at the top of the pane once the clock reaches the end ("Next in this chapter"), and it opens on its own opening view
   (wide, nothing drawn until play: SR-02, SR-04) unless the link gives an `at`. `previous`, in the next one's file, names the one before:
@@ -312,7 +312,7 @@ leads on to the course page.
 
 ```json
 "links": [{"kind": "next", "playback": "cowpens", "title": "Battle of Cowpens, 17 January 1781", "label": "Battle of Cowpens",
-           "from": "1781-01-17T06:00", "to": "1781-01-17T08:30", "unit": "minute", "chapter": "hist-340-sc"}]
+           "from": "1781-01-17T06:00", "to": "1781-01-17T08:30", "unit": "minute", "chapter": "greene-southern-campaign"}]
 ```
 
 ### sources
@@ -454,7 +454,7 @@ The current map, cut down to what the battle needs, from OpenStreetMap.
 
 ### views
 
-Optional (since 12 Dec 2026, the HIST 340 Greene lead-up: `claude/greene-lead-up-session1-design.md` in the Project, decisions D-143 to
+Optional (since 12 Dec 2026, the Greene lead-up: `claude/greene-lead-up-session1-design.md` in the Project, decisions D-143 to
 D-163). Morgan, 12 Dec 2026: "The reader will click 'next' to see each step in the slides." A file with `views` is a page in views: the bar
 under the map holds Back, one step for each view (then the chapter's end gate, if the page has one) and Next, in place of the timeline.
 
@@ -631,7 +631,7 @@ defaults.
 | `bases[].hidden`, `bases[].note` | Optional. `hidden: true` keeps a base off the Type of map menu; the map details (the i button) offer it instead, under "Other maps of this ground", with its `note` (a line on what it is) and a link to the original where its map's source has one. Opened that way, its own map details offer the way back to the main base. At least one base must be on the menu. Added 22 Nov 2026 (Manila: the Signal Corps map and the plain reconstruction). |
 | `bases[].of` | Optional. Names another base. This base is not on the base bar: the 1:1 button on that base opens it where the reader is looking, and that base's button brings the reader back (Trenton: Faden's engraving as printed, behind the fitted 1777 map). Such a map carries a `lookup` table (place to picture pixel) for the hop. |
 | `bases[].region` | Optional (since 27 Nov 2026, Morgan's option B). On a reconstructed battlefield base: the id of another base, a reconstruction with `terrain.extent` (usually `hidden`), drawn under it as the regional map. The reader can zoom out to the region's extent; the battlefield's lines and terrain fade in by the zoom, from where its terrain covers a quarter of the window's width to where it just covers the window, and the region's names give way to the field's. The regional reconstruction is one another playback of the war owns: the exporter includes it (first, so it is drawn underneath) and its names. With `groups` (one symbol a side when zoomed out) and an `opening_zoom_out` of about 4, a battle opened by Next starts on the region and eases in to the field. Points of the regional map and its names are checked against the region's extent, not the battle's. |
-| `bases[].region_lines`, `bases[].region_zooms` | Optional (since 10 Dec 2026, the HIST 340 Greene brief). On a base with a `region`. `region_lines: "keep"` draws the field's lines at full strength at every zoom; only its terrain fades in. It is for a region that leaves the field's ground empty, so the two maps meet along a seam and read as one map (`seaboard-1776` round `sc-1775`). `region_zooms: [from, to]` moves the fade: zooms counted from where the field's terrain just covers the window (`[-2, 0]` unless set). No earlier page sets either. |
+| `bases[].region_lines`, `bases[].region_zooms` | Optional (since 10 Dec 2026, the Greene brief). On a base with a `region`. `region_lines: "keep"` draws the field's lines at full strength at every zoom; only its terrain fades in. It is for a region that leaves the field's ground empty, so the two maps meet along a seam and read as one map (`seaboard-1776` round `sc-1775`). `region_zooms: [from, to]` moves the fade: zooms counted from where the field's terrain just covers the window (`[-2, 0]` unless set). No earlier page sets either. |
 | `bases[].coast_from` | Optional (since 12 Dec 2026, Fix 1 of Morgan's review of the Greene lead-up). On a base with `recon`: the id of another of the file's `reconstructions`. The base draws that map's sea and coast (features of kind `sea` and `shore`) with its own, and nothing else of it. It is for a map that leaves part of the sea to another: `seaboard-1776` draws nothing inside its seam with `sc-1775`, so shown alone (the base `thr`: "the theater map alone") it drew the sea off the Carolinas as land. The check fails where a base's maps leave open sea off the Carolinas undrawn (`sea_drawn_rules` in `tools/consistency_check.py`; pixel by pixel in `tests/preview/check_preview.py --browser`). No other page sets it. |
 | `bases[].lines_from` | Optional (since 14 Dec 2026, Fix 8 of Morgan's review of the Greene lead-up: "Show the borders of the colonies using dashed lines on all these maps"). On a base with `recon`: the id of another of the file's `reconstructions`. The base draws that map's colony and province lines (features of kind `boundary`, each with its own dates and record) with its own, and nothing else of it. It is for a map that leaves an area's lines to another: `seaboard-1776` draws no line inside its seam with `sc-1775` (the Carolinas), so the lead-up's theater map alone (`thr`, Views 1 and 3) names `sc-1775` here and draws its North Carolina, South Carolina and Georgia lines, and Virginia and North Carolina west of 77 W: Mouzon's where he draws them, elsewhere today's state lines, as sc-1775's own records say. Since Fix 8b (14 Dec 2026) the lead-up's `r75t` (View 4 and the gate) names `seaboard-1776` here, for the colony lines beyond sc-1775's sheet. Both kinds of line are drawn: the dashed `-bound` layer and, where the page sets `borders.unrun`, the dotted `-boundu` layer. The lines are not copied: where both maps are on screen (a base with that map as its `region` or its own) nothing is drawn twice. |
 | `bases[].region_fade` | Optional (since 1 Dec 2026, the land battles of the Second Punic War). On a base with a `region`: a list of the regional map's line kinds (`["stream"]` at the four land battles; `["stream", "water", "bank"]` at Lake Trasimene since 3 Dec 2026, so that the region's coarse lake gives way to the sheet's own shore) that fade out as the field's own sheet fades in. A kind is matched against the start of the region's layer names (`stream`, `streambank`, `water`, `bank`). Without it the regional map's rivers stay drawn under the field, which is right where the field draws no river of its own and wrong where it draws the same river more finely: the two lines would show side by side. No earlier battle sets it. |
@@ -969,7 +969,7 @@ Every sheet below is a CSV file in each war's folder (`data/WarMapper battle dat
 | `reconstructions` | `Reconstructions`: one row per reconstructed base map (title, label, about, credit, file). `Recon layers`: one row per layer (title, kind, source_id, link, method, confidence, from, to, how_read). The lines are in the GeoJSON the row names (`data/recon/<id>.geojson`), where every feature repeats its own source, method, confidence and dates; the script that wrote it is in `pipeline/recon/` |
 | `base` | Not in the workbook: `data/base/<playback>.json`, cut from OpenStreetMap by `pipeline/basemaps.py`. An orientation with no such file draws the modern map only (its fall-back is empty) |
 
-**Settings of 29 Nov 2026** (the HIST 340 chapter review; standing rules SR-37 to SR-43, one file each in `docs/rules/`):
+**Settings of 29 Nov 2026** (the chapter review; standing rules SR-37 to SR-43, one file each in `docs/rules/`):
 - `playback.handoff` (SR-41): `from` (the playback before in the chapter), `center` [lon, lat] and `zoom` (where this one opens),
   `hold_seconds`, `fade_seconds`, `settle_seconds`, and `units`: in the workbook a list of `{track, label, echelon}` naming tracks of the
   playback before; the exporter (`resolve_handoff`) adds `at` (where that track last stands), `side`, `branch`, `row`, `when`, `method`,

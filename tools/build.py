@@ -73,6 +73,34 @@ def retired_page(name):
             % (esc(r['was']), esc(r['was']), esc(r['on']), esc(r['to']), esc(r['to_name'])))
 
 
+# Pages that moved (30 Dec 2026; Morgan: no course number or class date in anything public). A short page stands at each old address and sends
+# the reader on, so a link already shared still works: {old page: (new address, seen from the old one; old anchors renamed)}. OLD_CHAPTER_FILES:
+# {old chapter id: new id}; the chapter file is copied to the old name too, for a map opened with the old ?chapter= in its address.
+MOVED = {'courses/hist-340/index.html': ('../us-military-history/', {'#chapter-hist-340-sc': '#chapter-greene-southern-campaign',
+                                                                   '#chapter-hist-340-greene': '#chapter-greene-southern-campaign',
+                                                                   '#c04': '#american-revolution', '#c08': '#civil-war'}),
+         'chapters/hist-340-greene/index.html': ('../greene-southern-campaign/', {})}
+OLD_CHAPTER_FILES = {'hist-340-greene': 'greene-southern-campaign'}
+
+
+def moved_page(to, anchors):
+    """The short page at an old address: it goes to `to`, keeping the question part and the anchor (an old anchor takes its new name)."""
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
+            '<title>This page has moved</title><script>(function(){var a=%s,h=location.hash;location.replace(%s+location.search+(a[h]||h))})()</script>'
+            '<noscript><meta http-equiv="refresh" content="0; url=%s"></noscript>'
+            '<style>body{margin:0;font:16px/1.5 system-ui;padding:2rem;max-width:40rem}</style></head><body>\n'
+            '<p>This page has moved. <a href="%s">Go to its new address</a>.</p>\n</body></html>\n' % (json.dumps(anchors, sort_keys=True), json.dumps(to), to, to))
+
+
+def build_moved():
+    for path, (to, anchors) in MOVED.items():
+        os.makedirs(os.path.dirname(os.path.join(ROOT, path)), exist_ok=True)
+        open(os.path.join(ROOT, path), 'w', encoding='utf-8').write(draft_mark.add(moved_page(to, anchors), draft_mark.address(path)))
+    for old, new in OLD_CHAPTER_FILES.items():
+        shutil.copyfile(os.path.join(ROOT, 'chapters', new + '.json'), os.path.join(ROOT, 'chapters', old + '.json'))
+    print('moved: %d old addresses' % (len(MOVED) + len(OLD_CHAPTER_FILES)))
+
+
 MARKS = '.marks.json'   # the fine marks of a reconstructed map, fetched close up (25 Dec 2026, docs/battle-file.md, kind `marks`)
 
 
@@ -377,10 +405,10 @@ def chapter_head(ch):
     """What differs between a preview's start page and a promoted chapter's (the chapter file's noindex). A preview asks search engines to leave
     it alone and says what it is; a promoted chapter links back to its course page (22 Dec 2026)."""
     if ch.get('noindex'):
-        return {'robots': '<meta name="robots" content="noindex">', 'eyebrow': 'PREVIEW &middot; NOT LISTED ON THE COURSE PAGE',
+        return {'robots': '<meta name="robots" content="noindex">', 'eyebrow': 'PREVIEW &middot; NOT YET LISTED',
                 'note': '<p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p>'}
     cid = ch['course']; code = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8')).get('code') or cid
-    return {'robots': '', 'eyebrow': '<a href="../../courses/%s/">&larr; %s course page</a>' % (html.escape(cid), html.escape(code)), 'note': ''}
+    return {'robots': '', 'eyebrow': '<a href="../../courses/%s/">&larr; %s maps</a>' % (html.escape(cid), html.escape(code)), 'note': ''}
 
 
 def build_chapters():
@@ -391,6 +419,7 @@ def build_chapters():
     for f in sorted(os.listdir(d)):
         if not f.endswith('.json'): continue
         ch = json.load(open(os.path.join(d, f), encoding='utf-8')); cid = ch['id']
+        if f[:-5] in OLD_CHAPTER_FILES: continue   # an old name's copy: its start page is the moved page
         items = ''; how = 'Read the pages in order. Where a page closes a phase it ends with a scorecard and the next phase&rsquo;s plans; every page ends with Next. Presenter mode is in Options (key P).'
         if ch.get('steps'):   # 25 Dec 2026 (D-475): a chapter whose bar counts its views across the pages lists those views, not the pages
             how = 'Press Next to go from one view to the next. Presenter mode is in Options (key P).'
@@ -459,6 +488,7 @@ def main(argv):
         for name in RETIRED: open(os.path.join(ROOT, 'playbacks', name, 'index.html'), 'w', encoding='utf-8').write(retired_page(name))
         build_courses()
         build_chapters()
+        build_moved()
 
 
 if __name__ == '__main__':

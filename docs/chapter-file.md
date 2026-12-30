@@ -1,12 +1,12 @@
 # The chapter file (`warmapper-chapter/1`): a chapter preview
 
-Since 10 Dec 2026 (the HIST 340 Greene preview; Session 1 of `claude/hist-340-greene-brief-prompt.md` in the Project). A chapter preview is a
+Since 10 Dec 2026 (the Greene preview; Session 1 of `claude/hist-340-greene-brief-prompt.md` in the Project). A chapter preview is a
 reading order of pages that shows some of them differently from how they stand, **only when they are opened from the chapter**. Nothing in
 any battle file, built page or course page changes, and nothing links to the preview: it is reached from its own start page,
 `chapters/<id>/`, which asks search engines to leave it alone. Unlisted is not private: anyone with the address can open it.
 
 A chapter is **promoted** when its `noindex` is false in the `Chapters` sheet: its start page then carries no `noindex`, links back to its course
-page and drops the "preview" lines, and a course page may list it (`chapter_files` in `course.json`, see `courses/README.md`). `hist-340-greene`
+page and drops the "preview" lines, and a course page may list it (`chapter_files` in `course.json`, see `courses/README.md`). `greene-southern-campaign`
 was promoted on 22 Dec 2026.
 
 ## How a page knows
@@ -58,7 +58,7 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
 ## The file
 
 ```json
-{"format": "warmapper-chapter/1", "id": "hist-340-greene", "title": "...", "course": "hist-340", "noindex": true,
+{"format": "warmapper-chapter/1", "id": "greene-southern-campaign", "title": "...", "course": "us-military-history", "noindex": true,
  "order": ["sc-orientation", "greene-carolina-campaign"],
  "sources": {"S1": {"author": "...", "title": "...", "date": "...", "citation": "...", "url": "..."}},
  "playbacks": [{"page": "sc-orientation", "file": "sc-orientation-1775-1781",
@@ -80,7 +80,7 @@ elsewhere (Morgan's WarMapperWebPage site): `app/`, the chapter file and start p
   new tab (Morgan, 10 Dec 2026), so the chapter keeps its place. In a page in views (27 Dec 2026, D-171; Morgan: "Also provide a link to the battle.")
   the offer stands on a line of its own at the end of the page's opening paragraph: the first line of its first view, kind `plain`, no number. The
   exporter refuses the link where there is no such paragraph. On a phone, which has no box, it is in the text under the map. While the reader is
-  away at the battle the leg waits where it was. The HIST 340 Greene chapter has one such link, on the campaign, to Cowpens; Guilford stays "battle ahead" (D-262).
+  away at the battle the leg waits where it was. The Greene chapter has one such link, on the campaign, to Cowpens; Guilford stays "battle ahead" (D-262).
 - A gate stops the clock at its moment and takes the pane: the scorecard, the verdict, the plans, the bridge, then Continue (a gate within the
   page) or Next and the full battle (a gate at its end).
   The side names in the scorecard and the plans (`side_name`) are the page's own: the `short` name its `sides.<code>.short` playback setting gives, else the

@@ -1,0 +1,3302 @@
+{
+ "format": "warmapper-chapter/1",
+ "id": "greene-southern-campaign",
+ "title": "Greene's southern campaign, 1780 to 1781",
+ "course": "us-military-history",
+ "noindex": false,
+ "order": [
+  "greene-lead-up-1780",
+  "cowpens",
+  "greene-carolina-campaign",
+  "guilford-courthouse",
+  "greene-sc-1781"
+ ],
+ "playbacks": [
+  {
+   "page": "greene-lead-up-1780",
+   "file": "greene-lead-up-1780",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "side_words": true,
+     "standard": true
+    }
+   },
+   "links": [
+    {
+     "kind": "next",
+     "playback": "cowpens",
+     "title": "Battle of Cowpens, 17 January 1781",
+     "label": "Battle of Cowpens, 17 January 1781",
+     "from": "1781-01-17T06:00",
+     "to": "1781-01-17T08:30",
+     "unit": "minute"
+    }
+   ],
+   "noindex": false
+  },
+  {
+   "page": "cowpens",
+   "file": "cowpens-1781",
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    },
+    "symbols": {
+     "marks": {
+      "C-US-PICK": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-BRAN": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-THOM": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-HAYS": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "C-US-MCD": {
+       "branch": "militia",
+       "echelon": "battalion"
+      },
+      "C-US-CUN": {
+       "branch": "militia",
+       "echelon": "battalion"
+      },
+      "C-US-TRIP": {
+       "branch": "militia",
+       "echelon": "battalion"
+      }
+     }
+    },
+    "pace": {
+     "quiet": {
+      "factor": 6,
+      "min_seconds": 1,
+      "ramp_seconds": 0.5
+     }
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-lead-up-1780",
+     "title": "Greene takes command, 1780",
+     "label": "Greene takes command, 1780",
+     "from": "1780-01-01",
+     "to": "1780-12-31",
+     "unit": "day",
+     "at": "1780-12-31"
+    },
+    {
+     "kind": "next",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day"
+    }
+   ],
+   "event_view": {
+    "title": "Battle of Cowpens, 17 January 1781",
+    "hold_seconds": 2,
+    "zoom_seconds": 3,
+    "move_seconds": 2.5,
+    "cameras": [
+     {
+      "from": "1781-01-17T06:00",
+      "fit": [
+       -81.8184,
+       35.1304,
+       -81.8047,
+       35.1381
+      ]
+     },
+     {
+      "from": "1781-01-17T07:57",
+      "fit": [
+       -81.8204,
+       35.1222,
+       -81.786,
+       35.1381
+      ]
+     }
+    ],
+    "glide": true,
+    "opening": {
+     "fit": [
+      -83.0,
+      31.75,
+      -77.7,
+      35.95
+     ],
+     "forces": [
+      {
+       "id": "SC-M8-US",
+       "label": "Morgan",
+       "name": "Morgan's detachment",
+       "side": "US",
+       "nation": "United States",
+       "branch": "infantry",
+       "echelon": "brigade",
+       "frame": "",
+       "field": true,
+       "at": [
+        -81.814875,
+        35.135021
+       ],
+       "page": "sc-orientation",
+       "row": "SC-M8-US-06",
+       "from": "1781-01-17",
+       "to": "1781-01-17",
+       "place": "Cowpens (17 Jan)",
+       "method": "stated",
+       "confidence": "high",
+       "precision_m": 300,
+       "sources": [
+        "S96",
+        "S100",
+        "S148"
+       ]
+      },
+      {
+       "id": "SC-M8b-CR",
+       "label": "Tarleton",
+       "name": "Tarleton's detachment",
+       "side": "CR",
+       "nation": "Great Britain",
+       "branch": "cavalry",
+       "echelon": "regiment",
+       "frame": "",
+       "field": true,
+       "at": [
+        -81.814875,
+        35.135021
+       ],
+       "page": "sc-orientation",
+       "row": "SC-M8b-CR-02",
+       "from": "1781-01-17",
+       "to": "1781-01-17",
+       "place": "Cowpens (17 Jan)",
+       "method": "stated",
+       "confidence": "high",
+       "precision_m": 300,
+       "sources": [
+        "S97",
+        "S132",
+        "S96",
+        "S100"
+       ]
+      },
+      {
+       "id": "GC-CW",
+       "label": "Cornwallis",
+       "name": "Cornwallis's army",
+       "side": "CR",
+       "nation": "Great Britain",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": false,
+       "at": [
+        -81.348,
+        34.857
+       ],
+       "page": "greene-carolina-campaign",
+       "row": "GC-CW-01",
+       "from": "1781-01-17",
+       "to": "1781-01-19",
+       "place": "turkeycreek",
+       "method": "stated",
+       "confidence": "medium",
+       "precision_m": 1500,
+       "sources": [
+        "S173",
+        "S174",
+        "S122",
+        "S178",
+        "S166"
+       ]
+      },
+      {
+       "id": "GL-GR4",
+       "label": "Greene (31 Dec)",
+       "name": "Greene (and, from 3 Dec 1780, the main army at Charlotte)",
+       "side": "US",
+       "nation": "United States",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "hq-cross",
+       "field": false,
+       "at": [
+        -79.87923,
+        34.71988
+       ],
+       "page": "greene-lead-up-1780",
+       "row": "GL-SA-05",
+       "from": "1780-12-26",
+       "to": "1780-12-31",
+       "place": "Camp on Hicks's Creek, east side of the Pee Dee, just north of Cheraw",
+       "method": "inferred",
+       "confidence": "low",
+       "precision_m": 3000,
+       "sources": [
+        "S137",
+        "S95",
+        "S257"
+       ]
+      },
+      {
+       "id": "GL-MA",
+       "label": "Marion (31 Dec)",
+       "name": "Marion's men (militia)",
+       "side": "US",
+       "nation": "United States",
+       "branch": "militia",
+       "echelon": "battalion",
+       "frame": "",
+       "field": false,
+       "at": [
+        -79.82917,
+        33.66639
+       ],
+       "page": "greene-lead-up-1780",
+       "row": "GL-MA-03",
+       "from": "1780-12-19",
+       "to": "1780-12-31",
+       "place": "Black River, S.C.",
+       "method": "inferred",
+       "confidence": "low",
+       "precision_m": 20000,
+       "sources": [
+        "S244"
+       ]
+      }
+     ],
+     "posts": [
+      {
+       "id": "GLP19",
+       "name": "Charleston",
+       "at": [
+        -79.94194,
+        32.79417
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-05-12",
+       "basis": "Surrendered to Clinton on 12 May 1780",
+       "confidence": "high",
+       "sources": [
+        "S148"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.1
+      },
+      {
+       "id": "GLP23",
+       "name": "Georgetown",
+       "at": [
+        -79.29389,
+        33.37444
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-10-08",
+       "basis": "A British port (one of the posts)",
+       "confidence": "medium",
+       "sources": [
+        "S148",
+        "S244"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.1
+      },
+      {
+       "id": "GLP17",
+       "name": "Savannah",
+       "at": [
+        -81.0911,
+        32.0806
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1778-12-29",
+       "basis": "Captured by the British on 29 Dec 1778",
+       "confidence": "high",
+       "sources": [
+        "S148"
+       ],
+       "flag": "union-1606",
+       "flag_scale": 1.1
+      },
+      {
+       "id": "GLP20",
+       "name": "Camden",
+       "at": [
+        -80.60403,
+        34.23422
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-10-08",
+       "basis": "A fortified interior post: seven redoubts (Greene, 7 Dec)",
+       "confidence": "medium",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "id": "GLP21",
+       "name": "Ninety Six",
+       "at": [
+        -82.02444,
+        34.14694
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-10-08",
+       "basis": "A fortified interior post: three redoubts (Greene, 7 Dec)",
+       "confidence": "medium",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "id": "GLP18",
+       "name": "Augusta",
+       "at": [
+        -81.985,
+        33.4608
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-10-08",
+       "basis": "A British interior post",
+       "confidence": "medium",
+       "sources": [
+        "S148",
+        "S244"
+       ]
+      },
+      {
+       "id": "GLP31",
+       "name": "Nelson's Ferry",
+       "at": [
+        -80.3262,
+        33.43072
+       ],
+       "side": "CR",
+       "page": "greene-lead-up-1780",
+       "from": "1780-12-19",
+       "basis": "A guard of 80 Hessians (Marion, 22 Dec)",
+       "confidence": "low",
+       "sources": [
+        "S244"
+       ]
+      }
+     ]
+    },
+    "approach": {
+     "track": "C-BR-TARL",
+     "row": "CP138",
+     "with": [
+      "C-BR-OGIL"
+     ],
+     "from": "1781-01-17T06:40",
+     "to": "1781-01-17T06:48",
+     "seconds": 3,
+     "wait_seconds": 0.5,
+     "deploy_until": "1781-01-17T06:58",
+     "deploy_seconds": 5
+    },
+    "lines": [
+     {
+      "number": 1,
+      "kind": "line",
+      "text": "**Morgan forms** three lines, with his cavalry in reserve.",
+      "event": "CE01",
+      "row": "CP01",
+      "at": "1781-01-17T06:05",
+      "sources": [
+       "S95",
+       "S96",
+       "S100"
+      ]
+     },
+     {
+      "number": 2,
+      "kind": "line",
+      "text": "**Tarleton deploys** in one line, with a reserve behind it.",
+      "event": "CE03",
+      "row": "CP61",
+      "at": "1781-01-17T06:58",
+      "sources": [
+       "S95",
+       "S96",
+       "S97",
+       "S100"
+      ]
+     },
+     {
+      "number": 3,
+      "kind": "line",
+      "text": "**The British advance** about sunrise, their two guns firing.",
+      "event": "CE05",
+      "row": "CP62",
+      "at": "1781-01-17T07:12",
+      "sources": [
+       "S95",
+       "S96",
+       "S100",
+       "S101"
+      ]
+     },
+     {
+      "number": 4,
+      "kind": "line",
+      "text": "**The militia volleys:** Pickens's men fire by regiments.",
+      "event": "CE07",
+      "row": "CP10",
+      "at": "1781-01-17T07:29",
+      "sources": [
+       "S95",
+       "S96",
+       "S100",
+       "S101",
+       "S105"
+      ]
+     },
+     {
+      "number": 5,
+      "kind": "line",
+      "text": "**The militia withdraw;** dragoons chase them and are driven back.",
+      "event": "CE08",
+      "row": "CP33",
+      "at": "1781-01-17T07:34",
+      "sources": [
+       "S95",
+       "S96",
+       "S98",
+       "S101",
+       "S104"
+      ]
+     },
+     {
+      "number": 6,
+      "kind": "line",
+      "text": "**Howard's line falls back** in good order after an order goes wrong.",
+      "event": "CE10",
+      "row": "CP24",
+      "at": "1781-01-17T07:40",
+      "sources": [
+       "S95",
+       "S96",
+       "S98",
+       "S101"
+      ]
+     },
+     {
+      "number": 7,
+      "kind": "line",
+      "text": "**Volley and bayonet:** Howard's line turns, fires and charges.",
+      "event": "CE11",
+      "row": "CP65",
+      "at": "1781-01-17T07:45",
+      "sources": [
+       "S95",
+       "S96",
+       "S97",
+       "S98",
+       "S100"
+      ]
+     },
+     {
+      "number": 8,
+      "kind": "line",
+      "text": "**Double envelopment:** cavalry and militia close round both flanks.",
+      "event": "CE12",
+      "row": "CP104",
+      "at": "1781-01-17T07:50",
+      "sources": [
+       "S95",
+       "S96",
+       "S98",
+       "S101",
+       "S105"
+      ]
+     },
+     {
+      "number": 9,
+      "kind": "line",
+      "text": "**Pursuit:** Tarleton gets away; Morgan counts over 500 prisoners.",
+      "event": "CE14",
+      "row": "CP37",
+      "at": "1781-01-17T08:08",
+      "sources": [
+       "S95",
+       "S96",
+       "S104"
+      ]
+     }
+    ]
+   },
+   "noindex": false
+  },
+  {
+   "page": "greene-carolina-campaign",
+   "file": "greene-carolina-campaign-1781",
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    },
+    "symbols": {
+     "ship_scale": "1.45",
+     "split": {
+      "GC-GR": {
+       "until": "GC-GR-03",
+       "id": "GC-MO",
+       "label": "Morgan",
+       "echelon": "brigade"
+      }
+     }
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "cowpens",
+     "title": "Battle of Cowpens, 17 January 1781",
+     "label": "Battle of Cowpens, 17 January 1781",
+     "from": "1781-01-17T06:00",
+     "to": "1781-01-17T08:30",
+     "unit": "minute",
+     "at": "1781-01-17T08:30"
+    },
+    {
+     "kind": "next",
+     "playback": "guilford-courthouse",
+     "title": "Battle of Guilford Courthouse, 15 March 1781",
+     "label": "Battle of Guilford Courthouse, 15 March 1781",
+     "from": "1781-03-15T08:00",
+     "to": "1781-03-15T16:15",
+     "unit": "minute"
+    },
+    {
+     "kind": "battle",
+     "playback": "cowpens",
+     "title": "Battle of Cowpens, 17 January 1781",
+     "label": "Battle of Cowpens, 17 January 1781",
+     "from": "1781-01-17T06:00",
+     "to": "1781-01-17T08:30",
+     "unit": "minute",
+     "full": true
+    }
+   ],
+   "views": [
+    {
+     "n": 1,
+     "title": "Morgan's retreat",
+     "text": "Morgan marches north-east from the Cowpens with his prisoners, by Gilbert Town to the Catawba at Sherrill's Ford. Cornwallis, joined by Leslie, starts late from Turkey Creek and stops at Ramsour's Mill to burn his baggage.",
+     "from": "1781-01-17",
+     "to": "1781-01-25",
+     "sources": [
+      "S92",
+      "S96",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S150",
+      "S161",
+      "S162",
+      "S166",
+      "S173",
+      "S174",
+      "S176",
+      "S178",
+      "S181"
+     ],
+     "fit": [
+      -82.15,
+      34.76,
+      -80.63,
+      35.82
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC01"
+     ],
+     "steady": true,
+     "clash_names": [
+      "CGC01"
+     ],
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "17 to 25 Jan",
+     "pace_seconds": 74,
+     "read_first": true,
+     "lines": [
+      {
+       "order": 0,
+       "number": null,
+       "kind": "plain",
+       "text": "Morgan has destroyed Tarleton's force at Cowpens. Cornwallis is already marching into North Carolina.",
+       "tie": [],
+       "at": "1781-01-17",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      },
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The Cowpens**, 17 to 18 Jan: Morgan marches north-east with his prisoners; Leslie joins Cornwallis.",
+       "tie": [
+        "route:GC-GR-02"
+       ],
+       "at": "1781-01-17",
+       "sources": [
+        "S92",
+        "S173",
+        "S166",
+        "S97",
+        "S149"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Turkey Creek**, 19 Jan: Cornwallis starts late after Morgan.",
+       "tie": [
+        "route:GC-CW-02"
+       ],
+       "at": "1781-01-19",
+       "sources": [
+        "S97",
+        "S149",
+        "S92",
+        "S150"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Sherrill's Ford**, 23 Jan: Morgan crosses the Catawba, six days after the Cowpens.",
+       "tie": [
+        "GC-GR-03"
+       ],
+       "at": null,
+       "sources": [
+        "S100",
+        "S161",
+        "S150",
+        "S92",
+        "S162"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Ramsour's Mill**, 25 Jan: Cornwallis burns most of his baggage and wagons.",
+       "tie": [
+        "GC-CW-02"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S97",
+        "S92",
+        "S144"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Greene joins Morgan; the Catawba",
+     "text": "Greene rides from Cheraw and takes command at Sherrill's Ford on 30 Jan, while Huger brings the main army north. The flooded Catawba holds Cornwallis for four days; on 1 Feb he forces Cowan's Ford, and Tarleton scatters the militia at Tarrant's Tavern.",
+     "from": "1781-01-25",
+     "to": "1781-02-01",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S144",
+      "S148",
+      "S149",
+      "S150",
+      "S161",
+      "S162",
+      "S166",
+      "S167",
+      "S170",
+      "S173",
+      "S176",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -81.62,
+      34.58,
+      -79.49,
+      35.95
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC02",
+      "CGC03"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "25 Jan to 1 Feb",
+     "pace_seconds": 74,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Cheraw**, 28 Jan: Huger brings the main army north; Greene rides ahead for Morgan.",
+       "tie": [
+        "place:CGP06"
+       ],
+       "at": "1781-01-28",
+       "sources": [
+        "S92",
+        "S150",
+        "S162"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**The Catawba**, 28 to 31 Jan: the flooded river holds Cornwallis for four days.",
+       "tie": [
+        "GC-CW-03"
+       ],
+       "at": null,
+       "sources": [
+        "S92",
+        "S144",
+        "S162"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Sherrill's Ford**, 30 Jan: Greene arrives and takes command of Morgan's men.",
+       "tie": [
+        "GC-GR-04"
+       ],
+       "at": null,
+       "sources": [
+        "S162",
+        "S144",
+        "S92",
+        "S173"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Cowan's Ford and Tarrant's Tavern**, 1 Feb: Cornwallis forces the Catawba near dawn and Davidson is killed; Tarleton scatters the militia at the tavern.",
+       "tie": [
+        "CGC02"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S162",
+        "S97",
+        "S149",
+        "S167",
+        "S92",
+        "S148",
+        "S144",
+        "S179",
+        "S180",
+        "S181"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "The Yadkin, Salisbury and Guilford",
+     "text": "Greene and Morgan cross the Yadkin at Trading Ford with the boats; the river rises behind them. Cornwallis takes Salisbury but cannot cross and turns up the river. The Americans reach Guilford Court House on 6 Feb.",
+     "from": "1781-02-01",
+     "to": "1781-02-06",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S162",
+      "S166",
+      "S167",
+      "S171",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -81.25,
+      35.34,
+      -79.49,
+      36.31
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC04",
+      "CGC10"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "1 to 6 Feb",
+     "pace_seconds": 74,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Trading Ford**, 2 to 3 Feb: Greene and Morgan cross the Yadkin with the boats; the river rises behind them.",
+       "tie": [
+        "GC-GR-05"
+       ],
+       "at": null,
+       "sources": [
+        "S100",
+        "S161",
+        "S149",
+        "S167",
+        "S92",
+        "S158"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Trading Ford**, 3 Feb: O'Hara's Guards drive in the rearguard and take a few wagons, but the boats are on the far bank.",
+       "tie": [
+        "CGC04"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S162",
+        "S167",
+        "S149",
+        "S144",
+        "S97",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Salisbury**, 4 Feb: unable to cross, Cornwallis marches up the Yadkin for the Shallow Ford.",
+       "tie": [
+        "GC-CW-07"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S144",
+        "S180"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Guilford Court House**, 6 Feb: the Americans arrive after 47 miles in 48 hours.",
+       "tie": [
+        "GC-GR-06"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S162",
+        "S92",
+        "S144"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "The race to the Dan",
+     "text": "Greene's army joins at Guilford and decides to retreat into Virginia. Williams's 700 light troops march between the armies and draw Cornwallis after them; Lee strikes Tarleton's advance near Bruce's Crossroads. On 13 and 14 Feb the army and then the light troops cross the Dan with every boat.",
+     "from": "1781-02-06",
+     "to": "1781-02-14",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S162",
+      "S163",
+      "S167",
+      "S170",
+      "S171",
+      "S172",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.8,
+      35.55,
+      -78.48,
+      36.99
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC05"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "6 to 14 Feb",
+     "pace_seconds": 74,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Shallow Ford**, 6 to 7 Feb: Cornwallis crosses the Yadkin.",
+       "tie": [
+        "GC-CW-08"
+       ],
+       "at": null,
+       "sources": [
+        "S162",
+        "S158",
+        "S92",
+        "S144",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Guilford Court House**, 8 Feb: Williams's 700 light troops march off between the armies.",
+       "tie": [
+        "GC-WL-01"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S162",
+        "S92"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Guilford Court House**, 10 Feb: Greene's main army leaves for Virginia.",
+       "tie": [
+        "route:GC-GR-07"
+       ],
+       "at": "1781-02-10",
+       "sources": [
+        "S92",
+        "S167"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Bruce's Crossroads**, 11 Feb: Lee's dragoons cut up Tarleton's advanced guard.",
+       "tie": [
+        "CGC05"
+       ],
+       "at": null,
+       "sources": [
+        "S172",
+        "S170",
+        "S100",
+        "S97",
+        "S171",
+        "S167",
+        "S92"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Boyd's and Irwin's ferries**, 13 to 14 Feb: the army and then the light troops cross the Dan with every boat.",
+       "tie": [
+        "GC-GR-07"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S163",
+        "S149",
+        "S92",
+        "S148",
+        "S144",
+        "S170"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Greene in Virginia, and back",
+     "text": "Cornwallis turns back to Hillsborough and raises the King's standard. Greene rests at Halifax Court House, gathers Virginians, and recrosses on 22-23 Feb. Lee destroys Pyle's Loyalists on the Haw; Cornwallis moves to the Alamance, and Lee's ambush at Clapp's Mill is driven off.",
+     "from": "1781-02-14",
+     "to": "1781-03-02",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S122",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S163",
+      "S164",
+      "S165",
+      "S166",
+      "S167",
+      "S170",
+      "S171",
+      "S179",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.11,
+      35.92,
+      -78.59,
+      36.95
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC06",
+      "CGC07",
+      "CGC11",
+      "CGC12"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "14 Feb to 2 Mar",
+     "pace_seconds": 74,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Halifax Court House**, 15 to 17 Feb: Greene rests his army and gathers Virginians.",
+       "tie": [
+        "GC-GR-08"
+       ],
+       "at": null,
+       "sources": [
+        "S161",
+        "S100",
+        "S92",
+        "S122"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Hillsborough**, 20 Feb: Cornwallis raises the King's standard.",
+       "tie": [
+        "GC-CW-14"
+       ],
+       "at": null,
+       "sources": [
+        "S164",
+        "S166",
+        "S100",
+        "S97",
+        "S149",
+        "S179"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**The Dan**, 22 to 23 Feb: Greene recrosses into North Carolina.",
+       "tie": [
+        "GC-GR-09"
+       ],
+       "at": null,
+       "sources": [
+        "S164",
+        "S167",
+        "S149",
+        "S92",
+        "S144"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Pyle's defeat**, 25 Feb: Lee's Legion and Pickens's militia cut up Pyle's Loyalists on the Haw.",
+       "tie": [
+        "CGC06"
+       ],
+       "at": null,
+       "sources": [
+        "S97",
+        "S164",
+        "S166",
+        "S167",
+        "S149",
+        "S148",
+        "S144",
+        "S158",
+        "S179",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**The Alamance**, 26 to 27 Feb: Cornwallis leaves Hillsborough and moves west.",
+       "tie": [
+        "route:GC-CW-15"
+       ],
+       "at": "1781-02-26",
+       "sources": [
+        "S164",
+        "S97",
+        "S149"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Clapp's Mill**, 2 Mar: Lee's ambush hits Tarleton's horse; the Americans fall back under fire.",
+       "tie": [
+        "CGC07"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S165",
+        "S97",
+        "S158",
+        "S171",
+        "S180",
+        "S181"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "Both armies close on Guilford",
+     "text": "Cornwallis tries to catch Williams's light troops at Wetzell's Mill on 6 Mar and drives them over Reedy Fork. Greene, reinforced to about 4,400, camps at Guilford Court House on 14 Mar. Cornwallis, twelve miles off at the Deep River meeting house, marches at dawn on the 15th.",
+     "from": "1781-03-02",
+     "to": "1781-03-15",
+     "sources": [
+      "S92",
+      "S97",
+      "S100",
+      "S139",
+      "S140",
+      "S144",
+      "S148",
+      "S149",
+      "S158",
+      "S161",
+      "S164",
+      "S165",
+      "S166",
+      "S167",
+      "S171",
+      "S180",
+      "S181"
+     ],
+     "fit": [
+      -80.11,
+      35.94,
+      -79.33,
+      36.43
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "CGC08",
+      "CGC09",
+      "CGC13",
+      "CGC14"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "2 to 15 Mar",
+     "pace_seconds": 74,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Wetzell's Mill**, 6 Mar: Webster and Tarleton drive Williams's light troops over Reedy Fork.",
+       "tie": [
+        "CGC08"
+       ],
+       "at": null,
+       "sources": [
+        "S165",
+        "S166",
+        "S97",
+        "S149",
+        "S167",
+        "S92",
+        "S148",
+        "S144",
+        "S158",
+        "S180",
+        "S181"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Troublesome Creek iron works**, 7 to 12 Mar: Greene waits while Virginia and North Carolina reinforcements join him.",
+       "tie": [
+        "GC-GR-11"
+       ],
+       "at": null,
+       "sources": [
+        "S165",
+        "S140",
+        "S161"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Deep River meeting house**, 13 Mar: Cornwallis learns Greene is at Guilford, twelve miles off.",
+       "tie": [
+        "GC-CW-17"
+       ],
+       "at": null,
+       "sources": [
+        "S166",
+        "S139",
+        "S97",
+        "S144"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Guilford Court House**, 14 Mar: Greene, about 4,400 strong, camps on ground he has chosen.",
+       "tie": [
+        "GC-GR-13"
+       ],
+       "at": null,
+       "sources": [
+        "S140",
+        "S161",
+        "S100",
+        "S139",
+        "S149",
+        "S144"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Guilford Court House**, 15 Mar: Cornwallis marches at dawn; the battle comes next.",
+       "tie": [
+        "CGC09"
+       ],
+       "at": null,
+       "sources": [
+        "S139",
+        "S140"
+       ]
+      }
+     ]
+    }
+   ],
+   "gates": [
+    {
+     "id": "GRG1",
+     "at": "1781-01-17",
+     "eyebrow": "Gate I · 17 Jan 1781",
+     "title": "Divide and draw out",
+     "text": "Morgan has destroyed Tarleton's force at Cowpens. Cornwallis, joined by Leslie, is already marching into North Carolina.",
+     "verdict": "Favors Greene",
+     "verdict_why": "Cornwallis has lost his light troops and must chase with his main army, away from his base.",
+     "plans_title": "Phase II: what each side intends",
+     "bridge": "Morgan marches hard for the Catawba with his prisoners; Greene rides to join him.",
+     "verdict_sources": [
+      "S148",
+      "S166"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Greene rests the main army at the Cheraws; Morgan wins at Cowpens.",
+       "sources": [
+        "S137",
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Feed, clothe and supply the army: move to the provisions, carry stores by river",
+       "status": "at risk",
+       "why": "No money in the pay chest: \"making bricks without straw\".",
+       "sources": [
+        "S137"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "on track",
+       "why": "Cowpens destroyed Tarleton's force; Hammond's Store discouraged Loyalist support.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "on track",
+       "why": "Cornwallis must now chase with his main army, away from his base.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "not yet tested",
+       "why": "The interior posts are untouched.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "on track",
+       "why": "Cornwallis, joined by Leslie, has begun the march into North Carolina.",
+       "sources": [
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "at risk",
+       "why": "Cowpens cost him over 900 men, 600 of them taken, and his light troops; Morgan escaped.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "on track",
+       "why": "Rawdon holds South Carolina on the defensive.",
+       "sources": [
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "at risk",
+       "why": "Loyalist support discouraged by Hammond's Store and Cowpens.",
+       "sources": [
+        "S148"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, Feb 1781: reunite with Morgan, fall back across the rivers with the boats ahead of Cornwallis, get behind the Dan, gather Virginia men, then return to fight on ground of his choosing.",
+       "basis": "Greene to Washington, 9 and 15 Feb 1781",
+       "sources": [
+        "S162",
+        "S163",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "kind": "plan",
+       "text": "Cornwallis's plan: burn the baggage at Ramsour's Mill so the whole army can move light, then catch Greene and force him to fight south of the Dan, before Virginia can reinforce him.",
+       "basis": "Cornwallis to Germain, 17 Mar 1781",
+       "sources": [
+        "S166"
+       ]
+      }
+     ]
+    }
+   ],
+   "noindex": false
+  },
+  {
+   "page": "guilford-courthouse",
+   "file": "guilford-courthouse-1781",
+   "playback": {
+    "key": {
+     "standard": true,
+     "side_words": true
+    },
+    "presenter": {
+     "offer": true
+    },
+    "symbols": {
+     "marks": {
+      "G-US-EATON": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-BUTLER": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-LAWS": {
+       "branch": "militia",
+       "echelon": "unstated"
+      },
+      "G-US-STEV": {
+       "branch": "militia",
+       "echelon": "unstated"
+      }
+     }
+    },
+    "after": {
+     "grow_seconds": "4"
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "greene-carolina-campaign",
+     "title": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "label": "Greene's campaign in the Carolinas, 17 January to 15 March 1781",
+     "from": "1781-01-17",
+     "to": "1781-03-15",
+     "unit": "day",
+     "at": "1781-03-15"
+    },
+    {
+     "kind": "next",
+     "playback": "greene-sc-1781",
+     "title": "Greene in South Carolina, 29 March to 9 September 1781",
+     "label": "Greene in South Carolina, 29 March to 9 September 1781",
+     "from": "1781-03-29",
+     "to": "1781-09-09",
+     "unit": "day"
+    }
+   ],
+   "event_view": {
+    "title": "Battle of Guilford Courthouse, 15 March 1781",
+    "hold_seconds": 2,
+    "zoom_seconds": 3,
+    "move_seconds": 2.5,
+    "cameras": [
+     {
+      "from": "1781-03-15T08:00",
+      "fit": [
+       -79.9035,
+       36.085,
+       -79.831,
+       36.137
+      ]
+     },
+     {
+      "from": "1781-03-15T10:12",
+      "fit": [
+       -79.861,
+       36.123,
+       -79.8325,
+       36.1397
+      ]
+     },
+     {
+      "from": "1781-03-15T16:05",
+      "fit": [
+       -80.02,
+       35.5,
+       -78.88,
+       36.36
+      ]
+     }
+    ],
+    "glide": true,
+    "edge": true,
+    "tight": true,
+    "opening": {
+     "fit": [
+      -80.11,
+      35.94,
+      -79.33,
+      36.43
+     ],
+     "forces": [
+      {
+       "id": "GC-GR",
+       "label": "Greene",
+       "name": "Greene's army (Morgan's detachment until 30 Jan)",
+       "side": "US",
+       "nation": "United States",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": true,
+       "at": [
+        -79.834392,
+        36.135127
+       ],
+       "page": "greene-carolina-campaign",
+       "row": "GC-GR-13",
+       "from": "1781-03-14",
+       "to": "1781-03-15",
+       "place": "guilford",
+       "method": "stated",
+       "confidence": "medium",
+       "precision_m": 500,
+       "sources": [
+        "S140",
+        "S161",
+        "S100"
+       ]
+      },
+      {
+       "id": "GC-CW",
+       "label": "Cornwallis",
+       "name": "Cornwallis's army",
+       "side": "CR",
+       "nation": "Great Britain",
+       "branch": "infantry",
+       "echelon": "army",
+       "frame": "",
+       "field": true,
+       "at": [
+        -79.834392,
+        36.135127
+       ],
+       "page": "greene-carolina-campaign",
+       "row": "GC-CW-18",
+       "from": "1781-03-15",
+       "to": "1781-03-15",
+       "place": "guilford",
+       "method": "stated",
+       "confidence": "medium",
+       "precision_m": 500,
+       "sources": [
+        "S139"
+       ]
+      }
+     ],
+     "posts": []
+    },
+    "deploy": [
+     {
+      "track": "G-US-ARMY",
+      "row": "GP01",
+      "from": "1781-03-15T10:15",
+      "until": "1781-03-15T10:45"
+     },
+     {
+      "track": "G-BR-ARMY",
+      "row": "GP102",
+      "with": [
+       "G-BR-23",
+       "G-BR-JAG",
+       "G-BR-GLI",
+       "G-BR-TARL"
+      ],
+      "from": "1781-03-15T12:34",
+      "until": "1781-03-15T12:44"
+     }
+    ],
+    "close": {
+     "track": "G-US-COLUMN",
+     "with": [
+      "G-US-1MD",
+      "G-US-WASH",
+      "G-US-HAWES",
+      "G-US-HQ",
+      "G-US-GREEN",
+      "G-US-LEEC",
+      "G-US-LEEI"
+     ],
+     "minutes": 5
+    },
+    "pace": [
+     {
+      "from": "1781-03-15T08:00",
+      "rate": 12
+     },
+     {
+      "from": "1781-03-15T08:22",
+      "rate": 4
+     },
+     {
+      "from": "1781-03-15T09:38",
+      "rate": 12
+     },
+     {
+      "from": "1781-03-15T10:12",
+      "rate": 4
+     },
+     {
+      "from": "1781-03-15T11:15",
+      "rate": 15
+     },
+     {
+      "from": "1781-03-15T11:48",
+      "rate": 5.5
+     },
+     {
+      "from": "1781-03-15T12:30",
+      "rate": 2
+     },
+     {
+      "from": "1781-03-15T12:44",
+      "rate": 4.5
+     },
+     {
+      "from": "1781-03-15T15:33",
+      "rate": 2.2
+     },
+     {
+      "from": "1781-03-15T15:50",
+      "rate": 1.9
+     },
+     {
+      "from": "1781-03-15T15:57",
+      "rate": 1.35
+     },
+     {
+      "from": "1781-03-15T16:05",
+      "rate": 3
+     }
+    ],
+    "lines": [
+     {
+      "number": 1,
+      "kind": "line",
+      "text": "**New Garden:** Lee fights Tarleton's advance guard.",
+      "event": "GCE03",
+      "row": "GP22",
+      "at": "1781-03-15T09:00",
+      "sources": [
+       "S138",
+       "S141",
+       "S142",
+       "S144"
+      ]
+     },
+     {
+      "number": 2,
+      "kind": "line",
+      "text": "**Greene forms** two lines of militia and one of Continentals.",
+      "event": "GCE05",
+      "row": "GP12",
+      "at": "1781-03-15T10:45",
+      "sources": [
+       "S138",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 3,
+      "kind": "line",
+      "text": "**The British deploy** astride the road as the guns trade fire.",
+      "event": "GCE06",
+      "row": "GP210",
+      "at": "1781-03-15T12:35",
+      "sources": [
+       "S138",
+       "S139",
+       "S141",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 4,
+      "kind": "line",
+      "text": "**The first line** fires, then breaks; most of the militia run.",
+      "event": "GCE07",
+      "row": "GP161",
+      "at": "1781-03-15T13:13",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 5,
+      "kind": "line",
+      "text": "**The second line:** Virginia militia hold in the woods, then break.",
+      "event": "GCE09",
+      "row": "GP09",
+      "at": "1781-03-15T13:50",
+      "sources": [
+       "S138",
+       "S140",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 6,
+      "kind": "line",
+      "text": "**Webster attacks the third line** and is thrown back, mortally wounded.",
+      "event": "GCE11",
+      "row": "GP143",
+      "at": "1781-03-15T14:46",
+      "sources": [
+       "S138",
+       "S141",
+       "S143",
+       "S144"
+      ]
+     },
+     {
+      "number": 7,
+      "kind": "line",
+      "text": "**The Guards break the 2nd Maryland;** Greene orders the retreat.",
+      "event": "GCE12",
+      "row": "GP193",
+      "at": "1781-03-15T15:02",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S144"
+      ]
+     },
+     {
+      "number": 8,
+      "kind": "line",
+      "text": "**Counterattack:** Washington and the 1st Maryland drive back the Guards.",
+      "event": "GCE13",
+      "row": "GP60",
+      "at": "1781-03-15T15:07",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S141",
+       "S144"
+      ]
+     },
+     {
+      "number": 9,
+      "kind": "line",
+      "text": "**Greene retreats** in good order, but leaves his four guns.",
+      "event": "GCE15",
+      "row": "GP77",
+      "at": "1781-03-15T15:32",
+      "sources": [
+       "S138",
+       "S139",
+       "S140",
+       "S144"
+      ]
+     }
+    ]
+   },
+   "gates": [
+    {
+     "id": "GRG2",
+     "at": "1781-03-15T16:15",
+     "eyebrow": "Gate II · 15 Mar 1781",
+     "title": "The race to the Dan",
+     "text": "Cornwallis holds the field at Guilford Court House, but has lost 532 killed and wounded, more than a quarter of those engaged.",
+     "verdict": "Favors Greene",
+     "verdict_why": "The British won the field and are weaker for it; Cornwallis must go to the coast to refit.",
+     "plans_title": "Phase III: what each side intends",
+     "bridge": "Cornwallis marches for Wilmington; Greene turns south into South Carolina.",
+     "verdict_sources": [
+      "S148"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Greene escaped across the Dan and left Guilford with his army intact.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "on track",
+       "why": "Lee's defeat of Pyle discouraged Loyalist support for Cornwallis.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis is in central North Carolina, far from his supply bases.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "not yet tested",
+       "why": "The posts are still held; Greene has not yet turned south.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "at risk",
+       "why": "He reached the Dan but Greene escaped; Guilford cost more than a quarter of his force.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Greene was not caught south of the Dan and was not destroyed at Guilford.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "at risk",
+       "why": "The field army is far from South Carolina; Rawdon holds it alone.",
+       "sources": [
+        "S166",
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "at risk",
+       "why": "The promised rising has not come.",
+       "sources": [
+        "S148",
+        "S166"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, 29 Mar: \"carry the war immediately into South Carolina\". The enemy must follow him or give up its posts; partisans to take the small posts before the army arrives.",
+       "basis": "Greene to Washington, 29 Mar 1781; to Sumter, 30 Mar 1781",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British",
+       "kind": "plan",
+       "text": "Cornwallis's plan: refit at Wilmington, then march north to join the British forces in Virginia, hoping that would draw Greene back. Rawdon is left to hold South Carolina's posts.",
+       "basis": "One account (S148); another, on Cornwallis's own avowal (S182)",
+       "sources": [
+        "S148",
+        "S182"
+       ]
+      }
+     ]
+    }
+   ],
+   "noindex": false
+  },
+  {
+   "page": "greene-sc-1781",
+   "file": "greene-sc-1781",
+   "playback": {
+    "presenter": {
+     "offer": true
+    },
+    "key": {
+     "side_words": true
+    },
+    "symbols": {
+     "ship_scale": "1.45"
+    }
+   },
+   "links": [
+    {
+     "kind": "previous",
+     "playback": "guilford-courthouse",
+     "title": "Battle of Guilford Courthouse, 15 March 1781",
+     "label": "Battle of Guilford Courthouse, 15 March 1781",
+     "from": "1781-03-15T08:00",
+     "to": "1781-03-15T16:15",
+     "unit": "minute",
+     "at": "1781-03-15T16:15"
+    },
+    {
+     "kind": "next",
+     "course": "greene-southern-campaign",
+     "url": "../../chapters/greene-southern-campaign/",
+     "label": "Back to the start of the chapter",
+     "title": "Greene's southern campaign, 1780 to 1781"
+    }
+   ],
+   "views": [
+    {
+     "n": 1,
+     "title": "Greene turns south; Fort Watson",
+     "text": "On 29 Mar Greene resolved to \"carry the war immediately into South Carolina\". He sent Lee's Legion ahead to join Marion and marched about 130 miles by Anson County to Camden, held four days at the Pee Dee for boats. On 19 Apr he was before the town, which Rawdon held. Lee and Marion besieged Fort Watson, a stockade on an Indian mound, until a log tower (Maham's) commanded it; its garrison of about 120 surrendered on 23 Apr.",
+     "from": "1781-03-29",
+     "to": "1781-04-25",
+     "sources": [
+      "S182",
+      "S148",
+      "S118",
+      "S132"
+     ],
+     "fit": [
+      -81.13,
+      33.27,
+      -78.74,
+      35.79
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC01",
+      "GSC02"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "29 Mar to 25 Apr",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Ramsay's Mill**, 29 Mar: Greene resolves to carry the war into South Carolina.",
+       "tie": [
+        "GS-GR-01"
+       ],
+       "at": "1781-03-29",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Greene marches on Camden**, 7 to 19 Apr: about 130 miles, held four days at the Pee Dee for boats.",
+       "tie": [
+        "GS-GR-02"
+       ],
+       "at": "1781-04-07",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Fort Watson**, 23 Apr: Marion and Lee take it with Maham's log tower; about 120 surrender.",
+       "tie": [
+        "GSC01"
+       ],
+       "at": null,
+       "sources": [
+        "S182",
+        "S148",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "title": "Hobkirk's Hill; Camden given up",
+     "text": "On 25 Apr Rawdon came out of Camden with about 900 and attacked Greene on Hobkirk's Hill. Greene's line gave way and he withdrew to Saunders' Creek and, on 27 Apr, to Rugeley's Mill; the British held the field and went back to Camden. The strengths are disputed. Watson's column of 500 to 600 got past Marion and reached Camden on 7 May (one account says 6 May). On the night of 9 to 10 May Rawdon left Camden, burning his stores, the jail and the courthouse, and marched for Nelson's Ferry.",
+     "from": "1781-04-25",
+     "to": "1781-05-10",
+     "sources": [
+      "S148",
+      "S182",
+      "S167",
+      "S132"
+     ],
+     "fit": [
+      -81.26,
+      33.27,
+      -78.72,
+      35.79
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC02"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "25 Apr to 10 May",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Hobkirk's Hill**, 25 Apr: Rawdon attacks with about 900; Greene's line gives way and the British hold the field.",
+       "tie": [
+        "GSC02"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S182",
+        "S118"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Watson's column**, 7 May: about 500 to 600 evade Marion and reach Camden.",
+       "tie": [
+        "place:GSP01"
+       ],
+       "at": "1781-05-07",
+       "sources": [
+        "S182",
+        "S167",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Camden evacuated**, 10 May: Rawdon leaves, burning stores, the jail and the courthouse.",
+       "tie": [
+        "GS-RW-03"
+       ],
+       "at": "1781-05-10",
+       "sources": [
+        "S148",
+        "S182",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "title": "The small posts fall",
+     "text": "Sumter took Orangeburg on 11 May. On 12 May the fortified house at Fort Motte was set on fire and its garrison of about 150 surrendered to Marion and Lee. Rawdon crossed the Santee at Nelson's Ferry and marched a day toward Fort Granby, but turned back on news of its fall: on 15 May Maj. Maxwell capitulated to Lee, and 340 men were paroled. On the evening of 21 May Lee's men took Fort Galphin with 126 prisoners (one source gives 19 May). Rawdon fell back by the Eutaws to Monck's Corner; Greene marched for Ninety Six.",
+     "from": "1781-05-10",
+     "to": "1781-05-22",
+     "sources": [
+      "S148",
+      "S118",
+      "S132",
+      "S182",
+      "S167"
+     ],
+     "fit": [
+      -82.53,
+      33.2,
+      -80.16,
+      34.39
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC03",
+      "GSC04",
+      "GSC05",
+      "GSC06"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "10 to 22 May",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Orangeburg**, 11 May: Sumter takes the post; 15 regulars and 70 Loyalist militia are taken.",
+       "tie": [
+        "GSC04"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Fort Motte**, 12 May: the fortified house is set on fire; about 150 surrender.",
+       "tie": [
+        "GSC03"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132",
+        "S182"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Fort Granby**, 15 May: Lee's guns open and 340 men are paroled; Rawdon, a day's march off, turns back.",
+       "tie": [
+        "GSC05"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132",
+        "S97"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Greene marches on Ninety Six**, 17 to 22 May: Granby, Motte, Orangeburg and Camden are to be levelled.",
+       "tie": [
+        "place:GSP08"
+       ],
+       "at": "1781-05-17",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Fort Galphin**, 21 May: Rudulph of Lee's Legion and the militia take it; 126 prisoners.",
+       "tie": [
+        "GSC06"
+       ],
+       "at": null,
+       "sources": [
+        "S182",
+        "S167",
+        "S148",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "title": "Ninety Six and Augusta",
+     "text": "On 22 May Greene, with about 1,000 Continentals, began the siege of Ninety Six, held by Cruger's 550 Loyalists. At Augusta, which Clarke had invested since mid-April, Browne capitulated on 5 Jun under fire from a Maham tower, and 334 Loyalists were taken. The same night the British left Georgetown by sea. On 7 Jun Rawdon, reinforced from Ireland, marched to relieve Ninety Six with about 1,700 foot and 150 horse. On 18 Jun Greene assaulted: the attack on the Star Fort failed at the ditch, Lee took the stockade fort, and Greene called it off. He lifted the siege on the night of 19 Jun.",
+     "from": "1781-05-22",
+     "to": "1781-06-19",
+     "sources": [
+      "S148",
+      "S118",
+      "S128",
+      "S132",
+      "S182"
+     ],
+     "fit": [
+      -82.67,
+      32.6,
+      -78.85,
+      34.32
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC07",
+      "GSC08"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "22 May to 19 Jun",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The siege of Ninety Six**, from 22 May: Greene, with about 1,000 Continentals, besieges Cruger's 550 Loyalists.",
+       "tie": [
+        "place:GSP08"
+       ],
+       "at": "1781-05-22",
+       "sources": [
+        "S148",
+        "S118",
+        "S128",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Augusta**, 5 Jun: under Maham-tower fire Browne capitulates; 334 Loyalists are captured.",
+       "tie": [
+        "GSC07"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S182",
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Rawdon marches**, 7 Jun: about 1,700 foot and 150 horse leave Charleston to relieve Ninety Six.",
+       "tie": [
+        "GS-RW-06"
+       ],
+       "at": "1781-06-07",
+       "sources": [
+        "S132"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**The assault on Ninety Six**, 18 Jun: the Star Fort attack fails at the ditch; Greene calls it off.",
+       "tie": [
+        "GSC08"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132",
+        "S118"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "title": "Rawdon relieves Ninety Six; the British draw in",
+     "text": "Rawdon entered Ninety Six on 21 Jun at 14:00. Greene fell back over the Saluda, the Enoree, the Tyger and the Broad, to Tim's Ordinary by 25 Jun; Rawdon followed as far as the Enoree and turned back. He left Cruger to bring off the garrison of Ninety Six, which marched on 8 Jul (one account is the only source read for the day), and went to the Congarees and then Orangeburg, where Stewart joined him on 8 Jul. Greene, with Sumter and Marion, offered battle before the town, judged the courthouse too strong, and recrossed the Congaree on the night of 13 Jul.",
+     "from": "1781-06-19",
+     "to": "1781-07-14",
+     "sources": [
+      "S132",
+      "S148",
+      "S167",
+      "S182"
+     ],
+     "fit": [
+      -82.61,
+      32.54,
+      -79.59,
+      34.72
+     ],
+     "ease_seconds": 2,
+     "clashes": [],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "19 Jun to 14 Jul",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Greene lifts the siege**, 19 Jun: he crosses the Saluda and, on news of Rawdon, falls back to Tim's Ordinary.",
+       "tie": [
+        "GS-GR-05"
+       ],
+       "at": "1781-06-19",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Rawdon reaches Ninety Six**, 21 Jun: he enters the town at 14:00.",
+       "tie": [
+        "GS-RW-07"
+       ],
+       "at": "1781-06-21",
+       "sources": [
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Rawdon pursues**, 24 to 25 Jun: about 2,000 follow as far as the Enoree, then turn back.",
+       "tie": [
+        "GS-RW-08"
+       ],
+       "at": "1781-06-24",
+       "sources": [
+        "S132",
+        "S167"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Orangeburg**, 8 Jul: Rawdon and Stewart join; Rawdon holds the brick courthouse.",
+       "tie": [
+        "GS-RW-11"
+       ],
+       "at": "1781-07-08",
+       "sources": [
+        "S132",
+        "S182"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Ninety Six evacuated**, 8 Jul: Cruger leaves with the Loyalist families for Orangeburg.",
+       "tie": [
+        "place:GSP08"
+       ],
+       "at": "1781-07-08",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Greene offers battle**, 10 to 13 Jul: he judges the Orangeburg courthouse too strong and withdraws.",
+       "tie": [
+        "GS-GR-07"
+       ],
+       "at": "1781-07-10",
+       "sources": [
+        "S132",
+        "S182",
+        "S167"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "title": "The raid to the lowcountry; Quinby Bridge",
+     "text": "Sumter, with Marion and Lee, rode down toward Charleston. Lee found Dorchester unresisting and Wade Hampton struck the Quarter House on 15 Jul. At Biggin Church on 16 Jul Coates's sortie was beaten back; he burned his stores and left Monck's Corner by night. On 17 Jul Lee and Maham took his rear guard and baggage short of Quinby Bridge, but the attack on Coates at Shubrick's house failed for want of ammunition, and the Americans drew off.",
+     "from": "1781-07-14",
+     "to": "1781-07-18",
+     "sources": [
+      "S118",
+      "S132",
+      "S148"
+     ],
+     "fit": [
+      -81.57,
+      32.94,
+      -78.99,
+      34.11
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC09",
+      "GSC10"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "14 to 18 Jul",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Biggin Church**, 16 Jul: the British sortie is beaten back; they burn their stores and leave Monck's Corner by night.",
+       "tie": [
+        "GSC09"
+       ],
+       "at": null,
+       "sources": [
+        "S118",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Quinby Bridge**, 17 Jul: Lee and Maham take the British rear guard, but the attack on the main body fails for want of ammunition.",
+       "tie": [
+        "GSC10"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S118",
+        "S132"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "title": "The High Hills of Santee",
+     "text": "Greene rested his army in a camp of repose on the High Hills of Santee, east of the Wateree, while detachments under Washington, Lee and Marion worked on the British communications. Rawdon went to Charleston and sailed for England on 21 Aug. Stewart, now commanding in the field, moved from Orangeburg to a camp near the mouth of the Congaree.",
+     "from": "1781-07-18",
+     "to": "1781-08-22",
+     "sources": [
+      "S182",
+      "S132"
+     ],
+     "fit": [
+      -81.5,
+      32.61,
+      -79.73,
+      34.13
+     ],
+     "ease_seconds": 2,
+     "clashes": [],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "18 Jul to 22 Aug",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**The High Hills of Santee**, from 16 Jul: Greene's camp of repose, while detachments work on the British communications.",
+       "tie": [
+        "GS-GR-08"
+       ],
+       "at": "1781-07-18",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Rawdon sails from Charleston**, 21 Aug: Stewart, now in the field, camps near the mouth of the Congaree.",
+       "tie": [
+        "place:GSP10"
+       ],
+       "at": "1781-08-21",
+       "sources": [
+        "S132",
+        "S182"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "title": "To Eutaw Springs",
+     "text": "Greene broke camp on 22 Aug. The swamps being flooded, he went up the Wateree to cross at Camden and reached Howell's Ferry on the Congaree on 28 Aug. Stewart fell back about 40 miles to Eutaw Springs to meet his convoys. At Parker's Ferry on 30 Aug (31 Aug in one source, 13 Aug in another) Marion ambushed Maj. Fraser's dragoons. On 5 Sep Greene met Marion at Laurens's plantation, seventeen miles above the Eutaws, and on 7 Sep he camped at Burdell's Tavern, seven miles from them. On 8 Sep he attacked at dawn with 2,200 men. The British were driven through their camp, but the Americans broke ranks among the tents and were stopped at the brick house. The British held the field, and both sides claimed the victory. On 9 Sep Stewart retreated toward Fair Lawn and halted at Wantoot.",
+     "from": "1781-08-22",
+     "to": "1781-09-09",
+     "sources": [
+      "S148",
+      "S132",
+      "S182",
+      "S118"
+     ],
+     "fit": [
+      -81.38,
+      32.87,
+      -79.59,
+      34.38
+     ],
+     "ease_seconds": 2,
+     "clashes": [
+      "GSC11",
+      "GSC12"
+     ],
+     "steady": true,
+     "grow_seconds": 0.9,
+     "ahead_seconds": 2,
+     "pace": true,
+     "space_seconds": 2,
+     "run_on": true,
+     "run_on_seconds": 2,
+     "fade_out_seconds": 0.5,
+     "pane_events": "In this leg",
+     "word": "Leg",
+     "dates": "22 Aug to 9 Sep",
+     "pace_seconds": 88,
+     "lines": [
+      {
+       "order": 1,
+       "number": 1,
+       "kind": "line",
+       "text": "**Greene breaks camp**, 22 Aug: he goes up the Wateree to cross at Camden, the swamps being flooded.",
+       "tie": [
+        "GS-GR-09"
+       ],
+       "at": "1781-08-22",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 2,
+       "number": 2,
+       "kind": "line",
+       "text": "**Stewart falls back**, 28 Aug to 4 Sep: about 40 miles by forced marches to Eutaw Springs.",
+       "tie": [
+        "GS-ST-03"
+       ],
+       "at": "1781-08-28",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 3,
+       "number": 3,
+       "kind": "line",
+       "text": "**Parker's Ferry**, 30 to 31 Aug: Marion ambushes Fraser's dragoons on the causeway, then draws off.",
+       "tie": [
+        "GSC11"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132"
+       ]
+      },
+      {
+       "order": 4,
+       "number": 4,
+       "kind": "line",
+       "text": "**Burdell's Tavern**, 7 Sep: Greene camps seven miles from the Eutaws.",
+       "tie": [
+        "GS-GR-12"
+       ],
+       "at": "1781-09-07",
+       "sources": [
+        "S182",
+        "S132"
+       ]
+      },
+      {
+       "order": 5,
+       "number": 5,
+       "kind": "line",
+       "text": "**Eutaw Springs**, 8 Sep: Greene attacks at dawn; the British hold the field, and both sides claim the victory.",
+       "tie": [
+        "GSC12"
+       ],
+       "at": null,
+       "sources": [
+        "S148",
+        "S132",
+        "S118",
+        "S97"
+       ]
+      },
+      {
+       "order": 6,
+       "number": 6,
+       "kind": "line",
+       "text": "**Stewart retreats to Wantoot**, 9 Sep: Greene follows briefly, then sends Marion and Lee, who are too late.",
+       "tie": [
+        "GS-ST-04"
+       ],
+       "at": "1781-09-09",
+       "sources": [
+        "S132",
+        "S148"
+       ]
+      }
+     ]
+    }
+   ],
+   "gates": [
+    {
+     "id": "GRG3",
+     "at": "1781-06-19",
+     "eyebrow": "Gate III · 19 Jun 1781",
+     "title": "Break the posts",
+     "text": "Greene lost at Hobkirk's Hill and at Ninety Six, yet in eight weeks the British lost every interior post but Ninety Six.",
+     "verdict": "Favors Greene",
+     "verdict_why": "Beaten twice in the field, he still took the posts: Camden, Orangeburg, Motte, Granby, Galphin and Augusta.",
+     "plans_title": "Phase IV: what each side intends",
+     "bridge": "Rawdon relieves Ninety Six; Greene falls back toward the High Hills of Santee.",
+     "verdict_sources": [
+      "S148",
+      "S245"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "Beaten at Hobkirk's Hill and Ninety Six, the army is still intact: \"We fight get beat and fight again\".",
+       "sources": [
+        "S148",
+        "S245"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "met",
+       "why": "Marion, Sumter and Lee took Fort Watson, Orangeburg, Fort Motte and Fort Granby.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis has gone to Virginia (Petersburg, 20 May), leaving Rawdon alone.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "on track",
+       "why": "Camden, Orangeburg, Motte, Granby, Galphin and Augusta are lost to Britain; Ninety Six still holds.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "met",
+       "why": "Cornwallis marched into Virginia and took command of a force of about 7,200.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Rawdon won at Hobkirk's Hill and relieved Ninety Six, but Greene's army survives.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "failed",
+       "why": "Every interior post but Ninety Six has fallen or been abandoned.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "failed",
+       "why": "At Augusta alone 334 Loyalists were captured.",
+       "sources": [
+        "S148"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "plan",
+       "text": "Greene's plan, after the siege: \"oblige Lord Rawdon to move down into the lower country, and evacuate Ninety-Six\". Then, after a rest in the High Hills: \"seek the enemy wherever we can find them\" (14 Jul).",
+       "basis": "Greene to the president of Congress, June 1781; Greene's letters of 14 Jul 1781, as printed in one account (S182). The 14 Jul words come after the gate's date: shown with their date (Morgan, 10 Dec 2026)",
+       "sources": [
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "kind": "plan",
+       "text": "Rawdon's plan: draw the garrisons together. Ninety Six is to be evacuated, and the field army concentrated at Orangeburg with Stewart's detachment from Charleston.",
+       "basis": "One account (S182) of Rawdon's orders",
+       "sources": [
+        "S182"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "GRG4",
+     "at": "1781-09-09",
+     "eyebrow": "Gate IV · 9 Sep 1781",
+     "title": "High Hills to Eutaw",
+     "text": "Stewart held the field at Eutaw Springs but lost 700 to 850 men, and fell back toward Charleston.",
+     "verdict": "Favors Greene",
+     "verdict_why": "The British are left only the country near Charleston. One account (1822) judged that Eutaw, though Greene left the field, broke British power in the South.",
+     "plans_title": "What came next (Phase V)",
+     "bridge": "Cornwallis surrenders at Yorktown on 19 Oct 1781. The British evacuate Charleston on 14 Dec 1782.",
+     "verdict_sources": [
+      "S148",
+      "S182"
+     ],
+     "scorecard": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Keep the Southern Army in being: no general battle until it is stronger",
+       "status": "on track",
+       "why": "After Eutaw Springs the army is still in the field; it returns to the High Hills.",
+       "sources": [
+        "S148",
+        "S132"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Confine the British to their limits and hearten the Whigs, with a flying army and the militia",
+       "status": "met",
+       "why": "The British field force has fallen back toward Charleston.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Draw the main British army away from its posts in South Carolina",
+       "status": "met",
+       "why": "Cornwallis is at Yorktown; no British field army in the Carolinas but Stewart's.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "US",
+       "side_name": "American",
+       "objective": "Make the British give up their interior posts",
+       "status": "met",
+       "why": "Ninety Six evacuated in July; after Eutaw most of South Carolina is under American control.",
+       "sources": [
+        "S148",
+        "S182"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Carry the war into North Carolina and on toward Virginia",
+       "status": "met",
+       "why": "Cornwallis holds Yorktown and Gloucester as his base in Virginia.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Destroy the American forces in the South, or force them to fight",
+       "status": "failed",
+       "why": "Stewart held the field at Eutaw but lost 700 to 850 men.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Hold South Carolina and Georgia: the ports and the chain of interior posts",
+       "status": "failed",
+       "why": "The British are left only the country near Charleston.",
+       "sources": [
+        "S148"
+       ]
+      },
+      {
+       "side": "CR",
+       "side_name": "British and Loyalist",
+       "objective": "Raise the Loyalists to restore royal government",
+       "status": "failed",
+       "why": "The Loyalists of Ninety Six left with Cruger.",
+       "sources": [
+        "S182"
+       ]
+      }
+     ],
+     "plans": [
+      {
+       "side": "US",
+       "side_name": "American",
+       "kind": "intent",
+       "text": "Phase V, in one line: Greene pens the British in Charleston while the state restores its government; Yorktown follows on 19 Oct 1781.",
+       "basis": "One account (S148 p. 76)",
+       "sources": [
+        "S148"
+       ]
+      }
+     ]
+    }
+   ],
+   "noindex": false
+  }
+ ],
+ "sources": {
+  "S100": {
+   "author": "Thomas Anderson; William Seymour",
+   "title": "Journals of the Delaware Regiment: Lt. Thomas Anderson and Sgt. Maj. William Seymour",
+   "date": "1781",
+   "citation": "Thomas Anderson, journal, entry for 17 January 1781, and William Seymour, journal, the same day; as printed in Moncure (S95), appendix C, pp. 139-142.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
+  },
+  "S101": {
+   "author": "Joseph McJunkin; Thomas Young; James Collins; John Thomas; William Neel; Henry Connally; John Baldwin; James Simmons; James Kelley",
+   "title": "Memoirs and pension statements of the militia and the dragoons at the Cowpens",
+   "date": "1803 to the 1840s",
+   "citation": "As printed in Moncure (S95), appendix C: McJunkin, pp. 133-135; Young, pp. 135-138; Connally, pp. 138-139; Kelley, pp. 142-143; Simmons, pp. 143-144; Baldwin, p. 144; Neel, pp. 144-145; Thomas, p. 145; Collins, pp. 145-146.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
+  },
+  "S104": {
+   "author": "Thomas J. Fleming",
+   "title": "Cowpens: \"Downright Fighting\", The Story of Cowpens (National Park Handbook 135)",
+   "date": "1988",
+   "citation": "Thomas J. Fleming, Cowpens: \"Downright Fighting\" (Washington, D.C.: Division of Publications, National Park Service, 1988), 96 pp. ISBN 0-912627-33-6.",
+   "url": "https://archive.org/details/cowpens00nati"
+  },
+  "S105": {
+   "author": "National Park Service; coordinates and transcriptions by Historical Marker Database contributors",
+   "title": "Wayside exhibits on the battlefield, Cowpens National Battlefield (as recorded in the Historical Marker Database)",
+   "date": "waysides about 2008; database pages read 2026-11-23",
+   "citation": "Historical Marker Database (hmdb.org), markers 13423 Form the Line of Battle; 13028 Skirmishers Retreat, British Advance; 13065 Sharpshooters at the Skirmish Line; 77693 Let 'em Get Within Killin' Distance; 13031 Colonel Howard's Misunderstood Order; 13029 A Race for the Grasshopper; 13030 Double Envelopment; 11357 The British Army; 13025 Sword Clash on Green River Road; 13064 The Continental Army at Cowpens; 11356 January 17, 1781; 13385 Washington Light Infantry Monument.",
+   "url": "https://www.hmdb.org/m.asp?m=13423"
+  },
+  "S122": {
+   "author": "Historical Marker Database contributors",
+   "title": "Historical Marker Database (hmdb.org): marker pages",
+   "date": "n.d.",
+   "citation": "HMdb.org marker pages named in each row (marker numbers in the row).",
+   "url": "https://www.hmdb.org/"
+  },
+  "S132": {
+   "author": "Edward McCrady",
+   "title": "The History of South Carolina in the Revolution, 1780-1783",
+   "date": "1902",
+   "citation": "McCrady, The History of South Carolina in the Revolution, 1780-1783 (New York: Macmillan, 1902). Printed page numbers.",
+   "url": "https://archive.org/details/historyofsouthca00mccra"
+  },
+  "S137": {
+   "author": "Nathanael Greene",
+   "title": "Nathanael Greene to George Washington, 28 December 1780",
+   "date": "1780-12-28",
+   "citation": "Greene to Washington, 'Camp at the Cheraws on the east side of Pedee', 28 Dec 1780; Founders Online, The Papers of George Washington.",
+   "url": "https://founders.archives.gov/documents/Washington/03-29-02-0431"
+  },
+  "S138": {
+   "author": "Charles E. Hatch, Jr.",
+   "title": "Guilford Courthouse National Military Park: The Battle of Guilford Courthouse",
+   "date": "1971",
+   "citation": "Charles E. Hatch, Jr., The Battle of Guilford Courthouse (Washington: National Park Service, Office of History and Historic Architecture, Eastern Service Center, July 1971), ix + 163 pp., 15 plates and 5 battle plans. Report FNP-HH-72-106; NTIS PB-208 056.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
+  },
+  "S139": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (dispatch No. 8: report of the battle)",
+   "date": "1781-03-17",
+   "citation": "Cornwallis to Germain, 17 March 1781; printed in Tarleton, History of the Campaigns of 1780 and 1781 (London, 1787), pp. 311-320, with the field return. Read as quoted in Hatch (S138), pp. 21, 30, 44, 55-56, 58-59, 73-74, 91-92, 96, and in Skinner (S144), pp. 119-120.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
+  },
+  "S140": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Samuel Huntington, President of Congress, camp at the iron works, 16 March 1781; and his letters of 16 to 20 March",
+   "date": "1781-03-16",
+   "citation": "Greene to Huntington, 16 March 1781 (printed in Tarleton, 1787, pp. 322 ff.); Greene to Jefferson, 16 March; to Nash and to Washington, 18 March; to Morgan, 20 March. Read as quoted in Hatch (S138), pp. 26 n. 15, 29-30, 35, 37, 47, 54-55, 57, 70, 74-75, 83-84.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
+  },
+  "S141": {
+   "author": "Lt. Col. Henry Lee; Henry Lee, Jr.",
+   "title": "Memoirs of the War in the Southern Department (the Guilford passages); and The Campaign of 1781 in the Carolinas",
+   "date": "1812; 1824",
+   "citation": "Henry Lee, Memoirs of the War in the Southern Department of the United States (1812; New York, 1869 edition), pp. 270-285; Henry Lee [Jr.], The Campaign of 1781 in the Carolinas (Philadelphia, 1824), pp. 167-196. Read as quoted in Hatch (S138), pp. 22-28, 36-39, 41-43, 50, 59, 66, 75-76, 80, 85-89, 93, and in Skinner (S144), pp. 74-75.",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
+  },
+  "S142": {
+   "author": "Lt. Col. Banastre Tarleton",
+   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Guilford passages)",
+   "date": "1787",
+   "citation": "Banastre Tarleton, A History of the Campaigns of 1780 and 1781 (London: T. Cadell, 1787), pp. 277-286. Read as quoted in Hatch (S138), pp. 21-22, 26-27, 34-35, 38, 43, 45-46, 56, 77, 85, 87-88, and in Skinner (S144), p. 76.",
+   "url": "https://archive.org/details/bim_eighteenth-century_a-history-of-the-campaig_tarleton-lieutenant-gen_1787"
+  },
+  "S143": {
+   "author": "William Seymour; Samuel Houston; St. George Tucker; Roger Lamb; Thomas Saumarez; Dugald Stuart; James Martin; Charles Magill; Charles Stedman; the British orderly book",
+   "title": "Eyewitness accounts of Guilford Courthouse printed in Hatch (1971)",
+   "date": "1781 to 1856",
+   "citation": "As quoted in Hatch (S138): Sgt. Maj. William Seymour, Journal of the Southern Expedition (pp. 23-24, 32, 43, 65-66); Samuel Houston, journal, in Foote, Sketches of Virginia, 2nd series, 1856 (pp. 33, 52, 62-63, 89); Lt. Col. St. George Tucker to his wife, 18 March 1781 (pp. 44, 61, 92); Sgt. Roger Lamb, 1809 (pp. 28, 51, 60); Lt. Thomas Saumarez, 23rd Foot (pp. 47-48, 58, 91); Capt. Dugald Stuart, 71st (p. 52); Col. James Martin (pp. 53, 70); Charles Magill to Jefferson, 16 March 1781 (pp. 43, 54, 93); Charles Stedman, History of the American War, 1794 (pp. 49, 59, 63-66, 87, 96-98); \"A British Orderly Book\", N.C. Historical Review 9 (p. 22).",
+   "url": "https://archive.org/details/guilfordcourthou00hatc"
+  },
+  "S144": {
+   "author": "Harold Allen Skinner, Jr.",
+   "title": "A Game of Hare & Hounds: An Operational-level Command Study of the Guilford Courthouse Campaign, 18 January-15 March 1781",
+   "date": "2021",
+   "citation": "Harold Allen Skinner, Jr., A Game of Hare & Hounds (Quantico, Va.: Marine Corps University Press, 2021), xx + 160 pp., 24 maps. ISBN 978-1-7320031-6-3; LCCN 2020057234. Maps by Charles D. Collins, Jr., Army University Press.",
+   "url": "https://www.usmcu.edu/Outreach/Marine-Corps-University-Press/Books-by-topic/MCUP-Titles-A-Z/A-Game-of-Hare-or-Hounds/"
+  },
+  "S148": {
+   "author": "Robert W. Coakley and Stetson Conn",
+   "title": "The War of the American Revolution: Narrative, Chronology, and Bibliography",
+   "date": "1975",
+   "citation": "Robert W. Coakley and Stetson Conn, The War of the American Revolution: Narrative, Chronology, and Bibliography (Washington, D.C.: U.S. Army Center of Military History, CMH Pub 70-6-1, 1975; reprinted 2010)"
+  },
+  "S161": {
+   "author": "Capt. Robert Kirkwood; ed. Joseph Brown Turner",
+   "title": "Journal of the southern campaign, 1780-1782 (in The Journal and Order Book of Captain Robert Kirkwood of the Delaware Regiment)",
+   "date": "1781 (printed 1910)",
+   "citation": "Papers of the Historical Society of Delaware 56 (Wilmington, 1910), pp. 13-14; read in the American Battlefield Trust's reprint and the HathiTrust text (uc2.ark:/13960/t6154qn9j)"
+  },
+  "S162": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, Camp Guilford Court House, 9 February 1781",
+   "date": "1781-02-09",
+   "citation": "Founders Online, Washington Papers 03-30-02-0366 (from The Papers of George Washington, Revolutionary War Series, vol. 30)"
+  },
+  "S163": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, Irwin's Ferry, 15 February 1781; with Greene to Jefferson, Boyd's Ferry, 15 February 1781",
+   "date": "1781-02-15",
+   "citation": "Founders Online, Washington Papers 03-30-02-0413; Jefferson Papers"
+  },
+  "S166": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Guilford, 17 March 1781 (the winter campaign)",
+   "date": "1781-03-17",
+   "citation": "The Colonial and State Records of North Carolina, vol. 17, pp. 995-1008 (the acknowledgement, the winter-campaign letter pp. 995-1001, the Guilford letter pp. 1002-1007, the proclamation of 18 Mar p. 1007); read in full from Morgan's transcription"
+  },
+  "S173": {
+   "author": "National Park Service (Cowpens National Battlefield)",
+   "title": "Forty-eight Hours Following the Battle of Cowpens",
+   "date": "n.d.",
+   "citation": "nps.gov article"
+  },
+  "S174": {
+   "author": "Michael C. Scoggins (York County Historical Center)",
+   "title": "Lacey's Fort",
+   "date": "2002",
+   "citation": "newacquisitionmilitia.com"
+  },
+  "S178": {
+   "author": "The National Archives (Kew), PRO 30/11/5/43-46",
+   "title": "Cornwallis to Clinton, Camp on Turkey Creek, Broad River, 18 January 1781 (catalogue entry)",
+   "date": "1781-01-18",
+   "citation": "TNA Discovery catalogue"
+  },
+  "S182": {
+   "author": "William Johnson",
+   "title": "Sketches of the Life and Correspondence of Nathanael Greene, vol. II",
+   "date": "1822",
+   "citation": "William Johnson, Sketches of the Life and Correspondence of Nathanael Greene (Charleston: A. E. Miller, 1822), vol. II, pp. 3-4; Morgan's PDF is the Internet Archive scan (sketchesoflifeco0000john) of the Da Capo facsimile (1973)"
+  },
+  "S183": {
+   "author": "Lt. Gen. Charles, Earl Cornwallis",
+   "title": "Cornwallis to Lord George Germain, Wilmington, 18 April 1781 (the march from Guilford)",
+   "date": "1781-04-18",
+   "citation": "The Colonial and State Records of North Carolina, vol. 17 (Documenting the American South, csr17-0314)",
+   "url": "https://docsouth.unc.edu/csr/index.php/document/csr17-0314"
+  },
+  "S184": {
+   "author": "North Carolina Department of Natural and Cultural Resources",
+   "title": "North Carolina Highway Historical Marker I-9, \"Cornwallis\" (Fayetteville)",
+   "date": "1938 (text online 2023)",
+   "citation": "NC Highway Historical Marker Program, I-9",
+   "url": "https://www.dncr.nc.gov/blog/2023/12/29/cornwallis-i-9"
+  },
+  "S244": {
+   "author": "Richard K. Showman (ed.) and others",
+   "title": "The Papers of General Nathanael Greene, vol. VI: 1 June 1780 - 25 December 1780",
+   "date": "1991",
+   "citation": "Richard K. Showman et al., eds., The Papers of General Nathanael Greene, vol. VI (Chapel Hill: University of North Carolina Press for the Rhode Island Historical Society, 1991). Printed page numbers."
+  },
+  "S245": {
+   "author": "Maj. Gen. Nathanael Greene",
+   "title": "Greene to Washington, camp near Camden, 1 May 1781",
+   "date": "1781-05-01",
+   "citation": "Founders Online, Washington Papers 03-31-02-0422 (ALS, DLC:GW)",
+   "url": "https://founders.archives.gov/documents/Washington/03-31-02-0422"
+  },
+  "S257": {
+   "author": "Edward Stevens",
+   "title": "Edward Stevens to Thomas Jefferson, 30 December 1780",
+   "date": "1780-12-30",
+   "citation": "Stevens to Jefferson, \"Camp Hicks Creek, So. Carolina, East side Pee Dee\", 30 Dec 1780; Founders Online, The Papers of Thomas Jefferson 01-04-02-0317.",
+   "url": "https://founders.archives.gov/documents/Jefferson/01-04-02-0317"
+  },
+  "S95": {
+   "author": "Lt. Col. John Moncure",
+   "title": "The Cowpens Staff Ride and Battlefield Tour",
+   "date": "1996",
+   "citation": "John Moncure, The Cowpens Staff Ride and Battlefield Tour (Fort Leavenworth, Kans.: Combat Studies Institute, U.S. Army Command and General Staff College, 1996), x + 208 pp., 15 maps. DTIC ADA530379.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
+  },
+  "S96": {
+   "author": "Brig. Gen. Daniel Morgan",
+   "title": "Morgan to Greene, camp near Cane Creek, 19 January 1781 (report of the action at the Cowpens)",
+   "date": "1781-01-19",
+   "citation": "Daniel Morgan to Nathanael Greene, 19 January 1781; as printed in Moncure (S95), appendix C, pp. 122-125. First printed widely in James Graham, The Life of General Daniel Morgan (New York, 1856).",
+   "url": "https://archive.org/details/DTIC_ADA530379"
+  },
+  "S97": {
+   "author": "Lt. Col. Banastre Tarleton",
+   "title": "A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America (the Cowpens passages)",
+   "date": "1787",
+   "citation": "Banastre Tarleton, A History of the Campaigns of 1780 and 1781 (London: T. Cadell, 1787); the Cowpens passages as printed in Moncure (S95), pp. 77-78, 81, 82, 84 and appendix C, pp. 148-151.",
+   "url": "https://archive.org/details/bim_eighteenth-century_a-history-of-the-campaig_tarleton-lieutenant-gen_1787"
+  },
+  "S98": {
+   "author": "John Eager Howard",
+   "title": "Lt. Col. John Eager Howard: two accounts of the Cowpens",
+   "date": "after 1781 (the second about 1804)",
+   "citation": "John Eager Howard, notes on the battle and answers to questions about it; as printed in Moncure (S95), appendix C, pp. 126-131.",
+   "url": "https://archive.org/details/DTIC_ADA530379"
+  }
+ }
+}

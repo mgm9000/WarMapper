@@ -1,4 +1,4 @@
-"""The views test: a made-up page in views, to try the views of a page (12 Dec 2026, the HIST 340 Greene lead-up, Session 1 of
+"""The views test: a made-up page in views, to try the views of a page (12 Dec 2026, the Greene lead-up, Session 1 of
 claude/hist-340-greene-lead-up-prompt.md in the Project) without Morgan's data.
 
 Everything here is invented: the "Test war" of tests/orientation/make_demo.py (its sides, sources and made-up regional map, on the ground of
@@ -149,7 +149,7 @@ def chapter():
     return {'format': 'warmapper-chapter/1', 'id': CHAPTER_ID, 'title': 'Made-up chapter for the views check', 'noindex': True,
             'sources': {'T1': {'author': 'Test, A.', 'title': 'Made-up source (test data)'}},
             'playbacks': [{'page': 'views-test', 'file': fid, 'gates': [GATE], 'playback': {'presenter': {'offer': True}, 'symbols': {'ship_scale': 1.45}},
-                           'links': [{'kind': 'next', 'course': 'hist-340', 'url': '../../../courses/hist-340/', 'label': 'Back to the course page (test)', 'title': 'Test'}]}]}
+                           'links': [{'kind': 'next', 'course': 'us-military-history', 'url': '../../../courses/us-military-history/', 'label': 'Back to the course page (test)', 'title': 'Test'}]}]}
 
 
 def steps_chapter():
@@ -160,7 +160,7 @@ def steps_chapter():
     return {'format': 'warmapper-chapter/1', 'id': STEPS_ID, 'title': 'Made-up chapter for the steps check', 'noindex': True, 'sources': {},
             'steps': [{'n': 1, 'page': 'trenton', 'title': 'A battle (test)'}] + [{'n': i + 2, 'page': 'views-test', 'view': i + 1, 'title': v['title']} for i, v in enumerate(fid['views'])],
             'playbacks': [{'page': 'trenton', 'file': 'trenton-1776', 'links': [back], 'regional': {'page': 'greene-lead-up-1780', 'base': 'thr', 'under': 'r76t'}},
-                          {'page': 'views-test', 'file': fid['id'], 'links': [prev, {'kind': 'next', 'course': 'hist-340', 'url': '../../../courses/hist-340/', 'label': 'Back to the start (test)', 'title': 'Test'}]}]}
+                          {'page': 'views-test', 'file': fid['id'], 'links': [prev, {'kind': 'next', 'course': 'us-military-history', 'url': '../../../courses/us-military-history/', 'label': 'Back to the start (test)', 'title': 'Test'}]}]}
 
 
 def bad_regional():

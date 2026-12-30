@@ -265,8 +265,8 @@ def retired_course(rev):
     return out if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() == build.course_page(os.path.dirname(path)) else []
 
 
-PROMOTED = {'hist-340-greene': ('courses/hist-340/index.html',),   # chapter id: the pages that may link to it (22 Dec 2026, Session 7)
-            'trenton-campaign': ('courses/hist-340/index.html', 'index.html')}   # and the main page's Trenton card (26 Dec 2026, D-520)
+PROMOTED = {'greene-southern-campaign': ('courses/us-military-history/index.html',),   # chapter id: the pages that may link to it (22 Dec 2026, Session 7)
+            'trenton-campaign': ('courses/us-military-history/index.html', 'index.html')}   # and the main page's Trenton card (26 Dec 2026, D-520)
 PROMOTED_PAGES = ('greene-lead-up-1780', 'greene-sc-1781')       # the chapter's own pages that came off build.PREVIEW_ONLY that day
 
 
@@ -991,12 +991,56 @@ def seaboard_sure_only(rev, name):
     return name in build.RETIRED or C.page_current(name)
 
 
+# Morgan, 30 Dec 2026 ("there should be no reference to class dates or "Hist-340" or class schedules in public facing materials"; "yes make
+# these fixes"). The thirty-third exception: the course page and the Greene chapter take names with no course number, at new addresses, and
+# main's files may differ only by the words below.
+UNNAMED = (('"course":"hist-340","title":"HIST 340","label":"Back to the HIST 340 course page","url":"../../courses/hist-340/index.html#chapter-hist-340-sc"',
+            '"course":"us-military-history","title":"U.S. Military History","label":"Back to the U.S. Military History maps","url":"../../courses/us-military-history/index.html#chapter-greene-southern-campaign"'),
+           ('"chapter":"hist-340-sc"', '"chapter":"greene-southern-campaign"'), ('?chapter=hist-340-greene', '?chapter=greene-southern-campaign'),
+           ('Next: back to the HIST 340 course page.', 'Next: back to the U.S. Military History maps.'), (' (assigned in HIST 340)', ''),
+           ('Skip to the class days', 'Skip to the maps'))
+
+
+def course_unnamed(rev, f):
+    """True if the page or battle file `f` is main's with only the words of UNNAMED changed (and, for a page, the Draft blocks as built)."""
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    t = old.decode('utf-8')
+    for a, b in UNNAMED: t = t.replace(a, b)
+    new = open(path, 'rb').read().decode('utf-8')
+    return new == t or f.endswith('.html') and new == draft_mark.add(draft_mark.strip(t), draft_mark.address(f))
+
+
+def course_moved(rev):
+    """The course file and page at their new address: main's course.json with the number, the class numbers and the old names gone and nothing
+    else; the new page is what tools/build.py makes of it; and the old address holds only the pointer."""
+    import build
+    old = git_show(rev, 'courses/hist-340/course.json'); new = os.path.join(ROOT, 'courses', 'us-military-history')
+    if old is None or not os.path.exists(os.path.join(new, 'course.json')): return []
+    a = json.loads(old); b = json.load(open(os.path.join(new, 'course.json'), encoding='utf-8'))
+    a.update(id=b['id'], code=b['code'], about=b['about'])
+    a['page'].update(title=b['page']['title'], footer_note=b['page']['footer_note'])
+    for e in a['sections']:
+        e['id'] = {'c04': 'american-revolution', 'c08': 'civil-war'}.get(e['id'], e['id'])
+        for c in e.get('chapter_files', []):
+            if c['id'] == 'hist-340-greene': c['id'] = 'greene-southern-campaign'; c.pop('old_ids', None)
+    public = json.dumps([b['id'], b['code'], b['about'], b['page']]).lower()
+    if a != b or any(w in public for w in ('hist-340', 'hist 340', 'canvas', 'syllabus', 'class ')): return []
+    read = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
+    if read('courses/us-military-history/index.html') != build.course_page(new): return []
+    if read('courses/hist-340/index.html') != draft_mark.add(build.moved_page(*build.MOVED['courses/hist-340/index.html']), draft_mark.address('courses/hist-340/index.html')): return []
+    return ['courses/hist-340/course.json', 'courses/hist-340/index.html']
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    moved = course_moved(rev)
+    unnamed = sorted(f for f in bad if f not in moved and course_unnamed(rev, f))
+    bad = [f for f in bad if f not in unnamed and f not in moved]
     # asked first: naval_only() below would also pass these pages, and the report would give the wrong reason
     reworded = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith('index.html') and options_words_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reworded and f.endswith('index.html'))]
@@ -1095,6 +1139,7 @@ def main(argv):
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
+    if unnamed or moved: print('    the thirty-third exception, ordered by Morgan on 30 Dec 2026 (no course number or class date in public): %d files differ from %s only in the names UNNAMED lists (course_unnamed()), and the course page stands at its new address (course_moved())' % (len(unnamed) + len(moved), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
     if button: print('    the fifth exception, ordered by Morgan on 17 Dec 2026 (Fix 17: one Options button on every map): %d pages differ from %s only in the setting controls.options: %s' % (len(button), rev, ', '.join(button)))

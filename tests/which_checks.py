@@ -145,7 +145,7 @@ def touch(f, base=None):
     m = re.match(r'assets/relief/([^/]+)$', f)
     if m and f != 'assets/relief/relief.json' and shows(m.group(1)): return Touch('the relief these pages open with', shows(m.group(1)))
     if f == 'assets/relief/relief.json': return Touch("the relief's own list: the files' checks read it")
-    if re.match(r'assets/[\w-]+\.jpg$', f) and 'assets/' + os.path.basename(f) in read('index.html') + ''.join(read('courses/%s/index.html' % c) for c in ('hist-340', 'punic-wars')): return Touch('a picture on the main page or a course page', ['course'])
+    if re.match(r'assets/[\w-]+\.jpg$', f) and 'assets/' + os.path.basename(f) in read('index.html') + ''.join(read('courses/%s/index.html' % c) for c in ('us-military-history', 'punic-wars')): return Touch('a picture on the main page or a course page', ['course'])
     if f.startswith('data/legacy/'): return Touch('the old workbooks: no check reads them')
     if re.match(r'data/WarMapper battle data/(schema/|csv/Sources and notes/)', f): return Touch("battle data every war shares: as a war's own; and the made-up pages, which take the shared settings", ['made-up'])
     if f.startswith('data/WarMapper battle data/csv/'): return Touch("a war's battle data: the files' checks rebuild every page from it and fail if one was not rebuilt; the pages it changed are in this list themselves")

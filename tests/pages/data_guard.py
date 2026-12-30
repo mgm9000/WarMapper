@@ -20,6 +20,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
 DATA = 'data/WarMapper battle data/csv/'
+# Morgan, 30 Dec 2026 ("there should be no reference to class dates or "Hist-340" or class schedules in public facing materials"; "yes make
+# these fixes"): the course and chapter ids and the words that named the course were changed. The other side's text is read with the same changes,
+# so a row under its new id is the same row. Once main has them, this changes nothing.
+sys.path[:0] = [os.path.join(C.ROOT, 'pipeline'), os.path.join(C.ROOT, 'tools')]
+from course_references_2026_12_30 import reword  # noqa: E402
 QUOTE = re.compile(r'"[^"]*"|\u201c[^\u201d]*\u201d')
 
 
@@ -29,7 +34,7 @@ ORDERED_OUT = {('RT-TL-WA-02-TL-WA-P1',), ('RT-TL-EW-01-TL-EW-P1',), ('RT-TL-CA-
 # Morgan, 26 Dec 2026 ("A: the 1863 map", D-518): the rows that kept Gettysburg's new map on trial, and those that tied the page to the edges of the 1876 sheet.
 ORDERED_OUT |= {('gettysburg', s) for s in ('bounds', 'bases.2.clip', 'bases.3.clip', 'bases.4.hidden', 'bases.4.note')}
 
-# Morgan, 22 Dec 2026 (the promotion of hist-340-greene, Session 7: 'Remove "preview" wording a visitor can see ... "as a preview" in their text').
+# Morgan, 22 Dec 2026 (the promotion of greene-southern-campaign, Session 7: 'Remove "preview" wording a visitor can see ... "as a preview" in their text').
 # This cell is a list of paragraphs, so the marks that wrap each paragraph read as quotation marks. Only this cell, and only these words taken out.
 # Morgan, 24 Dec 2026 (D-141, the text residue: "per your recommendations"): the draft line comes off the same cell, and nothing else.
 ORDERED = {('greene-sc-1781', 'about'): (', as a preview for HIST 340', 'A draft, placed on 11 Dec 2026 from the event list Morgan approved that day; he has not read its texts. ')}
@@ -81,7 +86,7 @@ def made_public(sheet, k, col, x, y):
 
 # Morgan, 27 Dec 2026 (D-293, D-297, D-429; pipeline/greene_corrections_2026_12_27.py). Five settings cells in JSON, so the marks round their words read
 # as quotation marks; no quotation is in them. Four may differ only in a size mark, and only to the ones he named; the About list only by its sentence on drafts.
-SIZE_CELLS = {('cowpens', 'groups'), ('greene-carolina-campaign', 'handoff.units'), ('hist-340-greene', 'cowpens', 'views.opening'), ('hist-340-greene', 'greene-carolina-campaign', 'playback.symbols.split')}
+SIZE_CELLS = {('cowpens', 'groups'), ('greene-carolina-campaign', 'handoff.units'), ('greene-southern-campaign', 'cowpens', 'views.opening'), ('greene-southern-campaign', 'greene-carolina-campaign', 'playback.symbols.split')}
 DRAFTS = 'The forces, the journey and the plans on this page are drafts placed in 12 Dec 2026; Morgan has not read their texts. '
 
 
@@ -112,7 +117,7 @@ def roads_said(k, col, x, y):
 def reads_first(k, col, x, y):
     """Morgan, 27 Dec 2026 (D-171): leg 1 of the campaign waits until its opening paragraph has been read. The cell is JSON, whose quote marks read as quoted
     text; it may gain that one setting on its first leg and differ in nothing else."""
-    if k != ('hist-340-greene', 'greene-carolina-campaign', 'views.each') or col != 'value': return False
+    if k != ('greene-southern-campaign', 'greene-carolina-campaign', 'views.each') or col != 'value': return False
     b = json.loads(y); return bool(b) and b[0].pop('read_first', None) is True and b == json.loads(x)
 
 
@@ -158,7 +163,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
     files += [f for f in C.git('ls-tree', '-r', '--name-only', rev, DATA).decode().split('\n') if f.endswith('.csv') and f not in files]
     changed = 0; sheets = []
     for f in files:
-        old = C.git('show', '%s:%s' % (rev, f)).decode('utf-8'); p = os.path.join(C.ROOT, f)
+        old = reword(C.git('show', '%s:%s' % (rev, f)).decode('utf-8')); p = os.path.join(C.ROOT, f)
         new = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
         if old == new: continue
         sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)

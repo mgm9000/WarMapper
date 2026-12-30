@@ -18,7 +18,7 @@ LABEL_SHOWS = ['current', 'period', 'both', 'recon', 'far']   # far: a place too
 RECON_KINDS = ['sea', 'shore', 'river', 'stream', 'water', 'wall', 'road', 'rail', 'breakwater', 'blockhouse', 'detail', 'entrenchment', 'ink', 'boundary', 'region', 'lane', 'depth', 'wood', 'marks']   # wood, marks (25 Dec 2026, D-501): a wood, tinted, and the tree marks fetched close up; lane (30 Nov 2026, Session 2): a sea lane, drawn faint; region (30 Nov 2026): an approximate area shaded softly, never a hard line (SR-37 for a war with no period map)
 RECON_METHODS = ['traced', 'AI-extracted', 'interpolated']
 RECON_SHAPES = ['point', 'line', 'area', 'lines', 'areas']
-# orientation playbacks (25 Nov 2026, HIST 340 South Carolina chapter): dated clashes drawn by who won, and who held which places
+# orientation playbacks (25 Nov 2026, South Carolina chapter): dated clashes drawn by who won, and who held which places
 CLASH_KINDS = ['fight', 'capture', 'storm', 'aground']   # storm (1 Dec 2026, the Punic Wars only): a fleet lost at sea; no side won it
 # aground (2 Dec 2026, the Punic Wars only; Morgan, D-21 option A): a fleet ran aground and got off; no side won it
 NO_WINNER = ('storm', 'aground')
@@ -535,7 +535,7 @@ def view_ties(b):
 
 
 def views_problems(b):
-    """A page in views (12 Dec 2026, the HIST 340 Greene lead-up): every numbered line has its mark on the map and every mark its line (a mark
+    """A page in views (12 Dec 2026, the Greene lead-up): every numbered line has its mark on the map and every mark its line (a mark
     is made only from a numbered line, so a numbered line must name a tie that can be drawn); a line with no number has no mark; numbers run
     1, 2, 3 ... in each view in the order of its lines; a group line names clashes only; every line but a heading has a source; a view's
     tracks, clashes and places name ones the file has."""

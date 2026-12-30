@@ -1,8 +1,8 @@
 {
  "format": "warmapper-chapter/1",
- "id": "hist-340-greene",
+ "id": "greene-southern-campaign",
  "title": "Greene's southern campaign, 1780 to 1781",
- "course": "hist-340",
+ "course": "us-military-history",
  "noindex": false,
  "order": [
   "greene-lead-up-1780",
@@ -2088,8 +2088,8 @@
     },
     {
      "kind": "next",
-     "course": "hist-340-greene",
-     "url": "../../chapters/hist-340-greene/",
+     "course": "greene-southern-campaign",
+     "url": "../../chapters/greene-southern-campaign/",
      "label": "Back to the start of the chapter",
      "title": "Greene's southern campaign, 1780 to 1781"
     }

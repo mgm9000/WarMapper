@@ -250,7 +250,7 @@ INTENTS = ('plan', 'hope')
 
 
 def intent_rules(p):
-    """BP-50 (11 Dec 2026, the HIST 340 Greene preview): a Positions row whose `intent` is plan or hope is something a commander meant or
+    """BP-50 (11 Dec 2026, the Greene preview): a Positions row whose `intent` is plan or hope is something a commander meant or
     hoped for, not something that happened. It is drawn only as an arrow ahead, never as a move. Problems with such a row, as text: no
     letter or order (intent_basis); no source; rated `stated` or `high` (nothing states where a force was that never went there). `p` is
     the row as {column: text}. A row with no intent has none."""
