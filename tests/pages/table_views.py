@@ -293,8 +293,8 @@ class Views(Rows):
         self.walks(br, rep); self.mine('full', br, rep)
 
     def cut(self):
-        """the full tier of a long page, cut so that no machine has all of it: each size, then the page's own pieces"""
-        first = lambda br, rep: (self.quick(br, rep), self.size(br, rep, *C.FULL_SIZES[0]), self.walks(br, rep), self.mine('full', br, rep)); P = {'%dx%d' % C.FULL_SIZES[0]: first}
+        """the full tier of a long page, cut so that no machine has all of it: each size, the walks, then the page's own pieces"""
+        P = {'%dx%d' % C.FULL_SIZES[0]: lambda br, rep: (self.quick(br, rep), self.size(br, rep, *C.FULL_SIZES[0])), 'walks': lambda br, rep: (self.walks(br, rep), self.mine('full', br, rep))}
         for s in C.FULL_SIZES[1:]: P['%dx%d' % s] = lambda br, rep, s=s: self.size(br, rep, *s)
         for k, f in self.own.PIECES.items(): P[k] = lambda br, rep, f=f: f(br, rep, self)
         return P

@@ -19,7 +19,7 @@ sys.path.append(HERE)
 import catalog_pages as CAT
 TRENTON = CAT.chapter('trenton-campaign')
 # the tables whose full check is cut into pieces, being long (check_table.py <table> --piece <name>); every other table is one piece. tests/data/check_full_tier.py holds this to the checks' own list
-CUT = {'greene-lead-up-1780': ['1440x900', '1920x1080', '1280x720', 'lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de'],
+CUT = {'greene-lead-up-1780': ['1440x900', '1920x1080', '1280x720', 'walks', 'lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de'],
        'hist-340-greene': ['course page and length', 'walk', 'symbols', 'scorecards'], 'trenton-campaign': ['course page and length', 'walk']}
 SEA = ['mylae', 'ecnomus', 'aegates']
 LAND = ['trebia', 'trasimene', 'cannae', 'metaurus', 'zama']
@@ -112,7 +112,7 @@ def pieces():
 def seconds(key, piece): return SECONDS.get(key, UNMEASURED[piece.group])
 
 
-TOGETHER = {'punic': 'orientation'}   # two groups that share their machines, being short
+TOGETHER = {'punic': 'orientation', 'lead-up': 'chapter'}   # groups that share their machines, so that these come out even
 SETUP, MOST = 60, 18   # seconds a machine takes to be ready; the most machines in a run (GitHub's Free plan runs 20 jobs at once)
 
 
