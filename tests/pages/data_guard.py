@@ -116,6 +116,29 @@ def reads_first(k, col, x, y):
     b = json.loads(y); return bool(b) and b[0].pop('read_first', None) is True and b == json.loads(x)
 
 
+# Morgan, 29 Dec 2026 (D-589: he chose "A: battle tuning (Recommended)" and "D: map list (Recommended)"; pipeline/punic_presets_2026_12_29.py): settings the
+# Punic Wars pages repeat go to two presets. A row may leave only for the preset its page now names, and only if that preset holds the value the row had.
+# based_on is a list in JSON, so the marks round its names read as quotation marks; it may gain that one preset at its end and differ in nothing else.
+PUNIC = 'Punic Wars/Playback settings.csv'
+TO_PRESET = {'punic-battle': ('clock', 'opening_zoom_out', 'rules.blend', 'scale_bar', 'follow.margin'),
+             'punic-orientation': tuple('bases.1.' + s for s in ('id', 'label', 'short', 'recon', 'terrain')) + ('bases.2.id', 'bases.2.use')}
+
+
+def preset_named(sheet, k, col, x, y):
+    return sheet == PUNIC and k[1:] == ('based_on',) and col == 'value' and any(json.loads(y) == json.loads(x) + [p] for p in TO_PRESET)
+
+
+def moved_to_preset(sheet, k, was, now):
+    """`was`: the row's old value; `now`: the sheet's rows as they are, by key, each {column: text}"""
+    if sheet != PUNIC or len(k) != 2: return False
+    named = json.loads(now.get((k[0], 'based_on'), {}).get('value') or '[]'); p = next((n for n in named if n in TO_PRESET), None)
+    if p is None or k[1] not in TO_PRESET[p]: return False
+    h, r = rows(open(os.path.join(C.ROOT, DATA, 'Sources and notes', 'Playback presets.csv'), encoding='utf-8').read())
+    held = {x[h.index('setting')]: x[h.index('value')] for x in r if x[h.index('preset')] == p}
+    if k[1] == 'bases.2.use': return was == 'current' and held.get('bases.2.current') == 'True'
+    return held.get(k[1]) == was
+
+
 def rows(text):
     r = list(csv.reader(io.StringIO(text)))
     return (r[0], r[1:]) if r else ([], [])
@@ -140,7 +163,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
         if old == new: continue
         sheet = f[len(DATA):]; sheets.append(sheet); ho, ro = rows(old); hn, rn = rows(new)
         O = {key(ho, r): r for r in ro}; N = {key(hn, r): r for r in rn}
-        gone = [k for k in O if k not in N and k not in ORDERED_OUT and not refitted(sheet, k)]
+        gone = [k for k in O if k not in N and k not in ORDERED_OUT and not refitted(sheet, k) and not moved_to_preset(sheet, k, dict(zip(ho, O[k])).get('value'), {n: dict(zip(hn, r)) for n, r in N.items() if n[-1] == 'based_on'})]
         if gone and not allow_removed: rep.fail('%s: %d row(s) taken out (%s)' % (sheet, len(gone), ', '.join('/'.join(k) for k in gone[:4])))
         for k, b in N.items():
             a = O.get(k)
@@ -151,7 +174,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and not campaign_named(k, col, x, y) and not roads_said(k, col, x, y) and not reads_first(k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and not campaign_named(k, col, x, y) and not roads_said(k, col, x, y) and not reads_first(k, col, x, y) and not preset_named(sheet, k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)

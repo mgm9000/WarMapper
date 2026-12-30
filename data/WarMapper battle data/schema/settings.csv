@@ -34,6 +34,7 @@ based_on,text,
 bases.N.backdrop,text,
 bases.N.clip,text,
 bases.N.coast_from,text,"another reconstruction of the file whose sea and coast this base also draws (12 Dec 2026: seaboard-1776 alone, off the Carolinas)"
+bases.N.current,true/false,this base is the Current map. A page takes it with bases.N.use = current; only a preset that holds a whole list of maps writes it out (29 Dec 2026)
 bases.N.fade,true/false,
 bases.N.hidden,true/false,
 bases.N.id,text,
