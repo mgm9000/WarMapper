@@ -17,16 +17,16 @@ One command, one browser, one check at a time. It runs:
 3. `tests/preview/check_preview.py --against origin/main`: every page the fix did not touch is byte for byte main's, and nothing links to a preview.
 4. `tests/pages/data_guard.py`: no quoted text and no source's wording changed; with `--frozen positions`, no place, time, route, method, confidence or precision moved.
 5. The checks of the checks (`tests/data/`: nothing left out of the full tier, the selector picks what a change can affect, a change file with a wrong line writes nothing) and what every page check asks of the files alone (`tests/pages/formats.py`).
-6. Each named page's regression check, quick tier (`tests/pages/<page>.py`): its rows and settings without a browser, the page played through once from the chapter at 1440x900 on the page's own clock, and opened on a phone (390x844). When any of the chapter's pages is named, the chapter's own rules and the chain's length too (`tests/pages/chapter.py`). A page outside the chapter is opened alone at 1440x900 and on a phone (`tests/pages/standard.py`).
+6. Each named page's regression check, quick tier (`tests/pages/<page>.py`, or its table, `tests/pages/tables/<page>.csv`): its rows and settings without a browser, the page played through once from the chapter at 1440x900 on the page's own clock, and opened on a phone (390x844). When any of the chapter's pages is named, the chapter's own rules and the chain's length too (`tests/pages/chapter.py`). A page outside the chapter is opened alone at 1440x900 and on a phone (`tests/pages/standard.py`).
 
 Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapter pages 6.9 minutes; one page about 2; `--pages none` about 1). The page's own clock: the checks step the page 80 ms a frame and read what it draws, so the seconds they report are the page's and not the machine's. A slow or busy machine takes longer to run them but measures the same page. With the map's own drawing switched off while the clock is stepped (the symbols, numbers, boxes and camera are the page's, frame for frame), a frame costs about a third.
 
 | Page | Its check | Quick tier |
 |---|---|---|
 | `greene-lead-up-1780` | `tests/pages/lead_up.py` | beats 2 s apart in Views 2 and 4, nothing drawn while the camera eases, Greene's ride with no halt, nothing under the box, the page's length |
-| `cowpens` | `tests/pages/cowpens.py` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end; opened alone, no symbol hops as it is set aside (D-453) |
+| `cowpens` | its table, `tests/pages/tables/cowpens.csv` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end; opened alone, no symbol hops as it is set aside (D-453) |
 | `greene-carolina-campaign` | `tests/pages/campaign.py` | the routes (files), six legs, each number once and in order, the box 2 s then 0.5 s, no halt, nothing under the box |
-| `guilford-courthouse` | `tests/pages/guilford.py` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) |
+| `guilford-courthouse` | its table, `tests/pages/tables/guilford-courthouse.csv` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) |
 | `greene-sc-1781` | `tests/pages/sc_1781.py` | the routes and the 31 numbers' places (files), eight legs, Gate III after leg 4 |
 | the chapter | `tests/pages/chapter.py` | order, links, gates, unit sizes, side names, historians' names; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
 | any other page | `tests/pages/standard.py` | opened alone and on a phone; the Options setting on every page |
@@ -61,7 +61,7 @@ This replaces the decision of 21 Dec 2026 (D-421, D-422), under which the whole 
 | Changed | Runs, beside the checks of the files |
 |---|---|
 | Documentation (`docs/`, `README.md`), a retired check, a dated pipeline script | nothing more |
-| A page's folder (`playbacks/<page>/`), or its own check script | that page, in every group |
+| A page's folder (`playbacks/<page>/`), its check table (`tests/pages/tables/<page>.csv`) or its own check script | that page, in every group |
 | The catalog of pages (`catalog.json`) | the pages that came, went or changed status; the rest of it no page reads |
 | A chapter file; the main page or a course page | the chapter's pages; what opens those pages |
 | Battle data (the CSV files) | nothing more by itself (the shared settings: the made-up test pages too). The checks of the files rebuild every page from the data and fail if one was not rebuilt, so every page the data changed is itself among the changed files |
@@ -126,12 +126,76 @@ The five font families are in `app/vendor/fonts/`, so a session, GitHub's machin
 
 No `check_fixN.py` per fix any more. A fix adds its assertions to the page's regression check:
 
+- a page with a check table (`tests/pages/tables/`): a row there ("A new battle's checks", below);
 - something a program can read from the files (a row, a setting, the exporter refusing a bad value) goes in that page's `formats()`;
 - something the page draws or does as it plays goes in its `quick()` if it reads from the one play-through (`common.recording()`), else in its `full()`;
 - a rule for every page goes in `tests/pages/standard.py`, for the chapter in `tests/pages/chapter.py`;
 - what is true of one page only goes in that page's own check, or, for a page without one, in its lines in `tests/pages/standard_pages.json` or in `tests/pages/own/<page>.py`. Then only that page is checked again.
 
 Never compare with "main as this fix found it": that fails as soon as the next fix moves on. Ask the rule, or compare with `origin/main` (`check_preview.py`, `data_guard.py`), which moves with main.
+
+## A new battle's checks (29 Dec 2026)
+
+A battle that a chapter opens with a box of numbered events needs **a table and no program**. Cowpens and Guilford Courthouse work this way.
+
+1. **Copy a table.** Copy `tests/pages/tables/cowpens.csv` to `tests/pages/tables/<page>.csv`. The name is the page's id. The check finds the file by itself: the quick run, GitHub's list of checks and the choice of what a pull request runs all read the folder.
+2. **Fill it from what Morgan approved, not from the built page.** A table copied off the page only says that the page is what it is. The lines are his words; the times, the lengths and the camera's moves are what the prompt or the decision asked for.
+3. **Run it:** `python3 tests/pages/check_table.py <page>`, then with `--tier full`. Its note prints what it measured (the page's seconds, the camera's moves, the gaps between numbers, the most a symbol moves in a frame). Use that to fill `length` and `length alone`, about 10 s either side for the first.
+4. **Prove it bites.** On a throwaway copy, change one thing the table holds and see it fail.
+
+**The columns**
+
+| Column | What it holds |
+|---|---|
+| `check` | the question, by a name the check knows. A name it does not know fails |
+| `item` | which one: a line's number, a force's label, a moment. Empty where there is only one |
+| `want` | the answer. Its parts are set apart by ` \| ` |
+| `guards` | the rule (SR-nn) or decision (D-nnn) the row holds the page to. An empty one fails |
+| `note` | plain words, for the reader |
+
+A moment is the battle's own clock: `06:48`, or `06:59:12`. Units are ids; `G-BR-*` is every id that begins so.
+
+**Rows every table has** (one left out fails)
+
+| `check` | `item` | `want`, for example |
+|---|---|---|
+| `opened` | | `hist-340-greene`: the chapter that opens the page |
+| `line` | 1, 2, 3 ... | `CE01 \| CP01 \| **Morgan forms** three lines, with his cavalry in reserve.`: the event, the position row its number stands beside, the approved words |
+| `opening force` | the label | `SC-M8-US-06 \| brigade`: the row it stands on, its size mark |
+| `opening window` | | `greene-lead-up-1780 view 4`, or `view last`: the picture the page before leaves |
+| `opening zoom` | | `at most 7`: how far out Start over goes |
+| `camera moves` | | `zoom; 07:57`: every move, in order |
+| `gates` | | `GRG2`, or `none` |
+| `length` | | `121 to 141`: seconds, from the chapter |
+| `length alone` | | `143.4`: seconds, opened alone |
+
+**Rows for what this battle has**
+
+| `check` | `item` | `want`, for example |
+|---|---|---|
+| `opening post` | the name | `flag`, or `no flag` |
+| `opening rows` | | `greene-carolina-campaign`: every force of the opening stands at its last row there |
+| `number gap` | empty, or `7-8` | `2`: the least seconds between neighbours, or between those two |
+| `approach` | a unit | `06:48 to 06:50:30 \| 2.5 to 3.5 s`: it comes on then, its road behind it, and takes so long |
+| `not before`, `gone by` | a moment | the units not on the map before it, or after it |
+| `deployment` | `06:53 to 06:58` | `4.6 to 5.5 s \| <units>`: all out of the column at its first frame (`\| by the second frame` allows one more) |
+| `px a frame` | `06:53 to 06:59:12`, or `the rest` | `8`, then as needed `\| only <units>`, `\| not <units>`, `\| at zoom 13.97` (the limit grows on a closer map) |
+| `numbers at the end` | | `9`: how many stand on the map when it is over |
+| `gate at the end` | `Gate II` | `The race to the Dan \| 8 rows`: words of it, and its scorecard's rows |
+| `routes after` | | `6 parts`: the routes after the battle, clear of the box |
+| `box` | | `at most 470 px wide \| set closer under 900 px high \| never scrolls` |
+| `setting` | `event_view.glide` | `true`: any setting the chapter gives the page |
+| `map label` | the words | `[-80.8, 33.22] \| recon`: where it stands and on which map |
+| `jump` | a moment | `1 2 3 4 \| same zoom`: the numbers on the map after the reader moves the clock there; two answers allowed: `2 3 4 5 / 1 2 3 4 5` |
+| `link` | the address after `#` | `opening` |
+| `names alone`, `zoom alone` | | the names on the map when opened alone, set apart by `; `, or `none`; `at least 10` |
+| `refuse` | what is wrong | `lines[2].number = 7`: an edit the exporter must refuse |
+
+**Asked of every page with a table, with no row.** The opening stands 2 s and the zoom takes 3 s, and only then does the clock start; the clock waits while the camera moves and never stops by itself; every number comes on once, in order, at its line's time, with that line alone lit, and grows; nothing lies under the box and no number on anything, at any frame; the box has 16 to 20 px type; the end, and the same end after Back, a reload and presenter mode; Start over; a drag and the + button; a phone; the page alone, where no symbol hops.
+
+**A question no other page could ask** stays as code in `tests/pages/own/<page>.py`, as `quick(br, rep, table)` or `full(br, rep, table)`. If a second page could ask it, add it to `tests/pages/check_table.py` as a new kind of row instead (`ROWS`, at the top of that file, lists them all).
+
+Pages in views (the lead-up, the campaign, South Carolina 1781, Trenton's) still have programs of their own; they move to tables next.
 
 ## Working rules (every session)
 

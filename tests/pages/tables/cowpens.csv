@@ -1,0 +1,52 @@
+check,item,want,guards,note
+opened,,hist-340-greene,SR-72,from the chapter alone the battle has its opening and its box
+line,1,"CE01 | CP01 | **Morgan forms** three lines, with his cavalry in reserve.",D-301,the words Morgan approved
+line,2,"CE03 | CP61 | **Tarleton deploys** in one line, with a reserve behind it.",D-301,
+line,3,"CE05 | CP62 | **The British advance** about sunrise, their two guns firing.",D-301,
+line,4,CE07 | CP10 | **The militia volleys:** Pickens's men fire by regiments.,D-301,
+line,5,CE08 | CP33 | **The militia withdraw;** dragoons chase them and are driven back.,D-301,
+line,6,CE10 | CP24 | **Howard's line falls back** in good order after an order goes wrong.,D-301,
+line,7,"CE11 | CP65 | **Volley and bayonet:** Howard's line turns, fires and charges.",D-301,
+line,8,CE12 | CP104 | **Double envelopment:** cavalry and militia close round both flanks.,D-301,
+line,9,CE14 | CP37 | **Pursuit:** Tarleton gets away; Morgan counts over 500 prisoners.,D-301,
+opening force,Morgan,SC-M8-US-06 | brigade,"D-302, D-293",a brigade since 27 Dec 2026 (a corps before)
+opening force,Tarleton,SC-M8b-CR-02 | regiment,"D-302, D-293",a regiment since 27 Dec 2026 (a corps before)
+opening force,Cornwallis,GC-CW-01 | army,D-302,
+opening force,Greene (31 Dec),GL-SA-05 | army,D-302,"no row on 17 January: its last, dated"
+opening force,Marion (31 Dec),GL-MA-03 | battalion,D-302,"no row on 17 January: its last, dated"
+opening post,Charleston,flag,D-302,
+opening post,Georgetown,flag,D-302,
+opening post,Savannah,flag,D-302,
+opening post,Camden,no flag,D-302,
+opening post,Ninety Six,no flag,D-302,
+opening post,Augusta,no flag,D-302,
+opening post,Nelson's Ferry,no flag,D-302,
+opening window,,greene-lead-up-1780 view 4,"D-302, SR-41",the picture the page before leaves
+opening zoom,,at most 7,D-301..D-308,Start over comes back to the wide opening
+camera moves,,zoom; 07:57,"D-303, SR-58","the zoom, and once before the pursuit"
+gates,,none,"D-260..D-264, SR-35",
+numbers at the end,,9,D-301..D-308,every number still stands beside its row
+length,,121 to 141,D-403,"131 s since Fix 23, 10 s either way"
+length alone,,143.4,D-453,"from play to the end, 27 Dec 2026"
+not before,06:48,C-BR-TARL C-BR-OGIL,D-304,Tarleton comes on at 06:48
+approach,C-BR-TARL,06:48 to 06:50:30 | 2.5 to 3.5 s,D-304,"about 3 s to the field, his road drawn behind him"
+deployment,06:53 to 06:58,4.6 to 5.5 s | C-BR-HQ C-BR-LI C-BR-LEGI C-BR-7 C-BR-RA1 C-BR-RA2 C-BR-71 C-BR-LEGC C-BR-17,D-305,"his column opens in about 5 s, every unit at once"
+px a frame,06:53 to 06:59:12,8 | only C-BR-HQ C-BR-LI C-BR-LEGI C-BR-7 C-BR-RA1 C-BR-RA2 C-BR-71 C-BR-LEGC C-BR-17,"D-305, SR-11",no jump in the deployment
+setting,event_view.glide,true,D-397..D-405,
+setting,playback.pace.quiet,"{""factor"": 6, ""min_seconds"": 1, ""ramp_seconds"": 0.5}",D-400,the quiet minutes pass faster
+map label,SOUTH CAROLINA,"[-80.8, 33.22] | recon",D-257,"on the regional map, 27 Dec 2026"
+jump,07:30,1 2 3 4 | same zoom,D-301..D-308,the reader moves the clock inside the battle
+link,"at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00",opening,D-301..D-308,Morgan's own link
+names alone,,none,SR-72,
+zoom alone,,at least 10,SR-72,the battle's own close view
+refuse,a force at an old row with no date in its label,"opening.forces[3].label = ""Greene""",D-301..D-308,
+refuse,a row that is not there,"opening.forces[0].row = ""SC-M8-US-99""",D-301..D-308,
+refuse,a post no row says who held,"opening.posts += {""page"": ""greene-lead-up-1780"", ""place"": ""GLP35""}",D-301..D-308,
+refuse,a window that is not four numbers,"opening.fit = [1, 2, 3]",D-301..D-308,
+refuse,a camera that starts after the battle,"each[0].from = ""1781-01-17T06:10""",D-301..D-308,
+refuse,an unknown setting,all.beat_seconds = 2,D-301..D-308,
+refuse,an approach that steps past its row,"approach.to = ""1781-01-17T06:55""",D-301..D-308,
+refuse,an approach by a row with no road,"approach.row = ""CP40""",D-301..D-308,
+refuse,a line with no source,"lines[2].source_ids = """"",D-301..D-308,
+refuse,a line tied to another event's row,"lines[2].tie = ""CE05; CP37""",D-301..D-308,
+refuse,numbers out of order,lines[2].number = 7,D-301..D-308,

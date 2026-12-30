@@ -48,6 +48,11 @@ def folders():
 is_punic = CAT.is_punic
 
 
+def tables():
+    """the pages whose checks stand in a table (tests/pages/tables/<page>.csv)"""
+    return sorted(f[:-4] for f in os.listdir(os.path.join(HERE, 'pages', 'tables')) if f.endswith('.csv'))
+
+
 def in_views(p): return bool(json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8')).get('views'))
 
 
@@ -74,7 +79,8 @@ def pieces():
         add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
     # the HIST 340 Greene chapter, and Trenton's
     for x in LEAD_UP: add('lead-up', 'pages/lead_up.py: ' + x, [PY, T + 'pages/lead_up.py', '--tier', 'full', '--piece', x], 'greene-lead-up-1780')
-    for m, looks in (('cowpens', ['cowpens']), ('campaign', ['greene-carolina-campaign']), ('guilford', ['guilford-courthouse']), ('sc_1781', ['greene-sc-1781']), ('trenton_campaign', TRENTON + ['course'])):
+    for p in tables(): add('chapter', 'pages/check_table.py: ' + p, [PY, T + 'pages/check_table.py', p, '--tier', 'full'], p)   # a page whose questions stand in a table (29 Dec 2026)
+    for m, looks in (('campaign', ['greene-carolina-campaign']), ('sc_1781', ['greene-sc-1781']), ('trenton_campaign', TRENTON + ['course'])):
         add('chapter', 'pages/%s.py' % m, T + 'pages/%s.py --tier full' % m, *looks)
     for x in CHAPTER: add('chapter', 'pages/chapter.py: ' + x, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', x], 'course', *GREENE)
     for p in GREENE: add('chapter', 'pages/chapter.py: event buttons ' + p, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', 'event buttons ' + p], p)

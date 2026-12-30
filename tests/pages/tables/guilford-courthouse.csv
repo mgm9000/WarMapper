@@ -1,0 +1,51 @@
+check,item,want,guards,note
+opened,,hist-340-greene,SR-72,from the chapter alone the battle has its opening and its box
+line,1,GCE03 | GP22 | **New Garden:** Lee fights Tarleton's advance guard.,D-333,the words Morgan approved
+line,2,GCE05 | GP12 | **Greene forms** two lines of militia and one of Continentals.,D-333,
+line,3,GCE06 | GP210 | **The British deploy** astride the road as the guns trade fire.,D-333,
+line,4,"GCE07 | GP161 | **The first line** fires, then breaks; most of the militia run.",D-333,
+line,5,"GCE09 | GP09 | **The second line:** Virginia militia hold in the woods, then break.",D-333,
+line,6,"GCE11 | GP143 | **Webster attacks the third line** and is thrown back, mortally wounded.",D-333,
+line,7,GCE12 | GP193 | **The Guards break the 2nd Maryland;** Greene orders the retreat.,D-333,
+line,8,GCE13 | GP60 | **Counterattack:** Washington and the 1st Maryland drive back the Guards.,D-333,
+line,9,"GCE15 | GP77 | **Greene retreats** in good order, but leaves his four guns.",D-333,
+opening force,Greene,GC-GR-13 | army,D-334,
+opening force,Cornwallis,GC-CW-18 | army,D-334,
+opening rows,,greene-carolina-campaign,"D-334, SR-41",both stand where the campaign page leaves them
+opening window,,greene-carolina-campaign view last,"D-334, SR-41",the picture the page before leaves
+opening zoom,,at most 10,D-333..D-341,Start over comes back to the wide opening
+camera moves,,zoom; 10:12; 16:05,"D-335, SR-58","the zoom to New Garden, the battlefield, the wide ending"
+gates,,GRG2,"D-260..D-264, SR-35",Gate II
+gate at the end,Gate II,The race to the Dan | 8 rows,"SR-35, D-387..D-396","its scorecard, with Next"
+routes after,,6 parts,"SR-43, SR-66","the two routes after the battle, clear of the box"
+length,,115 to 135,"D-403, SR-65",since Fix 23
+length alone,,292.0,D-453,"from play to the end, 27 Dec 2026"
+number gap,,2,D-404,seconds between neighbours
+number gap,7-8,1,D-404,Morgan chose the faster battle knowing these two would be closer
+deployment,12:34 to 12:44,4.5 to 5.5 s | G-BR-HQ G-BR-33 G-BR-71 G-BR-BOSE G-BR-1GDS G-BR-2GDS G-BR-GREN G-BR-RA G-BR-23 G-BR-JAG G-BR-GLI G-BR-TARL | by the second frame,D-337,"the British column opens in about 5 s, every unit under way"
+px a frame,10:15 to 10:45:30,8 | at zoom 13.97 | not G-US-LEEC G-US-LEEI G-US-CAMP G-BR-*,"D-337, SR-11",Greene's army opens; the others are on their way
+px a frame,12:34 to 12:44:30,8,"D-337, D-423, SR-11",the British open
+px a frame,15:36 to 16:05,8,"D-338, D-423, SR-11",the retreat
+px a frame,the rest,20 | at zoom 13.97,"D-399, SR-11",more on a closer map (a bigger screen)
+gone by,16:05:18,G-US-LEEC G-US-LEEI G-US-GREEN G-US-HQ,D-338,the last units are in the column before the last view
+box,,at most 470 px wide | set closer under 900 px high | never scrolls,D-423,wider and closer only where it would scroll
+setting,event_view.pace[from=1781-03-15T12:44].rate,4.5,D-398,minutes a second
+setting,playback.after.grow_seconds,4,"D-402, SR-67",the routes after the battle grow in 4 s
+jump,14:17,2 3 4 5 / 1 2 3 4 5,D-333..D-341,number 1 may lie off the battlefield view
+link,at=1781-03-15T08:00,opening,D-333..D-341,a reload of the opening
+names alone,,Cornwallis's army; Greene's army,SR-72,
+refuse,glide that is not true,"all.glide = ""yes""",D-333..D-341,
+refuse,a pace of 0,pace[2].rate = 0,D-333..D-341,
+refuse,a pace out of order,"pace[2].from = ""1781-03-15T08:10""",D-333..D-341,
+refuse,a pace that starts late,"pace[0].from = ""1781-03-15T08:10""",D-333..D-341,
+refuse,a deployment of an unknown track,"deploy[1].track = ""G-BR-NONE""",D-333..D-341,
+refuse,a deployment from a row of another track,"deploy[1].row = ""GP77""",D-333..D-341,
+refuse,a deployment outside its row,"deploy[1].from = ""1781-03-15T12:40""",D-333..D-341,
+refuse,a deployment that ends before it starts,"deploy[1].until = ""1781-03-15T12:30""",D-333..D-341,
+refuse,a deployment with a unit of the column named twice,"deploy[1].with += ""G-BR-33""",D-333..D-341,
+refuse,a deployment with a unit not yet on the map,"deploy[0].with = [""G-BR-33""]",D-333..D-341,
+refuse,deployments that overlap,"deploy[1].from = ""1781-03-15T10:20""",D-333..D-341,
+refuse,a closing unit that stays on the map,"close.with += ""G-BR-33""",D-333..D-341,
+refuse,a closing unit that outlasts the column,"close.track = ""G-US-GREEN""",D-333..D-341,
+refuse,a closing with no minutes,close.minutes -,D-333..D-341,
+refuse,a pace with an approach,"approach = {""track"": ""G-BR-TARL"", ""row"": ""GP114"", ""from"": ""1781-03-15T12:00"", ""to"": ""1781-03-15T12:10"", ""seconds"": 3}",D-333..D-341,

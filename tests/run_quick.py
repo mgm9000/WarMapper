@@ -17,7 +17,7 @@ In order, timed:
      record pass as known (check_full_tier); a pull request runs every check its files can affect (check_selector); the camera check judges made-up recordings right (check_camera_judge); a broken chapter is not
      written (check_chapter_refusal); a change file with a wrong line writes nothing (check_apply_changes)
      And what every page check asks of the files alone (tests/pages/formats.py): some look over every page for a setting that belongs to one
-  6. each named page's regression check, quick tier (tests/pages/<page>.py): its rows and settings, the page played through once at 1440x900 on the
+  6. each named page's regression check, quick tier (tests/pages/<page>.py, or its table, tests/pages/tables/<page>.csv): its rows and settings, the page played through once at 1440x900 on the
      page's own clock, and opened on a phone; the chapter's own rules and the chain when any of its pages is named; and each named page's period-map
      pictures: fetched on first use, and its ready-made relief: no elevation tile before a zoom (standard.py)
 The full tier (tests/run_full.py) runs on GitHub: on the pull request, the checks its changed files can affect (tests/which_checks.py says which); everything, every night.
@@ -28,7 +28,9 @@ sys.path.insert(0, os.path.join(HERE, 'pages'))
 from common import reasons
 import catalog_pages
 
-MODULES = {'greene-lead-up-1780': 'lead_up', 'cowpens': 'cowpens', 'greene-carolina-campaign': 'campaign', 'guilford-courthouse': 'guilford', 'greene-sc-1781': 'sc_1781'}
+import check_table
+
+MODULES = {'greene-lead-up-1780': 'lead_up', 'greene-carolina-campaign': 'campaign', 'greene-sc-1781': 'sc_1781'}   # a page's own program; the others have a table (tests/pages/tables/)
 EXTRA = {'trenton-lead-up-1776': 'trenton_campaign', 'trenton': 'trenton_campaign', 'trenton-aftermath-1777': 'trenton_campaign'}   # checks a page has beside standard.py's (25 Dec 2026)
 
 
@@ -60,20 +62,20 @@ def main(argv):
     step('check_apply_changes.py', [py, 'tests/data/check_apply_changes.py'], out)
     if pages:
         import common as C
-        mods = [__import__(MODULES[p]) for p in pages if p in MODULES]; other = [p for p in pages if p not in MODULES]
-        chapter = bool(mods); br = C.Browser()
+        own = set(MODULES) | set(check_table.pages()); mods = [check_table.Table(p) if p in check_table.pages() else __import__(MODULES[p]) for p in pages if p in own]; other = [p for p in pages if p not in own]
+        greene = [p for p in pages if p in C.CHAPTER_PAGES]; chapter = bool(greene); br = C.Browser()
         try:
             for m in mods + ([__import__('chapter')] if chapter else []):
                 t1 = time.time(); rep = C.Report(m.__name__); m.formats(rep)
-                if m.__name__ == 'chapter': m.quick(br, rep, [p for p in pages if p in MODULES])
+                if m.__name__ == 'chapter': m.quick(br, rep, greene)
                 else: m.quick(br, rep)
                 ok = rep.show(); out.append((m.__name__, ok, time.time() - t1))
-                print('%-34s %s  %4.0f s' % ('pages/%s.py' % m.__name__, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
+                print('%-34s %s  %4.0f s' % (m.__name__ if ' ' in m.__name__ else 'pages/%s.py' % m.__name__, 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
             if mods:   # what every page inherits from standard.py and the chapter's own modules do not ask: pictures on first use
                 import standard
                 t1 = time.time(); rep = C.Report('pictures and relief')
                 for p in pages:
-                    if p in MODULES: standard.pictures(br, rep, p); standard.relief(br, rep, p); standard.dragoons(br, rep, p); standard.standard_key(br, rep, p)
+                    if p in own: standard.pictures(br, rep, p); standard.relief(br, rep, p); standard.dragoons(br, rep, p); standard.standard_key(br, rep, p)
                 ok = rep.show(); out.append(('pictures and relief', ok, time.time() - t1))
                 print('%-34s %s  %4.0f s' % ('pages/standard.py pictures, relief', 'pass' if ok else 'FAIL', time.time() - t1), flush=True)
             if other:

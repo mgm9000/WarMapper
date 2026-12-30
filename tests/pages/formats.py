@@ -9,7 +9,7 @@ import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 
-MODULES = ('standard', 'lead_up', 'cowpens', 'campaign', 'guilford', 'sc_1781', 'trenton_campaign', 'chapter')
+MODULES = ('standard', 'lead_up', 'check_table', 'campaign', 'sc_1781', 'trenton_campaign', 'chapter')
 
 
 def main():

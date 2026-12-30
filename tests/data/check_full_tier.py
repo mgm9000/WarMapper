@@ -108,6 +108,9 @@ def main():
     for m, g, name in ((lead_up, 'lead-up', 'pages/lead_up.py'), (chapter, 'chapter', 'pages/chapter.py'), (check_preview_browser, 'standard', 'check_preview_browser.py')):
         want = set(m.PIECES if hasattr(m, 'PIECES') else m.pieces()); got = {q.name.split(': ', 1)[1] for q in P.values() if q.group == g and q.name.startswith(name + ': ')}
         if want != got: bad.append('%s has %s, its pieces are %s' % (name, sorted(want - got) or 'nothing more', sorted(got - want) or 'nothing more'))
+    for p in PC.tables():   # 29 Dec 2026: a page's check table is read, and is of a page
+        if p not in pages: bad.append('tests/pages/tables/%s.csv is the table of no page' % p)
+        if not has('chapter', 'pages/check_table.py: ' + p): bad.append('%s: its check table is read by no piece' % p)
     started = set()
     for k, q in P.items():
         for f in W.scripts(q):
