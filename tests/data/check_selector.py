@@ -31,6 +31,8 @@ CASES = [   # the changed files, and what must run beside the checks of the file
     ('a shared setting and the page built from it', ['data/WarMapper battle data/csv/Sources and notes/Playback presets.csv', 'playbacks/zama/battle.json'], at('zama', 'made-up')),
     ('the lead-up\'s check', ['tests/pages/lead_up.py'], at('greene-lead-up-1780')),
     ('a part of it', ['tests/pages/parts/lead_up_borders.py'], at('greene-lead-up-1780')),
+    ('a page\'s check table', ['tests/pages/tables/cowpens.csv'], at('cowpens')), ('two tables', ['tests/pages/tables/cowpens.csv', 'tests/pages/tables/guilford-courthouse.csv'], at('cowpens', 'guilford-courthouse')),
+    ('a table of no page', ['tests/pages/tables/nowhere.csv'], ALL), ('what reads the tables', ['tests/pages/check_table.py'], named('pages/check_table.py')),
     ("Gettysburg's own checks", ['tests/pages/own/gettysburg.py'], at('gettysburg')),
     ('the event buttons', ['tests/pages/event_buttons.py'], named('pages/chapter.py', 'pages/trenton_campaign.py')),
     ('what is asked of every page', ['tests/pages/standard.py'], named('pages/standard.py')),

@@ -555,7 +555,7 @@ def refolded(root, page):
 def slides(root, page):
     """whether the page's symbols slide as they are set aside here and not on main, or the other way about (rules.set_aside: D-453). Then a symbol moved aside
     may lie elsewhere for a moment; the clock, the camera and which symbols are drawn are still compared. That the pages' true places are the same with the slide
-    and without it, and that nothing hops, is asked by tests/pages/cowpens.py and guilford.py (common.judge_aside)."""
+    and without it, and that nothing hops, is asked by tests/pages/check_table.py (common.judge_aside)."""
     rule = lambda r: ((json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8')).get('playback') or {}).get('rules') or {}).get('set_aside')
     return rule(C.ROOT) != rule(root)
 
