@@ -1,0 +1,63 @@
+check,item,want,guards,note
+opened,,hist-340-greene,SR-72,
+numbers,,1-3; 1-3; 1-5; 1-4; 1-6; 1-2; 1-2; 1-6,D-316..D-324,"eight views, one a leg"
+gates,,GRG3 GRG4,SR-35,
+gate,GRG3,after 4 | Break the posts | Favors Greene,"SR-35, D-316..D-324",inside the page: it waits for Continue
+gate,GRG4,after 8 | High Hills to Eutaw | Next in this chapter,"SR-35, D-316..D-324",
+length,,126 to 146,D-403,about 136 s
+box after a leg,,2 s | fades over 0.5 s,D-401,
+next at the end,,Next,SR-35,to Gate IV first
+setting,views[*].pace_seconds,88,D-401,
+setting,views[*].run_on,true,D-316..D-324,
+setting,views[*].run_on_seconds,2,D-401,
+setting,views[*].fade_out_seconds,0.5,D-401,
+setting,views[*].ease_seconds,2,D-401,
+setting,views[*].pace,true,D-316..D-324,
+setting,views[*].steady,true,D-316..D-324,
+setting,views[*].space_seconds,2,D-316..D-324,
+setting,views[*].word,"""Leg""",D-316..D-324,
+setting,gates[id=GRG3].at,"""1781-06-19""",SR-35,
+setting,gates[id=GRG4].at,"""1781-09-09""",SR-35,
+pane event,GSE31,6 | Shubrick,D-316..D-324,
+tap,C:GSC02,2 | Saunders / gives way,D-316..D-324,"Hobkirk's Hill, tapped on the map, shows its detail"
+line,5.4,has: Stewart,D-351,the words Morgan approved
+line,6.1,has: they burn their stores and leave Monck's Corner by night.,"D-358, D-359",the words Morgan approved
+line,7.2,"has: **Rawdon sails from Charleston**, 21 Aug: Stewart | has: Stewart","D-358, D-359, D-351",the words Morgan approved
+line,8.2,has: Stewart,D-351,the words Morgan approved
+line,8.6,has: Stewart,D-351,the words Morgan approved
+number place,1.1,"Ramsay's Mill | [-79.023892, 35.587731] | 6000 m | GS-GR-01","SR-75, D-349..D-362",
+number place,1.2,"Camden | [-80.60403, 34.23422] | 500 m | GS-GR-02 | 4480 m off | clear","SR-75, D-349..D-362",one of the four that Fix 20 moved; Greene's row before Camden stands 4.5 km from the town
+number place,1.3,"Fort Watson | [-80.43783, 33.53896] | 300 m | GSC01","SR-75, D-349..D-362",
+number place,2.1,"Hobkirk's Hill | [-80.60722, 34.27444] | 500 m | GSC02","SR-75, D-349..D-362",
+number place,2.2,"Camden | [-80.60403, 34.23422] | 500 m | place:GSP01","SR-75, D-349..D-362",
+number place,2.3,"Camden | [-80.60403, 34.23422] | 500 m | GS-RW-03","SR-75, D-349..D-362",
+number place,3.1,"Orangeburg | [-80.87222, 33.50333] | 1500 m | GSC04","SR-75, D-349..D-362",
+number place,3.2,"Fort Motte | [-80.6925, 33.73917] | 4000 m | GSC03","SR-75, D-349..D-362",
+number place,3.3,"Fort Granby | [-81.041, 33.965] | 1000 m | GSC05","SR-75, D-349..D-362",
+number place,3.4,"Ninety Six | [-82.02444, 34.14694] | 400 m | place:GSP08 | clear","SR-75, D-349..D-362",one of the four that Fix 20 moved
+number place,3.5,"Fort Galphin | [-81.87, 33.35] | 5000 m | GSC06","SR-75, D-349..D-362",
+number place,4.1,"Ninety Six | [-82.02444, 34.14694] | 400 m | place:GSP08","SR-75, D-349..D-362",
+number place,4.2,"Augusta | [-81.985, 33.4608] | 3000 m | GSC07","SR-75, D-349..D-362",
+number place,4.3,"Charleston | [-79.94194, 32.79417] | 10000 m | GS-RW-06","SR-75, D-349..D-362",
+number place,4.4,"Ninety Six (Star Fort) | [-82.02444, 34.14694] | 400 m | GSC08","SR-75, D-349..D-362",
+number place,5.1,"Ninety Six (the siege) | [-82.02444, 34.14694] | 400 m | GS-GR-05 | clear","SR-75, D-349..D-362",one of the four that Fix 20 moved
+number place,5.2,"Ninety Six | [-82.02444, 34.14694] | 400 m | GS-RW-07","SR-75, D-349..D-362",
+number place,5.3,"the Enoree | [-81.4777, 34.4729] | 20000 m | GS-RW-08","SR-75, D-349..D-362",
+number place,5.4,"Orangeburg | [-80.87222, 33.50333] | 1500 m | GS-RW-11","SR-75, D-349..D-362",
+number place,5.5,"Ninety Six | [-82.02444, 34.14694] | 400 m | place:GSP08","SR-75, D-349..D-362",
+number place,5.6,"Orangeburg | [-80.8831, 33.5395] | 3000 m | GS-GR-07","SR-75, D-349..D-362",
+number place,6.1,"Biggin Church | [-79.96694, 33.2125] | 300 m | GSC09","SR-75, D-349..D-362",
+number place,6.2,"Quinby Bridge | [-79.80663, 33.0949] | 300 m | GSC10","SR-75, D-349..D-362",
+number place,7.1,"High Hills of Santee | [-80.52972, 33.99444] | 10000 m | GS-GR-08","SR-75, D-349..D-362",
+number place,7.2,"Charleston | [-79.94194, 32.79417] | 3000 m | place:GSP10","SR-75, D-349..D-362",
+number place,8.1,"Camden | [-80.60403, 34.23422] | 500 m | GS-GR-09","SR-75, D-349..D-362",
+number place,8.2,"Eutaw Springs | [-80.29917, 33.40833] | 800 m | GS-ST-03 | clear","SR-75, D-349..D-362",one of the four that Fix 20 moved
+number place,8.3,"Parker's Ferry | [-80.4197, 33.0531] | 10000 m | GSC11","SR-75, D-349..D-362",
+number place,8.4,"Burdell's Tavern | [-80.4019, 33.4146] | 5000 m | GS-GR-12","SR-75, D-349..D-362",
+number place,8.5,"Eutaw Springs | [-80.29917, 33.40833] | 800 m | GSC12","SR-75, D-349..D-362",
+number place,8.6,"Wantoot | [-80.0372, 33.2188] | 8000 m | GS-ST-04","SR-75, D-349..D-362",
+routes,,34 inferred of 43 moves,"SR-56, D-309..D-315",the others are roads traced on the map
+straight move,GS-ST-03 to GS-ST-04,Stewart to Wantoot: a Routes row of its own,"SR-56, D-309..D-315",
+fast march,GS-RW-07 to GS-RW-08,the forced march the source describes (S132 pp. 301-302),"SR-56, D-309..D-315",
+route length,GS-GR-01 to GS-GR-02,200 to 225 km,"SR-56, D-309..D-315","""about 130 miles"" (S182 p. 44)"
+only here,views,pace space_seconds run_on run_on_seconds fade_out_seconds pane_events word dates,SR-72,no battle file has them: the chapter gives them

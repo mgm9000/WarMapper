@@ -16,7 +16,7 @@ The speeds are for a 1440 x 900 window on the view in --view (South Carolina and
 second, so it is the same share of the screen at every size. Headless Chrome draws about 10 frames a second, so speeds between two frames
 are noisy: that is why they are averaged over a third of a second. Needs playwright and a Chrome or Chromium.
 
-A page in views (the lead-up) has no Play button and sets its own pace, so this check does not measure it; tests/pages/lead_up.py does. The
+A page in views (the lead-up) has no Play button and sets its own pace, so this check does not measure it; tests/pages/table_views.py does. The
 default page was South Carolina's orientation until it was retired on 20 Dec 2026, then the lead-up, which this check could not play.
 """
 import argparse, collections, functools, http.server, json, math, os, sys, threading, time

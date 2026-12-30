@@ -4,7 +4,7 @@
 
   - every page is in the pieces that every page needs (tests/pieces.py): opened as anyone opens it, played through, its frames against main's; every Punic page has its forces watched as it
     is played, is opened by its chapter's check, and is in both reports; every battle drawn with lines has its frames' sides looked at;
-  - every size, part and event-button walk that the lead-up's and the chapter's checks have is a piece, and no piece asks for one they have not;
+  - every check table is read by a piece, or by all the pieces its check is cut into, and no piece asks for one it has not;
   - every check file a piece starts is there, no page check starts a retired one, and every check file in tests/ is started by some piece or named here with its reason;
   - dealt out to machines, each piece is on one machine and one only; a full run needs no more than 18, none for more than 45 minutes by the times on record (half an hour is the aim);
   - the workflow asks tests/which_checks.py what to run and gives each machine its share, and at night runs everything on main;
@@ -22,13 +22,13 @@ import check_page_lists as LISTS
 
 NC = 'FAIL 1280x720 View 3: lines through colony names (points of a line inside each): name NORTH CAROLINA x NC75-BND-VA 3'
 DE = 'FAIL 1280x720 View 1: lines through colony names (points of a line inside each): name DE x SB76-BND-26 1'
-LU = 'pages/lead_up.py: lead_up_borders'
+LU = 'pages/check_table.py: greene-lead-up-1780: lead_up_borders'
 borders = lambda *w: '  FAIL part lead_up_borders: failed (512 s): ' + ' | '.join(w)
 HM = 'play_pages.py: pw2-hannibal-march'
 def pulse(s, c, t, w, gap, day): return '  FAIL pw2-hannibal-march: a pulse: closer at %d s (%+.2f), then wider at %d s (%+.2f), %d s apart (-0234-%s)' % (s, c, t, -w, gap, day)
 def small(s, c, day): return '  FAIL pw2-hannibal-march: a small change of scale at %d s: %+.2f of a zoom level (%s)' % (s, c, day)
 CASES = [   # step, its lines, known?
-    (LU, [borders(NC), 'lead_up (full): 1 failure(s)'], True),
+    (LU, [borders(NC), 'table of greene-lead-up-1780: lead_up_borders: 1 failure(s)'], True),
     (LU, [borders(NC, NC.replace('VA 3', 'VA 1'))], True),
     (LU, [borders(DE)], False),                                                                       # "DE" is fixed (D-431): a line through it fails again
     (LU, [borders(NC, DE)], False),
@@ -41,7 +41,7 @@ CASES = [   # step, its lines, known?
     (LU, [borders(NC), '  FAIL 1440x900 View 2: numbers [2.4] s apart (2 wanted, D-223)'], False),   # another rule
     (LU, [borders(NC), 'Traceback (most recent call last):'], False),
     (LU, ['  FAIL part lead_up_borders_1780: failed (707 s): FAIL 1366x768 View 1: colony lines through colony names: DE|al x SB76-BND-26 (9)'], False),
-    ('pages/chapter.py: chapter_walk', [borders(NC)], False),                                          # another step
+    ('pages/check_table.py: hist-340-greene: walk', [borders(NC)], False),                             # another step
     ('play_pages.py: trenton', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
     ('play_pages.py: trenton', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
@@ -96,7 +96,7 @@ NOT_RUN = {'tests/orientation/check_battle_crossings.py': 'a list of things to l
 
 
 def main():
-    bad = []; P = PC.pieces(); import build, chapter, lead_up, side_check, check_preview_browser
+    bad = []; P = PC.pieces(); import build, check_table, side_check, check_preview_browser
     pages = PC.pages(); has = lambda g, n: ('%s | %s' % (g, n)) in P
     if pages != sorted(build.BATTLES): bad.append('the pages with a battle file are %s, tools/build.py builds %s' % (pages, sorted(build.BATTLES)))
     for p in pages:
@@ -105,12 +105,14 @@ def main():
             if not has(g, n): bad.append('%s: no piece %s | %s' % (p, g, n))
         if PC.is_punic(p) and PC.in_views(p): bad.append('%s: a Punic page in views is not played, so its forces are not watched' % p)
         if PC.is_punic(p) and not any(has('orientation', 'check_punic_ch%d.py: %s' % (k, p)) for k in (1, 2, 3)): bad.append('%s: in no check of a Punic chapter' % p)
-    for m, g, name in ((lead_up, 'lead-up', 'pages/lead_up.py'), (chapter, 'chapter', 'pages/chapter.py'), (check_preview_browser, 'standard', 'check_preview_browser.py')):
-        want = set(m.PIECES if hasattr(m, 'PIECES') else m.pieces()); got = {q.name.split(': ', 1)[1] for q in P.values() if q.group == g and q.name.startswith(name + ': ')}
+    def compare(name, want):
+        got = {q.name[len(name) + 2:] for q in P.values() if q.name.startswith(name + ': ')}
         if want != got: bad.append('%s has %s, its pieces are %s' % (name, sorted(want - got) or 'nothing more', sorted(got - want) or 'nothing more'))
-    for p in PC.tables():   # 29 Dec 2026: a page's check table is read, and is of a page
-        if p not in pages: bad.append('tests/pages/tables/%s.csv is the table of no page' % p)
-        if not has('chapter', 'pages/check_table.py: ' + p): bad.append('%s: its check table is read by no piece' % p)
+    compare('check_preview_browser.py', set(check_preview_browser.PIECES))
+    for p in check_table.every():   # 29 Dec 2026: every check table is read, whole or in all the pieces its check has, and is of a page or a chapter
+        t = check_table.of(p); cut = set(t.pieces()) if hasattr(t, 'pieces') else set(); compare('pages/check_table.py: ' + p, cut)
+        if p not in pages and p not in W.CHAPTERS: bad.append('the check table %s.csv is of no page and no chapter' % p)
+        if not cut and not any(q.name == 'pages/check_table.py: ' + p for q in P.values()): bad.append('%s: its check table is read by no piece' % p)
     started = set()
     for k, q in P.items():
         for f in W.scripts(q):
@@ -130,10 +132,11 @@ def main():
     for words in ('tests/which_checks.py $what --github', 'fromJSON(needs.choose.outputs.jobs)', 'tests/run_full.py --run "$RUN"', 'schedule) what="--all --night"', 'push) what="--files-only"', "- cron: '"):
         if words not in yml: bad.append('the workflow has lost: %s' % words)
     P_ = os.path.join(ROOT, 'tests', 'pages')
-    for f in sorted(os.listdir(P_)):
-        if f.endswith('.py'):
-            for m in re.findall(r"C\.part\(rep, '(\w+)'", open(os.path.join(P_, f), encoding='utf-8').read()):
-                if not os.path.exists(os.path.join(P_, 'parts', m + '.py')): bad.append('tests/pages/%s runs %s, which is not in tests/pages/parts/' % (f, m))
+    for d in (P_, os.path.join(P_, 'own')):
+        for f in sorted(os.listdir(d)):
+            if f.endswith('.py'):
+                for m in re.findall(r"C\.part\(rep, '(\w+)'", open(os.path.join(d, f), encoding='utf-8').read()):
+                    if not os.path.exists(os.path.join(P_, 'parts', m + '.py')): bad.append('%s runs %s, which is not in tests/pages/parts/' % (os.path.relpath(os.path.join(d, f), ROOT), m))
     for i, (name, lines, want) in enumerate(CASES):
         if bool(F.known(name, lines)) != want: bad.append('known(): case %d (%s) is %s: %s' % (i + 1, name, 'not known' if want else 'taken as known', lines[0][:160]))
     for i, (lines, want) in enumerate(MACHINE):

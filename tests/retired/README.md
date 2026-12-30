@@ -11,6 +11,10 @@ Kept so that nothing is lost. No run starts them (`tests/run_quick.py` and `test
 - `check_fix22.py` (failed on main: it asked that the lead-up's file differ from main's in exactly one number). Its rules are kept: every scorecard fits its pane (`tests/pages/parts/chapter_scorecards.py`, full tier).
 - `check_fix23.py` (the chain in 10 minutes, Guilford at Cowpens's speed; D-397..D-405): merged into `tests/pages/chapter.py` (the chain, the speeds) and the five page checks (their lengths, number gaps, the clock and the camera); its frame-by-frame comparison with main is `tests/pages/standard.py` frames(), full tier, run when `app/` changed.
 
+## Where the page programs named below went (29 Dec 2026)
+
+`tests/pages/lead_up.py`, `campaign.py`, `sc_1781.py`, `trenton_campaign.py`, `chapter.py`, `legs.py`, and the parts `lead_up_files`, `campaign_*`, `sc_*` and `chapter_*`, are gone: what they asked is in the check tables (`tests/pages/tables/`) and in `tests/pages/own/` (`docs/testing.md`, "A new battle's checks"). They are in git, at 1283fca.
+
 ## Retired 23 Dec 2026: six walks that timed the page on the machine's clock
 
 They read short timings (a 2 s beat, a 0.5 s fade) off the clock on the wall, so on GitHub's machines they failed on `main`, on other legs and beats from run to run. What each asked is asked now on the page's own clock, 80 ms a frame; what each asked of the files is a part of its own, run in the quick tier. They were written for `tests/pages/parts/` and look for their neighbours there.

@@ -11,7 +11,7 @@ import common as C
 WHY = ['1440x900: Back lands on the wrong page', 'phone: the Next button is missing']
 STYLES = {   # name: what a failing script prints
     'a heading FAIL, one a line (all_options.py)': ['looked at 3 pages', 'FAIL'] + WHY,
-    'a heading FAILED:, indented (chapter_walk.py)': ['a note: an Error the walk allows', '', 'FAILED:'] + ['  ' + w for w in WHY],
+    'a heading FAILED:, indented (from a walk)': ['a note: an Error the walk allows', '', 'FAILED:'] + ['  ' + w for w in WHY],
     'FAIL on each line (Report.show)': ['    a note'] + ['  FAIL ' + w for w in WHY] + ['chapter (full): 2 failure(s)'],
     'FAIL: on each line': ['FAIL: ' + w for w in WHY] + ['check: 2 failure(s)'] + ['a note'] * 8,
     'under "N problem(s)" (export_battles.py --check)': ['chapter x: 2 problem(s)'] + ['  ' + w for w in WHY] + ['names index: all checked rules kept'] * 8,

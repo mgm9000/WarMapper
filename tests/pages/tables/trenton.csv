@@ -1,0 +1,28 @@
+check,item,want,guards,note
+opened,,trenton-campaign,SR-72,View 3 of the chapter
+line,1,"TE01 | T01 | **The crossing.** Ice and sleet put 2,400 men three hours behind.","D-476, D-520","as published on 26 Dec 2026 (Morgan: ""Yes to all, publish now"")"
+line,2,"TE05 | T04 | **Birmingham**, 06:00. Greene takes the upper road, Sullivan the River road.","D-476, D-520",
+line,3,"TE06 | T19 | **First shots**, 08:00. Greene attacks. Sullivan follows three minutes later.","D-476, D-520",
+line,4,TE08 | T24 | **American guns open** down the two main streets.,"D-476, D-520",
+line,5,TE09 | T34 | **The Hessian guns are lost** on King Street.,"D-476, D-520",
+line,6,TE17 | T29 | **The Princeton road is closed** by Fermoy's and Stephen's men.,"D-476, D-520",
+line,7,TE11 | T39 | **Rall counterattacks** into the town and is mortally wounded.,"D-476, D-520",
+line,8,TE12 | T41 | **Two Hessian regiments surrender.**,"D-476, D-520",
+line,9,"TE13 | T51 | **The last Hessian regiment surrenders** by the creek, cut off from the bridge.","D-476, D-520",
+opening force,Washington,TL-WA-02 | army,D-476,"as published on 26 Dec 2026 (Morgan: ""Yes to all, publish now"")"
+opening force,Rall,TL-RA-01 | brigade,D-476,
+opening post,Princeton,flag,D-476,
+opening post,Bordentown,flag,D-476,
+opening post,Mount Holly,flag,D-476,
+opening post,Bristol,flag,D-476,
+opening post,Newtown,flag,D-476,
+opening window,,"[-75.09, 39.97, -74.56, 40.41]",D-476,View 2's window and a little more on the west
+opening zoom,,at most 11,SR-04,
+camera moves,,zoom; 07:30; 09:30,"D-476, SR-58",
+gates,,none,SR-35,
+length,,120 to 140,D-476,about 130 s
+number gap,,2,D-476,
+box,,never scrolls,SR-66,
+allowed,number 3 lies on T-US-STIR,a symbol on the move passes under it for a moment (1440x900),D-476,found 25 Dec 2026 and left
+allowed,number 5 lies on T-HE-ARTR,a symbol on the move passes under it for a moment (1920x1080),D-476,found 25 Dec 2026 and left
+allowed,TLP* is under the box,the page keeps the opening's list of towns after they have left the screen,D-476,

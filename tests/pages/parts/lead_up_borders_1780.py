@@ -1,4 +1,4 @@
-r"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix8b.py. Its comparisons with "main as the fix found it"
+r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix8b.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
 Checks for Fix 8b of the HIST 340 Greene lead-up (14 Dec 2026): the colony lines of 1780, dashed and dotted, on every view; SOUTH CAROLINA
@@ -10,9 +10,7 @@ Morgan, 14 Dec 2026, 13:58 PT: "Make lines thinner and less bold." "Borders rema
   python3 tests/pages/parts/lead_up_borders_1780.py           format checks, then the lead-up preview page in headless Chrome at seven sizes
   python3 tests/pages/parts/lead_up_borders_1780.py --quick   1440x900 and 390x844 only
 
-  - format: consistency_check.border_rules refuses bad values (booleans, a dash of 1e9, an unrun id that is no boundary, a lines_from that is
-    the base's own region, a map with no boundary); every id in borders.unrun is a boundary of the page's reconstructions; sc-1775.geojson
-    is as on main; seaboard-1776.geojson differs from main only by its SB76-BND-X lines (and its note), and in how sure eight roads are and why (SURER);
+  - format: sc-1775.geojson is as on main; seaboard-1776.geojson differs from main only by its SB76-BND-X lines (and its note), and in how sure eight roads are and why (SURER);
   - each view is played from its start (__wm.viewGo(i, 'play')) and sampled every 2 s to its end (the gate too, until Gate 0 went off in Fix 12):
     - one style: every colony line layer on screen has the page's dash, width and opacity; the dotted layer has round ends and dots;
     - run and not run: a line in borders.unrun is drawn only by a dotted layer, every other only by a dashed one, and none twice;
@@ -70,18 +68,7 @@ def built():
 
 
 def formats():
-    import consistency_check as C
     fails, notes = [], []
-    b = built(); P = b['playback']; f0 = []; C.border_rules(b, f0, [])
-    fails += ['format: the built page fails its own border rules: %s' % x for x in f0]
-    bad = [{'dash': [True, True]}, {'dash': [1e9, 2]}, {'dot_dash': [0, 0]}, {'dot_width': 9}, {'unrun': ['NO-SUCH-LINE']}, {'unrun': 'PROV-NC-SC-WEST'}, {'colour': 'red'}]
-    for D2 in bad:
-        x = json.loads(json.dumps(b)); x['playback']['borders'] = dict(P['borders'], **D2); ff = []; C.border_rules(x, ff, [])
-        if not ff: fails.append('format: borders %r was not refused' % (D2,))
-    x = json.loads(json.dumps(b)); [y.__setitem__('lines_from', 'seaboard-1776') for y in x['playback']['bases'] if y.get('id') == 'rgn']; ff = []; C.border_rules(x, ff, [])
-    if not ff: fails.append('format: lines_from naming the base\'s own region was not refused')
-    x = json.loads(json.dumps(b)); [r.__setitem__('features', [f for f in r['features'] if f.get('kind') != 'boundary']) for r in x['reconstructions'] if r['id'] == 'seaboard-1776']; ff = []; C.border_rules(x, ff, [])
-    if not ff: fails.append('format: lines_from naming a map with no boundary was not refused')
     r = subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', 'origin/main', '--', 'data/recon/sc-1775.geojson'])
     if r.returncode: fails.append('format: data/recon/sc-1775.geojson differs from main')
     try:

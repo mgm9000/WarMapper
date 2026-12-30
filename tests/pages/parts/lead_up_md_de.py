@@ -1,4 +1,4 @@
-r"""[A part of tests/pages/lead_up.py (23 Dec 2026).] "MD" and "DE" on Views 1 and 3 of the lead-up, at every screen size.
+r"""[A part of tests/pages/own/greene_lead_up_1780.py (23 Dec 2026).] "MD" and "DE" on Views 1 and 3 of the lead-up, at every screen size.
 
 Morgan, 23 Dec 2026: "on small screens i dont see "DE" or "MD" for those states. On big screens i dont see "Maryland" or "MD". These should be fixed."
 and, of the line to the state on a phone: "yes short line is ok on phones".
@@ -8,7 +8,7 @@ and, of the line to the state on a phone: "yes short line is ok on phones".
   python3 tests/pages/parts/lead_up_md_de.py            all twelve sizes
 
   - format: Views 1 and 3 give both names a place (`name_small`: `at` inside the state, `lead` as places at sea with the point inside the state);
-    View 1's box says "receives"; no other page carries `name_small`; the exporter refuses a bad one;
+    no other page carries `name_small` (the exporter's refusals are rows of the page's table);
   - at each size, on the page's own clock, as the view starts and as it ends: both names are drawn; neither touches another name, a number, a
     force, a flag, the box, a button or a border line, and neither runs off the map;
   - on a phone (under 768 wide, or under 600 high) each name has a thin line, its point inside its own state; wider, the name sits inside its
@@ -62,7 +62,6 @@ def inside(p, poly):
 
 
 def formats():
-    import export_battles as EB
     fails = []
     built = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))['views']
     V = {v['n']: v for v in built}
@@ -74,18 +73,6 @@ def formats():
             if not inside(s['at'], STATE[name]): fails.append('built: View %d %s "at" %s is not inside the state' % (n, name, s['at']))
             for a in s['lead']:
                 if not inside(a[2:], STATE[name]): fails.append('built: View %d %s line ends at %s, not inside the state' % (n, name, a[2:]))
-    words = json.dumps(V[1])
-    if 'receives a letter from Washington' not in words or 'recieves' in words: fails.append('built: View 1\'s box does not say "receives a letter from Washington"')
-    W = EB.load(); pb = [r for r in W['Playbacks'] if r['playback_id'] == PB][0]
-    st = {str(v['n']): {k: v[k] for k in EB.VIEW_KEYS if k in v} for v in built}
-    good = {'at': [-76.45, 38.65]}
-    bad = [{'Nowhere': good}, {'MD': {'at': [-76.45]}}, {'MD': {'there': [-76.45, 38.65]}}, {'MD': {'lead': [[-74, 38, -75, 38]] * 9}},
-           {'MD': {'lead': [[-74, 38]]}}, {'Delaware Bay': good}, {'SOUTH CAROLINA': good}]
-    for val in bad:
-        s2 = json.loads(json.dumps(st)); s2['1']['name_small'] = val
-        if val == {'SOUTH CAROLINA': good}: s2['1']['name_leader'] = {'SOUTH CAROLINA': [-78.5, 33.0, -80.5, 34.0]}
-        try: EB.views(pb, W, s2); fails.append('format: name_small = %s was not refused' % json.dumps(val)[:80])
-        except AssertionError: pass
     others = [os.path.basename(os.path.dirname(f)) for f in glob.glob(os.path.join(ROOT, 'playbacks', '*', 'battle.json'))
               if PB not in f and any(isinstance(v, dict) and 'name_small' in v for v in json.load(open(f, encoding='utf-8')).get('views') or [])]
     if others: fails.append('inert: other pages carry name_small: %s' % ', '.join(sorted(set(others))))

@@ -1,4 +1,4 @@
-r"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix9.py. Its comparisons with "main as the fix found it"
+r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix9.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
 Checks for Fix 9 of the HIST 340 Greene lead-up (15 Dec 2026): SOUTH CAROLINA inside its borders and under the symbols, and Cornwallis's label.
@@ -7,11 +7,9 @@ Morgan, 15 Dec 2026, 07:54 PT: "Place 'South Carolina' inside the borders of Sou
 symbol. Remove the arrow that points to South Carolina from the label." "Place the Cornwallis label and unit symbol such that 'Cornwallis' is not
 overlapping events."
 
-  python3 tests/pages/parts/lead_up_sc_name.py           format checks, then the lead-up page in headless Chrome at 1280x720, 1440x900 and 1920x1080
+  python3 tests/pages/parts/lead_up_sc_name.py           the lead-up page in headless Chrome at 1280x720, 1440x900 and 1920x1080
   python3 tests/pages/parts/lead_up_sc_name.py --quick   1440x900 only
 
-  - format: only the Labels and Playback settings sheets of the war differ from origin/main (no position row, method, confidence or
-    precision_m); no view uses name_leader; View 2's label_side names GL-CW with an offset;
   - each view is played from its start and sampled every 1.5 s to its end (the gate too, until Gate 0 went off in Fix 12); the name (SOUTH CAROLINA, or SC on View 1) is, at every
     sample once the camera has settled and at 1100 px and wider:
     - drawn, wholly inside South Carolina's outline (the polygon of lead_up_sc_name_polygon.json, five points of its box), with no leader line;
@@ -37,20 +35,6 @@ STRICT = ('number', 'clash', 'clash+dagger', 'other')   # what the label may not
 ORDER = r"""(function(){var ov=document.getElementById('ov'),t=null;ov.querySelectorAll('text.al').forEach(function(e){if(e.textContent==='SOUTH CAROLINA'||e.textContent==='SC')t=e});
  if(!t)return null;var top=t;while(top.parentNode&&top.parentNode!==ov)top=top.parentNode;var i=Array.prototype.indexOf.call(ov.children,top),early=0;
  for(var k=0;k<i;k++){var h=ov.children[k].outerHTML||'';if(/ulab|vwmk|class="ech"|†|rx="1.4"/.test(h))early++}return {i:i,symbolsBefore:early}})()"""
-
-
-def formats():
-    fails, notes = [], []
-    # 21 Dec 2026 (the check diet): the comparison with "main as the fix found it" is cut; tests/pages/data_guard.py asks it of every branch against origin/main
-    b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8')) if os.path.exists(os.path.join(ROOT, 'playbacks', PB, 'battle.json')) else None
-    if b is None:
-        import re
-        html = open(os.path.join(ROOT, 'playbacks', PB, 'index.html'), encoding='utf-8').read()
-        views = re.findall(r'"views":\s*(\[.*?\]),\s*"', html, re.S)
-        notes.append('format: the built page embeds its views (battle.json is not a separate file)')
-        if 'name_leader' in html.split('"views"')[-1][:60000] and '"name_leader"' in html: fails.append('format: a view still sets name_leader')
-        if '"label_side":{"GL-CW":["above"' not in html.replace(' ', ''): fails.append('format: View 2 has no label_side for GL-CW in the built page')
-    return fails, notes
 
 
 def browser(serve, sizes):
@@ -121,13 +105,8 @@ def browser(serve, sizes):
 
 def main():
     import check_preview_browser as CP
-    fails, notes = formats()
-    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
-        for n in notes: print('    ' + n)
-        for x in fails: print('FAIL ' + x)
-        return 1 if fails else 0
     sizes = ((1440, 900),) if '--quick' in sys.argv else SIZES
-    f2, n2 = browser(CP.serve, sizes); fails += f2; notes += n2
+    fails, notes = browser(CP.serve, sizes)
     for n in notes: print('    ' + n)
     if fails:
         for f in fails: print('FAIL ' + f)

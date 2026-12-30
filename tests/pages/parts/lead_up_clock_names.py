@@ -1,4 +1,4 @@
-"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix4.py. Its comparisons with "main as the fix found it"
+"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix4.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
 Checks for the two view options and the clock card of Fix 4 (13 Dec 2026, the HIST 340 Greene lead-up, claude/hist-340-greene-lead-up-fixes2-prompt.md).

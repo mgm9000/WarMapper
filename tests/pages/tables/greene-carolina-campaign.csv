@@ -1,0 +1,71 @@
+check,item,want,guards,note
+opened,,hist-340-greene,SR-72,from the chapter alone the page plays in legs
+numbers,,1-4; 1-4; 1-4; 1-5; 1-6; 1-5,D-265..D-274,"six views, one a leg"
+line,"view 1, line 1",words: Morgan has destroyed Tarleton's force at Cowpens. Cornwallis is already marching into North Carolina. | plain | sources: S148 S166,D-171,"the wording Morgan picked, 27 Dec 2026"
+gates,,GRG1,SR-35,"at the first moment, where the clock cannot stop"
+length,,100 to 120,"D-403, D-171",111 s since the opening paragraph of 27 Dec 2026 (106 before)
+box after a leg,,2 s | fades over 0.5 s,D-401,
+next at the end,,Next page,SR-35,the last leg keeps its box
+setting,views[*].pace_seconds,74,D-401,
+setting,views[*].run_on,true,D-265..D-274,
+setting,views[*].run_on_seconds,2,D-401,
+setting,views[*].fade_out_seconds,0.5,D-401,
+setting,views[*].ease_seconds,2,D-401,
+setting,views[*].pace,true,D-265..D-274,
+setting,views[*].steady,true,D-265..D-274,
+setting,views[*].space_seconds,2,D-265..D-274,
+setting,playback.boxes.read,null,D-265..D-274,no reading-time rule on the campaign
+pane event,CGE25,5 | Pyle,D-265..D-274,"pressed in the pane, Pyle's defeat opens leg 5"
+only here,views,pace space_seconds run_on run_on_seconds fade_out_seconds pane_events word dates,SR-72,no battle file has them: the chapter gives them
+refuse,pace with seconds,"leg: {""steady"": true, ""pace"": true, ""seconds"": 20}","SR-23, D-265..D-274",
+refuse,pace without steady,"leg: {""pace"": true}","SR-23, D-265..D-274",
+refuse,space_seconds without steady,"leg: {""space_seconds"": 2}","SR-23, D-265..D-274",
+refuse,run_on_seconds without run_on,"leg: {""run_on_seconds"": 3}","SR-23, D-265..D-274",
+refuse,fade_out_seconds without run_on,"leg: {""fade_out_seconds"": 1}","SR-23, D-265..D-274",
+refuse,a word that is a number,"leg: {""word"": 3}","SR-23, D-265..D-274",
+refuse,empty dates,"leg: {""dates"": """"}","SR-23, D-265..D-274",
+refuse,space_seconds of 0,"leg: {""space_seconds"": 0}","SR-23, D-265..D-274",
+refuse,pane_events of 2,"leg: {""pane_events"": 2}","SR-23, D-265..D-274",
+refuse,read_first of 3,"leg: {""read_first"": 3}","SR-23, D-171",
+refuse,read_first with no opening paragraph,"leg: {""read_first"": true}","SR-23, D-171",
+refuse,views that are not its legs,"views: from = ""views""","SR-23, D-265..D-274",
+refuse,a number at a place with no point,file: views[1].lines[0].at = null,"SR-23, D-265..D-274",
+refuse,a force split with an unknown track,"sheet: playback.symbols.split = {""NOPE"": {""until"": ""GC-GR-03"", ""id"": ""GC-MO"", ""label"": ""Morgan"", ""echelon"": ""brigade""}}","SR-23, D-325..D-332",
+refuse,a force split at an unknown row,"sheet: playback.symbols.split = {""GC-GR"": {""until"": ""NOPE"", ""id"": ""GC-MO"", ""label"": ""Morgan"", ""echelon"": ""brigade""}}","SR-23, D-325..D-332",
+refuse,a force split at its last row,"sheet: playback.symbols.split = {""GC-GR"": {""until"": ""GC-GR-13"", ""id"": ""GC-MO"", ""label"": ""Morgan"", ""echelon"": ""brigade""}}","SR-23, D-325..D-332",
+refuse,a force split with an id in use,"sheet: playback.symbols.split = {""GC-GR"": {""until"": ""GC-GR-03"", ""id"": ""GC-CW"", ""label"": ""Morgan"", ""echelon"": ""brigade""}}","SR-23, D-325..D-332",
+refuse,a force split with an unknown size,"sheet: playback.symbols.split = {""GC-GR"": {""until"": ""GC-GR-03"", ""id"": ""GC-MO"", ""label"": ""Morgan"", ""echelon"": ""horde""}}","SR-23, D-325..D-332",
+refuse,a force split with no label,"sheet: playback.symbols.split = {""GC-GR"": {""until"": ""GC-GR-03"", ""id"": ""GC-MO""}}","SR-23, D-325..D-332",
+routes,,28 inferred of 30 moves,"SR-56, D-283..D-290","Morgan, 15 Dec 2026: routes should follow inferred roads, not straight lines"
+waypoint,"GC-GR-02 to GC-GR-03, Ramsour's Mill","[-81.261, 35.4782] | 0.1 km","SR-56, D-283..D-290",Morgan's march to Sherrill's Ford
+fast march,GC-CW-14 to GC-CW-15,45 km in the one day the rows give it,"SR-56, D-283..D-290","Hillsborough to the Alamance, 26 to 27 Feb"
+rivers,,sc-1775 | 80 m wide | 2.6 km,"SR-56, D-283..D-290",
+river crossing,GC-GR-01 to GC-GR-02,Broad River | the ford is in no row,"SR-56, D-283..D-290","Morgan over the Broad, 17 Jan: Island Ford is not placed (CGG08)"
+route length,GC-GR-01 to GC-GR-02,32.3 km straight | 34.6 km,D-283..D-290,
+route length,GC-GR-02 to GC-GR-03,94.3 km straight | 99.8 km,D-283..D-290,
+route length,GC-GR-05 to GC-GR-06,66.8 km straight | 76.6 km,D-283..D-290,
+route length,GC-GR-06 to GC-GR-07,103.7 km straight | 108.1 km,D-283..D-290,
+route length,GC-GR-07 to GC-GR-08,8.5 km straight | 8.9 km,D-283..D-290,
+route length,GC-GR-08 to GC-GR-09,8.4 km straight | 8.9 km,D-283..D-290,
+route length,GC-GR-09 to GC-GR-10,74.7 km straight | 77.5 km,D-283..D-290,
+route length,GC-GR-10 to GC-GR-11,16.8 km straight | 17.7 km,D-283..D-290,
+route length,GC-GR-11 to GC-GR-12,16.8 km straight | 17.7 km,D-283..D-290,
+route length,GC-GR-12 to GC-GR-13,27.5 km straight | 29.3 km,D-283..D-290,
+route length,GC-CW-01 to GC-CW-02,69.3 km straight | 72.6 km,D-283..D-290,
+route length,GC-CW-02 to GC-CW-03,22.0 km straight | 22.6 km,D-283..D-290,
+route length,GC-CW-03 to GC-CW-04,8.1 km straight | 8.3 km,D-283..D-290,
+route length,GC-CW-04 to GC-CW-05,51.8 km straight | 57.2 km,D-283..D-290,
+route length,GC-CW-05 to GC-CW-06,10.4 km straight | 12.0 km,D-283..D-290,
+route length,GC-CW-06 to GC-CW-07,10.4 km straight | 12.0 km,D-283..D-290,
+route length,GC-CW-07 to GC-CW-08,46.6 km straight | 49.4 km,D-283..D-290,
+route length,GC-CW-08 to GC-CW-09,18.7 km straight | 19.1 km,D-283..D-290,
+route length,GC-CW-09 to GC-CW-10,18.4 km straight | 19.5 km,D-283..D-290,
+route length,GC-CW-10 to GC-CW-11,11.7 km straight | 12.0 km,D-283..D-290,
+route length,GC-CW-11 to GC-CW-12,27.2 km straight | 30.0 km,D-283..D-290,
+route length,GC-CW-12 to GC-CW-13,104.7 km straight | 108.8 km,D-283..D-290,
+route length,GC-CW-14 to GC-CW-15,39.0 km straight | 45.3 km,D-283..D-290,
+route length,GC-CW-15 to GC-CW-16,19.0 km straight | 19.3 km,D-283..D-290,
+route length,GC-CW-16 to GC-CW-17,38.5 km straight | 44.5 km,D-283..D-290,
+route length,GC-CW-17 to GC-CW-18,16.5 km straight | 20.3 km,D-283..D-290,
+route length,GC-WL-01 to GC-WL-02,9.6 km straight | 9.9 km,D-283..D-290,
+route length,GC-WL-02 to GC-WL-03,100.3 km straight | 106.4 km,D-283..D-290,

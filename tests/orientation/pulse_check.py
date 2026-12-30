@@ -22,7 +22,7 @@ Checks (exit 1 on a failure):
 It also prints the scale bar's readings, the opening view, and how long the playback took.
 
 Two kinds of page are skipped, and named as skipped: a page retired to a pointer (tools/build.py RETIRED), which has no map; and a page in
-views (top-level `views` in its battle file, the lead-up), which has no Play button: its camera moves only on Next, and tests/pages/lead_up.py
+views (top-level `views` in its battle file, the lead-up), which has no Play button: its camera moves only on Next, and tests/pages/table_views.py
 checks that it stands still while a view plays.
 
 Headless Chrome draws about 10 frames a second; the camera eases by time, so the record is the same as a reader's. Needs playwright and Chrome.
@@ -167,7 +167,7 @@ def skip(pb):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     from build import RETIRED
     if pb in RETIRED: return 'retired on %s (its address is a pointer)' % RETIRED[pb]['on']
-    if json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'))).get('views'): return 'a page in views (tests/pages/lead_up.py checks its camera)'
+    if json.load(open(os.path.join(ROOT, 'playbacks', pb, 'battle.json'))).get('views'): return 'a page in views (tests/pages/table_views.py checks its camera)'
     return None
 
 

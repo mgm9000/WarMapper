@@ -1,16 +1,13 @@
-"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix8.py. Its comparisons with "main as the fix found it"
+"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix8.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
 Checks for Fix 8 of the HIST 340 Greene lead-up (14 Dec 2026; Fix 8 of claude/hist-340-greene-lead-up-fixes3-prompt.md).
 
 Morgan, 13 Dec 2026 (View 1): "Show the borders of the colonies using dashed lines on all these maps." (reading e: every view and Gate 0)
 
-  python3 tests/pages/parts/lead_up_borders.py           the format checks, then the lead-up preview page (playbacks/greene-lead-up-1780) in headless Chrome
+  python3 tests/pages/parts/lead_up_borders.py           the lead-up (playbacks/greene-lead-up-1780) in headless Chrome
   python3 tests/pages/parts/lead_up_borders.py --quick   1440x900 and 390x844 only
 
-  - format: tools/consistency_check.py refuses a borders that is not {dash, width, opacity} in range, and a lines_from that names no other
-    reconstruction of the file; no other page carries playback.borders or bases[].lines_from; sc-1775.geojson and seaboard-1776.geojson are
-    as on main (the lines are drawn from sc-1775, not copied);
   - one style: in every view (and the gate, until Gate 0 went off in Fix 12), every colony or province line layer on screen is drawn in the page's style (playback.borders);
     the dotted layer of lines not yet run (Fix 8b, `-boundu`) counts for the lines drawn and the names crossed, and check_fix8b.py checks its style;
   - the lines: Views 1 and 3 (the theater map alone, base thr) draw sc-1775's North Carolina-South Carolina lines, the Savannah, and Virginia
@@ -50,37 +47,6 @@ NOW = r"""(function(){var m=__wm.mv.map,cv=m.getContainer().getBoundingClientRec
  var top=null;if(bx){var e=document.elementFromPoint(cv.left+(bx[0]+bx[2])/2,cv.top+(bx[1]+bx[3])/2);top=!!(e&&e.closest('#vwbox'))}
  return {i:v?v.i:null,gate:v?v.gate:null,phase:v?v.phase:null,base:v?v.base:null,layers:ls,style:st,feats:feats,bad:bad,under:under,boxTop:top,n:pts.length,discs:disc,
    seam:(function(){var a=m.project([-77.0,36.54906]),b=m.project([-77.0,36.548955]);return [a.x,a.y,b.x,b.y]})()}})()"""
-
-
-def formats():
-    import consistency_check as C
-    fails = []; notes = []
-    b = json.load(open(os.path.join(ROOT, 'playbacks', PB, 'battle.json'), encoding='utf-8'))
-    f0 = []; C.border_rules(b, f0, [])
-    if f0: fails += ['format: the built page fails its own border rules: %s' % x for x in f0]
-    D = b['playback'].get('borders') or {}
-    if not D.get('dash') or not D.get('width'): fails.append('format: the lead-up carries no border style (%r)' % (D,))
-    if [x.get('lines_from') for x in b['playback']['bases'] if x and x.get('id') == 'thr'] != ['sc-1775']: fails.append('format: the base thr does not draw sc-1775\'s lines')   # Fix 8b: r75t draws seaboard-1776's too
-    bad = [{'dash': '4,2'}, {'dash': [4]}, {'dash': [4, 0]}, {'width': 9}, {'opacity': 0}, {'colour': 'red'}]
-    for D2 in bad:
-        x = json.loads(json.dumps(b)); x['playback']['borders'] = D2; ff = []; C.border_rules(x, ff, [])
-        if not ff: fails.append('format: borders %r was not refused' % (D2,))
-    for lf in ('sc-1776', 'seaboard-1776'):
-        x = json.loads(json.dumps(b)); [y.__setitem__('lines_from', lf) for y in x['playback']['bases'] if y and y.get('id') == 'thr']; ff = []; C.border_rules(x, ff, [])
-        if not ff: fails.append('format: lines_from %r was not refused' % lf)
-    import glob
-    TRENTON = ('trenton-lead-up-1776', 'trenton-aftermath-1777')   # built from this page's settings (Prompt 4, 25 Dec 2026)
-    others = []
-    for f in glob.glob(os.path.join(ROOT, 'playbacks', '*', 'battle.json')):
-        if os.path.basename(os.path.dirname(f)) in (PB,) + TRENTON: continue
-        P = json.load(open(f, encoding='utf-8')).get('playback') or {}
-        if 'borders' in P or any(x and 'lines_from' in x for x in P.get('bases') or []): others.append(os.path.basename(os.path.dirname(f)))
-    if others: fails.append('inert: other pages carry the new options: %s' % ', '.join(sorted(others)))
-    for g in ('data/recon/sc-1775.geojson',):   # Fix 8b (14 Dec 2026) adds lines to seaboard-1776; check_fix8b.py checks it changes by those alone
-        r = subprocess.run(['git', '-C', ROOT, 'diff', '--quiet', 'origin/main', '--', g])
-        if r.returncode != 0: fails.append('format: %s differs from main (the lines are drawn from sc-1775, not copied)' % g)
-    notes.append('format: %d bad values refused; no other page carries borders or lines_from; sc-1775.geojson as on main' % (len(bad) + 2))
-    return fails, notes
 
 
 def browser(sizes):
@@ -140,14 +106,8 @@ def browser(sizes):
 
 
 def main():
-    fails, notes = formats()
-    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
-        for n in notes: print('    ' + n)
-        for x in fails: print('FAIL ' + x)
-        return 1 if fails else 0
     sizes = ((1440, 900), (390, 844)) if '--quick' in sys.argv else SIZES
-    f2, n2 = browser(sizes)
-    fails += f2; notes += n2
+    fails, notes = browser(sizes)
     for n in notes: print('    ' + n)
     if fails:
         for f in fails: print('FAIL ' + f)

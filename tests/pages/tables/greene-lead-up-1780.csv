@@ -1,0 +1,98 @@
+check,item,want,guards,note
+opened,,hist-340-greene,SR-72,
+numbers,,none; 1-4 6; 1-8; 1-6,D-222..D-229,"View 2's number 5 is the eighteen raids: they are drawn, not their number"
+gates,,none,D-276,Gate 0 is off; its rows stay in the sheets
+length,,80 to 98,D-403,about 89 s
+next at the end,,Next page,D-276,
+line,"view 1, line 1",plain,D-282,two opening sentences and the dated line under them: no dash
+line,"view 1, line 2",plain,D-282,
+line,"view 1, line 3",plain | has: receives a letter from Washington,D-282,
+line,2.5,words: Numerous raids and skirmishes throughout this period. Americans win 13 of 18. | icons: 2,D-230..D-234,Morgan's words (15 Dec 2026)
+line,"view 4, line 1",plain | has: Greene moved,D-275..D-282,"""Dash and indent: just for the Greene Line"""
+line,4.6,has: Supply | tie: place:GLP36; place:GLP37,D-325..D-332,"one number at two places, Salisbury and Oliphant's Mill"
+beats,2,2; 2; 2; 4,D-223,
+beats,4,2; 2; 2; 2; 2,D-223,
+clashes together,2.5,2 s after 4 | 2 s before 6 | GLC-17 GLC-18 GLC-20 GLC-RM GLC-21 GLC-22 GLC-23 GLC-24 GLC-26 GLC-27 GLC-28 GLC-29 GLC-30 GLC-CH GLC-31 GLC-33 GLC-34 GLC-35,D-223,the eighteen raids
+view length,3,36 to 42 s,D-231,"Greene's ride, about 39 s"
+ride,3,GL-GR | still at most 0.3 s | arrow ahead,"D-236, SR-06, SR-07",no halt from West Point to Charlotte
+number stands grown,3,2.1 to 2.75 s | at least 6,D-237,"grow_seconds 1.33, up and down: about 2.47 s"
+slow move,2,5.5 to 6.5 s,D-222..D-229,"one move, to a map with Savannah on it"
+slow move,3,5.5 to 6.5 s,D-222..D-229,"one move, to a map with Savannah on it"
+plan arrows,4,0; 1; 2; 3; 3; 3 | at the end GL-GR-P2 GL-MO-P2 GL-MO-P3,D-222..D-229,each with its number
+names at the end,2,NORTH CAROLINA; SOUTH CAROLINA; GEORGIA,D-222..D-229,
+names kept,3,NORTH CAROLINA; MA; CT; NJ; DE,D-230..D-234,
+place in view,2,"Savannah | [-81.0911, 32.0806]",D-222..D-229,
+place in view,3,"Savannah | [-81.0911, 32.0806]",D-222..D-229,
+box,2,at most 14 px too long at 1440x900; 144 px too long at 1280x720; 0 px too long at 1920x1080,"D-232, SR-66",
+loose edge,4,-84.9,D-222..D-229,the 1775 map's west edge
+setting,views[n=2].beat_seconds,2,D-222..D-229,
+setting,views[n=2].move_routes,"[""GL-CW-05""]",D-235..D-250,
+setting,views[n=3].seconds,39,D-231,
+setting,views[n=3].end_seconds,6,D-230..D-234,
+setting,views[n=3].end_fit,"[-83.0, 31.4, -72.8, 41.9]",D-230..D-234,
+setting,views[n=3].ahead_seconds,2,D-235..D-250,
+setting,views[n=3].grow_seconds,1.33,D-237,
+setting,page.playback.borders.dash,"[6, 3]",D-243..D-255,
+setting,page.playback.borders.width,1.3,D-243..D-255,
+setting,page.playback.bases[id=thr].lines_from,"""sc-1775""",D-243..D-255,
+only here,views,beat_seconds fade_routes fade_seconds end_fit end_seconds past_edge move_routes grow_seconds ahead_seconds name_leader | but trenton-lead-up-1776 trenton-aftermath-1777,SR-72,Trenton's two pages are built from this page's settings (25 Dec 2026)
+only here,playback,borders | but trenton-lead-up-1776 trenton-aftermath-1777,SR-72,
+only here,bases,lines_from | but trenton-lead-up-1776 trenton-aftermath-1777,SR-72,
+refuse,beat_seconds = 0,views: 2.beat_seconds = 0,"SR-23, D-222..D-229",
+refuse,"beat_seconds = ""two""","views: 2.beat_seconds = ""two""","SR-23, D-222..D-229",
+refuse,"fade_routes = [""GL-CW-04""]","views: 2.fade_routes = [""GL-CW-04""]","SR-23, D-222..D-229",
+refuse,fade_seconds = 3,views: 2.fade_seconds = 3,"SR-23, D-222..D-229",
+refuse,"end_fit = [-78.6, 31.75, -83.3, 36.3]","views: 2.end_fit = [-78.6, 31.75, -83.3, 36.3]","SR-23, D-222..D-229",
+refuse,"end_fit = [-83.3, 31.75, -78.6]","views: 2.end_fit = [-83.3, 31.75, -78.6]","SR-23, D-222..D-229",
+refuse,"past_edge = ""yes""","views: 2.past_edge = ""yes""","SR-23, D-222..D-229",
+refuse,fade_routes with no beat_seconds,views: 2.beat_seconds -,"SR-23, D-222..D-229",
+refuse,end_seconds with no end_fit,views: 4.end_seconds = 6,"SR-23, D-222..D-229",
+refuse,"view 2 move_routes = ""GL-CW-05""","views: 2.move_routes = ""GL-CW-05""","SR-23, D-235..D-250",
+refuse,"view 2 move_routes = [""GL-CW-04""]","views: 2.move_routes = [""GL-CW-04""]","SR-23, D-235..D-250",
+refuse,view 3 grow_seconds = 0,views: 3.grow_seconds = 0,"SR-23, D-235..D-250",
+refuse,view 3 grow_seconds = 9,views: 3.grow_seconds = 9,"SR-23, D-235..D-250",
+refuse,view 2 grow_seconds = 1.3,views: 2.grow_seconds = 1.3,"SR-23, D-235..D-250",
+refuse,view 3 ahead_seconds = 0,views: 3.ahead_seconds = 0,"SR-23, D-235..D-250",
+refuse,"view 3 ahead_seconds = ""two""","views: 3.ahead_seconds = ""two""","SR-23, D-235..D-250",
+refuse,view 4 ahead_seconds = 2,views: 4.ahead_seconds = 2,"SR-23, D-235..D-250",
+refuse,"view 1 name_leader = {""SOUTH CAROLINA"": [-76.6, 33.75]}","views: 1.name_leader = {""SOUTH CAROLINA"": [-76.6, 33.75]}","SR-23, D-235..D-250",
+refuse,"view 1 name_leader = {""CAROLINA"": [-76.6, 33.75, -79.3, 34.0]}","views: 1.name_leader = {""CAROLINA"": [-76.6, 33.75, -79.3, 34.0]}","SR-23, D-235..D-250",
+refuse,"view 1 name_leader = {""NORTH CAROLINA"": [-76.6, 33.75, -79.3, 34.0]}","views: 1.name_leader = {""NORTH CAROLINA"": [-76.6, 33.75, -79.3, 34.0]}","SR-23, D-235..D-250",
+refuse,"view 1 name_leader = [-76.6, 33.75, -79.3, 34.0]","views: 1.name_leader = [-76.6, 33.75, -79.3, 34.0]","SR-23, D-235..D-250",
+refuse,move_routes with no still_at,views: 2.still_at -,"SR-23, D-235..D-250",
+refuse,move_routes with no beat_seconds,views: 2.beat_seconds - ; 2.fade_routes - ; 2.fade_seconds -,"SR-23, D-235..D-250",
+refuse,"name_small = {""Nowhere"": {""at"": [-76.45, 38.65]}}","views: 1.name_small = {""Nowhere"": {""at"": [-76.45, 38.65]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,"name_small = {""MD"": {""at"": [-76.45]}}","views: 1.name_small = {""MD"": {""at"": [-76.45]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,"name_small = {""MD"": {""there"": [-76.45, 38.65]}}","views: 1.name_small = {""MD"": {""there"": [-76.45, 38.65]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,"name_small = {""MD"": {""lead"": [[-74, 38, -75, 38], [-74, 38, -75, 38], [-7","views: 1.name_small = {""MD"": {""lead"": [[-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38], [-74, 38, -75, 38]]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,"name_small = {""MD"": {""lead"": [[-74, 38]]}}","views: 1.name_small = {""MD"": {""lead"": [[-74, 38]]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,"name_small = {""Delaware Bay"": {""at"": [-76.45, 38.65]}}","views: 1.name_small = {""Delaware Bay"": {""at"": [-76.45, 38.65]}}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,a small-screen name that has a leader line already,"views: 1.name_small = {""SOUTH CAROLINA"": {""at"": [-76.45, 38.65]}} ; 1.name_leader = {""SOUTH CAROLINA"": [-78.5, 33.0, -80.5, 34.0]}","SR-23, the small-screen names, 23 Dec 2026",
+refuse,a number at a place and something else,"file: views[3].lines[6].tie = [""place:GLP36"", ""GL-GR-06""]","SR-23, D-325..D-332",
+refuse,a number on nothing,file: views[3].lines[6].tie = [],"SR-23, D-325..D-332",
+refuse,a gate switched off that the page has not,"sheet: gates.off = [""GRG0"", ""NOPE""]","SR-23, D-276",
+refuse,"borders {""dash"": ""4,2""}","map lines: playback.borders = {""dash"": ""4,2""}","SR-23, SR-37, D-243..D-255",
+refuse,"borders {""dash"": [4]}","map lines: playback.borders = {""dash"": [4]}","SR-23, SR-37, D-243..D-255",
+refuse,"borders {""dash"": [4, 0]}","map lines: playback.borders = {""dash"": [4, 0]}","SR-23, SR-37, D-243..D-255",
+refuse,"borders {""width"": 9}","map lines: playback.borders = {""width"": 9}","SR-23, SR-37, D-243..D-255",
+refuse,"borders {""opacity"": 0}","map lines: playback.borders = {""opacity"": 0}","SR-23, SR-37, D-243..D-255",
+refuse,"borders {""colour"": ""red""}","map lines: playback.borders = {""colour"": ""red""}","SR-23, SR-37, D-243..D-255",
+refuse,lines_from sc-1776,"map lines: playback.bases[id=thr].lines_from = ""sc-1776""","SR-23, SR-37, D-243..D-255",
+refuse,lines_from seaboard-1776,"map lines: playback.bases[id=thr].lines_from = ""seaboard-1776""","SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with dash [true, true]","map lines: playback.borders.dash = [true, true]","SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with dash [1000000000.0, 2]","map lines: playback.borders.dash = [1000000000.0, 2]","SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with dot_dash [0, 0]","map lines: playback.borders.dot_dash = [0, 0]","SR-23, SR-37, D-243..D-255",
+refuse,the page's borders with dot_width 9,map lines: playback.borders.dot_width = 9,"SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with unrun [""NO-SUCH-LINE""]","map lines: playback.borders.unrun = [""NO-SUCH-LINE""]","SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with unrun ""PROV-NC-SC-WEST""","map lines: playback.borders.unrun = ""PROV-NC-SC-WEST""","SR-23, SR-37, D-243..D-255",
+refuse,"the page's borders with colour ""red""","map lines: playback.borders.colour = ""red""","SR-23, SR-37, D-243..D-255",
+refuse,lines_from the base's own region,"map lines: playback.bases[id=rgn].lines_from = ""seaboard-1776""","SR-23, SR-37, D-243..D-255",
+refuse,lines_from a map with no boundary,map lines: reconstructions[id=seaboard-1776].features = [],"SR-23, SR-37, D-243..D-255",
+routes,,16 inferred of 26 moves | 1 on record as a march,"SR-56, D-309..D-315",the others are roads traced on the map
+straight move,GL-LE-02 to GL-LE-03,Leslie from the bar to Charleston: by water,"SR-56, D-309..D-315",
+fast march,GL-GR-01 to GL-GR-02,"Greene riding, 21 to 22 Oct","SR-56, D-309..D-315",
+fast march,GL-SA-00C to GL-SA-01,"the rout after Camden; the 20 Aug arrival is inferred, and no view draws it","SR-56, D-309..D-315",
+fast march,GL-LE-03 to GL-LE-04,"Leslie, 23 to 24 Dec; no view draws it","SR-56, D-309..D-315",
+route length,GL-CW-04 to GL-CW-05,97 to 130 km,D-325..D-332,"Cornwallis, Charlotte to Winnsboro"
+waypoint,"GL-CW-04 to GL-CW-05, Land's Ford","[-80.87861, 34.78861] | 0.2 km",D-325..D-332,
+waypoint,"GL-CW-04 to GL-CW-05, the Nation Ford road","[-80.889795, 35.167481] | 1 km",D-325..D-332,
