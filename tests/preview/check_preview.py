@@ -1032,6 +1032,29 @@ def course_moved(rev):
     return ['courses/hist-340/course.json', 'courses/hist-340/index.html']
 
 
+# Morgan, 30 Dec 2026 (the course pages get the black background of the rest of war-mapper.com: "it should take me to the pages on war-mapper using
+# the same background as others"). The thirty-fourth exception: a course page may differ from main only in the colours DARK_COURSE names.
+DARK_COURSE = (('background: var(--ink); color: #fff;', 'background: var(--ink); color: var(--paper);'),
+               ('background: var(--brass); color: #fff;', 'background: var(--brass); color: var(--paper);'),
+               ('.badge.cr { color: #8C2F1E; }', '.badge.cr { color: #E2806C; }'),
+               ('border: 2px solid var(--blue); background: #fff; }', 'border: 2px solid var(--blue); background: var(--panel); }'),
+               ('  body { background: #fff; font-size: 11pt; }', '  :root { color-scheme: light; --paper: #fff; --panel: #fff; --card: #fff; --ink: #1C2430; --soft: #4A4436; '
+                '--brass: #8A5A0A; --line: #D8CDB4; --blue: #1F5FA8; --green: #2F6B3A; }\n  .badge.cr { color: #8C2F1E; }\n  body { font-size: 11pt; }'))
+DARK_ROOT = (':root {\n  color-scheme: dark;\n  --paper: #080B10;\n  --panel: #17212E;\n  --card: #111924;\n  --ink: #E9E4D6;\n  --soft: #9AA6B6;\n'
+             '  --brass: #D2A24A;\n  --line: #243246;\n  --blue: #6FA8E6;\n  --green: #6FBF85;\n}')
+
+
+def dark_course_only(rev, f):
+    if not (f.startswith('courses/') and f.endswith('/index.html')): return False
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    old = old.decode('utf-8') if isinstance(old, bytes) else old
+    old, n = re.subn(r':root \{\n  color-scheme: light;[^}]*\}', lambda m: DARK_ROOT, old, count=1)
+    if n != 1: return False
+    for a, b in DARK_COURSE: old = old.replace(a, b)
+    return open(path, encoding='utf-8').read() == old
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -1111,8 +1134,11 @@ def main(argv):
     bad = [f for f in bad if f not in renamed]
     unnoted = [f for f in bad if historian_note_only(rev, f)]
     bad = [f for f in bad if f not in unnoted]
+    darkened = [f for f in bad if dark_course_only(rev, f)]
+    bad = [f for f in bad if f not in darkened]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if darkened: print('    the thirty-fourth exception, ordered by Morgan on 30 Dec 2026 (the course pages on the black background): %s differ%s from %s only in colours (dark_course_only())' % (', '.join(darkened), 's' if len(darkened) == 1 else '', rev))
     if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
