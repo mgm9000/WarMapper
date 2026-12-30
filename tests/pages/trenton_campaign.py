@@ -14,6 +14,7 @@ Morgan's review of 26 Dec 2026: "Trenton" once on View 2 (D-496), View 4's numbe
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C, event_buttons as E
+import draft_mark   # common puts tools/ on the path
 
 import re
 CHAPTER = 'trenton-campaign'; TAIL = '?chapter=' + CHAPTER
@@ -54,7 +55,7 @@ def public(rep):
     rep.ok(got == want, 'public: the course page links %s' % got)
     rep.ok('href="%s"' % CARD in read('index.html'), 'public: the main page card does not open View 1')
     for rel in [('chapters', CHAPTER, 'index.html')] + [('playbacks', p, 'index.html') for p in (LU, 'trenton', AF)]:
-        t = read(*rel)
+        t = draft_mark.strip(read(*rel))
         rep.ok('name="robots" content="noindex"' not in t[:600] and 'PREVIEW' not in t and 'A preview for review' not in t, 'public: %s still reads as a preview' % '/'.join(rel))
     for p in (LU, 'trenton', AF):
         t = json.dumps(C.battle(p)); left = re.findall(r'Morgan to review|by Claude \(Opus\)|data pilot spreadsheet', t)

@@ -35,6 +35,7 @@ import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
+import draft_mark  # noqa: E402
 
 
 def git_show(rev, path):
@@ -42,11 +43,19 @@ def git_show(rev, path):
     return r.stdout if r.returncode == 0 else None
 
 
+def draft_marked(rev, f):
+    """Morgan, 29 Dec 2026 (hosting plan, step 3, part 6): every page on the draft site carries a "Draft" ribbon and a noindex tag (tools/draft_mark.py).
+    True if the page `f` is main's page with exactly those two blocks, as the builder writes them, and nothing else different."""
+    if not f.endswith('.html'): return False
+    old = git_show(rev, f)
+    return old is not None and open(os.path.join(ROOT, f), 'rb').read().decode('utf-8') == draft_mark.add(draft_mark.strip(old.decode('utf-8')), draft_mark.address(f))
+
+
 def identical(rev):
     files = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', rev, '--', 'playbacks', 'courses', 'index.html'], capture_output=True, text=True).stdout.split()
     files = [f for f in files if f.endswith(('battle.json', 'index.html', 'course.json', 'names.html', 'names.csv'))]
     files = [f for f in files if not (f.startswith('playbacks/') and f.split('/')[1] in preview_only())]   # a preview's own pages are the preview: they change until promotion
-    bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f)]
+    bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f) and not draft_marked(rev, f)]
     return files, bad
 
 
@@ -814,7 +823,7 @@ def chapter_files():
         sp = os.path.join(ROOT, 'chapters', cid, 'index.html')
         if not os.path.exists(sp): bad.append('no start page chapters/%s/index.html (python3 tools/build.py)' % cid)
         else:
-            t = open(sp, encoding='utf-8').read(); hidden = 'name="robots" content="noindex"' in t
+            t = draft_mark.strip(open(sp, encoding='utf-8').read()); hidden = 'name="robots" content="noindex"' in t   # the draft site's own tag is on every page
             if cid not in PROMOTED:
                 if not hidden: bad.append('the start page carries no noindex')
             else:

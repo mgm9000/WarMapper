@@ -17,6 +17,7 @@ import os, re, sys, json, html, base64, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import page_catalog
+import draft_mark   # the "Draft" ribbon and the noindex tag every page on the draft site carries (29 Dec 2026)
 # The pages, from the catalog (catalog.json, which tools/export_battles.py makes from the `status` column of the Playbacks sheets; since
 # 29 Dec 2026, before that three lists typed here). To add, retire or hide a page, change its row and run the export: docs/battle-file.md.
 #   BATTLES        every page that is built: final, draft and preview
@@ -38,7 +39,8 @@ def read(path):
     return open(path, encoding='utf-8').read()
 
 
-SITE = page_catalog.SITE   # the main page; a page on the site links to it relatively, a single file (offline copy, artifact) to the site itself
+SITE = draft_mark.LIVE + 'maps/'   # an offline copy's way home, on www.war-mapper.com (29 Dec 2026). It ends in maps/ because the player
+# also builds its links to chapters and other pages from this address; www.war-mapper.com/maps/ itself forwards to the home page
 
 
 def page(battle, app, home='../../', folder=None):
@@ -55,6 +57,11 @@ def page(battle, app, home='../../', folder=None):
     title = re.search(r'<title>.*?</title>', out).group(0)
     head = HEAD.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1) if battle in PREVIEW_ONLY and not folder else HEAD
     return head % title + out.replace(title, '', 1) + '\n</body></html>\n'
+
+
+def site_page(name):
+    """playbacks/<name>/index.html as the draft site serves it: the page, its noindex tag and its Draft ribbon."""
+    return draft_mark.add(page(name, '../../app'), draft_mark.address('playbacks/%s/index.html' % name))
 
 
 def retired_page(name):
@@ -297,7 +304,7 @@ def course_page(cdir):
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
-    return out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer))
+    return draft_mark.add(out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer)), draft_mark.address('courses/%s/index.html' % os.path.basename(os.path.normpath(cdir))))
 
 
 def names_index(gaz, forms, title, home='../../', maps=None):
@@ -348,6 +355,7 @@ def build_courses():
                 import export_battles as E
                 W = E.load()
                 html_, csv_ = names_index(W['Gazetteer'], W['Name forms'], ni['title'], home='../../')
+                html_ = draft_mark.add(html_, draft_mark.address('courses/%s/names.html' % os.path.basename(os.path.normpath(cdir))))
                 open(os.path.join(cdir, 'names.html'), 'w', encoding='utf-8').write(html_)
                 open(os.path.join(cdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
                 print('courses/%s' % name, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
@@ -391,6 +399,7 @@ def build_chapters():
             b = json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
             items += '<li><a href="../../playbacks/%s/?chapter=%s">%s<span>%s</span></a></li>' % (p, cid, html.escape(b['title']), html.escape(b.get('subtitle', '')))
         out = CHAPTER_PAGE % dict(chapter_head(ch), title=html.escape(ch['title']), items=items, how=how)
+        out = draft_mark.add(out, '' if ch.get('noindex') else draft_mark.address('chapters/%s/index.html' % cid))
         os.makedirs(os.path.join(d, cid), exist_ok=True)
         open(os.path.join(d, cid, 'index.html'), 'w', encoding='utf-8').write(out)
         print('chapters/%s' % cid, 'index.html', len(out.encode('utf-8')))
@@ -430,7 +439,7 @@ def main(argv):
     battles = args or ([] if only_courses else BATTLES)
     for b in battles:
         assert b in BATTLES, b
-        html = page(b, '../../app')
+        html = site_page(b)
         open(os.path.join(ROOT, 'playbacks', b, 'index.html'), 'w', encoding='utf-8').write(html)
         print(b, 'index.html', len(html.encode('utf-8')))
         if bundle:

@@ -27,6 +27,7 @@ import html as H, json, os, re, sys
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+import draft_mark   # common puts tools/ on the path
 
 CHID = 'hist-340-greene'; ORDER = C.CHAPTER_PAGES
 DRAGOONS = ('C-US-WASH', 'C-BR-17', 'C-BR-OGIL', 'C-BR-LEGC', 'G-US-WASH', 'G-US-LEEC', 'G-BR-TARL')   # SR-73 (D-452, 24 Dec 2026): the chapter's units the sources call dragoons; Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word
@@ -181,7 +182,7 @@ def promoted(rep):
         for path, x in strings({k: v for k, v in o.items() if k != 'sources'}):
             if not path.endswith(('.review', '.based_on')): rep.ok('preview' not in x.lower(), '%s%s: still says "preview": %s' % (name, path, x[:80]))
     for rel in [os.path.join('chapters', CHID, 'index.html')] + [os.path.join('playbacks', p, 'index.html') for p in ORDER]:
-        rep.ok('name="robots" content="noindex"' not in read_text(rel)[:600], '%s: still carries noindex' % rel)
+        rep.ok('name="robots" content="noindex"' not in draft_mark.strip(read_text(rel))[:600], '%s: still carries noindex' % rel)
     for p in ORDER: rep.ok(os.path.exists(os.path.join(C.ROOT, 'playbacks', p, 'index.html')), 'course page: %s is not built' % p)
 
 

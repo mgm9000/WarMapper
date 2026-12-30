@@ -21,7 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [p for p in (os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'pipeline')) if p not in sys.path]
 import data_io
 
-SITE = 'https://mgm9000.github.io/WarMapper/'
+SITE = 'https://mgm9000.github.io/WarMapper/'   # the draft site
+LIVE_SITE = 'https://www.war-mapper.com/maps/'   # where a final page is once Publish has been pressed (hosting plan step 3)
 CATALOG, INDEX = 'catalog.json', 'docs/page-index.md'
 KINDS = {'tactical': 'battle', 'operational': 'operation', 'orientation': 'orientation'}   # the preset a page is based on, and the word for that kind of map
 MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -153,7 +154,7 @@ def index(doc, W):
     for p in doc['pages']: n[p['status']] = n.get(p['status'], 0) + 1
     out = ['# Every page, and where its words are', '',
            '**Do not edit anything under `playbacks/`: those files are generated, and the next build writes over them.** The same goes for `catalog.json`, `chapters/`, each course\'s `index.html` and this list itself.', '',
-           'This list is made from the battle data by `tools/export_battles.py`. %d pages: %s. The draft links open the pages on the draft site, mgm9000.github.io/WarMapper.' % (len(doc['pages']), ', '.join('%d %s' % (n[s], s) for s in data_io.statuses() if s in n)), '',
+           'This list is made from the battle data by `tools/export_battles.py`. %d pages: %s. The draft links open the pages on the draft site, mgm9000.github.io/WarMapper. The live links open them on www.war-mapper.com, where a change shows only after Publish.' % (len(doc['pages']), ', '.join('%d %s' % (n[s], s) for s in data_io.statuses() if s in n)), '',
            '## To change a few words', '',
            '1. Find the page below and open the CSV file that holds the words. The name in front of the files (`mylae`, say) is what to search for in them: it is on every row that belongs to the page. A name in capitals belongs to a campaign or a battle, and other pages may share its rows.',
            '2. On GitHub, press the pencil and change the words only. Leave every comma and quotation mark between the cells as it is. If your new words have a comma in them, the whole cell must stand between double quotation marks.',
@@ -170,8 +171,9 @@ def index(doc, W):
     for w in dict.fromkeys(p['war']['id'] for p in doc['pages']):
         P = [p for p in doc['pages'] if p['war']['id'] == w]; order = {c['id']: i for i, c in enumerate(doc['chapters'])}
         P.sort(key=lambda p: (p['status'] == 'retired', order.get((p['chapter'] or {}).get('id'), len(order)), (p['chapter'] or {}).get('position', 0)))   # the chapters in turn, then the pages in none, then the retired
-        out += ['## ' + P[0]['war']['name'], '', '| Page | Campaign | Chapter | Status | Draft link | Where its words are |', '|---|---|---|---|---|---|']
-        out += ['| %s | %s | %s | %s | [%s](%s%s) | %s |' % (cell(p['title']), cell('<br>'.join(c['name'] for c in p['campaigns']) or 'none'), chapter(p), status(p), p['id'], SITE, p['path'], words(p)) for p in P] + ['']
+        out += ['## ' + P[0]['war']['name'], '', '| Page | Campaign | Chapter | Status | Draft link | Live link | Where its words are |', '|---|---|---|---|---|---|---|']
+        live = lambda p: '[open](%s%s)' % (LIVE_SITE, p['path']) if p['status'] == 'final' else 'not published'
+        out += ['| %s | %s | %s | %s | [%s](%s%s) | %s | %s |' % (cell(p['title']), cell('<br>'.join(c['name'] for c in p['campaigns']) or 'none'), chapter(p), status(p), p['id'], SITE, p['path'], live(p), words(p)) for p in P] + ['']
     return '\n'.join(out)
 
 

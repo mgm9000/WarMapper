@@ -69,7 +69,7 @@ def page_current(name):
     sys.path.insert(0, os.path.join(ROOT, 'tools')); import build
     p = os.path.join(ROOT, 'playbacks', name, 'index.html')
     if name in build.RETIRED: return os.path.exists(p) and open(p, encoding='utf-8').read() == build.retired_page(name)   # a retired page (20 Dec 2026, SC-20) is its pointer
-    return os.path.exists(p) and open(p, encoding='utf-8').read() == build.page(name, '../../app')
+    return os.path.exists(p) and open(p, encoding='utf-8').read() == build.site_page(name)
 
 
 def changes(old, new):
