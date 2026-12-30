@@ -22,7 +22,7 @@ def main():
         print('  %s %s%s' % ('ok  ' if cond else 'FAIL', what, ': ' + more[-400:] if more and not cond else ''))
         if not cond: bad.append(what)
     with tempfile.TemporaryDirectory() as td:
-        for d in ('tools', 'pipeline', 'data', 'playbacks', 'chapters', 'courses', 'app', 'docs', 'assets'):
+        for d in ('tools', 'pipeline', 'data', 'playbacks', 'chapters', 'courses', 'for-students', 'wars-and-campaigns', 'app', 'docs', 'assets'):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(td, d), ignore=shutil.ignore_patterns('__pycache__', 'legacy'))
         shutil.copy(os.path.join(ROOT, 'catalog.json'), td)
         data_io.use(os.path.join(td, 'data', 'WarMapper battle data'))
@@ -31,7 +31,7 @@ def main():
         def read(f):
             with open(os.path.join(td, f), encoding='utf-8', newline='') as x: return x.read()
         def everything():   # what the export and the build write
-            return {os.path.relpath(os.path.join(d, f), td): open(os.path.join(d, f), 'rb').read() for top in ('playbacks', 'chapters', 'courses') for d, _, fs in os.walk(os.path.join(td, top)) for f in fs if f.endswith(('.json', '.html', '.csv'))}
+            return {os.path.relpath(os.path.join(d, f), td): open(os.path.join(d, f), 'rb').read() for top in ('playbacks', 'chapters', 'courses', 'for-students', 'wars-and-campaigns') for d, _, fs in os.walk(os.path.join(td, top)) for f in fs if f.endswith(('.json', '.html', '.csv'))}
         def row(**cells): data_io.table(WAR, 'Playbacks').set(PAGE, **cells); data_io.save()
         def entry(p): return next((x for x in json.loads(read('catalog.json'))['pages'] if x['id'] == p), None)
         noindex = '<meta name="robots" content="noindex">'

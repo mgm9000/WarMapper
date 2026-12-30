@@ -6,10 +6,12 @@ A page here is a short set of maps on one subject: a title, a one-line introduct
 | --- | --- |
 | `page.html` | The template, the same for every course. `tools/build.py` fills it in. |
 | `<course>/course.json` | The data for one course (format `warmapper-course/2`). Edit this, not the page. |
-| `<course>/index.html` | The built page. Do not edit by hand; run `python3 tools/build.py courses`. |
+| `../<path>/index.html` | The built page, at the address `course.json` names in `path` (under `for-students/` or `wars-and-campaigns/`). Do not edit by hand; run `python3 tools/build.py courses`. |
+| `us-civil-war/later.json` | The Civil War section and its bibliography, kept for the page to be made; nothing reads it. |
 
 ## What `course.json` holds
 
+- `path`: where the page stands, two folders deep, e.g. `for-students/american-revolution`. A page that has moved keeps a short forwarding page at its old address (`MOVED` in `tools/build.py`).
 - `id`, `code`: the set's id (the folder name) and a short public name ("U.S. Military History"). Each map's last "Next" button leads to this page and is labelled with that name (`tools/export_battles.py`). Neither holds a course number.
 - `page`: the text of the page: `title`, `lead` (the one line under the title), `maps_heading` ("Maps"), `references_heading` ("Bibliography"), `footer_note`, and `references`, the bibliography: a list of `{text, url}` in alphabetical order. In `text`, `*Title*` is shown in italics; `url` is optional.
 - `sections`: one per part of the set, in page order. Each has an `id`, a `title`, `playbacks` and, optionally, `chapters`.

@@ -100,8 +100,8 @@ def formats(rep):
 
 
 GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
-COURSE_PAGES = ['', 'courses/us-military-history/', 'courses/punic-wars/']                                # the main page and the course pages
-PLAIN_PAGES = ['courses/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these declare no Zilla Slab: asked only about Google
+COURSE_PAGES = ['', 'for-students/american-revolution/', 'wars-and-campaigns/punic-wars/']                                # the main page and the course pages
+PLAIN_PAGES = ['wars-and-campaigns/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these declare no Zilla Slab: asked only about Google
 # check() alone is true for a family no page declares, so a face that has really loaded is asked for as well
 ZILLA = ("() => [document.fonts.check('600 12px \"Zilla Slab\"'),"
          " Array.from(document.fonts).some(f => f.family.replace(/[\"']/g, '') === 'Zilla Slab' && f.weight === '600' && f.status === 'loaded')]")
@@ -509,7 +509,9 @@ def told_apart(page, D, R, a='this branch', b='origin/main'):
 def main_copy():
     """origin/main's pages in a folder of their own"""
     other = tempfile.mkdtemp(prefix='wm-main-')
-    subprocess.run('git archive origin/main app chapters playbacks courses index.html | tar -x -C %s' % other, shell=True, cwd=C.ROOT, check=True)
+    tops = 'app chapters playbacks courses for-students wars-and-campaigns index.html'.split()   # git archive stops at a folder main does not have
+    tops = subprocess.run(['git', '-C', C.ROOT, 'ls-tree', '--name-only', 'origin/main', '--'] + tops, capture_output=True, text=True, check=True).stdout.split()
+    subprocess.run('git archive origin/main %s | tar -x -C %s' % (' '.join(tops), other), shell=True, cwd=C.ROOT, check=True)
     was, now = (os.path.join(other, 'chapters', n + '.json') for n in ('hist-340-greene', 'greene-southern-campaign'))
     if os.path.exists(was) and not os.path.exists(now): shutil.copy(was, now)   # 30 Dec 2026: the chapter's new name, so main's pages open with the same ?chapter=
     return other

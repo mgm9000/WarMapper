@@ -12,7 +12,7 @@ CID = 'greene-southern-campaign'
 def main():
     bad = []
     with tempfile.TemporaryDirectory() as td:
-        for d in ('tools', 'pipeline', 'data', 'playbacks', 'chapters', 'courses', 'app'):
+        for d in ('tools', 'pipeline', 'data', 'playbacks', 'chapters', 'courses', 'for-students', 'wars-and-campaigns', 'app'):
             shutil.copytree(os.path.join(ROOT, d), os.path.join(td, d), ignore=shutil.ignore_patterns('__pycache__'))
         chapter = os.path.join(td, 'chapters', CID + '.json')
         def read(): return open(chapter, 'rb').read()

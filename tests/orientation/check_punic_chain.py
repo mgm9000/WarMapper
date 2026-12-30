@@ -130,7 +130,7 @@ def browser(slots, files, out, do_time, mode='full'):
             if i and slots[i - 1][2].get('playback') and not back: bad.append('%s: no way back to %s' % (tag, slots[i - 1][2]['playback']))
             pg.screenshot(path=os.path.join(out, '%s-end.png' % pb))
             if go:
-                n = nxt[s['id']]; want = ('playbacks/%s/' % n['playback']) if n and n.get('playback') else 'courses/punic-wars/'
+                n = nxt[s['id']]; want = ('playbacks/%s/' % n['playback']) if n and n.get('playback') else 'wars-and-campaigns/punic-wars/'
                 try:
                     with pg.expect_navigation(timeout=60000): pg.click('.cbl.on button[data-lnk]')   # by selector: the pane redraws a few seconds after the jump, so a held handle can go stale
                     if want not in pg.url: bad.append('%s: Next lands at %s, expected …%s' % (tag, pg.url.replace(root, ''), want))
