@@ -355,10 +355,10 @@ def names_index(gaz, forms, title, home='../../', maps=None):
         esc(r['kind']), esc(r['country']), esc(r['ident']), esc(r['ancient']), esc(r['forms']), esc(r['modern']), esc(r['country']), esc(r['kind']), esc(r['ident']), esc(r['ident']),
         ('<a href="%s">map</a>' % esc(r['map'])) if r['map'] else '') for r in rows)
     html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>'
-            'body{font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;margin:0;color:#1f1a14;background:#faf7f0}main{max-width:1100px;margin:0 auto;padding:18px}'
-            'h1{font:600 24px Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:6px}'
-            'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;vertical-align:top}th{font-size:12px;color:#6b5f4d}.f{font-size:12px;color:#6b5f4d}'
-            '.i-certain{color:#2e6b2e}.i-probable{color:#8a6d00}.i-disputed,.i-unknown{color:#a33}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
+            ':root{color-scheme:dark}body{font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;margin:0;color:#e9e4d6;background:#080b10}a{color:#f0c874}main{max-width:1100px;margin:0 auto;padding:18px}'
+            'h1{font:600 24px Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #243246;border-radius:6px;background:#111924;color:#e9e4d6}'
+            'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #243246;vertical-align:top}th{font-size:12px;color:#9aa6b6}.f{font-size:12px;color:#9aa6b6}'
+            '.i-certain{color:#8fcf9a}.i-probable{color:#f0c874}.i-disputed,.i-unknown{color:#e07a6b}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
             '<p><a href="%s">&larr; WarMapper</a></p><h1>%s</h1><p>Every place on these maps, by its ancient and its modern name. An identification marked probable, disputed or unknown is a judgement from the sources; the map draws the adopted one and the side pane gives the others.</p>'
             '<div class="bar"><input id="q" type="search" placeholder="Search an ancient or modern name" aria-label="Search"><select id="k"><option value="">Kind: all</option>%s</select>'
             '<select id="c"><option value="">Modern country: all</option>%s</select><select id="i"><option value="">Certainty: all</option>%s</select><a href="names.csv" download>Download CSV</a></div>'

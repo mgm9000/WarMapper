@@ -608,6 +608,21 @@ def battle_of_trenton_only(rev, path):
     return new != old and new == open(here, 'rb').read()
 
 
+def course_dark_only(rev, path):
+    """Morgan, 30 Dec 2026 (on the Punic Wars course page: "Should be same theme as all others in war-mapper", and "The title byline can just be: The
+    three wars between Rome and Carthage."). The thirty-fourth exception to "every standard page stays byte-identical to main": the course pages and the
+    names page may differ from main in their own style sheet, and the Punic Wars page and file in that one line, and in nothing else."""
+    pages = ('courses/punic-wars/index.html', 'courses/punic-wars/names.html', 'courses/us-military-history/index.html')
+    if path not in pages + ('courses/punic-wars/course.json',): return False
+    old = git_show(rev, path); here = os.path.join(ROOT, path)
+    if old is None or not os.path.exists(here): return False
+    was, now = 'The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.', 'The three wars between Rome and Carthage.'
+    a, b = old.decode('utf-8'), open(here, 'rb').read().decode('utf-8')
+    if path.startswith('courses/punic-wars/'): a = a.replace(was, now)
+    if path in pages: a, b = (re.sub(r'<style>.*?</style>', '', x, count=1, flags=re.S) for x in (a, b))   # the page's own sheet, the first
+    return a == b
+
+
 def home_card_only(rev):
     """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
     old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
@@ -1038,6 +1053,8 @@ def main(argv):
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    darkened = sorted(f for f in bad if course_dark_only(rev, f))
+    bad = [f for f in bad if f not in darkened]
     moved = course_moved(rev)
     unnamed = sorted(f for f in bad if f not in moved and course_unnamed(rev, f))
     bad = [f for f in bad if f not in unnamed and f not in moved]
@@ -1139,6 +1156,7 @@ def main(argv):
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
+    if darkened: print('    the thirty-fourth exception, ordered by Morgan on 30 Dec 2026 (the course pages in the site\'s dark theme, a shorter line under the Punic Wars title): %d files differ from %s only as course_dark_only() says' % (len(darkened), rev))
     if unnamed or moved: print('    the thirty-third exception, ordered by Morgan on 30 Dec 2026 (no course number or class date in public): %d files differ from %s only in the names UNNAMED lists (course_unnamed()), and the course page stands at its new address (course_moved())' % (len(unnamed) + len(moved), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))
