@@ -49,3 +49,5 @@ refuse,a closing unit that stays on the map,"close.with += ""G-BR-33""",D-333..D
 refuse,a closing unit that outlasts the column,"close.track = ""G-US-GREEN""",D-333..D-341,
 refuse,a closing with no minutes,close.minutes -,D-333..D-341,
 refuse,a pace with an approach,"approach = {""track"": ""G-BR-TARL"", ""row"": ""GP114"", ""from"": ""1781-03-15T12:00"", ""to"": ""1781-03-15T12:10"", ""seconds"": 3}",D-333..D-341,
+setting,playback.key.standard,true,D-114,the chapter's key
+setting,playback.key.side_words,true,D-114,

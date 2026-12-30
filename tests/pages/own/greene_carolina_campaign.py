@@ -1,42 +1,26 @@
-r"""The regression check of Greene's campaign in the Carolinas (`greene-carolina-campaign`), from the HIST 340 Greene chapter and alone
-(21 Dec 2026, the check diet: what check_fix11, check_fix15, check_fix18 and check_fix23 asked of this page, without their snapshots).
+r"""What only Greene's campaign in the Carolinas is asked (tests/pages/tables/greene-carolina-campaign.csv holds the rest; 29 Dec 2026, prompt 4; until then tests/pages/campaign.py and
+parts/campaign_commanders.py).
 
-  python3 tests/pages/campaign.py                the quick tier: the rows, routes and settings (no browser), the page played through at 1440x900, a phone
-  python3 tests/pages/campaign.py --tier full    and two more sizes, presenter mode, Back, the pane, a phone, links to legs, the page alone
-
-Rules and decisions:
-  - D-265..D-274 (Fix 11): six views, one a leg, 4, 4, 4, 5, 6 and 5 numbered lines, each sourced and tied to a mark; the standard page has no views;
-    the exporter refuses bad values; the legs' box rules (tests/pages/legs.py);
-  - D-283..D-290 (Fix 15) and SR-56: every move follows a road or has a recorded reason; routes low, kind land, with a method and a basis; crossings as
-    waypoints; no main river crossed but at a road; no march over 40 km a day but the one recorded;
-  - D-325..D-332 (Fix 18): from the chapter Morgan (brigade since 27 Dec 2026) until Greene takes command on 30 Jan, then Greene (army), never both, never neither; no
-    note calls a road "straight";
-  - D-397..D-405 (Fix 23): pace_seconds 74, the box 2 s then a 0.5 s fade, the camera's move 2 s; the page about 106 s at every size;
-  - SR-24, D-367..D-386: a phone has no box, a card that names the leg;
-  - D-171 (Morgan, 27 Dec 2026: "I agree with the proposal a", "Also provide a link to the battle."): leg 1's box opens on one paragraph, the result of
-    Cowpens, with no number, no dash and no indent; the map waits its reading time (3 words a second, at least 4 s) before number 1; under it "Open the
-    full battle" opens Cowpens in a new tab by click, by key and by a tap on a phone, and the leg waits while the reader is away; Gate I is as it was.
+  - D-325..D-332 (Fix 18): from the chapter Morgan (brigade since 27 Dec 2026) until Greene takes command on 30 Jan, then Greene (army), never both, never neither, on a phone and by a link
+    too; the page opened alone shows Greene throughout; the clash "Cowpens" is named on leg 1, clear of the box; no note calls a road "straight";
+  - D-171 (Morgan, 27 Dec 2026: "I agree with the proposal a", "Also provide a link to the battle."): leg 1's box opens on one paragraph, the result of Cowpens, with no number, no dash and no
+    indent; the map waits its reading time (3 words a second, at least 4 s) before number 1; under it "Open the full battle" opens Cowpens in a new tab by click, by key and by a tap on a
+    phone, and the leg waits while the reader is away.
 """
-import os, re, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import common as C, legs
+import json, re
+import common as C
 
-PAGE = 'greene-carolina-campaign'; AMERICANS = {'GC-MO', 'GC-GR'}; NUMS = [4, 4, 4, 5, 6, 5]; LENGTH = (100, 120)   # 111 s since 27 Dec 2026 (106 before the opening paragraph)
+PAGE = 'greene-carolina-campaign'; AMERICANS = {'GC-MO', 'GC-GR'}; MORE = {'names': ['Cowpens']}
 OPENING = "Morgan has destroyed Tarleton's force at Cowpens. Cornwallis is already marching into North Carolina."   # the wording Morgan picked, 27 Dec 2026
-READ = max(4, len(OPENING.split()) / 3); SKIP = {0: 1}   # leg 1 has one line before its number 1
-C.MORE[PAGE] = {'names': ['Cowpens']}
+READ = max(4, len(OPENING.split()) / 3)
 
 
-def formats(rep):
-    for v in C.entry(PAGE)['views']:
-        want = {'pace_seconds': 74, 'run_on_seconds': 2, 'fade_out_seconds': 0.5, 'ease_seconds': 2}
-        rep.ok({k: v.get(k) for k in want} == want, 'format: view %d has %s, not %s (D-401)' % (v['n'], {k: v.get(k) for k in want}, want))
-    e = C.entry(PAGE); V = e['views']; top = V[0]['lines'][0]
-    rep.ok((top['kind'], top['number'], top['text']) == ('plain', None, OPENING) and set(top['sources']) == {'S148', 'S166'}, 'format: leg 1 opens on %s (D-171)' % top)
-    rep.ok(sum(l['kind'] == 'plain' for v in V for l in v['lines']) == 1 and [bool(v.get('read_first')) for v in V] == [True] + [False] * 5, 'format: the one opening paragraph, and its wait, are not on leg 1 alone (D-171)')
-    C.part(rep, 'campaign_views')                     # Fix 11: six views, their lines, sources and ties; the exporter's refusals
-    C.part(rep, 'campaign_routes')                    # Fix 15: the routes follow roads (files only)
-    C.part(rep, 'campaign_commanders')                # Fix 18: Cornwallis by the Nation Ford road; no "straight"; the exporter's refusals (files only)
+def files(rep, table):
+    rep.ok([bool(v.get('read_first')) for v in table.V] == [True] + [False] * 5, 'format: the wait for the opening paragraph is not on leg 1 alone (D-171)')
+    rep.ok([t['id'] for t in table.b['tracks']] == ['GC-GR', 'GC-CW', 'GC-WL'] and 'GC-MO' not in json.dumps(table.b), 'format: the standard campaign page carries the split')
+    for t in table.b['tracks']:
+        for s in t['steps']:
+            if s['id'] in ('GC-GR-06', 'GC-CW-08', 'GC-CW-13'): rep.ok('straight' not in s['notes'] and 'inferred' in s['notes'], '%s: the note still says straight' % s['id'])
 
 
 def who(R, rep, W, legs_=range(6)):
@@ -66,6 +50,9 @@ def reading(R, rep, W):
     rep.ok(READ - 0.1 <= s <= READ + 0.3, '%s leg 1: the opening paragraph stands %.1f s before number 1, not %.1f' % (W, s, READ))
     at = {tuple((u[0], round(u[1]), round(u[2])) for u in r['u']) for r in lit[2:]}; rep.ok(len(at) <= 1, '%s leg 1: a force moves while the opening paragraph is read' % W)
     rep.note('%s: the opening paragraph %.1f s' % (W, s))
+
+
+def played(R, L, rep, W, table): who(R, rep, W); reading(R, rep, W)
 
 
 TOP = """(()=>{const b=document.getElementById('vwbox'),h=b.querySelector('h2'),p=h.nextElementSibling,t=p.querySelector('.vwt'),k=p.querySelector('.vwfull'),x=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()},v=__wm.views();
@@ -111,29 +98,17 @@ def opening(br, rep):
     rep.ok(abs(y - y2) <= 1, '%s: the text jumped from %d to %d px when a line lit' % (W, y, y2)); opens(pg, lambda: pg.tap('#panel .vwfull'), rep, W + ', a tap'); cx.close()
 
 
-def quick(br, rep):
-    R, kb, gates, errs = C.recording(br, PAGE); rep.ok(not errs, '1440x900: page errors: %s' % errs[:2])
-    legs.judge(R, rep, '1440x900', NUMS, LENGTH, skip=SKIP); who(R, rep, '1440x900'); reading(R, rep, '1440x900')
-    opening(br, rep)
-    C.phone(br, PAGE, rep)
+def quick(br, rep, table): opening(br, rep)
 
 
-def full(br, rep, argv):
-    for w, h in C.FULL_SIZES[1:]:
-        W = '%dx%d' % (w, h); R, kb, gates, errs = C.recording(br, PAGE, w, h); legs.judge(R, rep, W, NUMS, LENGTH, skip=SKIP); who(R, rep, W); reading(R, rep, W); rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
-    legs.walk(br, rep, PAGE, NUMS, 'cowpens', 'CGE25', 4, 'Pyle', skip=SKIP)
-    pg, errs = C.open_stepped(br, PAGE, C.PHONE[0], C.PHONE[1]); pg.evaluate('q=>{window.__more=q}', C.MORE[PAGE]); R, kb, gates = C.play(pg, PAGE, stop_at=2); who(R, rep, '390x844', (0, 1)); rep.ok(not errs, '390x844: page errors: %s' % errs[:2]); pg.close()
+def full(br, rep, table):
+    pg, errs = table.open(br, *C.PHONE); pg.evaluate('q=>{window.__more=q}', dict(MORE, points=[])); R, kb, gates = C.play(pg, PAGE, stop_at=2); who(R, rep, '390x844', (0, 1)); rep.ok(not errs, '390x844: page errors: %s' % errs[:2]); pg.close()
     drawn = 'window.U?U.u.map(u=>u[0]):[]'
     for vw, want in ((1, 'GC-MO'), (2, 'GC-GR'), (3, 'GC-GR'), (6, 'GC-GR')):   # a link to a leg shows the leg's end; a link to leg 1 plays it
-        pg, errs = C.open_stepped(br, PAGE, 1440, 900, C.CH + '#vw=%d' % vw)
+        pg, errs = table.open(br, more='#vw=%d' % vw)
         for _ in range(60):
             if pg.evaluate(drawn): break
             C.tick(pg)
         g = set(pg.evaluate(drawn)) & AMERICANS; rep.ok(g == {want} and not errs, 'a link to leg %d: the Americans shown are %s, not %s %s' % (vw, sorted(g), want, errs[:1])); pg.close()
     for day in ('1781-01-18', '1781-01-28', '1781-01-30', '1781-02-02'):   # the standard page shows Greene throughout
         pg, errs = C.open_stepped(br, PAGE, 1440, 900, '#at=' + day); C.tick(pg, 10); u = set(pg.evaluate(drawn)); rep.ok('GC-GR' in u and 'GC-MO' not in u and not errs, '%s without the chapter: %s %s' % (day, sorted(u), errs[:1])); pg.close()
-    C.part(rep, 'campaign_routes', '--browser')
-
-
-if __name__ == '__main__':
-    sys.exit(C.run(sys.modules[__name__], sys.argv[1:]))

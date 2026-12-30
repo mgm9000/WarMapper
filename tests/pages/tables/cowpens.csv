@@ -50,3 +50,5 @@ refuse,an approach by a row with no road,"approach.row = ""CP40""",D-301..D-308,
 refuse,a line with no source,"lines[2].source_ids = """"",D-301..D-308,
 refuse,a line tied to another event's row,"lines[2].tie = ""CE05; CP37""",D-301..D-308,
 refuse,numbers out of order,lines[2].number = 7,D-301..D-308,
+setting,playback.key.standard,true,D-114,the chapter's key
+setting,playback.key.side_words,true,D-114,

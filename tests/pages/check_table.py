@@ -1,8 +1,12 @@
-r"""One check for every battle that a chapter opens with a box of numbered events: what is asked of the page comes from its table, tests/pages/tables/<page>.csv, one
-row a question (29 Dec 2026, item 3 of the efficiency review, prompt 3; Morgan chose the CSV). A new battle needs a table and no program: docs/testing.md, "A new battle's checks".
+r"""The check of every page and chapter that has a table: what is asked comes from the table, tests/pages/tables/<page>.csv or tables/chapters/<chapter>.csv, one row a question (29 Dec
+2026, item 3 of the efficiency review, prompts 3 and 4; Morgan chose the CSV). A new battle, a new page in views or a new chapter needs a table and no program: docs/testing.md, "A new battle's checks".
 
   python3 tests/pages/check_table.py cowpens                the quick tier: the rows and settings (no browser), the page played through at 1440x900, Back, a phone, the page alone
-  python3 tests/pages/check_table.py cowpens --tier full    and two more sizes, presenter mode, reloads, Start over, jumps, a drag, +, the links
+  python3 tests/pages/check_table.py cowpens --tier full    and two more sizes, presenter mode, reloads, Start over, jumps, a drag, +, the links, the event buttons
+  python3 tests/pages/check_table.py hist-340-greene --tier full --piece walk    one piece of a long one (tests/pieces.py, CUT)
+
+of() tells which kind a table is. A page in views or legs is in table_views.py, a chapter in table_chapter.py, what they share in table_rows.py, routes in routes.py. This file has the battle that a
+chapter opens with a box of numbered events (Battle).
 
 The columns: `check` (the question, a name from ROWS below), `item` (which one: a line's number, a force, a moment), `want` (the answer; parts are set apart by " | "),
 `guards` (the rule or decision the row holds the page to) and `note` (plain words). A moment is the battle's clock, 06:48 or 06:59:12. Units are ids; G-BR-* is all that begin so.
@@ -19,22 +23,24 @@ Asked of every page with a table, with no row (the rule each holds to):
   - alone: no box and no numbers (SR-72); no symbol hops as it is set aside (D-453, common.judge_aside).
 What no other page could ask stays as code, in tests/pages/own/<page>.py: quick(br, rep, table) and full(br, rep, table), if it has them.
 """
-import copy, csv, fnmatch, importlib, json, os, re, sys
+import copy, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import common as C
+import event_buttons
+from table_rows import FILES, TABLES, Rows, edit, entries, isin, names, number, parts, rows_in, sheets, span
 
-TABLES = os.path.join(HERE, 'tables'); COLUMNS = ['check', 'item', 'want', 'guards', 'note']
-ROWS = {   # the questions a table may ask: True where every table must
+ROWS = dict(FILES, **{   # the questions the table of a battle may ask: True where every one must (FILES: the questions any kind of table may ask)
     'opened': True,            # the chapter that opens the page
     'line': True,              # item: its number; want: event | position row | its words, as Morgan approved them
     'opening force': True,     # item: its label; want: its row | its size mark
     'opening post': False,     # item: its name; want: flag, or no flag
-    'opening window': True,    # want: "<page> view <n>", or "view last": the picture the page before leaves
+    'opening window': True,    # want: "<page> view <n>", or "view last": the picture the page before leaves; or a window of its own, [west, south, east, north]
     'opening rows': False,     # want: a page: every force of the opening stands at its last row there
     'opening zoom': True,      # want: "at most <z>": the map's zoom after Start over
     'camera moves': True,      # want: "zoom; <moment>; ...": every move of the camera, in order
     'length': True,            # want: "<a> to <b>": the page's seconds from the chapter
-    'length alone': True,      # want: the page's seconds opened alone
+    'length alone': False,     # want: the page's seconds opened alone; with it, that no symbol hops there as it is set aside (D-453)
+    'allowed': False,          # item: what lies on what, as the check would say it ("number 3 lies on T-US-STIR"; TLP* is every id that begins so); want: why it may
     'number gap': False,       # item: "" (every pair of neighbours) or "7-8"; want: the least seconds between them
     'approach': False,         # item: a unit; want: "<from> to <to> | <a> to <b> s": it comes on at <from>, its road behind it, and takes so long
     'not before': False,       # item: a moment; want: units not drawn before it
@@ -45,15 +51,13 @@ ROWS = {   # the questions a table may ask: True where every table must
     'gate at the end': False,  # item: its name; want: "<words of it> | <n> rows"
     'gates': True,             # want: the ids of the page's gates, or none
     'routes after': False,     # want: "<n> parts": the routes drawn after the battle, all clear of the box
-    'box': False,              # want: "at most <px> wide | set closer under <px> high | never scrolls"
-    'setting': False,          # item: a setting of the page in the chapter file (event_view.glide; event_view.pace[from=...].rate); want: its value
+    'box': False,              # want, as needed: "at most <px> wide | set closer under <px> high | never scrolls"
     'map label': False,        # item: the words; want: "[lon, lat] | the map it is shown on"
     'jump': False,             # item: a moment; want: "the numbers on the map", or "a / b"; then as needed "| same zoom" (reached by playing into the same stretch)
     'link': False,             # item: what follows # in an address; want: opening
     'names alone': False,      # want: the names on the map, set apart by ";", or none
     'zoom alone': False,       # want: "at least <z>"
-    'refuse': False,           # item: what is wrong; want: the edit that makes it so (path = value, path += value, path -), which the exporter must refuse
-}
+})
 NEXT = "!!(document.getElementById('nextb')&&!document.getElementById('nextb').hidden)"
 PANE = "(()=>{const p=document.getElementById('panel');return {text:p.textContent,rows:document.querySelectorAll('#panel .chsc tbody tr').length,next:!!document.querySelector('#panel .cbl.on [data-lnk]')}})()"
 AFTER = "[...document.querySelectorAll('#ov .after path')].map(p=>{const r=p.getBoundingClientRect(),w=document.getElementById('ov').getBoundingClientRect();return [r.left-w.left,r.top-w.top,r.right-w.left,r.bottom-w.top]})"
@@ -62,46 +66,20 @@ ALONE = "({k:__wm.keyBox(),b:!!document.getElementById('vwbox'),l:[...document.q
 
 def pages():
     """the pages that have a table"""
-    return sorted(f[:-4] for f in os.listdir(TABLES) if f.endswith('.csv')) if os.path.isdir(TABLES) else []
+    return rows_in(TABLES)
 
 
-def parts(x): return [p.strip() for p in x.split(' | ')]
-def names(x): return x.replace(';', ' ').split()
-def isin(u, pats): return any(fnmatch.fnmatchcase(u, p) for p in pats)
-def span(x): a, b = re.fullmatch(r'([\d.]+) to ([\d.]+)(?: s)?', x).groups(); return float(a), float(b)
-def number(x): return float(re.search(r'[\d.]+', x).group(0))
+class Battle(Rows):
+    """a battle that a chapter opens with a box of numbered events"""
+    ROWS = ROWS
 
-
-def at_path(o, path):
-    """event_view.pace[from=1781-03-15T12:44].rate, or None where there is no such thing"""
-    for k, sel in re.findall(r'([^.\[\]]+)(?:\[([^\]]+)\])?', path):
-        o = o.get(k) if isinstance(o, dict) else None
-        if sel and o is not None: a, _, v = sel.partition('='); o = o[int(a)] if not _ else next((x for x in o if str(x.get(a)) == v), None)
-    return o
-
-
-def edit(o, how):
-    """one edit of a copy of the page's settings or lines, as a `refuse` row writes it: "opening.fit = [1, 2, 3]", "close.with += "G-BR-33"", "close.minutes -" """
-    m = re.fullmatch(r'(\S+) (=|\+=|-)(?: (.*))?', how); path, op, v = m.groups(); keys = [int(k) if k.isdigit() else k for k in re.findall(r'[^.\[\]]+', path)]
-    for k in keys[:-1]: o = o[k]
-    if op == '-': del o[keys[-1]]
-    elif op == '+=': o[keys[-1]].append(json.loads(v))
-    else: o[keys[-1]] = json.loads(v)
-
-
-class Table:
-    """a page and its table; it stands where a page's own program stood (common.run: formats, quick, full)"""
     def __init__(self, page):
-        self.page = page; self.__name__ = 'table of ' + page; self.file = os.path.join(TABLES, page + '.csv')
-        with open(self.file, encoding='utf-8', newline='') as f: r = csv.DictReader(f); self.rows = list(r); self.columns = r.fieldnames
-        f = page.replace('-', '_'); self.own = importlib.import_module('own.' + f) if os.path.exists(os.path.join(HERE, 'own', f + '.py')) else None
+        super().__init__(page); self.page = page
         self.b = C.battle(page); self.T0, self.T1 = self.minute(self.b['time']['start']), self.minute(self.b['time']['end'])
-        self.chapter = self.want('opened'); self.tail = '?chapter=%s' % self.chapter; f = os.path.join(C.ROOT, 'chapters', '%s.json' % self.chapter)
-        self.entries = {e['page']: e for e in json.load(open(f, encoding='utf-8'))['playbacks']} if os.path.exists(f) else {}
+        self.chapter = self.want('opened'); self.tail = '?chapter=%s' % self.chapter; self.entries = entries(self.chapter)
         self.e = self.entries.get(page) or {}; self.V = self.e.get('event_view'); self.n = len(self.all('line')); self.last = [''] * (self.n - 1) + ['cur']
 
-    def all(self, check): return [r for r in self.rows if r['check'] == check]
-    def want(self, check): return next((r['want'] for r in self.rows if r['check'] == check), None)
+    def root(self): return dict(self.e, page=self.b)
 
     def minute(self, x):
         """a moment as the page's clock has it, in minutes from the first day's midnight: 06:48, 06:59:12 or 1781-01-17T06:48"""
@@ -111,23 +89,14 @@ class Table:
 
     def between(self, x): a, b = x.split(' to '); return self.minute(a), self.minute(b)
     def window(self):
+        if self.want('opening window')[0] == '[': return json.loads(self.want('opening window'))
         page, _, v = self.want('opening window').partition(' view '); V = (self.entries.get(page) or {}).get('views') or C.battle(page).get('views')
         return V[-1 if v == 'last' else int(v) - 1]['fit']
 
     # ---- the files ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-    def sound(self, rep):
-        """the table itself: its columns, its questions, none it must ask left out, and a rule or decision on every row"""
-        ok = rep.ok(self.columns == COLUMNS, 'table: its columns are %s, not %s' % (self.columns, COLUMNS)); seen = set()
-        for i, r in enumerate(self.rows):
-            ok &= rep.ok(r['check'] in ROWS, 'table: row %d asks %r, which is no question of check_table.py' % (i + 2, r['check'])); ok &= rep.ok(bool(r['want']) and bool(r['guards']), 'table: row %d (%s %s) has no answer, or names no rule or decision' % (i + 2, r['check'], r['item']))
-            ok &= rep.ok((r['check'], r['item']) not in seen, 'table: %s %s stands twice' % (r['check'], r['item'])); seen.add((r['check'], r['item']))
-        for k, must in ROWS.items(): ok &= rep.ok(not must or bool(self.all(k)), 'table: no row for %r, which every table has' % k)
-        return ok
-
     def formats(self, rep):
         """the rows and settings (no browser)"""
         if not self.sound(rep): return
-        import export_battles as EB
         b, V = self.b, self.V
         if not rep.ok(V, 'format: the chapter %s gives %s no event_view' % (self.chapter, self.page)): return
         ev = {e['id']: e for e in b['events']}; O = V['opening']; day = b['time']['start'][:10]
@@ -145,26 +114,16 @@ class Table:
         for p in O['posts']: rep.ok([q['at'] for q in C.battle(p['page'])['places'] if q['id'] == p['id']] == [p['at']], 'format: %s is not where its page has it' % p['name'])
         rep.ok(O['fit'] == self.window(), "format: the opening's window is not that of %s" % self.want('opening window'))
         got = [g['id'] for g in self.e.get('gates') or []]; rep.ok(got == [x for x in names(self.want('gates')) if x != 'none'], 'format: the gates are %s, not %s' % (got, self.want('gates')))
-        for r in self.all('setting'):
-            v, w = at_path(self.e, r['item']), json.loads(r['want']); same = v == w or (isinstance(w, (int, float)) and not isinstance(w, bool) and isinstance(v, str) and float(v) == w); rep.ok(same, 'format: %s is %s, not %s (%s)' % (r['item'], json.dumps(v), r['want'], r['guards']))
         for r in self.all('map label'):
             at, recon = parts(r['want']); got = [(x['at'], x.get('show'), x.get('recon')) for x in b['labels'] if x['text'] == r['item']]; rep.ok(got == [(json.loads(at), recon, None)], 'format: the label %s is %s (%s)' % (r['item'], got, r['guards']))
         rep.ok(not b.get('views') and not b.get('event_view'), "format: the standard page carries the chapter's view (SR-72)")
-        n = self.refusals(rep, EB); rep.note('format: %d lines, %d forces, %d posts; %d bad values refused' % (self.n, len(O['forces']), len(O['posts']), n))
+        n = self.of_files(rep); self.mine('files', rep); rep.note('format: %d lines, %d forces, %d posts; %d bad values refused' % (self.n, len(O['forces']), len(O['posts']), n))
 
-    def refusals(self, rep, EB):
-        """the exporter refuses each bad value, and takes the page's own"""
-        R = self.all('refuse')
-        if not R: return 0
-        W = EB.load(); mine = lambda r: r['playback_id'] == self.page and r.get('chapter_id', self.chapter) == self.chapter; n = 0
-        VC = {r['setting'][6:]: (json.loads(r['value']) if r['value'][:1] in '[{' else r['value']) for r in W['Chapter display'] if mine(r) and r['setting'].startswith('views.')}; L = [r for r in W['Chapter view lines'] if mine(r)]
-        EB.chapter_event_view(self.page, self.b, copy.deepcopy(VC), copy.deepcopy(L), C.battle)
-        for r in R:
-            o = dict(copy.deepcopy(VC), lines=copy.deepcopy(L)); edit(o, r['want']); l = o.pop('lines')
-            try: EB.chapter_event_view(self.page, self.b, o, l, C.battle)
-            except (AssertionError, KeyError): n += 1; continue
-            rep.fail('format: %s was not refused' % r['item'])
-        return n
+    def try_page(self, E):
+        import export_battles as EB
+        W = sheets(); mine = lambda r: r['playback_id'] == self.page and r.get('chapter_id', self.chapter) == self.chapter
+        o = {r['setting'][6:]: (json.loads(r['value']) if r['value'][:1] in '[{' else r['value']) for r in W['Chapter display'] if mine(r) and r['setting'].startswith('views.')}
+        o['lines'] = copy.deepcopy([r for r in W['Chapter view lines'] if mine(r)]); [edit(o, x) for x in E]; l = o.pop('lines'); EB.chapter_event_view(self.page, self.b, o, l, C.battle)
 
     # ---- the page -----------------------------------------------------------------------------------------------------------------------------------------------------------------
     def open(self, br, w=1440, h=900, more=''): return C.open_stepped(br, self.page, w, h, self.tail + more)
@@ -184,12 +143,13 @@ class Table:
             for g in A[i + 1:]: rep.ok(not ov(f['r'], g['r'], 1), '%s: %s and %s lie on each other on the opening map' % (W, f['id'], g['id']))
         rep.ok(16 <= k['px'] <= 20, '%s: the box is set in %s px' % (W, k['px']))
         for r in self.all('box'):
-            p = parts(r['want']); rep.ok(bw <= number(p[0]) and snug == (h < number(p[1])), '%s: the box is %s px wide, set closer: %s (%s)' % (W, bw, snug, r['guards'])); rep.ok('never scrolls' not in p or not k['over'], '%s: the box is %s px too long' % (W, k['over']))
+            for q in parts(r['want']):
+                ok = not k['over'] if q == 'never scrolls' else bw <= number(q) if 'wide' in q else snug == (h < number(q)); rep.ok(ok, '%s: the box is %s px wide, set closer: %s, %s px too long: not %s (%s)' % (W, bw, snug, k['over'], q, r['guards']))
         rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
 
     def judge(self, R, rep, W, size):
         """one play-through from the chapter (the records of common.play), judged"""
-        S = C.STEP / 1000; C.covered(R, rep, W); ph = [x['ph'] for x in R]; hold = ph.count('hold') * S; zoom = ph.count('zoom') * S
+        S = C.STEP / 1000; C.covered(R, rep, W, may=[r['item'] for r in self.all('allowed')]); ph = [x['ph'] for x in R]; hold = ph.count('hold') * S; zoom = ph.count('zoom') * S
         rep.ok(1.8 <= hold <= 2.3, '%s: the opening stands %.1f s (2 wanted)' % (W, hold)); rep.ok(2.8 <= zoom <= 3.3, '%s: the zoom takes %.1f s (3 wanted)' % (W, zoom))
         rep.ok('run' in ph and R[ph.index('run')]['t'] <= self.T0 + 0.5, '%s: the clock started before the zoom ended' % W)
         mv = [x['clock'] for a, x in zip(R, R[1:]) if x['mv'] and not a['mv']]; want = self.want('camera moves').split('; ')
@@ -287,14 +247,14 @@ class Table:
 
     def quick(self, br, rep):
         self.play(br, rep, 1440, 900); self.back(br, rep); C.phone(br, self.page, rep, tail=self.tail, pane_lines=self.n)
-        C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')))
-        if hasattr(self.own, 'quick'): self.own.quick(br, rep, self)
+        if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')))
+        self.mine('quick', br, rep)
 
     def full(self, br, rep, argv):
-        C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')), full=True)
+        if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')), full=True)
         for w, h in C.FULL_SIZES[1:]: self.play(br, rep, w, h)
         self.presenter(br, rep); self.again(br, rep); self.reader(br, rep); self.alone(br, rep)
-        if hasattr(self.own, 'full'): self.own.full(br, rep, self)
+        self.mine('full', br, rep); event_buttons.battle(br, rep, self.page, self.tail); event_buttons.phone(br, rep, self.page, self.tail); event_buttons.none(br, rep, self.page)   # D-498, SR-74
 
     def presenter(self, br, rep):
         """it holds once, on the opening; Right goes in; then the battle plays to its end with no stop; and the page left there, as a reader leaves it"""
@@ -340,12 +300,25 @@ class Table:
         rep.ok(nm is None or sorted(k['l']) == sorted(x for x in nm.split('; ') if x != 'none'), 'opened without the chapter: the names on the map are %s, not %s' % (k['l'], nm)); rep.ok(z is None or k['z'] >= number(z), 'opened without the chapter: zoom %.1f (%s wanted)' % (k['z'], z))
 
 
+def of(name):
+    """the table of a page or a chapter, as the kind it is: a chapter; a page in views or legs; a battle with a box"""
+    import table_chapter, table_views
+    if name in table_chapter.chapters(): return table_chapter.Chapter(name)
+    t = Rows(name); e = entries(t.want('opened')).get(name) or {}
+    return table_views.Views(name) if e.get('views') or C.battle(name).get('views') else Battle(name)
+
+
+def every():
+    import table_chapter
+    return pages() + table_chapter.chapters()
+
+
 def formats(rep):
     """every table, for tests/pages/formats.py: the files alone"""
-    for p in pages(): r = C.Report(p); Table(p).formats(r); rep.extend(['%s: %s' % (p, x) for x in r.fails], ['%s: %s' % (p, x) for x in r.notes])
+    for p in every(): r = C.Report(p); of(p).formats(r); rep.extend(['%s: %s' % (p, x) for x in r.fails], ['%s: %s' % (p, x) for x in r.notes])
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if not a or a[0] not in pages(): sys.exit('which page? The tables are: %s' % ', '.join(pages()))
-    sys.exit(C.run(Table(a[0]), a[1:]))
+    if not a or a[0] not in every(): sys.exit('which page or chapter? The tables are: %s' % ', '.join(every()))
+    sys.exit(C.run(of(a[0]), a[1:]))

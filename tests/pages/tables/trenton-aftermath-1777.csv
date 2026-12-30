@@ -1,0 +1,15 @@
+check,item,want,guards,note
+opened,,trenton-campaign,SR-72,
+numbers,,1-8,D-476,View 4 of the chapter
+gates,,none,SR-35,
+length,,50 to 80,D-476,
+view length,1,50 to 75 s,D-476,
+next at the end,,Start again,SR-35,
+box,,never scrolls,SR-66,
+number at,1.1,4.0 s,D-497,
+number at,1.2,10.9 s,D-497,
+number at,1.3,22.0 s,D-497,
+number at,1.4,29.5 s,D-497,"Morgan, 26 Dec 2026: ""View 4, event 4 info should be highlighted 2 seconds earlier"" (31.5 before)"
+number at,1.5,33.6 s,D-497,
+number at,1.6,38.2 s,D-497,
+number at,1.7,38.6 s,D-497,

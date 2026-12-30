@@ -21,10 +21,8 @@ import catalog_pages as CAT
 
 SHARED = ('tests/run_full.py', 'tests/run_quick.py', 'tests/pieces.py', 'tests/pieces_seconds.json', 'tests/which_checks.py', 'tests/fonts_ready.py', 'tests/catalog_pages.py', 'tests/pages/common.py', 'tests/orientation/shares.py',
           'tests/orientation/check_page.py')   # check_page.py: the runner asks it whether the machine's graphics gave out
-OWN = {'tests/pages/lead_up.py': ['greene-lead-up-1780'], 'tests/pages/campaign.py': ['greene-carolina-campaign'],
-       'tests/pages/sc_1781.py': ['greene-sc-1781'], 'tests/pages/legs.py': ['greene-carolina-campaign', 'greene-sc-1781'], 'tests/pages/trenton_campaign.py': PC.TRENTON,
-       'tests/orientation/check_punic_siege.py': ['carthage-siege']}   # a page's own check script: that page, in every group that covers it
-OWN_PARTS = {'lead_up_': ['greene-lead-up-1780'], 'campaign_': ['greene-carolina-campaign'], 'sc_': ['greene-sc-1781']}   # tests/pages/parts/, by how the name begins
+OWN = {'tests/orientation/check_punic_siege.py': ['carthage-siege']}   # a page's own check script: that page, in every group that covers it
+OWN_PARTS = {'lead_up_': ['greene-lead-up-1780']}   # tests/pages/parts/, by how the name begins
 CHAPTERS = CAT.chapter_files()
 PAGE_TABLES = 'tests/pages/standard_pages.json'
 CATALOG = 'catalog.json'
@@ -78,7 +76,10 @@ def reach(starts):
     return seen
 
 
-def scripts(piece): return re.findall(r'(?:tests|tools)/[\w/]+\.py', ' '.join(piece.cmd))
+def scripts(piece):
+    """what a piece starts: the scripts of its command; and, for a table, the page's or the chapter's own questions (tests/pages/own/), which check_table.py opens by name"""
+    m = [a for a, b in zip(piece.cmd[1:], piece.cmd) if b.endswith('pages/check_table.py')]; own = ['tests/pages/own/%s.py' % x.replace('-', '_') for x in m]
+    return re.findall(r'(?:tests|tools)/[\w/]+\.py', ' '.join(piece.cmd)) + [f for f in own if os.path.exists(os.path.join(ROOT, f))]
 
 
 # ---- what a changed file touches --------------------------------------------------------------------------------------------------------------------------------------------------
@@ -125,9 +126,11 @@ def touch(f, base=None):
         return Touch('the catalog of pages: the pages whose status, war or chapter changed', k) if k is not None else Touch('the catalog of pages, with nothing to compare it with', all=True)
     m = re.match(r'tests/pages/own/(\w+)\.py$', f)
     if m:
-        p = m.group(1).replace('_', '-'); return Touch("the page's own check script", [p]) if p in PC.folders() else Touch('a check script of no page', all=True)
+        return owner(m.group(1).replace('_', '-'), 'own check script')
     m = re.match(r'tests/pages/tables/([\w-]+)\.csv$', f)   # 29 Dec 2026: one table a page (tests/pages/check_table.py)
     if m: return Touch("the page's own check table", [m.group(1)]) if m.group(1) in PC.folders() else Touch('a check table of no page', all=True)
+    m = re.match(r'tests/pages/tables/chapters/([\w-]+)\.csv$', f)
+    if m: return owner(m.group(1), 'own check table')
     if f in OWN: return Touch("the page's own check script", OWN[f], script=True)
     m = re.match(r'tests/pages/parts/(\w+)', f)
     if m:
@@ -155,6 +158,12 @@ def touch(f, base=None):
         if f in tools_reach(): return Touch('code the tools make every page with', all=True)
         return Touch('a pipeline file: the checks that read it, if any', script=True)
     return Touch('a file this script does not know', all=True)
+
+
+def owner(x, what):
+    """what a page's or a chapter's own check file touches: that page in every group; or the pieces that read the chapter's own table"""
+    if x in PC.folders(): return Touch("the page's " + what, [x])
+    return Touch("the chapter's " + what, ['chapter ' + x]) if x in CHAPTERS else Touch('%s of no page' % what.replace('own', 'a'), all=True)
 
 
 _TOOLS = None

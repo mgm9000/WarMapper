@@ -12,7 +12,7 @@ Groups (every piece of each: tests/pieces.py):
                what each page check asks of the files alone (tests/pages/formats.py); the data tools; the names index; the Punic chain's files; the checks of the checks
   standard     every page as anyone opens it: Options, small screens, the map's room, its pictures and relief; woods and tree marks; check_preview_browser.py (a made-up
                chapter on four real pages, the views test page, the sea off the Carolinas)
-  lead-up      the HIST 340 Greene chapter's first page (tests/pages/lead_up.py): three sizes, Back, the walks of its fixes
+  lead-up      the HIST 340 Greene chapter's first page (its table, tests/pages/tables/greene-lead-up-1780.csv): three sizes, Back, the walks of its fixes
   chapter      the chapter's other four pages, Trenton's three, and the chapter itself: three sizes, presenter mode, Back, reloads, the event buttons, the walks of the fixes that built them
   frames       every page's drawn frames against main's, when app/ changed (tests/pages/standard.py --frames)
   orientation  the orientation and Punic Wars page checks (check_page, check_punic_page, check_punic_battles, check_punic_ch2_battles, check_punic_siege, check_punic_ch1/ch2/ch3,
@@ -35,11 +35,11 @@ def command(piece): return [(PY if i == 0 and x == PC.PY else x).replace('{shots
 
 
 # A failure already on main, fixed by a session of its own, not by a check: reported on every run as "known". Each reason a step gives for failing must be
-# one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. By the check's name, without what follows ": " (its page or part).
+# one of these from its first letter to its last, or the step fails as usual. Remove the line once main is fixed. By the check's name, or as much of it as begins it ("play_pages.py": every page's).
 _IN = r'lines through colony names \(points of a line inside each\): '; _NC = r'name NORTH CAROLINA x NC75-BND-VA [1-3]'
 BORDERS = r'FAIL 1280x720 View 3: ' + _IN + _NC
 D577 = "D-577: Hannibal's march: the camera creeps a little closer at about 42 seconds, before it widens for the years 236 to 234 BCE, on some runs only: to be fixed in the player"
-KNOWN = {'pages/lead_up.py': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
+KNOWN = {'pages/check_table.py: greene-lead-up-1780': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s( \| %s)*' % (BORDERS, BORDERS),
                                            'D-439: at 1280x720 the Virginia line grazes the top of "NORTH CAROLINA" for three frames as View 3 ends: left as it is, Morgan, 23 Dec 2026')],
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
          'play_pages.py': [
@@ -56,7 +56,7 @@ KNOWN = {'pages/lead_up.py': [(r'FAIL part lead_up_borders: failed \(\d+ s\): %s
 
 def known(name, lines):
     """what a failed step's failures are known as: a list of their reasons' notes when every failure is a known one, else None"""
-    rules = KNOWN.get(name.split(': ')[0]); fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
+    rules = next((v for k, v in KNOWN.items() if name == k or name.startswith(k + ': ')), None); fl = [l.strip() for l in lines if 'FAIL ' in l and 'FAILED:' not in l]
     if not rules or not fl or any('Traceback' in l for l in lines): return None
     got = [next((why for rx, why in rules if re.fullmatch(rx, l)), None) for l in fl]
     return None if None in got else list(dict.fromkeys(got))

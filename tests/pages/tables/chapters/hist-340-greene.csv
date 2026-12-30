@@ -1,0 +1,51 @@
+check,item,want,guards,note
+title,,"Greene's southern campaign, 1780 to 1781","22 Dec 2026, the promotion",
+page,1,"greene-lead-up-1780 | named Greene takes command, 1780","D-260..D-264, 22 Dec 2026",the five events as his promotion prompt names them
+page,2,"cowpens | named Battle of Cowpens, 17 January 1781 | reading | alone too","D-260..D-264, 22 Dec 2026",
+page,3,"greene-carolina-campaign | named Greene's campaign in the Carolinas, 17 January to 15 March 1781 | reading | alone too","D-260..D-264, 22 Dec 2026",
+page,4,"guilford-courthouse | named Battle of Guilford Courthouse, 15 March 1781 | reading | alone too","D-260..D-264, 22 Dec 2026",
+page,5,"greene-sc-1781 | named Greene in South Carolina, 29 March to 9 September 1781","D-260..D-264, 22 Dec 2026",
+gates,greene-lead-up-1780,none,D-276,Gate 0 is off
+gates,cowpens,none,SR-35,
+gates,greene-carolina-campaign,GRG1 at its start,SR-35,where the clock cannot stop: it never shows
+gates,guilford-courthouse,GRG2 at its end,SR-35,
+gates,greene-sc-1781,GRG3 GRG4,SR-35,
+full battle,greene-carolina-campaign,cowpens,"D-171, D-262","Morgan, 27 Dec 2026: ""Also provide a link to the battle."""
+length,,at most 600 s,D-401,the chain at 1440x900; the gates' waits are not counted
+seconds,greene-lead-up-1780,89,D-397..D-405,"measured on main, 21 Dec 2026"
+seconds,cowpens,131,D-397..D-405,
+seconds,greene-carolina-campaign,111,D-397..D-405,"measured on main, 27 Dec 2026, with its opening paragraph"
+seconds,guilford-courthouse,128,D-397..D-405,
+seconds,greene-sc-1781,136,D-397..D-405,
+one speed,cowpens,from 06:52 | 34.5 px/s,D-399,SC-14: within a quarter of each other
+one speed,guilford-courthouse,from 12:44 | 35.9 px/s,D-399,
+size,army,GL-GR4 GL-CW GC-GR GC-CW G-US-ARMY G-BR-ARMY GS-GR,D-291..D-300,Greene and Cornwallis
+size,brigade,GL-MO C-US-MORGAN GL-LE G-BR-LES,"D-293, D-297","Morgan, 27 Dec 2026: ""Make Morgan a Brigade""; Leslie ""X"""
+size,regiment,C-BR-TARL GC-WL GS-LE,"D-293, D-297","Tarleton, Williams, Lee's Legion of 1781"
+group sizes,cowpens,brigade regiment,D-293,
+never drawn as,,detachment squadrons,D-292,
+militia,,unstated battalion,D-293,
+dragoons,,C-US-WASH C-BR-17 C-BR-OGIL C-BR-LEGC G-US-WASH G-US-LEEC G-BR-TARL,"SR-73, D-452","Lee's Legion of 1781 (GS-LE) stays cavalry, Morgan's word"
+rated,Revolutionary War GRH44,low,SR-21,
+rated,Revolutionary War GRH45,low,SR-21,
+rated,Revolutionary War GRH46,low,SR-21,
+never says,"""Hessian and British""",Hessian and British | files,D-350,
+still says,trenton,Hessian and British,D-350,Trenton keeps its own
+never says,"""Stuart"" for Alexander Stewart","Stuart | battle files | but James Stuart|Dugald Stuart|Lt\. Col\. Stuart|Stuart in |Stuart, Moffett|S143 Stuart|John Stuart|McCrady writes Stuart|Stuart's report|Stuart \(71st\)",D-351,the other men are Stuarts
+never says,that its texts are a draft,\bA draft\b|\bare drafts\b|^Draft\b|Morgan to review|Morgan has not read | texts: pages,D-429,"Morgan, 27 Dec 2026: ""I have read this and its good"""
+never says,"a historian's name, on the two pages of the chapter alone","\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|Burke Davis|Davis|Hatch|Babits|Joshua Howard|Bearss|Fleming|Skinner|Moncure|Lipscomb|Saberton|Stryker|Draper|Lumpkin|Wickwire|Bellesiles|Lossing)\b | texts: greene-lead-up-1780, greene-sc-1781 | not in sources reconstructions | but Johnson's spelling; McCrady writes Stuart|Ward 1952; Wilson 2005",D-377..D-383,D-378
+never says,"a historian's name, in the chapter file",\b(Johnson|McCrady|Coakley|Conn|Ward|Gordon|Moring|Boatner|Burke Davis|Davis|Hatch|Babits|Joshua Howard|Bearss|Fleming|Skinner|Moncure|Lipscomb|Saberton|Stryker|Draper|Lumpkin|Wickwire|Bellesiles|Lossing)\b | texts: chapter,D-377..D-383,D-378
+drawn,greene-lead-up-1780 #at=1780-12-31&map=r75t&vw=4,Greene XXXX; Cornwallis XXXX; Morgan X; Marion II militia,D-291..D-300,
+key,greene-lead-up-1780 #at=1780-12-31&map=r75t&vw=4,has: XXXXArmyXXXCorpsXXDivisionXBrigadeIIIRegimentIIBattalionICompany / Battery | has: Militia: no size mark unless one is known | not: horseshoe | not: head-count,"D-114, 24 Dec 2026",
+drawn,cowpens,Morgan X; Tarleton III,D-293,
+marks,cowpens,II III X XXXX XXXX,D-302,"the opening draws Cornwallis, Greene and Marion too"
+drawn,"cowpens #at=1781-01-17T06:00&map=r81t&view=-81.41733,35.13450,7.00",Morgan X; Tarleton III,D-293,
+militia frames,"cowpens #at=1781-01-17T07:15&view=-81.8145,35.1352,16",5 | 1 on its own line,D-291..D-300,"Hays, set aside by Morgan's headquarters beside him"
+militia frames,"guilford-courthouse #at=1781-03-15T13:10&view=-79.850,36.1325,15.2",4,D-291..D-300,
+drawn,greene-sc-1781 #vw=6,Marion II militia,D-291..D-300,
+drawn,greene-sc-1781 #vw=3,Sumter II militia,D-291..D-300,he leaves the map after 17 Jul (D-130)
+key,greene-sc-1781 #vw=3,has: XXXXArmyXXXCorps | has: Infantry | not: Foot (light,"D-114, 24 Dec 2026",
+not at the end,guilford-courthouse,course page,D-263,Next leads on in the chapter
+alone,cowpens,next:greene-carolina-campaign,SR-72,
+alone,greene-carolina-campaign,next:guilford-courthouse previous:cowpens,SR-72,
+alone,guilford-courthouse,next:course:hist-340 previous:greene-carolina-campaign,SR-72,

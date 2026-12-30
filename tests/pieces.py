@@ -5,8 +5,9 @@ tests/run_full.py runs them; tests/data/check_full_tier.py fails if a page, a pa
 
   python3 tests/pieces.py          the list
 
-`looks_at` holds page names, and four words for what is no page:
+`looks_at` holds page names, and these words for what is no page:
   course    the main page, the course pages, the chapters' start pages
+  chapter x the chapter x as a whole: its own table or its own questions
   made-up   the test pages built from made-up rows through the real exporter
   med       the Mediterranean base map's own preview
   app       only a change to the shared player asks for it (the frames against main)
@@ -16,10 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 sys.path.append(HERE)
 
 import catalog_pages as CAT
-GREENE = CAT.chapter('hist-340-greene')
 TRENTON = CAT.chapter('trenton-campaign')
-LEAD_UP = ['1440x900', '1920x1080', '1280x720', 'lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de']
-CHAPTER = ['course page and chain', 'chapter_walk', 'chapter_sizes', 'chapter_scorecards']
+# the tables whose full check is cut into pieces, being long (check_table.py <table> --piece <name>); every other table is one piece. tests/data/check_full_tier.py holds this to the checks' own list
+CUT = {'greene-lead-up-1780': ['1440x900', '1920x1080', '1280x720', 'walks', 'lead_up_clock_names', 'lead_up_borders', 'lead_up_borders_1780', 'lead_up_sc_name', 'lead_up_view4', 'lead_up_md_de'],
+       'hist-340-greene': ['course page and length', 'walk', 'symbols', 'scorecards'], 'trenton-campaign': ['course page and length', 'walk']}
 SEA = ['mylae', 'ecnomus', 'aegates']
 LAND = ['trebia', 'trasimene', 'cannae', 'metaurus', 'zama']
 LINES = ['gettysburg', 'trenton', 'ypres', 'manila', 'cowpens', 'guilford-courthouse'] + SEA + LAND + ['carthage-siege']   # the battles drawn with lines (side_check.py)
@@ -48,9 +49,9 @@ def folders():
 is_punic = CAT.is_punic
 
 
-def tables():
-    """the pages whose checks stand in a table (tests/pages/tables/<page>.csv)"""
-    return sorted(f[:-4] for f in os.listdir(os.path.join(HERE, 'pages', 'tables')) if f.endswith('.csv'))
+def tables(*folder):
+    """the pages whose checks stand in a table (tests/pages/tables/<page>.csv); tables('chapters'): the chapters"""
+    return sorted(f[:-4] for f in os.listdir(os.path.join(HERE, 'pages', 'tables', *folder)) if f.endswith('.csv'))
 
 
 def in_views(p): return bool(json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8')).get('views'))
@@ -77,13 +78,10 @@ def pieces():
     add('standard', 'check_catalog.py', T + 'data/check_catalog.py')   # looks at no page: it runs when the tools or the check itself change, and at night (29 Dec 2026). That the catalog is up to date, export_battles.py --check asks on every run
     for x, looks in (('chapter', ('sc-orientation', 'greene-carolina-campaign', 'cowpens', 'mylae')), ('views', ('made-up', 'trenton', 'greene-carolina-campaign')), ('sea', ('greene-lead-up-1780', 'greene-carolina-campaign', 'greene-sc-1781'))):
         add('standard', 'check_preview_browser.py: ' + x, T + 'preview/check_preview_browser.py --piece ' + x, *looks)
-    # the HIST 340 Greene chapter, and Trenton's
-    for x in LEAD_UP: add('lead-up', 'pages/lead_up.py: ' + x, [PY, T + 'pages/lead_up.py', '--tier', 'full', '--piece', x], 'greene-lead-up-1780')
-    for p in tables(): add('chapter', 'pages/check_table.py: ' + p, [PY, T + 'pages/check_table.py', p, '--tier', 'full'], p)   # a page whose questions stand in a table (29 Dec 2026)
-    for m, looks in (('campaign', ['greene-carolina-campaign']), ('sc_1781', ['greene-sc-1781']), ('trenton_campaign', TRENTON + ['course'])):
-        add('chapter', 'pages/%s.py' % m, T + 'pages/%s.py --tier full' % m, *looks)
-    for x in CHAPTER: add('chapter', 'pages/chapter.py: ' + x, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', x], 'course', *GREENE)
-    for p in GREENE: add('chapter', 'pages/chapter.py: event buttons ' + p, [PY, T + 'pages/chapter.py', '--tier', 'full', '--piece', 'event buttons ' + p], p)
+    # the chapters and their pages
+    for p in tables() + tables('chapters'):   # every table is read: a page's, and a chapter's as a whole, which looks at all its pages (29 Dec 2026)
+        looks = [p] if p in every else CAT.chapter(p) + ['course', 'chapter ' + p]
+        for x in CUT.get(p, [None]): add('lead-up' if p == 'greene-lead-up-1780' else 'chapter', 'pages/check_table.py: ' + p + (': ' + x if x else ''), [PY, T + 'pages/check_table.py', p, '--tier', 'full'] + (['--piece', x] if x else []), *looks)
     # frames: every drawn frame against main's, when app/ changed
     for p in every: add('frames', 'pages/standard.py --frames: ' + p, [PY, T + 'pages/standard.py', '--frames', '--pages', p], 'app')
     # orientation: the made-up pages, and the Punic Wars pages opened and read
@@ -114,7 +112,7 @@ def pieces():
 def seconds(key, piece): return SECONDS.get(key, UNMEASURED[piece.group])
 
 
-TOGETHER = {'punic': 'orientation'}   # two groups that share their machines, being short
+TOGETHER = {'punic': 'orientation', 'lead-up': 'chapter'}   # groups that share their machines, so that these come out even
 SETUP, MOST = 60, 18   # seconds a machine takes to be ready; the most machines in a run (GitHub's Free plan runs 20 jobs at once)
 
 

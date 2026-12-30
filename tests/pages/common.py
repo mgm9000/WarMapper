@@ -7,7 +7,7 @@ base map under the symbols) is switched off while the clock is stepped: the symb
 (tried on Cowpens, the campaign and the lead-up, 21 Dec 2026: no frame differs beyond what two runs of the same page differ by), and a frame
 costs about a third. What the base map itself draws is checked in the full tier (check_preview.py's sea, frames, the pictures).
 """
-import functools, http.server, json, os, re, socketserver, statistics, subprocess, sys, threading
+import fnmatch, functools, http.server, json, os, re, socketserver, statistics, subprocess, sys, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 import catalog_pages  # noqa: E402
 
@@ -24,8 +24,6 @@ FULL_SIZES = ((1440, 900), (1920, 1080), (1280, 720))
 
 
 def battle(p): return json.load(open(os.path.join(ROOT, 'playbacks', p, 'battle.json'), encoding='utf-8'))
-def chapter(): return json.load(open(os.path.join(ROOT, 'chapters', 'hist-340-greene.json'), encoding='utf-8'))
-def entry(page): return {e['page']: e for e in chapter()['playbacks']}[page]
 def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True).stdout
 
 
@@ -139,16 +137,21 @@ def tick(pg, n=1):
     for _ in range(n): pg.clock.fast_forward(STEP)
 
 
+def waits(page):
+    """a page whose own views each wait for Next at their end (the lead-ups, an aftermath); a page in legs runs on by itself"""
+    V = battle(page).get('views') or []; return bool(V) and not any(v.get('run_on') for v in V)
+
+
 def play(pg, page, most=9000, presenter=False, at_end=None, stop_at=None):
-    """Play the page from the chapter to its end, as a reader who clicks on at every gate and every view's end (the lead-up), and return one
-    record a frame. A gate's wait for a click is not counted: the click comes at once (fix 23's run). `at_end` (script): what the lead-up's page
+    """Play the page from the chapter to its end, as a reader who clicks on at every gate and every view's end (a page whose views wait for Next), and return one
+    record a frame. A gate's wait for a click is not counted: the click comes at once (fix 23's run). `at_end` (script): what such a page
     shows as each view starts to play and as it ends, its camera at rest: R[-1]['starts'] and R[-1]['ends'], by view. In presenter mode the legs hold once each: R[-1]['holds'],
     and whether each hold (1.2 s) and each gate (3 s) waited for Right: R[-1]['waited']. `stop_at`: play no further than this view."""
     kb = pg.evaluate('!!__wm.keyBox()'); vw = pg.evaluate('!!__wm.views()'); gates = []; starts = {}; ends = {}; holds = []; waited = []
     if presenter: pg.evaluate('__wm.presenter.set(true)')
     if kb or not vw: pg.evaluate("document.getElementById('play').click()")
     else: pg.evaluate("__wm.viewGo(0,'play')")
-    n = pg.evaluate('__wm.views()?__wm.views().n:0'); lastgate = None
+    n = pg.evaluate('__wm.views()?__wm.views().n:0'); lastgate = None; stops = waits(page)
     for i in range(most):
         tick(pg); t, ph, vi, gate, mv, pl, held = pg.evaluate('REC()')
         if stop_at is not None and vi == stop_at: break
@@ -165,13 +168,15 @@ def play(pg, page, most=9000, presenter=False, at_end=None, stop_at=None):
             holds.append(vi); tick(pg, 15); q = pg.evaluate('(()=>{const v=__wm.views();return [v.held,v.i]})()'); waited.append(q == [True, vi]); pg.keyboard.press('ArrowRight')
         elif ph == 'end':
             lastgate = None
-            if page == 'greene-lead-up-1780':
+            if stops:
                 if not mv:
                     if at_end: ends[vi] = pg.evaluate(at_end)
                     if vi == n - 1: break
-                    pg.evaluate('__wm.viewNext()')   # a view of the lead-up waits for Next once its camera stands
+                    pg.evaluate('__wm.viewNext()')   # a view that waits for Next, once its camera stands
             elif vi == n - 1: break
-    tick(pg, 6); pg.evaluate('REC()')   # the end as it settles (Next comes onto the map a few frames after the clock stops): judged, not counted
+    tick(pg, 6)
+    if at_end and stops: ends[n - 1] = pg.evaluate(at_end)   # its last number may come on with the last frame
+    pg.evaluate('REC()')   # the end as it settles (Next comes onto the map a few frames after the clock stops): judged, not counted
     R = pg.evaluate('window.R'); R[-1].update(tail=True, starts=starts, ends=ends, holds=holds, waited=waited)
     return R, kb, gates
 
@@ -211,13 +216,14 @@ def speed(R, lo, hi, W=5, thr=5):
     return statistics.median(fr) if fr else 0
 
 
-def covered(R, rep, tag, skip=lambda r: False):
-    """everything the page found drawn under its box, or a number lying on something (fix 14's judge, run in the page), once each"""
+def covered(R, rep, tag, skip=lambda r: False, may=()):
+    """everything the page found drawn under its box, or a number lying on something (fix 14's judge, run in the page), once each. `may`: what a page's
+    table allows, once its opening is over (the first 1.6 s), a name with * standing for all that begin so"""
     seen = set()
-    for r in R:
+    for i, r in enumerate(R):
         if skip(r): continue
         for b in r.get('bad') or []:
-            if b not in seen: seen.add(b); rep.fail('%s at %s: %s' % (tag, r.get('clock') or ('%.0f' % (r['t'] or 0)), b))
+            if b not in seen and not (i >= 20 and any(fnmatch.fnmatchcase(b, m) for m in may)): seen.add(b); rep.fail('%s at %s: %s' % (tag, r.get('clock') or ('%.0f' % (r['t'] or 0)), b))
 
 
 def eased_drawn(R, rep, tag):
@@ -308,7 +314,7 @@ def recording(br, page, w=1440, h=900, tail=CH, presenter=False):
     key = (page, w, h, tail, presenter)
     if key not in _RECORDINGS:
         errs = []; pg, errs = open_stepped(br, page, w, h, tail, errs=errs); more = MORE.get(page) or {}
-        if more: pg.evaluate('q=>{window.__more=q}', {'points': more.get('points', []), 'names': more.get('names', [])})
+        if more: pg.evaluate('q=>{window.__more=q}', {k: more.get(k, d) for k, d in (('points', []), ('names', []), ('spots', {}))})
         R, kb, gates = play(pg, page, presenter=presenter, at_end=more.get('at_end')); pg.close(); _RECORDINGS[key] = (R, kb, gates, errs)
     return _RECORDINGS[key]
 
@@ -380,7 +386,7 @@ def judge_aside(br, page, rep, end, length, full=False):
 
 
 def run(module, argv):
-    """The command line of a page check: python3 tests/pages/<page>.py [--tier quick|full] [--piece "<name>"]. A long check has pieces() (28 Dec 2026): its full tier cut by
+    """The command line of a page check: python3 tests/pages/check_table.py <page> [--tier quick|full] [--piece "<name>"]. A long check has pieces() (28 Dec 2026): its full tier cut by
     screen size, page or part, each by its name, so that GitHub can give them to machines of their own (tests/pieces.py). --tier full runs all of them, one after
     another; --piece one of them, without the checks of the files, which the `files` group asks on every run (tests/pages/formats.py)."""
     tier = argv[argv.index('--tier') + 1] if '--tier' in argv else 'quick'; one = argv[argv.index('--piece') + 1] if '--piece' in argv else None
@@ -392,7 +398,7 @@ def run(module, argv):
         if one: P[one](br, rep)
         elif tier == 'full' and P: [f(br, rep) for f in P.values()]
         else:
-            module.quick(br, rep)   # chapter.py alone: the whole chain, every page played
+            module.quick(br, rep)   # a chapter's table alone: the whole chain, every page played
             if tier == 'full': module.full(br, rep, argv)
     finally: br.close()
     return 0 if rep.show() else 1

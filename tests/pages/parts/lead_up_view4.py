@@ -1,4 +1,4 @@
-r"""[A part of tests/pages/lead_up.py (21 Dec 2026, the check diet): until then tests/views/check_fix12.py. Its comparisons with "main as the fix found it"
+r"""[A part of tests/pages/own/greene_lead_up_1780.py (21 Dec 2026, the check diet): until then tests/views/check_fix12.py. Its comparisons with "main as the fix found it"
 are cut (tests/pages/data_guard.py and tests/preview/check_preview.py ask that of every branch against origin/main); its rules are kept.]
 
 Checks for Fix 12 of the HIST 340 Greene chapter (15 Dec 2026): the lead-up's View 4 and Gate 0.
@@ -8,28 +8,16 @@ needed." Done in this fix: Greene on View 4 (his own track, GL-GR4: echelon army
 Fix 12b (Morgan, 15 Dec 2026, 21:47 PT: "add the cross and keep the HQ in the box"; "Dash and indent: just for the Greene Line"): the frame holds the
 infantry cross and keeps the HQ; View 4's first line is kind plain (no dash, no indent). The supply line's number 6 at two places, held here, was built in Fix 18.
 
-  python3 tests/pages/parts/lead_up_view4.py           format checks, then the lead-up from the chapter in headless Chrome at 1440x900, 1920x1080, 1280x720, 390x844
+  python3 tests/pages/parts/lead_up_view4.py           the lead-up from the chapter in headless Chrome at 1440x900, 1920x1080, 1280x720, 390x844
   python3 tests/pages/parts/lead_up_view4.py --quick   1440x900 only
 
-  - format (no browser):
-    - Greene has a track of his own on View 4 (GL-GR4: the unit GL-GR, echelon army, frame hq-cross, two of GL-GR's own rows); View 4 lists it in place of
-      GL-GR, and Views 1 to 3 do not list it; GL-GR and GL-GR0 keep echelon headquarters;
-    - no position row, unit row or chapter gate row is changed (Positions, Units, Chapter gates, Objective status and Chapter plans are byte for byte as
-      origin/main) and the only View lines row that differs is View 4 line 1, kind plain: the other rows that differ are the new track, View 4's list of
-      tracks and the gates.off row;
-    - the chapter file gives the lead-up no gate and the other pages the gates they had (GRG1 to GRG4); the gate's rows are still in the sheets, with
-      their scorecard and plans; the exporter refuses a gates.off that names a gate the page does not have;
-    - View 4's box lines are as Morgan's upload (line 1 kind plain, the supply line number 6, since Fix 18);
   - browser, the lead-up from the chapter at View 4:
     - Greene's symbol is an army frame (XXXX above it) with the infantry cross and the word HQ in it (no staff); Cornwallis's army frame has the cross and no HQ;
       View 4's first box line has no dash and no indent, its supply line is number 6 (Fix 18); the plan "cover Cross Creek" is still drawn
       from Greene's symbol; the numbers 1 to 6 are on the map, 6 at two places; nothing is under the box; Greene's symbol covers no number or other force;
     - Views 1 and 3 still draw Greene as HQ;
-    - the bar has four steps and no gate; Next on View 4 reads "Next page" and opens Cowpens in the chapter; the chapter lists no gate for the page;
-    - Back from Cowpens: where the lead-up opens is recorded (View 1 or View 4);
-    - presenter mode: Right steps view by view to the end of View 4 (no gate), and a Right there opens Cowpens.
 """
-import csv, io, json, os, subprocess, sys, functools, http.server, socketserver, threading
+import os, sys, functools, http.server, socketserver, threading
 import os, sys; sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); import fonts_ready  # noqa: E402,F401  every page opened here waits for its fonts
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
@@ -37,7 +25,6 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.p
 sys.path.insert(0, os.path.dirname(HERE)); import common as C   # C.CLEAR
 
 CH = 'hist-340-greene'; LU = 'greene-lead-up-1780'
-REV = 'data/WarMapper battle data/csv/Revolutionary War/'; SN = 'data/WarMapper battle data/csv/Sources and notes/'
 PAGE = '/playbacks/%s/' % LU
 SIZES = ((1440, 900), (1920, 1080), (1280, 720), (390, 844))
 
@@ -48,63 +35,6 @@ ECH = """(function(){var out=[];document.querySelectorAll('text.ech:not(.in)').f
  return {ech:out,marks:marks,txt:txt,intents:__wm.intents().map(function(x){return x.intent}),n:v.n,i:v.i,gate:!!v.gate,
    steps:[].map.call(document.querySelectorAll('.vwsteps button'),function(q){return q.textContent}),next:b?b.textContent:'',chGates:__wm.chapter().gates.length,
    phone:!!v.phone,lines:[].map.call(document.querySelectorAll('.vwbox .vwl'),function(l){return {plain:l.classList.contains('plain'),n:l.querySelector('.vwn')?l.querySelector('.vwn').textContent:null,x:l.querySelector('.vwt').getBoundingClientRect().left-l.getBoundingClientRect().left}})}})()"""
-
-
-def git(*a): return subprocess.run(['git'] + list(a), cwd=ROOT, capture_output=True, text=True).stdout
-def rows_at(rev, path):
-    t = git('show', '%s:%s' % (rev, path)) if rev else open(os.path.join(ROOT, path), encoding='utf-8').read()
-    return list(csv.reader(io.StringIO(t)))
-
-
-def formats():
-    fails, notes = [], []
-    # tracks and View 4
-    T = rows_at(None, REV + 'Tracks.csv'); H = T[0]; tr = {r[H.index('track_id')]: dict(zip(H, r)) for r in T[1:] if r[H.index('playback_id')] == LU}
-    g4 = tr.get('GL-GR4')
-    if not g4: fails.append('format: Greene has no track of his own on View 4 (GL-GR4)')
-    else:
-        if g4['unit_id'] != 'GL-GR' or g4['echelon'] != 'army' or g4['frame'] != 'hq-cross': fails.append('format: GL-GR4 is %s' % {k: g4[k] for k in ('unit_id', 'echelon', 'frame')})
-        own = [x.strip() for x in tr['GL-GR']['rows'].split(';')]
-        mine = [x.strip() for x in g4['rows'].split(';')]
-        if not mine or [x for x in mine if x not in own]: fails.append('format: GL-GR4 has rows that are not GL-GR\'s own: %s' % mine)
-    for t in ('GL-GR', 'GL-GR0'):
-        if tr[t]['echelon'] != 'headquarters' or tr[t]['frame']: fails.append('format: %s is no longer a plain headquarters track (%s, frame %r)' % (t, tr[t]['echelon'], tr[t]['frame']))
-    b = json.load(open(os.path.join(ROOT, 'playbacks', LU, 'battle.json'), encoding='utf-8'))
-    V = {v['n']: v for v in b['views']}
-    if len(V) != 4: fails.append('format: the lead-up has %d views, not 4' % len(V))
-    elif 'GL-GR4' not in V[4]['tracks'] or 'GL-GR' in V[4]['tracks']: fails.append('format: View 4 lists %s' % V[4]['tracks'])
-    for n in (1, 2, 3):
-        if n in V and 'GL-GR4' in (V[n].get('tracks') or []): fails.append('format: View %d lists Greene\'s View 4 track' % n)
-    if 'GL-GR' not in (V[3].get('tracks') or []): fails.append('format: View 3 no longer lists GL-GR')
-    # 21 Dec 2026 (the check diet): the comparison with "main as the fix found it" is cut; tests/pages/data_guard.py asks it of every branch against origin/main
-    # the chapter file and the exporter
-    ch = json.load(open(os.path.join(ROOT, 'chapters', CH + '.json'), encoding='utf-8')); by = {e['page']: e for e in ch['playbacks']}
-    if by[LU].get('gates'): fails.append('format: the lead-up still has gates %s in the chapter file' % [g['id'] for g in by[LU]['gates']])
-    want = {'greene-carolina-campaign': ['GRG1'], 'guilford-courthouse': ['GRG2'], 'greene-sc-1781': ['GRG3', 'GRG4']}
-    for p, w in want.items():
-        if [g['id'] for g in by[p].get('gates', [])] != w: fails.append('format: %s has gates %s, not %s' % (p, [g['id'] for g in by[p].get('gates', [])], w))
-    G = rows_at(None, SN + 'Chapter gates.csv'); gi = G[0].index('gate_id')
-    if 'GRG0' not in [r[gi] for r in G[1:]]: fails.append('format: Gate 0 is gone from the Chapter gates sheet (it must stay, switched off)')
-    S = rows_at(None, SN + 'Objective status.csv'); P = rows_at(None, SN + 'Chapter plans.csv')
-    n_s = sum(1 for r in S[1:] if 'GRG0' in r); n_p = sum(1 for r in P[1:] if 'GRG0' in r)
-    if not n_s or not n_p: fails.append('format: Gate 0\'s scorecard rows (%d) or plans (%d) are gone' % (n_s, n_p))
-    notes.append('format: Gate 0 stays in the sheets: its gate row, %d scorecard rows (Objective status) and %d plans (Chapter plans); the chapter file has none for the lead-up' % (n_s, n_p))
-    import export_battles as EB
-    W = EB.load(); rows = [dict(r) for r in W['Chapter display']]
-    for r in rows:
-        if r['setting'] == 'gates.off' and r['playback_id'] == LU: r['value'] = '["GRG0", "NOPE"]'
-    W['Chapter display'] = rows
-    bad = [x for cid, bd, doc in EB.chapters(W, write=False) for x in bd]
-    if not any('NOPE' in x for x in bad): fails.append('format: the exporter takes a gates.off that names a gate the page does not have (%s)' % bad[:3])
-    # the held items stay as Morgan's upload
-    Z = rows_at(None, REV + 'View lines.csv'); H = Z[0]
-    l4 = [dict(zip(H, r)) for r in Z[1:] if r[0] == LU and r[1] == '4']
-    if not (l4[0]['number'] == '' and l4[0]['kind'] == 'plain' and l4[0]['text'].startswith('Greene moved')): fails.append('format: View 4 line 1 is not Morgan\'s unnumbered "Greene moved..." line of kind plain')
-    if not (l4[-1]['number'] == '6' and l4[-1]['tie'] == 'place:GLP36; place:GLP37' and l4[-1]['kind'] == 'line' and 'Supply' in l4[-1]['text']): fails.append('format: View 4\'s supply line is not number 6 at Salisbury and Oliphant\'s Mill (Fix 18)')
-    for r in Z[1:]:
-        if r[H.index('kind')] == 'plain' and (r[0], r[1], r[2]) not in ((LU, '1', '1'), (LU, '1', '2'), (LU, '1', '3'), (LU, '4', '1'), ('trenton-lead-up-1776', '1', '1')): fails.append('format: another line is kind plain: %s' % r[:3])
-    notes.append('format: the first "Greene..." line is kind plain (no dash, no indent); the supply line is number 6 at two places (held here, built in Fix 18)')
-    return fails, notes
 
 
 def serve():
@@ -150,41 +80,12 @@ def browser(sizes):
             c = pg.evaluate(C.CLEAR)
             if c['under']: fails.append('%s View 4: under the box: %s' % (tag, c['under'][:5]))
             if s['n'] != 4 or s['gate'] or s['chGates']: fails.append('%s: the lead-up has %d views, gate %s, chapter gates %d (4, none, 0 wanted)' % (tag, s['n'], s['gate'], s['chGates']))
-            nsteps = [x for x in s['steps']]
-            if len(nsteps) != 4 or any('Gate' in x for x in nsteps): fails.append('%s: the bar\'s steps are %s (four views, no gate)' % (tag, nsteps))
-            if 'Next page' not in s['next']: fails.append('%s View 4: Next reads %r, not Next page' % (tag, s['next']))
             if errs: fails.append('%s: page errors: %s' % (tag, '; '.join(sorted(set(errs))[:3])))
-            notes.append('%s View 4: army frames (Greene HQ+cross, Cornwallis cross) %s, plan arrows %s, steps %s, Next %r' % (tag, [(e[0], 'HQ+cross' if e[3] else 'cross') for e in xs], sorted(set(s['intents'])), len(nsteps), s['next']))
+            notes.append('%s View 4: army frames %s, plan arrows %s' % (tag, [(e[0], 'HQ+cross' if e[3] else 'cross') for e in xs], sorted(set(s['intents']))))
             if w == 1440:
                 for vw in (1, 3):   # Views 1 to 3 keep HQ
                     pg.goto(base + PAGE + '?chapter=%s#vw=%d' % (CH, vw)); pg.reload(); pg.wait_for_timeout(7500)
                     if not pg.evaluate("[].some.call(document.querySelectorAll('text.ech.in'),function(q){return q.textContent==='HQ'})") or pg.evaluate(ECH)['ech'] and any(e[0] == 'XXXX' and e[3] for e in pg.evaluate(ECH)['ech']): fails.append('%s View %d: Greene is no longer HQ' % (tag, vw))
-                # Next from View 4 opens Cowpens in the chapter
-                pg.goto(base + PAGE + '?chapter=%s#vw=4' % CH); pg.reload(); pg.wait_for_timeout(7500)
-                with pg.expect_navigation(): pg.click('#vwnext')
-                pg.wait_for_timeout(2500); u = pg.evaluate('location.pathname + location.search')
-                if '/playbacks/cowpens/' not in u or 'chapter=' + CH not in u: fails.append('%s: Next from View 4 opened %s, not Cowpens in the chapter' % (tag, u))
-                # Back from Cowpens
-                pg.wait_for_timeout(4000)
-                if pg.evaluate("!!document.querySelector('[data-lnk=\"%s\"]')" % LU):
-                    with pg.expect_navigation(): pg.evaluate("document.querySelector('[data-lnk=\"%s\"]').click()" % LU)
-                    pg.wait_for_timeout(7000); v = pg.evaluate("(function(){var v=__wm.views();return v?{i:v.i,gate:!!v.gate}:null})()"); hs = pg.evaluate('location.hash')
-                    notes.append('%s: Back from Cowpens opens the lead-up on View %s (address %s); the player ignores the moment in the link (Back to the end of View 4 would need a player change)' % (tag, (v['i'] + 1) if v else '?', hs))
-                else: notes.append('%s: Cowpens offers no Back link in its pane at this moment' % tag)
-                # presenter mode: Right to the end of View 4, then Right opens Cowpens
-                pg.goto(base + PAGE + '?chapter=%s' % CH); pg.reload(); pg.wait_for_timeout(7500)
-                pg.evaluate('__wm.presenter.set(true)')
-                for k in range(3):
-                    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(1200)
-                    for _ in range(60):
-                        st = pg.evaluate("(function(){var v=__wm.views(),m=__wm.mv.map;return [v.i,v.phase,v.gate,m.isMoving()]})()")
-                        if st[1] == 'end' and not st[3]: break
-                        pg.wait_for_timeout(500)
-                st = pg.evaluate("(function(){var v=__wm.views();return [v.i,v.phase,v.gate]})()")
-                if st[0] != 3 or st[2]: fails.append('%s presenter: three Rights from View 1 reached %s, not the end of View 4 with no gate' % (tag, st))
-                with pg.expect_navigation(): pg.keyboard.press('ArrowRight')
-                pg.wait_for_timeout(2500)
-                if '/playbacks/cowpens/' not in pg.evaluate('location.pathname'): fails.append('%s presenter: Right at the end of View 4 did not open Cowpens' % tag)
             pg.close()
         br.close()
     return fails, notes
@@ -192,13 +93,7 @@ def browser(sizes):
 
 def main(argv):
     quick = '--quick' in argv
-    fails, notes = formats()
-    if '--format' in sys.argv:   # 21 Dec 2026 (the check diet): the rows and the exporter's refusals alone, for the quick tier
-        for n in notes: print('    ' + n)
-        for x in fails: print('FAIL ' + x)
-        return 1 if fails else 0
-    f2, n2 = browser(SIZES[:1] if quick else SIZES)
-    fails += f2; notes += n2
+    fails, notes = browser(SIZES[:1] if quick else SIZES)
     for n in notes: print('  note: ' + n)
     for f in fails: print('FAIL: ' + f)
     print('check_fix12: %s' % ('%d failure(s)' % len(fails) if fails else 'all pass'))

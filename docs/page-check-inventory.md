@@ -1,6 +1,6 @@
 # The page checks, sorted (29 Dec 2026)
 
-Every assertion in the programs under `tests/pages/` as `main` had them at 2a312be, for the move to check tables (`docs/testing.md`, "A new battle's checks"). Prompt 3 moved Cowpens and Guilford Courthouse; Prompt 4 moves the rest. The list was made by a program that reads the code, so none is missing: 750 in all.
+Every assertion in the programs under `tests/pages/` as `main` had them at 2a312be, for the move to check tables (`docs/testing.md`, "A new battle's checks"). Prompt 3 moved Cowpens and Guilford Courthouse, Prompt 4 the rest (29 Dec 2026): the programs named below are gone (they are in git, at 1283fca), and this is the record of what they asked. The list was made by a program that reads the code, so none is missing: 750 in all.
 
 | Sorted as | Assertions |
 |---|---|
@@ -10,6 +10,19 @@ Every assertion in the programs under `tests/pages/` as `main` had them at 2a312
 | starts one of the parts, or is a helper | 21 |
 
 "Guards" gives a single decision only where the files name it; otherwise the range the program's own header gives.
+
+## Where they went
+
+| Program or part | Now |
+|---|---|
+| `cowpens.py`, `guilford.py` | `tables/cowpens.csv`, `tables/guilford-courthouse.csv` |
+| `campaign.py`, `legs.py`, `parts/campaign_views`, `campaign_routes`, `campaign_commanders` | `tables/greene-carolina-campaign.csv`; `own/greene_carolina_campaign.py` (Morgan, then Greene; the opening paragraph and its link). The two route and number questions of `campaign_commanders` that are about the lead-up went to the lead-up |
+| `sc_1781.py`, `parts/sc_views`, `sc_routes`, `sc_numbers` | `tables/greene-sc-1781.csv`; `own/greene_sc_1781.py` (what the sources say of the way; Coates and Burdell's; approved words) |
+| `lead_up.py`, `parts/lead_up_files` | `tables/greene-lead-up-1780.csv`; `own/greene_lead_up_1780.py` (the two marches, the supply line, the fitted map, the audit's rows) |
+| `parts/lead_up_borders`, `lead_up_borders_1780`, `lead_up_clock_names`, `lead_up_sc_name`, `lead_up_md_de`, `lead_up_view4` | still there, for what is measured on the drawn map; their questions of the files are rows |
+| `trenton_campaign.py` | `tables/trenton.csv`, `trenton-lead-up-1776.csv`, `trenton-aftermath-1777.csv`, `chapters/trenton-campaign.csv`; `own/trenton_campaign.py` (the connection rule, the audit), `own/trenton_lead_up_1776.py` |
+| `chapter.py`, `parts/chapter_walk`, `chapter_sizes`, `chapter_scorecards` | `tables/chapters/hist-340-greene.csv`; `own/hist_340_greene.py` (the scorecard's markup) |
+| `event_buttons.py` | still there; every table's page is asked |
 
 ## To drop: approved
 
