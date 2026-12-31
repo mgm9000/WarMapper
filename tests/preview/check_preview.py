@@ -1084,6 +1084,23 @@ def course_relocated(rev):
     return out
 
 
+def dark_map_only(rev, f):
+    """Morgan, 31 Dec 2026 ("the same black back ground, font and color as the other campaigns"; asked which maps should always be dark: "All maps, every war"). The
+    thirty-seventh exception to "every standard page stays byte-identical to main": a map's page may differ from main in the mark that sets the dark theme (and in
+    the thirty-sixth's link), and the Punic place-names page in the website's fonts, and in nothing else."""
+    import build
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    a = old.decode('utf-8'); b = open(path, 'rb').read().decode('utf-8'); parts = f.split('/')
+    if f == 'wars-and-campaigns/punic-wars/names.html':
+        for was, now in (('</title><style>', '</title><link rel="stylesheet" href="../../app/vendor/fonts/fonts.css"><style>'), ('-apple-system,Segoe UI,Inter,Arial,sans-serif', 'Inter,system-ui,Arial,sans-serif'),
+                         ('h1{font:600 24px Georgia,serif}', 'h1{font:700 clamp(28px,5vw,40px)/1.1 "Zilla Slab",Georgia,serif}')): a = a.replace(was, now, 1)
+        return a == b
+    if parts[0] != 'playbacks' or parts[-1] != 'index.html': return False
+    dark = a.replace('<html lang="en">', '<html lang="en" data-theme="dark">', 1)
+    return b == build.site_page(parts[1]) and HOME_LINK.sub('', dark) == HOME_LINK.sub('', b)
+
+
 HOME_LINK = re.compile(r'<a class="home" href="[^"]*"(?: data-root="[^"]*")?>[^<]*</a>')
 
 
@@ -1123,6 +1140,8 @@ def main(argv):
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    darkmaps = sorted(f for f in bad if not return_link_only(rev, f) and dark_map_only(rev, f))
+    bad = [f for f in bad if f not in darkmaps]
     returned = sorted(f for f in bad if return_link_only(rev, f))
     bad = [f for f in bad if f not in returned]
     relocated = sorted(f for f in bad if f in course_relocated(rev))
@@ -1230,6 +1249,7 @@ def main(argv):
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
+    if darkmaps: print('    the thirty-seventh exception, ordered by Morgan on 31 Dec 2026 (every map in the dark theme; the names page in the website\'s fonts): %d files differ from %s only as dark_map_only() says' % (len(darkmaps), rev))
     if returned: print('    the thirty-sixth exception, ordered by Morgan on 31 Dec 2026 ("Return to Campaign"; one line under each map of the American Revolution page): %d files differ from %s only as return_link_only() says' % (len(returned), rev))
     if relocated: print('    the thirty-fifth exception, ordered by Morgan on 30 Dec 2026 (the course pages at their new addresses): %d files differ from %s only as course_relocated() says' % (len(relocated), rev))
     if darkened: print('    the thirty-fourth exception, ordered by Morgan on 30 Dec 2026 (the course pages in the site\'s dark theme, a shorter line under the Punic Wars title): %d files differ from %s only as course_dark_only() says' % (len(darkened), rev))

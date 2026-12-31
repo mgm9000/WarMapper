@@ -93,16 +93,16 @@ def rows_and_settings(rep):
 
 def way_back(rep):
     """31 Dec 2026, Morgan: "Return to Campaign". The link at a map's top left goes up one level: to its chapter on its course page, or to the website's page for
-    its war. Only a map with neither (Gettysburg) keeps "all battles". The player finds the site's folders by data-root, not by where the link goes."""
+    its war. Every page is dark, whatever the reader's device is set to (SR-76). The player finds the site's folders by data-root, not by where the link goes."""
     cat = json.load(open(os.path.join(C.ROOT, 'catalog.json'), encoding='utf-8')); up = {p: c for c in cat['courses'] for p in c['pages']}
     for p in pages():
         t = open(os.path.join(C.ROOT, 'playbacks', p, 'index.html'), encoding='utf-8').read(); m = re.search(r'<a class="home" href="([^"]*)" data-root="([^"]*)">&larr; ([^<]*)</a>', t)
+        rep.ok(t.count('<html lang="en" data-theme="dark">') == 1, '%s: the page is not set to the dark theme' % p)
         if not rep.ok(m, '%s: no link at its top left' % p): continue
         to, root, words = m.groups(); rep.ok(root == '../../', '%s: data-root is %s' % (p, root))
         if p in up:
             at, _, a = to.partition('#'); rep.ok(at == '../../' + up[p]['path'] and words == 'Return to Campaign', '%s: "%s" goes to %s, not its campaign page' % (p, words, to))
             q = os.path.join(C.ROOT, up[p]['path'], 'index.html'); rep.ok(not a or 'id="%s"' % a in open(q, encoding='utf-8').read(), '%s: its campaign page has no #%s' % (p, a))
-        elif p == 'gettysburg': rep.ok((to, words) == ('../../', 'WarMapper: all battles'), '%s: "%s" goes to %s' % (p, words, to))
         else: rep.ok(to.startswith('https://www.war-mapper.com/war?id=') and words == 'Return to Campaign', '%s: "%s" goes to %s, not its war\'s page' % (p, words, to))
 
 
@@ -117,7 +117,7 @@ def formats(rep):
 
 GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
 COURSE_PAGES = ['', 'for-students/american-revolution/', 'wars-and-campaigns/punic-wars/']                                # the main page and the course pages
-PLAIN_PAGES = ['wars-and-campaigns/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these declare no Zilla Slab: asked only about Google
+PLAIN_PAGES = ['wars-and-campaigns/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these use no Zilla Slab 600: asked only about Google
 # check() alone is true for a family no page declares, so a face that has really loaded is asked for as well
 ZILLA = ("() => [document.fonts.check('600 12px \"Zilla Slab\"'),"
          " Array.from(document.fonts).some(f => f.family.replace(/[\"']/g, '') === 'Zilla Slab' && f.weight === '600' && f.status === 'loaded')]")

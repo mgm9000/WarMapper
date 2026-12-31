@@ -940,7 +940,7 @@ var SIDES={}; raw.sides.forEach(function(s){SIDES[s.code]=s});
 (function(){ // a nation with a colour of its own (First Ypres has four) gets style variables made from the battle file
   var l='',d='',p=''; (raw.nations||[]).forEach(function(n){if(!n.colour)return;l+='--n-'+n.code+':'+n.colour+';';if(n.dark)d+='--n-'+n.code+':'+n.dark+';';p+='--n-'+n.code+':'+(n.paper||n.colour)+';'});
   if(!l)return; var st=document.createElement('style');
-  st.textContent=':root{'+l+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+d+'}}:root[data-theme="dark"]{'+d+'}.mapwrap.paper{'+p+'}';document.head.appendChild(st)})();
+  st.textContent=':root{'+l+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+d+'}}:root[data-theme="dark"]{'+d+'}:root[data-theme="dark"] .mapwrap:not(.paper){'+l+'}.mapwrap.paper{'+p+'}';document.head.appendChild(st)})();
 function look(tr){var s=SIDES[tr.side]||{colour:'blue',short:''},n=NAT[tr.nation],c=s.colour==='red'||s.colour==='purple'||s.colour==='black'?s.colour:'blue';   // purple: Carthage (30 Nov 2026); black: a people acting for itself (2 Dec 2026, the Punic Wars; units on a black side were drawn blue before)
   return {col:(n&&n.colour)?'var(--n-'+n.code+')':'var(--m-'+c+')',fill:'var(--m-'+c+'-fill)',ui:(n&&n.colour)?'var(--n-'+n.code+')':'var(--ui-'+c+')',
           name:(n&&n.short)||s.short,group:byNation?(n?n.name:tr.side):tr.side}}
