@@ -1,4 +1,4 @@
-# U.S. Military History: the page of maps
+# The American Revolution: the page of maps
 
 The page stands at `for-students/american-revolution/` (30 Dec 2026). It shows the American Revolution only; the Civil War section is kept in `../us-civil-war/later.json` until the Atlanta campaign is built.
 

@@ -43,6 +43,25 @@ SITE = draft_mark.LIVE + 'maps/'   # an offline copy's way home, on www.war-mapp
 # also builds its links to chapters and other pages from this address; www.war-mapper.com/maps/ itself forwards to the home page
 
 
+# The wars whose maps stand on the website's own page for the war and on no course page: {war id in the catalog: id in the website's data/wars-campaigns.json}
+WAR_PAGES = {'WW1': 'world-war-1', 'PHW': 'philippine-war'}
+
+
+def way_back(battle):
+    """The link at the top left of a map, as (address, from the repo's root or whole, words). 31 Dec 2026, Morgan: 'replace "WarMapper: all battles" with "Return
+    to Campaign"', and the link goes to the campaign's page; on his picture of the link: it "should take a viewer to the higher level section of the set of
+    pages the viewer is in". A map of a course page's chapter leads to that chapter there (the first chapter: to the top of the page); a map that stands on
+    the website's page for its war, to that page (WAR_PAGES); any other (Gettysburg, until the Civil War has a page) to the main page, in the old words."""
+    cat = page_catalog.read()
+    for c in cat['courses']:
+        if battle in c['pages']:
+            ch = next(x['id'] for x in cat['chapters'] if x['id'] in c['chapters'] and battle in x['pages'])
+            return c['path'] + ('' if ch == c['chapters'][0] else '#chapter-' + ch), 'Return to Campaign'
+    war = next((p['war']['id'] for p in cat['pages'] if p['id'] == battle), None)
+    if war in WAR_PAGES: return draft_mark.LIVE + 'war?id=' + WAR_PAGES[war], 'Return to Campaign'
+    return '', 'WarMapper: all battles'
+
+
 def page(battle, app, home='../../', folder=None):
     """The page as one HTML document, with the shared files referenced under the path `app` and a link back to the main page at `home`.
     `folder` is where the battle file is, if not playbacks/<battle> (the orientation test, tests/orientation/demo)."""
@@ -53,7 +72,9 @@ def page(battle, app, home='../../', folder=None):
     assert src.count('__DATA__') == 1, battle
     for mark, text in (('__PAGETITLE__', b.get('playback', {}).get('page_title') or b['title']), ('__HEADING__', b['title']), ('__TAGLINE__', b.get('subtitle', ''))):
         src = src.replace(mark, html.escape(text, quote=False))
-    out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app).replace('__HOME__', home)
+    out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app)
+    back, words = ('', 'WarMapper: all battles') if folder else way_back(battle)   # before __HOME__: the data is in already and holds none of these marks
+    for mark, text in (('__BACK__', back if back.startswith('https:') else home + back), ('__BACKLABEL__', words), ('__HOME__', home)): out = out.replace(mark, text)
     title = re.search(r'<title>.*?</title>', out).group(0)
     head = HEAD.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1) if battle in PREVIEW_ONLY and not folder else HEAD
     return head % title + out.replace(title, '', 1) + '\n</body></html>\n'
@@ -139,7 +160,7 @@ def fonts_inline():
 
 def single(battle):
     """One self-contained file: the shared styles, fonts and scripts are written into the page and the images become data URIs."""
-    out = page(battle, '__APP__', SITE).replace('<a class="home" href="%s">' % SITE, '<a class="home" href="%s" target="_blank" rel="noopener">' % SITE, 1)   # from an offline copy or an artifact, the site opens in a new tab
+    out = page(battle, '__APP__', SITE).replace('<a class="home" href="', '<a class="home" target="_blank" rel="noopener" href="', 1)   # from an offline copy or an artifact, the site opens in a new tab
     app = os.path.join(ROOT, 'app')
     tag = '<link rel="stylesheet" href="__APP__/%s/fonts.css">' % FONT_DIR
     assert tag in out, 'fonts.css'
@@ -204,6 +225,8 @@ def validate_course(c, cdir):
             assert not ch.get('noindex'), '%s: chapter %s is still a preview (noindex); a course page lists promoted chapters only' % (e['id'], cf['id'])
             for p, _, _ in pages:
                 assert os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')), 'chapter %s: playback %r is not built' % (cf['id'], p)
+            lines = cf.get('bylines') or {}; want = {slot_id(p, at) for p, _, at in pages}
+            assert set(lines) == want and all(str(x).strip() for x in lines.values()), 'chapter %s: one byline for each map or view it lists; missing or unknown: %s' % (cf['id'], sorted(want ^ set(lines)))
             extra = set(cf.get('readings') or {}) - {p for p, _, _ in pages}
             assert not extra, 'chapter %s: readings for pages it does not have: %s' % (cf['id'], sorted(extra))
     # chapters (since 25 Nov 2026): an ordered group of a section's slots, e.g. orientation, battle, campaign, battle
@@ -264,16 +287,24 @@ def chapter_listing(cid):
     return ch, [(p, name[p], '') for p in ch['order']]
 
 
+def slot_id(p, at):
+    """The id of a chapter's entry on the course page: a page with two views is listed twice, under two ids."""
+    return p + at.replace('#vw=', '-view-')
+
+
+OPEN_WORDS = 'Goto map'   # the link that opens a map from a course page (Morgan, 31 Dec 2026)
+
+
 def render_chapter_file(cf):
     """A chapter file on the course page: its title, which opens its start page, and its pages in order, each opening in the chapter."""
     ch, pages = chapter_listing(cf['id']); cid = esc(ch['id']); readings = cf.get('readings') or {}
     out = ['<a id="chapter-%s"></a>' % esc(k) for k in cf.get('old_ids', [])]   # an address that led to what this replaced still lands here
     out.append('<section class="chapter" id="chapter-%s"><h4 class="ct"><a href="../../chapters/%s/">%s</a></h4><ol class="chain">' % (cid, cid, esc(ch['title'])))
     for p, name, at in pages:
-        sid = esc(p + at.replace('#vw=', '-view-'))   # a page with two views is listed twice, under two ids
-        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p>' % (sid, sid, esc(name)))
+        sid = esc(slot_id(p, at))
+        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p><p class="by">%s</p>' % (sid, sid, esc(name), esc(cf['bylines'][slot_id(p, at)])))
         if readings.get(p): out.append('<p class="sd">Reading: %s.</p>' % esc(readings[p]))
-        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">Open the playback</a></p></div></li>' % (esc(p), cid, at))
+        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">%s</a></p></div></li>' % (esc(p), cid, at, OPEN_WORDS))
     out.append('</ol></section>')
     return ''.join(out)
 
@@ -285,7 +316,7 @@ def render_slot(slot, titles):
     if slot.get('children'):
         out.append('<p class="sub">Battles in this campaign: %s</p>' % ', '.join('<a href="#slot-%s">%s</a>' % (esc(k), esc(titles[k])) for k in slot['children']))
     if built:
-        out.append('<p class="state"><a href="../../playbacks/%s/">Open the playback</a></p>' % esc(slot['playback']))
+        out.append('<p class="state"><a href="../../playbacks/%s/">%s</a></p>' % (esc(slot['playback']), OPEN_WORDS))
     else:
         out.append('<p class="state">Not built yet</p>')
     out.append('</div>')
@@ -339,8 +370,7 @@ def course_page(cdir):
         body.append('    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">%s</h2><ul class="bib">' % esc(pg['references_heading'])
                     + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
                     + '</ul></section>')
-    footer = ['    <p>%s</p>' % esc(pg['footer_note']),
-              '    <p>Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
+    footer = ['    <p>%s</p>' % esc(pg['footer_note'])]
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)

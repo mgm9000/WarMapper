@@ -2,10 +2,10 @@
   "format": "warmapper-course/2",
   "id": "us-military-history",
   "path": "for-students/american-revolution",
-  "code": "U.S. Military History",
+  "code": "The American Revolution",
   "about": "This page is a short set of maps with a bibliography. Edit this file, then run python3 tools/build.py courses.",
   "page": {
-    "title": "U.S. Military History",
+    "title": "The American Revolution",
     "lead": "Augment your understanding of events with this interactive map packet.",
     "maps_heading": "Maps",
     "references_heading": "Bibliography",
@@ -212,12 +212,25 @@
       "chapter_files": [
         {
           "id": "trenton-campaign",
+          "bylines": {
+            "trenton-lead-up-1776-view-1": "The British hold posts across New Jersey; Washington is behind the Delaware.",
+            "trenton-lead-up-1776-view-2": "Howe settles into winter posts; Washington plans a Christmas-night strike on Trenton.",
+            "trenton": "The night crossing, the march to Trenton and the fight for the town, 25 to 26 December.",
+            "trenton-aftermath-1777-view-1": "Washington holds off Cornwallis at Trenton, slips away by night and wins at Princeton."
+          },
           "readings": {
             "trenton": "American Military History, vol. 1, ch. 3, pp. 70-72"
           }
         },
         {
           "id": "greene-southern-campaign",
+          "bylines": {
+            "greene-lead-up-1780": "The war in 1780, why Greene was sent south, his ride to Charlotte and what he planned.",
+            "cowpens": "Morgan’s three lines, and the double envelopment that breaks Tarleton’s force.",
+            "greene-carolina-campaign": "Morgan and Greene retreat to the Dan with Cornwallis behind them, then turn back to Guilford.",
+            "guilford-courthouse": "Greene’s three lines, and the costly victory that leaves Cornwallis holding the field.",
+            "greene-sc-1781": "Greene turns south, the British posts fall one by one, and the armies meet at Eutaw Springs."
+          },
           "readings": {
             "cowpens": "American Military History, vol. 1, pp. 96-98 (map 11 on p. 97)",
             "greene-carolina-campaign": "American Military History, vol. 1, pp. 95-98",
