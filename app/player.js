@@ -66,7 +66,10 @@ WM.addRegional=function(raw,o,R){var P=raw.playback=raw.playback||{},BS=P.bases|
   if(R.zooms)u.region_zooms=R.zooms;
   raw.reconstructions=[rc].concat(raw.reconstructions||[]);raw.labels=(o.labels||[]).filter(function(l){return l.recon===rc.id&&(R.skip||[]).indexOf(l.text)<0}).concat(raw.labels||[]);
   raw.sources=raw.sources||{};var cites=JSON.stringify([rc,n]).match(/"S\d+"/g)||[];cites.forEach(function(q){q=q.slice(1,-1);if(!raw.sources[q]&&(o.sources||{})[q])raw.sources[q]=o.sources[q]});return true};
-WM.loadChapter=function(id,raw,done){var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
+/* Where the site's own folders (chapters/, playbacks/) stand, seen from this page. The link at the top left names it in data-root: since 31 Dec 2026 its
+   href is the map's campaign page (tools/build.py, way_back). */
+WM.root=function(){var h=document.querySelector('a.home');return h?h.getAttribute('data-root')||h.getAttribute('href'):'../../'};
+WM.loadChapter=function(id,raw,done){var home=WM.root();
   fetch(home+'chapters/'+id+'.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
     .then(function(ch){var e=(ch.playbacks||[]).filter(function(x){return x.file===raw.id})[0],R=e&&e.regional,go=function(){WM.applyChapter(raw,ch,id);done()};if(!R){go();return}
       fetch(home+'playbacks/'+encodeURIComponent(R.page)+'/battle.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(o){WM.addRegional(raw,o,R)}).then(go,go)},function(){raw.__ch='none';done()})};
@@ -98,7 +101,7 @@ var CHS=(CH&&CH.entry&&Array.isArray(CH.chapter.steps)&&CH.chapter.steps.length)
 function chsMine(x){return x.page===CH.entry.page}
 function chsNo(v){var q=CHS?CHS.filter(function(x){return chsMine(x)&&x.view===v.n})[0]:null;return q?q.n:v.n}   // a view's number: the chapter's where it numbers its steps, else the page's own
 function chsLast(page){var k=0;(CHS||[]).forEach(function(x){if(x.page===page&&x.view)k=Math.max(k,x.view)});return k}
-function chsOpen(x){var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../',url=home+'playbacks/'+encodeURIComponent(x.page)+'/?chapter='+CH.id+(x.view?'#vw='+x.view:'');clk.setPlaying(false);if(/^https?:/.test(home))window.open(url,'_blank','noopener');else location.href=url}
+function chsOpen(x){var home=WM.root(),url=home+'playbacks/'+encodeURIComponent(x.page)+'/?chapter='+CH.id+(x.view?'#vw='+x.view:'');clk.setPlaying(false);if(/^https?:/.test(home))window.open(url,'_blank','noopener');else location.href=url}
 /* Small screens (Fix 21, 19 Dec 2026; Morgan: "On small screens remove all sourcing in the description", every map): where the text is a sheet under
    the map (860 px wide or less), and a phone on its side, the pane and the sheet draw no source lines (smallScreen() is asked wherever one is drawn).
    Every source the page cites is under the i button at every size: "Sources for this page" (refsHtml). No row loses a source. */
@@ -141,7 +144,7 @@ function linkAt(x){   // where the other playback opens: the battle at its start
   if(x.kind==='previous')return x.at0||x.to;
   if(x.kind==='battle'){var d=WM.dpart(B.isoOf(Math.floor(t+1e-6)))+'T00:00';return WM.cmp(d,x.at)>0?(WM.cmp(d,x.to)<0?d:x.to):x.at}
   var e=WM.dpart(B.isoOf(t)),f=WM.dpart(x.from),g=WM.dpart(x.to);return WM.cmp(e,f)<0?f:WM.cmp(e,g)>0?g:e}
-function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var h=document.querySelector('a.home'),home=h?h.getAttribute('href'):'../../';
+function openLink(id){var x=LINKS.filter(function(l){return l.id===id})[0];if(!x)return;var home=WM.root();
   if(x.course){clk.setPlaying(false);var cu=/^https?:/.test(home)?home+x.url.replace(/^(\.\.\/)+/,''):x.url;if(/^https?:/.test(home))window.open(cu,'_blank','noopener');else location.href=cu;return}   // back to the course page
   if(x.full){var fu=home+'playbacks/'+encodeURIComponent(x.page)+'/';if(vwOn)vwGone={at:null};window.open(fu,'_blank','noopener');return}   // the full battle, on its own page as it stands, in a new tab: the chapter keeps its place (Greene preview)
   var
@@ -937,7 +940,7 @@ var SIDES={}; raw.sides.forEach(function(s){SIDES[s.code]=s});
 (function(){ // a nation with a colour of its own (First Ypres has four) gets style variables made from the battle file
   var l='',d='',p=''; (raw.nations||[]).forEach(function(n){if(!n.colour)return;l+='--n-'+n.code+':'+n.colour+';';if(n.dark)d+='--n-'+n.code+':'+n.dark+';';p+='--n-'+n.code+':'+(n.paper||n.colour)+';'});
   if(!l)return; var st=document.createElement('style');
-  st.textContent=':root{'+l+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+d+'}}:root[data-theme="dark"]{'+d+'}.mapwrap.paper{'+p+'}';document.head.appendChild(st)})();
+  st.textContent=':root{'+l+'}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){'+d+'}}:root[data-theme="dark"]{'+d+'}:root[data-theme="dark"] .mapwrap:not(.paper){'+l+'}.mapwrap.paper{'+p+'}';document.head.appendChild(st)})();
 function look(tr){var s=SIDES[tr.side]||{colour:'blue',short:''},n=NAT[tr.nation],c=s.colour==='red'||s.colour==='purple'||s.colour==='black'?s.colour:'blue';   // purple: Carthage (30 Nov 2026); black: a people acting for itself (2 Dec 2026, the Punic Wars; units on a black side were drawn blue before)
   return {col:(n&&n.colour)?'var(--n-'+n.code+')':'var(--m-'+c+')',fill:'var(--m-'+c+'-fill)',ui:(n&&n.colour)?'var(--n-'+n.code+')':'var(--ui-'+c+')',
           name:(n&&n.short)||s.short,group:byNation?(n?n.name:tr.side):tr.side}}

@@ -52,7 +52,7 @@ def draft_marked(rev, f):
 
 
 def identical(rev):
-    files = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', rev, '--', 'playbacks', 'courses', 'index.html'], capture_output=True, text=True).stdout.split()
+    files = subprocess.run(['git', '-C', ROOT, 'ls-tree', '-r', '--name-only', rev, '--', 'playbacks', 'courses', 'for-students', 'wars-and-campaigns', 'index.html'], capture_output=True, text=True).stdout.split()
     files = [f for f in files if f.endswith(('battle.json', 'index.html', 'course.json', 'names.html', 'names.csv'))]
     files = [f for f in files if not (f.startswith('playbacks/') and f.split('/')[1] in preview_only())]   # a preview's own pages are the preview: they change until promotion
     bad = [f for f in files if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), 'rb').read() != git_show(rev, f) and not draft_marked(rev, f)]
@@ -265,8 +265,8 @@ def retired_course(rev):
     return out if open(os.path.join(os.path.dirname(path), 'index.html'), encoding='utf-8').read() == build.course_page(os.path.dirname(path)) else []
 
 
-PROMOTED = {'greene-southern-campaign': ('courses/us-military-history/index.html',),   # chapter id: the pages that may link to it (22 Dec 2026, Session 7)
-            'trenton-campaign': ('courses/us-military-history/index.html', 'index.html')}   # and the main page's Trenton card (26 Dec 2026, D-520)
+PROMOTED = {'greene-southern-campaign': ('for-students/american-revolution/index.html',),   # chapter id: the pages that may link to it (22 Dec 2026, Session 7)
+            'trenton-campaign': ('for-students/american-revolution/index.html', 'index.html')}   # and the main page's Trenton card (26 Dec 2026, D-520)
 PROMOTED_PAGES = ('greene-lead-up-1780', 'greene-sc-1781')       # the chapter's own pages that came off build.PREVIEW_ONLY that day
 
 
@@ -608,6 +608,21 @@ def battle_of_trenton_only(rev, path):
     return new != old and new == open(here, 'rb').read()
 
 
+def course_dark_only(rev, path):
+    """Morgan, 30 Dec 2026 (on the Punic Wars course page: "Should be same theme as all others in war-mapper", and "The title byline can just be: The
+    three wars between Rome and Carthage."). The thirty-fourth exception to "every standard page stays byte-identical to main": the course pages and the
+    names page may differ from main in their own style sheet, and the Punic Wars page and file in that one line, and in nothing else."""
+    pages = ('courses/punic-wars/index.html', 'courses/punic-wars/names.html', 'courses/us-military-history/index.html')
+    if path not in pages + ('courses/punic-wars/course.json',): return False
+    old = git_show(rev, path); here = os.path.join(ROOT, path)
+    if old is None or not os.path.exists(here): return False
+    was, now = 'The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.', 'The three wars between Rome and Carthage.'
+    a, b = old.decode('utf-8'), open(here, 'rb').read().decode('utf-8')
+    if path.startswith('courses/punic-wars/'): a = a.replace(was, now)
+    if path in pages: a, b = (re.sub(r'<style>.*?</style>', '', x, count=1, flags=re.S) for x in (a, b))   # the page's own sheet, the first
+    return a == b
+
+
 def home_card_only(rev):
     """Morgan, 26 Dec 2026 ("Yes, it should get a new picture", D-522): Gettysburg's card on the main page shows the 1863 map, and the words for a reader who cannot see it say so. Nothing else of the main page."""
     old = git_show(rev, 'index.html'); was, now = b'drawn on an 1876 map of Gettysburg,', b'drawn on a reconstructed map of Gettysburg in July 1863,'
@@ -828,7 +843,7 @@ def chapter_files():
                 if not hidden: bad.append('the start page carries no noindex')
             else:
                 if hidden or doc.get('noindex'): bad.append('the promoted chapter still asks search engines to leave it alone (noindex)')
-                if 'href="../../courses/%s/"' % doc.get('course') not in t: bad.append('the promoted start page does not link back to its course page')
+                if 'href="../../%s/"' % json.load(open(os.path.join(ROOT, 'courses', str(doc.get('course')), 'course.json'), encoding='utf-8'))['path'] not in t: bad.append('the promoted start page does not link back to its course page')
         for p in doc['order']:
             if not os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')): bad.append('page %s is not built' % p)
         out.append((cid, bad))
@@ -1032,12 +1047,111 @@ def course_moved(rev):
     return ['courses/hist-340/course.json', 'courses/hist-340/index.html']
 
 
+def course_relocated(rev):
+    """Morgan, 30 Dec 2026: "Must fix the web page directory hierarchy. Instead of \".../maps/courses/hist-340/... change to
+    .../maps/for-students/american-revolution", and his answers: the Punic Wars page to wars-and-campaigns/punic-wars, the Civil War section off for
+    now, the map pages' addresses as they are. The thirty-fifth exception to "every standard page stays byte-identical to main", and each part is
+    narrow: the old addresses hold only the forwarding pages; the course files are main's with `path` added (and, for the U.S. page, the Civil War
+    section and its four books gone, kept in courses/us-civil-war/later.json); the new pages are what tools/build.py makes of them, the list of
+    places unchanged; and the two maps that lead to a course page differ from main only in that address. Returns the files of `rev` it excuses."""
+    import build
+    path = lambda f: os.path.join(ROOT, f)
+    read = lambda f: open(path(f), encoding='utf-8').read()
+    was = lambda f: (git_show(rev, f) or b'').decode('utf-8')
+    if not was('courses/punic-wars/course.json') or '"path"' in was('courses/punic-wars/course.json'): return []   # main has moved them already
+    out = []
+    for old, (to, anchors) in build.MOVED.items():
+        if old.startswith('courses/') and os.path.exists(path(old)) and read(old) == draft_mark.add(build.moved_page(to, anchors), draft_mark.address(old)): out.append(old)
+    for cid, at in (('punic-wars', 'wars-and-campaigns/punic-wars'), ('us-military-history', 'for-students/american-revolution')):
+        f = 'courses/%s/course.json' % cid; a = json.loads(was(f)); b = json.loads(read(f))
+        if b.pop('path', None) != at: continue
+        if cid == 'punic-wars': a['page']['lead'] = 'The three wars between Rome and Carthage.'   # the thirty-fourth exception's line
+        else:
+            kept = json.loads(read('courses/us-civil-war/later.json'))
+            if [s for s in a['sections'] if s['id'] == 'civil-war'] != [kept['section']]: continue
+            a['sections'] = [s for s in a['sections'] if s['id'] != 'civil-war']
+            if [r for r in a['page']['references'] if r in kept['references']] != kept['references']: continue
+            a['page']['references'] = [r for r in a['page']['references'] if r not in kept['references']]
+        if a == b and read(at + '/index.html') == build.course_page(os.path.join(ROOT, 'courses', cid)): out.append(f)
+    rows = lambda t: t[t.find('<tbody id="t">'):t.find('</tbody>')]
+    csv = 'courses/punic-wars/names.csv'
+    if not os.path.exists(path(csv)) and read('wars-and-campaigns/punic-wars/names.csv') == was(csv) \
+            and rows(read('wars-and-campaigns/punic-wars/names.html')) == rows(was('courses/punic-wars/names.html')): out.append(csv)
+    for page in ('guilford-courthouse', 'carthage-siege'):
+        for f in ('playbacks/%s/battle.json' % page, 'playbacks/%s/index.html' % page):
+            new = was(f).replace('../../courses/us-military-history/', '../../for-students/american-revolution/').replace('../../courses/punic-wars/', '../../wars-and-campaigns/punic-wars/')
+            if new != was(f) and new == read(f): out.append(f)
+    return out
+
+
+def dark_map_only(rev, f):
+    """Morgan, 31 Dec 2026 ("the same black back ground, font and color as the other campaigns"; asked which maps should always be dark: "All maps, every war"). The
+    thirty-seventh exception to "every standard page stays byte-identical to main": a map's page may differ from main in the mark that sets the dark theme (and in
+    the thirty-sixth's link), and the Punic place-names page in the website's fonts, and in nothing else."""
+    import build
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    a = old.decode('utf-8'); b = open(path, 'rb').read().decode('utf-8'); parts = f.split('/')
+    if f == 'wars-and-campaigns/punic-wars/names.html':
+        for was, now in (('</title><style>', '</title><link rel="stylesheet" href="../../app/vendor/fonts/fonts.css"><style>'), ('-apple-system,Segoe UI,Inter,Arial,sans-serif', 'Inter,system-ui,Arial,sans-serif'),
+                         ('h1{font:600 24px Georgia,serif}', 'h1{font:700 clamp(28px,5vw,40px)/1.1 "Zilla Slab",Georgia,serif}')): a = a.replace(was, now, 1)
+        return a == b
+    if parts[0] != 'playbacks' or parts[-1] != 'index.html': return False
+    dark = a.replace('<html lang="en">', '<html lang="en" data-theme="dark">', 1)
+    return b == build.site_page(parts[1]) and HOME_LINK.sub('', dark) == HOME_LINK.sub('', b)
+
+
+HOME_LINK = re.compile(r'<a class="home" href="[^"]*"(?: data-root="[^"]*")?>[^<]*</a>')
+
+
+def return_link_only(rev, f):
+    """Morgan, 31 Dec 2026 ('replace "WarMapper: all battles" with "Return to Campaign"'; the link "should take a viewer to the higher level section of
+    the set of pages the viewer is in"). The thirty-sixth exception to "every standard page stays byte-identical to main", in two narrow parts:
+    - a map's page may differ from main in the one link at its top left, which is what tools/build.py makes of it (way_back());
+    - the course pages, and his "Yes" the same day to both questions (the Punic Wars page takes the same words; "U.S. Military History" becomes "The American
+      Revolution"): the American Revolution's course file is main's with its title and name changed and one byline an entry added, and its page is what
+      tools/build.py makes of it; the Punic Wars page is main's with "Goto map" for "Open the playback", no line that links to the code, and the style sheet;
+    - Guilford Courthouse, the last map to lead back to that page, says its new name in the link and in the closing line."""
+    import build
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    a = old.decode('utf-8'); b = open(path, 'rb').read().decode('utf-8'); parts = f.split('/')
+    names = (('Back to the U.S. Military History maps', 'Back to the American Revolution maps'), ('Next: back to the U.S. Military History maps.', 'Next: back to the American Revolution maps.'),
+             ('"title":"U.S. Military History"', '"title":"The American Revolution"'))
+    if parts[0] == 'playbacks':
+        if parts[1] == 'guilford-courthouse':
+            for x, y in names: a = a.replace(x, y)
+        if parts[-1] == 'battle.json': return a == b
+        return len(HOME_LINK.findall(a)) == len(HOME_LINK.findall(b)) == 1 and HOME_LINK.sub('', a) == HOME_LINK.sub('', b) and b == build.site_page(parts[1])
+    if f == 'wars-and-campaigns/punic-wars/index.html':
+        a = re.sub(r'\n *<p>Data, sources and code: .*?</p>', '', a.replace('>Open the playback</a>', '>Goto map</a>'))
+        sheet = lambda t: re.sub(r'<style>.*?</style>', '', t, count=1, flags=re.S)
+        return sheet(a) == sheet(b) and b == build.course_page(os.path.join(ROOT, 'courses', 'punic-wars'))
+    cf = 'courses/us-military-history/course.json'
+    if f not in (cf, 'for-students/american-revolution/index.html'): return False
+    was = json.loads(git_show(rev, cf) or b'{}'); now = json.load(open(os.path.join(ROOT, cf), encoding='utf-8'))
+    if any('bylines' in c for e in was.get('sections', []) for c in e.get('chapter_files', [])): return False   # on main already: nothing to except
+    if (was.get('code'), was['page']['title']) != ('U.S. Military History',) * 2 or (now['code'], now['page']['title']) != ('The American Revolution',) * 2: return False
+    was['code'] = now['code']; was['page']['title'] = now['page']['title']
+    for e in now['sections']:
+        for c in e.get('chapter_files', []): c.pop('bylines', None)
+    return was == now and (f == cf or b == build.course_page(os.path.join(ROOT, 'courses', 'us-military-history')))
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    darkmaps = sorted(f for f in bad if not return_link_only(rev, f) and dark_map_only(rev, f))
+    bad = [f for f in bad if f not in darkmaps]
+    returned = sorted(f for f in bad if return_link_only(rev, f))
+    bad = [f for f in bad if f not in returned]
+    relocated = sorted(f for f in bad if f in course_relocated(rev))
+    bad = [f for f in bad if f not in relocated]
+    darkened = sorted(f for f in bad if course_dark_only(rev, f))
+    bad = [f for f in bad if f not in darkened]
     moved = course_moved(rev)
     unnamed = sorted(f for f in bad if f not in moved and course_unnamed(rev, f))
     bad = [f for f in bad if f not in unnamed and f not in moved]
@@ -1139,6 +1253,10 @@ def main(argv):
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
+    if darkmaps: print('    the thirty-seventh exception, ordered by Morgan on 31 Dec 2026 (every map in the dark theme; the names page in the website\'s fonts): %d files differ from %s only as dark_map_only() says' % (len(darkmaps), rev))
+    if returned: print('    the thirty-sixth exception, ordered by Morgan on 31 Dec 2026 ("Return to Campaign"; the course pages\' words): %d files differ from %s only as return_link_only() says' % (len(returned), rev))
+    if relocated: print('    the thirty-fifth exception, ordered by Morgan on 30 Dec 2026 (the course pages at their new addresses): %d files differ from %s only as course_relocated() says' % (len(relocated), rev))
+    if darkened: print('    the thirty-fourth exception, ordered by Morgan on 30 Dec 2026 (the course pages in the site\'s dark theme, a shorter line under the Punic Wars title): %d files differ from %s only as course_dark_only() says' % (len(darkened), rev))
     if unnamed or moved: print('    the thirty-third exception, ordered by Morgan on 30 Dec 2026 (no course number or class date in public): %d files differ from %s only in the names UNNAMED lists (course_unnamed()), and the course page stands at its new address (course_moved())' % (len(unnamed) + len(moved), rev))
     if words or pcourse: print('    the eighth exception, ordered by Morgan on 22 Dec 2026 (Session 7, the promotion of hist-340-greene): %s differ from %s only as promoted_words() and promoted_course() say (the word "preview" and noindex gone; the course page lists the chapter in place of the three slots)' % (', '.join(words + pcourse), rev))
     if gone or ccourse: print('    the sixth exception, ordered by Morgan on 20 Dec 2026 (SC-20: the South Carolina orientation retired): %s differ from %s only as retired_only() and retired_course() say (the pointer page, one Next link, Cowpens\' Previous link and hand-off, and the course page without the slot)' % (', '.join(gone + ccourse), rev))

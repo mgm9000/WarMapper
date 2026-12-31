@@ -328,9 +328,9 @@ def links(pb, W):
             if pb['playback_id'] == a:
                 cid = b.split(':', 1)[1]; cf = os.path.join(ROOT, 'courses', cid, 'course.json')
                 assert os.path.exists(cf), 'Next links %s: no course %s (courses/%s/course.json)' % (r['link_id'], cid, cid)
-                ch = text(r.get('chapter'))
-                out.append({'kind': 'next', 'course': cid, 'title': json.load(open(cf, encoding='utf-8')).get('code') or cid, 'label': text(r.get('label')),
-                            'url': '../../courses/%s/index.html%s' % (cid, ('#chapter-' + ch) if ch else ''), 'chapter': ch})
+                ch = text(r.get('chapter')); course = json.load(open(cf, encoding='utf-8'))
+                out.append({'kind': 'next', 'course': cid, 'title': course.get('code') or cid, 'label': text(r.get('label')),
+                            'url': '../../%s/index.html%s' % (course['path'], ('#chapter-' + ch) if ch else ''), 'chapter': ch})
             continue
         assert a in rows and b in rows, 'Next links %s: %s and %s must both be rows on Playbacks' % (r['link_id'], a, b)
         assert war[camp_of[a]] == war[camp_of[b]], 'Next links %s: %s and %s are not of the same war' % (r['link_id'], a, b)

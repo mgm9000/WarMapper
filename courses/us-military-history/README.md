@@ -1,4 +1,6 @@
-# U.S. Military History: the page of maps
+# The American Revolution: the page of maps
+
+The page stands at `for-students/american-revolution/` (30 Dec 2026). It shows the American Revolution only; the Civil War section is kept in `../us-civil-war/later.json` until the Atlanta campaign is built.
 
 The textbook is *American Military History*, vol. 1 (CMH Pub 30-21, 2009; U.S. government, source S85). Page numbers below are printed page numbers; the PDF page is the printed page plus 19.
 
@@ -11,7 +13,7 @@ The textbook is *American Military History*, vol. 1 (CMH Pub 30-21, 2009; U.S. g
 | Greene's Carolina campaign | ch. 4, pp. 95-98 | yes |
 | Guilford Courthouse | ch. 4, p. 98 | yes |
 | Gettysburg | ch. 11, pp. 261-266 | not yet |
-| Atlanta campaign | ch. 12, pp. 292-295 | slot, not built |
+| Atlanta campaign | ch. 12, pp. 292-295 | not built; its slot is in `../us-civil-war/later.json` |
 | Manila and Luzon | ch. 15, pp. 359-362 | not yet |
 
 ## Rules

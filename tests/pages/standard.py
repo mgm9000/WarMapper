@@ -32,7 +32,7 @@ Rules and decisions:
   - SR-27 and the standing rule that a change to the shared playback rules must show the other battles unchanged: tests/preview/check_preview.py
     (byte for byte, every run) and the frames here (full tier, when app/ changed).
 """
-import json, os, shutil, subprocess, sys, tempfile, urllib.parse
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import catalog_pages
@@ -91,17 +91,33 @@ def rows_and_settings(rep):
             rep.ok(gone == want, '%s: route lines fade over %s s, not %s (D-99: only 2f is longer)' % (p, gone, want))
 
 
+def way_back(rep):
+    """31 Dec 2026, Morgan: "Return to Campaign". The link at a map's top left goes up one level: to its chapter on its course page, or to the website's page for
+    its war. Every page is dark, whatever the reader's device is set to (SR-76). The player finds the site's folders by data-root, not by where the link goes."""
+    cat = json.load(open(os.path.join(C.ROOT, 'catalog.json'), encoding='utf-8')); up = {p: c for c in cat['courses'] for p in c['pages']}
+    for p in pages():
+        t = open(os.path.join(C.ROOT, 'playbacks', p, 'index.html'), encoding='utf-8').read(); m = re.search(r'<a class="home" href="([^"]*)" data-root="([^"]*)">&larr; ([^<]*)</a>', t)
+        rep.ok(t.count('<html lang="en" data-theme="dark">') == 1, '%s: the page is not set to the dark theme' % p)
+        if not rep.ok(m, '%s: no link at its top left' % p): continue
+        to, root, words = m.groups(); rep.ok(root == '../../', '%s: data-root is %s' % (p, root))
+        if p in up:
+            at, _, a = to.partition('#'); rep.ok(at == '../../' + up[p]['path'] and words == 'Return to Campaign', '%s: "%s" goes to %s, not its campaign page' % (p, words, to))
+            q = os.path.join(C.ROOT, up[p]['path'], 'index.html'); rep.ok(not a or 'id="%s"' % a in open(q, encoding='utf-8').read(), '%s: its campaign page has no #%s' % (p, a))
+        else: rep.ok(to.startswith('https://www.war-mapper.com/war?id=') and words == 'Return to Campaign', '%s: "%s" goes to %s, not its war\'s page' % (p, words, to))
+
+
 def formats(rep):
     C.part(rep, 'all_options', '--format')
     rows_and_settings(rep)
+    way_back(rep)
     standard_key_rows(rep)
     for p in pages():
         if hasattr(own(p), 'formats'): own(p).formats(rep)
 
 
 GOOGLE = ('fonts.googleapis.com', 'fonts.gstatic.com')
-COURSE_PAGES = ['', 'courses/us-military-history/', 'courses/punic-wars/']                                # the main page and the course pages
-PLAIN_PAGES = ['courses/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these declare no Zilla Slab: asked only about Google
+COURSE_PAGES = ['', 'for-students/american-revolution/', 'wars-and-campaigns/punic-wars/']                                # the main page and the course pages
+PLAIN_PAGES = ['wars-and-campaigns/punic-wars/names.html', 'chapters/greene-southern-campaign/']                   # these use no Zilla Slab 600: asked only about Google
 # check() alone is true for a family no page declares, so a face that has really loaded is asked for as well
 ZILLA = ("() => [document.fonts.check('600 12px \"Zilla Slab\"'),"
          " Array.from(document.fonts).some(f => f.family.replace(/[\"']/g, '') === 'Zilla Slab' && f.weight === '600' && f.status === 'loaded')]")
@@ -509,7 +525,9 @@ def told_apart(page, D, R, a='this branch', b='origin/main'):
 def main_copy():
     """origin/main's pages in a folder of their own"""
     other = tempfile.mkdtemp(prefix='wm-main-')
-    subprocess.run('git archive origin/main app chapters playbacks courses index.html | tar -x -C %s' % other, shell=True, cwd=C.ROOT, check=True)
+    tops = 'app chapters playbacks courses for-students wars-and-campaigns index.html'.split()   # git archive stops at a folder main does not have
+    tops = subprocess.run(['git', '-C', C.ROOT, 'ls-tree', '--name-only', 'origin/main', '--'] + tops, capture_output=True, text=True, check=True).stdout.split()
+    subprocess.run('git archive origin/main %s | tar -x -C %s' % (' '.join(tops), other), shell=True, cwd=C.ROOT, check=True)
     was, now = (os.path.join(other, 'chapters', n + '.json') for n in ('hist-340-greene', 'greene-southern-campaign'))
     if os.path.exists(was) and not os.path.exists(now): shutil.copy(was, now)   # 30 Dec 2026: the chapter's new name, so main's pages open with the same ?chapter=
     return other

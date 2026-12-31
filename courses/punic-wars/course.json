@@ -1,6 +1,7 @@
 {
  "format": "warmapper-course/2",
  "id": "punic-wars",
+ "path": "wars-and-campaigns/punic-wars",
  "code": "The Punic Wars",
  "about": "The three wars between Rome and Carthage, 264 to 146 BCE, told on maps in sections read in order (claude/punic-wars-prompt.md). Chapter 1 was built on 1 Dec 2026 (Session 7); Chapter 2's four battles and Hannibal's march on 1 and 2 Dec 2026 (Sessions 10 to 12), Lake Trasimene on 3 Dec 2026 (P-6), and its other five campaigns (2c-1, 2c-2, 2e, 2f and 2h) on 3 Dec 2026 (P-7). Chapter 3's Siege of Carthage was built on 2 Dec 2026 (Session 14) and given its closing summary on the same day (Session 15); the section before it, the consuls' war of 149 to 147, was built on 2 Dec 2026 (Session 13). On 10 Dec 2026 (N-9) Spain in 217 was given its own section, read before Italy 217-216. Chapters 1 to 3 are all built and are gate chapters. Edit this file, then run python3 tools/build.py courses.",
  "names_index": {
@@ -9,7 +10,7 @@
  },
  "page": {
   "title": "The Punic Wars, 264 to 146 BCE",
-  "lead": "The three wars between Rome and Carthage, told on maps: each chapter is read in order, and each section ends with a summary and a Next button.",
+  "lead": "The three wars between Rome and Carthage.",
   "maps_heading": "Maps",
   "references_heading": "Bibliography",
   "footer_note": "Ancient authors are cited by book, chapter and section, in the translations named. Modern books are cited by printed page; nothing copyrighted is hosted.",

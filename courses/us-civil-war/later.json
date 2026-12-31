@@ -1,0 +1,35 @@
+{
+  "about": "The Civil War section and its bibliography, taken off the American Revolution page on 30 Dec 2026 (Morgan: \"Take it off for now\"). Kept for the page at for-students/us-civil-war, to be made when the Atlanta campaign is built. Nothing reads this file.",
+  "section": {
+    "id": "civil-war",
+    "title": "The Civil War",
+    "playbacks": [
+      {
+        "id": "atlanta-campaign",
+        "kind": "campaign",
+        "title": "The Atlanta campaign",
+        "dates": "4 May to 2 September 1864 (the fall of Atlanta)",
+        "amh": "American Military History, vol. 1, pp. 292-295 (map 36 on p. 294)",
+        "playback": null,
+        "parent": null,
+        "children": []
+      }
+    ]
+  },
+  "references": [
+    {
+      "text": "Chambers, John Whiteclay, II, and G. Kurt Piehler, eds. *Major Problems in American Military History*. Boston: Houghton Mifflin, 1999. Documents on Union strategy and the conduct of the war by Grant and Sherman, 166–68."
+    },
+    {
+      "text": "Millis, Walter, ed. *American Military Thought*. Indianapolis: Bobbs-Merrill, 1966. Letters between Grant and Sherman, 143–60."
+    },
+    {
+      "text": "Stewart, Richard W., gen. ed. “The Civil War, 1863.” Chap. 11 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 253–82. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
+      "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
+    },
+    {
+      "text": "Stewart, Richard W., gen. ed. “The Civil War, 1864–1865.” Chap. 12 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 283–306. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
+      "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
+    }
+  ]
+}

@@ -30,7 +30,8 @@ BATTLES, PREVIEW_ONLY, RETIRED = page_catalog.lists(page_catalog.read())
 FONT_DIR = 'vendor/fonts'   # the five font families (22 Dec 2026): fonts.css, its .woff2 files and their licences
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css'] + [
     FONT_DIR + '/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'app', FONT_DIR)))]
-HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
+# data-theme="dark": every map page is dark, like the website, whatever the reader's device is set to (Morgan, 31 Dec 2026: "All maps, every war")
+HEAD = ('<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
 MIME = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
 
@@ -43,6 +44,26 @@ SITE = draft_mark.LIVE + 'maps/'   # an offline copy's way home, on www.war-mapp
 # also builds its links to chapters and other pages from this address; www.war-mapper.com/maps/ itself forwards to the home page
 
 
+# The wars whose maps stand on the website's own page for the war and on no course page: {war id in the catalog: id in the website's data/wars-campaigns.json}
+WAR_PAGES = {'WW1': 'world-war-1', 'PHW': 'philippine-war', 'ACW': 'us-civil-war'}
+
+
+def way_back(battle):
+    """The link at the top left of a map, as (address, from the repo's root or whole, words). 31 Dec 2026, Morgan: 'replace "WarMapper: all battles" with "Return
+    to Campaign"', and the link goes to the campaign's page; on his picture of the link: it "should take a viewer to the higher level section of the set of
+    pages the viewer is in". A map of a course page's chapter leads to that chapter there (the first chapter: to the top of the page); a map that stands on
+    the website's page for its war, to that page (WAR_PAGES; Gettysburg to the Civil War's, which says "Coming soon" for now: Morgan's choice, the same
+    day); any other to the main page, in the old words."""
+    cat = page_catalog.read()
+    for c in cat['courses']:
+        if battle in c['pages']:
+            ch = next(x['id'] for x in cat['chapters'] if x['id'] in c['chapters'] and battle in x['pages'])
+            return c['path'] + ('' if ch == c['chapters'][0] else '#chapter-' + ch), 'Return to Campaign'
+    war = next((p['war']['id'] for p in cat['pages'] if p['id'] == battle), None)
+    if war in WAR_PAGES: return draft_mark.LIVE + 'war?id=' + WAR_PAGES[war], 'Return to Campaign'
+    return '', 'WarMapper: all battles'
+
+
 def page(battle, app, home='../../', folder=None):
     """The page as one HTML document, with the shared files referenced under the path `app` and a link back to the main page at `home`.
     `folder` is where the battle file is, if not playbacks/<battle> (the orientation test, tests/orientation/demo)."""
@@ -53,7 +74,9 @@ def page(battle, app, home='../../', folder=None):
     assert src.count('__DATA__') == 1, battle
     for mark, text in (('__PAGETITLE__', b.get('playback', {}).get('page_title') or b['title']), ('__HEADING__', b['title']), ('__TAGLINE__', b.get('subtitle', ''))):
         src = src.replace(mark, html.escape(text, quote=False))
-    out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app).replace('__HOME__', home)
+    out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app)
+    back, words = ('', 'WarMapper: all battles') if folder else way_back(battle)   # before __HOME__: the data is in already and holds none of these marks
+    for mark, text in (('__BACK__', back if back.startswith('https:') else home + back), ('__BACKLABEL__', words), ('__HOME__', home)): out = out.replace(mark, text)
     title = re.search(r'<title>.*?</title>', out).group(0)
     head = HEAD.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1) if battle in PREVIEW_ONLY and not folder else HEAD
     return head % title + out.replace(title, '', 1) + '\n</body></html>\n'
@@ -76,9 +99,12 @@ def retired_page(name):
 # Pages that moved (30 Dec 2026; Morgan: no course number or class date in anything public). A short page stands at each old address and sends
 # the reader on, so a link already shared still works: {old page: (new address, seen from the old one; old anchors renamed)}. OLD_CHAPTER_FILES:
 # {old chapter id: new id}; the chapter file is copied to the old name too, for a map opened with the old ?chapter= in its address.
-MOVED = {'courses/hist-340/index.html': ('../us-military-history/', {'#chapter-hist-340-sc': '#chapter-greene-southern-campaign',
-                                                                   '#chapter-hist-340-greene': '#chapter-greene-southern-campaign',
-                                                                   '#c04': '#american-revolution', '#c08': '#civil-war'}),
+MOVED = {'courses/hist-340/index.html': ('../../for-students/american-revolution/', {'#chapter-hist-340-sc': '#chapter-greene-southern-campaign',
+                                                                                    '#chapter-hist-340-greene': '#chapter-greene-southern-campaign',
+                                                                                    '#c04': '#american-revolution'}),
+         'courses/us-military-history/index.html': ('../../for-students/american-revolution/', {}),
+         'courses/punic-wars/index.html': ('../../wars-and-campaigns/punic-wars/', {}),
+         'courses/punic-wars/names.html': ('../../wars-and-campaigns/punic-wars/names.html', {}),
          'chapters/hist-340-greene/index.html': ('../greene-southern-campaign/', {})}
 OLD_CHAPTER_FILES = {'hist-340-greene': 'greene-southern-campaign'}
 
@@ -136,7 +162,7 @@ def fonts_inline():
 
 def single(battle):
     """One self-contained file: the shared styles, fonts and scripts are written into the page and the images become data URIs."""
-    out = page(battle, '__APP__', SITE).replace('<a class="home" href="%s">' % SITE, '<a class="home" href="%s" target="_blank" rel="noopener">' % SITE, 1)   # from an offline copy or an artifact, the site opens in a new tab
+    out = page(battle, '__APP__', SITE).replace('<a class="home" href="', '<a class="home" target="_blank" rel="noopener" href="', 1)   # from an offline copy or an artifact, the site opens in a new tab
     app = os.path.join(ROOT, 'app')
     tag = '<link rel="stylesheet" href="__APP__/%s/fonts.css">' % FONT_DIR
     assert tag in out, 'fonts.css'
@@ -171,6 +197,15 @@ def esc(t):
     return html.escape(str(t), quote=True)
 
 
+def course_path(cid):
+    """Where a course's page stands, from the repo's root and under maps/ on the site: `path` in its course.json (30 Dec 2026, Morgan: "Must fix
+    the web page directory hierarchy"), e.g. for-students/american-revolution. The course file itself stays in courses/<course>/."""
+    path = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8'))['path']
+    # two folders deep, so that the page's own links ('../../playbacks/...') hold
+    assert path.split('/')[0] in draft_mark.COURSE_FOLDERS and len(path.split('/')) == 2, 'course %s: path %r is not <%s>/<name>' % (cid, path, '|'.join(draft_mark.COURSE_FOLDERS))
+    return path
+
+
 def validate_course(c, cdir):
     """The rules the course file has to keep (README of the courses folder): stop the build, saying which entry is at fault."""
     ids = [e['id'] for e in c['sections']]
@@ -192,6 +227,8 @@ def validate_course(c, cdir):
             assert not ch.get('noindex'), '%s: chapter %s is still a preview (noindex); a course page lists promoted chapters only' % (e['id'], cf['id'])
             for p, _, _ in pages:
                 assert os.path.exists(os.path.join(ROOT, 'playbacks', p, 'index.html')), 'chapter %s: playback %r is not built' % (cf['id'], p)
+            lines = cf.get('bylines') or {}; want = {slot_id(p, at) for p, _, at in pages}
+            assert set(lines) == want and all(str(x).strip() for x in lines.values()), 'chapter %s: one byline for each map or view it lists; missing or unknown: %s' % (cf['id'], sorted(want ^ set(lines)))
             extra = set(cf.get('readings') or {}) - {p for p, _, _ in pages}
             assert not extra, 'chapter %s: readings for pages it does not have: %s' % (cf['id'], sorted(extra))
     # chapters (since 25 Nov 2026): an ordered group of a section's slots, e.g. orientation, battle, campaign, battle
@@ -252,16 +289,24 @@ def chapter_listing(cid):
     return ch, [(p, name[p], '') for p in ch['order']]
 
 
+def slot_id(p, at):
+    """The id of a chapter's entry on the course page: a page with two views is listed twice, under two ids."""
+    return p + at.replace('#vw=', '-view-')
+
+
+OPEN_WORDS = 'Goto map'   # the link that opens a map from a course page (Morgan, 31 Dec 2026)
+
+
 def render_chapter_file(cf):
     """A chapter file on the course page: its title, which opens its start page, and its pages in order, each opening in the chapter."""
     ch, pages = chapter_listing(cf['id']); cid = esc(ch['id']); readings = cf.get('readings') or {}
     out = ['<a id="chapter-%s"></a>' % esc(k) for k in cf.get('old_ids', [])]   # an address that led to what this replaced still lands here
     out.append('<section class="chapter" id="chapter-%s"><h4 class="ct"><a href="../../chapters/%s/">%s</a></h4><ol class="chain">' % (cid, cid, esc(ch['title'])))
     for p, name, at in pages:
-        sid = esc(p + at.replace('#vw=', '-view-'))   # a page with two views is listed twice, under two ids
-        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p>' % (sid, sid, esc(name)))
+        sid = esc(slot_id(p, at))
+        out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p><p class="by">%s</p>' % (sid, sid, esc(name), esc(cf['bylines'][slot_id(p, at)])))
         if readings.get(p): out.append('<p class="sd">Reading: %s.</p>' % esc(readings[p]))
-        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">Open the playback</a></p></div></li>' % (esc(p), cid, at))
+        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">%s</a></p></div></li>' % (esc(p), cid, at, OPEN_WORDS))
     out.append('</ol></section>')
     return ''.join(out)
 
@@ -273,7 +318,7 @@ def render_slot(slot, titles):
     if slot.get('children'):
         out.append('<p class="sub">Battles in this campaign: %s</p>' % ', '.join('<a href="#slot-%s">%s</a>' % (esc(k), esc(titles[k])) for k in slot['children']))
     if built:
-        out.append('<p class="state"><a href="../../playbacks/%s/">Open the playback</a></p>' % esc(slot['playback']))
+        out.append('<p class="state"><a href="../../playbacks/%s/">%s</a></p>' % (esc(slot['playback']), OPEN_WORDS))
     else:
         out.append('<p class="state">Not built yet</p>')
     out.append('</div>')
@@ -312,7 +357,7 @@ def render_section(e, titles, pg):
 
 
 def course_page(cdir):
-    """courses/<course>/index.html: the map packet, written from course.json and the template courses/page.html."""
+    """<path>/index.html (course_path): the map packet, written from courses/<course>/course.json and the template courses/page.html."""
     c = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8'))
     assert c['format'] == 'warmapper-course/2', c['format']
     validate_course(c, cdir)
@@ -327,12 +372,11 @@ def course_page(cdir):
         body.append('    <section class="bibliography" aria-labelledby="bibliography"><h2 id="bibliography">%s</h2><ul class="bib">' % esc(pg['references_heading'])
                     + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
                     + '</ul></section>')
-    footer = ['    <p>%s</p>' % esc(pg['footer_note']),
-              '    <p>Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>']
+    footer = ['    <p>%s</p>' % esc(pg['footer_note'])]
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
-    return draft_mark.add(out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer)), draft_mark.address('courses/%s/index.html' % os.path.basename(os.path.normpath(cdir))))
+    return draft_mark.add(out.replace('__HEADER__', '\n'.join(header)).replace('__BODY__', '\n'.join(body)).replace('__FOOTER__', '\n'.join(footer)), draft_mark.address('%s/index.html' % course_path(c['id'])))
 
 
 def names_index(gaz, forms, title, home='../../', maps=None):
@@ -354,11 +398,11 @@ def names_index(gaz, forms, title, home='../../', maps=None):
     tr = ''.join('<tr data-k="%s" data-c="%s" data-i="%s"><td><b>%s</b><div class="f">%s</div></td><td>%s</td><td>%s</td><td>%s</td><td class="i-%s">%s</td><td>%s</td></tr>' % (
         esc(r['kind']), esc(r['country']), esc(r['ident']), esc(r['ancient']), esc(r['forms']), esc(r['modern']), esc(r['country']), esc(r['kind']), esc(r['ident']), esc(r['ident']),
         ('<a href="%s">map</a>' % esc(r['map'])) if r['map'] else '') for r in rows)
-    html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>'
-            'body{font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;margin:0;color:#1f1a14;background:#faf7f0}main{max-width:1100px;margin:0 auto;padding:18px}'
-            'h1{font:600 24px Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #ccc;border-radius:6px}'
-            'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #eee;vertical-align:top}th{font-size:12px;color:#6b5f4d}.f{font-size:12px;color:#6b5f4d}'
-            '.i-certain{color:#2e6b2e}.i-probable{color:#8a6d00}.i-disputed,.i-unknown{color:#a33}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
+    html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><link rel="stylesheet" href="%sapp/vendor/fonts/fonts.css"><style>'
+            ':root{color-scheme:dark}body{font:15px/1.45 Inter,system-ui,Arial,sans-serif;margin:0;color:#e9e4d6;background:#080b10}a{color:#f0c874}main{max-width:1100px;margin:0 auto;padding:18px}'
+            'h1{font:700 clamp(28px,5vw,40px)/1.1 "Zilla Slab",Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #243246;border-radius:6px;background:#111924;color:#e9e4d6}'
+            'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #243246;vertical-align:top}th{font-size:12px;color:#9aa6b6}.f{font-size:12px;color:#9aa6b6}'
+            '.i-certain{color:#8fcf9a}.i-probable{color:#f0c874}.i-disputed,.i-unknown{color:#e07a6b}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
             '<p><a href="%s">&larr; WarMapper</a></p><h1>%s</h1><p>Every place on these maps, by its ancient and its modern name. An identification marked probable, disputed or unknown is a judgement from the sources; the map draws the adopted one and the side pane gives the others.</p>'
             '<div class="bar"><input id="q" type="search" placeholder="Search an ancient or modern name" aria-label="Search"><select id="k"><option value="">Kind: all</option>%s</select>'
             '<select id="c"><option value="">Modern country: all</option>%s</select><select id="i"><option value="">Certainty: all</option>%s</select><a href="names.csv" download>Download CSV</a></div>'
@@ -366,7 +410,7 @@ def names_index(gaz, forms, title, home='../../', maps=None):
             '<script>(function(){var q=document.getElementById("q"),k=document.getElementById("k"),c=document.getElementById("c"),i=document.getElementById("i"),R=[].slice.call(document.querySelectorAll("#t tr"));'
             'function f(){var s=q.value.trim().toLowerCase(),n=0;R.forEach(function(r){var ok=(!s||r.textContent.toLowerCase().indexOf(s)>=0)&&(!k.value||r.dataset.k===k.value)&&(!c.value||r.dataset.c===c.value)&&(!i.value||r.dataset.i===i.value);r.hidden=!ok;n+=ok});'
             'document.getElementById("n").textContent=n+" of "+R.length+" places"}[q,k,c,i].forEach(function(e){e.addEventListener("input",f)});f()})()</script></body></html>') % (
-        esc(title), home, esc(title), opts('kind'), opts('country'), opts('ident'), tr)
+        esc(title), home, home, esc(title), opts('kind'), opts('country'), opts('ident'), tr)
     return html, buf.getvalue()
 
 
@@ -376,21 +420,22 @@ def build_courses():
         cdir = os.path.join(root, name)
         if os.path.exists(os.path.join(cdir, 'course.json')):
             out = course_page(cdir)
-            open(os.path.join(cdir, 'index.html'), 'w', encoding='utf-8').write(out)
-            print('courses/%s' % name, 'index.html', len(out.encode('utf-8')))
+            path = course_path(name); pdir = os.path.join(ROOT, path); os.makedirs(pdir, exist_ok=True)
+            open(os.path.join(pdir, 'index.html'), 'w', encoding='utf-8').write(out)
+            print(path, 'index.html', len(out.encode('utf-8')))
             ni = json.load(open(os.path.join(cdir, 'course.json'), encoding='utf-8')).get('names_index')
             if ni:   # the place-names index (SR-47), from the Gazetteer and Name forms sheets: names.html and names.csv beside the course page
                 import export_battles as E
                 W = E.load()
                 html_, csv_ = names_index(W['Gazetteer'], W['Name forms'], ni['title'], home='../../')
-                html_ = draft_mark.add(html_, draft_mark.address('courses/%s/names.html' % os.path.basename(os.path.normpath(cdir))))
-                open(os.path.join(cdir, 'names.html'), 'w', encoding='utf-8').write(html_)
-                open(os.path.join(cdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
-                print('courses/%s' % name, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
+                html_ = draft_mark.add(html_, draft_mark.address('%s/names.html' % path))
+                open(os.path.join(pdir, 'names.html'), 'w', encoding='utf-8').write(html_)
+                open(os.path.join(pdir, 'names.csv'), 'w', encoding='utf-8').write(csv_)
+                print(path, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
 
 
-CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-%(robots)s<title>%(title)s</title><link rel="stylesheet" href="../../app/core.css">
+CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+%(robots)s<title>%(title)s</title><link rel="stylesheet" href="../../app/vendor/fonts/fonts.css"><link rel="stylesheet" href="../../app/core.css">
 <style>body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}main{max-width:760px;margin:0 auto;padding:32px 20px}
 h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var(--mono);color:var(--muted);letter-spacing:.05em}
 ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}
@@ -408,7 +453,7 @@ def chapter_head(ch):
         return {'robots': '<meta name="robots" content="noindex">', 'eyebrow': 'PREVIEW &middot; NOT YET LISTED',
                 'note': '<p class="note">A preview for review: the pages are WarMapper&rsquo;s own, shown this chapter&rsquo;s way. Opened from anywhere else they are as before.</p>'}
     cid = ch['course']; code = json.load(open(os.path.join(ROOT, 'courses', cid, 'course.json'), encoding='utf-8')).get('code') or cid
-    return {'robots': '', 'eyebrow': '<a href="../../courses/%s/">&larr; %s maps</a>' % (html.escape(cid), html.escape(code)), 'note': ''}
+    return {'robots': '', 'eyebrow': '<a href="../../%s/">&larr; %s maps</a>' % (html.escape(course_path(cid)), html.escape(code)), 'note': ''}
 
 
 def build_chapters():

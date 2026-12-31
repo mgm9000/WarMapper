@@ -1,10 +1,11 @@
 {
   "format": "warmapper-course/2",
   "id": "us-military-history",
-  "code": "U.S. Military History",
+  "path": "for-students/american-revolution",
+  "code": "The American Revolution",
   "about": "This page is a short set of maps with a bibliography. Edit this file, then run python3 tools/build.py courses.",
   "page": {
-    "title": "U.S. Military History",
+    "title": "The American Revolution",
     "lead": "Augment your understanding of events with this interactive map packet.",
     "maps_heading": "Maps",
     "references_heading": "Bibliography",
@@ -16,9 +17,6 @@
       {
         "text": "Bearss, Edwin C. *The Battle of Cowpens: A Documented Narrative and Troop Movement Maps*. Washington, DC: Office of Archeology and Historic Preservation, National Park Service, 1967. Reprint, Johnson City, TN: Overmountain Press, 1996.",
         "url": "https://dc.statelibrary.sc.gov/items/ef5e6740-8015-4647-88b3-9820a8382285"
-      },
-      {
-        "text": "Chambers, John Whiteclay, II, and G. Kurt Piehler, eds. *Major Problems in American Military History*. Boston: Houghton Mifflin, 1999. Documents on Union strategy and the conduct of the war by Grant and Sherman, 166–68."
       },
       {
         "text": "Coakley, Robert W., and Stetson Conn. *The War of the American Revolution: Narrative, Chronology, and Bibliography*. CMH Pub 70-6-1. Washington, DC: US Army Center of Military History, 1975. Reprint, 2010."
@@ -123,9 +121,6 @@
         "url": "https://archive.org/details/historyofsouthca00mccra"
       },
       {
-        "text": "Millis, Walter, ed. *American Military Thought*. Indianapolis: Bobbs-Merrill, 1966. Letters between Grant and Sherman, 143–60."
-      },
-      {
         "text": "Mills, Robert. *Spartanburgh District, South Carolina*. Surveyed by J. Whitten, 1820. Improved for Mills’ Atlas, 1825. Library of Congress, Geography and Map Division, G3913.S7 1820 .M5.",
         "url": "https://www.loc.gov/item/2007627909/"
       },
@@ -175,14 +170,6 @@
         "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
       },
       {
-        "text": "Stewart, Richard W., gen. ed. “The Civil War, 1863.” Chap. 11 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 253–82. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
-        "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
-      },
-      {
-        "text": "Stewart, Richard W., gen. ed. “The Civil War, 1864–1865.” Chap. 12 in *American Military History*, vol. 1, *The United States Army and the Forging of a Nation, 1775–1917*, 283–306. 2nd ed. Army Historical Series, CMH Pub 30-21. Washington, DC: Center of Military History, United States Army, 2009.",
-        "url": "https://history.army.mil/Portals/143/Images/Publications/Publication%20By%20Title%20Images/A%20Titles%20PDF/CMH_Pub_30-21.pdf"
-      },
-      {
         "text": "Tarleton, Banastre. *A History of the Campaigns of 1780 and 1781, in the Southern Provinces of North America*. London: T. Cadell, 1787.",
         "url": "https://archive.org/details/bim_eighteenth-century_a-history-of-the-campaig_tarleton-lieutenant-gen_1787"
       },
@@ -225,33 +212,30 @@
       "chapter_files": [
         {
           "id": "trenton-campaign",
+          "bylines": {
+            "trenton-lead-up-1776-view-1": "The British hold posts across New Jersey; Washington is behind the Delaware.",
+            "trenton-lead-up-1776-view-2": "Howe settles into winter posts; Washington plans a Christmas-night strike on Trenton.",
+            "trenton": "The night crossing, the march to Trenton and the fight for the town, 25 to 26 December.",
+            "trenton-aftermath-1777-view-1": "Washington holds off Cornwallis at Trenton, slips away by night and wins at Princeton."
+          },
           "readings": {
             "trenton": "American Military History, vol. 1, ch. 3, pp. 70-72"
           }
         },
         {
           "id": "greene-southern-campaign",
+          "bylines": {
+            "greene-lead-up-1780": "The war in 1780, why Greene was sent south, his ride to Charlotte and what he planned.",
+            "cowpens": "Morgan’s three lines, and the double envelopment that breaks Tarleton’s force.",
+            "greene-carolina-campaign": "Morgan and Greene retreat to the Dan with Cornwallis behind them, then turn back to Guilford.",
+            "guilford-courthouse": "Greene’s three lines, and the costly victory that leaves Cornwallis holding the field.",
+            "greene-sc-1781": "Greene turns south, the British posts fall one by one, and the armies meet at Eutaw Springs."
+          },
           "readings": {
             "cowpens": "American Military History, vol. 1, pp. 96-98 (map 11 on p. 97)",
             "greene-carolina-campaign": "American Military History, vol. 1, pp. 95-98",
             "guilford-courthouse": "American Military History, vol. 1, p. 98"
           }
-        }
-      ]
-    },
-    {
-      "id": "civil-war",
-      "title": "The Civil War",
-      "playbacks": [
-        {
-          "id": "atlanta-campaign",
-          "kind": "campaign",
-          "title": "The Atlanta campaign",
-          "dates": "4 May to 2 September 1864 (the fall of Atlanta)",
-          "amh": "American Military History, vol. 1, pp. 292-295 (map 36 on p. 294)",
-          "playback": null,
-          "parent": null,
-          "children": []
         }
       ]
     }
