@@ -2,10 +2,10 @@
   "format": "warmapper-course/2",
   "id": "us-military-history",
   "path": "for-students/american-revolution",
-  "code": "U.S. Military History",
+  "code": "The American Revolution",
   "about": "This page is a short set of maps with a bibliography. Edit this file, then run python3 tools/build.py courses.",
   "page": {
-    "title": "U.S. Military History",
+    "title": "The American Revolution",
     "lead": "Augment your understanding of events with this interactive map packet.",
     "maps_heading": "Maps",
     "references_heading": "Bibliography",

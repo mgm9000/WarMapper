@@ -292,10 +292,10 @@ def slot_id(p, at):
     return p + at.replace('#vw=', '-view-')
 
 
-OPEN_WORDS = 'Goto map'   # the link that opens a map from a course page (Morgan, 31 Dec 2026); `open_text` in a course's `page` says otherwise
+OPEN_WORDS = 'Goto map'   # the link that opens a map from a course page (Morgan, 31 Dec 2026)
 
 
-def render_chapter_file(cf, go):
+def render_chapter_file(cf):
     """A chapter file on the course page: its title, which opens its start page, and its pages in order, each opening in the chapter."""
     ch, pages = chapter_listing(cf['id']); cid = esc(ch['id']); readings = cf.get('readings') or {}
     out = ['<a id="chapter-%s"></a>' % esc(k) for k in cf.get('old_ids', [])]   # an address that led to what this replaced still lands here
@@ -304,32 +304,32 @@ def render_chapter_file(cf, go):
         sid = esc(slot_id(p, at))
         out.append('<li><div class="slot built" id="slot-%s" data-slot="%s"><p class="st">%s</p><p class="by">%s</p>' % (sid, sid, esc(name), esc(cf['bylines'][slot_id(p, at)])))
         if readings.get(p): out.append('<p class="sd">Reading: %s.</p>' % esc(readings[p]))
-        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">%s</a></p></div></li>' % (esc(p), cid, at, esc(go)))
+        out.append('<p class="state"><a href="../../playbacks/%s/?chapter=%s%s">%s</a></p></div></li>' % (esc(p), cid, at, OPEN_WORDS))
     out.append('</ol></section>')
     return ''.join(out)
 
 
-def render_slot(slot, titles, go):
+def render_slot(slot, titles):
     built = bool(slot.get('playback'))
     out = ['<div class="slot%s" id="slot-%s" data-slot="%s" data-kind="%s">' % (' built' if built else '', esc(slot['id']), esc(slot['id']), esc(slot['kind']))]
     out.append('<p class="kind">%s</p><p class="st">%s</p><p class="sd">%s. Reading: %s.</p>' % (esc(slot['kind'].capitalize()), esc(slot['title']), esc(slot['dates']), esc(slot['amh'])))
     if slot.get('children'):
         out.append('<p class="sub">Battles in this campaign: %s</p>' % ', '.join('<a href="#slot-%s">%s</a>' % (esc(k), esc(titles[k])) for k in slot['children']))
     if built:
-        out.append('<p class="state"><a href="../../playbacks/%s/">%s</a></p>' % (esc(slot['playback']), esc(go)))
+        out.append('<p class="state"><a href="../../playbacks/%s/">%s</a></p>' % (esc(slot['playback']), OPEN_WORDS))
     else:
         out.append('<p class="state">Not built yet</p>')
     out.append('</div>')
     return ''.join(out)
 
 
-def render_chapter(ch, e, titles, go):
+def render_chapter(ch, e, titles):
     """A chapter: an ordered group of the section's playbacks (orientation, battle, campaign, battle)."""
     own = {x['id']: x for x in e['playbacks']}
     out = ['<section class="chapter" id="chapter-%s"><h4 class="ct">%s</h4>' % (esc(ch['id']), esc(ch['title']))]
     if ch.get('about'):
         out.append('<p class="ca">%s</p>' % esc(ch['about']))
-    out.append('<ol class="chain">' + ''.join('<li>%s</li>' % render_slot(own[k], titles, go) for k in ch['order']) + '</ol></section>')
+    out.append('<ol class="chain">' + ''.join('<li>%s</li>' % render_slot(own[k], titles) for k in ch['order']) + '</ol></section>')
     return ''.join(out)
 
 
@@ -342,15 +342,14 @@ def render_section(e, titles, pg):
     """One section of the packet: its title and its maps (the chapters first, then any slots in no chapter)."""
     out = ['<article class="day" id="%s">' % esc(e['id']), '<h3>%s</h3>' % esc(e['title'])]
     if e.get('playbacks') or e.get('chapter_files'):
-        go = pg.get('open_text', OPEN_WORDS)
         out.append('<h4>%s</h4>' % esc(pg['maps_heading']))
-        out += [render_chapter_file(cf, go) for cf in e.get('chapter_files', [])]
+        out += [render_chapter_file(cf) for cf in e.get('chapter_files', [])]
         for ch in e.get('chapters', []):
-            out.append(render_chapter(ch, e, titles, go))
+            out.append(render_chapter(ch, e, titles))
         inch = {k for ch in e.get('chapters', []) for k in ch['order']}
         rest = [s for s in e.get('playbacks', []) if s['id'] not in inch]
         if rest:
-            out.append('<div class="slots">' + ''.join(render_slot(s, titles, go) for s in rest) + '</div>')
+            out.append('<div class="slots">' + ''.join(render_slot(s, titles) for s in rest) + '</div>')
     out.append('</article>')
     return ''.join(out)
 
@@ -372,8 +371,6 @@ def course_page(cdir):
                     + ''.join('<li>%s%s</li>' % (italics(r['text']), (' <a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(r['url']), esc(r['url']))) if r.get('url') else '') for r in pg['references'])
                     + '</ul></section>')
     footer = ['    <p>%s</p>' % esc(pg['footer_note'])]
-    if pg.get('code_line'):   # off since 31 Dec 2026 (Morgan: delete it) but where a course file asks for it
-        footer.append('    <p>Data, sources and code: <a href="https://github.com/mgm9000/WarMapper">github.com/mgm9000/WarMapper</a></p>')
     out = tpl
     for mark, text in (('__PAGETITLE__', esc(pg['title'])), ('__DESCRIPTION__', esc(pg['lead'])), ('__HOME__', '../../')):
         out = out.replace(mark, text)
