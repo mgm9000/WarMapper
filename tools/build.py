@@ -30,7 +30,8 @@ BATTLES, PREVIEW_ONLY, RETIRED = page_catalog.lists(page_catalog.read())
 FONT_DIR = 'vendor/fonts'   # the five font families (22 Dec 2026): fonts.css, its .woff2 files and their licences
 APP_FILES = ['vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/MAPLIBRE-LICENSE.txt', 'core.js', 'player.js', 'core.css'] + [
     FONT_DIR + '/' + f for f in sorted(os.listdir(os.path.join(ROOT, 'app', FONT_DIR)))]
-HEAD = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
+# data-theme="dark": every map page is dark, like the website, whatever the reader's device is set to (Morgan, 31 Dec 2026: "All maps, every war")
+HEAD = ('<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">%s'
         '<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%%}[hidden]{display:none!important}</style></head><body>\n')
 MIME = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
 
@@ -44,14 +45,15 @@ SITE = draft_mark.LIVE + 'maps/'   # an offline copy's way home, on www.war-mapp
 
 
 # The wars whose maps stand on the website's own page for the war and on no course page: {war id in the catalog: id in the website's data/wars-campaigns.json}
-WAR_PAGES = {'WW1': 'world-war-1', 'PHW': 'philippine-war'}
+WAR_PAGES = {'WW1': 'world-war-1', 'PHW': 'philippine-war', 'ACW': 'us-civil-war'}
 
 
 def way_back(battle):
     """The link at the top left of a map, as (address, from the repo's root or whole, words). 31 Dec 2026, Morgan: 'replace "WarMapper: all battles" with "Return
     to Campaign"', and the link goes to the campaign's page; on his picture of the link: it "should take a viewer to the higher level section of the set of
     pages the viewer is in". A map of a course page's chapter leads to that chapter there (the first chapter: to the top of the page); a map that stands on
-    the website's page for its war, to that page (WAR_PAGES); any other (Gettysburg, until the Civil War has a page) to the main page, in the old words."""
+    the website's page for its war, to that page (WAR_PAGES; Gettysburg to the Civil War's, which says "Coming soon" for now: Morgan's choice, the same
+    day); any other to the main page, in the old words."""
     cat = page_catalog.read()
     for c in cat['courses']:
         if battle in c['pages']:
@@ -396,9 +398,9 @@ def names_index(gaz, forms, title, home='../../', maps=None):
     tr = ''.join('<tr data-k="%s" data-c="%s" data-i="%s"><td><b>%s</b><div class="f">%s</div></td><td>%s</td><td>%s</td><td>%s</td><td class="i-%s">%s</td><td>%s</td></tr>' % (
         esc(r['kind']), esc(r['country']), esc(r['ident']), esc(r['ancient']), esc(r['forms']), esc(r['modern']), esc(r['country']), esc(r['kind']), esc(r['ident']), esc(r['ident']),
         ('<a href="%s">map</a>' % esc(r['map'])) if r['map'] else '') for r in rows)
-    html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>'
-            ':root{color-scheme:dark}body{font:15px/1.45 -apple-system,Segoe UI,Inter,Arial,sans-serif;margin:0;color:#e9e4d6;background:#080b10}a{color:#f0c874}main{max-width:1100px;margin:0 auto;padding:18px}'
-            'h1{font:600 24px Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #243246;border-radius:6px;background:#111924;color:#e9e4d6}'
+    html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><link rel="stylesheet" href="%sapp/vendor/fonts/fonts.css"><style>'
+            ':root{color-scheme:dark}body{font:15px/1.45 Inter,system-ui,Arial,sans-serif;margin:0;color:#e9e4d6;background:#080b10}a{color:#f0c874}main{max-width:1100px;margin:0 auto;padding:18px}'
+            'h1{font:700 clamp(28px,5vw,40px)/1.1 "Zilla Slab",Georgia,serif}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.bar input,.bar select{font:inherit;padding:6px 8px;border:1px solid #243246;border-radius:6px;background:#111924;color:#e9e4d6}'
             'table{border-collapse:collapse;width:100%%}th,td{text-align:left;padding:6px;border-bottom:1px solid #243246;vertical-align:top}th{font-size:12px;color:#9aa6b6}.f{font-size:12px;color:#9aa6b6}'
             '.i-certain{color:#8fcf9a}.i-probable{color:#f0c874}.i-disputed,.i-unknown{color:#e07a6b}tr[hidden]{display:none}@media (max-width:640px){td:nth-child(4),th:nth-child(4){display:none}}</style></head><body><main>'
             '<p><a href="%s">&larr; WarMapper</a></p><h1>%s</h1><p>Every place on these maps, by its ancient and its modern name. An identification marked probable, disputed or unknown is a judgement from the sources; the map draws the adopted one and the side pane gives the others.</p>'
@@ -408,7 +410,7 @@ def names_index(gaz, forms, title, home='../../', maps=None):
             '<script>(function(){var q=document.getElementById("q"),k=document.getElementById("k"),c=document.getElementById("c"),i=document.getElementById("i"),R=[].slice.call(document.querySelectorAll("#t tr"));'
             'function f(){var s=q.value.trim().toLowerCase(),n=0;R.forEach(function(r){var ok=(!s||r.textContent.toLowerCase().indexOf(s)>=0)&&(!k.value||r.dataset.k===k.value)&&(!c.value||r.dataset.c===c.value)&&(!i.value||r.dataset.i===i.value);r.hidden=!ok;n+=ok});'
             'document.getElementById("n").textContent=n+" of "+R.length+" places"}[q,k,c,i].forEach(function(e){e.addEventListener("input",f)});f()})()</script></body></html>') % (
-        esc(title), home, esc(title), opts('kind'), opts('country'), opts('ident'), tr)
+        esc(title), home, home, esc(title), opts('kind'), opts('country'), opts('ident'), tr)
     return html, buf.getvalue()
 
 
@@ -432,8 +434,8 @@ def build_courses():
                 print(path, 'names.html', len(html_.encode('utf-8')), 'and names.csv (%d places)' % len(W['Gazetteer']))
 
 
-CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-%(robots)s<title>%(title)s</title><link rel="stylesheet" href="../../app/core.css">
+CHAPTER_PAGE = '''<!DOCTYPE html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+%(robots)s<title>%(title)s</title><link rel="stylesheet" href="../../app/vendor/fonts/fonts.css"><link rel="stylesheet" href="../../app/core.css">
 <style>body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}main{max-width:760px;margin:0 auto;padding:32px 20px}
 h1{font:700 30px/1.2 var(--display);margin:6px 0 10px}.eyebrow{font:500 12px var(--mono);color:var(--muted);letter-spacing:.05em}
 ol{padding-left:0;list-style:none;counter-reset:s}li{counter-increment:s;margin:0 0 12px}li a{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg)}

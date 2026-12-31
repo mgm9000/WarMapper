@@ -83,6 +83,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-73 Cavalry and dragoons: one diagonal line; the word "Dragoon" where the sources say so; no horseshoe | consistency (branch_rules); tables/chapters/greene-southern-campaign (`dragoons`) | pages/standard (dragoons); tables/chapters/greene-southern-campaign (`drawn`, `militia frames`) | which units the sources call dragoons |
 | SR-74 The event buttons |  | every table (pages/event_buttons: every numbered line lit in order, a press about a second, Back, a phone) |  |
 | SR-75 A number stands beside what its line names | tables/greene-sc-1781 (`number place`: each numbered line is tied to a mark near the place it names, none to a route) | the same rows, drawn (the 31 numbers within 40 px of their places, at three sizes) | every other page with numbered events; a name shown beside a symbol or place |
+| SR-76 The way back leads to the campaign; every map is dark | pages/standard (way_back: the words, the address and the dark theme of every map) |  | the colours |
 
 ## Morgan's decisions held by the Greene chapter's checks
 
