@@ -177,6 +177,24 @@ def branches_only(rev, name):
     return C.page_current(name)
 
 
+MYLAE_LABEL = ('North-west of the cape (the names index point until 1 Dec 2026)', 'North-west of the cape')   # as main has it, as it reads now
+
+
+def mylae_label_only(rev, name):
+    """Morgan, 31 Dec 2026 ("Fix it", D-590): the label of the dagger on the Mylae map carried a note to ourselves in brackets. The thirty-eighth
+    exception to "every standard page stays byte-identical to main", for Mylae only: its battle file may differ from main in that one label and in
+    nothing else (the place it marks does not move), and the page is what tools/build.py makes of it, main's outside its battle data."""
+    if name != 'mylae': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    with open(path, encoding='utf-8') as f: new = f.read()
+    was, now = [json.dumps(x, ensure_ascii=False) for x in MYLAE_LABEL]
+    old = old.decode('utf-8')
+    if old.count(was) != 1 or json.loads(old.replace(was, now)) != json.loads(new): return False
+    import consistency_check as C
+    return C.page_current(name) and frame_same(rev, name)
+
+
 ROUTES_ASKED = ('greene-carolina-campaign',)   # Fix 15 (15 Dec 2026): the pages whose routes Morgan asked to follow period roads
 
 
@@ -1187,6 +1205,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in asked and f.endswith(('battle.json', 'index.html')))]
+    daggered = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and mylae_label_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in daggered and f.endswith(('battle.json', 'index.html')))]
     routed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and routes_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in routed and f.endswith(('battle.json', 'index.html')))]
     marked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and branches_only(rev, f.split('/')[1])})
@@ -1255,6 +1275,7 @@ def main(argv):
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
+    if daggered: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-590, a working note off a label): %s differs from %s only in the label of the dagger north-west of the cape (mylae_label_only())' % (', '.join(daggered), rev))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
