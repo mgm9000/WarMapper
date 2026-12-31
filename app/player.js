@@ -2241,10 +2241,15 @@ function mapNames(L,cover){
         if(!pick){if(l.l>0)return;pick=[q0[0],q0[1],null]} else L.keep(pick[2]);
         h+='<text class="rl'+(pick[2]?'':' under')+'" text-anchor="middle" transform="translate('+f1(pick[0])+' '+f1(pick[1])+') rotate('+l.a+')" y="4">'+esc(l.t)+'</text>'; return}
       // a hill: a summit mark, and its name beside it
+      // two hill names at one point (D-506, 31 Dec 2026, Gettysburg's 1863 map): one mark, and the second name a line under the first, on the same side of the mark
+      var at1=function(x){return x.k==='hill'&&x.show===l.show&&x.rc===l.rc&&Math.abs(x.p[0]-l.p[0])<1&&Math.abs(x.p[1]-l.p[1])<1},same=LB.filter(at1);
+      if(same[0]!==l0) return;   // drawn with the first of them
       var hw=l.t.length*7.3+4,hr=[q0[0]+7,q0[1]-16,q0[0]+9+hw,q0[1]],hl=[q0[0]-9-hw,q0[1]-16,q0[0]-7,q0[1]],side=!L.hit(hr)?hr:!L.hit(hl)?hl:null;
       h+='<path class="hm" d="M'+f1(q0[0])+' '+f1(q0[1]-5)+'l4.5 7.5h-9z"/>';
       if(!side&&l.l>0) return; if(side) L.keep(side);
-      h+='<text class="hl'+(side?'':' under')+'"'+(side===hl?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(q0[1]-4)+'">'+esc(l.t)+(l.s&&sNow>=(Z.full_names||1e9)?' <tspan class="old">('+esc(l.s)+')</tspan>':'')+'</text>'; return}
+      h+='<text class="hl'+(side?'':' under')+'"'+(side===hl?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(q0[1]-4)+'">'+esc(l.t)+(l.s&&sNow>=(Z.full_names||1e9)?' <tspan class="old">('+esc(l.s)+')</tspan>':'')+'</text>';
+      same.slice(1).forEach(function(x,i){var y=q0[1]-4+13*(i+1),w=x.t.length*7.3+2,left=side===hl; if(side) L.keep(left?[q0[0]-8-w,y-11,q0[0]-7,y+3]:[q0[0]+7,y-11,q0[0]+8+w,y+3]);
+        h+='<text class="hl'+(side?'':' under')+'"'+(left?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(y)+'">'+esc(x.t)+'</text>'}); return}
     if(l.l>lvl&&l.k!=='wood') return;
     var nl=(l.k==='area'&&vwOn)?vwLeader(l):null;if(nl&&Array.isArray(nl[0]))nl=vwLeadPick(l,nl,L,z);var na=nl?[nl[0],nl[1]]:(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_leader (Fix 7): the name at a clear spot, with a thin line to a point inside its colony   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
     if(!na&&cover&&l.p[0]>cover[0]&&l.p[0]<cover[2]&&l.p[1]>cover[1]&&l.p[1]<cover[3]) return;

@@ -117,7 +117,8 @@ def naval_only(rev, name):
 
 # Morgan, 13 Dec 2026 (workbook "Greene lead-up Fix 3 decisions for Morgan.xlsx", row 14: "Add the 'South Carolina' on the map", his option "accept a change
 # to the standard page now"): the second exception to "every standard page stays byte-identical to main". One name on one page, and nothing else.
-ASKED_LABELS = {'greene-carolina-campaign': {'SOUTH CAROLINA'}}
+# Morgan, 31 Dec 2026 (D-506, "Keep, add Barlow's Knoll"): the same exception for one name on Gettysburg's 1863 map.
+ASKED_LABELS = {'greene-carolina-campaign': {'SOUTH CAROLINA'}, 'gettysburg': {"(Barlow's Knoll)"}}
 
 
 def label_only(rev, name):
