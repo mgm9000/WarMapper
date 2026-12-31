@@ -228,6 +228,10 @@ Asked of every one with no row: every view seen; every number once, in order, it
 
 Asked of every chapter with no row: Next, Back and the start page; the course page and its links; no "preview"; the walk through its pages at three sizes; each gate's scorecard in its pane.
 
+### The Punic Wars chapters' list
+
+The three Punic Wars chapters have no chapter file, so no chapter table works for them (`check_table.py` stops). Their maps are listed in `tests/data/punic_chapter_pages.csv` (chapter, place, page; 20 maps), and `tests/data/check_page_lists.py`, asked on every run, holds `catalog.json` to it: the same maps in the same order (D-588). Without it, a map that fell out of a chapter in the data would leave the catalog too and no check would notice. When it fails it names the map; if the change was meant, change the list too. This is the one page list typed on purpose: it is data, in one place, and programs still ask the catalog. A change to the list alone runs every check, as any file the selector does not know does.
+
 ### Rows any table may have
 
 | `check` | `item` | `want`, for example |

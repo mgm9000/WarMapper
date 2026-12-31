@@ -6,7 +6,7 @@
 
 (1) Byte for byte: every battle file and built page, every course page and the landing page are what they are on main. A chapter preview
     must change nothing anyone can open today. One exception, ordered by Morgan on 12 Dec 2026: the naval rule applies to every battle
-    map (SR-53), so a standard page may differ from main in its ships' berths and routes by water, and in nothing else (naval_only). The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
+    map (SR-53), so a standard page may differ from main in its ships' berths and routes by water in its battle file, its page's frame still main's, and in nothing else (naval_only). The preview's own pages (tools/build.py, PREVIEW_ONLY: reached only from the preview's start
     page, each with noindex) are not compared, since building them is the preview's work; no existing page may link to one.
 (2) Unlinked: no existing page, course file or the landing page names a chapter file, a chapter's start page or ?chapter=. One chapter is
     promoted (PROMOTED, 22 Dec 2026, Morgan's Session 7 prompt): hist-340-greene, and only courses/hist-340/index.html may link to it, to its
@@ -59,6 +59,24 @@ def identical(rev):
     return files, bad
 
 
+def frame_same(rev, name):
+    """True if the page on this copy is main's page with main's battle data taken out and this copy's put in: not one byte of the frame around the data
+    differs (D-533). The data stands in the page as tools/build.py writes it in."""
+    old_page, old_data = [git_show(rev, 'playbacks/%s/%s' % (name, f)) for f in ('index.html', 'battle.json')]
+    if old_page is None or old_data is None: return False
+    with open(os.path.join(ROOT, 'playbacks', name, 'index.html'), 'rb') as f: new_page = f.read()
+    with open(os.path.join(ROOT, 'playbacks', name, 'battle.json'), 'rb') as f: new_data = f.read()
+    held = lambda d: d.replace(b'</', b'<\\/')
+    return old_page.count(held(old_data)) == 1 and old_page.replace(held(old_data), held(new_data)) == new_page
+
+
+def data_is_mains(rev, name):
+    """True if the page's battle file says what main's says."""
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    with open(path, encoding='utf-8') as f: return json.loads(old) == json.load(f)
+
+
 def naval_only(rev, name):
     """Morgan, 12 Dec 2026 (Fix 1 of his review of the Greene lead-up): "Leslie's ships must be in the ocean. Per the Punic Wars, this must
     apply to ALL battle maps." The one exception he ordered to "every standard page stays byte-identical to main": a standard page's battle
@@ -69,10 +87,13 @@ def naval_only(rev, name):
     - in the battle's own drawing of today's ground (`base`), rivers added so that a river flotilla can be drawn and tested on them,
       with the credit and the drawn widths that go with them (Morgan, 12 Dec 2026, on Luzon's gunboats: "Go ahead and do that"). No
       line that was there may change or go.
-    The page itself must be what tools/build.py makes of that battle file. True if that is all that differs."""
+    The battle file must really differ (31 Dec 2026, D-533; Morgan: "Fix it"): until then a page whose battle file was main's passed too, so a change to
+    the frame of a page passed as "ships" (pull request 268). The page itself must be what tools/build.py makes of that battle file, and outside its
+    battle data it must be main's (frame_same). True if that is all that differs."""
     old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
     if old is None or not os.path.exists(path): return False
     a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    if a == b: return False          # no ship moved: whatever differs on this page is something else
     naval = {u['id'] for u in b.get('units', []) if u.get('branch') == 'naval'}
     def strip(x):
         for tr in x.get('tracks', []):
@@ -91,7 +112,7 @@ def naval_only(rev, name):
         b['base'] = ba
     if strip(a) != strip(b): return False
     import consistency_check as C
-    return C.page_current(name)
+    return C.page_current(name) and frame_same(rev, name)
 
 
 # Morgan, 13 Dec 2026 (workbook "Greene lead-up Fix 3 decisions for Morgan.xlsx", row 14: "Add the 'South Carolina' on the map", his option "accept a change
@@ -1155,9 +1176,13 @@ def main(argv):
     moved = course_moved(rev)
     unnamed = sorted(f for f in bad if f not in moved and course_unnamed(rev, f))
     bad = [f for f in bad if f not in unnamed and f not in moved]
-    # asked first: naval_only() below would also pass these pages, and the report would give the wrong reason
+    # asked before naval_only(), which since 31 Dec 2026 (D-533) passes only a page whose battle file differs: it would not pass these, whose battle file is main's
     reworded = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith('index.html') and options_words_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in reworded and f.endswith('index.html'))]
+    # D-533, for every exception from here to the ones that read a file's words: they forgive a change to a battle file. A page that still differs while
+    # its battle file says what main's says has changed in its frame, and several of them would pass it (they ask only what the battle file may differ in).
+    framed = [f for f in bad if f.startswith('playbacks/') and f.endswith('index.html') and data_is_mains(rev, f.split('/')[1])]
+    bad = [f for f in bad if f not in framed]
     ships = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and naval_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in ships and f.endswith(('battle.json', 'index.html')))]
     asked = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and label_only(rev, f.split('/')[1])})
@@ -1221,6 +1246,7 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
+    bad = framed + bad
     renamed = [f for f in bad if battle_of_trenton_only(rev, f)]
     bad = [f for f in bad if f not in renamed]
     unnoted = [f for f in bad if historian_note_only(rev, f)]
