@@ -4,7 +4,7 @@ r"""What only the lead-up "Greene takes command, 1780" is asked (tests/pages/tab
   - D-325..D-332 (Fix 18): the supply line is number 6 at two places; Cornwallis's road from Charlotte to Winnsboro, by the Nation Ford road and Land's Ford;
   - D-275..D-282 (Fix 12): Greene's own track on View 4; Gate 0 off, its rows kept;
   - D-230..D-234 (Fix 6): "Americans win 13 of 18" is true of the clashes it names;
-  - D-256, D-457, D-195, D-445, D-446: how sure the seaboard roads are, the spur to Richmond, the arrow toward Ninety Six, the dates of the audit rows;
+  - D-256, D-457, D-458, D-195, D-445, D-446: how sure the seaboard roads are, the spur to Richmond, the road no map read shows, the arrow toward Ninety Six, the dates of the audit rows;
   - D-426, D-258: the fitted 1776 map opens from the i button, on a desktop and a phone;
   - the walks of the fixes that built the page, each a piece of its own on GitHub (tests/pages/parts/lead_up_*.py): the colony lines and names, SOUTH CAROLINA, MD and DE, View 4.
 """
@@ -28,22 +28,32 @@ def text_rows(rep):
 
 
 def spur(rep):
-    """24 Dec 2026 (D-457): the spur to Richmond joins the Falmouth to Petersburg road, says it is inferred and low, and Greene's ride lies on it both ways"""
+    """24 Dec 2026 (D-457): the spur to Richmond joins the road to Petersburg, says it is inferred and low, and Greene's ride lies on it both ways. 31 Dec 2026
+    (D-458): that road is the second of two, end to end at Newcastle: traced to there, and from there inferred, low, on no map read; the ride lies on both"""
     G = {f['properties']['id']: f for f in json.load(open(os.path.join(C.ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))['features']}
-    s = G.get('SB76-ROAD-RICHMOND-SPUR'); road = G['SB76-ROAD-FALMOUTH-PETERSBURG']['geometry']['coordinates']
+    s = G.get('SB76-ROAD-RICHMOND-SPUR'); one = G['SB76-ROAD-FALMOUTH-PETERSBURG']; two = G.get('SB76-ROAD-NEWCASTLE-PETERSBURG')
+    if not rep.ok(two, 'D-458: no road from Newcastle to Petersburg on seaboard-1776'): return
+    first, road = one['geometry']['coordinates'], two['geometry']['coordinates']; q = two['properties']
+    rep.ok(first[-1] == road[0] and math.hypot((road[0][0] + 77.0978) * 88.9, (road[0][1] - 37.65) * 110.9) < 5, 'D-458: the two roads do not meet at Newcastle: %s, %s' % (first[-1], road[0]))
+    rep.ok(one['properties']['method'] == 'traced' and 'Petersburg' not in one['properties']['name'], 'D-458: the road from Falmouth is not a traced road that ends at Newcastle')
+    rep.ok((q['method'], q['confidence']) == ('interpolated', 'low') and q['basis'].startswith('Inferred: not on any map read') and 'Method: ' in q['basis'] and '(inferred)' in q['name'],
+           'D-458: the road from Newcastle to Petersburg does not say it is inferred, low, on no map read, and how it was drawn')
     if not rep.ok(s, 'D-457: no spur to Richmond on seaboard-1776'): return
     p, (a, z) = s['properties'], s['geometry']['coordinates']
     rep.ok((p['method'], p['confidence']) == ('interpolated', 'low') and p['basis'].startswith('Inferred: ') and 'Method: ' in p['basis'], 'D-457: the spur does not say it is inferred, low, and how it was drawn')
     st = {k['id']: k for t in C.battle(PAGE)['tracks'] if t['id'] == 'GL-GR' for k in t['steps']}
+    rep.ok(a in road and a not in first and 'SB76-ROAD-NEWCASTLE-PETERSBURG' in p['basis'], 'D-458: the spur does not leave the second road, or does not name it')
     rep.ok(a in road and z == st['GL-GR-07']['at'][0], 'D-457: the spur does not run from the road to Richmond: %s to %s' % (a, z))
     rep.ok(st['GL-GR-07']['via'][-2:] == [a, z] and st['GL-GR-08']['via'][:2] == [z, a], "D-457: Greene's ride leaves the spur: %s, %s" % (st['GL-GR-07']['via'][-2:], st['GL-GR-08']['via'][:2]))
+    whole = first + road[1:]; n = whole.index(a)   # the ride: down the road as far as the spur, and on from the spur to Petersburg
+    rep.ok(st['GL-GR-07']['via'][-2 - n:-1] == whole[:n + 1] and st['GL-GR-08']['via'][1:1 + len(whole) - n] == whole[n:], "D-458: Greene's ride leaves the two roads, or misses a point of them")
 
 
 # how sure each main road of the seaboard is, in metres, and the towns whose left-out error its basis gives (names as in pipeline/georef/sb1776_fit.json)
 SURE = {'NY-PHILADELPHIA': (15000, ()), 'PHILADELPHIA-YORK': (15000, ()), 'PHILADELPHIA-BALTIMORE': (30000, ('Philadelphia', 'Baltimore')),
         'BALTIMORE-ANNAPOLIS': (30000, ('Baltimore', 'Annapolis')), 'YORK-ALEXANDRIA': (25000, ('York', 'Alexandria')),
         'ANNAPOLIS-CROSS': (30000, ('Baltimore', 'Annapolis', 'Alexandria')), 'ALEXANDRIA-FALMOUTH': (25000, ('Alexandria', 'Falmouth')),
-        'FALMOUTH-PETERSBURG': (25000, ('Falmouth', 'Westham', 'Petersburg')), 'RICHMOND-SPUR': (25000, ()), 'PETERSBURG-OCCANEECHEE': (30000, ('Petersburg', 'Hillsborough'))}
+        'FALMOUTH-PETERSBURG': (25000, ('Falmouth',)), 'NEWCASTLE-PETERSBURG': (25000, ('Westham', 'Petersburg')), 'RICHMOND-SPUR': (25000, ()), 'PETERSBURG-OCCANEECHEE': (30000, ('Petersburg', 'Hillsborough'))}
 
 
 def road_sure(rep):

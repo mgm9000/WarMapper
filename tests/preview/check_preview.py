@@ -1015,7 +1015,7 @@ def key_levels_rollout(rev, name):
 # Morgan, 27 Dec 2026 (D-256 (audit): "Move forward with recommendation"): how sure the seaboard roads are. The twenty-eighth exception to "every
 # standard page stays byte-identical to main".
 SURE_ROADS = {'SB76-ROAD-' + k: m for k, m in (('PHILADELPHIA-BALTIMORE', 30000), ('BALTIMORE-ANNAPOLIS', 30000), ('YORK-ALEXANDRIA', 25000), ('ANNAPOLIS-CROSS', 30000),
-              ('ALEXANDRIA-FALMOUTH', 25000), ('FALMOUTH-PETERSBURG', 25000), ('RICHMOND-SPUR', 25000), ('PETERSBURG-OCCANEECHEE', 30000))}
+              ('ALEXANDRIA-FALMOUTH', 25000), ('FALMOUTH-PETERSBURG', 25000), ('NEWCASTLE-PETERSBURG', 25000), ('RICHMOND-SPUR', 25000), ('PETERSBURG-OCCANEECHEE', 30000))}
 SURE_TAIL = 'good to about 15 km from New York to Philadelphia and York, and to 25 to 30 km south of there'
 SURE_ABOUT = ('good to 3 km in southside Virginia and to about 25 km about the Chesapeake.', SURE_TAIL + '.')
 SURE_HOW = ('good to about 3 km in southside Virginia and 25 km about the Chesapeake.', SURE_TAIL + " (each road's own record says why).")
@@ -1043,6 +1043,44 @@ def seaboard_sure_only(rev, name):
     if name != 'trenton-lead-up-1776': a['playback']['about'] = [t.replace(*SURE_ABOUT) for t in a['playback']['about']]
     if a != b: return False
     import build, consistency_check as C
+    return name in build.RETIRED or C.page_current(name)
+
+
+# Morgan, 31 Dec 2026 (D-458: "Do (a)"): the road from Newcastle to Petersburg says that no map read shows it. The thirty-ninth exception to "every
+# standard page stays byte-identical to main". The names, the counts and the clauses are written out here, so that a later change of them is seen.
+CUT_ROAD = ('SB76-ROAD-FALMOUTH-PETERSBURG', 'SB76-ROAD-NEWCASTLE-PETERSBURG')
+CUT_NAMES = ('Road from Falmouth by Newcastle and Westham to Petersburg', 'Road from Falmouth by Fredericksburg to Newcastle', 'Road from Newcastle by Westham to Petersburg (inferred)')
+CUT_HOW = (' Nor is the road from Newcastle by Westham to Petersburg (31 Dec 2026): they mark those towns and draw no road between them, so it too is inferred, low.')
+CUT_NOTE = (('Alexandria to Fredericksburg, Richmond and Petersburg;', 'Alexandria to Fredericksburg and Newcastle;'),
+            (' Not traced yet:', ' Inferred, on no map read: Newcastle to Petersburg, and the spur to Richmond. Not traced yet:'))
+CUT_SPUR = ("this map's road from Falmouth to Petersburg, north", "this map's road from Newcastle to Petersburg (SB76-ROAD-NEWCASTLE-PETERSBURG, itself inferred), north")
+
+
+def newcastle_cut_only(rev, name):
+    """The three pages that carry seaboard-1776 may differ from main in one road cut in two, whose parts laid end to end are main's line point for point:
+    the first keeps its id, method and figures and takes a new name and basis; the second is interpolated, low, no better than the first, its basis opening
+    "Inferred: not on any map read"; and in the spur's clause that names the road, the road layer's count and note, and the map's note. Nothing else, no
+    route above all, and the page is what tools/build.py makes of it."""
+    if name not in ('greene-lead-up-1780', 'greene-operational-brief', 'trenton-lead-up-1776'): return False
+    import build, consistency_check as C
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    x = next(r for r in a['reconstructions'] if r['id'] == 'seaboard-1776'); y = next(r for r in b['reconstructions'] if r['id'] == 'seaboard-1776')
+    X = {f['id']: f for f in x['features']}; Y = {f['id']: f for f in y['features']}
+    if CUT_ROAD[1] in X or not all(k in Y for k in CUT_ROAD): return False
+    was, one, two = X[CUT_ROAD[0]], Y[CUT_ROAD[0]], Y[CUT_ROAD[1]]; line = lambda f: C.unpack(f['at'][0])
+    if line(one)[-1] != line(two)[0] or line(one) + line(two)[1:] != line(was): return False
+    if (was['name'], one['name'], two['name']) != CUT_NAMES: return False
+    if (two['method'], two['confidence']) != ('interpolated', 'low') or two['precision_m'] < was['precision_m'] or not two['basis'].startswith('Inferred: not on any map read. '): return False
+    if {k: v for k, v in two.items() if k not in ('id', 'name', 'desc', 'at', 'source', 'method', 'precision_m', 'basis')} != {k: v for k, v in was.items() if k not in ('id', 'name', 'desc', 'at', 'source', 'method', 'precision_m', 'basis')}: return False
+    for k in ('name', 'desc', 'at', 'basis'): was[k] = one[k]
+    spur = X[SPUR]; spur['basis'] = spur['basis'].replace(*CUT_SPUR)
+    x['features'].insert(x['features'].index(was) + 1, two)
+    for l in x['layers']:
+        if l['id'] == 'roads': l['features'] += 1; l['how'] += CUT_HOW
+    for w in CUT_NOTE: x['note'] = x['note'].replace(*w)
+    if a != b: return False
     return name in build.RETIRED or C.page_current(name)
 
 
@@ -1278,6 +1316,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in greene and f.endswith(('battle.json', 'index.html')))]
     surer = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and seaboard_sure_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in surer and f.endswith(('battle.json', 'index.html')))]
+    cut = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and newcastle_cut_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in cut and f.endswith(('battle.json', 'index.html')))]
     slid = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and set_aside_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
     farmed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_two_farms_only(rev, f.split('/')[1])})
@@ -1293,6 +1333,7 @@ def main(argv):
     bad = [f for f in bad if f not in unnoted]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if cut: print('    the thirty-ninth exception, ordered by Morgan on 31 Dec 2026 (D-458, the road from Newcastle to Petersburg): %s differ%s from %s only in one road cut in two where it stood, and the words that go with it (newcastle_cut_only())' % (', '.join(cut), 's' if len(cut) == 1 else '', rev))
     if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if daggered: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-590, a working note off a label): %s differs from %s only in the label of the dagger north-west of the cape (mylae_label_only())' % (', '.join(daggered), rev))

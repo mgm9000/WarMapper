@@ -18,6 +18,9 @@
    Falmouth to Newcastle only. From Newcastle their road goes on to Williamsburg; none is drawn from Newcastle to Westham, or from Westham to
    Petersburg, though SB76-ROAD-FALMOUTH-PETERSBURG is recorded as traced from them all the way.
 
+   Since 31 Dec 2026 (D-458 settled; pipeline/road_newcastle_petersburg_2026_12_31.py) that road is two lines, end to end where the one was. The
+   spur leaves the second, SB76-ROAD-NEWCASTLE-PETERSBURG, which is inferred. ROAD and the basis below say so; the spur's two points are the same.
+
    Its method. A line of a reconstruction may be traced, AI-extracted or interpolated ("not on any map: a closing edge, a join",
    docs/battle-file.md); the exporter refuses `inferred`, which is a step's word. So the record says interpolated, and its name and its basis,
    which the page prints when the line is tapped, say inferred. The format is not changed for one line.
@@ -34,7 +37,7 @@ import data_io
 
 # ---- 1. the spur
 FILE = os.path.join(ROOT, 'data', 'recon', 'seaboard-1776.geojson')
-SPUR, ROAD, RICHMOND = 'SB76-ROAD-RICHMOND-SPUR', 'SB76-ROAD-FALMOUTH-PETERSBURG', [-77.41972, 37.53139]   # Richmond: rows GL-GR-07 and GB-GR-07
+SPUR, ROAD, RICHMOND = 'SB76-ROAD-RICHMOND-SPUR', 'SB76-ROAD-NEWCASTLE-PETERSBURG', [-77.41972, 37.53139]   # Richmond: rows GL-GR-07 and GB-GR-07
 G = json.load(open(FILE, encoding='utf-8'))
 ids = [f['properties']['id'] for f in G['features']]
 road = G['features'][ids.index(ROAD)]
@@ -45,8 +48,8 @@ P = {'id': SPUR, 'layer': 'roads', 'kind': 'road', 'name': 'Spur to Richmond (in
      'desc': 'A short way from the road to Richmond, which Sayer & Bennett do not mark', 'from': '1775-01-01', 'to': '1781-12-31', 'review': 'Needs review',
      'source_id': 'S244', 'method': 'interpolated', 'confidence': 'low', 'precision_m': 25000,   # 25000 since 27 Dec 2026 (D-256), as the road it leaves; was 15000
      'basis': ("Inferred: not on any map read. Greene stopped at Richmond from 16 to 21 Nov 1780 (S244 pp. 484-485, 500-501); Sayer & Bennett (S241) mark Westham, 9 km above it, "
-               "and not Richmond. Method: a straight line of 2.4 km from Richmond's point (37.53139 N, 77.41972 W) to the nearest bend of this map's road from Falmouth to "
-               "Petersburg, north of the James all the way. No source read says which way he came in or went out. It is no surer than the road it leaves, which is good to about 25 km."),
+               "and not Richmond. Method: a straight line of 2.4 km from Richmond's point (37.53139 N, 77.41972 W) to the nearest bend of this map's road from Newcastle to "
+               "Petersburg (SB76-ROAD-NEWCASTLE-PETERSBURG, itself inferred), north of the James all the way. No source read says which way he came in or went out. It is no surer than the road it leaves, which is good to about 25 km."),
      'class': 'main'}
 spur = {'type': 'Feature', 'properties': P, 'geometry': {'type': 'LineString', 'coordinates': [near, RICHMOND]}}
 if SPUR in ids: G['features'][ids.index(SPUR)] = spur
