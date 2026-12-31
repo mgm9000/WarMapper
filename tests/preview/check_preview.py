@@ -826,7 +826,7 @@ def set_aside_only(rev, name):
 
 
 def name_side_only(rev, name):
-    """Morgan, 31 Dec 2026 (D-542, names that jump from side to side: "Fix it"; pipeline/changes/2026-12-31-names-hold.csv). The thirty-eighth exception to "every
+    """Morgan, 31 Dec 2026 (D-542, names that jump from side to side: "Fix it"; pipeline/changes/2026-12-31-names-hold.csv). The fortieth exception to "every
     standard page stays byte-identical to main": Cowpens and Guilford Courthouse may differ from main in one playback rule, `name_side` "hold", which main has not
     got, and in nothing else; and the page is what tools/build.py makes of it."""
     if name not in ('cowpens', 'guilford-courthouse'): return False
@@ -1358,7 +1358,7 @@ def main(argv):
     if fronted: print('    the thirty-third exception, ordered by Morgan on 23 and 31 Dec 2026 (D-435, "show whole front"): %s differs from %s only in the order of its two named views (ypres_front_first_only())' % (', '.join(fronted), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
-    if named_side: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-542, names that jump from side to side): %s differ%s from %s only in the rule that a name keeps its side (name_side_only())' % (', '.join(named_side), 's' if len(named_side) == 1 else '', rev))
+    if named_side: print('    the fortieth exception, ordered by Morgan on 31 Dec 2026 (D-542, names that jump from side to side): %s differ%s from %s only in the rule that a name keeps its side (name_side_only())' % (', '.join(named_side), 's' if len(named_side) == 1 else '', rev))
     if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
     if surer: print('    the twenty-eighth exception, ordered by Morgan on 27 Dec 2026 (D-256, how sure the seaboard roads are): %s differ%s from %s only in the precision and the basis of eight roads and one clause on them (seaboard_sure_only())' % (', '.join(surer), 's' if len(surer) == 1 else '', rev))
     if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
