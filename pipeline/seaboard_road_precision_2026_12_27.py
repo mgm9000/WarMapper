@@ -10,7 +10,8 @@ south of Pennsylvania (pipeline/georef/sb1776_fit.json, each town left out in tu
   - Seven roads take 25 or 30 km, each with its reason in its basis. The figures and reasons are kept once, where the roads are made: ROAD_SURE in
     pipeline/recon/seaboard_1776_2026_12_10.py.
   - The spur to Richmond (D-457) goes to 25 km. Its own basis says it is no surer than the road it leaves, SB76-ROAD-FALMOUTH-PETERSBURG, so it
-    follows that road. pipeline/richmond_spur_siege_phone_2026_12_24.py, which writes it, says the same.
+    follows that road. pipeline/richmond_spur_siege_phone_2026_12_24.py, which writes it, says the same. Since 31 Dec 2026 (D-458) that road is
+    two lines, and the spur leaves the second, SB76-ROAD-NEWCASTLE-PETERSBURG (LEAVES, below), which is good to 25 km as well.
   - New York to Philadelphia and Philadelphia to York keep 15 km: New Jersey and Pennsylvania fit to a median of 10.8 km.
 
 Three texts said the roads were good to 3 km in southside Virginia and about 25 km about the Chesapeake, which no longer agrees with the roads' own
@@ -23,7 +24,7 @@ import data_io
 from seaboard_1776_2026_12_10 import ROAD_SURE
 
 FILE = os.path.join(ROOT, 'data', 'recon', 'seaboard-1776.geojson')
-SPUR, LEAVES = 'SB76-ROAD-RICHMOND-SPUR', 'SB76-ROAD-FALMOUTH-PETERSBURG'
+SPUR, LEAVES = 'SB76-ROAD-RICHMOND-SPUR', 'SB76-ROAD-NEWCASTLE-PETERSBURG'   # until 31 Dec 2026 SB76-ROAD-FALMOUTH-PETERSBURG
 text = open(FILE, encoding='utf-8').read(); G = json.loads(text); before = copy.deepcopy(G)
 P = {f['properties']['id']: f['properties'] for f in G['features']}
 for rid, (sure, why) in ROAD_SURE.items():

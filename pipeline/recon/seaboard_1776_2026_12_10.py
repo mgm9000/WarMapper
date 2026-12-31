@@ -12,8 +12,8 @@ What this is. A WarMapper reconstruction, not a period map, made as sc-1775 was 
 coast and rivers are out by 10-70 km; they are drawn here on today's courses (Natural Earth, S136), as sc-1775's rivers are fitted to
 them, for the rivers and the coast that Sayer & Bennett draw. The James, which Natural Earth lacks, is today's valley floor found from
 the elevation tiles (S185; pipeline/recon/seaboard_1776_james.json: the least-cost path along the lowest ground between the river's
-mouth, Richmond and Lynchburg). The roads are Sayer & Bennett's own, picked on the scan (seaboard_1776_picks_2026_12_10.json), carried
-to the ground by the fit (pipeline/georef/sb1776_fit_2026_12_10.py) and joined to the towns they serve; they are good to the fit's
+mouth, Richmond and Lynchburg). The roads are Sayer & Bennett's own but for the one from Newcastle to Petersburg (NOT_DRAWN, below;
+D-458), picked on the scan (seaboard_1776_picks_2026_12_10.json), carried to the ground by the fit (pipeline/georef/sb1776_fit_2026_12_10.py) and joined to the towns they serve; they are good to the fit's
 error: 15 km from New York to Philadelphia and York, 25 to 30 km on the roads south of them (ROAD_SURE, below; D-256, 27 Dec 2026). The colony lines are today's state lines where they follow
 lines run before the war (Natural Earth, S136), as sc-1775's province lines are.
 
@@ -25,7 +25,9 @@ sheet. A road that crosses the seam is cut there and joined to sc-1775's road at
 meets Mouzon's road from Hillsborough north towards the Dan).
 
 Since 12 Dec 2026: run pipeline/recon/seaboard_1776_sea_gap_2026_12_12.py after this script. It adds the sliver of sea off Tybee that
-lies between this map's seam and sc-1775's own closing line at the mouth of the Savannah, which neither map drew.
+lies between this map's seam and sc-1775's own closing line at the mouth of the Savannah, which neither map drew. Then the scripts that
+add or change its lines, in the order of their dates: seaboard_1776_borders_2026_12_14.py, pipeline/richmond_spur_siege_phone_2026_12_24.py,
+pipeline/seaboard_road_precision_2026_12_27.py and pipeline/road_newcastle_petersburg_2026_12_31.py.
 """
 import json, math, os, sys
 import numpy as np
@@ -227,11 +229,31 @@ ROAD_SURE = {
     'road-annapolis-cross': (30000, SURE % (30, 'the towns round it are found again 32.1 km off (Baltimore, the nearest), 26.0 (Annapolis) and 22.0 (Alexandria). It has no town of its own, '
                                                 'and is no surer than the road from Baltimore to Annapolis that it leaves.')),
     'road-alexandria-falmouth': (25000, SURE % (25, 'Alexandria is found again 22.0 km off and Falmouth 16.5; the median about the Chesapeake is 24.3.')),
-    'road-falmouth-petersburg': (25000, SURE % (25, 'Falmouth is found again 16.5 km off, Westham 3.3 and Petersburg 2.7. The two small figures flatter the road: the two towns are 34 km '
-                                                    'apart, so each holds the other in place, and the map\'s Westham is tied to Richmond, 9 km below it. So it is given the figure of the '
-                                                    'road it carries on, from Alexandria.')),
+    'road-falmouth-petersburg': (25000, SURE % (25, 'Falmouth is found again 16.5 km off. Newcastle is not one of the fit\'s points; the median about the Chesapeake is 24.3. So it is given the '
+                                                    'figure of the road it carries on, from Alexandria.')),
+    'road-newcastle-petersburg': (25000, SURE % (25, 'Westham is found again 3.3 km off and Petersburg 2.7. The two small figures flatter the road: the two towns are 34 km apart, so each holds '
+                                                     'the other in place, and the map\'s Westham is tied to Richmond, 9 km below it. So it is given the figure of the traced road it carries on, '
+                                                     'and no better. That is how far off the line may lie; that no map read shows it is said by its method, and by its low confidence.')),
     'road-petersburg-occaneechee': (30000, SURE % (30, 'Hillsborough (Occaneechee on the map) is found again 31.0 km off and Petersburg 2.7, so the road is less sure the further it runs from Petersburg.')),
 }
+
+
+# A road picked as one line that Sayer & Bennett draw only in part (D-458; Morgan, 31 Dec 2026: "Do (a)"). The full scan was read again on 31 Dec 2026.
+# Their road from Falmouth reaches the York across from Newcastle (scan 3335, 3568). From Newcastle's mark (3345, 3584) it goes on toward
+# Williamsburg. They mark Westham and Petersburg and draw no road from Newcastle to either. So the line is cut in two at its bend nearest Newcastle,
+# after the smoothing, and no point moves: the first part keeps the id and `traced`, the second takes an id of its own and `interpolated`, the
+# format's word for "not on any map".
+NOT_DRAWN = {'road-falmouth-petersburg': {
+    'at': [3345, 3584], 'name': 'Road from Falmouth by Fredericksburg to Newcastle',
+    'ends': (' Its first end is moved 2.0 km to Fredericksburg. It stops at this line\'s bend nearest Newcastle\'s mark on their map (scan 3345, 3584; by the fit 37.6500 N, 77.0978 W), %.1f km from it, because '
+             'the smoothing cuts the corner there. Their road is engraved as far as the river, across from that mark. From Newcastle it goes on toward Williamsburg, which is not drawn here.'),
+    'id': 'road-newcastle-petersburg', 'then': 'Road from Newcastle by Westham to Petersburg (inferred)',
+    'desc': 'The way on to Petersburg, where Sayer & Bennett mark the towns and draw no road', 'source_id': 'S244',
+    'basis': ('Inferred: not on any map read. Sayer & Bennett (S241) mark Newcastle, Westham and Petersburg, but draw no road from Newcastle to Westham or from Westham to Petersburg; from Newcastle '
+              'their road goes toward Williamsburg. Method: a line set by hand on the scan through their marks for the three towns, with one bend between each two, carried to the ground by the fit '
+              '(pipeline/georef/sb1776_fit_2026_12_10.py) and smoothed; its last end is moved 0.1 km to Petersburg. Fry and Jefferson\'s map of Virginia (S152) has been read here only for rivers and the Great Wagon Road, '
+              'not for this road. Why it stays: Greene stopped at Richmond from 16 to 21 Nov 1780 on his way south '
+              'and went on by Petersburg (S244 pp. 484-485, 500-501, 543), so he crossed this ground. No source read names the road he took.')}}
 
 
 def chaikin(c, n=2):
@@ -279,6 +301,15 @@ def roads():
                       'and ends on it there; from there Mouzon\'s road carries it on. Sayer & Bennett draw it on to Occaneechee (Hillsborough).' % (SCF[k]['properties']['name'], k, inside))
             notes.setdefault(rid, []).append('meets %s %.0f km past the Virginia line' % (k, inside))
         sure, why = ROAD_SURE.get(rid, (15000, '')); basis += why
+        cut = NOT_DRAWN.get(rid)
+        if cut:
+            c = rnd(parts[0].coords); at = FIT.to_ground([cut['at']])[0]; i = min(range(len(c)), key=lambda j: km(c[j], at)); assert len(parts) == 1
+            basis = basis[:basis.index(' Its ends are moved')] + cut['ends'] % km(c[i], at) + ' Which way an army went on it is for the playbacks to show, from their sources.' + why
+            add(rid, 'roads', 'road', cut['name'], mapping(LineString(c[:i + 1])), source_id='S241', method='traced', confidence='low', precision_m=sure, basis=basis, **{'class': 'main'})
+            sure, why = ROAD_SURE[cut['id']]
+            add(cut['id'], 'roads', 'road', cut['then'], mapping(LineString(c[i:])), desc=cut['desc'], source_id=cut['source_id'], method='interpolated', confidence='low', precision_m=sure,
+                basis=cut['basis'] + why, **{'class': 'main'})
+            continue
         for i, x in enumerate(parts):
             add(rid + ('-%d' % (i + 1) if len(parts) > 1 else ''), 'roads', 'road', P[rid]['name'], mapping(LineString(rnd(x.coords))), source_id='S241', method='traced', confidence='low',
                 precision_m=sure, basis=basis, **{'class': 'main'})
