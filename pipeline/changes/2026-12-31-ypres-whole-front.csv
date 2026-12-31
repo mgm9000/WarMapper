@@ -1,0 +1,7 @@
+action,war,sheet,row,column,old,new,source,d_id
+set,World War I,Playback settings,ypres + views.1.preset,value,salient,front,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435
+set,World War I,Playback settings,ypres + views.1.label,value,Ypres salient,Whole front,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435
+set,World War I,Playback settings,ypres + views.1.short,value,Salient,All,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435
+set,World War I,Playback settings,ypres + views.2.preset,value,front,salient,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435
+set,World War I,Playback settings,ypres + views.2.label,value,Whole front,Ypres salient,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435
+set,World War I,Playback settings,ypres + views.2.short,value,All,Salient,"Morgan, 23 Dec 2026: ""Fix: show whole front""; 31 Dec 2026: ""start the map showing the entire Ypres Front""",D-435

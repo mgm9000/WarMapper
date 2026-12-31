@@ -42,7 +42,8 @@ CASES = [   # step, its lines, known?
     (LU, [borders(NC), 'Traceback (most recent call last):'], False),
     (LU, ['  FAIL part lead_up_borders_1780: failed (707 s): FAIL 1366x768 View 1: colony lines through colony names: DE|al x SB76-BND-26 (9)'], False),
     ('pages/check_table.py: greene-southern-campaign: walk', [borders(NC)], False),                             # another step
-    ('play_pages.py: trenton', ['  FAIL trenton: only 77% of the drawn units are on the screen', '  FAIL ypres: only 85% of the drawn units are on the screen'], True),
+    ('play_pages.py: trenton', ['  FAIL trenton: only 77% of the drawn units are on the screen'], True),
+    ('play_pages.py: ypres', ['  FAIL ypres: only 85% of the drawn units are on the screen'], False),   # D-435 fixed on 31 Dec 2026: if the fault comes back, the run fails
     ('play_pages.py: trenton', ['  FAIL trenton: only 61% of the drawn units are on the screen'], False),                              # worse than on record
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 90% of the units that are moving or in place on their current row are on the screen'], True),    # GitHub measures 89 or 90 (26 Dec 2026, D-525)
     ('play_pages.py: pw2-hannibal-march', ['  FAIL pw2-hannibal-march: only 87% of the units that are moving or in place on their current row are on the screen'], True),

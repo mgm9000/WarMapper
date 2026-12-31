@@ -69,4 +69,11 @@ def on_the_bars(rep, page):
 def formats(rep): on_the_bars(rep, 'gettysburg'); edge_houses(rep, 'gettysburg')
 
 
-def main_map(pg, rep, page): two_farms(pg, rep, page)
+def two_names(pg, rep, page):
+    """Both names of the knoll stand on the 1863 map (D-506, 31 Dec 2026: "Keep, add Barlow's Knoll"), the later one a line under the name of the time"""
+    pg.evaluate("()=>{__wm.setFollow(false);__wm.mv.map.jumpTo({center:[-77.22599,39.84619],zoom:15})}"); pg.wait_for_timeout(1500)
+    at = pg.evaluate("""[...document.querySelectorAll('#ov text.hl')].filter(e=>/^\\(?(Blocher|Barlow)'s Knoll\\)?$/.test(e.textContent)).map(e=>[e.textContent,+e.getAttribute('x'),+e.getAttribute('y')])""")
+    rep.ok([a[0] for a in at] == ["Blocher's Knoll", "(Barlow's Knoll)"] and at[0][1] == at[1][1] and 0 < at[1][2] - at[0][2] < 20, "%s: the 1863 map does not name Blocher's Knoll with (Barlow's Knoll) under it (D-506): %s" % (page, at))
+
+
+def main_map(pg, rep, page): two_names(pg, rep, page); two_farms(pg, rep, page)
