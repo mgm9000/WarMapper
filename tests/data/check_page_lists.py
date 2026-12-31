@@ -3,12 +3,16 @@
 It reads every .py file under tests/ and tools/ and fails on:
   1. a list, tuple or set, or a string of names with spaces or commas between them, that holds every page of a chapter, or every page of a war (two pages or more);
   2. a test of how a page's name begins that stands for a war's pages: .startswith(('pw', ...)).
+And one question the other way round (31 Dec 2026, D-588; Morgan: "Add them: short page lists"): the three Punic Wars chapters hold the maps that
+tests/data/punic_chapter_pages.csv lists, in that order. A map that fell out of a chapter in the data would leave catalog.json too, and nothing else
+would notice. That list is data, typed on purpose, in that one place; change it when a chapter is meant to change.
+
 Tables of facts, one line a page (a dict: a time measured, a gate expected, which check program a page has), are not page lists and are not asked about.
 
   python3 tests/data/check_page_lists.py
 tests/data/check_full_tier.py asks the same on every run, so it is no piece of its own.
 """
-import ast, os, re, sys
+import ast, csv, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.append(os.path.join(ROOT, 'tests'))
 import catalog_pages as CAT
@@ -51,9 +55,41 @@ def found(source):
     return out
 
 
+KEPT = 'tests/data/punic_chapter_pages.csv'   # chapter, place, page
+
+
+def kept():
+    """{chapter: its pages in order}, as the list has them"""
+    with open(os.path.join(ROOT, KEPT), encoding='utf-8', newline='') as f: rows = list(csv.DictReader(f))
+    out = {}
+    for r in sorted(rows, key=lambda r: (r['chapter'], int(r['place']))): out.setdefault(r['chapter'], []).append(r['page'])
+    return out
+
+
+def differs(chapter, listed, got):
+    """what differs between the list and catalog.json for one chapter, one line each"""
+    say = ': if this was meant, change the list too (%s)' % KEPT
+    out = ['%s: %s is on the list and not in the chapter in catalog.json%s' % (chapter, p, say) for p in listed if p not in got]
+    out += ['%s: %s is in the chapter in catalog.json and not on the list%s' % (chapter, p, say) for p in got if p not in listed]
+    if not out and listed != got:
+        i = next((i for i, (a, b) in enumerate(zip(listed, got)) if a != b), min(len(listed), len(got)))
+        out = ['%s: place %d is %s in catalog.json and %s on the list%s' % (chapter, i + 1, (got + ['nothing'])[i], (listed + ['nothing'])[i], say)]
+    return out
+
+
+def chapter_failures():
+    have = {c['id']: list(c['pages']) for c in CAT.catalog()['chapters']}; want = kept(); bad = []
+    # it sees what it is for
+    one = want['punic-1']
+    for what, got, hit in (('a map dropped', one[1:], True), ('two maps swapped', [one[1], one[0]] + one[2:], True), ('a map twice', one + one[-1:], True), ('the list as it is', list(one), False)):
+        if bool(differs('punic-1', one, got)) != hit: bad.append('the check itself, %s: %s' % (what, 'not seen' if hit else 'taken for a change'))
+    for c in sorted(set(want) | {x for x in have if x.startswith('punic-')}): bad += differs(c, want.get(c, []), have.get(c, []))
+    return bad
+
+
 def failures():
     """what is wrong, one line each; tests/data/check_full_tier.py asks this on every run"""
-    bad = []
+    bad = chapter_failures()
     # it sees what it is for
     punic_1 = CAT.chapter('punic-1'); greene = CAT.chapter('greene-southern-campaign')
     for what, text, hit in (('a chapter typed as a list', 'X = %r' % greene, True), ('a chapter typed in another order', 'X = %r' % (tuple(reversed(punic_1)),), True),
@@ -74,7 +110,7 @@ def failures():
 def main():
     bad = failures()
     for b in bad: print('  FAIL ' + b)
-    print('page lists: %s' % ('none is typed' if not bad else '%d failure(s)' % len(bad)))
+    print('page lists: %s' % ('none is typed, and the Punic chapters are as listed' if not bad else '%d failure(s)' % len(bad)))
     return 1 if bad else 0
 
 
