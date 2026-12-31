@@ -44,7 +44,6 @@ KNOWN = {'pages/check_table.py: greene-lead-up-1780': [(r'FAIL part lead_up_bord
          # Morgan's answers of 23 Dec 2026 to the camera check's findings; the shares are what was measured, with room for a point or two
          'play_pages.py': [
              (r'FAIL trenton: only (7[5-9]|8\d)% of the drawn units are on the screen', 'D-434: Trenton: the men who got away leave the screen: to be fixed (the Hessians off during the night march are as intended)'),
-             (r'FAIL ypres: only 8[3-9]% of the drawn units are on the screen', 'D-435: First Ypres: the view closes in on the salient and loses the forces to the north: to be fixed, showing the whole front'),
              (r'FAIL pw2-hannibal-march: only (?:8[7-9]|90)% of the units that are moving or in place on their current row are on the screen', "D-436: Hannibal's march: Sempronius's voyage from Sicily to Ariminum is off the screen: to be fixed"),
              # D-577, Morgan, 29 Dec 2026: "yes. known fault". Seen 12 times, 24 to 28 Dec: closer by 0.05 to 0.11 at 39 to 43 s, then the planned widening (0.44 to 0.53); it comes and goes with the machine
              (r'FAIL pw2-hannibal-march: a pulse: closer at (?:3[89]|4[0-5]) s \(\+0\.(?:0[5-9]|1[0-2])\), then wider at 4[1-7] s \(-0\.(?:4[2-9]|5[0-5])\), [0-7] s apart \(-0234-(?:0[3-9]|10)-\d\d\)', D577),

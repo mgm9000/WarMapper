@@ -1177,6 +1177,23 @@ def return_link_only(rev, f):
     return was == now and (f == cf or b == build.course_page(os.path.join(ROOT, 'courses', 'us-military-history')))
 
 
+def ypres_front_first_only(rev, name):
+    """Morgan, 23 Dec 2026 ("Fix: show whole front", D-435) and 31 Dec 2026 ("start the map showing the entire Ypres Front"). The thirty-third exception
+    to "every standard page stays byte-identical to main", for First Ypres only: its two named views may change places ("Whole front" first, so the page
+    opens on it), each view as it was, and nothing else; and the page is what tools/build.py makes of it, with main's frame."""
+    if name != 'ypres': return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old)
+    with open(path, encoding='utf-8') as f: b = json.load(f)
+    was = (a.get('playback') or {}).get('views') or []
+    if [v.get('preset') for v in was] != ['salient', 'front'] or (b.get('playback') or {}).get('views') != was[::-1]: return False
+    a['playback']['views'] = was[::-1]
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name) and frame_same(rev, name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -1264,6 +1281,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
     farmed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_two_farms_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
+    fronted = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and ypres_front_first_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fronted and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
     bad = framed + bad
@@ -1277,6 +1296,7 @@ def main(argv):
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if daggered: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-590, a working note off a label): %s differs from %s only in the label of the dagger north-west of the cape (mylae_label_only())' % (', '.join(daggered), rev))
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
+    if fronted: print('    the thirty-third exception, ordered by Morgan on 23 and 31 Dec 2026 (D-435, "show whole front"): %s differs from %s only in the order of its two named views (ypres_front_first_only())' % (', '.join(fronted), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
     if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
