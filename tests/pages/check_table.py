@@ -20,7 +20,7 @@ Asked of every page with a table, with no row (the rule each holds to):
   - the end: the last line lit, Next on the map, the last camera; the same after Back, a reload and presenter mode, which holds once, on the opening;
   - Start over gives the opening again; a drag moves the map and the camera comes back; + brings the map closer;
   - a phone: no box, a card, every line in the pane, no source lines (SR-24, D-367..D-386);
-  - alone: no box and no numbers (SR-72); no symbol hops as it is set aside (D-453, common.judge_aside).
+  - alone: no box and no numbers (SR-72); no symbol hops as it is set aside (D-453, common.judge_aside), and with a `name sides` row no name jumps (D-542, common.judge_names).
 What no other page could ask stays as code, in tests/pages/own/<page>.py: quick(br, rep, table) and full(br, rep, table), if it has them.
 """
 import copy, json, os, re, sys
@@ -40,6 +40,7 @@ ROWS = dict(FILES, **{   # the questions the table of a battle may ask: True whe
     'camera moves': True,      # want: "zoom; <moment>; ...": every move of the camera, in order
     'length': True,            # want: "<a> to <b>": the page's seconds from the chapter
     'length alone': False,     # want: the page's seconds opened alone; with it, that no symbol hops there as it is set aside (D-453)
+    'name sides': False,       # want: "at most <n>": how often the units' names change sides, opened alone; none in one frame (D-542); needs `length alone`
     'allowed': False,          # item: what lies on what, as the check would say it ("number 3 lies on T-US-STIR"; TLP* is every id that begins so); want: why it may
     'number gap': False,       # item: "" (every pair of neighbours) or "7-8"; want: the least seconds between them
     'approach': False,         # item: a unit; want: "<from> to <to> | <a> to <b> s": it comes on at <from>, its road behind it, and takes so long
@@ -248,10 +249,12 @@ class Battle(Rows):
     def quick(self, br, rep):
         self.play(br, rep, 1440, 900); self.back(br, rep); C.phone(br, self.page, rep, tail=self.tail, pane_lines=self.n)
         if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')))
+        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, number(self.want('name sides')))
         self.mine('quick', br, rep)
 
     def full(self, br, rep, argv):
         if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')), full=True)
+        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, number(self.want('name sides')), full=True)
         for w, h in C.FULL_SIZES[1:]: self.play(br, rep, w, h)
         self.presenter(br, rep); self.again(br, rep); self.reader(br, rep); self.alone(br, rep)
         self.mine('full', br, rep); event_buttons.battle(br, rep, self.page, self.tail); event_buttons.phone(br, rep, self.page, self.tail); event_buttons.none(br, rep, self.page)   # D-498, SR-74

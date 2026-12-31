@@ -322,7 +322,7 @@ def recording(br, page, w=1440, h=900, tail=CH, presenter=False):
 
 # D-453 (27 Dec 2026): each mark's box and the true place it stands for, taken as they are drawn
 ASIDE_JS = r"""()=>{window.__as=null;window.A=[];window.__wmProbe=o=>{window.__as=o};
- window.AREC=()=>{const o=window.__as;if(!o)return [null,false];window.A.push({t:o.t,clock:document.getElementById('clock').textContent,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.sl,u.lv,u.op,u.hw])});return [o.t,__wm.mv.map.getZoom()]}}"""
+ window.AREC=()=>{const o=window.__as;if(!o)return [null,false];window.A.push({t:o.t,clock:document.getElementById('clock').textContent,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.sl,u.lv,u.op,u.hw,u.nm,u.no,u.tx])});return [o.t,__wm.mv.map.getZoom()]}}"""
 
 
 _ASIDES = {}
@@ -383,6 +383,46 @@ def judge_aside(br, page, rep, end, length, full=False):
         p, q = aside_cover(x), aside_cover(y); run = {k: run.get(k, 0) + 1 for k, v in p.items() if v > q.get(k, 0) + 0.1}
         for k, n in run.items(): worst = max(worst, (n * STEP / 1000, ' on '.join(k), x['clock']))
     rep.ok(worst[0] <= 1.5, '%s: sliding, %s for %.1f s at %s' % (W, worst[1], worst[0], worst[2])); rep.note('%s: the longest a box covers more of a neighbour than with the slide off: %.1f s (%s, %s)' % (W, worst[0], worst[1], worst[2]))
+
+
+def name_sides(R):
+    """the names of a recording (aside()), followed from frame to frame, a group's mark by the parts it shares: how often one changes the side of its symbol it stands on (right,
+    left, under, over), also over a time it is not drawn; the jumps (it moves over 8 px against its symbol, comes or goes, in one frame, at over 0.4 of its strength); and for how many
+    seconds each is not drawn while its symbol is on the map, a mark folding into its group's, or coming out of it, not counted"""
+    def side(u):
+        n = u[9]
+        return None if not n or u[10] <= 0.02 else 'under' if n[1] >= u[2] + 5 else 'over' if n[3] <= u[2] - 15 else 'right' if n[0] > u[1] else 'left'
+    last = {}; changes = []; jumps = []; off = {}; prev = []
+    for r in R:
+        A = {u[0]: u for u in prev}; here = {u[0] for u in r['u']}; now = {}
+        for u in r['u']:
+            v = A.get(u[0])
+            if v is None and u[6]: v = next((x for x in prev if x[6] and x[0] not in here and set(x[6]) & set(u[6])), None)
+            s = side(u); was = last.get(v[0]) if v is not None else None; now[u[0]] = s or was
+            if s and was and s != was: changes.append((r['clock'], u[11], '%s to %s' % (was, s)))
+            if not s and not u[5]: off[u[0]] = off.get(u[0], 0) + STEP / 1000
+            if v is None or u[5] or v[5]: continue
+            p, q = (u[10] if s else 0), (v[10] if side(v) else 0)
+            far = ((u[9][4] - u[1] - v[9][4] + v[1]) ** 2 + (u[9][5] - u[2] - v[9][5] + v[2]) ** 2) ** .5 if p and q else 0
+            if (far > 8 and max(p, q) > 0.4) or abs(p - q) > 0.4: jumps.append((r['clock'], u[11], '%.0f px' % far if far > 8 else 'comes' if p > q else 'goes'))
+        last = now; prev = r['u']
+    return changes, jumps, off
+
+
+def judge_names(br, page, rep, end, most, full=False):
+    """D-542 (Morgan, 31 Dec 2026: "Fix it"; 24 Nov: nothing pops or jumps): the battle opened alone, in the recording judge_aside reads. No name jumps: it changes the side of its
+    symbol only in a fade; and the names change sides `most` times at the most. The full tier also plays it without the rule (rules.name_side): there they change at least twice as
+    often; no name is off the map for longer here (a tenth of a second is one frame); and the clock, every symbol, every line's place and the mark's strength are the same in every frame."""
+    R, _ = aside(br, page, end); W = '%s alone' % page; ch, ju, off = name_sides(R)
+    rep.ok(any(u[9] for r in R for u in r['u']), '%s: no name was drawn' % W)
+    rep.ok(not ju, '%s: %d names jump: %s' % (W, len(ju), ju[:4])); rep.ok(len(ch) <= most, '%s: names change sides %d times, not %d at the most' % (W, len(ch), most))
+    rep.note('%s: names change sides %d times, in a fade; names off the map for %.0f s in all' % (W, len(ch), sum(off.values())))
+    if not full: return
+    Z, _ = aside(br, page, end, rules={'name_side': ''}); zc, zj, zo = name_sides(Z)
+    rep.ok(zj, '%s: without the rule no name jumps, so this check asks nothing' % W); rep.ok(2 * len(ch) <= len(zc), '%s: names change sides %d times with the rule and %d without: not halved' % (W, len(ch), len(zc)))
+    worse = sorted(((round(s - zo.get(k, 0), 2), k) for k, s in off.items() if s > zo.get(k, 0) + 0.1), reverse=True); rep.ok(not worse, '%s: off the map for longer than without the rule: %s' % (W, worse[:5]))
+    rep.ok(len(R) == len(Z) and all(x['t'] == y['t'] and [u[:9] for u in x['u']] == [u[:9] for u in y['u']] for x, y in zip(R, Z)), '%s: the rule for names changes the clock or a symbol' % W)
+    rep.note('%s: without the rule names change sides %d times, %d jumps, and are off the map for %.0f s' % (W, len(zc), len(zj), sum(zo.values())))
 
 
 def run(module, argv):

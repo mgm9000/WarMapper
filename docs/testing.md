@@ -24,9 +24,9 @@ Target: under 10 minutes for a fix's pages (measured 21 Dec 2026: all five chapt
 | Page | Its table, under `tests/pages/tables/` | Quick tier |
 |---|---|---|
 | `greene-lead-up-1780` | `greene-lead-up-1780.csv` | beats 2 s apart in Views 2 and 4, nothing drawn while the camera eases, Greene's ride with no halt, nothing under the box, the page's length; its own: the two marches of View 2, the fitted 1776 map, MD and DE |
-| `cowpens` | `cowpens.csv` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end; opened alone, no symbol hops as it is set aside (D-453) |
+| `cowpens` | `cowpens.csv` | the opening (five forces, seven posts), 2 s then a 3 s zoom, Tarleton at 06:48, the deployment, numbers in order, nothing under the box, the end; opened alone, no symbol hops as it is set aside (D-453) and no name jumps (D-542) |
 | `greene-carolina-campaign` | `greene-carolina-campaign.csv` | the routes (files), six legs, each number once and in order, the box 2 s then 0.5 s, no halt, nothing under the box; its own: Morgan, then Greene; the opening paragraph and its link |
-| `guilford-courthouse` | `guilford-courthouse.csv` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) |
+| `guilford-courthouse` | `guilford-courthouse.csv` | the opening, the camera's three moves, no stop, px a frame, numbers 2 s apart (7 and 8: 1 s), Gate II at the end; opened alone, no symbol hops as it is set aside (D-453) and no name jumps (D-542) |
 | `greene-sc-1781` | `greene-sc-1781.csv` | the routes and the 31 numbers' places (files), eight legs, Gate III after leg 4 |
 | `trenton-lead-up-1776`, `trenton`, `trenton-aftermath-1777` | the page's name | Views 1 and 2; the battle as Cowpens is asked; View 4, its number 4 at 29.5 s (D-497) |
 | the Greene chapter | `chapters/greene-southern-campaign.csv` | order, links, gates, unit sizes, side names, historians' names; the course page; the chain 600 s or less; Guilford within a quarter of Cowpens's speed |
@@ -182,6 +182,7 @@ A moment is the battle's own clock: `06:48`, or `06:59:12`. Units are ids; `G-BR
 | `deployment` | `06:53 to 06:58` | `4.6 to 5.5 s \| <units>`: all out of the column at its first frame (`\| by the second frame` allows one more) |
 | `px a frame` | `06:53 to 06:59:12`, or `the rest` | `8`, then as needed `\| only <units>`, `\| not <units>`, `\| at zoom 13.97` (the limit grows on a closer map) |
 | `length alone` | | `143.4`: seconds, opened alone; with it, that no symbol hops there as it is set aside (D-453) |
+| `name sides` | | `at most 30`: how often units' names change sides of their symbols, opened alone; none in one frame, only in a fade (D-542, `rules.name_side`). Needs `length alone` |
 | `allowed` | `number 3 lies on T-US-STIR` | why it may: what the check would otherwise report, in its own words, once the opening is over (`TLP*`: every id that begins so) |
 | `numbers at the end` | | `9`: how many stand on the map when it is over |
 | `gate at the end` | `Gate II` | `The race to the Dan \| 8 rows`: words of it, and its scorecard's rows |

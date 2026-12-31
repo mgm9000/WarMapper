@@ -1793,8 +1793,10 @@ function glideStep(q,tx,ty,dt){var W=5,VM=60;q.v[0]+=(W*W*(tx-q.o[0])-2*W*q.v[0]
   q.o[0]+=q.v[0]*dt;q.o[1]+=q.v[1]*dt;if(Math.abs(tx-q.o[0])<0.3&&Math.abs(ty-q.o[1])<0.3&&sp<2){q.o=[tx,ty];q.v=[0,0];return false}return true}
 function asideStart(L){var now=Date.now(),gap=now-AS_T;AS_DT=Math.min(100,gap)/1000;if(gap>400||(AS_t!=null&&t!==AS_t&&!(clk&&clk.playing&&t>AS_t&&t-AS_t<30)))AS_Q={};AS_T=now;AS_t=t;
   var on={};L.forEach(function(u){u.at=[u.x,u.y];if(!u.seat)u.seat=[0,0];if(u.o.tr.id)on[u.o.tr.id]=1});
-  L.forEach(function(u){var id=u.o.tr.id;if(!u.lvKids||AS_Q[id])return;   // a group's mark is named by its parts, so it takes a new name as one joins or leaves: it goes on from where the mark it replaces was drawn
-    Object.keys(AS_Q).some(function(k){var q=AS_Q[k];if(on[k]||!q.kids||!q.kids.some(function(x){return u.lvKids.indexOf(x)>=0}))return false;AS_Q[id]=q;delete AS_Q[k];return true})})}
+  groupCarry(L,AS_Q,on)}
+/* a group's mark is named by its parts, so it takes a new name as one joins or leaves: it goes on from where the mark it replaces was drawn */
+function groupCarry(L,Q,on){L.forEach(function(u){var id=u.o.tr.id;if(!u.lvKids||Q[id])return;
+    Object.keys(Q).some(function(k){var q=Q[k];if(on[k]||!q.kids||!q.kids.some(function(x){return u.lvKids.indexOf(x)>=0}))return false;Q[id]=q;delete Q[k];return true})})}
 /* the i-th symbol steps aside for those placed before it (the layout's own rule, for every battle) */
 function makeRoom(L,i){var a=L[i];for(var pass=0;pass<4;pass++){var moved=false;for(var j=0;j<i;j++){var b=L[j];if(a.noSym||b.noSym||a.ghost||b.ghost||a.o.kb||b.o.kb)continue;var ww=symHW(a.o.tr)+symHW(b.o.tr);if(Math.abs(a.x-b.x)<ww+1&&Math.abs(a.y-b.y)<21){var sx=a.x>=b.x?1:-1,sy=a.y>=b.y?1:-1;if(Math.abs(a.x-b.x)>Math.abs(a.y-b.y))a.x=b.x+sx*(ww+2);else a.y=b.y+sy*22;a.nudged=true;moved=true}}if(!moved)break}}
 /* a box keeps the side it stepped aside to: the same rule is asked again from where it was sent in the frame before, a little nearer its own place (so it comes
@@ -1812,6 +1814,40 @@ function asideGlide(L){var live={},mov=false;
     q.h=h;q.kids=u.lvKids;if(Math.hypot(h[0],h[1])>4)q.away=true;if(glideStep(q,tx,ty,AS_DT))mov=true;var ax=q.o[0]-u.seat[0],ay=q.o[1]-u.seat[1];u.x=u.at[0]+ax;u.y=u.at[1]+ay;
     if(q.away){if(Math.hypot(ax,ay)>4)u.nudged=true;else q.away=false}});
   Object.keys(AS_Q).forEach(function(id){if(!live[id])delete AS_Q[id]});if(mov)mv.kick()}
+/* A name keeps the side of its symbol it stands on, and when it must change it fades out and in (31 Dec 2026, D-542; Morgan: "Fix it", and his rule of 24 Nov: nothing
+   pops or jumps). rules.name_side "hold", off unless set; for a battle opened alone, as set_aside above. The layout gives every name four places (C, in layout: right, left,
+   under, over). Without this a name left its place in the frame anything touched it, and was drawn at another in the same frame. With it:
+     - a name stands where it is until something has lain more than `touch` px over it for `hold` seconds on end;
+     - it then fades out, and in again, `fade` seconds each, at a place that has been clear for `free` seconds, with `clear` px round it if there is one such. The side it
+       has just left counts only once it has been clear for `back` seconds;
+     - with nowhere to go it stays `drop` seconds, then fades out until a place is clear. A name that is always drawn (names forced close in) stays instead; after `stuck`
+       seconds it goes to the right, where it is drawn without this, if it is covered there `less` times less.
+   It fades and does not slide: the straight way between any two of the four places runs over the name's own symbol. A name comes onto the map with its symbol, and fades as
+   its symbol folds into a group's mark. After a jump in time names are put straight in their places. Ships' names, and names a view places (label_side), keep the old rule.
+   The figures are measured (Cowpens and Guilford Courthouse, claude/names-hold-d542-outcome.md). */
+var NAMES=!ORI&&!KB&&RU.name_side==='hold',NM={hold:0.8,drop:1.2,touch:3,clear:3,free:0.2,back:1,fade:0.24,stuck:2.5,less:2},NM_Q={},NM_T=0,NM_t=null,NM_DT=0,NM_GO=false;
+function namesStart(L){var now=Date.now();NM_DT=Math.min(100,now-NM_T)/1000;if(NM_t!=null&&t!==NM_t&&!(clk&&clk.playing&&t>NM_t&&t-NM_t<30))NM_Q={};NM_T=now;NM_t=t;NM_GO=false;
+  var on={};L.forEach(function(u){if(!u.ghost)on[nmKey(u)]=1});groupCarry(L,NM_Q,on);
+  Object.keys(NM_Q).forEach(function(id){if(!on[id])delete NM_Q[id]})}
+/* what a name is remembered by: its symbol's id, or, for the one symbol of units standing on one spot (stackFold), which has none, its unit */
+function nmKey(u){return u.o.tr.id||'S:'+(u.o.tr.unit||u.o.tr.label)}
+/* one name: its place (u.lab) and strength (u.labOp). `ok(k, g)`: place k is on the map and nothing lies within g px of it (g under 0: nothing lies that far into it); `lap(k)`: how much of
+   place k is covered, in square px; `must`: the name is always drawn. q: s the side it stands on (-1 off), op its strength, blk how long it has been covered, to where it goes,
+   from the side it left, fr and cl how long each place has been free, and clear */
+function nameHold(u,C,ok,lap,must){var id=nmKey(u),q=NM_Q[id],dt=NM_DT,go=-1,fold=u.lvF>0;u.labOp=null;
+  var first=function(gs){gs.some(function(g){return [LABS[id],0,1,2,3].some(function(i){if(i>=0&&i<4&&ok(i,g)){go=i;return true}return false})});return go};
+  if(!q){q=NM_Q[id]={s:-1,op:0,blk:0,out:false,from:-1,cl:[0,0,0,0],fr:[0,0,0,0]};if(fold)return;   // its symbol is new on the map: the name comes with it, on the side it had if that is clear
+    first([NM.clear,0]);if(go<0&&must)go=0;if(go>=0){q.s=go;q.op=1}}
+  else{[0,1,2,3].forEach(function(k){q.fr[k]=ok(k,0)?q.fr[k]+dt:0;q.cl[k]=q.fr[k]&&ok(k,NM.clear)?q.cl[k]+dt:0});
+    var best=function(){var b=-1;[q.cl,q.fr].some(function(T){[0,1,2,3].forEach(function(i){if(i===q.s||T[i]<(i===q.from?NM.back:NM.free))return;if(b<0||T[i]>T[b]+NM.back)b=i});return b>=0});return b};
+    if(q.s>=0&&!q.out){q.blk=ok(q.s,-NM.touch)?0:q.blk+dt;var to=q.blk>=NM.hold?best():-1;if(to<0&&must&&q.blk>=NM.stuck&&q.s&&lap(0)<=lap(q.s)/NM.less)to=0;if(fold||to>=0||(q.blk>=NM.drop&&!must)){q.out=true;q.to=to}else{if(q.blk&&q.blk<=NM.stuck)NM_GO=true;if(q.op<1){q.op=Math.min(1,q.op+dt/NM.fade);NM_GO=true}}}
+    if(q.out){q.op-=dt/NM.fade;NM_GO=true;if(q.op<=0.01){q.op=0;q.out=false;q.blk=0;q.from=q.s;q.s=-1;if(!fold){if(q.to>=0&&ok(q.to,-NM.touch))go=q.to;else if((go=best())<0&&must)go=q.to>=0?q.to:q.from}}}
+    if(q.s<0){if(fold)return;if(go<0)go=best();if(go<0)first([NM.clear,0]);if(go<0&&must)first([-NM.touch]);if(go<0&&must)go=0;
+      if(go>=0){q.s=go;q.op=Math.min(1,dt/NM.fade)}if(go>=0||q.fr.some(function(f){return f>0&&f<=NM.back}))NM_GO=true}}
+  if(q.s<0)return;LABS[id]=q.s;var c=C[q.s],tx=c[5]-u.x,ty=c[6]-u.y,g=q.g;   // its frame grows or shrinks (a group's mark, as a part joins): the name slides after its edge
+  if(!g||g.s!==q.s)g=q.g={s:q.s,o:[tx,ty],v:[0,0]};if(glideStep(g,tx,ty,dt))NM_GO=true;var dx=g.o[0]-tx,dy=g.o[1]-ty;
+  u.lab=dx||dy?[c[0]+dx,c[1]+dy,c[2]+dx,c[3]+dy,c[4],c[5]+dx,c[6]+dy]:c;if(q.op<1)u.labOp=q.op}
+function labOp(u){return u.labOp==null?'':' opacity="'+u.labOp.toFixed(2)+'"'}
 function layout(sc){
   var L=[],Zs=mv.size(),rear=(P.rear&&!base.own)?S(B.fromLL(P.rear.at)):null,ag={},FOES=[],reach=(compact?8000:2500)*(base.own?0.5:sNow);   // how far off an enemy still decides which way a line faces (screen px)
   sc.forEach(function(o){if(o.s.g&&!o.hidden)o.s.g.forEach(function(p){FOES.push([o.tr.side,S(p)])})});
@@ -1858,10 +1894,11 @@ function layout(sc){
       for(var j=0;j<=n;j++){var qx=a[0]+(b[0]-a[0])*j/n,qy=a[1]+(b[1]-a[1])*j/n;R.push([qx-4,qy-4,qx+4,qy+4])}}});
   if(KS)kbKeep(R);   // Fix 14: the numbers on the map keep their places; names go round them
   // names, most important units first; a crowded name is dropped (the unit stays tappable)
+  if(NAMES)namesStart(L);
   var phoneW=wrap.clientWidth<=560,force=!phoneW&&!compact&&sNow>=(Z.force_names_from||0);
   var fewer=phoneW&&sNow<(Z.phone_names||(compact?(Z.full_names||1e9):0.6));   // phones, zoomed out: no names for small parts (artillery, detachments, sub-units) until zoomed in
   L.forEach(function(u){
-    u.lab=null; if(KS&&kbNameless(u))return; if(u.ghost||u.noSym||u.lvF>0||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
+    u.lab=null; if(KS&&kbNameless(u))return; if(u.ghost||u.noSym||(u.lvF>0&&!NAMES)||(!names&&!(sel&&u.o.tr.id===sel))) return; if(fewer&&u.pr>=3) return;
     var x=u.x,y=u.y,w=u.w,we=symHW(u.o.tr)-13,C=[[x+16+we,y-8,x+16+we+w,y+8,'start',x+17+we,y+4.5],[x-16-we-w,y-8,x-16-we,y+8,'end',x-17-we,y+4.5],[x-w/2,y+11,x+w/2,y+26,'middle',x,y+23],[x-w/2,y-35,x+w/2,y-20,'middle',x,y-23]];
     /* SR-53 for every war (12 Dec 2026): a ship that stands off its port has a thin line to it, and stands out at sea, often by the map's edge
        and beside another ship. So a ship's name has more places to go than a force's: under or over the ship it may sit a little to either
@@ -1873,9 +1910,12 @@ function layout(sc){
     if(pv!=null&&pv<C.length){ord.splice(ord.indexOf(pv),1);ord.unshift(pv)}   // a name keeps its side while it can (29 Nov 2026: names flipping from side to side made moves look jerky)
     u.labOff=false;if(vs>=0){var lo=vwLabOff(id),cv=C[vs];u.labOff=!!(lo[0]||lo[1]);C[vs]=cv=[cv[0]+lo[0],cv[1]+lo[1],cv[2]+lo[0],cv[3]+lo[1],cv[4],cv[5]+lo[0],cv[6]+lo[1]]}   // label_side may carry a small offset in pixels
     if(vs>=0&&C[vs][0]>=3&&C[vs][2]<=Zs.w-3){u.lab=C[vs];LABS[id]=vs}   // the side a view names is the side, taken by another force or not, unless it would run off the map (Fix 9)
+    if(NAMES&&vs<0&&u.o.tr.branch!=='nav'){nameHold(u,C,function(k,g){var c=C[k];return c[0]>=3&&c[2]<=Zs.w-3&&!hit([k===0?c[0]:c[0]-g,k===2?c[1]:c[1]-g,k===1?c[2]:c[2]+g,k===3?c[3]:c[3]+g])},function(k){var c=C[k],a=c[0]>=3&&c[2]<=Zs.w-3?0:1e6;R.forEach(function(q){var x=Math.min(c[2],q[2])-Math.max(c[0],q[0]),y=Math.min(c[3],q[3])-Math.max(c[1],q[1]);if(x>0&&y>0)a+=x*y});return a},u.pr===0||(force&&u.pr===1));var nq=NM_Q[nmKey(u)];nq.kids=u.lvKids;if(u.lab&&!(u.lvF>0))R.push(u.lab);if(nq.out&&nq.to>=0)R.push(C[nq.to]);return}
+    if(u.lvF>0)return;
     for(var oi=0;!u.lab&&oi<ord.length;oi++){var i=ord[oi]; if(C[i][0]>=3&&C[i][2]<=Zs.w-3&&!hit(C[i])){u.lab=C[i];if(id)LABS[id]=i;break} }
     if(!u.lab&&(u.pr===0||(force&&u.pr===1))) u.lab=C[0];
     if(u.lab) R.push(u.lab) });
+  if(NM_GO)mv.kick();
   L.hit=hit; L.keep=function(r){R.push(r)};
   return L;
 }
@@ -2129,7 +2169,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(ORI&&tr.k&&((afloat(tr,s)&&!ashore(tr,s,c))||(SHIP_SET&&tr.branch==='nav'&&!GALLEY))){   // a page that sets symbols.ship_scale (12 Dec 2026, D-144: "French ships", "British ships") draws a fleet as the sailing ship, at that size   // by sea (29 Nov 2026, Morgan: "show a ship icon arriving"): a ship in the side's colour until the force lands
     mv.hits.push({id:tr.id,r:[x-14,y-14,x+14,y+8]});h+='<g opacity="'+op+'">'+(isSel?'<circle cx="'+f1(x)+'" cy="'+f1(y-3)+'" r="15" fill="none" stroke="var(--m-sel)" stroke-width="4"/>':'')+
       '<g transform="translate('+f1(x)+' '+f1(y+3)+') scale('+SHIP_SC+')">'+oShip(col)+'</g>';
-    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'"'+labOp(u)+'>'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     if(u.port)h+=portLine(u,x,y,col);else if(u.nudged)h+='<line x1="'+f1(c[0])+'" y1="'+f1(c[1])+'" x2="'+f1(x)+'" y2="'+f1(y)+'" stroke="var(--u-ink)" stroke-width="1"/><circle cx="'+f1(c[0])+'" cy="'+f1(c[1])+'" r="2.5" fill="'+col+'"/>';
     return h+'</g>'}
   var MIL=tr.branch==='mil',DRG=tr.branch==='drg',W=(MIL||DRG)?symHW(tr):compact?12:13,H=compact?8:9;   // MIL (Fix 13), DRG (D-452): a frame wide enough for its word
@@ -2140,7 +2180,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
       if(tr.branch==='nav'&&u.port&&!GALLEY) h+=portLine(u,c[0],c[1],col);   // SR-53 for every war (12 Dec 2026): the line and dot to the ship's place (the Punic Wars' period symbols are as built on 4 Dec)
       if(tr.branch==='nav') h+='<path transform="translate('+f1(c[0])+' '+f1(c[1])+')" d="'+(GALLEY?galleyPath(9,6):'M-10 0H10L7 5H-7ZM-4 0V-3H4V0ZM-1 -3V-6H2V-3Z')+'" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.2"'+((soft||low)?' fill-opacity=".55"':'')+'/>';
       else h+='<rect x="'+f1(c[0]-9)+'" y="'+f1(c[1]-4)+'" width="18" height="8" fill="'+col+'" stroke="var(--u-halo)" stroke-width="1.5"'+((soft||low)?' fill-opacity=".55"':'')+'/>'}
-    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+    if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'"'+labOp(u)+'>'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
     return h+'</g>'}
   var foe=!!seenFrom&&tr.side!==seenFrom,D=((MIL||DRG)?13:W)+1,DX=(MIL||DRG)?W+8:D;   // seen from one side, the other side's units take the diamond frame of the standard symbols
   h+='<g opacity="'+op+'">'; mv.hits.push({id:tr.id,r:[x-W-4,y-H-11,x+W+4,y+H+4]});
@@ -2176,7 +2216,7 @@ function unitSvg(u,part){   // the last position on record stays plain to see: d
   else if(tr.branch!=='ele') h+='<circle r="3.4" fill="'+col+'"/>';
   h+='<text class="ech" text-anchor="middle" y="'+(-H-3)+'">'+(ECH[tr.ech]||'')+'</text></g>';}
   if(aboard) h+='<g transform="translate('+f1(x)+' '+f1(y+H+11)+') scale(1.35)">'+oShip(col)+'</g>';   // aboard ship: the small sailing ship under the frame   // aboard ship: the small sailing ship beside the frame
-  if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'">'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
+  if(u.lab){h+=labTie(u,x,y)+'<text class="ulab" text-anchor="'+u.lab[4]+'" x="'+f1(u.lab[5])+'" y="'+f1(u.lab[6])+'"'+labOp(u)+'>'+esc(u.txt)+'</text>';mv.hits.push({id:tr.id,r:[u.lab[0],u.lab[1],u.lab[0]+u.w,u.lab[1]+16]})}
   return h+'</g>';
 }
 /* Names on the map. Names from today's map are drawn where today's map shows: not on a period map, which carries its own.
@@ -2301,7 +2341,7 @@ function draw(){ if(base.rg) rgFade();
   var us=arrowsSvg(sc)+intentsSvg(sc); L.forEach(function(u){us+=unitSvg(u,'line')}); if(FLOT)us+=flotSvg(sc); L.forEach(function(u){us+=unitSvg(u,'sym')});   // N-1: the front line over the bodies' lines, under their frames
   if(hp)us='<g opacity="'+hp.own.toFixed(2)+'">'+us+'</g>'; var ho=(HO&&!base.own&&(landing&&!preset||hp))?hoSvg(landing?1:hp.old):'';
   h+=altSvg()+trailsSvg()+(KS&&!base.own?kbRoad():'')+(vwOn?vwRoutes():'')+dayEndsSvg(sc)+oh+afterSvg(L)+kbo+us+ho+(LC&&!vwOn?lcSvg(L):'')+(vwOn?vwSvg(L):'')+(KS&&!base.own?kbSvg(L):''); ov.innerHTML=h;   // a page in views: its number marks over everything, and no boxes but its own
-  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,sl:u.ghost||u.lvF>0||brk[u.o.tr.id]?1:0,hw:symHW(u.o.tr),pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
+  if(global.__wmProbe)global.__wmProbe({t:t,units:L.filter(function(u){return !u.noSym&&u.o.tr.id}).map(function(u){return {id:u.o.tr.id,x:u.x,y:u.y,cx:u.c[0],cy:u.c[1],op:u.op,kind:u.o.s.kind,lab:u.lab?LABS[u.o.tr.id]:-1,nm:u.lab?[u.lab[0],u.lab[1],u.lab[2],u.lab[3],u.lab[5],u.lab[6]]:null,no:u.labOp==null?1:u.labOp,tx:u.txt,sn:u.sn||null,about:u.o.s.k&&u.o.s.k.about?1:0,side:u.o.tr.side,nav:u.o.tr.branch==='nav'?1:0,lv:u.lvKids||null,sl:u.ghost||u.lvF>0||brk[u.o.tr.id]?1:0,hw:symHW(u.o.tr),pts:u.line&&u.pts?u.pts.map(function(p){return [Math.round(p[0]),Math.round(p[1])]}):null}}),groups:L.filter(function(u){return !u.noSym&&!u.o.tr.id&&u.o.tr.side}).map(function(u){return u.o.tr.side})});   // for tests: what was just drawn (N-6: and the sides drawn as one group mark, playback.groups, zoomed right out)
    // the units over an orientation's places and clashes (Morgan, 29 Nov 2026)
   var su=P.scale_bar||(byDay?'km':'yards'),sk=$('scale');
   if(!base.own) WM.scaleBar(sk,mv.mPerPx(),su);

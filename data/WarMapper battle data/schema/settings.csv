@@ -224,6 +224,7 @@ regional_labels_skip,text,"A list of a regional map's names this page leaves out
 routes.voyage_dots,true/false,
 rules.blend,number,
 rules.frame_side,text,
+rules.name_side,text,"""hold"": on a battle opened alone, a unit's name keeps the side of its symbol it stands on and fades out and in when it must change; unset, it changes sides in one frame"
 rules.pace.artillery,number,
 rules.pace.cavalry,number,
 rules.pace.infantry,number,

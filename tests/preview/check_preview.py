@@ -806,6 +806,21 @@ def set_aside_only(rev, name):
     return C.page_current(name)
 
 
+def name_side_only(rev, name):
+    """Morgan, 31 Dec 2026 (D-542, names that jump from side to side: "Fix it"; pipeline/changes/2026-12-31-names-hold.csv). The thirty-eighth exception to "every
+    standard page stays byte-identical to main": Cowpens and Guilford Courthouse may differ from main in one playback rule, `name_side` "hold", which main has not
+    got, and in nothing else; and the page is what tools/build.py makes of it."""
+    if name not in ('cowpens', 'guilford-courthouse'): return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8')); R = a['playback']['rules']
+    if 'name_side' in R or b['playback']['rules'].get('name_side') != 'hold': return False
+    R['name_side'] = 'hold'
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name)
+
+
 def gettysburg_two_farms_only(rev, name):
     """Morgan, 28 Dec 2026 (D-527; claude/decision-register-27dec-prompts.md, Prompt 7; pipeline/gettysburg_two_farms_2026_12_28.py). The thirtieth exception to "every
     standard page stays byte-identical to main", for Gettysburg only: the 1863 map gains two farms read off Warren's sheet, Wm. Culp's (5 buildings) and M. Bushman's (2),
@@ -1242,6 +1257,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in surer and f.endswith(('battle.json', 'index.html')))]
     slid = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and set_aside_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
+    named_side = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and name_side_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in named_side and f.endswith(('battle.json', 'index.html')))]
     farmed = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and gettysburg_two_farms_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in farmed and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
@@ -1258,6 +1275,7 @@ def main(argv):
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
+    if named_side: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-542, names that jump from side to side): %s differ%s from %s only in the rule that a name keeps its side (name_side_only())' % (', '.join(named_side), 's' if len(named_side) == 1 else '', rev))
     if greene: print('    the twenty-seventh exception, ordered by Morgan on 27 Dec 2026 (the Greene chapter\'s corrections): %s differ%s from %s only in the unit sizes, the approval notes, the About sentence, the arrow, the words and the label those rows name (greene_27dec_only())' % (', '.join(greene), 's' if len(greene) == 1 else '', rev))
     if surer: print('    the twenty-eighth exception, ordered by Morgan on 27 Dec 2026 (D-256, how sure the seaboard roads are): %s differ%s from %s only in the precision and the basis of eight roads and one clause on them (seaboard_sure_only())' % (', '.join(surer), 's' if len(surer) == 1 else '', rev))
     if unmarked: print('    the twenty-fifth exception, ordered by Morgan on 26 Dec 2026 (D-282, no dash before View 1\'s opening sentences): %s differs from %s only in the kind of those two lines (opening_plain_only())' % (', '.join(unmarked), rev))
