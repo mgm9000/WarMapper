@@ -32,7 +32,7 @@ Rules and decisions:
   - SR-27 and the standing rule that a change to the shared playback rules must show the other battles unchanged: tests/preview/check_preview.py
     (byte for byte, every run) and the frames here (full tier, when app/ changed).
 """
-import json, os, shutil, subprocess, sys, tempfile, urllib.parse
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import catalog_pages
@@ -91,9 +91,25 @@ def rows_and_settings(rep):
             rep.ok(gone == want, '%s: route lines fade over %s s, not %s (D-99: only 2f is longer)' % (p, gone, want))
 
 
+def way_back(rep):
+    """31 Dec 2026, Morgan: "Return to Campaign". The link at a map's top left goes up one level: to its chapter on its course page, or to the website's page for
+    its war. Only a map with neither (Gettysburg) keeps "all battles". The player finds the site's folders by data-root, not by where the link goes."""
+    cat = json.load(open(os.path.join(C.ROOT, 'catalog.json'), encoding='utf-8')); up = {p: c for c in cat['courses'] for p in c['pages']}
+    for p in pages():
+        t = open(os.path.join(C.ROOT, 'playbacks', p, 'index.html'), encoding='utf-8').read(); m = re.search(r'<a class="home" href="([^"]*)" data-root="([^"]*)">&larr; ([^<]*)</a>', t)
+        if not rep.ok(m, '%s: no link at its top left' % p): continue
+        to, root, words = m.groups(); rep.ok(root == '../../', '%s: data-root is %s' % (p, root))
+        if p in up:
+            at, _, a = to.partition('#'); rep.ok(at == '../../' + up[p]['path'] and words == 'Return to Campaign', '%s: "%s" goes to %s, not its campaign page' % (p, words, to))
+            q = os.path.join(C.ROOT, up[p]['path'], 'index.html'); rep.ok(not a or 'id="%s"' % a in open(q, encoding='utf-8').read(), '%s: its campaign page has no #%s' % (p, a))
+        elif p == 'gettysburg': rep.ok((to, words) == ('../../', 'WarMapper: all battles'), '%s: "%s" goes to %s' % (p, words, to))
+        else: rep.ok(to.startswith('https://www.war-mapper.com/war?id=') and words == 'Return to Campaign', '%s: "%s" goes to %s, not its war\'s page' % (p, words, to))
+
+
 def formats(rep):
     C.part(rep, 'all_options', '--format')
     rows_and_settings(rep)
+    way_back(rep)
     standard_key_rows(rep)
     for p in pages():
         if hasattr(own(p), 'formats'): own(p).formats(rep)

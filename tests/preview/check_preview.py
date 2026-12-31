@@ -1084,12 +1084,47 @@ def course_relocated(rev):
     return out
 
 
+HOME_LINK = re.compile(r'<a class="home" href="[^"]*"(?: data-root="[^"]*")?>[^<]*</a>')
+
+
+def return_link_only(rev, f):
+    """Morgan, 31 Dec 2026 ('replace "WarMapper: all battles" with "Return to Campaign"'; the link "should take a viewer to the higher level section of
+    the set of pages the viewer is in"). The thirty-sixth exception to "every standard page stays byte-identical to main", in two narrow parts:
+    - a map's page may differ from main in the one link at its top left, which is what tools/build.py makes of it (way_back());
+    - the two course files and pages: the American Revolution's file is main's with one byline an entry added; the Punic Wars' is main's with the two settings that
+      keep its old words added; the pages are what tools/build.py makes of them (the Punic Wars page: main's but for the style sheet)."""
+    import build
+    old = git_show(rev, f); path = os.path.join(ROOT, f)
+    if old is None or not os.path.exists(path): return False
+    a = old.decode('utf-8'); b = open(path, 'rb').read().decode('utf-8'); parts = f.split('/')
+    if parts[0] == 'playbacks' and parts[-1] == 'index.html':
+        return a != b and len(HOME_LINK.findall(a)) == len(HOME_LINK.findall(b)) == 1 and HOME_LINK.sub('', a) == HOME_LINK.sub('', b) and b == build.site_page(parts[1])
+    files = {'us-military-history': 'for-students/american-revolution/index.html', 'punic-wars': 'wars-and-campaigns/punic-wars/index.html'}
+    for cid, page in files.items():
+        cf = 'courses/%s/course.json' % cid
+        if f not in (cf, page): continue
+        was = json.loads(git_show(rev, cf) or b'{}'); now = json.load(open(os.path.join(ROOT, cf), encoding='utf-8'))
+        if cid == 'punic-wars':
+            if now['page'].pop('open_text', None) != 'Open the playback' or now['page'].pop('code_line', None) is not True: return False
+        else:
+            if any('bylines' in c for e in was.get('sections', []) for c in e.get('chapter_files', [])): return False   # on main already: nothing to except
+            for e in now['sections']:
+                for c in e.get('chapter_files', []): c.pop('bylines', None)
+        if was != now: return False
+        if f == cf: return True
+        sheet = lambda t: re.sub(r'<style>.*?</style>', '', t, count=1, flags=re.S)
+        return b == build.course_page(os.path.join(ROOT, 'courses', cid)) and (cid != 'punic-wars' or sheet(a) == sheet(b))
+    return False
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    returned = sorted(f for f in bad if return_link_only(rev, f))
+    bad = [f for f in bad if f not in returned]
     relocated = sorted(f for f in bad if f in course_relocated(rev))
     bad = [f for f in bad if f not in relocated]
     darkened = sorted(f for f in bad if course_dark_only(rev, f))
@@ -1195,6 +1230,7 @@ def main(argv):
     if punic: print('    the fourteenth exception, ordered by Morgan on 9 and 14 Dec 2026 (D-85, D-99): %s differ%s from %s only in the camp rows of the Trebia and the line fade of 2f (punic_24dec_only())' % (', '.join(punic), 's' if len(punic) == 1 else '', rev))
     if worded: print('    the seventh exception, ordered by Morgan on 21 Dec 2026 (prompt B, SC-22: Babits and Howard): %s differ%s from %s only in the words of notes and event texts and in source S181 (text_only()); no place, time or unit' % (', '.join(worded), 's' if len(worded) == 1 else '', rev))
     if fonted: print('    the ninth exception, ordered by Morgan on 22 Dec 2026 (the fonts live in the repo): %d pages differ from %s only in their font lines (font_lines_only())' % (len(fonted), rev))
+    if returned: print('    the thirty-sixth exception, ordered by Morgan on 31 Dec 2026 ("Return to Campaign"; one line under each map of the American Revolution page): %d files differ from %s only as return_link_only() says' % (len(returned), rev))
     if relocated: print('    the thirty-fifth exception, ordered by Morgan on 30 Dec 2026 (the course pages at their new addresses): %d files differ from %s only as course_relocated() says' % (len(relocated), rev))
     if darkened: print('    the thirty-fourth exception, ordered by Morgan on 30 Dec 2026 (the course pages in the site\'s dark theme, a shorter line under the Punic Wars title): %d files differ from %s only as course_dark_only() says' % (len(darkened), rev))
     if unnamed or moved: print('    the thirty-third exception, ordered by Morgan on 30 Dec 2026 (no course number or class date in public): %d files differ from %s only in the names UNNAMED lists (course_unnamed()), and the course page stands at its new address (course_moved())' % (len(unnamed) + len(moved), rev))
