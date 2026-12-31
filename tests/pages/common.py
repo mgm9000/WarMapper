@@ -290,11 +290,26 @@ PHONE_JS = r"""(()=>{const p=document.getElementById('panel'),o=[],c=document.ge
    canvas:(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight]})()}})()"""
 
 
+SIZE_JS = "(()=>{const m=document.getElementById('map'),q=document.querySelector('.maplibregl-canvas');return [m.clientWidth,m.clientHeight,q.clientWidth,q.clientHeight]})()"
+
+
+def let_resize(pg, most=100):
+    """Give the map time to take its room's new size. It does so only after the browser tells it the room has changed and the page's clock has then
+    moved on; on a busy machine that word can come after the ticks already given (GitHub, 29 and 31 Dec 2026: a phone's map 390x630 still drawn
+    at 390x726). Waits and ticks until the two agree, `most` tries of 0.1 s at most; the caller still judges the sizes, so a map that never takes
+    its room's size still fails."""
+    for _ in range(most):
+        s = pg.evaluate(SIZE_JS)
+        if s[:2] == s[2:]: return
+        pg.wait_for_timeout(100); tick(pg)
+
+
 def phone(br, page, rep, tail=CH, card=True, pane_lines=None, drawn=True):
     """A phone (390x844), opened, not played: no box over the map, the card (Fix 11, 14, 16, 19), the lines in the pane, no source line and no
     reconstruction box on the map (Fix 21, SC-06/07), the map the size of its room (Fix 21c)."""
     errs = []; pg, errs = open_stepped(br, page, PHONE[0], PHONE[1], tail, hide=True, errs=errs, drawn=drawn)
     if pg.evaluate("document.querySelector('.stage').classList.contains('nopane')"): pg.evaluate("document.getElementById('bpane').click()"); tick(pg, 5)
+    let_resize(pg)
     s = pg.evaluate(PHONE_JS); W = '%s phone' % page
     rep.ok(not s['box'], '%s: a box is drawn over the map (%s)' % (W, s['box']))
     if card: rep.ok(bool(s['card']), '%s: no card names the step' % W)
