@@ -2262,9 +2262,60 @@ function townMark(q,name,L){var w=name.length*6.4+4,tries=[[q[0]+8,q[1]-7,'start
     return h+'<text class="opl" text-anchor="'+T[2]+'" x="'+f1(T[2]==='start'?T[0]:T[2]==='end'?T[0]+w:T[0]+w/2)+'" y="'+f1(T[1]+11)+'">'+esc(name)+'</text>'}
   return h}
 function placeHere(p){return OPL.some(function(x){return (!vwOn||vwPlaceOk(x))&&Math.hypot(x.p[0]-p[0],x.p[1]-p[1])<4000})}   // in a page in views, only the places the view draws (Fix 7b)
+/* keep_names (D-613, 1 Jan 2027; Morgan: "Keep them"): the names a page lists are never dropped for want of room or for being zoomed out. A name stays in
+   its usual place while that is free; else it goes to the nearest free spot, with a thin line back to its dot. It is never put over a unit's symbol, name or
+   line. "Ieper (Ypres)" in the list shows the other name too. Only the pages that set it (First Ypres). */
+var KEEPN=P.keep_names||null,KEPT={};
+function keptAs(l){if(!KEEPN||(l.k!=='place'&&l.k!=='wood'))return null;var a=l.s?l.t+' ('+l.s+')':null;return a&&KEEPN.indexOf(a)>=0?a:KEEPN.indexOf(l.t)>=0?l.t:null}
+/* The room the map's other names and village dots already have. A kept name goes round it, so keeping one name never costs the map another. */
+function keptRoom(L,lvl){
+  var dots=[],names=[];
+  B.labels.forEach(function(l){if((l.k!=='place'&&l.k!=='wood')||(l.show||'current')!=='current')return;var q=S(l.p),wood=l.k==='wood';
+    if(!wood)dots.push({l:l,r:[q[0]-3,q[1]-3,q[0]+3,q[1]+3]});
+    if(keptAs(l)||(wood?sNow<(Z.woods_from||0):l.l>lvl))return;
+    var w=l.t.length*(wood?5.9:l.l===0?6.6:5.9)+4,r=wood?[q[0]-w/2,q[1]-9,q[0]+w/2,q[1]+7]:[q[0]+5,q[1]-15,q[0]+8+w,q[1]-1];
+    if(!L.hit(r))names.push({l:l,r:r})});
+  return {names:names,all:dots.concat(names)}}
+function keptName(l,txt,L,z,room){
+  var q=S(l.p); if(q[0]<0||q[1]<0||q[0]>z.w||q[1]>z.h) return '';
+  if(l.s&&sNow>=(Z.full_names||1e9)) txt=l.t+' ('+l.s+')';
+  var wood=l.k==='wood',big=!wood&&l.l===0,w=txt.length*(big?7.4:6.2)+5,H=14;   // a little wide of the letters, so the name's own box really clears a symbol
+  function onLine(r){return L.some(function(u){if(!u.line)return false;for(var i=1;i<u.pts.length;i++){var a=u.pts[i-1],b=u.pts[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));
+    for(var j=0;j<=n;j++){var x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;if(x>r[0]-3&&x<r[2]+3&&y>r[1]-3&&y<r[3]+3)return true}}return false})}
+  var keepOff=room.all;
+  function free(r){return r[0]>=2&&r[1]>=2&&r[2]<=z.w-2&&r[3]<=z.h-2&&!L.hit(r)&&!onLine(r)&&!keepOff.some(function(o){return o.l!==l&&r[0]<o.r[2]&&r[2]>o.r[0]&&r[1]<o.r[3]&&r[3]>o.r[1]})}
+  function near(r){return [Math.min(Math.max(q[0],r[0]),r[2]),Math.min(Math.max(q[1],r[1]),r[3])]}
+  function cost(r){var e=near(r),dx=e[0]-q[0],dy=e[1]-q[1],d=Math.hypot(dx,dy);if(d<=9)return d;
+    for(var k=9;k<d;k+=4){var x=q[0]+dx*k/d,y=q[1]+dy*k/d;if(L.hit([x-1,y-1,x+1,y+1]))return d+20}return d}   // a line back that would run under a symbol counts as 20 px further
+  var was=KEPT[txt],going=!!(clk&&clk.playing),now=Date.now(),old=null,best=null;
+  var home=wood?[q[0]-w/2,q[1]-7,q[0]+w/2,q[1]+7]:[q[0]+5,q[1]-15,q[0]+5+w,q[1]-1];
+  /* A move in play: prefer a spot with a little air round it (it lasts longer) and one close to where the name just was. */
+  function rank(r,k){if(!going)return k;var air=free([r[0]-7,r[1]-7,r[2]+7,r[3]+7])?0:14;return k+air+(was?0.4*Math.hypot(r[0]-q[0]-was.d[0],r[1]-q[1]-was.d[1]):0)}
+  function seek(){
+    best=free(home)?{r:home,k:rank(home,0)}:null;
+    if(going&&old) return;
+    for(var g=4;g<=72&&(!best||best.k>g);g+=4) for(var deg=0;deg<360;deg+=15){   // ring by ring outwards: no spot further out can beat one already ranked nearer
+      var a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a),upright=Math.abs(c)<0.3;
+      (upright?[-w/2,-w/4,-3*w/4,0,-w]:[c>0?0:-w]).forEach(function(dx){var x=q[0]+c*g+dx,y=q[1]+s*g+(s>0.3?0:s<-0.3?-H:-H/2),r=[x,y,x+w,y+H];
+        if(free(r)){var k=rank(r,cost(r));if(!best||k<best.k)best={r:r,k:k}}})}}
+  if(was){var p=[q[0]+was.d[0],q[1]+was.d[1],q[0]+was.d[0]+w,q[1]+was.d[1]+H],k0=keepOff;keepOff=room.names;if(free(p))old=p;keepOff=k0}   // the spot it had stays good though it passes over a dot
+  seek(); if(!best&&!old){keepOff=room.names;seek()}   // a crowded phone: a village's dot may be passed over, never another name
+  /* While the battle plays, a name stays where it is for as long as that spot is free: it does not hop about. Standing still, it takes the nearest spot,
+     unless the one it had is all but as near. Back in its usual place, clear of everything for 3 s, it goes home. */
+  var since=was&&was.since;
+  if(old){ since=free(home)?since||now:0;
+    if(going){best={r:since&&now-since>3000?home:old}} else if(!best||cost(old)<=cost(best.r)+4) best={r:old} }
+  var h=wood?'':'<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="'+(big?3:2.2)+'" fill="var(--u-ink)" opacity="'+(big?1:.7)+'"/>';
+  if(!best){delete KEPT[txt];return h}   // no room anywhere near: left off rather than laid over a unit
+  var r=best.r,e=near(r); KEPT[txt]={d:[r[0]-q[0],r[1]-q[1]],since:since||0}; L.keep(r);
+  if(Math.hypot(e[0]-q[0],e[1]-q[1])>9) h+='<path class="knl" d="M'+f1(q[0])+' '+f1(q[1])+'L'+f1(e[0])+' '+f1(e[1])+'" fill="none" stroke="var(--u-ink)" stroke-width=".9" opacity=".75"/>'+(wood?'<circle cx="'+f1(q[0])+'" cy="'+f1(q[1])+'" r="2" fill="var(--u-ink)" opacity=".75"/>':'');
+  var an=r[2]<=q[0]?'end':r[0]>=q[0]?'start':'middle',tx=an==='end'?r[2]-2:an==='start'?r[0]+2:(r[0]+r[2])/2;   // the letters sit against the dot's side of the box
+  return h+'<text class="'+(wood?'wl':'pl'+(big?' big':''))+'" text-anchor="'+an+'" x="'+f1(tx)+'" y="'+f1(r[1]+11)+'">'+esc(txt)+'</text>'}
 function mapNames(L,cover){
   var z=mv.size(),lvl=sNow>=(Z.labels||0)?1:0,h='',cur=!!(base.current||base.sat||base.backdrop==='current'||through()),tp=cur&&!base.sat&&topo();
   var TER={ridge:1,hill:1},LB=B.labels.filter(function(l){return TER[l.k]}).concat(B.labels.filter(function(l){return !TER[l.k]}));   // the lie of the land is named first, so roads and woods give way to it
+  var KRM=KEEPN?keptRoom(L,lvl):null;
+  if(KEEPN) LB=LB.filter(keptAs).concat(LB.filter(function(l){return !keptAs(l)}));   // D-613: the names a page keeps are placed before the rest
   if(base.rc&&base.rc.sheet&&placeNames){var sh=base.rc.sheet,tq=S(B.fromLL([sh[0]+(sh[2]-sh[0])*0.03,sh[1]+(sh[3]-sh[1])*0.1])),tt=String(base.rc.title).split(': ');   // the sheet's title, where a map of the time carried it; it says what the sheet is
     if(sNow>0.04&&sNow<0.3&&tq[0]>-200&&tq[1]>20&&tq[0]<z.w&&tq[1]<z.h+40){var tr=[tq[0]-6,tq[1]-44,tq[0]+215,tq[1]+24];L.keep(tr);
       h+='<g class="rct" transform="translate('+f1(tq[0])+' '+f1(tq[1])+')"><text class="t1" y="-24">'+esc(tt[0].split(', ')[0])+'</text><text class="t2" y="-4">'+esc(tt[0].split(', ').slice(1).join(', '))+'</text><text class="t3" y="16">'+esc(cap(tt[1]||'A reconstruction'))+'</text></g>'}}
@@ -2290,6 +2341,7 @@ function mapNames(L,cover){
       h+='<text class="hl'+(side?'':' under')+'"'+(side===hl?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(q0[1]-4)+'">'+esc(l.t)+(l.s&&sNow>=(Z.full_names||1e9)?' <tspan class="old">('+esc(l.s)+')</tspan>':'')+'</text>';
       same.slice(1).forEach(function(x,i){var y=q0[1]-4+13*(i+1),w=x.t.length*7.3+2,left=side===hl; if(side) L.keep(left?[q0[0]-8-w,y-11,q0[0]-7,y+3]:[q0[0]+7,y-11,q0[0]+8+w,y+3]);
         h+='<text class="hl'+(side?'':' under')+'"'+(left?' text-anchor="end" x="'+f1(q0[0]-8)+'"':' x="'+f1(q0[0]+8)+'"')+' y="'+f1(y)+'">'+esc(x.t)+'</text>'}); return}
+    var kn=keptAs(l);if(kn){ if(!(cover&&l.p[0]>cover[0]&&l.p[0]<cover[2]&&l.p[1]>cover[1]&&l.p[1]<cover[3])) h+=keptName(l,kn,L,z,KRM); return }
     if(l.l>lvl&&l.k!=='wood') return;
     var nl=(l.k==='area'&&vwOn)?vwLeader(l):null;if(nl&&Array.isArray(nl[0]))nl=vwLeadPick(l,nl,L,z);var na=nl?[nl[0],nl[1]]:(l.k==='area'&&vwOn)?vwNameAt(l):null;   // name_leader (Fix 7): the name at a clear spot, with a thin line to a point inside its colony   // name_at (13 Dec 2026): this view sets this name's place, and it keeps it over the map's crowding rule
     if(!na&&cover&&l.p[0]>cover[0]&&l.p[0]<cover[2]&&l.p[1]>cover[1]&&l.p[1]<cover[3]) return;

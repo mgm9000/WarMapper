@@ -4,6 +4,7 @@
   "dragoons": "D-452, SR-73 (24 Dec 2026): a moment and a view of a page that draws dragoons, and the names on the map of those it draws there; opened: alone (if not said), chapter, or both",
   "levels_at": "D-111: a moment and a view at which the page's marks overlap (the fold); the page's own camera at that moment, played at 1440x900",
   "front_at": "D-114: the same for the front line, where the two sides' lines face",
+  "kept_names": "D-613: moments of a page that keeps some names on the map (playback.keep_names), and the names: each is drawn there at 1440x900 and on a phone, and over no unit's symbol or name",
   "main_map": "the map the page opens on, its reconstruction, names on it, the map it replaced, that map's sheet as printed (null: it has none), and the last of the layers that must be drawn (bound: a boundary; rail: a railway)",
   "trial_map": "a reconstruction on trial: its base, its reconstruction, names on it, the map the page still opens on. None since 26 Dec 2026 (D-518)",
   "known_length": "the frames against main do not compare this page's clock and camera while its fold differs from main's: why",
@@ -32,5 +33,8 @@
  },
  "greene-carolina-campaign": {
   "dragoons": [{"at": "", "names": ["Washington"]}]
- }
+ },
+  "ypres": {
+    "kept_names": {"at": ["#at=1914-10-24T18:00", "#at=1914-10-31T18:00", "#at=1914-11-11T18:00"], "names": ["Ieper (Ypres)", "Langemark", "Geluveld", "Nonne Bosschen"]}
+  }
 }
