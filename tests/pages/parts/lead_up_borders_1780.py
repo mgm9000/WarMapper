@@ -35,9 +35,11 @@ PB = 'greene-lead-up-1780'
 BASE = '/playbacks/%s/?chapter=greene-southern-campaign' % PB
 SIZES = ((1100, 800), (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1920, 1080), (390, 844))
 # the roads whose precision_m and basis may differ from main (D-256, 27 Dec 2026); their lines may not
-SURER = {'SB76-ROAD-' + k for k in ('PHILADELPHIA-BALTIMORE', 'BALTIMORE-ANNAPOLIS', 'YORK-ALEXANDRIA', 'ANNAPOLIS-CROSS', 'ALEXANDRIA-FALMOUTH', 'FALMOUTH-PETERSBURG', 'RICHMOND-SPUR', 'PETERSBURG-OCCANEECHEE')}
+SURER = {'SB76-ROAD-' + k for k in ('PHILADELPHIA-BALTIMORE', 'BALTIMORE-ANNAPOLIS', 'YORK-ALEXANDRIA', 'ALEXANDRIA-FALMOUTH', 'FALMOUTH-PETERSBURG', 'RICHMOND-SPUR', 'PETERSBURG-OCCANEECHEE')}
 # the road cut in two at Newcastle (D-458, 31 Dec 2026): the first part keeps the id, and may differ from main in these fields besides SURER's two
 CUT = ('SB76-ROAD-FALMOUTH-PETERSBURG', 'SB76-ROAD-NEWCASTLE-PETERSBURG'); CUT_SAYS = ('name', 'desc')
+GONE = 'SB76-ROAD-ANNAPOLIS-CROSS'   # D-619 (1 Jan 2027): a river on their map, so no road
+IN_PART = 'SB76-ROAD-NY-PHILADELPHIA'   # its basis may differ too: it says their map draws it in part (the Baltimore road is in SURER)
 COLONIES = {'NEW HAMPSHIRE', 'MASSACHUSETTS', 'MA', 'RHODE ISLAND', 'RI', 'CONNECTICUT', 'CT', 'NEW YORK', 'NEW JERSEY', 'NJ', 'PENNSYLVANIA', 'DELAWARE', 'DE',
             'MARYLAND', 'MD', 'VIRGINIA', 'NORTH CAROLINA', 'SOUTH CAROLINA', 'GEORGIA'}
 NOW = r"""(function(){var m=__wm.mv.map,cr=m.getContainer().getBoundingClientRect(),v=__wm.views(),out={i:v.i,gate:v.gate,phase:v.phase,mode:v.mode,t:v.t};
@@ -78,7 +80,9 @@ def formats():
         old = json.loads(subprocess.run(['git', '-C', ROOT, 'show', 'origin/main:data/recon/seaboard-1776.geojson'], capture_output=True, text=True, check=True).stdout)
         new = json.load(open(os.path.join(ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))
         O = {f['properties']['id']: f for f in old['features']}; N = {f['properties']['id']: f for f in new['features']}
-        def line(f, k): return dict(f, properties={a: b for a, b in f['properties'].items() if not (k in SURER and a in ('precision_m', 'basis'))}) if f else None
+        if GONE in N: fails.append('format: this road is not drawn: %s is on seaboard-1776' % GONE)
+        O.pop(GONE, None)
+        def line(f, k): return dict(f, properties={a: b for a, b in f['properties'].items() if not (k in SURER and a in ('precision_m', 'basis') or k == IN_PART and a == 'basis')}) if f else None
         if CUT[1] in N and CUT[1] not in O:   # main has the one line: the two must be it
             a, b = (N[k]['geometry']['coordinates'] for k in CUT); joined = a + b[1:] if a[-1] == b[0] else None
             if joined != O[CUT[0]]['geometry']['coordinates']: fails.append("format: the roads %s and %s laid end to end are not main's line, point for point" % CUT)
