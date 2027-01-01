@@ -52,7 +52,7 @@ def spur(rep):
 # how sure each main road of the seaboard is, in metres, and the towns whose left-out error its basis gives (names as in pipeline/georef/sb1776_fit.json)
 SURE = {'NY-PHILADELPHIA': (15000, ()), 'PHILADELPHIA-YORK': (15000, ()), 'PHILADELPHIA-BALTIMORE': (30000, ('Philadelphia', 'Baltimore')),
         'BALTIMORE-ANNAPOLIS': (30000, ('Baltimore', 'Annapolis')), 'YORK-ALEXANDRIA': (25000, ('York', 'Alexandria')),
-        'ANNAPOLIS-CROSS': (30000, ('Baltimore', 'Annapolis', 'Alexandria')), 'ALEXANDRIA-FALMOUTH': (25000, ('Alexandria', 'Falmouth')),
+        'ALEXANDRIA-FALMOUTH': (25000, ('Alexandria', 'Falmouth')),
         'FALMOUTH-PETERSBURG': (25000, ('Falmouth',)), 'NEWCASTLE-PETERSBURG': (25000, ('Westham', 'Petersburg')), 'RICHMOND-SPUR': (25000, ()), 'PETERSBURG-OCCANEECHEE': (30000, ('Petersburg', 'Hillsborough'))}
 
 
@@ -63,6 +63,7 @@ def road_sure(rep):
     file = {f['properties']['id']: f['properties'] for f in json.load(open(os.path.join(C.ROOT, 'data', 'recon', 'seaboard-1776.geojson'), encoding='utf-8'))['features']}
     page = {f['id']: f for f in rec['features'] if f['id'].startswith('SB76-ROAD-')}
     rep.ok(set(page) == {'SB76-ROAD-' + k for k in SURE}, 'D-256: a seaboard road with no figure set for it, or one gone: %s' % sorted(set(page) ^ {'SB76-ROAD-' + k for k in SURE}))
+    rep.ok('SB76-ROAD-ANNAPOLIS-CROSS' not in file and 'SB76-ROAD-ANNAPOLIS-CROSS' not in page, 'D-619: this road is not drawn (the Annapolis cross-road is a river on their map)')
     for k, (m, towns) in SURE.items():
         for where, p in (('the file', file.get('SB76-ROAD-' + k)), ('the page', page.get('SB76-ROAD-' + k))):
             if not p: continue
@@ -72,6 +73,9 @@ def road_sure(rep):
             if m != 15000: rep.ok('good to about %d km' % (m / 1000) in p['basis'], 'D-256: the basis of %s in %s does not say %d km' % (k, where, m / 1000))
     said = 'good to about 15 km from New York to Philadelphia and York, and to 25 to 30 km south of there'
     rep.ok(said in ' '.join(b['playback']['about']) and said in next(l for l in rec['layers'] if l['id'] == 'roads')['how'], 'D-256: the About text or the road layer gives other figures for the roads')
+    title = next(l for l in rec['layers'] if l['id'] == 'roads')['title']
+    rep.ok('Exact road locations are inferred' in ' '.join(b['playback']['about']) and 'Exact road locations are inferred' in title and "Sayer & Bennett's own, fitted" not in json.dumps(b),
+           'D-620: the About text or the road layer still says every road is Sayer & Bennett\'s, or does not say the locations are inferred')
 
 
 def arrow(rep):

@@ -114,6 +114,15 @@ def roads_said(k, col, x, y):
     return col == 'value' and k in (('greene-lead-up-1780', 'about'), ('greene-operational-brief', 'about')) and x.count(ROADS_SAID[0]) == 1 and x.replace(*ROADS_SAID) == y
 
 
+# Morgan, 1 Jan 2027 (D-620: 'Write "Exact road locations are inferred"'; pipeline/changes/2027-01-01-road-wording.csv). The same two About cells, only this clause.
+ROADS_INFERRED = ("; the roads are Sayer & Bennett's own, fitted to the ground and joined to the towns, good to about 15 km",
+                  '. Exact road locations are inferred. They are good to about 15 km')
+
+
+def roads_inferred(k, col, x, y):
+    return col == 'value' and k in (('greene-lead-up-1780', 'about'), ('greene-operational-brief', 'about')) and x.count(ROADS_INFERRED[0]) == 1 and x.replace(*ROADS_INFERRED) == y
+
+
 def reads_first(k, col, x, y):
     """Morgan, 27 Dec 2026 (D-171): leg 1 of the campaign waits until its opening paragraph has been read. The cell is JSON, whose quote marks read as quoted
     text; it may gain that one setting on its first leg and differ in nothing else."""
@@ -179,7 +188,7 @@ def guard(rev='origin/main', frozen=(), allow_quotes=False, allow_removed=False,
                 if x == y: continue
                 changed += 1; at = '%s %s %s' % (sheet, '/'.join(k), col)
                 if 'wording' in col or 'quote' in col: rep.fail('%s: a source\'s wording changed' % at)
-                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and not campaign_named(k, col, x, y) and not roads_said(k, col, x, y) and not reads_first(k, col, x, y) and not preset_named(sheet, k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
+                elif not allow_quotes and not ordered(k, x, y) and not names_asked(k, col, x, y) and not camera_added(k, col, x, y) and not name_left_off(k, col, x, y) and not refitted(sheet, k, col) and not made_public(sheet, k, col, x, y) and not greene_27dec(k, col, x, y) and not campaign_named(k, col, x, y) and not roads_said(k, col, x, y) and not roads_inferred(k, col, x, y) and not reads_first(k, col, x, y) and not preset_named(sheet, k, col, x, y) and QUOTE.findall(x) and not (col == 'notes' and y.startswith(x)) and QUOTE.findall(x) != QUOTE.findall(y): rep.fail('%s: quoted text changed' % at)
                 if 'positions' in frozen:
                     if col in ('confidence', 'method', 'precision_m', 'coord_precision_m') or col.endswith('_confidence'): rep.fail('%s: changed (a rating moves only with a source and the audit)' % at)
                     elif sheet.endswith('/Positions.csv') and col not in ('label', 'time_basis', 'notes', 'source_ids'): rep.fail('%s: changed (positions are frozen for this fix)' % at)
