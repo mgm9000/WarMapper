@@ -524,6 +524,9 @@ def camera_rules(b, fail, warn):
     SA = (P.get('rules') or {}).get('set_aside')   # D-453 (27 Dec 2026): a symbol moved aside slides. An orientation slides by itself, and only a battle followed by the clock opened alone reads this
     if SA is not None and SA != 'slide': fail.append('rules.set_aside: %r is not "slide"' % SA)
     if SA is not None and (P.get('style') == 'orientation' or (b.get('time') or {}).get('phases')): fail.append('rules.set_aside: only a battle followed by the clock takes it (D-453)')
+    NS = (P.get('rules') or {}).get('name_side')   # D-542 (31 Dec 2026): a name keeps its side of its symbol, and fades when it must change
+    if NS is not None and NS != 'hold': fail.append('rules.name_side: %r is not "hold"' % NS)
+    if NS is not None and P.get('style') == 'orientation': fail.append('rules.name_side: an orientation does not take it (D-542)')
     if not K: return
     if not C.get('allowed'): fail.append('SR-54 camera plan: playback.camera.keyframes is set, but the camera plan is for the Punic Wars only (Morgan, 4 Dec 2026; the preset punic-wars sets camera.allowed)'); return
     t0, t1 = bf.stamp(b['time']['start']), bf.stamp(b['time']['end']); z0 = bf.stamp(b['time']['zero'])
