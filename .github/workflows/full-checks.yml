@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Python packages and the browser
-        uses: ./.github/actions/python-and-browser
+        uses: ./.github/actions/browser   # Ubuntu's font packages are kept between runs (D-596)
       - run: git fetch origin main:refs/remotes/origin/main --force || true
       - name: pw2-hannibal-march, ${{ inputs.main_against_main }} times
         env:
@@ -89,7 +89,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Python packages and the browser
-        uses: ./.github/actions/python-and-browser
+        uses: ./.github/actions/browser   # Ubuntu's font packages are kept between runs (D-596)
       - name: origin/main
         run: git fetch origin main:refs/remotes/origin/main --force || true
       - name: run the checks of ${{ matrix.job.name }}
