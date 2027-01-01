@@ -1,0 +1,29 @@
+# The Python packages and the browser, for every job of "full checks" that opens a page (D-596).
+# The font packages Playwright asks Ubuntu for are kept between runs, in GitHub's cache: on 29 Dec 2026 and 1 Jan 2027 Ubuntu's server took minutes to send them.
+name: Python packages and the browser
+description: Install the checks' Python packages and Chromium, taking Ubuntu's font packages from GitHub's cache when they are there
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: pip install playwright openpyxl numpy scipy shapely
+    - id: asked
+      shell: bash
+      run: bash .github/actions/browser/install.sh key
+    - id: saved
+      uses: actions/cache/restore@v4
+      continue-on-error: true       # no saved copy, or a cache that does not answer: the next step downloads
+      with:
+        path: ~/wm-debs
+        key: ${{ steps.asked.outputs.key }}
+        restore-keys: ${{ steps.asked.outputs.older }}
+    - id: install
+      shell: bash
+      run: bash .github/actions/browser/install.sh
+    # Saved at once, not at the job's end, so that a job that fails later has still kept them. Where many jobs save at once one wins and the others only warn.
+    - if: steps.install.outputs.downloaded == 'true' && steps.saved.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with:
+        path: ~/wm-debs
+        key: ${{ steps.asked.outputs.key }}

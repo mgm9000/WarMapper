@@ -226,8 +226,6 @@ ROAD_SURE = {
     'road-philadelphia-baltimore': (30000, SURE % (30, 'Baltimore is found again 32.1 km off and Philadelphia 10.7, so the road is least sure towards Baltimore.')),
     'road-baltimore-annapolis': (30000, SURE % (30, 'Baltimore is found again 32.1 km off and Annapolis 26.0.')),
     'road-york-alexandria': (25000, SURE % (25, 'Alexandria is found again 22.0 km off and York 4.3; the median about the Chesapeake, which the road runs down into, is 24.3.')),
-    'road-annapolis-cross': (30000, SURE % (30, 'the towns round it are found again 32.1 km off (Baltimore, the nearest), 26.0 (Annapolis) and 22.0 (Alexandria). It has no town of its own, '
-                                                'and is no surer than the road from Baltimore to Annapolis that it leaves.')),
     'road-alexandria-falmouth': (25000, SURE % (25, 'Alexandria is found again 22.0 km off and Falmouth 16.5; the median about the Chesapeake is 24.3.')),
     'road-falmouth-petersburg': (25000, SURE % (25, 'Falmouth is found again 16.5 km off. Newcastle is not one of the fit\'s points; the median about the Chesapeake is 24.3. So it is given the '
                                                     'figure of the road it carries on, from Alexandria.')),
@@ -256,6 +254,16 @@ NOT_DRAWN = {'road-falmouth-petersburg': {
               'and went on by Petersburg (S244 pp. 484-485, 500-501, 543), so he crossed this ground. No source read names the road he took.')}}
 
 
+# A line picked as a road that is a river on their map (D-619; Morgan, 1 Jan 2027: "Remove it."). The head of the river that comes into the bay between
+# Joppa and Annapolis (the Patapsco, by its place). Its picks stay in the picks file as the record; no road is made of them.
+NOT_A_ROAD = ('road-annapolis-cross',)
+
+# Roads that Sayer & Bennett draw only in part, with no line of their own to cut them at (D-619, 1 Jan 2027). The line, method and figures stand; the
+# basis says so. pipeline/road_cross_removed_2027_01_01.py puts the same words into the built file.
+IN_PART = {'road-ny-philadelphia': ' Their map draws this road in part: from the head of Newark Bay to Philadelphia. Nothing is drawn from New York to there, about 29 km.',
+           'road-philadelphia-baltimore': ' Their map draws this road in part: there is a gap of about 15 km at the Susquehanna, and a short stub leads from Baltimore\'s mark to the west bank.'}
+
+
 def chaikin(c, n=2):
     for _ in range(n):
         out = [c[0]]
@@ -267,17 +275,13 @@ def chaikin(c, n=2):
 def roads():
     P = json.load(open(os.path.join(HERE, 'seaboard_1776_picks_2026_12_10.json')))['roads']; built = {}; notes = {}
     for rid, r in P.items():
+        if rid in NOT_A_ROAD: continue
         g = FIT.to_ground(r['line'])
         ends = r.get('towns', [])
         for end, t in ((0, ends[0] if ends else None), (-1, ends[-1] if len(ends) > 1 else None)):
             if t and t in TOWNS:
                 d = km(g[end], TOWNS[t]); notes.setdefault(rid, []).append('%s end moved %.1f km to %s' % ('first' if end == 0 else 'last', d, t)); g[end] = TOWNS[t]
         built[rid] = g
-    # a road that ends on another meets it there
-    for rid in ('road-annapolis-cross',):
-        g = built[rid]
-        for end, other in ((0, 'road-baltimore-annapolis'), (-1, 'road-york-alexandria')):
-            q = nearest_points(LineString(built[other]), Point(g[end]))[0]; notes.setdefault(rid, []).append('joined %.1f km to %s' % (km(g[end], [q.x, q.y]), other)); g[end] = [q.x, q.y]
     for rid, g in built.items():
         line = LineString(chaikin(g)); parts = lines_of(line.difference(SEAM))
         basis = ('Sayer & Bennett\'s road (%s), picked by hand on the scan at every bend and every 17-29 km, carried to the ground by the fit (pipeline/georef/sb1776_fit_2026_12_10.py: '
@@ -300,6 +304,7 @@ def roads():
             basis += (' In North Carolina the roads are Mouzon\'s (sc-1775): this road is followed past the Virginia line only until it meets his %s (%s), %.0f km on, '
                       'and ends on it there; from there Mouzon\'s road carries it on. Sayer & Bennett draw it on to Occaneechee (Hillsborough).' % (SCF[k]['properties']['name'], k, inside))
             notes.setdefault(rid, []).append('meets %s %.0f km past the Virginia line' % (k, inside))
+        basis += IN_PART.get(rid, '')
         sure, why = ROAD_SURE.get(rid, (15000, '')); basis += why
         cut = NOT_DRAWN.get(rid)
         if cut:

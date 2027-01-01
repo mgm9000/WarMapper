@@ -75,6 +75,10 @@ The run's page on GitHub starts with this: each changed file and what it can aff
 
 Three files that change in most fixes no longer send every page: `check_preview.py` and `data_guard.py` look at files only, and always run (the pages `check_preview.py --browser` opens are in `tests/preview/check_preview_browser.py`); and what `standard.py` asks of one page and not of another is in `tests/pages/standard_pages.json`, page by page, or in that page's own file, `tests/pages/own/<page>.py`. A change to `standard.py` itself still runs all of `standard`: put a page's own check in its own file.
 
+### Ubuntu's font packages are kept between runs (D-596, 1 Jan 2027)
+
+Every job that opens a page installs through `.github/actions/browser`. Playwright asks Ubuntu for a few font packages, and on two days Ubuntu's server took minutes to send them. The packages are now kept in GitHub's cache: a job that finds them there asks Ubuntu's server nothing. With no saved copy, or one that no longer covers what Playwright asks for, the job downloads as it did before and saves what came; a saved copy that will not install makes a warning on the run's page, never a red job. The saved copy is named for GitHub's machine image and the Playwright version. GitHub drops one that no run has read for 7 days. The browser itself and the Python packages are still downloaded each time (about 10 seconds together).
+
 ### If the repository goes private
 
 Nothing in the checks changes. GitHub then counts the minutes: a private repository gets a monthly allowance (about 2,000 Linux minutes on the Free plan, 3,000 on Pro) and pays per minute beyond it (about $0.006 a minute on Linux), and the full tier is several runner-hours a run. Change only when it runs, in `.github/workflows/full-checks.yml`: make the nightly `schedule:` weekly, or run it on Morgan's Mac as a self-hosted runner.

@@ -1029,7 +1029,7 @@ def key_levels_rollout(rev, name):
 
 # Morgan, 27 Dec 2026 (D-256 (audit): "Move forward with recommendation"): how sure the seaboard roads are. The twenty-eighth exception to "every
 # standard page stays byte-identical to main".
-SURE_ROADS = {'SB76-ROAD-' + k: m for k, m in (('PHILADELPHIA-BALTIMORE', 30000), ('BALTIMORE-ANNAPOLIS', 30000), ('YORK-ALEXANDRIA', 25000), ('ANNAPOLIS-CROSS', 30000),
+SURE_ROADS = {'SB76-ROAD-' + k: m for k, m in (('PHILADELPHIA-BALTIMORE', 30000), ('BALTIMORE-ANNAPOLIS', 30000), ('YORK-ALEXANDRIA', 25000),
               ('ALEXANDRIA-FALMOUTH', 25000), ('FALMOUTH-PETERSBURG', 25000), ('NEWCASTLE-PETERSBURG', 25000), ('RICHMOND-SPUR', 25000), ('PETERSBURG-OCCANEECHEE', 30000))}
 SURE_TAIL = 'good to about 15 km from New York to Philadelphia and York, and to 25 to 30 km south of there'
 SURE_ABOUT = ('good to 3 km in southside Virginia and to about 25 km about the Chesapeake.', SURE_TAIL + '.')
@@ -1037,7 +1037,7 @@ SURE_HOW = ('good to about 3 km in southside Virginia and 25 km about the Chesap
 
 
 def seaboard_sure_only(rev, name):
-    """The three pages that carry seaboard-1776 may differ from main in the precision_m and basis of the eight roads of SURE_ROADS, in the one clause on
+    """The three pages that carry seaboard-1776 may differ from main in the precision_m and basis of the roads of SURE_ROADS, in the one clause on
     the roads in the layer's note and, on the lead-up and the retired brief, in the same clause of the About text. A basis may only gain words at its
     end, but for the spur's, whose 15 km becomes 25. Nothing else, no line above all, and the page is what tools/build.py makes of it."""
     if name not in ('greene-lead-up-1780', 'greene-operational-brief', 'trenton-lead-up-1776'): return False
@@ -1095,6 +1095,46 @@ def newcastle_cut_only(rev, name):
     for l in x['layers']:
         if l['id'] == 'roads': l['features'] += 1; l['how'] += CUT_HOW
     for w in CUT_NOTE: x['note'] = x['note'].replace(*w)
+    if a != b: return False
+    return name in build.RETIRED or C.page_current(name)
+
+
+# Morgan, 1 Jan 2027 (D-619: "Remove it."; D-620: "Write "Exact road locations are inferred""). The forty-first exception to "every standard page
+# stays byte-identical to main". The words are written out here, so that a later change of them is seen.
+NOT_A_ROAD = 'SB76-ROAD-ANNAPOLIS-CROSS'
+PART_SAYS = {'SB76-ROAD-NY-PHILADELPHIA': ' Their map draws this road in part: from the head of Newark Bay to Philadelphia. Nothing is drawn from New York to there, about 29 km.',
+             'SB76-ROAD-PHILADELPHIA-BALTIMORE': " Their map draws this road in part: there is a gap of about 15 km at the Susquehanna, and a short stub leads from Baltimore's mark to the west bank."}
+WORDS_TITLE = ('The main roads, as Sayer & Bennett draw them', 'The main roads. Exact road locations are inferred')
+WORDS_ABOUT = ("; the roads are Sayer & Bennett's own, fitted to the ground and joined to the towns, good to about 15 km",
+               '. Exact road locations are inferred. They are good to about 15 km')
+WORDS_MAP = ("and the map's own main roads,", "and the main roads, most of them the map's own,")
+
+
+def cross_road_gone_only(rev, name):
+    """The three pages that carry seaboard-1776 may differ from main in: the road NOT_A_ROAD, which is not drawn, and the road layer's count; one
+    sentence in the basis of the two roads of PART_SAYS; the road layer's title; one clause of the map's own About text; and, on the lead-up and the
+    retired brief, one clause of the page's About text. No other line, figure or route, and the page is what tools/build.py makes of it."""
+    if name not in ('greene-lead-up-1780', 'greene-operational-brief', 'trenton-lead-up-1776'): return False
+    import build, consistency_check as C
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old); b = json.load(open(path, encoding='utf-8'))
+    x = next(r for r in a['reconstructions'] if r['id'] == 'seaboard-1776'); y = next(r for r in b['reconstructions'] if r['id'] == 'seaboard-1776')
+    if any(f['id'] == NOT_A_ROAD for f in y['features']) or not any(f['id'] == NOT_A_ROAD for f in x['features']): return False   # this road is not drawn
+    x['features'] = [f for f in x['features'] if f['id'] != NOT_A_ROAD]
+    new = {f['id']: f for f in y['features']}
+    for f in x['features']:
+        words = PART_SAYS.get(f['id'])
+        if words:
+            g = new.get(f['id'])
+            if g is None or words not in g['basis'] or g['basis'].replace(words, '') != f['basis']: return False
+            f['basis'] = g['basis']
+    for l in x['layers']:
+        if l['id'] == 'roads':
+            if l['title'] != WORDS_TITLE[0]: return False
+            l['title'] = WORDS_TITLE[1]; l['features'] -= 1
+    x['about'] = x['about'].replace(*WORDS_MAP)
+    if name != 'trenton-lead-up-1776': a['playback']['about'] = [t.replace(*WORDS_ABOUT) for t in a['playback']['about']]
     if a != b: return False
     return name in build.RETIRED or C.page_current(name)
 
@@ -1348,6 +1388,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in surer and f.endswith(('battle.json', 'index.html')))]
     cut = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and newcastle_cut_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in cut and f.endswith(('battle.json', 'index.html')))]
+    roadless = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and cross_road_gone_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in roadless and f.endswith(('battle.json', 'index.html')))]
     slid = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and set_aside_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in slid and f.endswith(('battle.json', 'index.html')))]
     named_side = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and name_side_only(rev, f.split('/')[1])})
@@ -1368,6 +1410,7 @@ def main(argv):
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
     if cut: print('    the thirty-ninth exception, ordered by Morgan on 31 Dec 2026 (D-458, the road from Newcastle to Petersburg): %s differ%s from %s only in one road cut in two where it stood, and the words that go with it (newcastle_cut_only())' % (', '.join(cut), 's' if len(cut) == 1 else '', rev))
+    if roadless: print('    the forty-first exception, ordered by Morgan on 1 Jan 2027 (D-619, D-620, the 1776 roads): %s differ%s from %s only in one road that is not drawn and the words on the roads (cross_road_gone_only())' % (', '.join(roadless), 's' if len(roadless) == 1 else '', rev))
     if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))
     if unnoted: print('    the thirty-first exception, ordered by Morgan on 28 Dec 2026 (the historian note off all pages): %d files differ from %s only in that sentence (historian_note_only())' % (len(unnoted), rev))
     if daggered: print('    the thirty-eighth exception, ordered by Morgan on 31 Dec 2026 (D-590, a working note off a label): %s differs from %s only in the label of the dagger north-west of the cape (mylae_label_only())' % (', '.join(daggered), rev))
