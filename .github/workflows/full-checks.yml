@@ -39,9 +39,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          pip install playwright openpyxl numpy scipy shapely
-          python -m playwright install --with-deps chromium
+      - name: Python packages and the browser
+        uses: ./.github/actions/python-and-browser
       - run: git fetch origin main:refs/remotes/origin/main --force || true
       - name: pw2-hannibal-march, ${{ inputs.main_against_main }} times
         env:
@@ -90,9 +89,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Python packages and the browser
-        run: |
-          pip install playwright openpyxl numpy scipy shapely
-          python -m playwright install --with-deps chromium
+        uses: ./.github/actions/python-and-browser
       - name: origin/main
         run: git fetch origin main:refs/remotes/origin/main --force || true
       - name: run the checks of ${{ matrix.job.name }}

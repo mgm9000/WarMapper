@@ -1,0 +1,43 @@
+# The Python packages and the browser, for every machine that runs a check (D-596, 1 Jan 2027).
+# `playwright install --with-deps` asks Ubuntu for some font packages, about 22 MB, and one slow download held a job for four minutes and another for
+# eleven. The package files are now kept in GitHub's cache and handed to apt before it starts. apt checks each file against today's package list and
+# downloads whatever is missing or out of date, so a missing, old or damaged cache only means downloading, as before.
+name: Python packages and the browser
+description: Install the check tools, reusing the kept font packages
+runs:
+  using: composite
+  steps:
+    - id: image                  # which of GitHub's machine images this is: its packages change with it
+      shell: bash
+      run: echo "name=${ImageOS:-linux}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"; echo "os=${ImageOS:-linux}" >> "$GITHUB_OUTPUT"
+    - id: kept
+      continue-on-error: true
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/wm-apt-debs
+        key: apt-debs-${{ steps.image.outputs.name }}
+        restore-keys: apt-debs-${{ steps.image.outputs.os }}-
+    - name: hand the kept packages to apt
+      shell: bash
+      run: |
+        echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99wm-keep-debs > /dev/null || true
+        sudo cp "$HOME"/wm-apt-debs/*.deb /var/cache/apt/archives/ 2>/dev/null || echo 'nothing kept yet: apt downloads them'
+    - name: install
+      shell: bash
+      run: |
+        pip install playwright openpyxl numpy scipy shapely
+        python -m playwright install --with-deps chromium
+    - id: gathered
+      name: gather the packages to keep
+      shell: bash
+      run: |
+        rm -rf "$HOME/wm-apt-debs"; mkdir -p "$HOME/wm-apt-debs"
+        sudo apt-get autoclean -y > /dev/null || true       # drops kept files that Ubuntu no longer offers
+        cp /var/cache/apt/archives/*.deb "$HOME/wm-apt-debs/" 2>/dev/null || true
+        n=$(ls "$HOME/wm-apt-debs" | wc -l); echo "count=$n" >> "$GITHUB_OUTPUT"; echo "$n package files to keep:"; ls "$HOME/wm-apt-debs"
+    - continue-on-error: true    # many machines try at once; one saves, the others are told it is taken
+      if: steps.kept.outputs.cache-hit != 'true' && steps.gathered.outputs.count != '0'
+      uses: actions/cache/save@v4
+      with:
+        path: ~/wm-apt-debs
+        key: apt-debs-${{ steps.image.outputs.name }}
