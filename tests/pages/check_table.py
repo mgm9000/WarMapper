@@ -40,7 +40,7 @@ ROWS = dict(FILES, **{   # the questions the table of a battle may ask: True whe
     'camera moves': True,      # want: "zoom; <moment>; ...": every move of the camera, in order
     'length': True,            # want: "<a> to <b>": the page's seconds from the chapter
     'length alone': False,     # want: the page's seconds opened alone; with it, that no symbol hops there as it is set aside (D-453)
-    'name sides': False,       # want: "at most <n>": how often the units' names change sides, opened alone; none in one frame (D-542); needs `length alone`
+    'name sides': False,       # want: "at most <n>": how often the units' names change sides, opened alone; none in one frame (D-542), then, as needed, "| Stark 11:30; ...": the jumps let pass; needs `length alone`
     'allowed': False,          # item: what lies on what, as the check would say it ("number 3 lies on T-US-STIR"; TLP* is every id that begins so); want: why it may
     'number gap': False,       # item: "" (every pair of neighbours) or "7-8"; want: the least seconds between them
     'approach': False,         # item: a unit; want: "<from> to <to> | <a> to <b> s": it comes on at <from>, its road behind it, and takes so long
@@ -88,6 +88,7 @@ class Battle(Rows):
         d = (dt.date.fromisoformat(day) - dt.date.fromisoformat(self.b['time']['zero'][:10])).days if day else 0
         return d * 1440 + h[0] * 60 + h[1] + (h[2] / 60 if len(h) > 2 else 0)
 
+    def sides(self): most, _, may = self.want('name sides').partition(' | '); return number(most), [x.strip() for x in may.split(';') if x.strip()]
     def between(self, x): a, b = x.split(' to '); return self.minute(a), self.minute(b)
     def window(self):
         if self.want('opening window')[0] == '[': return json.loads(self.want('opening window'))
@@ -249,12 +250,12 @@ class Battle(Rows):
     def quick(self, br, rep):
         self.play(br, rep, 1440, 900); self.back(br, rep); C.phone(br, self.page, rep, tail=self.tail, pane_lines=self.n)
         if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')))
-        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, number(self.want('name sides')))
+        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, *self.sides()[:1], may=self.sides()[1])
         self.mine('quick', br, rep)
 
     def full(self, br, rep, argv):
         if self.want('length alone'): C.judge_aside(br, self.page, rep, self.T1, float(self.want('length alone')), full=True)
-        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, number(self.want('name sides')), full=True)
+        if self.want('name sides'): C.judge_names(br, self.page, rep, self.T1, *self.sides()[:1], full=True, may=self.sides()[1])
         for w, h in C.FULL_SIZES[1:]: self.play(br, rep, w, h)
         self.presenter(br, rep); self.again(br, rep); self.reader(br, rep); self.alone(br, rep)
         self.mine('full', br, rep); event_buttons.battle(br, rep, self.page, self.tail); event_buttons.phone(br, rep, self.page, self.tail); event_buttons.none(br, rep, self.page)   # D-498, SR-74

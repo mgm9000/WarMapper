@@ -1303,6 +1303,28 @@ def ypres_names_kept_only(rev, name):
     return C.page_current(name) and frame_same(rev, name)
 
 
+SLIDE_PAGES = ('gettysburg', 'trenton', 'manila', 'ypres')   # D-541: Luzon was left off (its gunboats' symbol would slide over land)
+HOLD_PAGES = SLIDE_PAGES + ('zama', 'cannae', 'metaurus', 'trasimene', 'carthage-siege', 'trebia')   # D-625
+
+
+def slide_and_hold_only(rev, name):
+    """Morgan, 1 Jan 2027 (D-541: "Yes all five"; D-625: "Yes for ..."; pipeline/changes/2027-01-01-slide-and-hold.csv). The forty-third exception to "every standard
+    page stays byte-identical to main": ten battles gain the rule that a unit's name keeps its side (`name_side` "hold"), and four of them also that a symbol set aside
+    slides (`set_aside` "slide"), neither of which main has for them, and nothing else; and the page is what tools/build.py makes of it, with main's frame."""
+    if name not in HOLD_PAGES: return False
+    old = git_show(rev, 'playbacks/%s/battle.json' % name); path = os.path.join(ROOT, 'playbacks', name, 'battle.json')
+    if old is None or not os.path.exists(path): return False
+    a = json.loads(old)
+    with open(path, encoding='utf-8') as f: b = json.load(f)
+    R = a['playback']['rules']; want = {'name_side': 'hold'}
+    if name in SLIDE_PAGES: want['set_aside'] = 'slide'
+    if set(want) & set(R): return False
+    R.update(want)
+    if a != b: return False
+    import consistency_check as C
+    return C.page_current(name) and frame_same(rev, name)
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
@@ -1400,6 +1422,8 @@ def main(argv):
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in fronted and f.endswith(('battle.json', 'index.html')))]
     kept = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and ypres_names_kept_only(rev, f.split('/')[1])})
     bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in kept and f.endswith(('battle.json', 'index.html')))]
+    held = sorted({f.split('/')[1] for f in bad if f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html')) and slide_and_hold_only(rev, f.split('/')[1])})
+    bad = [f for f in bad if not (f.startswith('playbacks/') and f.split('/')[1] in held and f.endswith(('battle.json', 'index.html')))]
     carded = 'index.html' in bad and home_card_only(rev)
     if carded: bad.remove('index.html')
     bad = framed + bad
@@ -1417,6 +1441,7 @@ def main(argv):
     if reworded: print('    the twenty-sixth exception, ordered by Morgan on 27 Dec 2026 (D-430, "Options" on all pages): %d pages differ from %s only in one sentence of the question about daily pauses (options_words_only())' % (len(reworded), rev))
     if fronted: print('    the thirty-third exception, ordered by Morgan on 23 and 31 Dec 2026 (D-435, "show whole front"): %s differs from %s only in the order of its two named views (ypres_front_first_only())' % (', '.join(fronted), rev))
     if kept: print('    the forty-second exception, ordered by Morgan on 1 Jan 2027 (D-613, village names at the whole-front scale): %s differs from %s only in the four names it keeps on the map (ypres_names_kept_only())' % (', '.join(kept), rev))
+    if held: print('    the forty-third exception, ordered by Morgan on 1 Jan 2027 (D-541, D-625, sliding symbols and steady names on more battles): %s differ%s from %s only in those two rules (slide_and_hold_only())' % (', '.join(held), 's' if len(held) == 1 else '', rev))
     if farmed: print('    the thirtieth exception, ordered by Morgan on 28 Dec 2026 (D-527, two farms missing from the 1863 map): %s differs from %s only in Wm. Culp\'s and M. Bushman\'s farms, one name, one clause and the frames of the tiles 13 more houses stand in (gettysburg_two_farms_only())' % (', '.join(farmed), rev))
     if slid: print('    the twenty-ninth exception, ordered by Morgan on 27 Dec 2026 (D-453, symbols that hop): %s differ%s from %s only in the rule that a symbol set aside slides (set_aside_only())' % (', '.join(slid), 's' if len(slid) == 1 else '', rev))
     if named_side: print('    the fortieth exception, ordered by Morgan on 31 Dec 2026 (D-542, names that jump from side to side): %s differ%s from %s only in the rule that a name keeps its side (name_side_only())' % (', '.join(named_side), 's' if len(named_side) == 1 else '', rev))

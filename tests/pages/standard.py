@@ -72,6 +72,7 @@ MAIN_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'was', 'sheet', 'l
 TRIAL_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'main')) for p, v in table('trial_map').items()}
 # for the frames against main: pages whose length alone Morgan allowed to change, and pages whose rows he allowed to move; the reason is each page's own line
 KEPT = table('kept_names')   # D-613
+ALONE = table('alone')   # D-541, D-625
 KNOWN_LENGTH = sorted(table('known_length')); ROWS_MOVED = sorted(table('rows_moved'))
 
 
@@ -484,6 +485,11 @@ def kept_names(br, rep, page):
         rep.ok(not errs, '%s %dx%d: page errors: %s' % (page, w, h, errs[:2])); pg.close()
 
 
+def alone(br, rep, page, full=False):
+    """a page whose line says so, played to its end: no symbol hops, no name jumps, and it is as long as it was (D-541, D-625)"""
+    if page in ALONE: C.judge_alone(br, page, rep, ALONE[page], full)
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -495,6 +501,7 @@ def quick_page(br, rep, page):
     relief(br, rep, page)
     dragoons(br, rep, page)
     kept_names(br, rep, page)
+    alone(br, rep, page)
     standard_key(br, rep, page)
     main_map(br, rep, page); trial_map(br, rep, page)
     map_switch.main(br, rep, page)
@@ -605,7 +612,7 @@ def refolded(root, page):
 def slides(root, page):
     """whether the page's symbols slide as they are set aside here and not on main, or the other way about (rules.set_aside: D-453). Then a symbol moved aside
     may lie elsewhere for a moment; the clock, the camera and which symbols are drawn are still compared. That the pages' true places are the same with the slide
-    and without it, and that nothing hops, is asked by tests/pages/check_table.py (common.judge_aside)."""
+    and without it, and that nothing hops, is asked by tests/pages/check_table.py or the page's line in standard_pages.json (common.judge_aside)."""
     rule = lambda r: ((json.load(open(os.path.join(r, 'playbacks', page, 'battle.json'), encoding='utf-8')).get('playback') or {}).get('rules') or {}).get('set_aside')
     return rule(C.ROOT) != rule(root)
 
@@ -678,7 +685,7 @@ def course_pages(br, rep):
 def full_page(br, rep, p):
     """everything the full tier asks of one page"""
     fonts(br, rep, 'playbacks/%s/' % p)
-    pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); kept_names(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p); map_switch.main(br, rep, p)
+    pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); kept_names(br, rep, p); alone(br, rep, p, True); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p); map_switch.main(br, rep, p)
     for name in ('all_options', 'all_small_screens', 'all_map_room'): C.part(rep, name, '--pages', p)
 
 
