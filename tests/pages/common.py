@@ -337,15 +337,18 @@ def recording(br, page, w=1440, h=900, tail=CH, presenter=False):
 
 # D-453 (27 Dec 2026): each mark's box and the true place it stands for, taken as they are drawn
 ASIDE_JS = r"""()=>{window.__as=null;window.A=[];window.__wmProbe=o=>{window.__as=o};
- window.AREC=()=>{const o=window.__as;if(!o)return [null,false];window.A.push({t:o.t,clock:document.getElementById('clock').textContent,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.sl,u.lv,u.op,u.hw,u.nm,u.no,u.tx])});return [o.t,__wm.mv.map.getZoom()]}}"""
+ window.AREC=()=>{const o=window.__as;if(!o)return [null,false];window.A.push({t:o.t,clock:document.getElementById('clock').textContent,u:o.units.map(u=>[u.id,u.x,u.y,u.cx,u.cy,u.sl,u.lv,u.op,u.hw,u.nm,u.no,u.tx,u.nav])});return [o.t,__wm.mv.map.getZoom()]}}"""
 
 
 _ASIDES = {}
 def aside(br, page, end, rules=None, most=6000):
-    """the page opened alone at 1440x900 and played to its end, once a run: one record a frame of every mark's box and true place"""
+    """the page opened alone at 1440x900 and played to its end, once a run: one record a frame of every mark's box and true place. `end` None: the page's own last moment.
+    A long battle that asks first whether to stop each day is played straight through."""
     key = (page, json.dumps(rules))
     if key in _ASIDES: return _ASIDES[key]
     pg, errs = open_stepped(br, page, 1440, 900, '', drawn=False, rules=rules); pg.evaluate(ASIDE_JS); pg.evaluate("document.getElementById('play').click()"); still = 0
+    pg.evaluate("(()=>{const e=document.getElementById('ask-off');if(e&&e.offsetParent!==null)e.click()})()")
+    if end is None: end = pg.evaluate('__wm.battle.T1')
     for _ in range(most):
         tick(pg); t = pg.evaluate('AREC()')[0]
         still = still + 1 if t is not None and t >= end - 1e-6 else 0
@@ -379,15 +382,30 @@ def aside_cover(r):
     return o
 
 
-def judge_aside(br, page, rep, end, length, full=False):
+def plays_for(R, end=None):
+    """the seconds from play until the clock stands at the end"""
+    end = R[-1]['t'] if end is None else end; return next((i for i, r in enumerate(R) if (r['t'] or 0) >= end - 1e-6), -1) * STEP / 1000
+
+
+def not_allowed(found, may, key):
+    """what was found and is not on the list `may` of a page's own line or row, each entry letting one pass"""
+    may = list(may); out = []
+    for x in found:
+        if key(x) in may: may.remove(key(x))
+        else: out.append(x)
+    return out
+
+
+def judge_aside(br, page, rep, end, length, full=False, may=(), cover=1.5):
     """D-453 (Morgan, 27 Dec 2026: "Fix now"; 24 Nov: symbols move smoothly, with no jumping): the battle opened alone. No box hops: none moves over 40 px against
     its unit's true place in a frame (80 ms), and none over 8 px but one folding into a group. The page is as long as it was before the slide. The full tier also plays it
-    with the slide off: the same clock and the same true places in every frame, and no box covers a neighbour by a tenth of a box more than it does there for over 1.5 s."""
+    with the slide off: the same clock and the same true places in every frame, and no box covers a neighbour by a tenth of a box more than it does there for over `cover` s.
+    `may`: hops the page's own line lets pass, "CS-MARYE 19:30" each."""
     R, errs = aside(br, page, end); W = '%s alone' % page; rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2]))
-    H = aside_hops(R); far = [h for h in H if h[0] > 40]; over = [h for h in H if h[0] > 8 and not h[3]]
+    H = aside_hops(R); far = [h for h in H if h[0] > 40]; over = not_allowed([h for h in H if h[0] > 8 and not h[3]], may, lambda h: '%s %s' % (h[1], h[2]))
     rep.ok(bool(H), '%s: no symbol was drawn' % W)
     rep.ok(not far, '%s: %d hops over 40 px: %s' % (W, len(far), far[:4])); rep.ok(not over, '%s: %d hops over 8 px: %s' % (W, len(over), over[:4]))
-    sec = next((i for i, r in enumerate(R) if (r['t'] or 0) >= end - 1e-6), -1) * STEP / 1000
+    sec = plays_for(R, end)
     rep.ok(abs(sec - length) < 1, '%s: it plays for %.1f s, not %.1f' % (W, sec, length))
     rep.note('%s: %.1f s; the most a box moves against its place in a frame: %.1f px (%.1f px in a fold)' % (W, sec, max((h[0] for h in H if not h[3]), default=0), max((h[0] for h in H if h[3]), default=0)))
     if not full: return
@@ -397,12 +415,12 @@ def judge_aside(br, page, rep, end, length, full=False):
     for x, y in zip(R, Z):
         p, q = aside_cover(x), aside_cover(y); run = {k: run.get(k, 0) + 1 for k, v in p.items() if v > q.get(k, 0) + 0.1}
         for k, n in run.items(): worst = max(worst, (n * STEP / 1000, ' on '.join(k), x['clock']))
-    rep.ok(worst[0] <= 1.5, '%s: sliding, %s for %.1f s at %s' % (W, worst[1], worst[0], worst[2])); rep.note('%s: the longest a box covers more of a neighbour than with the slide off: %.1f s (%s, %s)' % (W, worst[0], worst[1], worst[2]))
+    rep.ok(worst[0] <= cover, '%s: sliding, %s for %.1f s at %s' % (W, worst[1], worst[0], worst[2])); rep.note('%s: the longest a box covers more of a neighbour than with the slide off: %.1f s (%s, %s)' % (W, worst[0], worst[1], worst[2]))
 
 
 def name_sides(R):
     """the names of a recording (aside()), followed from frame to frame, a group's mark by the parts it shares: how often one changes the side of its symbol it stands on (right,
-    left, under, over), also over a time it is not drawn; the jumps (it moves over 8 px against its symbol, comes or goes, in one frame, at over 0.4 of its strength); and for how many
+    left, under, over), also over a time it is not drawn; the jumps, each with whether it is a ship's name (it moves over 8 px against its symbol, comes or goes, in one frame, at over 0.4 of its strength); and for how many
     seconds each is not drawn while its symbol is on the map, a mark folding into its group's, or coming out of it, not counted"""
     def side(u):
         n = u[9]
@@ -419,25 +437,39 @@ def name_sides(R):
             if v is None or u[5] or v[5]: continue
             p, q = (u[10] if s else 0), (v[10] if side(v) else 0)
             far = ((u[9][4] - u[1] - v[9][4] + v[1]) ** 2 + (u[9][5] - u[2] - v[9][5] + v[2]) ** 2) ** .5 if p and q else 0
-            if (far > 8 and max(p, q) > 0.4) or abs(p - q) > 0.4: jumps.append((r['clock'], u[11], '%.0f px' % far if far > 8 else 'comes' if p > q else 'goes'))
+            if (far > 8 and max(p, q) > 0.4) or abs(p - q) > 0.4: jumps.append((r['clock'], u[11], '%.0f px' % far if far > 8 else 'comes' if p > q else 'goes', bool(u[12])))
         last = now; prev = r['u']
     return changes, jumps, off
 
 
-def judge_names(br, page, rep, end, most, full=False):
+def judge_names(br, page, rep, end, most, full=False, may=(), longer=0.1, fewer=2):
     """D-542 (Morgan, 31 Dec 2026: "Fix it"; 24 Nov: nothing pops or jumps): the battle opened alone, in the recording judge_aside reads. No name jumps: it changes the side of its
     symbol only in a fade; and the names change sides `most` times at the most. The full tier also plays it without the rule (rules.name_side): there they change at least twice as
-    often; no name is off the map for longer here (a tenth of a second is one frame); and the clock, every symbol, every line's place and the mark's strength are the same in every frame."""
-    R, _ = aside(br, page, end); W = '%s alone' % page; ch, ju, off = name_sides(R)
+    often; no name is off the map for longer here (a tenth of a second is one frame); and the clock, every symbol, every line's place and the mark's strength are the same in every frame.
+    Ships' names keep the old rule: their jumps are counted and not judged. `may`: jumps the page's own row or line lets pass, "Stark 11:30" each; `longer`: for how many seconds one name may be
+    off the map longer than without the rule; `fewer`: how many times fewer the changes must be (Morgan saw both and said yes to the pages, 1 Jan 2027, D-625)."""
+    R, _ = aside(br, page, end); W = '%s alone' % page; ch, ju, off = name_sides(R); ships = sum(1 for j in ju if j[3]); ju = not_allowed([j for j in ju if not j[3]], may, lambda j: '%s %s' % (j[1], j[0]))
     rep.ok(any(u[9] for r in R for u in r['u']), '%s: no name was drawn' % W)
     rep.ok(not ju, '%s: %d names jump: %s' % (W, len(ju), ju[:4])); rep.ok(len(ch) <= most, '%s: names change sides %d times, not %d at the most' % (W, len(ch), most))
-    rep.note('%s: names change sides %d times, in a fade; names off the map for %.0f s in all' % (W, len(ch), sum(off.values())))
+    rep.note('%s: names change sides %d times, in a fade; names off the map for %.0f s in all%s' % (W, len(ch), sum(off.values()), '; %d jumps of ships\' names, which keep the old rule' % ships if ships else ''))
     if not full: return
     Z, _ = aside(br, page, end, rules={'name_side': ''}); zc, zj, zo = name_sides(Z)
-    rep.ok(zj, '%s: without the rule no name jumps, so this check asks nothing' % W); rep.ok(2 * len(ch) <= len(zc), '%s: names change sides %d times with the rule and %d without: not halved' % (W, len(ch), len(zc)))
-    worse = sorted(((round(s - zo.get(k, 0), 2), k) for k, s in off.items() if s > zo.get(k, 0) + 0.1), reverse=True); rep.ok(not worse, '%s: off the map for longer than without the rule: %s' % (W, worse[:5]))
+    rep.ok(zj, '%s: without the rule no name jumps, so this check asks nothing' % W); rep.ok(len(ch) < len(zc) and fewer * len(ch) <= len(zc), '%s: names change sides %d times with the rule and %d without: not %g times fewer' % (W, len(ch), len(zc), fewer))
+    worse = sorted(((round(s - zo.get(k, 0), 2), k) for k, s in off.items() if s > zo.get(k, 0) + longer + 1e-6), reverse=True); rep.ok(sum(off.values()) <= sum(zo.values()), '%s: all names together are off the map for longer with the rule' % W); rep.ok(not worse, '%s: off the map for longer than without the rule: %s' % (W, worse[:5]))
     rep.ok(len(R) == len(Z) and all(x['t'] == y['t'] and [u[:9] for u in x['u']] == [u[:9] for u in y['u']] for x, y in zip(R, Z)), '%s: the rule for names changes the clock or a symbol' % W)
     rep.note('%s: without the rule names change sides %d times, %d jumps, and are off the map for %.0f s' % (W, len(zc), len(zj), sum(zo.values())))
+
+
+def judge_alone(br, page, rep, line, full=False):
+    """D-541 and D-625 (Morgan, 1 Jan 2027): a page without a table, opened alone, asked what its own line in standard_pages.json says ("alone"): `seconds`, how long it plays; with `slide`, that no
+    symbol hops as it is set aside (judge_aside); with `name_sides`, that no name jumps and the names change sides so often at the most (judge_names). What a line lets pass it names:
+    `hops`, `jumps`, `cover`, `longer`."""
+    rules = (battle(page).get('playback') or {}).get('rules') or {}; W = '%s alone' % page
+    rep.ok((rules.get('set_aside') == 'slide') == bool(line.get('slide')), '%s: rules.set_aside is %r' % (W, rules.get('set_aside'))); rep.ok((rules.get('name_side') == 'hold') == ('name_sides' in line), '%s: rules.name_side is %r' % (W, rules.get('name_side')))
+    R, errs = aside(br, page, None); rep.ok(not errs, '%s: page errors: %s' % (W, errs[:2])); end = R[-1]['t']
+    if line.get('slide'): judge_aside(br, page, rep, end, line['seconds'], full, may=line.get('hops', ()), cover=line.get('cover', 1.5))
+    else: sec = plays_for(R); rep.ok(abs(sec - line['seconds']) < 1, '%s: it plays for %.1f s, not %.1f' % (W, sec, line['seconds']))
+    if 'name_sides' in line: judge_names(br, page, rep, end, line['name_sides'], full, may=line.get('jumps', ()), longer=line.get('longer', 0.1), fewer=1)
 
 
 def run(module, argv):

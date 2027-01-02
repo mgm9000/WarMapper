@@ -5,6 +5,7 @@
   "levels_at": "D-111: a moment and a view at which the page's marks overlap (the fold); the page's own camera at that moment, played at 1440x900",
   "front_at": "D-114: the same for the front line, where the two sides' lines face",
   "kept_names": "D-613: moments of a page that keeps some names on the map (playback.keep_names), and the names: each is drawn there at 1440x900 and on a phone, and over no unit's symbol or name",
+  "alone": "D-541, D-625 (1 Jan 2027): the page opened alone at 1440x900 and played to its end. seconds: how long it plays; slide: no symbol hops over 8 px in a frame as it is set aside (rules.set_aside); name_sides: how often the units' names change sides of their symbols at the most, and none jumps (rules.name_side). Let pass, as needed: hops and jumps (each by its id or name and the clock), cover (seconds a symbol may cover more of a neighbour than without the slide; 1.5 if not said), longer (seconds one name may be hidden longer than without the rule; 0.1 if not said). why: who let it pass",
   "main_map": "the map the page opens on, its reconstruction, names on it, the map it replaced, that map's sheet as printed (null: it has none), and the last of the layers that must be drawn (bound: a boundary; rail: a railway)",
   "trial_map": "a reconstruction on trial: its base, its reconstruction, names on it, the map the page still opens on. None since 26 Dec 2026 (D-518)",
   "known_length": "the frames against main do not compare this page's clock and camera while its fold differs from main's: why",
@@ -30,7 +31,30 @@
  "gettysburg": {
   "levels_at": "#at=1863-07-01T19:30&view=-77.24242,39.83077,12.765",
   "front_at": "#at=1863-07-01T14:34&view=-77.2396,39.84107,12.685",
-  "main_map": {"base": "r63t", "recon": "gettysburg-1863", "names": ["Willoughby Run", "Chambersburg Pike"], "was": "old", "sheet": null, "layer": "rail"}
+  "main_map": {"base": "r63t", "recon": "gettysburg-1863", "names": ["Willoughby Run", "Chambersburg Pike"], "was": "old", "sheet": null, "layer": "rail"},
+  "alone": {"seconds": 143.3, "slide": true, "name_sides": 54, "hops": ["CS-MARYE 19:30", "LV:US-1C:US-BAX 16:26"], "jumps": ["Smith 19:30", "Thomas ? 19:30"], "cover": 1.8, "longer": 0.6,
+   "why": "Morgan saw on 1 Jan 2027 that single names are hidden a little longer and that Perrin covers Pettigrew for up to 1.7 s, and said yes to the page. At 19:30 the clock stops and everything is put straight in one frame (D-634); at 16:26 two group marks become one"}
+ },
+ "manila": {
+  "alone": {"seconds": 79.3, "slide": true, "name_sides": 20}
+ },
+ "zama": {
+  "alone": {"seconds": 135.4, "name_sides": 8}
+ },
+ "cannae": {
+  "alone": {"seconds": 186.5, "name_sides": 15, "longer": 0.8, "why": "Morgan saw on 1 Jan 2027 that the Libyans' name (left) is hidden 0.7 s longer, and said yes to the page"}
+ },
+ "metaurus": {
+  "alone": {"seconds": 107.1, "name_sides": 8}
+ },
+ "trasimene": {
+  "alone": {"seconds": 186.6, "name_sides": 17}
+ },
+ "carthage-siege": {
+  "alone": {"seconds": 292.4, "name_sides": 38, "longer": 0.8, "why": "Morgan saw on 1 Jan 2027 that the night swimmers' name is hidden 0.7 s longer, and said yes to the page"}
+ },
+ "trebia": {
+  "alone": {"seconds": 170.6, "name_sides": 17}
  },
  "cowpens": {
   "dragoons": [{"opened": ["alone", "chapter"], "at": "#at=1781-01-17T07:05&view=-81.8125,35.1345,15.6", "names": ["17th Light Dragoons", "Legion cavalry", "Ogilvie", "Washington"]}],
@@ -44,6 +68,7 @@
   "dragoons": [{"at": "", "names": ["Washington"]}]
  },
   "ypres": {
-    "kept_names": {"at": ["#at=1914-10-24T18:00", "#at=1914-10-31T18:00", "#at=1914-11-11T18:00"], "names": ["Ieper (Ypres)", "Langemark", "Geluveld", "Nonne Bosschen"]}
+    "kept_names": {"at": ["#at=1914-10-24T18:00", "#at=1914-10-31T18:00", "#at=1914-11-11T18:00"], "names": ["Ieper (Ypres)", "Langemark", "Geluveld", "Nonne Bosschen"]},
+    "alone": {"seconds": 77.8, "slide": true, "name_sides": 46, "longer": 1.9, "why": "Morgan saw on 1 Jan 2027 that the 7th Division's name is hidden 2.5 s longer than before both settings, and the 1st's 1.1 s, and said yes to the page"}
   }
 }

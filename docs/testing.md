@@ -186,7 +186,7 @@ A moment is the battle's own clock: `06:48`, or `06:59:12`. Units are ids; `G-BR
 | `deployment` | `06:53 to 06:58` | `4.6 to 5.5 s \| <units>`: all out of the column at its first frame (`\| by the second frame` allows one more) |
 | `px a frame` | `06:53 to 06:59:12`, or `the rest` | `8`, then as needed `\| only <units>`, `\| not <units>`, `\| at zoom 13.97` (the limit grows on a closer map) |
 | `length alone` | | `143.4`: seconds, opened alone; with it, that no symbol hops there as it is set aside (D-453) |
-| `name sides` | | `at most 30`: how often units' names change sides of their symbols, opened alone; none in one frame, only in a fade (D-542, `rules.name_side`). Needs `length alone` |
+| `name sides` | | `at most 30`: how often units' names change sides of their symbols, opened alone; none in one frame, only in a fade (D-542, `rules.name_side`); then, as needed, `\| Stark 11:30; Sullivan 11:30`: jumps let pass. Ships' names are counted, not judged. Needs `length alone`. A page without a table has an `alone` line in `standard_pages.json` instead (D-541, D-625) |
 | `allowed` | `number 3 lies on T-US-STIR` | why it may: what the check would otherwise report, in its own words, once the opening is over (`TLP*`: every id that begins so) |
 | `numbers at the end` | | `9`: how many stand on the map when it is over |
 | `gate at the end` | `Gate II` | `The race to the Dan \| 8 rows`: words of it, and its scorecard's rows |

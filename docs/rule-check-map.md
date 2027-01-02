@@ -18,7 +18,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-08 Ships | consistency (naval) | | which ships a battle needs |
 | SR-09 Credits behind the i button | consistency (every map credited); phone opened on each named page (no reconstruction box) | parts/all_small_screens (the i button ends with the credits) | |
 | SR-10 Units move; the enemy shown | consistency (both sides on the map) | orientation/check_punic_battles, check_punic_siege | how well they move |
-| SR-11 Symbols visible; moves smooth | consistency (70% strength); tables/cowpens and tables/guilford-courthouse (no jump over 8 px a frame in the deployments) | the same at three sizes | the other battles |
+| SR-11 Symbols visible; moves smooth | consistency (70% strength); tables/cowpens and tables/guilford-courthouse (no jump over 8 px a frame in the deployments); opened alone, no symbol hops and no name jumps (`name sides` rows; `alone` lines of standard_pages.json) | the same at three sizes | the other battles |
 | SR-12 Reconstructed maps carry detail | | | yes (`tools/screenshots.py`) |
 | SR-13 No reconstruction banner | | | yes (the player has none) |
 | SR-14 Today's terrain labelled | | | yes (open the i panel) |
