@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_page import serve
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(os.path.join(ROOT, 'tools')); import reader_words  # noqa: E402
 WEEKDAY = re.compile(r'\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b')
 
 
@@ -55,6 +56,7 @@ def main(argv):
                 pg.screenshot(path=os.path.join(a.out, '%s-%s-end.png' % (pb, name)))
                 # every other reading: the adopted place and the dagger in one view
                 o = b['view']['origin']
+                words = reader_words.page_pairs(ROOT, pb)   # D-382 (1 Jan 2027): a label on the map is written without its historians
                 pg.evaluate("(()=>{var x=document.getElementById('bFollow');if(x&&x.getAttribute('aria-pressed')==='true')x.click()})()")   # the camera stays where it is put
                 for alt in b.get('alternatives', []):
                     for i, r in enumerate(alt['readings']):
@@ -64,7 +66,7 @@ def main(argv):
                         pg.evaluate('__wm.mv.map.fitBounds([[%f,%f],[%f,%f]],{padding:%d,duration:0,maxZoom:10})' % (lo0, la0, lo1, la1, 60 if w < 700 else 140))
                         pg.wait_for_timeout(1800); ov = pg.inner_html('#ov')
                         if 'class="alts"' not in ov or '†' not in ov: bad.append('%s: %s %s: no dagger on the map' % (tag, alt['id'], r.get('label')))
-                        elif r.get('label') and w > 700 and (r['label'].replace('&', '&amp;') not in ov): bad.append('%s: %s: the dagger has no name (%s)' % (tag, alt['id'], r['label']))
+                        elif r.get('label') and w > 700 and (reader_words.on_map(r['label'], words).replace('&', '&amp;') not in ov): bad.append('%s: %s: the dagger has no name (%s)' % (tag, alt['id'], r['label']))
                         pg.screenshot(path=os.path.join(a.out, '%s-%s-alt-%s-%d.png' % (pb, name, alt['id'], i + 1))); alts += 1
                 if a.time and w > 700:
                     pg.close(); pg = br.new_page(viewport={'width': w, 'height': h}); pg.add_init_script(KEEP_PANE); pg.goto(root + 'playbacks/%s/index.html' % pb)

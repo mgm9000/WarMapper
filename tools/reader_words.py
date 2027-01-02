@@ -388,7 +388,8 @@ def review(s):
 
 # ------------------------------------------------------------------------------------------------------------------- the battle file
 # the parts of a battle file no reader is shown, or that are not our words (a source's wording): left as they are
-SKIP_KEYS = {'record', 'script', 'sources', 'hypothesis', 'approved', 'file', 'images', 'id', 'unit', 'kind', 'format', 'format_version'}
+SKIP_KEYS = {'skip_names', 'centre_ref', 'at_ref',   # settings the player matches on: never reworded
+             'record', 'script', 'sources', 'hypothesis', 'approved', 'file', 'images', 'id', 'unit', 'kind', 'format', 'format_version'}
 
 
 # our own remarks that the general rules do not reach
@@ -544,6 +545,12 @@ def on_map(text, pairs):
     return text
 
 
+def page_pairs(root, page):
+    """The WM_BOX of a built page: what its player changes in the text it writes on the map ([] where there is nothing to change)."""
+    with open(os.path.join(root, 'playbacks', page, 'index.html'), encoding='utf-8') as f: m = re.search(r'<script>window\.WM_BOX=(.*?);</script>\n', f.read())
+    return json.loads(m.group(1).replace('<\\/', '</')) if m else []
+
+
 def problems(root):
     """[what a reader would see and should not], over every page as built."""
     bad = []
@@ -568,9 +575,7 @@ def problems(root):
             x = NOTE.search(s)
             if x: bad.append('%s %s: a working note (%s): %s' % (page, p, x.group(0), s[:160]))
         if not os.path.exists(os.path.join(root, 'playbacks', page, 'index.html')): continue
-        html = rd('playbacks', page, 'index.html')
-        m = re.search(r'<script>window\.WM_BOX=(.*?);</script>\n', html)
-        pairs = json.loads(m.group(1).replace('<\\/', '</')) if m else []
+        pairs = page_pairs(root, page)
         docs = [doc] + [x for c in chapters for x in c.get('playbacks', []) if x.get('page') == doc.get('id')]
         for d in docs:
             for p, s in _strings(d):
