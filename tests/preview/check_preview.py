@@ -1325,12 +1325,40 @@ def slide_and_hold_only(rev, name):
     return C.page_current(name) and frame_same(rev, name)
 
 
+def reader_words_only(rev, f):
+    """Morgan, 1 Jan 2027 (D-382: "Do not show historian names or references in info boxes on the maps themselves"; D-615: "Remove working notes to
+    readers on the map", "readers never see them"). The forty-fourth exception to "every standard page stays byte-identical to main", for every page:
+    a battle file is what tools/reader_words.py makes of main's, so only words differ; its page is main's with that battle file in it and the words
+    the player changes on the map (WM_BOX); and the names download is main's without our record ids, its notes cleaned."""
+    import reader_words as RW
+    old = git_show(rev, f)
+    if old is None or not os.path.exists(os.path.join(ROOT, f)): return False
+    if f.endswith('names.csv'):
+        import csv, io
+        was = list(csv.reader(io.StringIO(old.decode('utf-8'))))
+        if was[0][:1] != ['place_id']: return False
+        want = [r[1:-1] + [RW.clean(r[-1]) if i else r[-1]] for i, r in enumerate(was)]
+        with open(os.path.join(ROOT, f), encoding='utf-8', newline='') as h: return list(csv.reader(h)) == want
+    if not (f.startswith('playbacks/') and f.endswith(('battle.json', 'index.html'))): return False
+    name = f.split('/')[1]; was_data = git_show(rev, 'playbacks/%s/battle.json' % name)
+    with open(os.path.join(ROOT, 'playbacks', name, 'battle.json'), 'rb') as h: new_data = h.read()
+    bare = lambda x: ({k: bare(v) for k, v in x.items() if v not in ('', None)} if isinstance(x, dict) else [bare(v) for v in x] if isinstance(x, list) else x)
+    if was_data is None or bare(RW.clean_battle(json.loads(was_data))) != bare(json.loads(new_data)): return False
+    if f.endswith('battle.json'): return True
+    held = lambda d: d.replace(b'</', b'<\\/')
+    with open(os.path.join(ROOT, f), 'rb') as h: page = h.read()
+    page = re.sub(rb'<script>window\.WM_BOX=[^\n]*;</script>\n', b'', page)
+    return old.count(held(was_data)) == 1 and old.replace(held(was_data), held(new_data)) == page
+
+
 def main(argv):
     rev = argv[argv.index('--against') + 1] if '--against' in argv else 'main'
     failed = 0
     files, bad = identical(rev)
     fonted = [f for f in bad if font_lines_only(rev, f)]
     bad = [f for f in bad if f not in fonted]
+    noted = sorted(f for f in bad if reader_words_only(rev, f))
+    bad = [f for f in bad if f not in noted]
     darkmaps = sorted(f for f in bad if not return_link_only(rev, f) and dark_map_only(rev, f))
     bad = [f for f in bad if f not in darkmaps]
     returned = sorted(f for f in bad if return_link_only(rev, f))
@@ -1433,6 +1461,7 @@ def main(argv):
     bad = [f for f in bad if f not in unnoted]
     print('(1) byte for byte against %s: %d files, %s' % (rev, len(files), 'all the same' if not bad else '%d differ: %s' % (len(bad), ', '.join(bad[:10]))))
     for f in bad: print('    FAIL: differs from %s: %s' % (rev, f))
+    if noted: print('    the forty-fourth exception, ordered by Morgan on 1 Jan 2027 (D-382, D-615, no working note for readers and no historian on a map box): %d files differ from %s only in those words (reader_words_only())' % (len(noted), rev))
     if cut: print('    the thirty-ninth exception, ordered by Morgan on 31 Dec 2026 (D-458, the road from Newcastle to Petersburg): %s differ%s from %s only in one road cut in two where it stood, and the words that go with it (newcastle_cut_only())' % (', '.join(cut), 's' if len(cut) == 1 else '', rev))
     if roadless: print('    the forty-first exception, ordered by Morgan on 1 Jan 2027 (D-619, D-620, the 1776 roads): %s differ%s from %s only in one road that is not drawn and the words on the roads (cross_road_gone_only())' % (', '.join(roadless), 's' if len(roadless) == 1 else '', rev))
     if renamed: print('    the thirty-second exception, ordered by Morgan on 29 Dec 2026 (D-580, "Battle of Trenton"): %d files differ from %s only in that name (battle_of_trenton_only()): %s' % (len(renamed), rev, ', '.join(renamed)))

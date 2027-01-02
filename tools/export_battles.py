@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'pipeline'))
 import battlefile as bf
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import data_io, make_relief, page_catalog
+import data_io, make_relief, page_catalog, reader_words
 
 WORKBOOK = os.path.join(ROOT, 'data', 'WarMapper battle data')   # the folder of the battle data; its name is the record's "workbook"
 SHARED = data_io.SHARED                                            # the book every war shares
@@ -681,7 +681,7 @@ def export(pb, W):
     resolve_marks(battle, W)   # 5 Dec 2026 (R-11): the daggers shown for a few seconds
     resolve_handoff(battle)   # 29 Nov 2026: the last symbols of the playback before, read from its battle file
     make_relief.attach(battle, name)   # 23 Dec 2026: the ready-made relief pictures, while they are up to date
-    return battle
+    return reader_words.clean_battle(battle)   # D-615: no working note reaches a reader; the CSV files keep every word
 
 
 VIEW_LINE_KINDS = ('line', 'heading', 'rule', 'group', 'plain')
@@ -1351,6 +1351,7 @@ def chapters(W, write=True):
         doc = {'format': 'warmapper-chapter/1', 'id': cid, 'title': ch['title'], 'course': ch.get('course_id') or '', 'noindex': yes(ch.get('noindex')),
                'order': built, **({'steps': steps} if steps else {}), 'playbacks': entries,
                'sources': {s: {k: text(srcs[s][k]) for k in ('author', 'title', 'date', 'citation', 'url') if not blank(srcs[s].get(k))} for s in sorted(used) if s in srcs}}   # date, citation, url: for "Sources for this page" under the i button (Fix 21, 19 Dec 2026)
+        doc = reader_words.clean_battle(doc)   # D-615, as the battle files
         if write:
             os.makedirs(os.path.join(ROOT, 'chapters'), exist_ok=True)
             p = os.path.join(ROOT, 'chapters', cid + '.json'); txt = json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
@@ -1563,6 +1564,9 @@ def main(argv):
                 print('chapter %s: %s' % (cid, 'its pages, gates and boxes check' if not bad else '%d problem(s)\n  %s' % (len(bad), '\n  '.join(bad))))
                 failed += bool(bad)
             failed += bool(page_catalog.check(W))      # 29 Dec 2026: every page has its status, and the catalog is what the data gives
+            words = reader_words.problems(ROOT)      # D-615, D-382: no working note reaches a reader; no historian's name on a map box or label
+            print('reader words: %s' % ('no working note on any page, no historian on a map box or label' if not words else '%d problem(s)\n  %s' % (len(words), '\n  '.join(words[:60]))))
+            failed += bool(words)
             failed += make_relief.main(['--check'])   # 23 Dec 2026: every relief picture is there and no older than what it was made from
         return 1 if failed else 0
     W = load()

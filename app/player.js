@@ -580,7 +580,7 @@ function oClashHtml(c){var R=c.raw,e=OEVR[R.event]||{},w=oWin(R),h='<button clas
   if(e.text&&e.text!==R.result) h+='<p class="meta">'+esc(e.text)+'</p>';
   if(R.captured) h+='<h3>Captured</h3><p>'+esc(R.captured)+(R.captured_by?' <span class="meta">(by the '+esc(oSide(R.captured_by).name)+')</span>':'')+'</p>';
   if(R.ships) h+='<p class="meta">'+(R.kind==='storm'?'Ships of the '+esc(oSide(R.ships).name)+' side were lost here, at about the place the sources name.':R.kind==='aground'?'Ships of the '+esc(oSide(R.ships).name)+' side ran aground here and got off.'+(R.line_to?' The thin line runs to where they probably grounded.':''):'Ships of the '+esc(oSide(R.ships).name)+' side fought here.')+'</p>';
-  if(R.disputed&&!R.ahead){var o=R.other||{};h+='<div class="state inferred"><b>† The sources disagree</b>This map shows the reading the sources settle on (SR-19). The other reading is kept on record.</div>';
+  if(R.disputed&&!R.ahead){var o=R.other||{};h+='<div class="state inferred"><b>† The sources disagree</b>This map shows the reading the sources settle on. The other reading is kept on record.</div>';
     h+='<h3>The reading shown</h3><p><b>'+esc(oResult(R))+'</b></p>'+oSrc(R.sources);
     h+='<h3>The other reading</h3><p>'+(o.won_by?'<b>'+esc(oResult({kind:R.kind,won_by:o.won_by}))+'.</b> ':'')+esc(o.text||'')+'</p>'+oSrc(o.sources)}
   h+='<h3>How sure</h3><dl><dt>Place</dt><dd>'+esc(R.place||'')+(R.place?'. ':'')+oLoc(R.location)+'</dd><dt>Overall</dt><dd>'+chip(R.confidence)+'</dd>'+(R.review?'<dt>Review</dt><dd>'+esc(R.review)+'</dd>':'')+'</dl>';
@@ -829,6 +829,14 @@ function blendG(a,b,f){
    between, leaves when the earlier record ends and moves at that pace, rather than drifting across the whole gap; it then waits there. */
 function paceOf(tr){if(!PACE)return 0;if(typeof PACE==='number')return PACE;return PACE[{inf:'infantry',cav:'cavalry',drg:'cavalry',art:'artillery'}[tr.branch]]||PACE.infantry||0}
 var wrap=$('mapwrap'),ov=$('ov'),panel=$('panel');
+/* D-382 (Morgan, 1 Jan 2027: "Do not show historian names or references in info boxes on the maps themselves"): the text pane keeps them. The build
+   gives each page WM_BOX, [[bracket, words], ...] and [[sentence, words], ...] (tools/reader_words.py); what is written over the map, in a box, a
+   label or a note, is rewritten as it arrives. The pane, the buttons and the map credits are not touched. */
+(function(T){if(!T||!window.MutationObserver)return;
+  var P2=T.filter(function(x){return x.length}).map(function(x){var m={};x.forEach(function(p){m[p[0]]=p[1]});return [new RegExp(x.map(function(p){return p[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|'),'g'),m]});
+  var OVER='#ov,.obub,#narr,#opb,.vwbox,.vwcard,#offnote,.toast';
+  function fix(n){if(n.nodeType===3){var s=n.nodeValue;P2.forEach(function(r){s=s.replace(r[0],function(k){return r[1][k]})});if(s!==n.nodeValue)n.nodeValue=s}else for(var c=n.firstChild;c;c=c.nextSibling)fix(c)}
+  new MutationObserver(function(L){L.forEach(function(r){Array.prototype.forEach.call(r.addedNodes,function(n){var e=n.nodeType===1?n:n.parentNode;if(e&&e.closest&&e.closest(OVER))fix(n)})})}).observe(wrap,{childList:true,subtree:true})})(window.WM_BOX);
 var kinds={},found={},k0; for(k0 in KIND)kinds[k0]=[KIND[k0][0],(P.texts&&P.texts[k0])||KIND[k0][1]]; for(k0 in FOUND)found[k0]=(P.found&&P.found[k0])||FOUND[k0];
 
 /* ---------- bases: the maps the reader can put under the units ---------- */
@@ -2992,7 +3000,7 @@ function nowText(){if(byDay){var d=B.dateOf(stamp(t));return d.day+' '+d.mon}if(
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function viaText(k){return k.vb==='voyage'?'By sea; the course is not recorded, so the line is drawn offshore (inferred, low).':k.vb==='road'?'Along the road as the period map draws it, where the sources name it (inferred, low).':k.vb==='straight'?'A straight line between the two places: no source describes the road (inferred, low).':''}
 function rowHtml(k,head){
-  var h='<h3>'+esc(head)+' <span class="rid">row '+esc(k.id)+'</span></h3><p><b>'+esc(k.act)+'.</b> '+esc(k.place)+'</p>';
+  var h='<h3>'+esc(head)+'</h3><p><b>'+esc(k.act)+'.</b> '+esc(k.place)+'</p>';
   if(k.say) h+='<blockquote>'+esc(k.say)+'</blockquote>';
   if(k.co) h+='<p class="phase">'+esc(k.co)+'</p>';   // the waypoint's callout (27 Nov 2026)
   if(k.vb) h+='<p class="meta"><b>Route here:</b> '+esc(viaText(k))+'</p>';   // how the route to this waypoint was drawn
@@ -4333,7 +4341,7 @@ function kbStart(){document.querySelector('.app').classList.add('kbon');vwBoxOp(
 function kbPaneHtml(){var st=kbStates(),h='<details class="evs kbl"'+(vwPhone()?' open':'')+'><summary>The '+KS.lines.length+' numbered events</summary><div class="vwpl">';
   KS.lines.forEach(function(x,j){h+=vwLineHtml(x,st[j]==='pale'?'':st[j])+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')});h+='</div></details>';
   if(!kbOpening())return h;h+='<details class="evs kbo"><summary>Where the opening map puts each force</summary><ul class="nd">';
-  KB.opening.forces.forEach(function(x){var a=lday(x.from),b=lday(x.to);h+='<li><b>'+esc(x.label)+'</b>: row '+esc(x.row)+', '+esc((a===b?a:a+' to '+b)+' '+WM.yr(WM.ymd(x.to)[0]))+' '+chip(x.confidence)+(x.precision_m?' good to about '+(x.precision_m>=1000?x.precision_m/1000+' km':x.precision_m+' m'):'')+'.'+(x.to<String(raw.time.start).slice(0,10)?' No row places it on 17 January: this is its last.':'')+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')+'</li>'});
+  KB.opening.forces.forEach(function(x){var a=lday(x.from),b=lday(x.to);h+='<li><b>'+esc(x.label)+'</b>: '+esc((a===b?a:a+' to '+b)+' '+WM.yr(WM.ymd(x.to)[0]))+' '+chip(x.confidence)+(x.precision_m?' good to about '+(x.precision_m>=1000?x.precision_m/1000+' km':x.precision_m+' m'):'')+'.'+(x.to<String(raw.time.start).slice(0,10)?' Nothing places it on 17 January: this is its last known position.':'')+(smallScreen()?'':'<div class="vwsrc">'+chSrc(x.sources)+'</div>')+'</li>'});
   return h+'</ul></details>'}
 function kbInfo(){var w=wrap.getBoundingClientRect(),bx=$('vwbox'),r=bx&&!bx.hidden?bx.getBoundingClientRect():null,st=kbStates();   // for tests
   return {phase:landing?'open':KS.phase,t:t,playing:clk.playing,moving:!!KS.mv||KS.phase==='zoom',sec:KS.sec,zoom:mv.map.getZoom(),center:mv.map.getCenter().toArray(),size:mv.size(),box:r?[r.left-w.left,r.top-w.top,r.right-w.left,r.bottom-w.top]:null,px:vwFontPx,over:vwOverPx,

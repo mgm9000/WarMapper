@@ -17,6 +17,7 @@ import os, re, sys, json, html, base64, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import page_catalog
+import reader_words
 import draft_mark   # the "Draft" ribbon and the noindex tag every page on the draft site carries (29 Dec 2026)
 # The pages, from the catalog (catalog.json, which tools/export_battles.py makes from the `status` column of the Playbacks sheets; since
 # 29 Dec 2026, before that three lists typed here). To add, retire or hide a page, change its row and run the export: docs/battle-file.md.
@@ -64,6 +65,24 @@ def way_back(battle):
     return '', 'WarMapper: all battles'
 
 
+def map_strings(battle):
+    """Every text a page may write over its map: the battle file's, and the chapter files' (their opening boxes are read at run time)."""
+    docs, out = [battle], []
+    chapters = os.path.join(ROOT, 'chapters')
+    for f in sorted(os.listdir(chapters)):
+        if f.endswith('.json'): docs += [p for p in json.loads(read(os.path.join(chapters, f))).get('playbacks', []) if p.get('page') == battle.get('id')]
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k not in ('sources', 'record', 'quote', 'maps', 'base'): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+        elif isinstance(x, str) and ' ' in x: out.append(x)
+    for d in docs: walk(d)
+    return out
+
+
 def page(battle, app, home='../../', folder=None):
     """The page as one HTML document, with the shared files referenced under the path `app` and a link back to the main page at `home`.
     `folder` is where the battle file is, if not playbacks/<battle> (the orientation test, tests/orientation/demo)."""
@@ -75,6 +94,11 @@ def page(battle, app, home='../../', folder=None):
     for mark, text in (('__PAGETITLE__', b.get('playback', {}).get('page_title') or b['title']), ('__HEADING__', b['title']), ('__TAGLINE__', b.get('subtitle', ''))):
         src = src.replace(mark, html.escape(text, quote=False))
     out = src.replace('__DATA__', data.replace('</', '<\\/')).replace('__APP__', app)
+    words = reader_words.box_pairs(map_strings(b))   # D-382: what the player changes in the text it writes over the map
+    if any(words):
+        mark = '<script id="data"'
+        assert out.count(mark) == 1, battle
+        out = out.replace(mark, '<script>window.WM_BOX=' + json.dumps(words, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';</script>\n' + mark)
     back, words = ('', 'WarMapper: all battles') if folder else way_back(battle)   # before __HOME__: the data is in already and holds none of these marks
     for mark, text in (('__BACK__', back if back.startswith('https:') else home + back), ('__BACKLABEL__', words), ('__HOME__', home)): out = out.replace(mark, text)
     title = re.search(r'<title>.*?</title>', out).group(0)
@@ -390,10 +414,10 @@ def names_index(gaz, forms, title, home='../../', maps=None):
     for g in sorted(gaz, key=lambda g: (str((by.get(g['place_id']) or [{'name': g.get('modern_name') or ''}])[0]['name']).lower())):
         fs = by.get(g['place_id'], []); main = [f for f in fs if (f.get('kind') or 'main') == 'main'] or fs
         rows.append({'id': g['place_id'], 'ancient': str(main[0]['name']) if main else '', 'forms': '; '.join('%s (%s%s)' % (f['name'], f.get('language') or '?', ', ' + f['kind'] if f.get('kind') and f['kind'] != 'main' else '') for f in fs),
-                     'modern': g.get('modern_name') or '', 'country': g.get('modern_country') or '', 'kind': g.get('kind') or '', 'ident': g.get('ident_status') or '', 'note': g.get('modern_note') or '',
+                     'modern': g.get('modern_name') or '', 'country': g.get('modern_country') or '', 'kind': g.get('kind') or '', 'ident': g.get('ident_status') or '', 'note': reader_words.clean(g.get('modern_note') or ''),
                      'map': (maps or {}).get(g['place_id'])})
-    buf = io.StringIO(); w = csv.writer(buf, lineterminator='\n'); w.writerow(['place_id', 'ancient', 'forms', 'modern', 'country', 'kind', 'certainty', 'note'])
-    for r in rows: w.writerow([r['id'], r['ancient'], r['forms'], r['modern'], r['country'], r['kind'], r['ident'], r['note']])
+    buf = io.StringIO(); w = csv.writer(buf, lineterminator='\n'); w.writerow(['ancient', 'forms', 'modern', 'country', 'kind', 'certainty', 'note'])
+    for r in rows: w.writerow([r['ancient'], r['forms'], r['modern'], r['country'], r['kind'], r['ident'], r['note']])
     opts = lambda k: ''.join('<option>%s</option>' % esc(v) for v in sorted({r[k] for r in rows if r[k]}))
     tr = ''.join('<tr data-k="%s" data-c="%s" data-i="%s"><td><b>%s</b><div class="f">%s</div></td><td>%s</td><td>%s</td><td>%s</td><td class="i-%s">%s</td><td>%s</td></tr>' % (
         esc(r['kind']), esc(r['country']), esc(r['ident']), esc(r['ancient']), esc(r['forms']), esc(r['modern']), esc(r['country']), esc(r['kind']), esc(r['ident']), esc(r['ident']),
