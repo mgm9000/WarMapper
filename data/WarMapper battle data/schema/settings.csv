@@ -317,3 +317,4 @@ zoom.min_factor,number,
 zoom.minor_roads_from,number,
 zoom.towns_until,number,
 zoom.woods_from,number,
+keep_names,text,"A list of place and wood names that are never dropped for want of room or for being zoomed out: each goes to the nearest free spot, with a thin line to its dot; ""Name (Other)"" shows the other name too (D-613)"

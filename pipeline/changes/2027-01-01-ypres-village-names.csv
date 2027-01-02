@@ -1,0 +1,3 @@
+action,war,sheet,row,column,old,new,source,d_id
+add,World War I,Playback settings,ypres + keep_names,value,,"[""Ieper (Ypres)"", ""Langemark"", ""Geluveld"", ""Nonne Bosschen""]","Morgan, 1 Jan 2027: ""Keep them"", and ""Correct"" to: Ieper (Ypres), Langemark, Geluveld and Nonne Bosschen show at the whole-front scale",D-613
+add,World War I,Playback settings,ypres + keep_names,what it does,,Names that are never left off for want of room or for being zoomed out (D-613),"Morgan, 1 Jan 2027: ""Keep them"", and ""Correct"" to: Ieper (Ypres), Langemark, Geluveld and Nonne Bosschen show at the whole-front scale",D-613

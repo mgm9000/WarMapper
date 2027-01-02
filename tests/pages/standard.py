@@ -68,6 +68,7 @@ MAIN_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'was', 'sheet', 'l
 # a reconstruction on trial, its id, names on it, the map the page still opens on. Gettysburg was here until 26 Dec 2026 (D-518)
 TRIAL_MAP = {p: tuple(v[k] for k in ('base', 'recon', 'names', 'main')) for p, v in table('trial_map').items()}
 # for the frames against main: pages whose length alone Morgan allowed to change, and pages whose rows he allowed to move; the reason is each page's own line
+KEPT = table('kept_names')   # D-613
 KNOWN_LENGTH = sorted(table('known_length')); ROWS_MOVED = sorted(table('rows_moved'))
 
 
@@ -455,6 +456,30 @@ def trial_map(br, rep, page):
     rep.ok(not errs, '%s: page errors while the map was changed: %s' % (page, errs[:2])); pg.close()
 
 
+# D-613 (1 Jan 2027, Morgan: "Keep them"): what the named texts lie over, of the units' symbols and names, and which of them are not drawn at all
+KEPT_JS = """names => { const T = [...document.querySelectorAll('#ov text')], box = e => e.getBoundingClientRect(), gone = [], over = [];
+  const units = T.filter(t => /ulab|ech/.test(t.getAttribute('class'))).concat([...document.querySelectorAll('#ov rect')]).map(e => [box(e), e.textContent || 'a symbol']).filter(u => u[0].width > 6);
+  for (const n of names) { const t = T.find(t => t.textContent === n); if (!t) { gone.push(n); continue }
+    const r = box(t); for (const u of units) if (r.left + 1 < u[0].right && u[0].left < r.right - 1 && r.top + 2 < u[0].bottom && u[0].top < r.bottom - 2) over.push(n + ' over ' + u[1]) }
+  return [gone, over] }"""
+
+
+def kept_names(br, rep, page):
+    """the names a page keeps at every scale are on the map at the moments its line names, and none lies over a unit (D-613)"""
+    want = KEPT.get(page)
+    if not want: return
+    for w, h in ((1440, 900), C.PHONE):
+        pg = br.b.new_page(viewport={'width': w, 'height': h}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/elevation-tiles-prod/**', lambda r: r.abort())
+        for at in want['at']:
+            pg.goto('about:blank'); pg.goto('http://127.0.0.1:%d/playbacks/%s/%s' % (C.serve(), page, at))
+            pg.wait_for_function('window.__wm && document.getElementById("ov").innerHTML.length > 50', timeout=90000); pg.wait_for_timeout(1500)
+            gone, over = pg.evaluate(KEPT_JS, want['names'])
+            rep.ok(not gone, '%s %dx%d %s: these names are not on the map: %s' % (page, w, h, at, ', '.join(gone)))
+            rep.ok(not over, '%s %dx%d %s: %s' % (page, w, h, at, '; '.join(sorted(set(over)))))
+        rep.ok(not errs, '%s %dx%d: page errors: %s' % (page, w, h, errs[:2])); pg.close()
+
+
 def quick_page(br, rep, page):
     fonts(br, rep, 'playbacks/%s/' % page)
     errs = []; pg, errs = C.open_stepped(br, page, 1440, 900, '', errs=errs, drawn=False); C.tick(pg, 10)
@@ -465,6 +490,7 @@ def quick_page(br, rep, page):
     pictures(br, rep, page)
     relief(br, rep, page)
     dragoons(br, rep, page)
+    kept_names(br, rep, page)
     standard_key(br, rep, page)
     main_map(br, rep, page); trial_map(br, rep, page)
     map_switch.main(br, rep, page)
@@ -648,7 +674,7 @@ def course_pages(br, rep):
 def full_page(br, rep, p):
     """everything the full tier asks of one page"""
     fonts(br, rep, 'playbacks/%s/' % p)
-    pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p); map_switch.main(br, rep, p)
+    pictures(br, rep, p); relief(br, rep, p); dragoons(br, rep, p); kept_names(br, rep, p); standard_key(br, rep, p); main_map(br, rep, p); trial_map(br, rep, p); map_switch.main(br, rep, p)
     for name in ('all_options', 'all_small_screens', 'all_map_room'): C.part(rep, name, '--pages', p)
 
 
