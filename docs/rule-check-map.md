@@ -13,7 +13,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-03 Current map is a modern topo map | consistency | | that it reads well under the units |
 | SR-04 Open wide, ease in slowly | consistency (Follow's ease); the chapter tables; tables/cowpens, tables/guilford-courthouse, tables/trenton (2 s, then a 3 s zoom) | the chapter tables (the walk) | the first 10 s of the other battles |
 | SR-05 Day pauses and summaries | consistency | | |
-| SR-06 Arrows ahead of long moves | consistency; tables/greene-lead-up-1780 (`ride`: the arrow ahead of Greene) | the same at three sizes |  |
+| SR-06 Arrows ahead of long moves | consistency; tables/greene-lead-up-1780 (`ride`: the arrow ahead of Greene) | the same at three sizes | that a plan's arrow is straight unless the plan names a route |
 | SR-07 Arrows just ahead of their unit | consistency; tables/greene-lead-up-1780 (`ride`: its length, no gap between legs) | the same at three sizes |  |
 | SR-08 Ships | consistency (naval) | | which ships a battle needs |
 | SR-09 Credits behind the i button | consistency (every map credited); phone opened on each named page (no reconstruction box) | parts/all_small_screens (the i button ends with the credits) | |
@@ -63,7 +63,7 @@ Shorthand: `consistency` = `tools/consistency_check.py` (quick); `export --check
 | SR-53 Fleets never on land | consistency (naval_rules); bytes (naval_only) | check_preview.py --browser (the sea off the Carolinas, pixel by pixel) | |
 | SR-54 The camera plan | consistency (camera_rules) | orientation/camera_check (sea battles) | |
 | SR-55 Units enter and leave with a reason | consistency (lifecycle_rules) | orientation/check_punic_lifecycle --all | |
-| SR-56 Routes follow the ground | consistency (route_ground_rules); `routes` and its rows in tables/greene-carolina-campaign, greene-sc-1781, greene-lead-up-1780 (pages/routes: files); own/greene_sc_1781, own/greene_lead_up_1780 (what the sources say of the way) | each leg opened from a link |  |
+| SR-56 Routes follow the ground | consistency (route_ground_rules); pages/standard (routes.new_pages: on a new or rebuilt page every march has its Routes row, its method and its reason); `routes` and its rows in tables/greene-carolina-campaign, greene-sc-1781, greene-lead-up-1780 (pages/routes: files); own/greene_sc_1781, own/greene_lead_up_1780 (what the sources say of the way) | each leg opened from a link | that a route the sources give, or a road the map draws, was not passed over for a straight line |
 | SR-57 Lines keep their order | | | yes (by eye, as the rule says) |
 | SR-58 The calm camera | tables/cowpens, guilford-courthouse, trenton (`camera moves`: only where planned; the clock stands while it moves), the views tables (the clock stands while it moves); pages/map_switch (changing the map keeps a reader's view) | orientation/pulse_check --all; pages/map_switch on every page | |
 | SR-59 A box on the side it is about | consistency | | |
