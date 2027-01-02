@@ -485,7 +485,7 @@ def write(props):
         cells['route_method'] = 'source' if p['method'] == 'keep' and 'source' in p['basis'] else p['method']
         cells['route_basis'] = p['basis']
         note = re.sub(r'\s*R-4 \([^)]*\): .*$', '', T.get(i, 'notes'))
-        cells['notes'] = (note + ' ' if note else '') + '%s: %s (%s).' % (TAG, p['method'], p['basis'])
+        cells['notes'] = (note + ' ' if note else '') + '%s: %s%s (%s).' % (TAG, p['method'], '' if cells['route_method'] == 'source' else ', inferred', p['basis'])
         T.set(i, cells); n += 1
     data_io.save(); return n
 

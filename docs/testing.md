@@ -199,6 +199,8 @@ A moment is the battle's own clock: `06:48`, or `06:59:12`. Units are ids; `G-BR
 
 **Asked of every page with a table, with no row.** The opening stands 2 s and the zoom takes 3 s, and only then does the clock start; the clock waits while the camera moves and never stops by itself; every number comes on once, in order, at its line's time, with that line alone lit, and grows; nothing lies under the box and no number on anything, at any frame; the box has 16 to 20 px type; the end, and the same end after Back, a reload and presenter mode; Start over; a drag and the + button; a phone; the page alone, where no symbol hops.
 
+**Its routes** (SR-56, D-314, 1 Jan 2027). A new or rebuilt page is asked one thing more, with no row in its table: every march has its row in the sheet Routes, with `route_method` and `route_basis`, and a way worked out is rated `low` and says "inferred". A page is new unless `_routes_older` in `tests/pages/standard_pages.json` names it; when an older page is rebuilt, take its name out. The question is asked of the files in every quick run (`tests/pages/formats.py`). To count a page's routes as well, or hold their lengths, use the `routes` rows below.
+
 ### A page in views or legs
 
 A lead-up, a campaign, an aftermath (`tests/pages/table_views.py`). Copy `trenton-aftermath-1777.csv` (one view), `greene-sc-1781.csv` (legs) or `greene-lead-up-1780.csv` (views with beats, a ride, plans). A line is named by its view and number, `2.5`, or by its place in the box, `view 1, line 1`.

@@ -9,6 +9,15 @@
   "known_length": "the frames against main do not compare this page's clock and camera while its fold differs from main's: why",
   "rows_moved": "the frames against main draw this branch's rows for this page in both players: why"
  },
+ "_routes_older": {
+  "_": "The pages built on 1 Jan 2027, when Morgan set the route rule for new and rebuilt pages of every war (SR-56, D-314). They are not asked how each route was drawn and why; every page that is not here is. Never add a page. When one of these is rebuilt, and Morgan has seen it before and after, take its name out.",
+  "pages": [
+   "aegates", "cannae", "carthage-siege", "cowpens", "ecnomus", "gettysburg", "greene-carolina-campaign", "greene-lead-up-1780",
+   "greene-sc-1781", "guilford-courthouse", "luzon1899", "manila", "metaurus", "mylae", "pw1-africa", "pw1-fleets", "pw1-lilybaeum", "pw1-sicily", "pw2-africa",
+   "pw2-hannibal-march", "pw2-italy-217-216", "pw2-spain-217", "pw2-spain-and-italy", "pw2-the-long-war", "pw3-war-declared", "trasimene", "trebia",
+   "trenton", "trenton-aftermath-1777", "trenton-lead-up-1776", "ypres", "zama"
+  ]
+ },
  "trenton": {
   "dragoons": [{"at": "#at=1776-12-26T08:00&view=-74.7665,40.2195,15.3", "names": ["16 LD"]}],
   "main_map": {"base": "r76t", "recon": "trenton-1776", "names": ["Birmingham", "Bear Tavern"], "was": "fd", "sheet": "fs", "layer": "bound"},

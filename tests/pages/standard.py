@@ -29,6 +29,8 @@ Rules and decisions:
     page shows the standard key (SR-70), open on a desktop and shut on a phone (and where key.shut is set), naming its sides, its arms and its
     lines in this war's words and nothing the page has not got, with the size marks as the list Morgan gave (XXXX Army to I Company / Battery); where it sets levels.overlap, marks that overlap fold into the nearest unit above them all (SR-69,
     levels.to "nearest"), never into a unit further up; where it sets flot.on, a front line is drawn where the two sides' lines face. Both tiers;
+  - SR-56 and D-314 (1 Jan 2027): on a new or rebuilt page each march has its Routes row, with how the line was drawn and why (routes.new_pages, from the files). A page is new
+    unless standard_pages.json has it under _routes_older;
   - SR-27 and the standing rule that a change to the shared playback rules must show the other battles unchanged: tests/preview/check_preview.py
     (byte for byte, every run) and the frames here (full tier, when app/ changed).
 """
@@ -37,6 +39,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import catalog_pages
 import map_switch
+import routes
 
 
 def pages():
@@ -110,6 +113,7 @@ def formats(rep):
     C.part(rep, 'all_options', '--format')
     rows_and_settings(rep)
     way_back(rep)
+    routes.new_pages(rep, _T['_routes_older']['pages'])   # SR-56, D-314: a new page's routes say how they were drawn and why
     standard_key_rows(rep)
     for p in pages():
         if hasattr(own(p), 'formats'): own(p).formats(rep)
